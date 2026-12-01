@@ -54,6 +54,9 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await entry.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
     await page.getByLabel('Source for: Birth 3.3.1795').waitFor();
+    if ((await page.locator('li[data-kept]').count()) !== 1) {
+      throw new Error('only the Christening is still a kept source');
+    }
     // While it's edited, the arrows don't step off the Image, nor ask to.
     await page.locator('sl-scan-viewer').focus();
     await page.keyboard.press('ArrowRight');

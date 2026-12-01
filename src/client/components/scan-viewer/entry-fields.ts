@@ -139,7 +139,10 @@ class EntryFieldsElement extends LitElement {
       return html`<li class="two">${offerWords(offer)}</li>`;
     }
     const key = lineKey(offer);
-    return html`<li>
+    // A Fact the Entry supports already reads as one it would support. The
+    // mark tells them apart for the tests.
+    const kept = offer.action === 'support' && offer.kept === true;
+    return html`<li ?data-kept=${kept}>
       <label>
         <input
           type="checkbox"
