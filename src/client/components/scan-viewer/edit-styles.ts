@@ -54,8 +54,9 @@ export const scanPaneStyles = css`
   }
 `;
 
-// At the foot of the pane: its buttons at the end, as a modal's are, a
-// refusal or what's asked above them, over the shared edit actions' styles.
+// The foot of the pane, built on the shared edit actions' styles. The
+// buttons sit at the end, as in a modal. A refusal or a question sits
+// above them.
 export const scanEditStyles = css`
   :host {
     display: flex;

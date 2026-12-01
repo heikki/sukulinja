@@ -296,7 +296,7 @@ export const sidePaneStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    /* Its chevron where the open header's is. */
+    /* Puts the chevron where it sits in the open header. */
     padding: 0.625rem 0 0.75rem;
     border: 0;
     border-radius: 0;

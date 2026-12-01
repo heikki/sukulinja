@@ -1,8 +1,9 @@
 // Finding a parish's archive in Astia by what a reference calls the
 // parish ("Puumala", "Pieksamaki"), or by what's typed. Astia lists its
-// archives by first letter; a parish's is "… seurakunnan arkisto", titled
-// in the genitive ("Pieksämäen"), so a title matches by how much of its
-// start it shares with the name, however the name spells ä and ö.
+// archives by first letter. A parish archive is titled "… seurakunnan
+// arkisto", with the name in the genitive ("Pieksämäen"). So a title
+// matches by how much of its start it shares with the name, ignoring
+// how the name spells ä and ö.
 
 import type { Astia } from './astia';
 

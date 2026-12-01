@@ -5,9 +5,9 @@ import type { StageBox } from '../box-stage/boxes';
 import { newBox } from '../box-stage/geometry';
 
 // Over the Photo: a Box around each person marked on it, by the import or
-// a Tag, keyed by their id. The Selected person's is marked; the one whose
-// Tag waits to be taken back is marked faint, and the one whose Tag is
-// pending gives way to it.
+// a Tag, keyed by their id. The Selected person's Box is highlighted. A
+// person whose Tag is about to be removed shows faint. A person whose new
+// Tag is pending has no Box of their own, since the pending one replaces it.
 export function photoBoxes(
   people: PhotoPerson[],
   selectedId: number | null,

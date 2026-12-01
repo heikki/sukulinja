@@ -41,8 +41,8 @@ class AskElement extends LitElement {
         left: 0;
       }
 
-      /* The card a modal's is (dialog-styles.ts), centred by the
-         dialog itself and only as wide as it needs. */
+      /* The same card as a modal uses (dialog-styles.ts). The dialog
+         centres it and makes it only as wide as it needs. */
       dialog.dialog {
         width: max-content;
         max-width: min(22rem, calc(100vw - 2rem));

@@ -4,8 +4,8 @@ import type { StageBox } from '../box-stage/boxes';
 import { entriesOn } from './citations';
 
 // Over the scan: a Box around each entry of the Image shown whose place on
-// it is known. Only the current citation's is marked; the others show
-// while their row is hovered, or always where `shown` keys them (the ones
+// it is known. Only the current citation's Box is highlighted. The others
+// show while their row is hovered, or always where `shown` keys them (the ones
 // a Vision Match batch just found). The current one shows faint while it
 // waits to be discarded.
 export function entryBoxes(

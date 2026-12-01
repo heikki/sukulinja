@@ -51,9 +51,9 @@ function typeOf(
     : { ok: type };
 }
 
-// An attribute's value, which it must have. An event's is GEDCOM's "it
-// happened" flag when nothing else says so, unless it was stored with
-// another.
+// The value to store. An attribute must have one. An event gets GEDCOM's
+// "it happened" flag (Y) when it has no date or place, unless it was
+// stored with some other value.
 function valueOf(
   tag: string,
   typed: string,

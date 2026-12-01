@@ -1,6 +1,6 @@
 // The memory fake's page numbers (memory.ts): each Volume's Page pins
-// counted as the server counts them (common/page-numbering), and its
-// mark, which locks them as the server's does.
+// counted the same way the server counts them (common/page-numbering),
+// and its mark, which locks them just as on the server.
 
 import { bookKind } from '@/common/books';
 import {

@@ -143,21 +143,22 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     return newEntryBox({ x: point.left, y: point.top }, others, frame.size);
   }
 
-  // A new pending Box at `at` for the source's entry, to move and resize
-  // from there, its Entry pane started as a placed entry's is.
+  // Starts an unsaved Box at `at` for the source's entry, ready to move
+  // and resize. The Entry pane opens filled in as for Place entry.
   private placeBox(at: Point) {
     const box = this.newBoxAt(at);
     if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // The source's own Box to adjust, a reference's with its Entry pane.
+  // Opens the source's own Box for adjusting. For a reference, the Entry
+  // pane opens with it.
   private editBox() {
     const box = this.viewer.boxHere.get();
     if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // A pending Box at `at` for a new Entry, its Entry pane started as a new
-  // one's is.
+  // Starts an unsaved Box at `at` for a new Entry. The Entry pane opens
+  // empty, as for New entry.
   private newEntry(at: Point) {
     this.popup = null;
     const box = this.newBoxAt(at);

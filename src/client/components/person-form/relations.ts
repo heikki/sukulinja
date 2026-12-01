@@ -47,9 +47,9 @@ export function addableRelations(personId: number, ix: FamilyIndices) {
   });
 }
 
-// The sex a new person of the relation starts with: a father's and a
-// mother's are known, a spouse's is likely the other's, and anyone else
-// starts as a man until told otherwise.
+// The sex a new relative starts with. A father is male and a mother
+// female. A spouse is likely the opposite of the person. Anyone else
+// starts as male until changed.
 export function startingSex(relation: Relation, personSex: string | null): Sex {
   if (relation === 'father') return 'M';
   if (relation === 'mother') return 'F';

@@ -58,7 +58,7 @@ export function openOn(db: Database, sources: OnSources) {
 
   return {
     // The columns a new row on the target fills. Null when its person or
-    // Citation isn't in the dataset; an Image's is anywhere.
+    // Citation isn't in the dataset. Never null for an Image.
     columnsOf(target: OnTarget): OnRow | null {
       if ('volumeId' in target) {
         const { volumeId, volume, image, fileId, personId } = target;

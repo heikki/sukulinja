@@ -446,8 +446,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // What Save does: a reference placed is edited where its Box is on the
-  // Image already, confirmed where Vision Match's is.
+  // The heading names what Save does. A reference whose Box is already on
+  // this Image is edited. A Box that Vision Match placed is confirmed.
   private heading(kind: 'place' | 'new' | 'edit') {
     if (kind === 'new') return 'New entry';
     if (kind === 'edit') return 'Edit entry';

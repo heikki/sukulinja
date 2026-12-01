@@ -36,8 +36,8 @@ import './toolbar';
 // dock, marked there, so the toolbar only names the Volume, and the Image
 // controls float over the scan. Beside the scan, the people of the tree
 // linked to the Image shown; an entry can be cited for the Selected
-// person's family. A source with no Link opens on no
-// Volume, saying why, until one of its parish's is chosen.
+// person's family. A source with no Link opens with no Volume and says
+// why. It stays that way until one of its parish's Volumes is chosen.
 @customElement('sl-scan-viewer')
 class ScanViewerElement extends SignalWatcher(LitElement) {
   static override styles = [controlStyles, viewerStyles, scanViewerStyles];

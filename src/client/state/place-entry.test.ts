@@ -1,7 +1,8 @@
-// Placing a Church-book reference's entry in the Scan viewer: its Entry pane is
-// an Entry's, as Edit's is (ADR-0026, ADR-0033). Its Conversion makes it an
-// Entry of everyone citing the record (ADR-0016), then the Entry is as the
-// Entry pane says. Over the app's own server.
+// Placing a Church-book reference's entry in the Scan viewer. Its Entry
+// pane is the same one Edit uses (ADR-0026, ADR-0033). Saving converts the
+// reference into an Entry for everyone who cites the record (ADR-0016),
+// then sets the Entry to what the pane says. Runs against the app's own
+// server.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 

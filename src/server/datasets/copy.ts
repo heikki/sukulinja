@@ -110,8 +110,8 @@ function prune(db: Database, keep: ReadonlySet<number>) {
     }
     for (const id of ids) {
       deletePersonHeld(db, id);
-      // Their places in families go with them: a parent's is set to null,
-      // a child's deleted.
+      // This also removes them from families: a parent slot is set to
+      // null and a child row is deleted.
       db.run('DELETE FROM persons WHERE id = ?', [id]);
     }
     for (const f of createTree(db).families()) {

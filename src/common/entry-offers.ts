@@ -242,10 +242,10 @@ function residenceOffers(
   return [{ tag: 'RESI', action: 'add', now: { date: span, place } }];
 }
 
-// The Entry's place as a Fact's is written (ADR-0024): as its book writes
-// it, in its parish, in Finland: "Esimerkkilä 2, Juva, Suomi". One typed
-// with a comma says where it is itself, and is taken as written. Null
-// with none.
+// The Entry's place written the way a Fact's place is (ADR-0024): the
+// place as the book writes it, then the parish, then Finland, as in
+// "Esimerkkilä 2, Juva, Suomi". A place typed with a comma is already
+// complete and is kept as typed. Null when there is no place.
 export function entryPlace(fields: EntryFields, parish: string | null) {
   const { place } = fields;
   if (place === null || place.includes(',')) return place;
