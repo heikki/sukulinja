@@ -130,7 +130,7 @@ export function openPhotoViewer(
     const list = among();
     const at = list.findIndex((p) => p.id === photo.id);
     const next = at === -1 ? null : (list[at + 1] ?? list[at - 1] ?? null);
-    await api.deletePhoto(photo.id);
+    await api.deletePhoto({ photoId: photo.id });
     if (opened.get()?.id === photo.id) show(next);
     reread(photo.people.map((p) => p.personId));
   }
@@ -205,9 +205,16 @@ export function openPhotoViewer(
       const tag = pending.get();
       const gone = removing.get();
       if (tag !== null) {
-        saved(await api.tag(photo.id, tag.personId, tag.box), tag.personId);
+        saved(
+          await api.tag({
+            photoId: photo.id,
+            personId: tag.personId,
+            box: tag.box
+          }),
+          tag.personId
+        );
       } else if (gone !== null) {
-        saved(await api.untag(photo.id, gone), gone);
+        saved(await api.untag({ photoId: photo.id, personId: gone }), gone);
       } else if (deleting.get()) {
         await remove(photo);
       }
@@ -217,7 +224,10 @@ export function openPhotoViewer(
       if (photo === null || tagOf(personId) === undefined) return;
       refused.set(null);
       try {
-        saved(await api.choosePortrait(photo.id, personId), personId);
+        saved(
+          await api.choosePortrait({ photoId: photo.id, personId }),
+          personId
+        );
       } catch (err) {
         if (!(err instanceof ApiError)) throw err;
         refused.set(err.message);

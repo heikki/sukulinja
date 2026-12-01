@@ -7,8 +7,8 @@ import { asksNothing } from './operation';
 
 export const CHANGE_OPERATIONS = {
   // Every Change made to the dataset, newest first.
-  changes: asksNothing<Change[]>(),
+  changes: asksNothing<Change[]>('Changes'),
 
   // Forgets every Change.
-  clearChanges: asksNothing<undefined>()
+  clearChanges: asksNothing<undefined>('Clearing the Changes')
 };

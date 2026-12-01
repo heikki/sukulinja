@@ -11,6 +11,7 @@ export const DATASET_OPERATIONS = {
   // name, this one left as it was: the new dataset as listed. They must be
   // one tree through the families among them.
   copyToNewDataset: answers<{ name: string; personIds: number[] }, DatasetInfo>(
+    'Making the new dataset',
     '{ name, personIds: [id] }',
     ({ name, personIds }) =>
       isString(name) &&

@@ -4,116 +4,18 @@
 // The datasets as a whole are asked by the lifecycle adapter
 // (lifecycle.ts).
 
+import { APP_OPERATIONS } from '@/common/operations';
 import type { AppOperations } from '@/common/operations';
-import type {
-  AssistantKeyStatus,
-  ChurchBookArchive,
-  ChurchBookVolume,
-  OffloadFolder,
-  StorageStatus
-} from '@/common/types';
 
-import { operationsAt } from './ask';
-import type { FetchOptions } from './ask';
+import { clientOf } from './ask';
+import type { ClientOf, FetchOptions } from './ask';
 
-// Each call rejects with ApiError when it fails, and with the signal's
-// reason once `signal` aborts.
-export interface AppApi {
-  // Every parish, by its archive's title in Astia.
-  parishes: (signal?: AbortSignal) => Promise<ChurchBookArchive[]>;
-  // The parish archives whose titles start most like `name`, best first.
-  findParishArchives: (
-    name: string,
-    signal?: AbortSignal
-  ) => Promise<ChurchBookArchive[]>;
-  // The archive joins the install's parishes, with no spelling.
-  addParish: (archiveId: string) => Promise<void>;
-  // The archive leaves the install's parishes.
-  removeParish: (archiveId: string) => Promise<void>;
-  // Every reference giving the spelling links into the archive from now on.
-  linkSpelling: (spelling: string, archiveId: string) => Promise<void>;
-  // The parish archive's Volumes, with what of each is on disk.
-  churchBooks: (archiveId: string) => Promise<ChurchBookVolume[]>;
-  // Starts or carries on with the Volume's download, or stops it.
-  startDownload: (volumeId: string) => Promise<void>;
-  stopDownload: (volumeId: string) => Promise<void>;
-  // Takes the Volume off the disk and out of the offload folder, or
-  // offloads it.
-  removeVolume: (volumeId: string) => Promise<void>;
-  offload: (volumeId: string) => Promise<void>;
-  // Marks the Volume's page numbers checked or as none, locking them, or
-  // with null no longer; whether either mark locks them.
-  isOffloaded: (volumeId: string) => Promise<boolean>;
-  offloadFrees: (volumeId: string) => Promise<number | null>;
-  // Storage; setting its cap and clearing it answer with it as it
-  // then stands.
-  storage: () => Promise<StorageStatus>;
-  setStorageCap: (cap: number) => Promise<StorageStatus>;
-  clearStorage: () => Promise<StorageStatus>;
-  // The offload folder, choosing one with the app's picker, and none; each
-  // answers with it as it then stands.
-  offloadFolder: () => Promise<OffloadFolder | null>;
-  chooseOffloadFolder: () => Promise<OffloadFolder | null>;
-  clearOffloadFolder: () => Promise<OffloadFolder | null>;
-  // Where the assistant's credentials come from; keeping a key and
-  // removing it answer with it as it then stands.
-  assistantKey: () => Promise<AssistantKeyStatus>;
-  setAssistantKey: (key: string) => Promise<AssistantKeyStatus>;
-  removeAssistantKey: () => Promise<AssistantKeyStatus>;
-}
+// One method for each of the operations, by its name.
+export type AppApi = ClientOf<AppOperations>;
 
 export function openAppApi({
   fetch: send = async (req) => await fetch(req),
   origin = ''
 }: FetchOptions = {}): AppApi {
-  const { call } = operationsAt<AppOperations>(send, `${origin}/api`);
-  return {
-    parishes: async (signal) =>
-      await call('parishes', {}, 'the parishes', signal),
-    findParishArchives: async (name, signal) =>
-      await call('findParishArchives', { name }, 'Finding', signal),
-    async addParish(archiveId) {
-      await call('addParish', { archiveId }, 'Adding the parish');
-    },
-    async removeParish(archiveId) {
-      await call('removeParish', { archiveId }, 'Removing the parish');
-    },
-    async linkSpelling(spelling, archiveId) {
-      await call('linkSpelling', { spelling, archiveId }, 'Linking');
-    },
-    churchBooks: async (archiveId) =>
-      await call('churchBooks', { archiveId }, 'the church books'),
-    async startDownload(volumeId) {
-      await call('startDownload', { volumeId }, 'Downloading');
-    },
-    async stopDownload(volumeId) {
-      await call('stopDownload', { volumeId }, 'Stopping the download');
-    },
-    async removeVolume(volumeId) {
-      await call('removeVolume', { volumeId }, 'Removing');
-    },
-    async offload(volumeId) {
-      await call('offload', { volumeId }, 'Offloading');
-    },
-    isOffloaded: async (volumeId) =>
-      await call('isOffloaded', { volumeId }, 'whether it is offloaded'),
-    offloadFrees: async (volumeId) =>
-      await call('offloadFrees', { volumeId }, 'what offloading frees'),
-    storage: async () => await call('storage', {}, 'Storage'),
-    setStorageCap: async (cap) =>
-      await call('setStorageCap', { cap }, 'Setting the cap'),
-    clearStorage: async () =>
-      await call('clearStorage', {}, 'Clearing Storage'),
-    offloadFolder: async () =>
-      await call('offloadFolder', {}, 'the offload folder'),
-    chooseOffloadFolder: async () =>
-      await call('chooseOffloadFolder', {}, 'Choosing a folder'),
-    clearOffloadFolder: async () =>
-      await call('clearOffloadFolder', {}, 'Clearing the offload folder'),
-    assistantKey: async () => await call('assistantKey', {}, 'the key'),
-    setAssistantKey: async (key) =>
-      await call('setAssistantKey', { key }, 'Saving the key'),
-    removeAssistantKey: async () =>
-      await call('removeAssistantKey', {}, 'Removing the key')
-  };
+  return clientOf(APP_OPERATIONS, send, `${origin}/api`);
 }

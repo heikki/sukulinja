@@ -59,7 +59,7 @@ function dataset(views: Array<VolumesView | 'fail' | Promise<VolumesView>>) {
       if (next === 'fail') throw new ApiError('Astia failed.');
       return await next;
     },
-    async unlistBook(volumeId: string) {
+    async unlistBook({ volumeId }: { volumeId: string }) {
       unlisted.push(volumeId);
       return await Promise.resolve([]);
     }
@@ -182,9 +182,9 @@ test("a row's action is done, then the view asked for again", async () => {
   await volumes.remove('1');
   await volumes.unlist('1');
   expect(app.calls).toEqual([
-    { name: 'startDownload', args: ['1'] },
-    { name: 'offload', args: ['1'] },
-    { name: 'removeVolume', args: ['1'] }
+    { name: 'startDownload', input: { volumeId: '1' } },
+    { name: 'offload', input: { volumeId: '1' } },
+    { name: 'removeVolume', input: { volumeId: '1' } }
   ]);
   expect(unlisted).toEqual(['1']);
   expect(asked()).toBe(4);

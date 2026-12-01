@@ -83,12 +83,14 @@ export const CITATION_OPERATIONS = {
   // A person's church-book references, a line as each one's Links
   // resolve.
   personLinks: streams<{ personId: number }, CitationLinks>(
+    'Links',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
   // Saves a Conversion: the reference's Links, resolved again.
   convert: answers<{ citationId: number; at: ConversionTarget }, CitationLinks>(
+    'Placing the entry',
     '{ citationId, at: { volumeId, image, box } }',
     ({ citationId, at }) => {
       const target = conversionTargetOf(at);
@@ -101,6 +103,7 @@ export const CITATION_OPERATIONS = {
   // Takes back the reference's Box at `at`, a Conversion's or a Match's: its
   // Links, resolved again.
   discard: answers<{ citationId: number; at: BoxAt }, CitationLinks>(
+    'Discard',
     '{ citationId, at: { volumeId, image } }',
     ({ citationId, at }) => {
       const boxAt = boxAtOf(at);
@@ -114,6 +117,7 @@ export const CITATION_OPERATIONS = {
   // in place of the one it's `replacing` (ADR-0037): them as the Volume's
   // citations list them, in the order named.
   citeEntry: answers<{ at: EntryTarget; people: InEntry[] }, VolumeCitation[]>(
+    'Citing',
     '{ at: { volumeId, image, fileId, box, event, text?, fields?, ticked?, replacing? }, people: [{ personId, role? }] }',
     (body) => {
       const at = entryTargetOf(body.at);
@@ -124,6 +128,7 @@ export const CITATION_OPERATIONS = {
 
   // What an Entry would do to the tree, as its Entry pane lists it (ADR-0033).
   entryOffers: answers<EntryAsked, EntryLines>(
+    'the lines',
     '{ volumeId, event, people: [{ personId, role? }], fields }',
     entryAskedOf
   ),
@@ -131,6 +136,7 @@ export const CITATION_OPERATIONS = {
   // Changes an Entry as a whole, or refuses all of it (ADR-0026): its
   // Citations as the Volume's citations list them.
   editEntry: answers<{ entryId: number; edit: EntryEdit }, VolumeCitation[]>(
+    'Saving',
     '{ entryId, edit: { at?, event?, text?, people?, fields?, ticked? } }',
     ({ entryId, edit }) => {
       const read = entryEditOf(edit);
@@ -141,6 +147,7 @@ export const CITATION_OPERATIONS = {
   // Puts what a Citation says: its Entry's, for everyone citing it, else
   // its own.
   retext: answers<{ citationId: number; text: string | null }, undefined>(
+    'Saving',
     '{ citationId, text }',
     ({ citationId, text }) => {
       const read = optionalString(text);
@@ -152,12 +159,14 @@ export const CITATION_OPERATIONS = {
 
   // Deletes an Entry with all its Citations.
   deleteEntry: answers<{ entryId: number }, undefined>(
+    'Deleting',
     '{ entryId }',
     ({ entryId }) => (isId(entryId) ? { entryId } : null)
   ),
 
   // Deletes a Citation made in the app.
   uncite: answers<{ citationId: number }, undefined>(
+    'Deleting',
     '{ citationId }',
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
@@ -167,7 +176,7 @@ export const CITATION_OPERATIONS = {
   support: answers<
     { citationId: number; factId: number; on: boolean },
     CitationRow
-  >('{ citationId, factId, on }', ({ citationId, factId, on }) =>
+  >('Saving', '{ citationId, factId, on }', ({ citationId, factId, on }) =>
     isId(citationId) && isId(factId) && typeof on === 'boolean'
       ? { citationId, factId, on }
       : null
@@ -179,17 +188,21 @@ export const CITATION_OPERATIONS = {
   findAllOnImage: answers<
     { citationIds: number[]; at: BoxAt; model: ClaudeModel },
     VisionPageTry
-  >('{ citationIds, at: { volumeId, image }, model }', (asked) => {
-    const { citationIds, model } = asked;
-    const at = boxAtOf(asked.at);
-    return Array.isArray(citationIds) &&
-      citationIds.length > 0 &&
-      citationIds.every(isId) &&
-      at !== null &&
-      isClaudeModel(model)
-      ? { citationIds, at, model }
-      : null;
-  }),
+  >(
+    'Vision Match',
+    '{ citationIds, at: { volumeId, image }, model }',
+    (asked) => {
+      const { citationIds, model } = asked;
+      const at = boxAtOf(asked.at);
+      return Array.isArray(citationIds) &&
+        citationIds.length > 0 &&
+        citationIds.every(isId) &&
+        at !== null &&
+        isClaudeModel(model)
+        ? { citationIds, at, model }
+        : null;
+    }
+  ),
 
   // Reads how the Volume, `volume` by its label, numbers its pages, with
   // the vision model `model`, and saves the Page numbers read as Page
@@ -199,6 +212,7 @@ export const CITATION_OPERATIONS = {
     { volumeId: string; volume: string; model: ClaudeModel; fresh: boolean },
     VisionSurvey
   >(
+    'Page survey',
     '{ volumeId, volume, model, fresh }',
     ({ volumeId, volume, model, fresh }) =>
       isName(volumeId) &&
@@ -216,20 +230,25 @@ export const CITATION_OPERATIONS = {
   locateVolume: streams<
     { volumeId: string; volume: string; model: ClaudeModel },
     VolumeLocating
-  >('{ volumeId, volume, model }', ({ volumeId, volume, model }) =>
-    isName(volumeId) && isName(volume) && isClaudeModel(model)
-      ? { volumeId, volume, model }
-      : null
+  >(
+    'Vision Match',
+    '{ volumeId, volume, model }',
+    ({ volumeId, volume, model }) =>
+      isName(volumeId) && isName(volume) && isClaudeModel(model)
+        ? { volumeId, volume, model }
+        : null
   ),
 
   // The Volumes a reference can be put in.
   volumeChoices: answers<{ citationId: number }, VolumeChoices>(
+    'the Volumes',
     '{ citationId }',
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
 
   // The dataset's people citing a Volume, wherever its Links put them.
   volumeCitations: answers<{ volumeId: string }, VolumeCitation[]>(
+    "the Volume's citations",
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),
@@ -239,6 +258,7 @@ export const CITATION_OPERATIONS = {
   // numbered, by `volume`, its label; and what's known of its numbering.
   // Page pins are the data folder's, for every dataset.
   volumePages: answers<{ volumeId: string; volume: string }, VolumePages>(
+    "the Volume's pages",
     '{ volumeId, volume }',
     ({ volumeId, volume }) =>
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
@@ -257,6 +277,7 @@ export const CITATION_OPERATIONS = {
     },
     VolumePages
   >(
+    'the page',
     '{ volumeId, volume, image, pages }',
     ({ volumeId, volume, image, pages }) =>
       isName(volumeId) &&
@@ -270,6 +291,7 @@ export const CITATION_OPERATIONS = {
   // Takes every Page pin of the Volume away, hand or the vision model's,
   // so its pages are counted as its book is numbered: its pages then.
   clearVolumePages: answers<{ volumeId: string; volume: string }, VolumePages>(
+    "the Volume's pages",
     '{ volumeId, volume }',
     ({ volumeId, volume }) =>
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
@@ -281,20 +303,24 @@ export const CITATION_OPERATIONS = {
   markPages: answers<
     { volumeId: string; volume: string; as: PageMark | null },
     PageNumbering
-  >('{ volumeId, volume, as }', ({ volumeId, volume, as }) =>
-    isName(volumeId) &&
-    isName(volume) &&
-    (as === null || as === 'checked' || as === 'none')
-      ? { volumeId, volume, as }
-      : null
+  >(
+    'Marking the pages',
+    '{ volumeId, volume, as }',
+    ({ volumeId, volume, as }) =>
+      isName(volumeId) &&
+      isName(volume) &&
+      (as === null || as === 'checked' || as === 'none')
+        ? { volumeId, volume, as }
+        : null
   ),
 
   // The archives the dataset's church books are in, most cited first.
-  archives: asksNothing<ChurchBookArchive[]>(),
+  archives: asksNothing<ChurchBookArchive[]>('the church books'),
 
   // How many of the dataset's Citations link into each of a parish
   // archive's Volumes, by Volume id; one with none is left out.
   archiveCitations: answers<{ archiveId: string }, Record<string, number>>(
+    "the parish's citations",
     '{ archiveId }',
     ({ archiveId }) => (isName(archiveId) ? { archiveId } : null)
   ),
@@ -302,6 +328,7 @@ export const CITATION_OPERATIONS = {
   // What Astia says of a Volume, in one answer: its Images and its
   // archive.
   volume: answers<{ volumeId: string }, VolumeContents>(
+    'the Volume',
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),
@@ -309,6 +336,7 @@ export const CITATION_OPERATIONS = {
   // Switches the Volume, `volume` by its label, to Astia's new filming:
   // its Images' viewer URLs.
   switchFilming: answers<{ volumeId: string; volume: string }, string[]>(
+    'Switching',
     '{ volumeId, volume }',
     ({ volumeId, volume }) =>
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null

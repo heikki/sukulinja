@@ -307,7 +307,7 @@ export function openViewer(
   // Volume changes.
   async function loadVolume(volumeId: string) {
     const shown = await volumeReq.run(
-      async (signal) => await api.volume(volumeId, signal)
+      async (signal) => await api.volume({ volumeId }, signal)
     );
     if (shown === undefined) return;
     archive.set(shown?.archive ?? null);
@@ -321,7 +321,7 @@ export function openViewer(
   async function loadCitations(volumeId: string) {
     const [rows] = await Promise.all([
       citationsReq.run(
-        async (signal) => await api.volumeCitations(volumeId, signal)
+        async (signal) => await api.volumeCitations({ volumeId }, signal)
       ),
       pages.load(volumeId)
     ]);
@@ -593,7 +593,8 @@ export function openViewer(
     const shown = volume.get();
     const opened = source.get();
     if (shown === null || !oldFilming.get()) return;
-    const urls = await api.switchFilming(shown.id, shown.label);
+    const at = { volumeId: shown.id, volume: shown.label };
+    const urls = await api.switchFilming(at);
     filming.switched();
     if (volume.get()?.id !== shown.id) return;
     files = urls;

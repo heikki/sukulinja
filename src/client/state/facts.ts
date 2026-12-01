@@ -52,13 +52,13 @@ export function openFacts(
       void loadPlaces();
     },
     async add(fact) {
-      await after(api.addFact(person(), fact));
+      await after(api.addFact({ personId: person(), fact }));
     },
     async edit(factId, fields) {
-      await after(api.editFact(person(), factId, fields));
+      await after(api.editFact({ personId: person(), factId, fields }));
     },
     async remove(factId) {
-      await after(api.deleteFact(person(), factId));
+      await after(api.deleteFact({ personId: person(), factId }));
     }
   };
 }

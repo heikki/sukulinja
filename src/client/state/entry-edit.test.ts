@@ -70,7 +70,7 @@ async function until(done: () => boolean) {
 
 // The Entry's Citations, as the Volume's citations list them now.
 async function entryNow(entryId: number) {
-  const rows = await api!.volumeCitations(VOLUME);
+  const rows = await api!.volumeCitations({ volumeId: VOLUME });
   return rows
     .filter((r) => r.citation.entryId === entryId)
     .map((r) => ({
@@ -85,8 +85,8 @@ async function entryNow(entryId: number) {
 // The child selected, open on their Citation of an Entry on Image 12,
 // which names their mother too.
 async function viewing() {
-  const made = await api!.citeEntry(
-    {
+  const made = await api!.citeEntry({
+    at: {
       volumeId: VOLUME,
       image: 12,
       fileId: `${VOLUME}-f12`,
@@ -96,11 +96,11 @@ async function viewing() {
       fields: NO_FIELDS,
       ticked: []
     },
-    [
+    people: [
       { personId: 1, role: 'CHIL' },
       { personId: 2, role: 'MOTH' }
     ]
-  );
+  });
   const child = made[0]!;
   const state = openAppState(api!);
   state.chart.select(1);
@@ -168,7 +168,9 @@ test("a Role changed keeps the person's Citation, and the viewer on it", async (
   ]);
   expect(viewer.entryForm.anew.get()).toBe(false);
   await viewer.save();
-  const rows: VolumeCitation[] = await api!.volumeCitations(VOLUME);
+  const rows: VolumeCitation[] = await api!.volumeCitations({
+    volumeId: VOLUME
+  });
   expect(
     rows
       .filter((r) => r.citation.entryId === entryId)
@@ -188,7 +190,7 @@ test('another child saves a new Entry in place of it, the viewer on the Image (A
   expect(viewer.entryForm.anew.get()).toBe(true);
   await viewer.save();
   expect(await entryNow(entryId)).toEqual([]);
-  const rows = await api!.volumeCitations(VOLUME);
+  const rows = await api!.volumeCitations({ volumeId: VOLUME });
   expect(
     rows
       .filter((r) => r.citation.entryId !== null)
@@ -214,8 +216,8 @@ test('an edit refused changes nothing', async () => {
     message: 'Name someone in the entry.'
   });
   // Someone with a Citation of another entry on the Image.
-  await api!.citeEntry(
-    {
+  await api!.citeEntry({
+    at: {
       volumeId: VOLUME,
       image: 12,
       fileId: `${VOLUME}-f12`,
@@ -225,8 +227,8 @@ test('an edit refused changes nothing', async () => {
       fields: NO_FIELDS,
       ticked: []
     },
-    [{ personId: 4, role: 'CHIL' }]
-  );
+    people: [{ personId: 4, role: 'CHIL' }]
+  });
   viewer.cancel();
   viewer.editEntry();
   viewer.entryForm.setText('Kaste 2.2.1790');
@@ -258,7 +260,7 @@ test("whom the edited Entry can't name: those named, and those with another Cita
   const { viewer, child } = await viewing();
   // The mother's own baptism marked on the Image too, at another Box, as
   // confirming a Match there does.
-  const [own] = (await api!.person(2)).citations;
+  const [own] = (await api!.person({ personId: 2 })).citations;
   const { link } = child;
   if (link.precision !== 'entry') throw new Error('The Entry has a Box.');
   const below = { ...BOX, top: BOX.top + 2 * BOX.height };
@@ -339,7 +341,7 @@ test("the Entry pane lists what the Entry's dates would do, and Save does those 
   form.setTick('CHR add', false);
   await viewer.save();
 
-  const details = await api!.person(1);
+  const details = await api!.person({ personId: 1 });
   const facts = details.facts.map((f) => [f.tag, f.date]);
   expect(facts).toEqual([['BIRT', '30 JAN 1790']]);
   const cited = details.citations.find((c) => c.id === child.citation.id);
@@ -402,8 +404,10 @@ test('a save after the tree changed under its lines is refused, those shown bein
   viewer.entryForm.setField('lifeDate', '1.2.1790');
   await until(() => viewer.entryForm.offers.get().length > 0);
   // Meanwhile the tree changes: the mother's own baptism retyped.
-  const own = (await api!.person(2)).citations.find((c) => c.entryId === null);
-  await api!.retext(own!.id, 'Maria, kastettu');
+  const own = (await api!.person({ personId: 2 })).citations.find(
+    (c) => c.entryId === null
+  );
+  await api!.retext({ citationId: own!.id, text: 'Maria, kastettu' });
   expect(await viewer.save().catch((err: unknown) => err)).toMatchObject({
     message: 'The tree has changed since; look at the list again.'
   });

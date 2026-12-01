@@ -71,7 +71,7 @@ export function volumePagesOf(
       if (v === null) return;
       const at = { volumeId: v.id, volume: v.label, image: image.get() };
       req.stop();
-      pages.set(await api.setImagePage(at, set));
+      pages.set(await api.setImagePage({ ...at, pages: set }));
       await reload(v.id);
     },
     // Takes every page read or set in the Volume away, its pages then

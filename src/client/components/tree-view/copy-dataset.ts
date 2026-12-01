@@ -53,10 +53,10 @@ class CopyDatasetElement extends LitElement {
   private async copy() {
     if (this.name.trim() === '') return;
     await this.asking.run(async () => {
-      const info = await this.state.api.copyToNewDataset(
-        this.name.trim(),
-        this.personIds
-      );
+      const info = await this.state.api.copyToNewDataset({
+        name: this.name.trim(),
+        personIds: this.personIds
+      });
       window.location.assign(`/d/${info.slug}/`);
     });
   }

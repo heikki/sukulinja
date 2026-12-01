@@ -48,11 +48,12 @@ function changeOf(value: unknown): ReminderChange | null {
 
 export const REMINDER_OPERATIONS = {
   // Every Reminder, newest first, open or done.
-  reminders: asksNothing<Reminder[]>(),
+  reminders: asksNothing<Reminder[]>('Reminders'),
 
   // Writes a Reminder on the target, or with `on` null, on nothing: it as
   // stored.
   remind: answers<{ text: string; on: ReminderTarget | null }, Reminder>(
+    'Saving the Reminder',
     '{ text, on }',
     ({ text, on }) => {
       const target = on === null ? null : targetOf(on);
@@ -65,6 +66,7 @@ export const REMINDER_OPERATIONS = {
   // Changes a Reminder's text, or marks it done or open again: it as
   // stored.
   changeReminder: answers<{ id: number; change: ReminderChange }, Reminder>(
+    'Saving the Reminder',
     '{ id, change: { text?, done? } }',
     ({ id, change }) => {
       const read = changeOf(change);
@@ -72,7 +74,9 @@ export const REMINDER_OPERATIONS = {
     }
   ),
 
-  deleteReminder: answers<{ id: number }, undefined>('{ id }', ({ id }) =>
-    isId(id) ? { id } : null
+  deleteReminder: answers<{ id: number }, undefined>(
+    'Deleting the Reminder',
+    '{ id }',
+    ({ id }) => (isId(id) ? { id } : null)
   )
 };

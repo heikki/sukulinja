@@ -257,7 +257,10 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
   // now on; the person's Links are resolved again.
   private async link(spelling: string, archive: ChurchBookArchive) {
     await this.linking.run(async () => {
-      await this.state.app.linkSpelling(spelling, archive.archiveId);
+      await this.state.app.linkSpelling({
+        spelling,
+        archiveId: archive.archiveId
+      });
       this.finding = null;
       await this.state.selected.refresh();
     });

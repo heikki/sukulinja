@@ -97,7 +97,9 @@ test('every estimate on the Image is looked for at once, one per record', async 
     of: 2
   });
   await searching;
-  expect(api.asked).toContain('vision all 7,9 on 18 claude-haiku-5-5');
+  expect(api.inputsOf('findAllOnImage')).toMatchObject([
+    { citationIds: [7, 9], at: { image: 18 }, model: 'claude-haiku-5-5' }
+  ]);
   expect(viewer.visionBatch.get()).toMatchObject({
     tries: [{ tried: { missed: null } }, { tried: { missed: 'no box' } }],
     took: { readings: 3, seconds: 9 },
@@ -111,8 +113,8 @@ test('its Matches are undone together', async () => {
   const { viewer, api } = await viewing(PAGE);
   await viewer.findAllByVision('claude-haiku-5-5');
   await viewer.undoVisionBatch();
-  expect(api.asked.filter((a) => a.startsWith('discard'))).toEqual([
-    'discard 7 201/21'
+  expect(api.inputsOf('discard')).toMatchObject([
+    { citationId: 7, at: { volumeId: '201', image: 21 } }
   ]);
   expect(viewer.visionBatch.get()).toBeNull();
 });
@@ -166,11 +168,17 @@ test("a Volume's estimates are located as the server goes, then told by its cita
     of: 3
   });
   await searching;
-  expect(api.asked.filter((a) => /^(?:locate|citations)/.test(a))).toEqual([
-    'citations 201',
-    'locate 201 claude-haiku-5-5',
-    'citations 201',
-    'citations 201'
+  const located = api.calls.filter((c) =>
+    ['volumeCitations', 'locateVolume'].includes(c.name)
+  );
+  expect(located.map((c) => c.name)).toEqual([
+    'volumeCitations',
+    'locateVolume',
+    'volumeCitations',
+    'volumeCitations'
+  ]);
+  expect(api.inputsOf('locateVolume')).toMatchObject([
+    { volumeId: '201', model: 'claude-haiku-5-5' }
   ]);
   expect(viewer.visionBatch.get()).toMatchObject({
     tries: [
@@ -220,8 +228,9 @@ test("a Volume's page survey runs alone, to try it", async () => {
   viewer.open({ citation: CITATION, link: ESTIMATE });
   await Bun.sleep(0);
   await viewer.surveyPagesByVision('claude-haiku-5-5');
-  expect(api.asked.filter((a) => /^(?:survey|vision)/.test(a))).toEqual([
-    'survey 201 claude-haiku-5-5 fresh'
+  expect(api.inputsOf('findAllOnImage')).toEqual([]);
+  expect(api.inputsOf('surveyPages')).toMatchObject([
+    { volumeId: '201', model: 'claude-haiku-5-5', fresh: true }
   ]);
   expect(viewer.visionBatch.get()).toMatchObject({
     scope: 'survey',

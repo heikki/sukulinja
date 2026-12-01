@@ -1,8 +1,12 @@
 import { expect, test } from 'bun:test';
 
 import { ApiError } from '@/client/dataset-api';
+import type { DatasetApi } from '@/client/dataset-api';
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
-import type { MemoryDataset } from '@/client/dataset-api/memory';
+import type {
+  MemoryDataset,
+  MemoryDatasetApi
+} from '@/client/dataset-api/memory';
 import type {
   CitationRow,
   Link,
@@ -100,8 +104,15 @@ async function opened(given = data()) {
   return { api, data: given, viewer: state.viewer };
 }
 
-function asked(api: { asked: string[] }, prefix: string) {
-  return api.asked.filter((a) => a.startsWith(prefix));
+// The Volumes the calls by that name were made for, in order.
+function asked(api: MemoryDatasetApi, name: keyof DatasetApi) {
+  return api
+    .inputsOf(name)
+    .map((input) =>
+      typeof input === 'string'
+        ? input
+        : (input as { volumeId: string }).volumeId
+    );
 }
 
 test('showing a re-scanned Volume asks about it, once while shown', async () => {
@@ -112,7 +123,7 @@ test('showing a re-scanned Volume asks about it, once while shown', async () => 
     stale: STALE
   });
   await viewer.imageFailed();
-  expect(asked(api, 'rescan')).toEqual(['rescan 301']);
+  expect(asked(api, 'volumeRescan')).toEqual(['301']);
 });
 
 test('an Image failing asks again when showing the Volume got no answer', async () => {
@@ -148,11 +159,11 @@ test('switching takes the new filming, and follows the Link resolved anew', asyn
     { citationId: 1, links: [onImage('301', 232, 'estimated')] }
   ];
   await viewer.switchFilming();
-  expect(asked(api, 'switch')).toEqual(['switch 301']);
+  expect(asked(api, 'switchFilming')).toEqual(['301']);
   expect(viewer.rescan.get()).toBeNull();
   expect(viewer.oldFilming.get()).toBe(false);
   expect(viewer.count.get()).toBe(434);
-  expect(asked(api, 'citations 301')).toHaveLength(2);
+  expect(asked(api, 'volumeCitations')).toHaveLength(2);
   expect(viewer.source.get()?.link?.certainty).toBe('estimated');
   expect(viewer.image.get()).toBe(232);
 });
@@ -165,16 +176,12 @@ test('Not now keeps the filming shown, until the Volume is shown again', async (
   expect(viewer.oldFilming.get()).toBe(true);
   await viewer.imageFailed();
   expect(viewer.rescan.get()).toBeNull();
-  expect(asked(api, 'switch')).toEqual([]);
+  expect(asked(api, 'switchFilming')).toEqual([]);
   viewer.changeVolume({ id: '302', label: 'I Ab:302', years: null });
   viewer.changeVolume({ id: '301', label: 'I Ab:301', years: null });
   await settle();
   expect(viewer.rescan.get()).not.toBeNull();
-  expect(asked(api, 'rescan')).toEqual([
-    'rescan 301',
-    'rescan 302',
-    'rescan 301'
-  ]);
+  expect(asked(api, 'volumeRescan')).toEqual(['301', '302', '301']);
 });
 
 test('the question comes back when asked, until switched', async () => {

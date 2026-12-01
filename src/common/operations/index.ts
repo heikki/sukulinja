@@ -37,4 +37,4 @@ export type {
 } from './entries';
 export { APP_OPERATIONS } from './app';
 export type { AppOperations } from './app';
-export type { AnyOperation, InputOf, OutputOf } from './operation';
+export type { AnyOperation, InputOf, Nothing, OutputOf } from './operation';

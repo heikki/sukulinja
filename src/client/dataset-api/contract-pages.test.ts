@@ -1,5 +1,6 @@
-// The memory fake counts a Volume's pages as the server does: the same
-// calls answer the same against both.
+// A Volume's page numbers, as the app's server sets them, marks them and
+// locks them. The memory fake counts a Volume's pages from its pins the
+// same way the server does.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -29,78 +30,68 @@ afterEach(async () => {
   await served?.close();
 });
 
-test("a Volume's pages, set by hand and cleared, as the memory fake counts them", async () => {
-  const fake = memoryDatasetApi({
-    volumes: { [VOLUME]: { images: IMAGES, citations: [] } }
-  });
+test("a Volume's pages, set by hand and cleared", async () => {
   const at = { volumeId: VOLUME, volume: VOLUMES['juva-1'] };
   const counted = await api!.volumePages(at);
   expect(counted.images.slice(0, 2)).toEqual([
     { image: 1, pages: [1], by: null },
     { image: 2, pages: [2], by: null }
   ]);
-  expect(await fake.volumePages(at)).toEqual(counted);
   const set = { ...at, image: 5 };
-  const served = await api!.setImagePage(set, [40]);
+  const served = await api!.setImagePage({ ...set, pages: [40] });
   expect(served.images.slice(3, 7)).toEqual([
     { image: 4, pages: [39], by: null },
     { image: 5, pages: [40], by: 'hand' },
     { image: 6, pages: [41], by: null },
     { image: 7, pages: [42], by: null }
   ]);
-  expect(await fake.setImagePage(set, [40])).toEqual(served);
-  expect(await fake.setImagePage({ ...set, image: 7 }, [])).toEqual(
-    await api!.setImagePage({ ...set, image: 7 }, [])
-  );
   const cleared = await api!.clearVolumePages(at);
   expect(cleared.images[4]).toEqual({ image: 5, pages: [5], by: null });
-  expect(await fake.clearVolumePages(at)).toEqual(cleared);
 });
 
-test("one page typed stays one, though the Volume's other pins are a spread's two, as the memory fake sets it", async () => {
-  const fake = memoryDatasetApi({
-    volumes: { [VOLUME]: { images: IMAGES, citations: [] } }
-  });
+test('the memory fake counts the pages from the pins as the server does', async () => {
   const at = { volumeId: VOLUME, volume: VOLUMES['juva-1'] };
-  const spread = { ...at, image: 3 };
-  await api!.setImagePage(spread, [4, 5]);
-  await fake.setImagePage(spread, [4, 5]);
-  const served = await api!.setImagePage({ ...at, image: 10 }, [12]);
+  await api!.setImagePage({ ...at, image: 3, pages: [4, 5] });
+  const served = await api!.setImagePage({ ...at, image: 10, pages: [12] });
+  const pins = served.images.flatMap(({ image, pages, by }) =>
+    by === 'hand' ? [{ image, pages, by }] : []
+  );
+  const fake = memoryDatasetApi({
+    volumes: { [VOLUME]: { images: IMAGES, citations: [], pins } }
+  });
+  expect(await fake.volumePages(at)).toEqual(served);
+});
+
+test("one page typed stays one, though the Volume's other pins are a spread's two", async () => {
+  const at = { volumeId: VOLUME, volume: VOLUMES['juva-1'] };
+  await api!.setImagePage({ ...at, image: 3, pages: [4, 5] });
+  const served = await api!.setImagePage({ ...at, image: 10, pages: [12] });
   expect(served.images[9]).toEqual({ image: 10, pages: [12], by: 'hand' });
-  expect(await fake.setImagePage({ ...at, image: 10 }, [12])).toEqual(served);
 });
 
-test("a Volume's page numbers marked, and locked, as the memory fake marks them", async () => {
-  const fake = memoryDatasetApi({
-    volumes: { [VOLUME]: { images: IMAGES, citations: [] } }
-  });
+test("a Volume's page numbers marked as none are locked until the mark is taken off", async () => {
   const at = { volumeId: VOLUME, volume: VOLUMES['juva-1'] };
-  expect(await api!.markPages(at, 'none')).toBe('none');
-  expect(await fake.markPages(at, 'none')).toBe('none');
+  expect(await api!.markPages({ ...at, as: 'none' })).toBe('none');
   const none = await api!.volumePages(at);
   expect(none.images[0]).toEqual({ image: 1, pages: [], by: null });
+  const fake = memoryDatasetApi({
+    volumes: { [VOLUME]: { images: IMAGES, citations: [], mark: 'none' } }
+  });
   expect(await fake.volumePages(at)).toEqual(none);
-  const set = { ...at, image: 5 };
-  expect(api!.setImagePage(set, [40])).rejects.toThrow(ApiError);
-  expect(fake.setImagePage(set, [40])).rejects.toThrow(ApiError);
-  expect(await fake.markPages(at, null)).toEqual(
-    await api!.markPages(at, null)
-  );
+  const set = { ...at, image: 5, pages: [40] };
+  expect(api!.setImagePage(set)).rejects.toThrow(ApiError);
+  expect(await api!.markPages({ ...at, as: null })).toBe('counted');
 });
 
-test('two Images set to have no page skip those between, a page set there splitting the run, as the memory fake skips them', async () => {
-  const fake = memoryDatasetApi({
-    volumes: { [VOLUME]: { images: IMAGES, citations: [] } }
-  });
+test('two Images set to have no page skip those between, and a page set there splits the run', async () => {
   const at = { volumeId: VOLUME, volume: VOLUMES['juva-1'] };
-  async function both(image: number, pages: number[] | null) {
-    const served = await api!.setImagePage({ ...at, image }, pages);
-    expect(await fake.setImagePage({ ...at, image }, pages)).toEqual(served);
+  async function set(image: number, pages: number[] | null) {
+    const served = await api!.setImagePage({ ...at, image, pages });
     return served.images.filter((p) => p.image >= 2 && p.image <= 10);
   }
-  await both(3, []);
+  await set(3, []);
   const run = { from: 3, to: 9 };
-  expect(await both(9, [])).toEqual([
+  expect(await set(9, [])).toEqual([
     { image: 2, pages: [2], by: null },
     { image: 3, pages: [], by: 'hand', skipped: run },
     ...[4, 5, 6, 7, 8].map((image) => ({
@@ -112,7 +103,7 @@ test('two Images set to have no page skip those between, a page set there splitt
     { image: 9, pages: [], by: 'hand', skipped: run },
     { image: 10, pages: [3], by: null }
   ]);
-  const split = await both(6, [40]);
+  const split = await set(6, [40]);
   expect(split.map((p) => [p.image, p.pages, p.by, p.skipped])).toEqual([
     [2, [39], null, undefined],
     [3, [], 'hand', { from: 3, to: 5 }],

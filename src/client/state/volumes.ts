@@ -174,7 +174,7 @@ export function openVolumes({
   async function askFrees(volumeId: string) {
     if (frees.get().has(volumeId)) return;
     frees.set(new Map(frees.get()).set(volumeId, null));
-    const freed = await app.offloadFrees(volumeId).catch(() => null);
+    const freed = await app.offloadFrees({ volumeId }).catch(() => null);
     frees.set(new Map(frees.get()).set(volumeId, freed));
   }
 
@@ -204,27 +204,27 @@ export function openVolumes({
     },
     startDownload: async (id) => {
       await run(async () => {
-        await app.startDownload(id);
+        await app.startDownload({ volumeId: id });
       });
     },
     stopDownload: async (id) => {
       await run(async () => {
-        await app.stopDownload(id);
+        await app.stopDownload({ volumeId: id });
       });
     },
     offload: async (id) => {
       await run(async () => {
-        await app.offload(id);
+        await app.offload({ volumeId: id });
       });
     },
     remove: async (id) => {
       await run(async () => {
-        await app.removeVolume(id);
+        await app.removeVolume({ volumeId: id });
       });
     },
     unlist: async (id) => {
       await run(async () => {
-        await api.unlistBook(id);
+        await api.unlistBook({ volumeId: id });
       });
     },
     askFrees,

@@ -16,6 +16,9 @@ export type AnswerKind = 'json' | 'lines';
 
 export interface Operation<In, Out, Kind extends AnswerKind = AnswerKind> {
   answer: Kind;
+  // What the operation does, in the person's words. A refusal that has no
+  // words of its own says that this failed.
+  doing: string;
   // The body expected, for the person reading why a request was refused.
   expects: string;
   read: Reader<In>;
@@ -25,23 +28,27 @@ export interface Operation<In, Out, Kind extends AnswerKind = AnswerKind> {
 
 // Answers one JSON value, or none for `void`.
 export function answers<In, Out>(
+  doing: string,
   expects: string,
   read: Reader<In>
 ): Operation<In, Out, 'json'> {
-  return { answer: 'json', expects, read };
+  return { answer: 'json', doing, expects, read };
 }
 
 // Answers a line at a time, as it's found.
 export function streams<In, Line>(
+  doing: string,
   expects: string,
   read: Reader<In>
 ): Operation<In, Line, 'lines'> {
-  return { answer: 'lines', expects, read };
+  return { answer: 'lines', doing, expects, read };
 }
 
 // One taking nothing.
-export function asksNothing<Out>(): Operation<Nothing, Out, 'json'> {
-  return answers('{}', () => ({}));
+export function asksNothing<Out>(
+  doing: string
+): Operation<Nothing, Out, 'json'> {
+  return answers(doing, '{}', () => ({}));
 }
 
 export type Nothing = Record<string, never>;

@@ -234,11 +234,13 @@ test('show keeps to the Images Astia lists, once it has said how many', async ()
   expect(viewer.image.get()).toBe(40);
   viewer.show(0);
   expect(viewer.image.get()).toBe(1);
-  expect(api.asked.filter((a) => a.endsWith(' 201'))).toEqual([
-    'volume 201',
-    'citations 201',
-    'pages 201',
-    'rescan 201'
+  expect(api.calls.map((c) => c.name)).toEqual([
+    'person',
+    'personLinks',
+    'volume',
+    'volumeCitations',
+    'volumePages',
+    'volumeRescan'
   ]);
 });
 
@@ -351,7 +353,7 @@ test('changing the Volume only shows it, and its own Volume goes back to the Lin
   expect(viewer.away.get()).toBe(true);
   viewer.changeVolume(CHOICE_201);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['201', 18]);
-  expect(api.asked.filter((a) => a.startsWith('convert'))).toEqual([]);
+  expect(api.inputsOf('convert')).toEqual([]);
 });
 
 test('a source with no Link opens on no Volume, and Cancel stays where the Box was', async () => {
@@ -370,7 +372,7 @@ test('a source with no Link opens on no Volume, and Cancel stays where the Box w
   viewer.cancel();
   expect(viewer.pending.get()).toBe(null);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 7]);
-  expect(api.asked.filter((a) => a.startsWith('convert'))).toEqual([]);
+  expect(api.inputsOf('convert')).toEqual([]);
 });
 
 test('placing a Box puts the source there, pending, and Cancel goes back to the Link', async () => {
@@ -475,7 +477,9 @@ test("editing a Match's Box starts from it, and Save sends the Box", async () =>
   viewer.setBox(moved);
   expect(viewer.boxHere.get()).toEqual(moved);
   await viewer.save();
-  expect(api.asked).toContain('convert 21 201/18');
+  expect(api.inputsOf('convert')).toMatchObject([
+    { citationId: 21, at: { volumeId: '201', image: 18 } }
+  ]);
 });
 
 test('a Discard waits to be saved, and takes the Box back where it is', async () => {
@@ -490,12 +494,15 @@ test('a Discard waits to be saved, and takes the Box back where it is', async ()
   viewer.discard();
   await viewer.confirmDiscard();
   await settle();
-  expect(api.asked.slice(-5)).toEqual([
-    'discard 21 201/18',
-    'person 2',
-    'citations 201',
-    'pages 201',
-    'links 2'
+  expect(api.calls.slice(-5).map((c) => c.name)).toEqual([
+    'discard',
+    'person',
+    'volumeCitations',
+    'volumePages',
+    'personLinks'
+  ]);
+  expect(api.inputsOf('discard')).toMatchObject([
+    { citationId: 21, at: { volumeId: '201', image: 18 } }
   ]);
   expect(viewer.discarding.get()).toBe(false);
   expect(viewer.source.get()?.link).toEqual(onImage('201', 20));

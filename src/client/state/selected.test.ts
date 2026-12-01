@@ -83,6 +83,14 @@ async function settle() {
   await Bun.sleep(0);
 }
 
+// The calls that ask for a person's details, and for their Links.
+function personAsked(personId: number) {
+  return { name: 'person', input: { personId } };
+}
+function linksAsked(personId: number) {
+  return { name: 'personLinks', input: { personId } };
+}
+
 // One microtask at a time, until `ready`.
 async function until(ready: () => boolean) {
   for (let turn = 0; turn < 100 && !ready(); turn++) {
@@ -98,7 +106,7 @@ test('select loads the details, then the Links', async () => {
   const done = selected.select(1);
   expect(selected.id.get()).toBe(1);
   await done;
-  expect(api.asked).toEqual(['person 1', 'links 1']);
+  expect(api.calls).toEqual([personAsked(1), linksAsked(1)]);
   expect(selected.details.get()).toBe(MATTI);
   expect([...selected.links.get()]).toEqual([
     [11, { links: [ON_18] }],
@@ -112,14 +120,14 @@ test('selecting the person already selected does nothing', async () => {
   const selected = openSelected(api);
   await selected.select(1);
   await selected.select(1);
-  expect(api.asked).toEqual(['person 1', 'links 1']);
+  expect(api.calls).toEqual([personAsked(1), linksAsked(1)]);
 });
 
 test("selecting again before the first answer drops the first person's", async () => {
   const api = dataset();
   const selected = openSelected(api);
   await Promise.all([selected.select(1), selected.select(2)]);
-  expect(api.asked).toEqual(['person 1', 'person 2', 'links 2']);
+  expect(api.calls).toEqual([personAsked(1), personAsked(2), linksAsked(2)]);
   expect(selected.details.get()).toBe(MARIA);
   expect([...selected.links.get().keys()]).toEqual([21]);
 });
@@ -162,14 +170,12 @@ test("the sources are in the panel's order, with link statuses", async () => {
 test('Links still streaming after the grace show the details, and arrive after', async () => {
   const api = dataset();
   const held = Promise.withResolvers<undefined>();
-  const slow = {
-    ...api,
-    async *personLinks(id: number, signal?: AbortSignal) {
-      await held.promise;
-      yield* api.personLinks(id, signal);
-    }
+  const links = api.personLinks;
+  api.personLinks = async function* (input, signal) {
+    await held.promise;
+    yield* links(input, signal);
   };
-  const selected = openSelected(slow, { grace: 0 });
+  const selected = openSelected(api, { grace: 0 });
   const loading = selected.select(1);
   // Past the grace, timed from the details' answer.
   await Bun.sleep(10);
@@ -186,15 +192,13 @@ test('Links still streaming after the grace show the details, and arrive after',
 test('Links after the grace are shown together, once all are in', async () => {
   const api = dataset();
   const end = Promise.withResolvers<undefined>();
-  const slow = {
-    ...api,
-    async *personLinks(id: number, signal?: AbortSignal) {
-      await Bun.sleep(5);
-      yield* api.personLinks(id, signal);
-      await end.promise;
-    }
+  const links = api.personLinks;
+  api.personLinks = async function* (input, signal) {
+    await Bun.sleep(5);
+    yield* links(input, signal);
+    await end.promise;
   };
-  const selected = openSelected(slow, { grace: 0 });
+  const selected = openSelected(api, { grace: 0 });
   const loading = selected.select(1);
   await Bun.sleep(20);
   // Both are in, past the grace, but the stream hasn't ended.
@@ -228,12 +232,15 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
   ]);
   await settle();
   // a Conversion may have converted the reference (ADR-0016).
-  expect(api.asked).toEqual([
-    'person 1',
-    'links 1',
-    'convert 12 201/19',
-    'person 1',
-    'links 1'
+  expect(api.calls.map((c) => c.name)).toEqual([
+    'person',
+    'personLinks',
+    'convert',
+    'person',
+    'personLinks'
+  ]);
+  expect(api.inputsOf('convert')).toMatchObject([
+    { citationId: 12, at: { volumeId: '201', image: 19 } }
   ]);
   expect(selected.pending.get()).toBe(false);
   // Both in the Volume now, by page.
@@ -256,12 +263,12 @@ test("uncite deletes the Citation and reloads the person's details", async () =>
   data.links[1] = [MATTI_11];
   await selected.uncite(12);
   await settle();
-  expect(api.asked).toEqual([
-    'person 1',
-    'links 1',
-    'uncite 12',
-    'person 1',
-    'links 1'
+  expect(api.calls).toEqual([
+    personAsked(1),
+    linksAsked(1),
+    { name: 'uncite', input: { citationId: 12 } },
+    personAsked(1),
+    linksAsked(1)
   ]);
   const rows = selected.sources
     .get()

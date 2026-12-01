@@ -20,10 +20,11 @@ function inPhotoOf(photoId: unknown, personId: unknown): InPhoto | null {
 export const PHOTO_OPERATIONS = {
   // Every Photo of the dataset, those no one is linked to or tagged in
   // first, then as the import listed them.
-  photos: asksNothing<PhotoRow[]>(),
+  photos: asksNothing<PhotoRow[]>('Photos'),
 
   // Deletes a Photo, its links and its file.
   deletePhoto: answers<{ photoId: number }, undefined>(
+    'Deleting the photo',
     '{ photoId }',
     ({ photoId }) => (isId(photoId) ? { photoId } : null)
   ),
@@ -31,6 +32,7 @@ export const PHOTO_OPERATIONS = {
   // Tags the person in the Photo at `box`, or moves their Tag there; the
   // Photo as it is now.
   tag: answers<InPhoto & { box: Box }, PhotoRow>(
+    'Saving the Tag',
     '{ photoId, personId, box }',
     ({ photoId, personId, box }) => {
       const at = inPhotoOf(photoId, personId);
@@ -41,6 +43,7 @@ export const PHOTO_OPERATIONS = {
 
   // Takes back the person's Tag in the Photo; the Photo as it is now.
   untag: answers<InPhoto, PhotoRow>(
+    'Taking back the Tag',
     '{ photoId, personId }',
     ({ photoId, personId }) => inPhotoOf(photoId, personId)
   ),
@@ -48,6 +51,7 @@ export const PHOTO_OPERATIONS = {
   // Makes the Photo the person's portrait, cropped to their Tag's Box;
   // the Photo as it is now.
   choosePortrait: answers<InPhoto, PhotoRow>(
+    'Choosing the portrait',
     '{ photoId, personId }',
     ({ photoId, personId }) => inPhotoOf(photoId, personId)
   )

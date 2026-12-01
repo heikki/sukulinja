@@ -63,7 +63,7 @@ async function until(done: () => boolean) {
 // The Citations made in the app in the Volume, by whose, where and what
 // they say.
 async function madeNow() {
-  const rows = await api!.volumeCitations(VOLUME).catch(() => []);
+  const rows = await api!.volumeCitations({ volumeId: VOLUME }).catch(() => []);
   return rows
     .filter((r) => r.citation.entryId !== null)
     .map((r) => ({
@@ -79,8 +79,9 @@ async function viewing() {
   const state = openAppState(api!);
   await state.chart.load(() => ({ rootId: 1, selectedId: 1, panned: false }));
   await until(() => state.selected.details.get() !== null);
-  const [reference] = (await api!.person(1)).citations;
-  const link: Link = (await api!.volumeCitations(VOLUME))[0]!.link;
+  const [reference] = (await api!.person({ personId: 1 })).citations;
+  const link: Link = (await api!.volumeCitations({ volumeId: VOLUME }))[0]!
+    .link;
   const source = { citation: reference!, link };
   state.viewer.open(source);
   await until(() => Array.isArray(state.viewer.citations.get()));
@@ -189,8 +190,8 @@ test('opened on an Image with no source, Cancel drops the pending Citation', asy
 });
 
 test('a Discard of a Citation made in the app deletes it, once confirmed', async () => {
-  const [made] = await api!.citeEntry(
-    {
+  const [made] = await api!.citeEntry({
+    at: {
       volumeId: VOLUME,
       image: 20,
       fileId: `${VOLUME}-f20`,
@@ -200,8 +201,8 @@ test('a Discard of a Citation made in the app deletes it, once confirmed', async
       fields: NO_FIELDS,
       ticked: []
     },
-    [{ personId: 1, role: null }]
-  );
+    people: [{ personId: 1, role: null }]
+  });
   const { viewer } = await viewing();
   const citation: CitationRow = made!.citation;
   viewer.open({ citation, link: made!.link });

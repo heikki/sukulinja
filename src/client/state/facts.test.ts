@@ -37,20 +37,24 @@ function opened(down = false) {
 test('saves on the Selected person, then reads their details again', async () => {
   const { api, selected, facts, saved } = opened();
   await selected.select(1);
-  api.asked.length = 0;
-  await facts.add({ ...BLANK, tag: 'BIRT', familyId: null, date: '1761' });
+  api.calls.length = 0;
+  const birth = { ...BLANK, tag: 'BIRT', familyId: null, date: '1761' };
+  await facts.add(birth);
   await facts.edit(7, { ...BLANK, date: '1762' });
   await facts.remove(7);
-  expect(api.asked).toEqual([
-    'add fact 1 BIRT: 1761',
-    'person 1',
-    'links 1',
-    'edit fact 1 7: 1762',
-    'person 1',
-    'links 1',
-    'delete fact 1 7',
-    'person 1',
-    'links 1'
+  expect(api.calls).toEqual([
+    { name: 'addFact', input: { personId: 1, fact: birth } },
+    { name: 'person', input: { personId: 1 } },
+    { name: 'personLinks', input: { personId: 1 } },
+    {
+      name: 'editFact',
+      input: { personId: 1, factId: 7, fields: { ...BLANK, date: '1762' } }
+    },
+    { name: 'person', input: { personId: 1 } },
+    { name: 'personLinks', input: { personId: 1 } },
+    { name: 'deleteFact', input: { personId: 1, factId: 7 } },
+    { name: 'person', input: { personId: 1 } },
+    { name: 'personLinks', input: { personId: 1 } }
   ]);
   expect(saved()).toBe(3);
 });
@@ -63,7 +67,7 @@ test('a refusal is thrown, and nothing is read again', async () => {
     .catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(ApiError);
   expect(saved()).toBe(0);
-  expect(api.asked.filter((a) => a.startsWith('person'))).toHaveLength(1);
+  expect(api.inputsOf('person')).toHaveLength(1);
 });
 
 test('suggests the dataset’s places once asked', async () => {

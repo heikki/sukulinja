@@ -55,7 +55,7 @@ afterEach(async () => {
 });
 
 test('proposes, then writes only what is ticked and applied', async () => {
-  const before = await api!.person(1);
+  const before = await api!.person({ personId: 1 });
   const residence = before.facts.find((f) => f.tag === 'RESI')!;
   const source = before.citations[0]!;
   script.push(
@@ -111,7 +111,7 @@ test('proposes, then writes only what is ticked and applied', async () => {
   ]);
   expect(given[1]).toContain('They have no such fact.');
   // Nothing is written yet.
-  expect((await api!.person(1)).name).toBe('Mati Esimerkki');
+  expect((await api!.person({ personId: 1 })).name).toBe('Mati Esimerkki');
   expect(await api!.changes()).toEqual([]);
 
   assistant.tick(3, false);
@@ -121,7 +121,7 @@ test('proposes, then writes only what is ticked and applied', async () => {
     'applied',
     'open'
   ]);
-  const after = await api!.person(1);
+  const after = await api!.person({ personId: 1 });
   expect(after.name).toBe('Matti Esimerkki');
   expect(after.citations[0]!.supports).toEqual([residence.id]);
   expect(await api!.reminders()).toEqual([]);
@@ -178,7 +178,10 @@ test('an item the app refuses says why, and the rest are applied', async () => {
     'Write the date like this'
   );
   expect(second!.state).toBe('applied');
-  const facts = (await api!.person(1)).facts.map((f) => [f.tag, f.value]);
+  const facts = (await api!.person({ personId: 1 })).facts.map((f) => [
+    f.tag,
+    f.value
+  ]);
   expect(facts).toContainEqual(['OCCU', 'Torppari']);
 });
 
@@ -208,7 +211,7 @@ test('an item taken back is not applied', async () => {
 });
 
 test('a batch adds residences, each supported by its source', async () => {
-  const [source] = (await api!.person(1)).citations;
+  const [source] = (await api!.person({ personId: 1 })).citations;
   function residence(date: string) {
     return {
       personId: 1,
@@ -243,7 +246,7 @@ test('a batch adds residences, each supported by its source', async () => {
   );
   await assistant.apply();
   expect(assistant.proposal.get()[0]!.state).toBe('applied');
-  const after = await api!.person(1);
+  const after = await api!.person({ personId: 1 });
   const added = after.facts.filter(
     (f) => f.date === '1838' || f.date === '1844'
   );

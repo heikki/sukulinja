@@ -53,25 +53,25 @@ export function openPersonEdits(
 ): PersonEdits {
   return {
     async addRelative(personId, relative) {
-      const id = await api.addRelative(personId, relative);
+      const id = await api.addRelative({ personId, relative });
       await chart.relinked();
       return id;
     },
     async edit(personId, name) {
-      await api.editPerson(personId, name);
+      await api.editPerson({ personId, name });
       await Promise.all([chart.reloadPeople(), selected.refresh()]);
     },
     async unlink(personId, familyId) {
-      await api.unlink(personId, familyId);
+      await api.unlink({ personId, familyId });
       await Promise.all([chart.relinked(), selected.refresh()]);
     },
     async move(personId, from, to) {
-      await api.move(personId, from, to);
+      await api.move({ personId, from, to });
       await Promise.all([chart.relinked(), selected.refresh()]);
     },
     async remove(personId) {
       const next = nearestRelative(personId, chart.people.get());
-      await api.deletePerson(personId);
+      await api.deletePerson({ personId });
       if (next !== null) await chart.removed(personId, next);
     }
   };

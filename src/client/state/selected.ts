@@ -106,7 +106,10 @@ export function openSelected(
     if (shown) pending.set(true);
     const timer = shown ? undefined : setTimeout(show, grace);
     try {
-      for await (const line of api.personLinks(person, abort.signal)) {
+      for await (const line of api.personLinks(
+        { personId: person },
+        abort.signal
+      )) {
         const { citationId, ...resolution } = line;
         gathered.set(citationId, resolution);
       }
@@ -142,7 +145,7 @@ export function openSelected(
     const abort = new AbortController();
     detailsAbort = abort;
     const arrived = await api
-      .person(next, abort.signal)
+      .person({ personId: next }, abort.signal)
       .catch((err: unknown) => {
         if (abort.signal.aborted) return null;
         if (!(err instanceof ApiError)) throw err;
@@ -164,20 +167,20 @@ export function openSelected(
   }
 
   async function convert(citationId: number, at: ConversionTarget) {
-    return await settled(api.convert(citationId, at));
+    return await settled(api.convert({ citationId, at }));
   }
 
   async function discard(citationId: number, at: BoxAt) {
-    return await settled(api.discard(citationId, at));
+    return await settled(api.discard({ citationId, at }));
   }
 
   async function uncite(citationId: number) {
-    await api.uncite(citationId);
+    await api.uncite({ citationId });
     void refresh();
   }
 
   async function retext(citationId: number, text: string | null) {
-    await api.retext(citationId, text);
+    await api.retext({ citationId, text });
     await refresh();
   }
 
@@ -188,7 +191,7 @@ export function openSelected(
     const abort = new AbortController();
     detailsAbort = abort;
     const arrived = await api
-      .person(person, abort.signal)
+      .person({ personId: person }, abort.signal)
       .catch((err: unknown) => {
         if (abort.signal.aborted || err instanceof ApiError) return null;
         throw err;

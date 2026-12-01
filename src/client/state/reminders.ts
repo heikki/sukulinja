@@ -83,16 +83,16 @@ export function openReminders(api: DatasetApi): Reminders {
       if (asked) void load();
     },
     async remind(text, on) {
-      const made = await api.remind(text, on);
+      const made = await api.remind({ text, on });
       edit((rows) => [made, ...rows]);
       return made;
     },
     async change(id, change) {
-      const changed = await api.changeReminder(id, change);
+      const changed = await api.changeReminder({ id, change });
       edit((rows) => rows.map((r) => (r.id === id ? changed : r)));
     },
     async remove(id) {
-      await api.deleteReminder(id);
+      await api.deleteReminder({ id });
       edit((rows) => rows.filter((r) => r.id !== id));
     },
     drafting,

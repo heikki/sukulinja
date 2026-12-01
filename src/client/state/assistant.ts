@@ -112,7 +112,7 @@ export function openAssistant(
     applying.set(true);
     applyNote.set(null);
     try {
-      const applied = await api.applyProposal(conversation, ticked);
+      const applied = await api.applyProposal({ conversation, items: ticked });
       for (const { id, refused } of applied.outcomes) {
         changeItem(id, (p) => ({
           ...p,
@@ -232,7 +232,8 @@ export function openAssistant(
       spend.set(null);
       proposal.set([]);
       applyNote.set(null);
-      if (id !== null) await api.forgetConversation(id).catch(() => undefined);
+      if (id === null) return;
+      await api.forgetConversation({ id }).catch(() => undefined);
     }
   };
 }

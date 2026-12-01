@@ -1,0 +1,212 @@
+// The fetch adapter against the app's own server, in-process, for the
+// tree's own edits: a relative added, a person taken out of a family,
+// moved, deleted or renamed, and why not.
+
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+
+import { memoryAstia } from '@/server/citations/testing';
+
+import { ApiError, openDatasetApi } from './';
+import type { DatasetApi } from './';
+import { servedDataset } from './served';
+
+// Made-up people: a couple and their child.
+const GEDCOM = [
+  '0 @I1@ INDI',
+  '1 NAME Matti /Esimerkki/',
+  '1 SEX M',
+  '0 @I2@ INDI',
+  '1 NAME Maria /Esimerkki/',
+  '1 SEX F',
+  '0 @I3@ INDI',
+  '1 NAME Juho /Esimerkki/',
+  '0 @F1@ FAM',
+  '1 HUSB @I1@',
+  '1 WIFE @I2@',
+  '1 CHIL @I3@',
+  ''
+].join('\n');
+
+let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
+let api: DatasetApi = openDatasetApi('juva');
+
+beforeEach(async () => {
+  served = await servedDataset(GEDCOM, memoryAstia({}));
+  ({ api } = served);
+});
+
+afterEach(async () => {
+  await served?.close();
+});
+
+// What the call failed with; it must fail. An ApiError gives its words.
+async function failure(call: Promise<unknown>) {
+  return await call
+    .then(() => 'succeeded')
+    .catch((err: unknown) => (err instanceof ApiError ? err.message : err));
+}
+
+describe("the tree's edits", () => {
+  test('a relative added to someone, or linked, in their family, and why not', async () => {
+    function who(given: string, surname = 'Esimerkki') {
+      return { given, surname, sex: 'M' } as const;
+    }
+    const brother = await api.addRelative({
+      personId: 3,
+      relative: {
+        relation: 'sibling',
+        who: who('Pekka'),
+        familyId: null
+      }
+    });
+    expect((await api.persons()).find((p) => p.id === brother)).toMatchObject({
+      given: 'Pekka',
+      sex: 'M'
+    });
+    expect(await api.families()).toEqual([
+      { id: 1, husband_id: 1, wife_id: 2, child_ids: [3, brother] }
+    ]);
+    expect(
+      await api.addRelative({
+        personId: brother,
+        relative: {
+          relation: 'spouse',
+          who: { personId: 2 },
+          familyId: null
+        }
+      })
+    ).toBe(2);
+    expect(
+      await failure(
+        api.addRelative({
+          personId: 3,
+          relative: {
+            relation: 'father',
+            who: who('', ''),
+            familyId: null
+          }
+        })
+      )
+    ).toBe('Write a name.');
+    expect(
+      await failure(
+        api.addRelative({
+          personId: 99,
+          relative: {
+            relation: 'child',
+            who: who('X'),
+            familyId: null
+          }
+        })
+      )
+    ).toBe('person not found');
+    expect((await api.changes()).map((c) => c.what)).toMatchObject([
+      {
+        kind: 'person',
+        did: 'link',
+        relation: 'spouse',
+        of: 'Pekka Esimerkki'
+      },
+      { kind: 'person', did: 'add', relation: 'sibling', of: 'Juho Esimerkki' }
+    ]);
+  });
+
+  test('a person taken out of a family, unless it cuts someone off', async () => {
+    expect(await failure(api.unlink({ personId: 3, familyId: 1 }))).toBe(
+      'That would cut someone off from the tree.'
+    );
+    await api.addRelative({
+      personId: 3,
+      relative: {
+        relation: 'spouse',
+        who: { personId: 2 },
+        familyId: null
+      }
+    });
+    await api.unlink({ personId: 3, familyId: 1 });
+    expect(await api.families()).toEqual([
+      { id: 1, husband_id: 1, wife_id: 2, child_ids: [] },
+      { id: 2, husband_id: 3, wife_id: 2, child_ids: [] }
+    ]);
+    expect(await failure(api.unlink({ personId: 3, familyId: 1 }))).toBe(
+      'person not found'
+    );
+    expect((await api.changes())[0]!.what).toEqual({
+      kind: 'person',
+      did: 'unlink',
+      relation: 'child',
+      of: 'Matti Esimerkki and Maria Esimerkki'
+    });
+  });
+
+  test('a person moved to another family, and why not', async () => {
+    await api.move({ personId: 3, from: 1, to: { personId: 1 } });
+    expect(await api.families()).toEqual([
+      { id: 1, husband_id: 1, wife_id: 2, child_ids: [] },
+      { id: 2, husband_id: 1, wife_id: null, child_ids: [3] }
+    ]);
+    expect(
+      await failure(api.move({ personId: 3, from: 2, to: { personId: 3 } }))
+    ).toBe("They can't be their own relative.");
+    expect(
+      await failure(api.move({ personId: 3, from: 1, to: { familyId: 2 } }))
+    ).toBe('person not found');
+    expect((await api.changes())[0]!.what).toEqual({
+      kind: 'person',
+      did: 'move',
+      relation: 'child',
+      of: 'Matti Esimerkki'
+    });
+  });
+
+  test('a person deleted, unless it cuts someone off', async () => {
+    expect(await failure(api.deletePerson({ personId: 99 }))).toBe(
+      'person not found'
+    );
+    await api.deletePerson({ personId: 3 });
+    expect(
+      (await api.persons()).map((p) => p.id).sort((a, b) => a - b)
+    ).toEqual([1, 2]);
+    expect(await api.families()).toEqual([
+      { id: 1, husband_id: 1, wife_id: 2, child_ids: [] }
+    ]);
+    await api.deletePerson({ personId: 2 });
+    expect(await failure(api.deletePerson({ personId: 1 }))).toBe(
+      "The last person can't be deleted."
+    );
+    expect((await api.changes())[0]).toMatchObject({
+      on: null,
+      who: 'Maria /Esimerkki/',
+      what: { kind: 'person', did: 'delete' }
+    });
+  });
+
+  test("a person's name and sex changed, and why not", async () => {
+    await api.editPerson({
+      personId: 3,
+      name: { given: 'Juho', surname: 'Malli', sex: 'M' }
+    });
+    expect((await api.persons()).find((p) => p.id === 3)).toMatchObject({
+      given: 'Juho',
+      surname: 'Malli',
+      sex: 'M'
+    });
+    expect(
+      await failure(
+        api.editPerson({
+          personId: 3,
+          name: { given: '', surname: '', sex: 'M' }
+        })
+      )
+    ).toBe('Write a name.');
+    expect(
+      await failure(
+        api.editPerson({
+          personId: 99,
+          name: { given: 'X', surname: '', sex: 'M' }
+        })
+      )
+    ).toBe('person not found');
+    expect((await api.person({ personId: 3 })).id).toBe(3);
+  });
+});

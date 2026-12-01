@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { ApiError } from '@/client/dataset-api';
+import type { DatasetApi } from '@/client/dataset-api';
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
 import type { PersonDetails, PhotoRow } from '@/common/types';
 
@@ -84,13 +86,45 @@ test('stays open for someone in the Photo, and closes for anyone else', async ()
   expect(photos.opened.get()).toBeNull();
 });
 
+// What the app answers for Tags in the group photo: the Photo as it then
+// is. Any other Photo is refused.
+function groupTags(): Partial<DatasetApi> {
+  const shown = structuredClone(GROUP);
+  function photo(photoId: number) {
+    if (photoId !== shown.id) throw new ApiError('photo not found');
+    return shown;
+  }
+  return {
+    tag: async ({ photoId, personId, box }) => {
+      const had = photo(photoId).people.find((p) => p.personId === personId);
+      const tag = { personId, box };
+      shown.people =
+        had === undefined
+          ? [...shown.people, tag]
+          : shown.people.map((p) => (p === had ? tag : p));
+      return await Promise.resolve(structuredClone(shown));
+    },
+    untag: async ({ photoId, personId }) => {
+      photo(photoId).people = shown.people.filter(
+        (p) => p.personId !== personId
+      );
+      return await Promise.resolve(structuredClone(shown));
+    },
+    choosePortrait: async ({ photoId }) =>
+      await Promise.resolve(structuredClone(photo(photoId)))
+  };
+}
+
 // The viewer on the group photo, over a dataset that can tag in it.
 async function tagging() {
   const group = structuredClone(GROUP);
-  const api = memoryDatasetApi({
-    details: { 1: person(1, [PORTRAIT, group]), 2: person(2, [group]) },
-    photos: { 11: structuredClone(group) }
-  });
+  const api = memoryDatasetApi(
+    {
+      details: { 1: person(1, [PORTRAIT, group]), 2: person(2, [group]) },
+      photos: { 11: structuredClone(group) }
+    },
+    { answers: groupTags() }
+  );
   const selected = openSelected(api, { grace: 0 });
   await selected.select(1);
   const tagged: number[] = [];
@@ -119,14 +153,16 @@ test('tags someone: the Box pending, then saved, and the Photo as saved', async 
   photos.step(-1);
   expect(photos.opened.get()?.id).toBe(11);
   await photos.save();
-  expect(api.asked).toContain('tag 11 3');
+  expect(api.inputsOf('tag')).toEqual([
+    { photoId: 11, personId: 3, box: MOVED }
+  ]);
   expect(photos.pending.get()).toBeNull();
   expect(photos.opened.get()?.people.at(-1)).toEqual({
     personId: 3,
     box: MOVED
   });
   expect(tagged).toEqual([3]);
-  expect(api.asked.filter((a) => a === 'photos')).toHaveLength(2);
+  expect(api.inputsOf('photos')).toHaveLength(2);
 });
 
 test("edits someone's Tag, the app's or the import's", async () => {
@@ -161,7 +197,7 @@ test('takes back a Tag once confirmed', async () => {
   photos.untag(3);
   expect(photos.removing.get()).toBe(3);
   await photos.save();
-  expect(api.asked).toContain('untag 11 3');
+  expect(api.inputsOf('untag')).toEqual([{ photoId: 11, personId: 3 }]);
   expect(photos.removing.get()).toBeNull();
   expect(photos.opened.get()?.people.map((p) => p.personId)).toEqual([1, 2]);
 });
@@ -178,9 +214,11 @@ test("a refused Tag stays pending, with the app's words", async () => {
 test('chooses the Photo as a tagged person’s portrait, and says why not when refused', async () => {
   const { api, photos, tagged } = await tagging();
   await photos.choosePortrait(4);
-  expect(api.asked).not.toContain('portrait 11 4');
+  expect(api.inputsOf('choosePortrait')).toEqual([]);
   await photos.choosePortrait(2);
-  expect(api.asked).toContain('portrait 11 2');
+  expect(api.inputsOf('choosePortrait')).toEqual([
+    { photoId: 11, personId: 2 }
+  ]);
   expect(tagged).toEqual([2]);
   expect(photos.refused.get()).toBeNull();
 
@@ -215,7 +253,7 @@ test('deletes the Photo once asked, and shows the next one', async () => {
   photos.step(1);
   expect(photos.opened.get()).toBe(PORTRAIT);
   await photos.save();
-  expect(api.asked).toContain('delete photo 10');
+  expect(api.inputsOf('deletePhoto')).toEqual([{ photoId: 10 }]);
   expect(photos.opened.get()).toBe(GROUP);
   expect(photos.deleting.get()).toBe(false);
   expect(tagged).toEqual([1]);
@@ -239,7 +277,7 @@ test('a deletion asked is dropped by Cancel, and not asked while tagging', async
   photos.askDelete();
   photos.cancel();
   await photos.save();
-  expect(api.asked).not.toContain('delete photo 11');
+  expect(api.inputsOf('deletePhoto')).toEqual([]);
   photos.tagFor(2, BOX);
   photos.askDelete();
   expect(photos.deleting.get()).toBe(false);

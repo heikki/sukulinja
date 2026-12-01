@@ -39,14 +39,27 @@ function details(id: number): PersonDetails {
 }
 
 // A couple, 1 and 2, and their child 3; 4 is in no family.
+// Four people. Adding a relative adds a new person to them, numbered on
+// from 4001, as the app would.
 function dataset(options: MemoryOptions = {}) {
+  const persons = [1, 2, 3, 4].map(row);
   return memoryDatasetApi(
     {
-      persons: [1, 2, 3, 4].map(row),
+      persons,
       families: [{ id: 1, husband_id: 1, wife_id: 2, child_ids: [3] }],
       details: { 1: details(1), 2: details(2), 3: details(3), 4: details(4) }
     },
-    options
+    {
+      answers: {
+        addRelative: async ({ relative: { who } }) => {
+          if ('personId' in who) return who.personId;
+          const id = 4001 + persons.length - 4;
+          persons.push({ ...row(id), given: who.given });
+          return await Promise.resolve(id);
+        }
+      },
+      ...options
+    }
   );
 }
 

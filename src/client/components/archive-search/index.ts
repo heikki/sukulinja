@@ -147,7 +147,7 @@ class ArchiveSearchElement extends LitElement {
     this.found = null;
     try {
       const found = await this.state.app.findParishArchives(
-        this.typed,
+        { name: this.typed },
         asking.signal
       );
       if (this.asking === asking) this.found = found;

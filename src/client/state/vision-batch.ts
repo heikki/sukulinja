@@ -1,11 +1,10 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
+import type { DatasetApi } from '@/client/dataset-api';
 import type { ClaudeModel } from '@/common/assistant-choices';
 import { estimatesByImage, estimatesOn } from '@/common/estimates';
 import type {
-  CitationLinks,
-  VisionPageTry,
   VisionSurvey,
   VisionTook,
   VisionTry,
@@ -57,25 +56,10 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionSurvey) {
 }
 
 // What a batch asks of the server.
-export interface BatchAsks {
-  findAllOnImage: (
-    citationIds: number[],
-    at: ImageAt,
-    model: ClaudeModel
-  ) => Promise<VisionPageTry>;
-  surveyPages: (
-    volumeId: string,
-    volume: string,
-    model: ClaudeModel,
-    fresh: boolean
-  ) => Promise<VisionSurvey>;
-  locateVolume: (
-    volumeId: string,
-    volume: string,
-    model: ClaudeModel
-  ) => AsyncIterable<VolumeLocating>;
-  discard: (citationId: number, at: ImageAt) => Promise<CitationLinks>;
-}
+export type BatchAsks = Pick<
+  DatasetApi,
+  'findAllOnImage' | 'surveyPages' | 'locateVolume' | 'discard'
+>;
 
 // The tries an Image's search gave, by the rows asked.
 function triesOf(rows: VolumeCitation[], tries: VisionTry[]) {
@@ -153,7 +137,7 @@ export function visionBatching(
     const since = Date.now();
     kept.set({ at, status: { searching: model, since, of, step: null } });
     const ids = rows.map((r) => r.citation.id);
-    const status = await findAllOnImage(ids, at, model)
+    const status = await findAllOnImage({ citationIds: ids, at, model })
       .then(({ tries, ...took }): VisionBatch => ({
         scope: 'image',
         tries: triesOf(rows, tries),
@@ -209,7 +193,11 @@ export function visionBatching(
       }
     }
     try {
-      for await (const line of locateVolume(v.id, v.label, model)) {
+      for await (const line of locateVolume({
+        volumeId: v.id,
+        volume: v.label,
+        model
+      })) {
         await told(line);
       }
     } catch (err) {
@@ -234,7 +222,12 @@ export function visionBatching(
     const step = 'reading page numbers';
     kept.set({ at, status: { searching: model, since, of: 0, step } });
     const done = { scope: 'survey' as const, tries: [], of: 0 };
-    const status = await surveyPages(v.id, v.label, model, true)
+    const status = await surveyPages({
+      volumeId: v.id,
+      volume: v.label,
+      model,
+      fresh: true
+    })
       .then((survey): VisionBatch => ({
         ...done,
         refused: null,
@@ -264,7 +257,7 @@ export function visionBatching(
     try {
       for (const { citationId, at } of matches) {
         // eslint-disable-next-line no-await-in-loop -- one Discard after another
-        await discard(citationId, at);
+        await discard({ citationId, at });
       }
     } finally {
       await settled();

@@ -117,7 +117,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private async loadReferenceFits(citationId: number) {
     const choices = await this.state.api
-      .volumeChoices(citationId)
+      .volumeChoices({ citationId })
       .catch(() => null);
     this.referenceFits = choices?.fits ?? [];
   }
@@ -142,7 +142,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   private async loadFits(personId: number) {
     this.fits = { personId, lines: [] };
     const found: BookSuggestion[] = await this.state.api
-      .personBooks(personId)
+      .personBooks({ personId })
       .catch(() => []);
     if (this.fits.personId === personId) {
       this.fits = { personId, lines: fitLines(found) };
@@ -174,7 +174,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private async loadVolumes(parish: ChurchBookArchive) {
     const volumes = await this.state.app
-      .churchBooks(parish.archiveId)
+      .churchBooks({ archiveId: parish.archiveId })
       .catch(() => 'failed' as const);
     if (this.parish !== parish) return;
     this.volumes = volumes;
@@ -182,7 +182,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private async addFound(archive: ChurchBookArchive) {
     await this.adding.run(async () => {
-      await this.state.app.addParish(archive.archiveId);
+      await this.state.app.addParish({ archiveId: archive.archiveId });
       this.finding = false;
       await this.loadParishes(archive);
     });
@@ -190,7 +190,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private async removeParish(parish: ChurchBookArchive) {
     await this.adding.run(async () => {
-      await this.state.app.removeParish(parish.archiveId);
+      await this.state.app.removeParish({ archiveId: parish.archiveId });
       this.parish = null;
       await this.loadParishes();
     });

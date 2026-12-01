@@ -23,7 +23,7 @@ test('asks for the Changes anew each time they are shown', async () => {
   expect(changes.all.get()).toEqual([UNDONE]);
   changes.load();
   await Bun.sleep(0);
-  expect(api.asked.filter((a) => a === 'changes')).toHaveLength(2);
+  expect(api.inputsOf('changes')).toHaveLength(2);
 });
 
 test("says when they couldn't be had", async () => {
@@ -40,7 +40,5 @@ test('clearing forgets them all', async () => {
   await Bun.sleep(0);
   await changes.clear();
   expect(changes.all.get()).toEqual([]);
-  changes.load();
-  await Bun.sleep(0);
-  expect(changes.all.get()).toEqual([]);
+  expect(api.calls.map((c) => c.name)).toEqual(['changes', 'clearChanges']);
 });

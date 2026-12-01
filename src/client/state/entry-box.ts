@@ -55,7 +55,7 @@ export function entryBox(
   async function deleteMade({ id, entryId }: CitationRow) {
     if (entryId === null) await selected.uncite(id);
     else {
-      await api.deleteEntry(entryId);
+      await api.deleteEntry({ entryId });
       void selected.refresh();
     }
   }

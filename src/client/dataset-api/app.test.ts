@@ -39,23 +39,25 @@ afterEach(async () => {
 });
 
 test("a parish's church books are listed", async () => {
-  const books = await api.churchBooks(JUVA);
+  const books = await api.churchBooks({ archiveId: JUVA });
   expect(books.map((b) => b.id)).toEqual(['juva-1', 'juva-2', 'juva-3']);
 });
 
 test('a Volume is removed', async () => {
-  await api.removeVolume('1');
+  await api.removeVolume({ volumeId: '1' });
 });
 
 test("a refusal is the server's words", async () => {
   const refused = await api
-    .setStorageCap(3)
+    .setStorageCap({ cap: 3 })
     .catch((err: unknown) => (err instanceof ApiError ? err.message : err));
   expect(refused).toMatch(/^expected \{ cap \} of /u);
 });
 
 test('the key is kept and removed, never sent back', async () => {
   expect(await api.assistantKey()).toEqual({ source: null });
-  expect(await api.setAssistantKey('sk-test')).toEqual({ source: 'saved' });
+  expect(await api.setAssistantKey({ key: 'sk-test' })).toEqual({
+    source: 'saved'
+  });
   expect(await api.removeAssistantKey()).toEqual({ source: null });
 });

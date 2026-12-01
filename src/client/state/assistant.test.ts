@@ -42,7 +42,10 @@ test('asks, showing what it reads and the answer as it comes', async () => {
   ]);
   expect(assistant.spend.get()).toEqual(SPEND);
   await assistant.ask('Taas', { personId: null, onChart: [] });
-  expect(api.asked).toEqual(['ask: Kuka on Matti?', 'ask in c1: Taas']);
+  expect(api.inputsOf('ask')).toMatchObject([
+    { text: 'Kuka on Matti?', conversation: null },
+    { text: 'Taas', conversation: 'c1' }
+  ]);
   expect(assistant.busy.get()).toBe(false);
 });
 
@@ -100,5 +103,6 @@ test('a new conversation forgets the old one', async () => {
   await assistant.ask('Hei', { personId: null, onChart: [] });
   await assistant.restart();
   expect(assistant.exchanges.get()).toEqual([]);
-  expect(api.asked).toEqual(['ask: Hei', 'forget c1']);
+  expect(api.calls.map((c) => c.name)).toEqual(['ask', 'forgetConversation']);
+  expect(api.inputsOf('forgetConversation')).toEqual([{ id: 'c1' }]);
 });

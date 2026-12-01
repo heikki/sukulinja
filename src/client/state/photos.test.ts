@@ -13,13 +13,13 @@ test('asks for every Photo once shown, and again only once asked for', async () 
   const api = memoryDatasetApi({ photos: { 12: LONE } });
   const photos = openPhotos(api);
   photos.refresh();
-  expect(api.asked).toEqual([]);
+  expect(api.calls).toEqual([]);
   photos.load();
   photos.load();
   await Bun.sleep(0);
   expect(photos.all.get()).toEqual([LONE]);
   photos.refresh();
-  expect(api.asked).toEqual(['photos', 'photos']);
+  expect(api.inputsOf('photos')).toHaveLength(2);
 });
 
 test("one that can't be reached says so", async () => {
@@ -30,28 +30,8 @@ test("one that can't be reached says so", async () => {
 });
 
 function picture(name: string, type = 'image/jpeg') {
-  return new File(['x'], name, { type });
+  return new File([name], name, { type });
 }
-
-test('adds pictures one after another, and lists them again', async () => {
-  const api = memoryDatasetApi({ photos: { 12: LONE } });
-  const photos = openPhotos(api);
-  photos.load();
-  await Bun.sleep(0);
-  const going = photos.add([picture('a.jpg'), picture('b.jpg')]);
-  expect(photos.adding.get()).toEqual({ done: 0, of: 2 });
-  const first = await going;
-  expect(first).toEqual({ id: 5001, path: 'a.jpg', people: [] });
-  expect(photos.adding.get()).toBeNull();
-  await Bun.sleep(0);
-  expect(api.asked).toEqual([
-    'photos',
-    'add photo a.jpg',
-    'add photo b.jpg',
-    'photos'
-  ]);
-  expect(photos.all.get()).toHaveLength(3);
-});
 
 // Which files are pictures, and which the dataset has, are the server's.
 async function served<T>(
@@ -78,6 +58,19 @@ test("says why one wasn't added, and adds the rest", async () => {
     expect(photos.refused.get()).toEqual(["kirje.pdf isn't a picture"]);
     photos.dismiss();
     expect(photos.refused.get()).toEqual([]);
+  });
+});
+
+test('adds pictures one after another, and lists them again', async () => {
+  await served(async (photos) => {
+    photos.load();
+    const going = photos.add([picture('a.jpg'), picture('b.jpg')]);
+    expect(photos.adding.get()).toEqual({ done: 0, of: 2 });
+    const first = await going;
+    expect(first).toMatchObject({ people: [] });
+    expect(photos.adding.get()).toBeNull();
+    await Bun.sleep(10);
+    expect(photos.all.get()).toHaveLength(2);
   });
 });
 

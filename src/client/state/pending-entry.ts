@@ -265,8 +265,8 @@ export function pendingEntry(
     }
     refuse(cite, false);
     const text = cite.text.trim();
-    const made = await api.citeEntry(
-      {
+    const made = await api.citeEntry({
+      at: {
         volumeId,
         image: at,
         fileId,
@@ -276,8 +276,8 @@ export function pendingEntry(
         newcomers: namedNew(cite),
         ...(await saying(volumeId, cite))
       },
-      cite.people
-    );
+      people: cite.people
+    });
     const id = selected.id.get();
     if (cite.people.some((p) => p.personId === id)) void selected.refresh();
     treeChanged();
@@ -336,15 +336,18 @@ export function pendingEntry(
     const said = text.trim();
     const rows = isAnew(change)
       ? await saveAnew(change, said === '' ? null : said)
-      : await api.editEntry(editing.entryId, {
-          ...movedTo(change),
-          ...(event === editing.event ? {} : { event }),
-          text: said === '' ? null : said,
-          people,
-          newcomers: namedNew(cite),
-          ...(await saying(change.volumeId, cite, {
-            entryId: editing.entryId
-          }))
+      : await api.editEntry({
+          entryId: editing.entryId,
+          edit: {
+            ...movedTo(change),
+            ...(event === editing.event ? {} : { event }),
+            text: said === '' ? null : said,
+            people,
+            newcomers: namedNew(cite),
+            ...(await saying(change.volumeId, cite, {
+              entryId: editing.entryId
+            }))
+          }
         });
     void selected.refresh();
     treeChanged();
@@ -363,8 +366,8 @@ export function pendingEntry(
       throw new ApiError("The Image isn't listed yet; try again.");
     }
     const replacing = editing.entryId;
-    return await api.citeEntry(
-      {
+    return await api.citeEntry({
+      at: {
         volumeId,
         image,
         fileId,
@@ -375,8 +378,8 @@ export function pendingEntry(
         replacing,
         ...(await saying(volumeId, cite))
       },
-      cite.people
-    );
+      people: cite.people
+    });
   }
 
   // Names these people in it, in place of those it named.

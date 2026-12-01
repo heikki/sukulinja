@@ -86,7 +86,7 @@ async function viewing() {
 }
 
 async function linksOf(citationId: number) {
-  for await (const found of api!.personLinks(1)) {
+  for await (const found of api!.personLinks({ personId: 1 })) {
     if (found.citationId === citationId && 'links' in found) {
       return found.links;
     }
@@ -96,7 +96,7 @@ async function linksOf(citationId: number) {
 
 // Who the Volume's citations name, by Entry, Role and what it records.
 async function citingNow() {
-  const rows = await api!.volumeCitations(VOLUME);
+  const rows = await api!.volumeCitations({ volumeId: VOLUME });
   return rows.map((r) => ({
     personId: r.personId,
     entryId: r.citation.entryId,
@@ -177,7 +177,7 @@ test("the record's transcription starts the Entry pane's text, and the text as c
   expect(viewer.pending.get()?.cite.text).toBe(text);
   viewer.entryForm.setText(`${text}\nChecked against the scan`);
   await viewer.save();
-  const rows = await api!.volumeCitations(VOLUME);
+  const rows = await api!.volumeCitations({ volumeId: VOLUME });
   expect(rows.map((r) => r.citation.text)).toEqual([
     `${text}\nChecked against the scan`,
     `${text}\nChecked against the scan`

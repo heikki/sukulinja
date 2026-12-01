@@ -93,7 +93,7 @@ class AssistantKeyElement extends LitElement {
     e.preventDefault();
     const key = this.typed;
     if (key.trim() === '') return;
-    void this.ask(async () => await this.app.setAssistantKey(key));
+    void this.ask(async () => await this.app.setAssistantKey({ key }));
   };
 
   override render() {

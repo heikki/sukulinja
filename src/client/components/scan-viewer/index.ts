@@ -185,7 +185,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     if (id === undefined) return;
     const { app } = this.state;
     const [is, folder] = await Promise.all([
-      app.isOffloaded(id).catch(() => false),
+      app.isOffloaded({ volumeId: id }).catch(() => false),
       app.offloadFolder().catch(() => null)
     ]);
     if (!is) {

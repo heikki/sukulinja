@@ -22,12 +22,23 @@ const IMAGE: ReminderOn = {
 };
 
 test('Reminders are asked for once, and kept in step with what changes here', async () => {
-  const api = memoryDatasetApi({ reminders: [reminder(1, IMAGE)] });
+  const second = reminder(2, { kind: 'person', personId: 3 });
+  const api = memoryDatasetApi(
+    { reminders: [reminder(1, IMAGE)] },
+    {
+      answers: {
+        remind: async () =>
+          await Promise.resolve({ ...second, text: 'Second wife?' }),
+        changeReminder: async () =>
+          await Promise.resolve(reminder(1, IMAGE, '2026-12-01'))
+      }
+    }
+  );
   const reminders = openReminders(api);
   reminders.load();
   reminders.load();
   await Bun.sleep(0);
-  expect(api.asked).toEqual(['reminders']);
+  expect(api.calls.map((c) => c.name)).toEqual(['reminders']);
 
   const made = await reminders.remind(' Second wife? ', { personId: 3 });
   expect(made).toMatchObject({ text: 'Second wife?', on: { personId: 3 } });
@@ -37,11 +48,14 @@ test('Reminders are asked for once, and kept in step with what changes here', as
   expect(
     Array.isArray(all) ? all.map((r) => [r.id, r.done !== null]) : all
   ).toEqual([[1, true]]);
-  expect(api.asked).toEqual([
-    'reminders',
-    'remind person 3:  Second wife? ',
-    'change reminder 1',
-    `delete reminder ${made.id}`
+  expect(api.calls).toEqual([
+    { name: 'reminders', input: undefined },
+    {
+      name: 'remind',
+      input: { text: ' Second wife? ', on: { personId: 3 } }
+    },
+    { name: 'changeReminder', input: { id: 1, change: { done: true } } },
+    { name: 'deleteReminder', input: { id: 2 } }
   ]);
 });
 
@@ -53,7 +67,7 @@ test('a failed load is asked for again', async () => {
   expect(reminders.all.get()).toBe('failed');
   reminders.load();
   await Bun.sleep(0);
-  expect(api.asked).toEqual(['reminders', 'reminders']);
+  expect(api.inputsOf('reminders')).toHaveLength(2);
 });
 
 test('a Reminder is drafted on its places, until it stops', () => {

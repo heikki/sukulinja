@@ -46,6 +46,7 @@ export const ASSISTANT_OPERATIONS = {
   // people who may be living go too, by default not.
   // What it tells of the turn as it runs, the conversation's id first.
   ask: streams<AssistantQuestion, AssistantEvent>(
+    'Asking the assistant',
     '{ conversation, text, personId, onChart?, model?, style?, living? }',
     (body) => {
       const { text } = body;
@@ -65,6 +66,7 @@ export const ASSISTANT_OPERATIONS = {
   // Applies the items of the conversation's Proposal by id, in the
   // Proposal's order, through the app's own operations: what each did.
   applyProposal: answers<{ conversation: string; items: number[] }, Applied>(
+    'Applying the Proposal',
     '{ conversation, items: [id] }',
     ({ conversation, items }) =>
       isName(conversation) &&
@@ -76,7 +78,9 @@ export const ASSISTANT_OPERATIONS = {
   ),
 
   // Forgets a conversation.
-  forgetConversation: answers<{ id: string }, undefined>('{ id }', ({ id }) =>
-    isName(id) ? { id } : null
+  forgetConversation: answers<{ id: string }, undefined>(
+    'Starting a new conversation',
+    '{ id }',
+    ({ id }) => (isName(id) ? { id } : null)
   )
 };

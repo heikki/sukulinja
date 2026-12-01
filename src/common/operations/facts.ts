@@ -29,10 +29,11 @@ function newFactOf(value: unknown): NewFact | null {
 
 export const FACT_OPERATIONS = {
   // The places the dataset's Facts name, the most named first.
-  places: asksNothing<string[]>(),
+  places: asksNothing<string[]>('Places'),
 
   // Adds a Fact to the person, or to one of their families: its id.
   addFact: answers<{ personId: number; fact: NewFact }, number>(
+    'Adding the event',
     '{ personId, fact: { tag, familyId, date, place, address?, value, type } }',
     ({ personId, fact }) => {
       const read = newFactOf(fact);
@@ -45,6 +46,7 @@ export const FACT_OPERATIONS = {
     { personId: number; factId: number; fields: FactFields },
     undefined
   >(
+    'Saving the event',
     '{ personId, factId, fields: { date, place, address?, value, type } }',
     ({ personId, factId, fields }) => {
       const read = fieldsOfFact(fields);
@@ -56,6 +58,7 @@ export const FACT_OPERATIONS = {
 
   // Deletes one, its Citations moving to its person or family.
   deleteFact: answers<{ personId: number; factId: number }, undefined>(
+    'Deleting the event',
     '{ personId, factId }',
     ({ personId, factId }) =>
       isId(personId) && isId(factId) ? { personId, factId } : null

@@ -121,12 +121,15 @@ test("confirm reloads the citations and the Selected person's details and Links,
   await viewer.confirm(ROW_21);
   await settle();
   // Confirmed, it's a Citation of its Image (ADR-0016): their details too.
-  expect(api.asked.slice(-5)).toEqual([
-    'convert 21 201/18',
-    'person 2',
-    'citations 201',
-    'pages 201',
-    'links 2'
+  expect(api.calls.slice(-5).map((c) => c.name)).toEqual([
+    'convert',
+    'person',
+    'volumeCitations',
+    'volumePages',
+    'personLinks'
+  ]);
+  expect(api.inputsOf('convert')).toMatchObject([
+    { citationId: 21, at: { volumeId: '201', image: 18 } }
   ]);
   expect(viewer.source.get()?.link).toEqual(MARKED_21);
 });
@@ -154,7 +157,9 @@ test("confirmSource confirms the source's Match, saying so while it saves", asyn
   expect(viewer.confirming.get()).toBe('saving');
   await saving;
   expect(viewer.confirming.get()).toBe(null);
-  expect(api.asked).toContain('convert 21 201/18');
+  expect(api.inputsOf('convert')).toMatchObject([
+    { citationId: 21, at: { volumeId: '201', image: 18 } }
+  ]);
   expect(viewer.source.get()?.link).toEqual(MARKED_21);
 });
 
@@ -168,8 +173,8 @@ test('a refused confirmSource says why, until the Image changes', async () => {
 
 test('confirmSource leaves anything but a Match as it is', async () => {
   const { api, viewer } = await viewing(ROW_11);
-  const before = api.asked.length;
+  const before = api.calls.length;
   await viewer.confirmSource();
-  expect(api.asked.length).toBe(before);
+  expect(api.calls.length).toBe(before);
   expect(viewer.confirming.get()).toBe(null);
 });

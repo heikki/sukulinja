@@ -65,12 +65,13 @@ function moveTargetOf(value: unknown): MoveTarget | null {
 }
 
 export const TREE_OPERATIONS = {
-  persons: asksNothing<PersonRow[]>(),
+  persons: asksNothing<PersonRow[]>('persons'),
 
-  families: asksNothing<FamilyRow[]>(),
+  families: asksNothing<FamilyRow[]>('families'),
 
   // A person as the panel shows them.
   person: answers<{ personId: number }, PersonDetails>(
+    'person',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
@@ -78,6 +79,7 @@ export const TREE_OPERATIONS = {
   // Adds a new person to the tree as the person's relative, or puts
   // someone in the tree in place as one: their id.
   addRelative: answers<{ personId: number; relative: NewRelative }, number>(
+    'Adding the person',
     '{ personId, relative: { relation, who, familyId } }',
     ({ personId, relative }) => {
       const read = relativeOf(relative);
@@ -89,6 +91,7 @@ export const TREE_OPERATIONS = {
 
   // Changes the person's name and sex.
   editPerson: answers<{ personId: number; name: PersonName }, undefined>(
+    'Changing the name',
     '{ personId, name: { given, surname, sex } }',
     ({ personId, name }) => {
       const read = personNameOf(name);
@@ -98,6 +101,7 @@ export const TREE_OPERATIONS = {
 
   // Takes the person out of the family, as a child or a parent.
   unlink: answers<{ personId: number; familyId: number }, undefined>(
+    'Removing from the family',
     '{ personId, familyId }',
     ({ personId, familyId }) =>
       isId(personId) && isId(familyId) ? { personId, familyId } : null
@@ -105,6 +109,7 @@ export const TREE_OPERATIONS = {
 
   // Moves the person from the family to another, as a child or a parent.
   move: answers<{ personId: number; from: number; to: MoveTarget }, undefined>(
+    'Moving the person',
     '{ personId, from, to: { familyId } | { personId } }',
     ({ personId, from, to }) => {
       const target = moveTargetOf(to);
@@ -116,6 +121,7 @@ export const TREE_OPERATIONS = {
 
   // Deletes the person, with all they held.
   deletePerson: answers<{ personId: number }, undefined>(
+    'Deleting the person',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   )

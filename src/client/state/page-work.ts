@@ -35,7 +35,7 @@ export function pageWork(
       return pageCounts(images);
     },
     async mark(book: VolumesRow, as: PageMark | null) {
-      await api.markPages(at(book), as);
+      await api.markPages({ ...at(book), as });
       if (shown(book)) await viewer.pages.load(book.id);
     },
     // Surveyed by the vision model `model`.

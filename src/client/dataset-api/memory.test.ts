@@ -57,43 +57,71 @@ test('answers what it was given, and records what was asked', async () => {
   const api = dataset();
   expect(await api.persons()).toEqual([MATTI]);
   expect(await api.families()).toEqual([]);
-  expect(await api.person(1)).toBe(DETAILS);
+  expect(await api.person({ personId: 1 })).toBe(DETAILS);
   const lines = [];
-  for await (const line of api.personLinks(1)) lines.push(line);
+  for await (const line of api.personLinks({ personId: 1 })) lines.push(line);
   expect(lines).toEqual([UNLINKED]);
   expect(
-    await api.convert(7, {
-      volumeId: '201',
-      image: 2,
-      box: { left: 10, top: 10, width: 100, height: 20 }
+    await api.convert({
+      citationId: 7,
+      at: {
+        volumeId: '201',
+        image: 2,
+        box: { left: 10, top: 10, width: 100, height: 20 }
+      }
     })
   ).toBe(MARKED);
-  expect(await api.volumeCitations('201')).toBe(ROWS);
-  expect((await api.volume('201')).images).toHaveLength(3);
-  expect(api.asked).toEqual([
+  expect(await api.volumeCitations({ volumeId: '201' })).toBe(ROWS);
+  expect((await api.volume({ volumeId: '201' })).images).toHaveLength(3);
+  expect(api.calls.map((c) => c.name)).toEqual([
     'persons',
     'families',
-    'person 1',
-    'links 1',
-    'convert 7 201/2',
-    'citations 201',
-    'volume 201'
+    'person',
+    'personLinks',
+    'convert',
+    'volumeCitations',
+    'volume'
   ]);
+  expect(api.inputsOf('person')).toEqual([{ personId: 1 }]);
+  expect(api.inputsOf('persons')).toEqual([undefined]);
+});
+
+test('answers a call with what the test gave for its name, else with nothing', async () => {
+  const api = memoryDatasetApi(
+    { persons: [MATTI] },
+    { answers: { addFact: async () => await Promise.resolve(3001) } }
+  );
+  const fact = {
+    tag: 'BIRT',
+    familyId: null,
+    date: '1.1.1800',
+    place: '',
+    address: '',
+    value: '',
+    type: ''
+  };
+  expect(await api.addFact({ personId: 1, fact })).toBe(3001);
+  await api.deleteReminder({ id: 9 });
+  expect(api.inputsOf('deleteReminder')).toEqual([{ id: 9 }]);
+  expect(api.inputsOf('addFact')).toEqual([{ personId: 1, fact }]);
 });
 
 test("fails in the server's words for what it wasn't given", async () => {
   const api = dataset();
-  expect(await failure(api.person(2))).toBe('person not found');
+  expect(await failure(api.person({ personId: 2 }))).toBe('person not found');
   expect(
     await failure(
-      api.convert(8, {
-        volumeId: '201',
-        image: 1,
-        box: { left: 10, top: 10, width: 100, height: 20 }
+      api.convert({
+        citationId: 8,
+        at: {
+          volumeId: '201',
+          image: 1,
+          box: { left: 10, top: 10, width: 100, height: 20 }
+        }
       })
     )
   ).toBe('citation not found');
-  expect(await failure(api.volume('202'))).toBe(
+  expect(await failure(api.volume({ volumeId: '202' }))).toBe(
     "volume not in the dataset's parishes"
   );
 });
@@ -101,7 +129,9 @@ test("fails in the server's words for what it wasn't given", async () => {
 test('fails every call when down', async () => {
   const api = memoryDatasetApi({ persons: [MATTI] }, { down: true });
   expect(await failure(api.persons())).toBe(NOT_RESPONDING);
-  expect(await failure(api.personLinks(1).next())).toBe(NOT_RESPONDING);
+  expect(await failure(api.personLinks({ personId: 1 }).next())).toBe(
+    NOT_RESPONDING
+  );
 });
 
 test('rejects with the reason once aborted', async () => {
@@ -114,7 +144,7 @@ test('rejects with the reason when aborted after asking, even once answered', as
   const api = dataset();
   const abort = new AbortController();
   const reason = new Error('superseded');
-  const asked = api.person(1, abort.signal);
+  const asked = api.person({ personId: 1 }, abort.signal);
   abort.abort(reason);
   expect(await failure(asked)).toBe(reason);
 });
