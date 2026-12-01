@@ -1,6 +1,6 @@
 // The fetch adapter against the app's own server, in-process, for the
-// dataset's church books: its Book list and Volumes, where a reference can
-// be put, and the vision model's work on a Volume.
+// dataset's church books. These are its Book list and Volumes, the Volumes
+// a reference can be put in, and the vision model's work on a Volume.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -8,6 +8,7 @@ import { JUVA, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError, openDatasetApi } from './';
 import type { DatasetApi } from './';
+import { askedTally } from './contract-coverage';
 import { AT, contractDataset, VOLUME } from './contract-dataset';
 
 let served: Awaited<ReturnType<typeof contractDataset>> | null = null;
@@ -18,7 +19,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -96,4 +101,9 @@ describe("the vision model's work", () => {
       }
     ]);
   });
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('contract-books')).toEqual([]);
 });

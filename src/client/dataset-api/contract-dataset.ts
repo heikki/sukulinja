@@ -28,14 +28,14 @@ async function cannedAssistant(
   });
 }
 
-// Juva's first rippikirja, under an id like Astia's own: the app's routes
-// take only those.
+// Juva's first rippikirja, under an id like Astia's own. The app's routes
+// take only ids like those.
 export const VOLUME = '201';
 // Where a Conversion puts the record's entry.
 export const BOX = { left: 10, top: 10, width: 100, height: 20 };
 export const AT = { volumeId: VOLUME, image: 7, box: BOX };
 
-// Made-up people: a couple and their child.
+// Made-up people. They are a couple and their child.
 export const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',

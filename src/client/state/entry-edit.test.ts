@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import type { DatasetApi } from '@/client/dataset-api';
+import { askedTally } from '@/client/dataset-api/contract-coverage';
 import { servedDataset } from '@/client/dataset-api/served';
 import { NO_FIELDS } from '@/common/entry-events';
 import type { VolumeCitation } from '@/common/types';
@@ -57,7 +58,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -418,4 +423,9 @@ test('a save after the tree changed under its lines is refused, those shown bein
   // Listed again, the next save is as they say.
   await viewer.save();
   expect(viewer.pending.get()).toBeNull();
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('entry-edit')).toEqual([]);
 });

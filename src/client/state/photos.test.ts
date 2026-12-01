@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
+import type { MemoryDatasetApi } from '@/client/dataset-api/memory';
 import { servedDataset } from '@/client/dataset-api/served';
 import type { PhotoRow } from '@/common/types';
 import { memoryAstia } from '@/server/citations/testing';
@@ -34,15 +35,20 @@ function picture(name: string, type = 'image/jpeg') {
 }
 
 // Which files are pictures, and which the dataset has, are the server's.
+// Its calls are recorded.
 async function served<T>(
-  run: (photos: ReturnType<typeof openPhotos>) => Promise<T>
+  run: (
+    photos: ReturnType<typeof openPhotos>,
+    api: MemoryDatasetApi
+  ) => Promise<T>
 ) {
   const dataset = await servedDataset(
     '0 @I1@ INDI\n1 NAME Matti /Esimerkki/\n',
     memoryAstia({})
   );
+  const api = memoryDatasetApi({}, { answers: dataset.api });
   try {
-    return await run(openPhotos(dataset.api));
+    return await run(openPhotos(api), api);
   } finally {
     await dataset.close();
   }
@@ -62,15 +68,27 @@ test("says why one wasn't added, and adds the rest", async () => {
 });
 
 test('adds pictures one after another, and lists them again', async () => {
-  await served(async (photos) => {
+  await served(async (photos, api) => {
     photos.load();
     const going = photos.add([picture('a.jpg'), picture('b.jpg')]);
     expect(photos.adding.get()).toEqual({ done: 0, of: 2 });
     const first = await going;
     expect(first).toMatchObject({ people: [] });
     expect(photos.adding.get()).toBeNull();
-    await Bun.sleep(10);
+    // The Photos are listed again once both are added.
+    for (let turn = 0; turn < 100; turn++) {
+      const all = photos.all.get();
+      if (Array.isArray(all) && all.length === 2) break;
+      // eslint-disable-next-line no-await-in-loop -- a turn at a time
+      await Bun.sleep(1);
+    }
     expect(photos.all.get()).toHaveLength(2);
+    expect(api.calls.map((c) => c.name)).toEqual([
+      'photos',
+      'addPhoto',
+      'addPhoto',
+      'photos'
+    ]);
   });
 });
 

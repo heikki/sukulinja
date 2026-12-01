@@ -86,8 +86,8 @@ test('stays open for someone in the Photo, and closes for anyone else', async ()
   expect(photos.opened.get()).toBeNull();
 });
 
-// What the app answers for Tags in the group photo: the Photo as it then
-// is. Any other Photo is refused.
+// What the app answers for Tags in the group photo. It answers with the
+// Photo as it then is. Any other Photo is refused.
 function groupTags(): Partial<DatasetApi> {
   const shown = structuredClone(GROUP);
   function photo(photoId: number) {

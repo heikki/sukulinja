@@ -1,9 +1,14 @@
 // Test support: a Dataset API answering from values the test gives, so app
-// state runs without a server. It keeps none of the app's rules. A read
+// state runs without a server. It keeps no copy of the app's rules. A read
 // answers from the dataset given. Unknown people, Volumes and Conversions
 // are refused with an ApiError in the server's words. Any other call
 // answers with what the test gave for its name, or with undefined. Tests
 // of the app's rules ask the app's own server instead (served.ts).
+//
+// Two reads do more than look up. A Volume's pages are counted from its
+// pins by the app's own page numbering (common/page-numbering), not by a
+// copy of it. Switching a Volume's filming puts Astia's re-scan in its
+// place, as Astia does.
 
 import { bookKind } from '@/common/books';
 import { OPERATIONS } from '@/common/operations';
@@ -101,8 +106,8 @@ export interface MemoryOptions {
   answers?: Partial<DatasetApi>;
 }
 
-// One call that was made: its name, and the input it was given. A call
-// that takes nothing has no input.
+// One call that was made. It has the call's name and the input it was
+// given. A call that takes nothing has no input.
 export interface Call {
   name: string;
   input: unknown;

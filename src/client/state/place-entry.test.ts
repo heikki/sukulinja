@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { ApiError } from '@/client/dataset-api';
 import type { DatasetApi } from '@/client/dataset-api';
+import { askedTally } from '@/client/dataset-api/contract-coverage';
 import { servedDataset } from '@/client/dataset-api/served';
 import { plainRecord } from '@/common/record-text';
 import {
@@ -62,7 +63,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -291,4 +296,9 @@ test('another kind of entry chosen keeps whom it names, in the Roles it has', as
   viewer.entryForm.drop(2);
   viewer.entryForm.setEvent('CHR');
   expect(viewer.pending.get()?.cite.people).toEqual(BOTH);
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('place-entry')).toEqual([]);
 });

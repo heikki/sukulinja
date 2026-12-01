@@ -1,9 +1,9 @@
 // What a dataset's screens ask the app. Each of the dataset's operations
-// (common/operations) is a method by its name, taking the operation's
-// input. A few things that aren't operations are written here by hand:
-// the addresses of Images and Photos, adding a Photo, and a Volume's
-// re-scan. `openDatasetApi` asks over HTTP. `memoryDatasetApi` (memory.ts)
-// answers from values a test gives.
+// (common/operations) is a method by its name, and it takes the
+// operation's input. A few things that aren't operations are written here
+// by hand. They are the addresses of Images and Photos, adding a Photo,
+// and a Volume's re-scan. `openDatasetApi` asks over HTTP.
+// `memoryDatasetApi` (memory.ts) answers from values a test gives.
 
 import { OPERATIONS } from '@/common/operations';
 import type { Operations } from '@/common/operations';

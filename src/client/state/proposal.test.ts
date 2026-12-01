@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import type { DatasetApi } from '@/client/dataset-api';
+import { askedTally } from '@/client/dataset-api/contract-coverage';
 import { servedDataset } from '@/client/dataset-api/served';
 import type { Model, ModelAnswer } from '@/server/assistant/model';
 import { answer, call } from '@/server/assistant/testing';
@@ -50,7 +51,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -253,4 +258,9 @@ test('a batch adds residences, each supported by its source', async () => {
   expect(added).toHaveLength(2);
   const supports = after.citations.find((c) => c.id === source!.id)!.supports;
   for (const f of added) expect(supports).toContain(f.id);
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('proposal')).toEqual([]);
 });

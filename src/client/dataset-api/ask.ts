@@ -62,7 +62,8 @@ export function asker(send: Send) {
 
 type Table = Record<string, AnyOperation>;
 
-// What asking an operation gives: its answer, or its lines as they come.
+// What asking an operation gives. It is the answer, or the lines of the
+// answer as they come.
 type Asked<O> = O extends { answer: 'lines' }
   ? AsyncGenerator<OutputOf<O>, void, undefined>
   : Promise<OutputOf<O>>;

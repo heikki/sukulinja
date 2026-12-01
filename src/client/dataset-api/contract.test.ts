@@ -10,6 +10,7 @@ import { IMAGES, memoryAstia, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError, NOT_RESPONDING, openDatasetApi } from './';
 import type { DatasetApi } from './';
+import { ASKED_ELSEWHERE, askedTally } from './contract-coverage';
 import { AT, BOX, contractDataset, VOLUME } from './contract-dataset';
 import { ORIGIN } from './served';
 
@@ -22,11 +23,11 @@ beforeEach(async () => {
   ({ api, serve } = served);
 });
 
-// Every operation this file asked the server, over all its tests.
-const asked = new Set<string>();
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
 
 afterEach(async () => {
-  for (const name of served?.asked ?? []) asked.add(name);
+  tally.add(served);
   await served?.close();
 });
 
@@ -437,42 +438,16 @@ describe('aborting', () => {
   });
 });
 
-// The operations asked of the served dataset in other files, not this
-// one, by the file that asks them.
-const ELSEWHERE: Record<string, string> = {
-  addRelative: 'contract-tree.test.ts',
-  editPerson: 'contract-tree.test.ts',
-  unlink: 'contract-tree.test.ts',
-  move: 'contract-tree.test.ts',
-  deletePerson: 'contract-tree.test.ts',
-  copyToNewDataset: 'contract-tree.test.ts',
-  volumePages: 'contract-pages.test.ts',
-  setImagePage: 'contract-pages.test.ts',
-  clearVolumePages: 'contract-pages.test.ts',
-  markPages: 'contract-pages.test.ts',
-  archives: 'contract-books.test.ts',
-  archiveCitations: 'contract-books.test.ts',
-  bookList: 'contract-books.test.ts',
-  volumesView: 'contract-books.test.ts',
-  listBook: 'contract-books.test.ts',
-  unlistBook: 'contract-books.test.ts',
-  personBooks: 'contract-books.test.ts',
-  volumeChoices: 'contract-books.test.ts',
-  findAllOnImage: 'contract-books.test.ts',
-  surveyPages: 'contract-books.test.ts',
-  locateVolume: 'contract-books.test.ts',
-  entryOffers: '../state/place-entry.test.ts',
-  retext: '../state/entry-edit.test.ts',
-  uncite: '../state/entry-edit.test.ts',
-  applyProposal: '../state/proposal.test.ts'
-};
+// The operations asked of the served dataset in other files.
+const ELSEWHERE = new Set<string>(Object.values(ASKED_ELSEWHERE).flat());
 
-// Each operation is asked of the server at least once, here or in the
-// file named above. This test runs last, after every test here asked.
+// Each operation is asked of the server at least once, here or in one of
+// the files that contract-coverage.ts names. This test runs last, after
+// every other test here asked.
 describe('every operation', () => {
   test('is asked of the server', () => {
     const missing = Object.keys(OPERATIONS).filter(
-      (name) => !asked.has(name) && !(name in ELSEWHERE)
+      (name) => !tally.asked.has(name) && !ELSEWHERE.has(name)
     );
     expect(missing).toEqual([]);
   });

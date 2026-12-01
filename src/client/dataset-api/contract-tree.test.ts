@@ -1,7 +1,7 @@
 // The fetch adapter against the app's own server, in-process, for the
-// tree's own edits: a relative added, a person taken out of a family,
-// moved, deleted or renamed, and why not. People are also copied as a new
-// dataset.
+// tree's own edits. A relative is added, and a person is taken out of a
+// family, moved, deleted or renamed, or refused with the reason why.
+// People are also copied as a new dataset.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -9,6 +9,7 @@ import { memoryAstia } from '@/server/citations/testing';
 
 import { ApiError, openDatasetApi } from './';
 import type { DatasetApi } from './';
+import { askedTally } from './contract-coverage';
 import { GEDCOM } from './contract-dataset';
 import { servedDataset } from './served';
 
@@ -20,7 +21,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -206,4 +211,9 @@ describe("the tree's edits", () => {
       personCount: 1
     });
   });
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('contract-tree')).toEqual([]);
 });

@@ -8,10 +8,11 @@ import { IMAGES, juvaAstia, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError } from './';
 import type { DatasetApi } from './';
+import { askedTally } from './contract-coverage';
 import { memoryDatasetApi } from './memory';
 import { servedDataset } from './served';
 
-// Under an id like Astia's own: the app's routes take only those.
+// Under an id like Astia's own. The app's routes take only ids like those.
 const VOLUME = '201';
 
 let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
@@ -26,7 +27,11 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
+// What this file's served datasets were asked, over all its tests.
+const tally = askedTally();
+
 afterEach(async () => {
+  tally.add(served);
   await served?.close();
 });
 
@@ -115,4 +120,9 @@ test('two Images set to have no page skip those between, and a page set there sp
     [9, [], 'hand', { from: 7, to: 9 }],
     [10, [41], null, undefined]
   ]);
+});
+
+// This test runs last, after every other test here asked.
+test('asks the operations the contract test counts on it for', () => {
+  expect(tally.missing('contract-pages')).toEqual([]);
 });
