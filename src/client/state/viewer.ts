@@ -297,8 +297,7 @@ export function openViewer(
     },
     openLink: openNow,
     openImage: openImageNow,
-    pageAt: (box) =>
-      pageOfBox(pages.here.get()?.pages ?? [], box, imageWidth.get())
+    pageAt: (box) => pageOfBox(pages.sure.get(), box, imageWidth.get())
   });
   const { change: pending } = changing;
 

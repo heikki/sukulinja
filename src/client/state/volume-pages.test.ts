@@ -5,6 +5,7 @@ import { memoryDatasetApi } from '@/client/dataset-api/memory';
 import { openAppState } from '.';
 import { openSelected } from './selected';
 import { openViewer } from './viewer';
+import { surePages } from './volume-pages';
 
 test("tells the pages the Volume's Page pins put on the Image shown", async () => {
   const pins = [{ image: 1, pages: [7], by: 'vision' as const }];
@@ -73,4 +74,13 @@ test("the Volume's page numbers are known locked, and read again once unmarked",
   await api.markPages({ volumeId: '201', volume: 'I Aa:201' }, null);
   await viewer.pages.load('201');
   expect(viewer.pages.locked.get()).toBe(false);
+});
+
+test('only a checked or hand-set page is sure', () => {
+  const counted = { image: 4, pages: [475], by: null };
+  expect(surePages(counted, 'counted')).toEqual([]);
+  expect(surePages({ ...counted, by: 'vision' }, 'read')).toEqual([]);
+  expect(surePages({ ...counted, by: 'hand' }, 'read')).toEqual([475]);
+  expect(surePages(counted, 'checked')).toEqual([475]);
+  expect(surePages(null, 'checked')).toEqual([]);
 });

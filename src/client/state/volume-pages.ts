@@ -2,7 +2,7 @@ import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/dataset-api';
 import { isLocked, pageCounts } from '@/common/page-numbering';
-import type { ImagePages, VolumePages } from '@/common/types';
+import type { ImagePages, PageNumbering, VolumePages } from '@/common/types';
 
 import { Latest } from './latest';
 import type { Readable } from './selected';
@@ -27,6 +27,9 @@ export function volumePagesOf(
   const here = computed(
     () => pages.get()?.images.find((p) => p.image === image.get()) ?? null
   );
+  const sure = computed(() =>
+    surePages(here.get(), pages.get()?.numbering ?? null)
+  );
   const counts = computed(() => pageCounts(pages.get()?.images ?? []));
   const pinned = computed(() => counts.get().pinned);
   const byHand = computed(() => counts.get().byHand);
@@ -40,6 +43,9 @@ export function volumePagesOf(
     // Those on the Image shown, read there or counted from the pins around
     // it, or as its book is numbered without any; null until known.
     here: here as Readable<ImagePages | null>,
+    // The pages on the Image shown where they are sure, for an Entry to
+    // start from; none where they are only counted or read by vision.
+    sure: sure as Readable<number[]>,
     // Whether any Image has its pages read or set, so locating the
     // Volume's estimates needs no survey first.
     numbered: numbered as Readable<boolean>,
@@ -84,6 +90,18 @@ export function volumePagesOf(
       pages.set(null);
     }
   };
+}
+
+// The pages on an Image where they are sure: the Volume's page numbers
+// are marked checked, or a person set the Image's pages by hand. Pages
+// counted from the pins around the Image, or read by vision, may be
+// wrong, so they give none.
+export function surePages(
+  here: ImagePages | null,
+  numbering: PageNumbering | null
+) {
+  if (here === null) return [];
+  return numbering === 'checked' || here.by === 'hand' ? here.pages : [];
 }
 
 export type ShownPages = ReturnType<typeof volumePagesOf>;

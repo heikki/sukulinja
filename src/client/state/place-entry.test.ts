@@ -126,12 +126,12 @@ test("Place entry's pane names the record's people and tells its kind, as Edit's
     image: 1,
     box: BOX,
     // A baptism, in a Volume of baptisms, naming the child and its mother
-    // as the tree has them, its record's date; the page is the Image's, as
-    // its page numbering gives it.
+    // as the tree has them, its record's date. The Image's page is only
+    // counted, so it isn't offered.
     cite: {
       event: 'CHR',
       people: BOTH,
-      fields: { ...NO_TYPED, date: '3.3.1795', page: '1' }
+      fields: { ...NO_TYPED, date: '3.3.1795', page: '' }
     },
     named: [1, 2]
   });
@@ -216,6 +216,8 @@ test("the record's dates start the Entry pane, and the tree's Fact that agrees t
     place: '',
     page: ''
   });
+  // A page set on the Image by hand is sure, so the pane starts from it.
+  await viewer.pages.setHere([1]);
   viewer.placeEntry(BOX);
   expect(viewer.pending.get()?.cite.fields).toEqual({ ...fields, page: '1' });
   await viewer.save();

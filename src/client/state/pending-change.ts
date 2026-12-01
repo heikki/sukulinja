@@ -212,8 +212,9 @@ export function pendingChange(deps: PendingDeps): Pending {
 
   // An Entry pane with no page typed starts from the Image's (ADR-0039),
   // and a `fresh` one, for a new Entry or a reference placed, from the
-  // Image's over its record's. A page the Image's numbering gave follows
-  // the Box, to the other page of a spread.
+  // Image's over its record's. Only a sure page counts as the Image's.
+  // A page the Image's numbering gave follows the Box, to the other page
+  // of a spread.
   function withPage(kind: Kind, box: Box, fresh: boolean): Kind {
     const { fields } = kind.cite;
     if (fresh) filled = '';
