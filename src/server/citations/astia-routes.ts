@@ -5,7 +5,12 @@
 
 import { basename } from 'node:path';
 
-import { AstiaError, NoImageError, viewerUrls } from './astia/astia';
+import {
+  ASTIA_FAILED,
+  AstiaError,
+  NoImageError,
+  viewerUrls
+} from './astia/astia';
 import type { Astia, ImageRef } from './astia/astia';
 import { routeRescan } from './myheritage';
 import type { KeptPins } from './myheritage';
@@ -28,7 +33,7 @@ interface Shared {
 function astiaFailed(err: unknown) {
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   if (!(err instanceof AstiaError)) throw err;
-  return new Response("Astia couldn't be reached or gave no answer.", {
+  return new Response(ASTIA_FAILED, {
     status: 502
   });
 }

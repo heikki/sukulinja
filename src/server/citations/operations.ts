@@ -11,7 +11,7 @@ import type {
 
 import { answered, notFound, Refusal } from '../operations';
 import type { Handlers } from '../operations';
-import { AstiaError } from './astia/astia';
+import { ASTIA_FAILED, AstiaError } from './astia/astia';
 import type { Citations } from './citations';
 import type { VolumeFacts } from './volume-facts';
 
@@ -50,26 +50,49 @@ interface Doers {
 // A request to Astia that fails is refused (502), in words the Scan viewer
 // can show. Anything else that is thrown is a bug, and is thrown on.
 function refusedForAstia(err: unknown): never {
-  if (err instanceof AstiaError) {
-    throw new Refusal(502, "Astia couldn't be reached or gave no answer.");
-  }
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- what was thrown, thrown on
+  if (err instanceof AstiaError) throw new Refusal(502, ASTIA_FAILED);
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- the error is thrown on as it was caught
   throw err;
 }
 
-// The handlers, each refusing (502) when Astia fails while it answers. A
-// streamed answer is refused only before its first line.
+function isLines(answer: unknown): answer is AsyncIterable<unknown> {
+  return (
+    typeof answer === 'object' &&
+    answer !== null &&
+    Symbol.asyncIterator in answer
+  );
+}
+
+// The lines, once the first has come. A failure of Astia before the first
+// line is refused (502). After that, the lines have begun and nothing can
+// be refused.
+async function firstLineRefused(lines: AsyncIterable<unknown>) {
+  const each = lines[Symbol.asyncIterator]();
+  const first = await each.next().catch(refusedForAstia);
+  async function* all() {
+    if (first.done === true) return;
+    yield first.value;
+    yield* { [Symbol.asyncIterator]: () => each };
+  }
+  return all();
+}
+
+// The answer, with a failure of Astia refused (502).
+async function answerRefused(answer: unknown) {
+  const out = await Promise.resolve(answer).catch(refusedForAstia);
+  return isLines(out) ? await firstLineRefused(out) : out;
+}
+
+// Each handler of the table is refused (502) when Astia fails while it
+// answers. A handler that streams is refused only before its first line.
 export function astiaRefused<T>(handlers: Handlers<T>): Handlers<T> {
   const each = handlers as Record<string, (...args: unknown[]) => unknown>;
   const wrapped = Object.fromEntries(
     Object.entries(each).map(([name, handle]) => [
       name,
-      (...args: unknown[]) => {
+      async (...args: unknown[]) => {
         try {
-          const answer = handle(...args);
-          return answer instanceof Promise
-            ? answer.catch(refusedForAstia)
-            : answer;
+          return await answerRefused(handle(...args));
         } catch (err) {
           return refusedForAstia(err);
         }

@@ -14,7 +14,7 @@ import type {
 } from '@/common/types';
 
 import { Refusal } from '../operations';
-import { AstiaError } from './astia/astia';
+import { ASTIA_FAILED, AstiaError } from './astia/astia';
 import type { ImageRef } from './astia/astia';
 import type { Citations } from './citations';
 import {
@@ -90,9 +90,7 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionTook) {
 // Why a step stopped, in the app's words; anything else thrown is a bug.
 function refusalOf(err: unknown) {
   if (err instanceof Refusal) return err.message;
-  if (err instanceof AstiaError) {
-    return "Astia couldn't be reached or gave no answer.";
-  }
+  if (err instanceof AstiaError) return ASTIA_FAILED;
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   throw err;
 }

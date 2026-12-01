@@ -106,6 +106,9 @@ export class AstiaError extends Error {
   override name = 'AstiaError';
 }
 
+// What the person is told when a request to Astia fails.
+export const ASTIA_FAILED = "Astia couldn't be reached or gave no answer.";
+
 // Astia had no file by the id asked for: a blip that outlasted the
 // retries, or an id gone with a re-scan of its Volume.
 export class NoImageError extends AstiaError {
