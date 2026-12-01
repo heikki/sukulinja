@@ -40,7 +40,9 @@ function renderEmpty(why: string) {
   return html`<div class="table"><p class="empty">${why}</p></div>`;
 }
 
-// How often the Volumes are asked for again while one downloads.
+// How often the Volumes are asked for again while one downloads: soon at
+// first, so a short download is seen done at once, then less often.
+const POLL_FIRST_MS = 250;
 const POLL_MS = 2000;
 
 // The Volumes tab of the corner panel: one table by archive, of the
@@ -177,6 +179,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
   private readonly asking = new Asking(this);
 
   private poll: ReturnType<typeof setTimeout> | null = null;
+  private pollMs = POLL_FIRST_MS;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -212,8 +215,9 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   // The view, asked for again while any Volume downloads; one that fails
   // keeps what was shown, once something was.
-  private async load() {
+  private async load(polled = false) {
     this.stopPolling();
+    if (!polled) this.pollMs = POLL_FIRST_MS;
     const view = await this.state.api.volumesView().catch(() => null);
     if (view === null) this.view ??= 'failed';
     else {
@@ -223,9 +227,11 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     this.frees = new Map();
     const going = view !== null && busy(view.rows);
     if (going && this.isConnected) {
+      const wait = this.pollMs;
+      this.pollMs = Math.min(wait * 2, POLL_MS);
       this.poll = setTimeout(() => {
-        void this.load();
-      }, POLL_MS);
+        void this.load(true);
+      }, wait);
     }
   }
 
