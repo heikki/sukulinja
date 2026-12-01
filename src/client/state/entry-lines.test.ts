@@ -43,7 +43,7 @@ test("a record's dates start a baptism's, a marriage's or a burial's Entry pane"
   expect(recordTyped(null, baptism).date).toBe('');
 });
 
-test("a household line's record gives its village and farm as its place", () => {
+test("a household line's record gives its farm and village as MyHeritage writes them", () => {
   const line = record([
     ['Syntymäpäivä', '1757'],
     ['Maatila', 'No. 3'],
@@ -52,14 +52,14 @@ test("a household line's record gives its village and farm as its place", () => 
   expect(recordTyped('RESI', line)).toEqual({
     date: '',
     lifeDate: '',
-    place: 'Kylämaa 3',
+    place: 'No. 3, Kylämaa',
     page: ''
   });
 });
 
 test("an Entry with nothing saved is edited from its Transcription's lines", () => {
   const text = 'Matti\nKylä: Kylämaa\nMaatila: No. 3';
-  expect(editedTyped('RESI', null, text).place).toBe('Kylämaa 3');
+  expect(editedTyped('RESI', null, text).place).toBe('No. 3, Kylämaa');
   const saved = {
     date: null,
     lifeDate: null,
@@ -82,6 +82,39 @@ test("a rippikirja's record gives its page number, kept as one (ADR-0039)", () =
   expect(
     editedTyped('CHR', saved, 'Matti\nRistiäiset: 3. Maalis 1795 - Juva')
   ).toMatchObject({ date: '3.3.1795', page: '47' });
+});
+
+test("a household line's place is its residence's names before the parish", () => {
+  const line = record([
+    [
+      'Asuinpaikka',
+      'päivämäärien 1849 ja 1858 välissä - Tuorila, Wäisälä, Pieksämäki, Mikkeli, Finland'
+    ],
+    ['Maatila', 'Tuorila'],
+    ['Hallintoalue', 'Pieksämäki'],
+    ['Kylä', 'Wäisälä']
+  ]);
+  expect(recordTyped('RESI', line).place).toBe('Tuorila, Wäisälä');
+  // A parish written with its Swedish name is still found.
+  const juva = record([
+    [
+      'Asuinpaikka',
+      'päivämäärien 1794 ja 1808 välissä - Pekola No. 11, Kylämaa, Juva (Jockas), Mikkeli, Finland'
+    ],
+    ['Hallintoalue', 'Juva (Jockas)']
+  ]);
+  expect(recordTyped('RESI', juva).place).toBe('Pekola No. 11, Kylämaa');
+  // A residence that doesn't name the parish gives the farm and village.
+  const other = record([
+    [
+      'Asuinpaikka',
+      'päivämäärien 1849 ja 1858 välissä - Tuorila, Wäisälä, Pieksamaki, Finland'
+    ],
+    ['Maatila', 'Tuorila'],
+    ['Hallintoalue', 'Pieksämäki'],
+    ['Kylä', 'Wäisälä']
+  ]);
+  expect(recordTyped('RESI', other).place).toBe('Tuorila, Wäisälä');
 });
 
 test('a farm the record names in full is its place as written', () => {

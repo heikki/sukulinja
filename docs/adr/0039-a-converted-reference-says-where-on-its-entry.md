@@ -25,3 +25,10 @@ Heikki (2026-11-26) asked for the page and the text where the Entry is told:
 - No `NOTE Original page:` in an export. An older GEDZIP's is read as any note, so a hand-marked reference in one comes back citing the Image's address (Heikki: older GEDZIPs needn't be read as before).
 - Entries merged into one keep what either said.
 - A converted index reference whose Entry had a date of its own keeps that one.
+
+## Amended 2026-12-01
+
+Heikki (2026-12-01) asked for two changes to the Entry pane:
+
+- **The Page starts from the Image's numbering only where it is sure:** the Volume's page numbers are marked checked, or a person set the Image's pages by hand. A page counted from the pins around the Image, or read by vision, isn't offered. The record's "Sivu" is offered then.
+- **A household line's Place is written as MyHeritage writes a residence's**, so that saving it supports the Fact the import made. It is the farm and village before the parish in the record's "Asuinpaikka" ("Tuorila, Wäisälä"), or else its farm, then its village ("No. 3, Kylämaa"). A farm that is a number is no longer joined to its village. The parish and Suomi are added to it as before. A place typed with a comma gets them too, unless it ends in Suomi.

@@ -244,12 +244,21 @@ function residenceOffers(
 
 // The Entry's place written the way a Fact's place is (ADR-0024): the
 // place as the book writes it, then the parish, then Finland, as in
-// "Esimerkkilä 2, Juva, Suomi". A place typed with a comma is already
-// complete and is kept as typed. Null when there is no place.
+// "Esimerkkilä 2, Juva, Suomi". A place that ends in Suomi is already
+// complete and is kept as typed. One that ends in Finland gets Suomi in
+// its stead. One that ends in the parish only gets the country. Null
+// when there is no place.
 export function entryPlace(fields: EntryFields, parish: string | null) {
   const { place } = fields;
-  if (place === null || place.includes(',')) return place;
-  return [place, parish, 'Suomi'].filter((p) => p !== null).join(', ');
+  if (place === null) return null;
+  const parts = place.split(',').map((p) => p.trim());
+  const last = parts.at(-1)?.toLowerCase();
+  if (last === 'suomi') return place;
+  if (last === 'finland') return [...parts.slice(0, -1), 'Suomi'].join(', ');
+  const named = parish !== null && last === parish.toLowerCase();
+  return [...parts, named ? null : parish, 'Suomi']
+    .filter((p) => p !== null)
+    .join(', ');
 }
 
 function dateWords(date: string | null) {

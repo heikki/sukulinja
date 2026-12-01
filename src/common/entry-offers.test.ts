@@ -141,10 +141,24 @@ test('of two Facts of a kind, one the Entry supports is kept and another that ag
 test('the place is as the book writes it, in its parish, in Finland', () => {
   expect(entryPlace(BAPTISM, 'Juva')).toBe(PLACE);
   expect(entryPlace(BAPTISM, null)).toBe('Esimerkkilä 2, Suomi');
-  // One typed with a comma says where it is itself.
+  // A farm and village get the parish and Suomi, as MyHeritage writes them.
   expect(
-    entryPlace({ ...BAPTISM, place: 'Esimerkkilä 2, Malliranta' }, 'Juva')
-  ).toBe('Esimerkkilä 2, Malliranta');
+    entryPlace({ ...BAPTISM, place: 'Tuorila, Wäisälä' }, 'Pieksämäki')
+  ).toBe('Tuorila, Wäisälä, Pieksämäki, Suomi');
+  // One that names the parish last gets Suomi only.
+  expect(entryPlace({ ...BAPTISM, place: 'Malliranta, Juva' }, 'Juva')).toBe(
+    'Malliranta, Juva, Suomi'
+  );
+  // One that ends in Suomi says where it is itself. Finland becomes Suomi.
+  expect(
+    entryPlace(
+      { ...BAPTISM, place: 'Esimerkkilä 2, Malliranta, Suomi' },
+      'Juva'
+    )
+  ).toBe('Esimerkkilä 2, Malliranta, Suomi');
+  expect(
+    entryPlace({ ...BAPTISM, place: 'Malliranta, Juva, Finland' }, 'Juva')
+  ).toBe('Malliranta, Juva, Suomi');
   expect(entryPlace(NO_FIELDS, 'Juva')).toBeNull();
 });
 
