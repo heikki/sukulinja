@@ -43,7 +43,7 @@ test("a record's dates start a baptism's, a marriage's or a burial's Entry pane"
   expect(recordTyped(null, baptism).date).toBe('');
 });
 
-test("a household line's record without a parish gives its farm and village", () => {
+test("a household line's record without a parish gives its farm, village and Suomi", () => {
   const line = record([
     ['Syntymäpäivä', '1757'],
     ['Maatila', 'No. 3'],
@@ -52,14 +52,14 @@ test("a household line's record without a parish gives its farm and village", ()
   expect(recordTyped('RESI', line)).toEqual({
     date: '',
     lifeDate: '',
-    place: 'No. 3, Kylämaa',
+    place: 'No. 3, Kylämaa, Suomi',
     page: ''
   });
 });
 
 test("an Entry with nothing saved is edited from its Transcription's lines", () => {
   const text = 'Matti\nKylä: Kylämaa\nMaatila: No. 3';
-  expect(editedTyped('RESI', null, text).place).toBe('No. 3, Kylämaa');
+  expect(editedTyped('RESI', null, text).place).toBe('No. 3, Kylämaa, Suomi');
   const saved = {
     date: null,
     lifeDate: null,
@@ -88,7 +88,7 @@ test("a household line's place is its farm, village, parish and Suomi", () => {
   const line = record([
     [
       'Asuinpaikka',
-      'päivämäärien 1849 ja 1858 välissä - Tuorila, Wäisälä, Pieksämäki, Mikkeli, Finland'
+      'päivämäärien 1849 ja 1858 välissä - Tuorila, Wäisälä, Pieksämäki, Mikkeli (St. Michel), Finland'
     ],
     ['Maatila', 'Tuorila'],
     ['Hallintoalue', 'Pieksämäki'],
@@ -97,19 +97,14 @@ test("a household line's place is its farm, village, parish and Suomi", () => {
   expect(recordTyped('RESI', line).place).toBe(
     'Tuorila, Wäisälä, Pieksämäki, Suomi'
   );
-  // A parish is written without its other name in parentheses.
-  const juva = record([
-    ['Kylä', 'Kylämaa'],
-    ['Hallintoalue', 'Juva (Jockas)']
-  ]);
-  expect(recordTyped('RESI', juva).place).toBe('Kylämaa, Juva, Suomi');
-  // A part named as the one before it is named once.
-  const church = record([
-    ['Maatila', 'No. 15'],
-    ['Kylä', 'Haukivuori'],
+  // A part the record doesn't give is left out.
+  const village = record([
+    ['Kylä', 'Häyrylä Rusthålds Tårpare Haukiwuori'],
     ['Hallintoalue', 'Haukivuori']
   ]);
-  expect(recordTyped('RESI', church).place).toBe('No. 15, Haukivuori, Suomi');
+  expect(recordTyped('RESI', village).place).toBe(
+    'Häyrylä Rusthålds Tårpare Haukiwuori, Haukivuori, Suomi'
+  );
 });
 
 test("a Box's page is its Image's, a spread's by the half it's in", () => {

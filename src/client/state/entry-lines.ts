@@ -65,29 +65,16 @@ const RECORD_DATES: Partial<
 // Where a household line's record says its people lived: its farm, village
 // and parish, then Suomi, as in "Tuorila, Wäisälä, Pieksämäki, Suomi". This
 // is how the tree's Facts write a place (ADR-0024), so the Fact at that
-// place matches it. A part the record doesn't give is left out, and a part
-// named as the one before it is named once. The parish is written without
-// its other name in parentheses ("Juva (Jockas)" is Juva). Without a parish
-// there is no Suomi either, and saving adds the Volume's parish and Suomi.
-// Other records name only the parish, which isn't a place.
+// place matches it. A part the record doesn't give is left out. Other
+// records name only the parish, which isn't a place.
 function recordPlace(event: EntryEvent | null, record: RecordView) {
   if (event !== 'RESI') return '';
   function value(label: string) {
     return record.fields.find((f) => f.label === label)?.value.trim() ?? '';
   }
-  const parish = withoutParens(value('Hallintoalue'));
-  const parts: string[] = [];
-  for (const part of [value('Maatila'), value('Kylä'), parish]) {
-    const before = parts.at(-1)?.toLowerCase();
-    if (part !== '' && part.toLowerCase() !== before) parts.push(part);
-  }
-  if (parts.length === 0) return '';
-  return parish === '' ? parts.join(', ') : [...parts, 'Suomi'].join(', ');
-}
-
-// A name without what it says in parentheses: "Juva (Jockas)" is Juva.
-function withoutParens(name: string) {
-  return name.replaceAll(/\s*\(.*?\)\s*/g, ' ').trim();
+  const parts = [value('Maatila'), value('Kylä'), value('Hallintoalue')];
+  const given = parts.filter((p) => p !== '');
+  return given.length === 0 ? '' : [...given, 'Suomi'].join(', ');
 }
 
 // The page number a rippikirja's record gives ("Sivu: 12"), or ''.
