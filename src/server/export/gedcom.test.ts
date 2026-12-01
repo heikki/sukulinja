@@ -16,7 +16,7 @@ import {
   openSupport,
   putEntryFields
 } from '../citations';
-import { openAppCitations, openMarks } from '../citations/testing';
+import { openAppCitations, openRecordLinks } from '../citations/testing';
 import { openDb } from '../datasets/db';
 import { DatasetRegistry } from '../datasets/registry';
 import { parseGedcom } from '../gedcom/parser';
@@ -250,7 +250,7 @@ describe('exporting a GEDZIP', () => {
     expect(text).toContain('2 AGE 48y');
   });
 
-  test('carries Marks and Matches and their Boxes, each citation keeping its page', async () => {
+  test('carries Conversions and Matches and their Boxes, each citation keeping its page', async () => {
     await importFixture();
     const db = registry.open('a');
     const index =
@@ -269,10 +269,10 @@ describe('exporting a GEDZIP', () => {
           [person, page]
         ).lastInsertRowid
     );
-    const marks = openMarks(db);
+    const marks = openRecordLinks(db);
     const volume =
       'I Aa:5 Pää- ja rippikirjat, I Haapakoski - Längelmäki (1859-1868)';
-    // A hand Mark with a Box makes an Entry (ADR-0026); at the Image only,
+    // a Conversion with a Box makes an Entry (ADR-0026); at the Image only,
     // it stays a reference.
     marks.write('record 1', {
       volumeId: '1234',
@@ -289,7 +289,7 @@ describe('exporting a GEDZIP', () => {
       box: { left: 10, top: 80, width: 300, height: 40 },
       by: 'vision'
     });
-    // A reference Marked at a Volume only.
+    // A reference linked by hand at a Volume only, as older ones were.
     openAnnotations(db).swap([Number(ids[1])], {
       volumeId: '999',
       volume: 'I Ab:1',
@@ -299,7 +299,7 @@ describe('exporting a GEDZIP', () => {
     const text = gedcomOf(await roundTrip());
     expect(treeSnapshot(registry.open('b'))).toEqual(treeSnapshot(db));
     expect(gedcom7Errors(text)).toEqual([]);
-    // A hand Mark at the Image leaves the page the reference's (ADR-0039).
+    // a Conversion at the Image leaves the page the reference's (ADR-0039).
     expect(text).toContain(
       [
         '2 PAGE https://www.myheritage.fi/research/collection-10509/x?itemId=1',

@@ -6,7 +6,7 @@
 // stands in where there is none. A Volume's Page pins aren't about
 // references, and are read beside the port, not through it.
 
-import type { BoxAt, MarkTarget } from '@/common/operations';
+import type { BoxAt, ConversionTarget } from '@/common/operations';
 import type {
   Link,
   LinkResolution,
@@ -29,12 +29,12 @@ export interface BookRef {
   date: string | null;
 }
 
-export type { BoxAt, MarkTarget };
+export type { BoxAt, ConversionTarget };
 
-// What a Mark did: in which Volume it put the record's entry, whether it confirmed a Match on that Image, how many citations of the
-// record it was written into, and the cited page it saved as a Page pin,
-// if any.
-export interface MarkDone {
+// What a Conversion did: in which Volume it put the record's entry, whether it
+// confirmed a Match on that Image, how many citations of the record it was
+// written into, and the cited page it saved as a Page pin, if any.
+export interface ConversionDone {
   volume: string;
   confirmed: boolean;
   citations: number;
@@ -67,9 +67,9 @@ interface Refused {
 export interface References<R extends BookRef = BookRef> {
   // The reference the row makes, or null for a Citation that isn't one.
   refOf: (row: ReferenceRow) => R | null;
-  // What a Mark of the reference is written for: every citation with the
+  // What a Conversion of the reference is written for: every citation with the
   // same key shares it.
-  markKey: (ref: R) => string;
+  recordKey: (ref: R) => string;
   // The source's record the row's text transcribes, read into its fields
   // for display; null to show the text as it is.
   recordOf: (row: ReferenceRow) => RecordView | null;
@@ -87,13 +87,13 @@ export interface References<R extends BookRef = BookRef> {
   archiveLinks: (archiveId: string, refs: R[]) => Promise<string[][]>;
   // Changes whenever what references resolve to may have.
   stamp: () => Promise<string>;
-  // Saves a Mark at a target already checked citable, `volume` being its
+  // Saves a Conversion at a target already checked citable, `volume` being its
   // Volume's label.
-  mark: (
+  convert: (
     ref: R,
-    target: MarkTarget,
+    target: ConversionTarget,
     volume: string
-  ) => Promise<{ resolution: LinkResolution; done: MarkDone } | Refused>;
+  ) => Promise<{ resolution: LinkResolution; done: ConversionDone } | Refused>;
   discard: (
     ref: R,
     at: BoxAt
@@ -108,9 +108,9 @@ export interface References<R extends BookRef = BookRef> {
     at: BoxAt,
     reader: Reader
   ) => Promise<Array<{ resolution: LinkResolution; missed: string | null }>>;
-  // The citations the reference's Mark is written into that it puts at
+  // The citations the reference's Conversion is written into that it puts at
   // the entry by hand, each with its text as plain lines: what a
-  // Conversion makes Citations of their Image. None for a Mark that
+  // Conversion makes Citations of their Image. None for a Conversion that
   // doesn't, or a Match not yet confirmed.
   converts: (ref: R) => Converting[];
 }
@@ -133,13 +133,13 @@ const NO_REFERENCE = 'There is no Church-book reference to change.';
 // A dataset with no references: every Citation is what it says it is.
 export const noReferences: References<never> = {
   refOf: () => null,
-  markKey: () => '',
+  recordKey: () => '',
   recordOf: () => null,
   resolve: async () => await Promise.resolve({ unlinked: 'unparsed' }),
   volumeLinks: async () => await NONE,
   archiveLinks: async () => await Promise.resolve([]),
   stamp: async () => await Promise.resolve(''),
-  mark: async () => await Promise.resolve({ rejected: NO_REFERENCE }),
+  convert: async () => await Promise.resolve({ rejected: NO_REFERENCE }),
   discard: async () => await Promise.resolve({ rejected: NO_REFERENCE }),
   volumeChoices: async () => await Promise.resolve({ fits: [], others: [] }),
   findAllOnImage: async () => await Promise.resolve([]),

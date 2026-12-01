@@ -237,12 +237,12 @@ export function openAppCitations(db: Database) {
       )();
     },
 
-    // Makes each of the citations, a reference Marked at the entry, a
-    // Citation of its Image (ADR-0016): it cites its Volume's source, its
-    // text is the one given, and it's the app's. Its page, link and
-    // original page stay as the Mark left them. Its source is named by the
-    // archive `archiveOf` gives, when known (ADR-0019); the import knows
-    // none, and finds the source by its xref.
+    // Makes each of the citations, a reference converted, a Citation of its
+    // Image (ADR-0016): it cites its Volume's source, its text is the one
+    // given, and it's the app's. Its page, link and original page stay as the
+    // Conversion left them. Its source is named by the archive `archiveOf`
+    // gives, when known (ADR-0019); the import knows none, and finds the source
+    // by its xref.
     async convert(rows: Converting[], archiveOf?: ArchiveOf) {
       const archives = new Map<string, string | null>();
       for (const { id } of rows) {

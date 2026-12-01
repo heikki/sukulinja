@@ -20,7 +20,7 @@ const CITATION: CitationRow = {
   record: null,
   text: null,
   churchBook: true,
-  markKey: 'citation 11',
+  recordKey: 'citation 11',
   citedPage: null,
   cited: null,
   supports: [],

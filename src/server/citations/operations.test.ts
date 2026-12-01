@@ -102,11 +102,11 @@ describe("A dataset's Citations", () => {
     await staging.commit();
   }
 
-  async function mark(citationId: number, at: unknown) {
-    return (await op('juva', 'mark', { citationId, at })).status;
+  async function convert(citationId: number, at: unknown) {
+    return (await op('juva', 'convert', { citationId, at })).status;
   }
 
-  test('streams scan lines, saves Marks, and lists a Volume', async () => {
+  test('streams scan lines, saves Conversions, and lists a Volume', async () => {
     await seedDataset();
     const scans = await op('juva', 'personLinks', { personId: 1 });
     expect(scans.headers.get('content-type')).toBe('application/x-ndjson');
@@ -117,19 +117,19 @@ describe("A dataset's Citations", () => {
     expect(lines.map((l) => l.citationId)).toEqual([1]);
 
     const box = { left: 100, top: 500, width: 500, height: 50 };
-    expect(await mark(1, { volumeId: 'juva-1', image: 99, box })).toBe(400);
-    expect(await mark(1, { image: 7, box })).toBe(400);
-    expect(await mark(1, { volumeId: 'juva-1', image: '7', box })).toBe(400);
+    expect(await convert(1, { volumeId: 'juva-1', image: 99, box })).toBe(400);
+    expect(await convert(1, { image: 7, box })).toBe(400);
+    expect(await convert(1, { volumeId: 'juva-1', image: '7', box })).toBe(400);
     expect(
-      await mark(1, { volumeId: 'juva-1', image: 7, box: { left: 1 } })
+      await convert(1, { volumeId: 'juva-1', image: 7, box: { left: 1 } })
     ).toBe(400);
-    expect(await mark(1, { volumeId: 'juva-1', box })).toBe(400);
-    // Every Mark is at the entry, with its Box.
-    expect(await mark(1, { volumeId: 'juva-1', image: 7 })).toBe(400);
-    expect(await mark(1, { volumeId: 'juva-1', image: 7, box: null })).toBe(
+    expect(await convert(1, { volumeId: 'juva-1', box })).toBe(400);
+    // Every Conversion is at the entry, with its Box.
+    expect(await convert(1, { volumeId: 'juva-1', image: 7 })).toBe(400);
+    expect(await convert(1, { volumeId: 'juva-1', image: 7, box: null })).toBe(
       400
     );
-    expect(await mark(2, { volumeId: 'juva-1', image: 7, box })).toBe(404);
+    expect(await convert(2, { volumeId: 'juva-1', image: 7, box })).toBe(404);
 
     const choices = await op('juva', 'volumeChoices', { citationId: 1 });
     expect(await choices.json()).toMatchObject({
@@ -140,14 +140,14 @@ describe("A dataset's Citations", () => {
       404
     );
 
-    // A Mark converts the reference to a Citation of its Image (ADR-0016):
-    // it can't go in another Volume.
-    expect(await mark(1, { volumeId: 'juva-1', image: 7, box })).toBe(200);
+    // A Conversion converts the reference to a Citation of its Image
+    // (ADR-0016): it can't go in another Volume.
+    expect(await convert(1, { volumeId: 'juva-1', image: 7, box })).toBe(200);
     expect((await op('juva', 'volumeChoices', { citationId: 1 })).status).toBe(
       404
     );
 
-    // The Marks saved are one Change on their Citation, the last one
+    // The Conversions saved are one Change on their Citation, the last one
     // (combine.ts); one refused is none.
     const changes = (await (await op('juva', 'changes')).json()) as Array<{
       what: { kind: string; at: string };
@@ -358,7 +358,7 @@ describe("A dataset's Citations", () => {
           text: 'Baptism',
           entryId: expect.any(Number) as unknown
         },
-        link: { image: 13, precision: 'entry', certainty: 'marked' }
+        link: { image: 13, precision: 'entry', certainty: 'hand' }
       }
     ]);
     // Person 1's reference is Estimated on Image 12.
@@ -464,7 +464,7 @@ describe("A dataset's Citations", () => {
       unlinked: 'astia-error'
     });
     const box = { left: 100, top: 500, width: 500, height: 50 };
-    expect(await mark(1, { volumeId: 'juva-1', image: 7, box })).toBe(502);
+    expect(await convert(1, { volumeId: 'juva-1', image: 7, box })).toBe(502);
     expect(
       (await op('juva', 'volumeCitations', { volumeId: 'juva-1' })).status
     ).toBe(502);

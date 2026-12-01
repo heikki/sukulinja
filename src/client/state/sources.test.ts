@@ -11,13 +11,13 @@ const link: Link = {
   precision: 'entry',
   image: 18,
   box: BOX,
-  certainty: 'marked'
+  certainty: 'hand'
 };
 
 test('opens a Split reference on its first Volume', () => {
   const other = { ...link, volumeId: 'v2', volume: 'I Aa:6' };
   const status = linkStatus({ links: [link, other] }, false);
-  expect(status.label).toBe('Marked');
+  expect(status.label).toBeNull();
   expect(status.link).toEqual(link);
 });
 
@@ -75,7 +75,7 @@ function source(id: number, citedPage: number | null, churchBook = true) {
     record: null,
     text: null,
     churchBook,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage,
     cited: null,
     supports: [],
@@ -166,7 +166,7 @@ test('files a Citation of an Image under its archive, with the references there'
   expect(rest).toEqual([]);
   expect(group!.label).toBe(archive);
   expect(group!.sources.map((s) => [s.citation.id, s.status?.label])).toEqual([
-    [2, 'Marked'],
-    [1, 'Marked']
+    [2, null],
+    [1, null]
   ]);
 });

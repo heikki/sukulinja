@@ -1,16 +1,17 @@
 // A dataset's Citations: each person's, as the panel shows them, and for the
-// Church-book references among them their Links, their Marks, and the
+// Church-book references among them their Links, their Conversions, and the
 // Volume's citations the Scan viewer lists. Which Citations are references
 // is the References port's to say, once per row, so a row the panel marks
 // as a church book always gets a line of Links, and no other row does. A
 // Citation citing an Astia Image counts as one too, such as one made in the
-// app: it has no reference to resolve, and its Link is the Mark stored on
+// app: it has no reference to resolve, and its Link is the Conversion stored on
 // it.
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
 import { isEntryEvent } from '@/common/entry-events';
 import type { EntryFields } from '@/common/entry-events';
+import type { ConversionTarget } from '@/common/operations';
 import type {
   CitationRow,
   Link,
@@ -36,7 +37,7 @@ import {
 } from './entries';
 import type { Images } from './images';
 import type { Reader } from './myheritage';
-import type { BookRef, BoxAt, MarkTarget, References } from './references';
+import type { BookRef, BoxAt, References } from './references';
 import { createRetext } from './retext';
 import { createSupport } from './support';
 import type { FactScope } from './support';
@@ -86,7 +87,7 @@ type EntryLink = Link & { precision: 'entry' };
 export type { EntryAt, EntryEdit, InEntry } from './entries';
 export { describeRef, entryOf } from './cited-text';
 
-// The Link of a Citation with no Church-book reference: the Mark at the
+// The Link of a Citation with no Church-book reference: the Conversion at the
 // entry stored on it. Null for any other.
 function storedLink(
   row: CitationDbRow,
@@ -99,7 +100,7 @@ function storedLink(
     return null;
   }
   const url = viewerUrl(volumeId, fileId);
-  const certainty = by === 'hand' ? 'marked' : 'match';
+  const certainty = by === 'hand' ? 'hand' : 'match';
   return { volumeId, volume, url, precision: 'entry', image, box, certainty };
 }
 
@@ -137,11 +138,11 @@ function citationOf<R extends BookRef>(references: References<R>) {
           : citationText(row.text).trim(),
       churchBook: book !== null || stored !== null,
       // Those citing one Entry share its Box.
-      markKey:
+      recordKey:
         row.entryId === null
           ? book === null
             ? `citation ${row.id}`
-            : references.markKey(book)
+            : references.recordKey(book)
           : `entry ${row.entryId}`,
       citedPage: book?.page ?? null,
       cited:
@@ -266,8 +267,8 @@ export function createCitations<R extends BookRef>(
     return book;
   }
 
-  // Makes the citations a Mark of the reference put at the entry by hand
-  // Citations of their Image (ADR-0016), which are then no references.
+  // Makes the citations a Conversion puts at the entry by hand Citations of
+  // their Image (ADR-0016), which are then no references.
   // The Volume each converted is in, by its label. Each cites its Volume's
   // source, named by its archive (ADR-0019).
   async function convert(book: R) {
@@ -304,7 +305,7 @@ export function createCitations<R extends BookRef>(
     return everyRead.rows;
   }
 
-  // Kept per Volume until a Mark or a vision save changes the pins.
+  // Kept per Volume until a Conversion or a vision save changes the pins.
   const kept = new Map<
     string,
     { stamp: string; rows: Promise<VolumeCitation[] | null> }
@@ -525,11 +526,11 @@ export function createCitations<R extends BookRef>(
       }
     },
 
-    // Saves a Mark: the reference's Links as they now resolve, and what it
-    // did. Null when there's no such Citation, or it isn't a Church-book
+    // Saves a Conversion: the reference's Links as they now resolve, and what
+    // it did. Null when there's no such Citation, or it isn't a Church-book
     // reference; rejected for a Citation of an Entry, whose Box moves for
     // everyone in it as the Entry is edited (ADR-0026).
-    async mark(citationId: number, target: MarkTarget) {
+    async convert(citationId: number, target: ConversionTarget) {
       const row = byId.get(citationId);
       if (row === null) return null;
       if (row.entryId !== null) {
@@ -539,14 +540,14 @@ export function createCitations<R extends BookRef>(
       if (book === null) return null;
       const checked = await images.imageToCite(target, await citableArchives());
       if ('rejected' in checked) return checked;
-      const result = await references.mark(book, target, checked.volume);
+      const result = await references.convert(book, target, checked.volume);
       if ('rejected' in result) return result;
       await convert(book);
       const { volume, confirmed, citations, pagePin } = result.done;
       changed({
         on: { citationId },
         what: {
-          kind: 'mark',
+          kind: 'convert',
           at: 'entry',
           image: target.image,
           ...{ volume, confirmed, moved: false, citations, pagePin }

@@ -13,7 +13,7 @@ import { memoryParishes } from './astia/parishes';
 import { baptismCitation, juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations, describeRef, entryOf } from './citations';
 import { openImages } from './images';
-import { openMarks } from './myheritage/pins/marks';
+import { openRecordLinks } from './myheritage/pins/record-links';
 import { referencesFor } from './myheritage/test-pins';
 
 let dir = '';
@@ -69,7 +69,7 @@ const BOX = { left: 100, top: 200, width: 500, height: 50 };
 // pass saves it, from another process: the app isn't told.
 function visionSaved(record: number, fileId?: string) {
   const other = openDb(join(dir, 'db.sqlite'));
-  openMarks(other).write(`record ${record}`, {
+  openRecordLinks(other).write(`record ${record}`, {
     volumeId: 'juva-1',
     volume: 'I Aa:1',
     image: 9,
@@ -123,7 +123,7 @@ test("serves a person's Citations, church books first", () => {
       },
       text: null,
       churchBook: true,
-      markKey: 'record 1',
+      recordKey: 'record 1',
       citedPage: 139,
       cited: { parish: null, kind: 'rippi', years: { from: 1794, to: 1808 } },
       supports: [],
@@ -142,7 +142,7 @@ test("serves a person's Citations, church books first", () => {
       record: null,
       text: 'Family bible',
       churchBook: false,
-      markKey: 'citation 1',
+      recordKey: 'citation 1',
       citedPage: null,
       cited: null,
       supports: [],
@@ -252,15 +252,15 @@ test('a warm-up ends quietly once the Database is closed', async () => {
   await citations.warmUp();
 });
 
-// ---------------------------------------------------------------- Marks
+// ---------------------------------------------------------------- Conversions
 
-test('a Mark is saved, and the scan lines show it', async () => {
+test('a Conversion is saved, and the scan lines show it', async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12))
   ]);
 
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 7, box: BOX })
+    await citations.convert(1, { volumeId: 'juva-1', image: 7, box: BOX })
   ).toMatchObject({
     resolution: {
       links: [
@@ -268,7 +268,7 @@ test('a Mark is saved, and the scan lines show it', async () => {
           volumeId: 'juva-1',
           image: 7,
           precision: 'entry',
-          certainty: 'marked'
+          certainty: 'hand'
         }
       ]
     },
@@ -277,29 +277,29 @@ test('a Mark is saved, and the scan lines show it', async () => {
   const [line] = await linesOf(citations.linksOf(1));
   expect(line).toMatchObject({
     citationId: 1,
-    links: [{ image: 7, precision: 'entry', certainty: 'marked' }]
+    links: [{ image: 7, precision: 'entry', certainty: 'hand' }]
   });
 });
 
-test('a Mark needs a church-book Citation and an Image in the Volume', async () => {
+test('a Conversion needs a church-book Citation and an Image in the Volume', async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12)),
     cite(1, { page: null, text: 'Family bible' })
   ]);
 
   expect(
-    await citations.mark(99, { volumeId: 'juva-1', image: 7, box: BOX })
+    await citations.convert(99, { volumeId: 'juva-1', image: 7, box: BOX })
   ).toBeNull();
   expect(
-    await citations.mark(2, { volumeId: 'juva-1', image: 7, box: BOX })
+    await citations.convert(2, { volumeId: 'juva-1', image: 7, box: BOX })
   ).toBeNull();
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 21, box: BOX })
+    await citations.convert(1, { volumeId: 'juva-1', image: 21, box: BOX })
   ).toEqual({
     rejected: 'The volume has images 1–20.'
   });
   expect(
-    await citations.mark(1, { volumeId: 'elsewhere-1', image: 1, box: BOX })
+    await citations.convert(1, { volumeId: 'elsewhere-1', image: 1, box: BOX })
   ).toEqual({ rejected: "That Volume isn't in this tree's church books." });
 });
 
@@ -376,7 +376,7 @@ test('people citing one record get a row each, sharing its Image and box', async
   ]);
 });
 
-test('Citations of one record share a markKey, whatever their URL', async () => {
+test('Citations of one record share a recordKey, whatever their URL', async () => {
   const record = rippiCitation(5001, '1790 - 1796', 12);
   const citations = datasetOf([
     cite(1, record),
@@ -385,18 +385,18 @@ test('Citations of one record share a markKey, whatever their URL', async () => 
     cite(3, { page: null, text: 'Family bible' })
   ]);
   const rows = await citations.inVolume('juva-1');
-  expect(rows.map((r) => [r.personId, r.citation.markKey])).toEqual([
+  expect(rows.map((r) => [r.personId, r.citation.recordKey])).toEqual([
     [1, 'record 5001'],
     [2, 'record 5001'],
     [3, 'record 5002']
   ]);
-  expect(citations.ofPerson(3).map((c) => c.markKey)).toEqual([
+  expect(citations.ofPerson(3).map((c) => c.recordKey)).toEqual([
     'record 5002',
     'citation 4'
   ]);
 });
 
-test('a Mark shows in the next answer, at its Box', async () => {
+test('a Conversion shows in the next answer, at its Box', async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12))
   ]);
@@ -413,12 +413,12 @@ test('a Mark shows in the next answer, at its Box', async () => {
     box: BOX
   });
 
-  await citations.mark(1, { volumeId: 'juva-1', image: 10, box: BOX });
+  await citations.convert(1, { volumeId: 'juva-1', image: 10, box: BOX });
   const [row] = await citations.inVolume('juva-1');
   expect(row!.link).toMatchObject({
     image: 10,
     precision: 'entry',
-    certainty: 'marked'
+    certainty: 'hand'
   });
   expect(boxOf(row!)).toEqual(BOX);
 });

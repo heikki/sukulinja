@@ -11,7 +11,7 @@ export function estimatesOn(rows: VolumeCitation[], image: number) {
     const { link } = row;
     if (link.certainty !== 'estimated' || link.precision !== 'image') continue;
     if (link.image !== image) continue;
-    const key = row.citation.markKey;
+    const key = row.citation.recordKey;
     if (!byRecord.has(key)) byRecord.set(key, row);
   }
   return [...byRecord.values()];
@@ -32,7 +32,7 @@ export function estimatesByImage(rows: VolumeCitation[]) {
     .map((image) => ({
       image,
       rows: estimatesOn(rows, image).filter((r) => {
-        const key = r.citation.markKey;
+        const key = r.citation.recordKey;
         if (seen.has(key)) return false;
         seen.add(key);
         return true;

@@ -6,7 +6,7 @@
 //
 // A pin whose number goes back while the next one carries on the run, at
 // its pace, better than it would carry on a run started there, is no new
-// run but an aside: a Mark of a page MyHeritage misread, where the pin
+// run but an aside: a Conversion of a page MyHeritage misread, where the pin
 // gives the number as cited. It places that page only.
 
 import type { NumberedPin } from './index';

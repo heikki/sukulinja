@@ -8,15 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { Pins } from '../volume-facts';
-import { openMarks } from './pins/marks';
-import type { MarkTarget } from './pins/pins';
-import { markKey } from './record';
+import type { ConversionTarget } from './pins/pins';
+import { openRecordLinks } from './pins/record-links';
+import { recordKey } from './record';
 import {
   BOX,
   CITED,
   citing,
+  convertAt,
   LABELS,
-  markAt,
   match,
   pinsParish,
   ref,
@@ -48,7 +48,7 @@ function open(on = cited) {
   });
 }
 
-function at(volumeId: string, image: number): MarkTarget {
+function at(volumeId: string, image: number): ConversionTarget {
   return { volumeId, image, box: BOX };
 }
 
@@ -75,7 +75,7 @@ test('a Match is saved in pixels of its Image', async () => {
   ]);
 });
 
-test('a Match is refused where a Mark would be', async () => {
+test('a Match is refused where a Conversion would be', async () => {
   const scans = open();
   expect(await scans.saveMatch(ref(150), match('a', 51))).toEqual({
     rejected: 'The volume has images 1–50.'
@@ -128,12 +128,12 @@ test('a dry run checks a Match and saves nothing', async () => {
 
 test('a Match never replaces a hand pin', async () => {
   const scans = open();
-  await markAt(scans, ref(150, 21), at('a', 11));
+  await convertAt(scans, ref(150, 21), at('a', 11));
   await scans.saveMatch(ref(150, 21), match('a', 12));
   // Nor a Page pin saved without a `by`, which counts as by hand.
   await scans.saveMatch(ref(160, 20), match('a', 10));
   const index = ref(null);
-  await markAt(scans, index, at('b', 5));
+  await convertAt(scans, index, at('b', 5));
   await scans.saveMatch(index, match('b', 6));
 
   const { volumes, references } = await scans.snapshot();
@@ -164,10 +164,10 @@ test('a Match never replaces a hand pin', async () => {
 test('a hand pin replaces a Match', async () => {
   const scans = open();
   await scans.saveMatch(ref(150, 21), match('a', 11));
-  await markAt(scans, ref(150, 21), at('a', 12));
+  await convertAt(scans, ref(150, 21), at('a', 12));
   const index = ref(null);
   await scans.saveMatch(index, match('b', 6));
-  await markAt(scans, index, at('b', 5));
+  await convertAt(scans, index, at('b', 5));
 
   const { volumes, references } = await scans.snapshot();
   expect(volumes.a!.pages).toEqual([
@@ -255,10 +255,10 @@ test('a hand pin made on another filming never keeps a Match out', async () => {
     },
     references: {}
   });
-  const marks = openMarks(cited);
+  const links = openRecordLinks(cited);
   const on = { volumeId: 'a', volume: LABELS.a, by: 'hand' as const };
-  marks.write(markKey(ref(150)), { ...on, image: 12, fileId: 'a-old12' });
-  marks.write(markKey(ref(160)), { ...on, image: 20, fileId: 'a-f20' });
+  links.write(recordKey(ref(150)), { ...on, image: 12, fileId: 'a-old12' });
+  links.write(recordKey(ref(160)), { ...on, image: 20, fileId: 'a-f20' });
   const scans = open();
   await scans.saveMatch(ref(150, 30), match('a', 13));
   await scans.saveMatch(ref(160, 40), match('a', 21));

@@ -20,7 +20,7 @@ test('an estimate is located on its Image, and undone', async () => {
       await page.getByLabel('Image', { exact: true }).fill('12');
       await page.keyboard.press('Enter');
       const people = page.locator('sl-scan-people');
-      await people.getByText('Estimate', { exact: true }).waitFor();
+      await people.getByText('Estimates', { exact: true }).waitFor();
 
       await page
         .getByRole('img', { name: 'Image 12' })
@@ -33,11 +33,11 @@ test('an estimate is located on its Image, and undone', async () => {
       await shot(page, 'vision-unchecked-asked');
       await page.getByRole('button', { name: 'Locate', exact: true }).click();
       await page.getByText('Found 1 of 1').waitFor();
-      await people.getByText('Match', { exact: true }).waitFor();
+      await people.getByText('Matches', { exact: true }).waitFor();
       await shot(page, 'vision-found');
 
       await page.getByRole('button', { name: 'Undo all' }).click();
-      await people.getByText('Estimate', { exact: true }).waitFor();
+      await people.getByText('Estimates', { exact: true }).waitFor();
       await shot(page, 'vision-undone');
     },
     { vision: findsOn(12) }
@@ -55,7 +55,7 @@ test('a located estimate is confirmed', async () => {
       await page.getByLabel('Image', { exact: true }).fill('12');
       await page.keyboard.press('Enter');
       const people = page.locator('sl-scan-people');
-      await people.getByText('Estimate', { exact: true }).waitFor();
+      await people.getByText('Estimates', { exact: true }).waitFor();
       await page
         .getByRole('img', { name: 'Image 12' })
         .click({ button: 'right', position: { x: 600, y: 500 } });
@@ -87,7 +87,7 @@ test('a located estimate is confirmed', async () => {
       await page.getByRole('menuitem', { name: 'Confirm' }).click();
       await card.getByText('Confirm match').waitFor();
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await people.getByText('Match', { exact: true }).waitFor({
+      await people.getByText('Matches', { exact: true }).waitFor({
         state: 'detached'
       });
       await own.click({ button: 'right' });

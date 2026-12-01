@@ -23,7 +23,7 @@ _Avoid_: fact (that's the tree's conclusion).
 Who a person is in an **Entry**, as GEDCOM's citation `ROLE` names it: the child (`CHIL`), father (`FATH`), mother (`MOTH`), a godparent (`GODP`), a spouse (`HUSB`, `WIFE`), or another (`OTHER`). On an **Index reference**, its suffix tells it: none for the child, "-F" the father, "-M" the mother. MyHeritage's record id under `ROLE` isn't one.
 
 **Annotation**:
-What the app adds to a Citation: its Mark or Match, the page a Mark on an Image moved aside, and whether the app made the Citation. The GEDZIP export carries it.
+What the app adds to a Citation: its Conversion or Match, the page an older Conversion on an Image moved aside, and whether the app made the Citation. The GEDZIP export carries it.
 _Avoid_: note (a GEDCOM NOTE is the source's own text), extras, link columns.
 
 **Reminder**:
@@ -31,7 +31,7 @@ Something to come back to, on a person, on an **Image**, maybe about a person to
 _Avoid_: note (a GEDCOM NOTE), annotation (a Citation's app-made additions), to-do.
 
 **Change**:
-One thing done in the app that changed the dataset: a **Mark** (or a **Match** confirmed), a Mark's **Discard**, a Citation made in the Scan viewer, or any Citation deleted, an **Entry**'s Box moved or Transcription retyped (one on each of its Citations), a Role changed, a Tag made, moved or taken back, a **Fact** added, changed or deleted, a Citation's **Support** of a Fact added or taken back, a person added, linked, unlinked, moved, renamed or deleted (Tree), a dataset started with its first person, an import (or, from before ADR-0021, an import undone), or a Volume switched to a **Re-scan**'s new filming. Each says what it did and what it was on (a person, a Citation, an Image, a Tag's Photo with its person, or nothing; a person deleted leaves theirs on nothing, naming them), says _via assistant_ when an assistant's **Proposal** applied it (ADR-0028), and is listed under _Changes_, newest first, where picking one goes back there. Only the app keeps them. _Clear…_ forgets them all.
+One thing done in the app that changed the dataset: a **Conversion** (or a **Match** confirmed), a Conversion's **Discard**, a Citation made in the Scan viewer, or any Citation deleted, an **Entry**'s Box moved or Transcription retyped (one on each of its Citations), a Role changed, a Tag made, moved or taken back, a **Fact** added, changed or deleted, a Citation's **Support** of a Fact added or taken back, a person added, linked, unlinked, moved, renamed or deleted (Tree), a dataset started with its first person, an import (or, from before ADR-0021, an import undone), or a Volume switched to a **Re-scan**'s new filming. Each says what it did and what it was on (a person, a Citation, an Image, a Tag's Photo with its person, or nothing; a person deleted leaves theirs on nothing, naming them), says _via assistant_ when an assistant's **Proposal** applied it (ADR-0028), and is listed under _Changes_, newest first, where picking one goes back there. Only the app keeps them. _Clear…_ forgets them all.
 _Avoid_: log, history (alone; the browser's Back is history), edit.
 
 **Church-book reference**:
@@ -39,7 +39,7 @@ The parish, **Book**, years and page a Citation points to in the church books, w
 _Avoid_: citation (the broader thing it's read from).
 
 **Index reference**:
-A Church-book reference to an entry in MyHeritage's baptism or marriage index, which FamilySearch's volunteers transcribed from the registers. It gives the event's date and the people the entry names (the child and parents, or the couple), but no page and no usable Record number, so it's found by searching the register's dates. The person cited may be any of them: a parent's citation of a child's baptism names the parent. MyHeritage gives each of them an address of their own for a baptism entry, its number with "-", "-F" or "-M"; the import cites them all by the bare number, so they're one reference and share its Mark.
+A Church-book reference to an entry in MyHeritage's baptism or marriage index, which FamilySearch's volunteers transcribed from the registers. It gives the event's date and the people the entry names (the child and parents, or the couple), but no page and no usable Record number, so it's found by searching the register's dates. The person cited may be any of them: a parent's citation of a child's baptism names the parent. MyHeritage gives each of them an address of their own for a baptism entry, its number with "-", "-F" or "-M"; the import cites them all by the bare number, so they're one reference and share its Conversion.
 _Avoid_: index (alone; an index is also a book's own list of names).
 
 ### Church books and scans
@@ -105,7 +105,7 @@ _Avoid_: rescan, refilming (as names).
 A Volume whose Images hold the book twice, as if filmed twice; the copies drift apart in Image numbers. Astia lists them as one, as it does Hirvensalmi I Aa:8 (pages 300–598 on Images 1–299, again on 300–574). A Page survey finds each copy as a Page run, and an estimate takes the first copy unless the Record pins around the record say otherwise. Page pins point into the copy the references were indexed from.
 
 **Scan viewer**:
-Where the app shows the Image a Church-book reference links, opened from its source. You step through the link's Volume there, or look in another Volume through the **Volume picker**. An **Unlinked** reference whose parish's books were looked through opens it too, on no Volume, to look through them for the entry, and an Image's **Reminder**, the **Volumes** view or the **Volume picker** opens it on an Image with no source; there or with one, a new Citation of an entry can be made for someone, and the viewer then opens on it as its source. Beside the scan are the people whose references link the Image shown, and at its foot the Volume's cited Images, each a way to it. The source's **Match** can be confirmed from its Box's menu. A **Box** placed there for the source's entry waits until it's saved as a **Mark**, and the source's own Box can be taken back with a **Discard**.
+Where the app shows the Image a Church-book reference links, opened from its source. You step through the link's Volume there, or look in another Volume through the **Volume picker**. An **Unlinked** reference whose parish's books were looked through opens it too, on no Volume, to look through them for the entry, and an Image's **Reminder**, the **Volumes** view or the **Volume picker** opens it on an Image with no source; there or with one, a new Citation of an entry can be made for someone, and the viewer then opens on it as its source. Beside the scan are the people whose references link the Image shown, and at its foot the Volume's cited Images, each a way to it. The source's **Match** can be confirmed from its Box's menu. A **Box** placed there for the source's entry waits until it's saved as a **Conversion**, and the source's own Box can be taken back with a **Discard**.
 _Avoid_: record viewer (a record is MyHeritage's), Astia viewer (Astia's own site).
 
 **Storage**:
@@ -138,11 +138,11 @@ How far down a Link points: the **entry** on its Image (where on the Image, its 
 **Certainty**:
 Who says where a Link points, most trusted first:
 
-- **Marked** — a person, with a Mark, always at the entry (ADR-0040).
-- **Match** — the vision model, at the entry: a suggestion, to confirm or correct with a Mark.
+- **By hand** — a person, with a **Conversion**, always at the entry (ADR-0040). It is what an **Entry** is, so the app names it by no word: no chip in the person panel's Sources, and no heading in the Scan viewer's _People here_, where such Entries come first.
+- **Match** — the vision model, at the entry: a suggestion, to confirm or correct with a Conversion.
 - **Estimate** — a count: the Image counted from the Volume's nearest Page pins or, failing any, guessed from the Book's usual numbering; or only the Volume, chosen by the Book's years or a Record range. Counted from Page pins it's usually right; guessed, often a few Images off.
 
-Not every pair occurs: a person and the vision model only save an entry, and a count never reaches one. A Link is named by its Certainty alone, however far down it points: Marked, Match or Estimate.
+Not every pair occurs: a person and the vision model only save an entry, and a count never reaches one. A Link is named by its Certainty alone, however far down it points: by hand (shown unnamed), Match or Estimate. _People here_ heads its groups in the plural, _Matches_ and _Estimates_; a Sources chip says _Match_ or _Estimate_.
 
 A Church-book reference whose Volume can't be told apart has several candidate Volumes: it is **Split**.
 _Avoid_: method, scan method (they said how a link was found, not how far to trust it); exact (that's Precision's job).
@@ -150,7 +150,7 @@ _Avoid_: method, scan method (they said how a link was found, not how far to tru
 ### Pins
 
 **Pin**:
-Something known to be in a Volume, and on which Image: a page, a record, or one reference. Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Marks and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
+Something known to be in a Volume, and on which Image: a page, a record, or one reference. Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Conversions and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
 _Avoid_: correction, anchor (alone), placement.
 
 **Volume facts**:
@@ -171,27 +171,23 @@ A Volume with every full-size Image off the disk but those any dataset's Citatio
 A Volume's Page numbers marked by hand as right, for every dataset, from its row's right-click menu in the **Volumes** tab, which also surveys them, clears them, or marks the Volume as having none: then a cited page places nothing in it, its references linking the Volume alone. Either mark locks them: neither set by hand, cleared nor surveyed until unmarked. Vision Match on a Volume not checked asks first, as its estimates count from them.
 
 **Record pin**:
-A record known to be on an Image, by the source's id for it (today a MyHeritage **Record number**): a Mark or Match on an Image, as resolution reads it from the dataset's citations of the record. It holds for everyone citing the record, and extends its Volume's **Record range** for that dataset.
+A record known to be on an Image, by the source's id for it (today a MyHeritage **Record number**): a Conversion or Match on an Image, as resolution reads it from the dataset's citations of the record. It holds for everyone citing the record, and extends its Volume's **Record range** for that dataset.
 _Avoid_: seen record.
 
 **Reference pin**:
-One Church-book reference known to be in a Volume, and on which Image when known, by its URL: every marked citation's reference, as resolution reads it. It decides that one reference's Volume, and is no rule for its neighbours.
+One Church-book reference known to be in a Volume, and on which Image when known, by its URL: every linked citation's reference, as resolution reads it. It decides that one reference's Volume, and is no rule for its neighbours.
 _Avoid_: placement.
 
-**Mark**:
-Saying by hand, in the Scan viewer, where a Church-book reference's record is: its entry's **Box** on an Image, drawn by placing the reference. Always at the entry (ADR-0040), so it's a **Conversion** of every citation of the record. It's written into every citation of the record (by its Record number, or by the reference's URL for one without), its page staying the reference's until converted. A cited page found in a Volume the reference already links also becomes a Page pin. Confirming a **Match** is a Mark too, at the model's Box. Where it can be saved is asked as for any Citation of an Image (`imageToCite`): any parish's Volume, not only the reference's own.
-_Avoid_: correction (the link it replaces is often not wrong, only less exact).
-
 **Conversion**:
-Turning a Church-book reference Marked, with its Box, into a Citation of its Image, as if made in the app: it cites the Volume's source, its text is the record's transcription as plain lines, its page the Image's address, and its Entry keeps the page number or date the reference gave (ADR-0039). A Citation made in the app is never a Church-book reference. Every citation of the record converts together. A converted Citation is no **Record pin** (ADR-0039), and can be deleted like any Citation (ADR-0021).
-_Avoid_: migration (that's the one-off script).
+Saying by hand, in the Scan viewer, where a Church-book reference's record is, which turns it into a Citation of its Image: its entry's **Box** on an Image, drawn by placing the reference (the user sees _Place entry_ and, in Changes, _Placed the entry_; never "convert"). Every citation of the record converts together (by its Record number, or by the reference's URL for one without), as if made in the app: it cites the Volume's source, its text is the record's transcription as plain lines, its page the Image's address, and its Entry keeps the page number or date the reference gave (ADR-0039). A cited page found in a Volume the reference already links also becomes a Page pin. Confirming a **Match** is a Conversion too, at the model's Box. Always at the entry (ADR-0040); where it can be saved is asked as for any Citation of an Image (`imageToCite`): any parish's Volume, not only the reference's own. A Citation made in the app is never a Church-book reference. A converted Citation is no **Record pin** (ADR-0039), and can be deleted like any Citation (ADR-0021). Called a Mark before ADR-0040, when one could stop at the Image or the Volume; older Changes and citations saved so are still read.
+_Avoid_: Mark (its old name, and "mark" is also what's done to Page numbers); correction (the link it replaces is often not wrong, only less exact); migration (that's the one-off script).
 
 **Discard**:
-Taking a reference's **Box** back by hand in the Scan viewer, a Mark's or a **Match**'s, so its Link goes back to the estimate. The link goes from every citation of the record, which cite their original page again; Page pins and Record ranges stay. A Match discarded is only undone: nothing of it is kept and it writes no Change, so Vision Match may save it again (ADR-0029).
+Taking a reference's **Box** back by hand in the Scan viewer, a Conversion's or a **Match**'s, so its Link goes back to the estimate. The link goes from every citation of the record, which cite their original page again; Page pins and Record ranges stay. A Match discarded is only undone: nothing of it is kept and it writes no Change, so Vision Match may save it again (ADR-0029).
 _Avoid_: clear, delete (only the Box's pins go).
 
 **Provenance**:
-Who saved a Pin: by hand (every Mark) or by the vision model. What's saved by hand always wins over the vision model's. Vision pins still count other links' estimates and extend Record ranges; the links they steer stay Estimates.
+Who saved a Pin: by hand (every Conversion) or by the vision model. What's saved by hand always wins over the vision model's. Vision pins still count other links' estimates and extend Record ranges; the links they steer stay Estimates.
 
 ### Through MyHeritage
 
@@ -217,7 +213,7 @@ Searching the scans for a Church-book reference with the **Reader**, and saving 
 Finding the person's name on the Image a search landed on, or on the Images around it. Only a confirmed match is saved.
 
 **Match**:
-A link the vision model wrote into the citations of a record after a Confirmation, always with where the entry is, and the Link it gives: a suggestion, ranked above an estimate. The citations keep their original page. A match with no entry found isn't saved. Confirming it from its Box's menu in the Scan viewer is a Mark at its Box.
+A link the vision model wrote into the citations of a record after a Confirmation, always with where the entry is, and the Link it gives: a suggestion, ranked above an estimate. The citations keep their original page. A match with no entry found isn't saved. Confirming it from its Box's menu in the Scan viewer is a Conversion at its Box.
 _Avoid_: Vision Match (that's the search), suggestion (as names).
 
 **Same scan** / **Different photograph**:
@@ -231,8 +227,8 @@ _Avoid_: "same page" alone — it doesn't say which.
 - A **Citation** is not a **Church-book reference**: many Citations aren't to church books, and the reference is only what's read from one.
 - An **Annotation** is not a GEDCOM NOTE, though a GEDZIP writes parts of one as NOTEs (a Match unchecked, a link with no file). Nor is it a **Box** ("annotating an Image" elsewhere means drawing one; here a Box is only one part of an Annotation), or a note written in a church book's margins.
 - **"Volume"** is Astia's book; MyHeritage's equivalent is a **Film**, which may hold several Volumes. **"Image"** is Astia's numbering, **"Frame"** MyHeritage's, **"Page number"** what's written in the book.
-- A **Mark** places a Church-book reference; moving the Box of an **Entry** the app holds isn't one, as none cites a reference.
-- **Marked** and **Match** Links both come from a **Record pin** or **Reference pin**; only who saved it differs. A **Page pin** only improves its Volume's **Estimates**.
+- A **Conversion** places a Church-book reference; moving the Box of an **Entry** the app holds isn't one, as none cites a reference.
+- **By hand** and **Match** Links both come from a **Record pin** or **Reference pin**; only who saved it differs. A **Page pin** only improves its Volume's **Estimates**.
 - **Precision** and **Certainty** answer different questions: how far down, and who says so. A Box exists exactly when a Link points at the entry.
-- Shipped data and the data folder's pins.local.json hold only facts about Volumes (Page pins, Record ranges, villages); Marks and Matches are in each dataset's citations.
+- Shipped data and the data folder's pins.local.json hold only facts about Volumes (Page pins, Record ranges, villages); Conversions and Matches are in each dataset's citations.
 - A **Volume** id and an **Image** number are Astia's: a Pin holds only for Astia's scans, and only for the filming it was made on. The page or record it pins holds in any filming of the book.

@@ -178,10 +178,10 @@ export async function writeBase(folder: string, volumes = BASE) {
   await Bun.write(join(folder, 'pins.local.json'), JSON.stringify(pins));
 }
 
-// Saves a Mark through the Scans at `target`, at BOX unless it gives a
+// Saves a Conversion through the Scans at `target`, at BOX unless it gives a
 // Box, as the Citations do once they've checked it citable: in the
 // Volume as LABELS or Juva's test parish names it.
-export async function markAt(
+export async function convertAt(
   scans: Scans,
   book: ChurchBookRef,
   target: { volumeId: string; image: number; box?: Box }
@@ -189,5 +189,5 @@ export async function markAt(
   const { volumeId, image, box = BOX } = target;
   const labels: Record<string, string> = { ...LABELS, ...VOLUMES };
   const label = labels[volumeId] ?? volumeId;
-  return await scans.markRef(book, { volumeId, image, box }, label);
+  return await scans.convertRef(book, { volumeId, image, box }, label);
 }

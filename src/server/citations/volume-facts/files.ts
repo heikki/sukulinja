@@ -13,8 +13,8 @@ const LOCK_WAIT_MS = 5000;
 // Older than any save takes: its process died holding it.
 const LOCK_STALE_MS = 30_000;
 
-// The local file's pins. Record pins and Reference pins are now kept in
-// the datasets (marks.ts); the ones left here are those no dataset cites.
+// The local file's pins. Record pins and Reference pins are now kept in the
+// datasets (record-links.ts); the ones left here are those no dataset cites.
 export type LocalPins = Pins;
 
 // Written whole under another name, then renamed over the file, so a

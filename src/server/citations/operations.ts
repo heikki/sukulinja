@@ -84,9 +84,9 @@ export function citationOperations(
     // streamed request rather than holding a connection each.
     personLinks: ({ personId }) => citations.linksOf(personId),
 
-    async mark({ citationId, at }) {
+    async convert({ citationId, at }) {
       const { resolution } = answered(
-        await askingAstia(citations.mark(citationId, at)),
+        await askingAstia(citations.convert(citationId, at)),
         'citation'
       );
       return { citationId, ...resolution };

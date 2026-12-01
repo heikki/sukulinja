@@ -27,7 +27,7 @@ function entry(
       record: null,
       text: null,
       churchBook: true,
-      markKey: 'entry 1',
+      recordKey: 'entry 1',
       citedPage: null,
       cited: null,
       supports: [],
@@ -43,7 +43,7 @@ function entry(
       precision: 'entry',
       image,
       box: { left: 0, top, width: 100, height: 20 },
-      certainty: 'marked'
+      certainty: 'hand'
     }
   };
 }

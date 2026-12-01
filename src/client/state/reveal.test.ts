@@ -20,7 +20,7 @@ function churchBook(id: number): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage: null,
     cited: null,
     supports: [],
@@ -51,7 +51,7 @@ function onImage(image: number): Link {
     volume: 'I Aa:201',
     precision: 'image',
     image,
-    certainty: 'marked'
+    certainty: 'hand'
   };
 }
 

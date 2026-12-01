@@ -135,7 +135,7 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
     const current =
       row.citation.id === this.state.viewer.source.get()?.citation.id;
     // As its entry is keyed, when it has one on the Image.
-    const key = boxOf(row) === null ? null : row.citation.markKey;
+    const key = boxOf(row) === null ? null : row.citation.recordKey;
     const hovered = key !== null && key === this.hovered;
     const dates = rowDates(this.persons, row);
     return html`
@@ -180,7 +180,7 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
     }
     return groups.map(
       (g) => html`
-        <h3>${g.label}</h3>
+        ${g.label === null ? nothing : html`<h3>${g.label}</h3>`}
         <ul>
           ${g.rows.map((r) => this.renderRow(r))}
         </ul>

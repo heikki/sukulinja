@@ -1,7 +1,7 @@
-// A dataset's Marks and Matches, written into its citations
-// (ADR-0013). A Mark is of a record: every citation of
+// A dataset's Conversions and Matches, written into its citations
+// (ADR-0013). A Conversion is of a record: every citation of
 // the record holds its Link, and a reference with no Record number is
-// marked by its URL (record.ts, markKey). What a Mark does to each
+// marked by its URL (record.ts, recordKey). What a Conversion does to each
 // citation is its Annotation's (annotations.ts).
 //
 // More than one process may write here at once; each change is one
@@ -12,16 +12,16 @@ import type { Database } from 'bun:sqlite';
 import { openAnnotations } from '../../annotations';
 import type { CitationLink } from '../../annotations';
 import { datasetVersion } from '../../db-version';
-import { markedRefOf, markKey } from '../record';
+import { linkedRefOf, recordKey } from '../record';
 
 // A citation's Link, with the reference it's in.
-interface MarkedCitation {
+interface LinkedCitation {
   url: string;
   recordId: number | null;
   link: CitationLink;
 }
 
-export function openMarks(db: Database) {
+export function openRecordLinks(db: Database) {
   const annotations = openAnnotations(db);
   // Each church-book reference, by its page, read again once the dataset
   // has changed: a Conversion takes a reference out (ADR-0016), and its
@@ -46,10 +46,10 @@ export function openMarks(db: Database) {
     const byKey = new Map<string, number[]>();
     const byId = new Map<number, { url: string; recordId: number | null }>();
     for (const row of rows) {
-      const ref = markedRefOf(row.page, row.role);
+      const ref = linkedRefOf(row.page, row.role);
       if (ref === null) continue;
       byId.set(row.id, ref);
-      const key = markKey(ref);
+      const key = recordKey(ref);
       byKey.set(key, [...(byKey.get(key) ?? []), row.id]);
     }
     index = {
@@ -105,7 +105,7 @@ export function openMarks(db: Database) {
     },
 
     // Every citation with a Link, in stored order.
-    linked(): MarkedCitation[] {
+    linked(): LinkedCitation[] {
       const { byId } = indexed();
       return annotations.linked().flatMap(({ id, link }) => {
         const ref = byId.get(id);
@@ -113,14 +113,14 @@ export function openMarks(db: Database) {
       });
     },
 
-    // Changes whenever the Marks do, from this process or another.
+    // Changes whenever the Conversions do, from this process or another.
     stamp() {
       return `${datasetVersion(db)}.${writes}`;
     },
 
-    // The citations a Mark of the key is written into.
+    // The citations a Conversion of the key is written into.
     idsOf
   };
 }
 
-export type Marks = ReturnType<typeof openMarks>;
+export type RecordLinks = ReturnType<typeof openRecordLinks>;

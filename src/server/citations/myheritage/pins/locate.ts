@@ -1,7 +1,7 @@
 // Church-book reference → Astia volume → image.
 //
 // Astia knows only image order, so a cited page is turned into an image via
-// Page pins: what's written on one image, as a Mark or the vision model
+// Page pins: what's written on one image, as a Conversion or the vision model
 // read it in the app (nothing is shipped: an estimate starts from the
 // reference alone). One number means the book numbers spreads
 // (`pages: [77]`); two mean it numbers pages (`pages: [40, 41]`). Where
@@ -11,12 +11,13 @@
 // lastenkirjat two, and a rippikirja whose cited page wouldn't fit that way
 // two as well.
 //
-// Which volume a reference is in comes from its book's years, then the
-// villages in Astia's labels and page numbers. Where it's known, a volume
-// lists the Record ranges on its film, grown from the Marks and Matches: MyHeritage numbers each film's records in one
-// block, in image order, and blocks don't overlap, so a record pinned on a
-// film places every record numbered around it there too. A Record pin puts
-// its record on a known image; so does a Reference pin its reference.
+// Which volume a reference is in comes from its book's years, then the villages
+// in Astia's labels and page numbers. Where it's known, a volume lists the
+// Record ranges on its film, grown from the Conversions and Matches: MyHeritage
+// numbers each film's records in one block, in image order, and blocks don't
+// overlap, so a record pinned on a film places every record numbered around it
+// there too. A Record pin puts its record on a known image; so does a Reference
+// pin its reference.
 
 import { pageNumbering } from '@/common/page-numbering';
 import type {
@@ -48,11 +49,11 @@ function pinnedTarget(pin: {
   box?: Box;
   by?: Provenance;
 }): LinkTarget | null {
-  const certainty = pin.by === 'vision' ? 'match' : 'marked';
+  const certainty = pin.by === 'vision' ? 'match' : 'hand';
   if (pin.image !== undefined && pin.box !== undefined) {
     return { precision: 'entry', image: pin.image, box: pin.box, certainty };
   }
-  if (certainty !== 'marked') return null;
+  if (certainty !== 'hand') return null;
   return pin.image === undefined
     ? { precision: 'volume', certainty }
     : { precision: 'image', image: pin.image, certainty };

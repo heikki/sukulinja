@@ -208,7 +208,7 @@ test('a reference whose page the export left out is read from the record its ROL
     kind: 'lasten',
     page: 371
   });
-  // A Mark moved its page aside for the Astia Image's.
+  // A Conversion moved its page aside for the Astia Image's.
   const marked = churchBookRefOf(
     'https://astia.narc.fi/x',
     text,

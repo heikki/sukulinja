@@ -1,7 +1,7 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
-import type { BoxAt, DatasetApi, MarkTarget } from '@/client/dataset-api';
+import type { BoxAt, ConversionTarget, DatasetApi } from '@/client/dataset-api';
 import type {
   CitationLinks,
   LinkResolution,
@@ -35,10 +35,10 @@ export interface Selected {
   // Resolves once their details and Links are in, or the next selection
   // takes over; for the person selected already, once theirs are.
   select: (id: number) => Promise<void>;
-  // Saves a Mark, throwing ApiError if it's refused; the reference's Links,
-  // resolved again.
-  mark: (citationId: number, at: MarkTarget) => Promise<CitationLinks>;
-  // Takes back a reference's Box, as `mark` saves one.
+  // Saves a Conversion, throwing ApiError if it's refused; the reference's
+  // Links, resolved again.
+  convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
+  // Takes back a reference's Box, as `convert` saves one.
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
   // Deletes one of their Citations, throwing ApiError if it's refused;
   // their details are read again.
@@ -154,7 +154,7 @@ export function openSelected(
 
   // A Page pin can move the person's other references in the Volume too,
   // and a Record pin taken back theirs citing the record, so their Links
-  // reload; a Mark at the entry converts the reference to a Citation of
+  // reload; a Conversion converts the reference to a Citation of
   // its Image (ADR-0016), so their details do too.
   async function settled(saving: Promise<CitationLinks>) {
     const resolved = await saving;
@@ -163,8 +163,8 @@ export function openSelected(
     return resolved;
   }
 
-  async function mark(citationId: number, at: MarkTarget) {
-    return await settled(api.mark(citationId, at));
+  async function convert(citationId: number, at: ConversionTarget) {
+    return await settled(api.convert(citationId, at));
   }
 
   async function discard(citationId: number, at: BoxAt) {
@@ -209,7 +209,7 @@ export function openSelected(
     pending,
     sources,
     select,
-    mark,
+    convert,
     discard,
     uncite,
     retext,

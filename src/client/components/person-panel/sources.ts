@@ -79,9 +79,15 @@ function renderStatus(status: LinkStatus | null, entry: string | null) {
   if (status === null) return nothing;
   return html`<div class="status">
     ${entry === null ? nothing : html`<span class="entry">${entry}</span>`}
-    <span class="chip" data-certainty=${status.link?.certainty ?? nothing}
-      >${status.label}</span
-    >
+    ${
+      status.label === null
+        ? nothing
+        : html`<span
+            class="chip"
+            data-certainty=${status.link?.certainty ?? nothing}
+            >${status.label}</span
+          >`
+    }
   </div>`;
 }
 

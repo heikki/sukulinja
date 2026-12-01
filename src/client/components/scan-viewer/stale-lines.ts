@@ -17,7 +17,7 @@ function citing(
   rows: VolumeCitation[],
   persons: Map<number, PersonRow>
 ) {
-  const of = rows.filter((r) => r.citation.markKey === pin.markKey);
+  const of = rows.filter((r) => r.citation.recordKey === pin.recordKey);
   if (of.length === 0) {
     return pin.record === undefined ? 'a reference' : `record ${pin.record}`;
   }
@@ -30,8 +30,8 @@ function citing(
     .join('; ');
 }
 
-// A line for each pin switching leaves out, hand marks first, then the
-// vision model's matches, then Page pins (one per Image and pages).
+// A line for each pin switching leaves out, those placed by hand first, then
+// the vision model's matches, then Page pins (one per Image and pages).
 export function staleLines(
   stale: StalePin[],
   rows: VolumeCitation[],
@@ -40,14 +40,16 @@ export function staleLines(
   const entries = stale.filter(
     (p) => p.kind === 'record' || p.kind === 'reference'
   );
-  const marks = entries.filter((p) => p.by === 'hand').toSorted(byImage);
+  const byHand = entries.filter((p) => p.by === 'hand').toSorted(byImage);
   const matches = entries.filter((p) => p.by === 'vision').toSorted(byImage);
   const pages = new Map<string, StalePin>();
   for (const p of stale.filter((s) => s.kind === 'page').toSorted(byImage)) {
     pages.set(`${p.image} ${pagesOf(p.pages ?? [])}`, p);
   }
   return [
-    ...marks.map((p) => `Mark: ${citing(p, rows, persons)}, Image ${p.image}`),
+    ...byHand.map(
+      (p) => `By hand: ${citing(p, rows, persons)}, Image ${p.image}`
+    ),
     ...matches.map(
       (p) => `Match: ${citing(p, rows, persons)}, Image ${p.image}`
     ),

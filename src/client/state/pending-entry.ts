@@ -165,9 +165,9 @@ export function pendingEntry(
     const roles = eventRoles(cite.event).length;
     const named = cite.people.filter((p) => p.role !== null || roles === 0);
     // The record being placed's Citations join its Entry.
-    const joining = change.kind === 'place' ? change.markKey : null;
+    const joining = change.kind === 'place' ? change.recordKey : null;
     const others = (Array.isArray(rows) ? rows : []).filter(
-      (r) => r.citation.markKey !== joining
+      (r) => r.citation.recordKey !== joining
     );
     return new Set([
       ...citingImage(others, change.image, editing),

@@ -1,6 +1,6 @@
 // Test support: a Dataset API answering from values the test gives, so app
 // state runs without a server. It fails as the app does: unknown people,
-// Volumes and Marks throw ApiError with the server's words.
+// Volumes and Conversions throw ApiError with the server's words.
 
 import type {
   AddedPhoto,
@@ -52,8 +52,8 @@ export interface MemoryDataset {
   links?: Record<number, CitationLinks[]>;
   // By Volume id.
   volumes?: Record<string, MemoryVolume>;
-  // What saving a Mark answers, by citation id.
-  marks?: Record<number, CitationLinks>;
+  // What saving a Conversion answers, by citation id.
+  conversions?: Record<number, CitationLinks>;
   // What a Discard answers, by citation id.
   discards?: Record<number, CitationLinks>;
   // What looking for every estimate on an Image at once answers.
@@ -95,19 +95,19 @@ export interface MemoryOptions {
 }
 
 type MemoryDatasetApi = DatasetApi & {
-  // What was asked, in order: "persons", "families", "person <id>",
-  // "links <id>", "mark <citation> <volume>/<image>", "discard <citation>
+  // What was asked, in order: "persons", "families", "person <id>", "links
+  // <id>", "convert <citation> <volume>/<image>", "discard <citation>
   // <volume>/<image>", "vision <citation> <model>", "uncite <citation>",
-  // "choices <citation>", "citations <volume>", "volume <volume>", "rescan <volume>", "switch
-  // <volume>", "changes", "clear changes", "reminders", "remind person
-  // <id>: <text>" (or "<volume>/<image> <file>", or "nothing"), "change reminder <id>",
-  // "delete reminder <id>", "photos", "add photo <file name>", "delete
-  // photo <photo>", "tag <photo> <person>", "untag <photo> <person>",
-  // "portrait <photo> <person>", "places", "add fact <person> <tag>[ in
-  // <family>]: <date>", "edit fact <person> <fact>: <date>", "delete fact
-  // <person> <fact>", "add <relation> of <person>: <given> <surname>" or
-  // "link <relation> of <person>: <relative>", "ask[ in <conversation>]:
-  // <text>", "forget <conversation>".
+  // "choices <citation>", "citations <volume>", "volume <volume>", "rescan
+  // <volume>", "switch <volume>", "changes", "clear changes", "reminders",
+  // "remind person <id>: <text>" (or "<volume>/<image> <file>", or "nothing"),
+  // "change reminder <id>", "delete reminder <id>", "photos", "add photo <file
+  // name>", "delete photo <photo>", "tag <photo> <person>", "untag <photo>
+  // <person>", "portrait <photo> <person>", "places", "add fact <person> <tag>[
+  // in <family>]: <date>", "edit fact <person> <fact>: <date>", "delete fact
+  // <person> <fact>", "add <relation> of <person>: <given> <surname>" or "link
+  // <relation> of <person>: <relative>", "ask[ in <conversation>]: <text>",
+  // "forget <conversation>".
   //
   // It keeps what's given and what a write here adds to it, and no rule
   // of the app's: `addFact` answers ids numbered on from 3000, a new
@@ -245,11 +245,11 @@ export function memoryDatasetApi(
       }
     },
 
-    mark: async (citationId, at) =>
+    convert: async (citationId, at) =>
       await answer(
-        `mark ${citationId} ${at.volumeId}/${at.image}`,
+        `convert ${citationId} ${at.volumeId}/${at.image}`,
         undefined,
-        () => found(data.marks?.[citationId], 'citation not found')
+        () => found(data.conversions?.[citationId], 'citation not found')
       ),
 
     discard: async (citationId, at) =>

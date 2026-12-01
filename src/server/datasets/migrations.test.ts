@@ -285,6 +285,31 @@ describe('schema 17', () => {
   });
 });
 
+describe('schema 18', () => {
+  test("turns a Mark's Changes into Conversions, and leaves the rest", () => {
+    const before = oldest();
+    fill(before);
+    before.run(
+      `INSERT INTO changes (at, what) VALUES ('2026-11-30',
+        '{"kind":"mark","at":"entry","volume":"Rippikirja","image":13}')`
+    );
+    before.close();
+    const migrated = openDb(path);
+    const kinds = migrated
+      .query<{ kind: string; image: number | null }, []>(
+        `SELECT json_extract(what, '$.kind') AS kind,
+           json_extract(what, '$.image') AS image
+         FROM changes ORDER BY id`
+      )
+      .all();
+    expect(kinds).toEqual([
+      { kind: 'cited', image: null },
+      { kind: 'convert', image: 13 }
+    ]);
+    migrated.close();
+  });
+});
+
 describe('opening a database', () => {
   test('older than the oldest schema migrated, it has to be imported again', () => {
     oldest(OLDEST_MIGRATED - 1).close();

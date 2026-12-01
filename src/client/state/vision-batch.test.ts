@@ -39,7 +39,7 @@ const CITATION: CitationRow = {
   record: null,
   text: null,
   churchBook: true,
-  markKey: 'citation 7',
+  recordKey: 'citation 7',
   citedPage: null,
   cited: null,
   supports: [],
@@ -50,10 +50,10 @@ const CITATION: CitationRow = {
 };
 
 // Three references estimated on Image 18, two of one record.
-function row(id: number, markKey: string, link: Link = ESTIMATE) {
+function row(id: number, recordKey: string, link: Link = ESTIMATE) {
   return {
     personId: id,
-    citation: { ...CITATION, id, markKey },
+    citation: { ...CITATION, id, recordKey },
     link
   };
 }

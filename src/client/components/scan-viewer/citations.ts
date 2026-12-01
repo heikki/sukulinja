@@ -1,4 +1,4 @@
-import { certaintyName } from '@/client/link-labels';
+import { certaintyHeading } from '@/client/link-labels';
 import type { Box, Certainty, PersonRow, VolumeCitation } from '@/common/types';
 
 import { formatDates, formatName } from '../tree-view/renderer';
@@ -28,12 +28,12 @@ function byPlace(nameOf: (row: VolumeCitation) => string) {
   };
 }
 
-// The groups, in order, named as the person panel names their Links.
-const GROUPED: Certainty[] = ['marked', 'match', 'estimated'];
+// The groups, in order: those placed by hand first, under no heading.
+const GROUPED: Certainty[] = ['hand', 'match', 'estimated'];
 
-// The Volume's rows linking the Image shown, grouped by who says so:
-// Marked, then Matches left to confirm, then Estimates. Those known only to
-// be in the Volume aren't known to be here, so they're left out.
+// The Volume's rows linking the Image shown, grouped by who says so: Entries
+// placed by hand, then Matches left to confirm, then Estimates. Those known
+// only to be in the Volume aren't known to be here, so they're left out.
 export function groupCitations(
   rows: VolumeCitation[],
   image: number,
@@ -42,7 +42,7 @@ export function groupCitations(
   const shown = rows.filter((r) => imageOf(r) === image);
   const order = byPlace(nameOf);
   return GROUPED.map((certainty) => ({
-    label: certaintyName(certainty),
+    label: certaintyHeading(certainty),
     rows: shown.filter((r) => r.link.certainty === certainty).toSorted(order)
   })).filter((g) => g.rows.length > 0);
 }
@@ -67,7 +67,7 @@ export function boxOf(row: VolumeCitation) {
   return row.link.precision === 'entry' ? row.link.box : null;
 }
 
-// An entry marked on an Image, by the markKey its Citations share.
+// An entry marked on an Image, by the recordKey its Citations share.
 export interface Entry {
   key: string;
   box: Box;
@@ -81,7 +81,7 @@ export function entriesOn(rows: VolumeCitation[], image: number) {
   for (const row of rows) {
     const box = boxOf(row);
     if (imageOf(row) !== image || box === null) continue;
-    const key = row.citation.markKey;
+    const key = row.citation.recordKey;
     const entry = entries.get(key) ?? { key, box, rows: [] };
     entry.rows.push(row);
     entries.set(key, entry);

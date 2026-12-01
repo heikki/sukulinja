@@ -19,7 +19,7 @@ test("a reference's entry is placed by hand", async () => {
       await page.getByLabel('Image', { exact: true }).fill('12');
       await page.keyboard.press('Enter');
       const people = page.locator('sl-scan-people');
-      await people.getByText('Estimate').waitFor();
+      await people.getByText('Estimates', { exact: true }).waitFor();
       const cited = people.getByRole('navigation', { name: 'Cited images' });
       expect(
         await cited
@@ -60,7 +60,10 @@ test("a reference's entry is placed by hand", async () => {
       await card.getByLabel('Kind of entry').waitFor();
       await shot(page, 'manual-mark-placing');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
-      await people.getByText('Marked').waitFor();
+      // An Entry now, listed first under no heading.
+      await people
+        .getByText('Estimates', { exact: true })
+        .waitFor({ state: 'detached' });
       await shot(page, 'manual-mark-marked');
 
       // The reference is now a Citation of the Image (ADR-0016): its Entry

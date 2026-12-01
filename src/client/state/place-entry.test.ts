@@ -1,5 +1,5 @@
 // Placing a Church-book reference's entry in the Scan viewer: its Entry pane is
-// an Entry's, as Edit's is (ADR-0026, ADR-0033). Its Mark makes it an
+// an Entry's, as Edit's is (ADR-0026, ADR-0033). Its Conversion makes it an
 // Entry of everyone citing the record (ADR-0016), then the Entry is as the
 // Entry pane says. Over the app's own server.
 
@@ -150,7 +150,7 @@ test("Place entry's pane names the record's people and tells its kind, as Edit's
   });
 });
 
-test('an Entry pane left as it starts saves only the Mark', async () => {
+test('an Entry pane left as it starts saves only the Conversion', async () => {
   const { viewer } = await viewing();
   viewer.placeEntry(BOX, { event: null, people: BOTH, fields: NO_TYPED });
   await viewer.save();
@@ -183,7 +183,7 @@ test("the record's transcription starts the Entry pane's text, and the text as c
   ]);
 });
 
-test('one taken out of the Entry pane goes from the Entry the Mark made', async () => {
+test('one taken out of the Entry pane goes from the Entry the Conversion made', async () => {
   const { viewer } = await viewing();
   viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields: NO_TYPED });
   viewer.entryForm.drop(2);
@@ -193,7 +193,7 @@ test('one taken out of the Entry pane goes from the Entry the Mark made', async 
   ]);
 });
 
-test('an Entry pane that would be refused is refused before the Mark', async () => {
+test('an Entry pane that would be refused is refused before the Conversion', async () => {
   const { viewer } = await viewing();
   viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields: NO_TYPED });
   viewer.entryForm.setField('date', 'sometime');

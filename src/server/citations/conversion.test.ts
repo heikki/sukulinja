@@ -1,6 +1,6 @@
-// A reference Marked at the entry becomes a Citation of its Image
+// A reference converted becomes a Citation of its Image
 // (ADR-0016): through a dataset's Citations, as the Scan viewer saves a
-// Mark, and what the dataset then holds.
+// Conversion, and what the dataset then holds.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -78,11 +78,11 @@ function rows(db: ReturnType<typeof openDb>) {
     .all();
 }
 
-test('a hand Mark at the entry converts every citation of the record', async () => {
+test('a Conversion converts every citation of the record', async () => {
   const { db, citations } = dataset();
   // MyHeritage's own EVEN and ROLE, which aren't GEDCOM's.
   db.run("UPDATE citations SET event = 'Record', role = '10509:5001-:ab'");
-  await citations.mark(1, { volumeId: 'juva-1', image: 13, box: BOX });
+  await citations.convert(1, { volumeId: 'juva-1', image: 13, box: BOX });
 
   const converted = {
     source: VOLUMES['juva-1'],
@@ -128,9 +128,9 @@ test('a hand Mark at the entry converts every citation of the record', async () 
   ]);
   expect(await citations.volumeChoices(1)).toBeNull();
   // Its Entry moves, for everyone citing it (ADR-0026), as it's edited:
-  // not by a Mark.
+  // not by a Conversion.
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 14, box: MOVED })
+    await citations.convert(1, { volumeId: 'juva-1', image: 14, box: MOVED })
   ).toEqual({ rejected: 'An entry is moved by editing it.' });
   const at = { volumeId: 'juva-1', image: 14, fileId: 'juva-1-f14' };
   expect(
@@ -151,7 +151,7 @@ test('confirming a Match converts it', async () => {
      WHERE id = 3`,
     [VOLUMES['juva-1']]
   );
-  await citations.mark(3, { volumeId: 'juva-1', image: 13, box: BOX });
+  await citations.convert(3, { volumeId: 'juva-1', image: 13, box: BOX });
   expect(rows(db).at(-1)).toMatchObject({
     source: VOLUMES['juva-1'],
     link_image: 13,

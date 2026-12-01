@@ -82,7 +82,7 @@ test('with no references, a Citation of an Image is listed and linked by its sto
     precision: 'entry',
     image: 13,
     box: BOX,
-    certainty: 'marked'
+    certainty: 'hand'
   };
   expect(await linesOf(citations.linksOf(1))).toEqual([
     { citationId: row!.id, links: [link] }

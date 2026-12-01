@@ -8,9 +8,9 @@ import { rowsShown } from './helpers';
 
 const BOX: Box = { left: 0, top: 0.5, width: 1, height: 0.05 };
 
-// A row Marked at BOX on Image 3, sharing its Mark with those of the same
-// markKey, in the Entry `entryId`.
-function row(id: number, markKey: string, entryId: number | null = null) {
+// A row converted at BOX on Image 3, sharing its Conversion with those of the
+// same recordKey, in the Entry `entryId`.
+function row(id: number, recordKey: string, entryId: number | null = null) {
   return {
     personId: id,
     citation: {
@@ -23,7 +23,7 @@ function row(id: number, markKey: string, entryId: number | null = null) {
       record: null,
       text: null,
       churchBook: true,
-      markKey,
+      recordKey,
       citedPage: 12,
       cited: null,
       supports: [],
@@ -40,7 +40,7 @@ function row(id: number, markKey: string, entryId: number | null = null) {
       precision: 'entry',
       image: 3,
       box: BOX,
-      certainty: 'marked'
+      certainty: 'hand'
     }
   } satisfies VolumeCitation;
 }
@@ -51,7 +51,7 @@ function ids(rows: VolumeCitation[]) {
   return rows.map((r) => r.citation.id);
 }
 
-test("a placed reference hides the Box of everyone sharing the source's Mark", () => {
+test("a placed reference hides the Box of everyone sharing the source's Conversion", () => {
   const rows = [row(1, 'a'), row(2, 'a'), row(3, 'b')];
   const pending: PendingChange = {
     ...AT,
@@ -65,7 +65,7 @@ test("a placed reference hides the Box of everyone sharing the source's Mark", (
       newcomers: []
     },
     named: [],
-    markKey: 'a'
+    recordKey: 'a'
   };
   expect(ids(rowsShown(rows, rows[0] ?? null, pending))).toEqual([3]);
 });

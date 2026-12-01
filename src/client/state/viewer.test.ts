@@ -48,7 +48,7 @@ function churchBook(id: number, citedPage: number | null): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage,
     cited: null,
     supports: [],
@@ -98,13 +98,13 @@ const VISION_21: Link = {
   box: BOX,
   certainty: 'match'
 };
-const MARKED_21: Link = { ...VISION_21, certainty: 'marked' };
+const MARKED_21: Link = { ...VISION_21, certainty: 'hand' };
 
 // Matti's 12 marked as only in Volume 202.
 const MARKED_202: Link = {
   ...inVolume('202'),
   volume: 'I Aa:202 (1797-1803)',
-  certainty: 'marked'
+  certainty: 'hand'
 };
 const CHOICE_202 = { id: '202', label: 'I Aa:202 (1797-1803)', years: null };
 const CHOICE_201 = { id: '201', label: 'I Aa:201', years: null };
@@ -114,7 +114,7 @@ const L15 = inVolume('201');
 
 // Person 4's 41, made in the app at the entry on Image 30 of Volume 201.
 const C41 = { ...churchBook(41, null), entryId: 41 };
-const MADE_41: Link = { ...VISION_21, image: 30, certainty: 'marked' };
+const MADE_41: Link = { ...VISION_21, image: 30, certainty: 'hand' };
 
 const S11 = { citation: C11, link: L11 };
 const S12 = { citation: C12, link: L12 };
@@ -159,9 +159,9 @@ function dataset(options: MemoryOptions = {}) {
         '201': { images: 40, citations: [ROW_11, ROW_21] },
         '202': { images: 10, citations: [] }
       },
-      marks: {
+      conversions: {
         12: linksOf(12, MARKED_202),
-        15: linksOf(15, { ...L15, certainty: 'marked' }),
+        15: linksOf(15, { ...L15, certainty: 'hand' }),
         21: linksOf(21, MARKED_21)
       },
       discards: { 21: linksOf(21, onImage('201', 20)) }
@@ -203,7 +203,7 @@ test("open goes to the Link's Image; one to only the Volume holds anywhere in it
 test('a Citation made in the app opens on its Image, with its Box', async () => {
   const { state, viewer } = await selecting(4);
   const source = state.selected.sources.get()[0]!.sources[0]!;
-  expect(source.status?.label).toBe('Marked');
+  expect(source.status?.label).toBeNull();
   viewer.open({ citation: source.citation, link: source.status!.link! });
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['201', 30]);
   expect(viewer.boxHere.get()).toEqual(BOX);
@@ -353,7 +353,7 @@ test('changing the Volume only shows it, and its own Volume goes back to the Lin
   expect(viewer.away.get()).toBe(true);
   viewer.changeVolume(CHOICE_201);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['201', 18]);
-  expect(api.asked.filter((a) => a.startsWith('mark'))).toEqual([]);
+  expect(api.asked.filter((a) => a.startsWith('convert'))).toEqual([]);
 });
 
 test('a source with no Link opens on no Volume, and Cancel stays where the Box was', async () => {
@@ -372,7 +372,7 @@ test('a source with no Link opens on no Volume, and Cancel stays where the Box w
   viewer.cancel();
   expect(viewer.pending.get()).toBe(null);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 7]);
-  expect(api.asked.filter((a) => a.startsWith('mark'))).toEqual([]);
+  expect(api.asked.filter((a) => a.startsWith('convert'))).toEqual([]);
 });
 
 test('placing a Box puts the source there, pending, and Cancel goes back to the Link', async () => {
@@ -477,7 +477,7 @@ test("editing a Match's Box starts from it, and Save sends the Box", async () =>
   viewer.setBox(moved);
   expect(viewer.boxHere.get()).toEqual(moved);
   await viewer.save();
-  expect(api.asked).toContain('mark 21 201/18');
+  expect(api.asked).toContain('convert 21 201/18');
 });
 
 test('a Discard waits to be saved, and takes the Box back where it is', async () => {

@@ -9,7 +9,7 @@ import type { VolumeCitation } from '@/common/types';
 
 export const ALREADY_LINKED = 'Their Citations already link this Image.';
 
-// The people whose Citations link the Image, Marked, Match or Estimate,
+// The people whose Citations link the Image, by hand, Match or Estimate,
 // but for those of the Entry `except`: an entry isn't cited for them
 // again.
 export function citingImage(

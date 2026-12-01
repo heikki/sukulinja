@@ -127,7 +127,7 @@ const ENTRY_LINK: Link = {
   precision: 'entry',
   image: 13,
   box: BOX,
-  certainty: 'marked'
+  certainty: 'hand'
 };
 
 function sources(db: Database) {
@@ -136,7 +136,7 @@ function sources(db: Database) {
     .all();
 }
 
-test('a Citation made in the app is stored with its Mark, page and source', async () => {
+test('a Citation made in the app is stored with its Conversion, page and source', async () => {
   const { db, citations } = withPeople([
     cite(1, rippiCitation(5001, '1790 - 1796', 12))
   ]);
@@ -157,7 +157,7 @@ test('a Citation made in the app is stored with its Mark, page and source', asyn
       text: 'Baptism 12.3.1795',
       churchBook: true,
       // Its Entry's Box, shared with whoever else cites it (ADR-0026).
-      markKey: 'entry 1',
+      recordKey: 'entry 1',
       entryId: 1
     }
   });
@@ -312,7 +312,7 @@ function titledJuva() {
   return juvaAstia(ARCHIVE);
 }
 
-test('a Citation made in the app is read back with its Link Marked at the entry', async () => {
+test('a Citation made in the app is read back with its Link converted', async () => {
   astia = titledJuva();
   const { citations } = withPeople([
     cite(1, { page: null, text: 'Family bible' }),
@@ -337,7 +337,7 @@ test('a Citation made in the app is read back with its Link Marked at the entry'
   expect(astia.asked.slice(asked)).not.toContain('images juva-1');
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
     { personId: 2, image: 12, at: 'estimated image' },
-    { personId: 1, image: 13, at: 'marked entry' }
+    { personId: 1, image: 13, at: 'hand entry' }
   ]);
   const rows = await citations.inVolume('juva-1');
   expect(rows.at(-1)!.link).toEqual({ ...ENTRY_LINK, archive: ARCHIVE });
@@ -377,11 +377,11 @@ test('an imported Citation of an Astia Image, with no reference, is read by its 
     { citationId: 1, links: [ENTRY_LINK] }
   ]);
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
-    { personId: 1, image: 13, at: 'marked entry' }
+    { personId: 1, image: 13, at: 'hand entry' }
   ]);
 });
 
-test('an Entry is moved in its Volume by editing it, and refuses a Mark', async () => {
+test('an Entry is moved in its Volume by editing it, and refuses a Conversion', async () => {
   const { db, citations } = withPeople([
     cite(2, rippiCitation(5001, '1790 - 1796', 12))
   ]);
@@ -390,7 +390,7 @@ test('an Entry is moved in its Volume by editing it, and refuses a Mark', async 
   const moved = { left: 50, top: 60, width: 400, height: 40 };
 
   expect(
-    await citations.mark(2, { volumeId: 'juva-1', image: 14, box: moved })
+    await citations.convert(2, { volumeId: 'juva-1', image: 14, box: moved })
   ).toEqual({ rejected: 'An entry is moved by editing it.' });
   const to = { ...entry(14), box: moved };
   expect(await citations.entries.edit(entryId, { at: to })).toMatchObject([
@@ -539,7 +539,7 @@ test("a Citation of a baptism keeps the person's Role in the entry, and refuses 
   );
 });
 
-test("an Image an offloaded Volume doesn't keep is cited neither by a new Entry nor by a Mark", async () => {
+test("an Image an offloaded Volume doesn't keep is cited neither by a new Entry nor by a Conversion", async () => {
   async function notKept({ image }: { image: number }) {
     return await Promise.resolve(image !== 13);
   }
@@ -552,10 +552,10 @@ test("an Image an offloaded Volume doesn't keep is cited neither by a new Entry 
     rejected: OFFLOADED
   });
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 13, box: BOX })
+    await citations.convert(1, { volumeId: 'juva-1', image: 13, box: BOX })
   ).toEqual({ rejected: OFFLOADED });
   // One it keeps is cited.
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 14, box: BOX })
+    await citations.convert(1, { volumeId: 'juva-1', image: 14, box: BOX })
   ).toHaveProperty('resolution');
 });

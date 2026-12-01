@@ -26,9 +26,9 @@ const MATTI: PersonRow = {
 };
 const PERSONS = new Map([[1, MATTI]]);
 
-const MARK: ChangeWhat = {
-  kind: 'mark',
-  at: 'image',
+const CONVERT: ChangeWhat = {
+  kind: 'convert',
+  at: 'entry',
   volume: 'I Aa:5',
   image: 232,
   confirmed: false,
@@ -50,15 +50,16 @@ function change(what: ChangeWhat, extra: Partial<Change> = {}): Change {
 }
 
 test('says what each was', () => {
-  expect(doneLabel(MARK)).toBe('Marked the Image');
-  expect(doneLabel({ ...MARK, at: 'entry' })).toBe('Marked the entry');
-  expect(doneLabel({ ...MARK, at: 'volume', image: null })).toBe(
-    'Marked the Volume'
+  expect(doneLabel(CONVERT)).toBe('Placed the entry');
+  // Older ones, from before every Conversion was at the entry.
+  expect(doneLabel({ ...CONVERT, at: 'image' })).toBe('Placed on the Image');
+  expect(doneLabel({ ...CONVERT, at: 'volume', image: null })).toBe(
+    'Placed in the Volume'
   );
-  expect(doneLabel({ ...MARK, at: 'entry', confirmed: true })).toBe(
+  expect(doneLabel({ ...CONVERT, at: 'entry', confirmed: true })).toBe(
     'Confirmed the Match'
   );
-  expect(doneLabel({ ...MARK, at: 'entry', moved: true })).toBe(
+  expect(doneLabel({ ...CONVERT, at: 'entry', moved: true })).toBe(
     'Moved the entry'
   );
   expect(doneLabel({ kind: 'move', volume: 'v', image: 1 })).toBe(
@@ -88,11 +89,11 @@ test('says what each was', () => {
 });
 
 test('says where, and what more it did', () => {
-  expect(detailOf(MARK)).toBe('I Aa:5, Image 232');
-  expect(detailOf({ ...MARK, citations: 3, pagePin: 463 })).toBe(
+  expect(detailOf(CONVERT)).toBe('I Aa:5, Image 232');
+  expect(detailOf({ ...CONVERT, citations: 3, pagePin: 463 })).toBe(
     'I Aa:5, Image 232, in 3 Citations, pinned page 463'
   );
-  expect(detailOf({ ...MARK, at: 'volume', image: null })).toBe('I Aa:5');
+  expect(detailOf({ ...CONVERT, at: 'volume', image: null })).toBe('I Aa:5');
   expect(detailOf({ kind: 'import', file: 'a.ged' })).toBeNull();
   expect(detailOf({ kind: 'move', volume: 'I C:1', image: 3 })).toBe(
     'I C:1, Image 3'
@@ -153,14 +154,14 @@ test('says where, and what more it did', () => {
 
 test("names whom it was on, live, or as they were named once they're gone", () => {
   const on = { kind: 'person', personId: 1 } as const;
-  expect(whoseLabel(change(MARK, { on }), PERSONS)).toStartWith(
+  expect(whoseLabel(change(CONVERT, { on }), PERSONS)).toStartWith(
     'Matti Testinen ('
   );
-  expect(whoseLabel(change(MARK, { who: 'Maija  /Esimerkki/' }), PERSONS)).toBe(
-    'Maija Esimerkki'
-  );
+  expect(
+    whoseLabel(change(CONVERT, { who: 'Maija  /Esimerkki/' }), PERSONS)
+  ).toBe('Maija Esimerkki');
   expect(whoseLabel(change({ kind: 'new-dataset' }), PERSONS)).toBeNull();
-  expect(whereLabel(change(MARK, { on }), PERSONS)).toEndWith(
+  expect(whereLabel(change(CONVERT, { on }), PERSONS)).toEndWith(
     ') · I Aa:5, Image 232'
   );
   expect(whereLabel(change({ kind: 'new-dataset' }), PERSONS)).toBe('');
@@ -174,10 +175,10 @@ test('leads to what it was on, but nowhere from nothing or a stale Image', () =>
     source: null,
     reference: null
   } as const;
-  expect(leadsTo(change(MARK, { on: citation }))).toEqual(citation);
-  expect(leadsTo(change(MARK))).toBeNull();
+  expect(leadsTo(change(CONVERT, { on: citation }))).toEqual(citation);
+  expect(leadsTo(change(CONVERT))).toBeNull();
   const photo = { kind: 'photo', personId: 1, photoId: 10 } as const;
-  expect(leadsTo(change(MARK, { on: photo }))).toEqual(photo);
+  expect(leadsTo(change(CONVERT, { on: photo }))).toEqual(photo);
   const image = {
     kind: 'image',
     volumeId: '201',
@@ -186,7 +187,9 @@ test('leads to what it was on, but nowhere from nothing or a stale Image', () =>
     fileId: '201-f18',
     personId: null
   } as const;
-  expect(leadsTo(change(MARK, { on: { ...image, stale: true } }))).toBeNull();
+  expect(
+    leadsTo(change(CONVERT, { on: { ...image, stale: true } }))
+  ).toBeNull();
 });
 
 test('runs them by day: today, yesterday, then the date', () => {

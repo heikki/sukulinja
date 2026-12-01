@@ -9,10 +9,11 @@ import type { LinkOpen } from './source-open';
 // What the source's own Box is, and so what its menu offers and what
 // taking it back does:
 // - 'match': Vision's guess at the entry, to confirm, edit or discard;
-// - 'mark': the person's Mark, to edit or discard;
+// - 'hand': a reference's Box saved by hand but not converted, as older
+//   versions left one (ADR-0040), to edit or discard;
 // - 'entry': an Entry made in the app (ADR-0026), edited in the Entry pane it
 //   was made in; deleting it deletes everyone's Citation of it.
-export type SourceBox = 'match' | 'mark' | 'entry';
+export type SourceBox = 'match' | 'hand' | 'entry';
 
 // The source's Box, as its menu sees it.
 export interface EntryBox {
@@ -39,7 +40,7 @@ export function entryBox(
     if (shown?.link?.precision !== 'entry') return null;
     const { citation, link } = shown;
     if (citation.entryId !== null) return 'entry';
-    return link.certainty === 'match' ? 'match' : 'mark';
+    return link.certainty === 'match' ? 'match' : 'hand';
   });
 
   const deletes = computed(() => kind.get() === 'entry');

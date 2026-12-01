@@ -9,8 +9,8 @@ import { join } from 'node:path';
 import { juvaAstia, rippiCitation, VOLUMES } from '../astia/test-parish';
 import { openVolumeFacts } from '../volume-facts';
 import type { VolumeFacts } from '../volume-facts';
-import { openMarks } from './pins/marks';
-import { churchBookRefOf, markKey } from './record';
+import { openRecordLinks } from './pins/record-links';
+import { churchBookRefOf, recordKey } from './record';
 import { citing, scansOf } from './test-pins';
 import type { Reader } from './vision/reader';
 import { surveyVolume } from './vision/survey';
@@ -52,11 +52,11 @@ async function imagesAt(page: number, marked: Record<number, number> = {}) {
     [cited, ...others.map((o) => o.citation)],
     join(dir, `${page}-${others.length}.sqlite`)
   );
-  const marks = openMarks(db);
+  const marks = openRecordLinks(db);
   for (const { image, citation } of others) {
     const ref = churchBookRefOf(citation.page, citation.text)!;
     const on = { volumeId: 'juva-1', volume: 'I Aa:1', by: 'hand' as const };
-    marks.write(markKey(ref), { ...on, image });
+    marks.write(recordKey(ref), { ...on, image });
   }
   try {
     const scans = scansOf(dir, db, { astia: juvaAstia() });

@@ -94,10 +94,11 @@ function personDetail(what: PersonChange) {
 // What a Change did, in a few words.
 export function doneLabel(what: ChangeWhat) {
   switch (what.kind) {
-    case 'mark':
+    case 'convert':
       if (what.confirmed) return 'Confirmed the Match';
       if (what.moved) return 'Moved the entry';
-      return `Marked the ${what.at === 'entry' ? 'entry' : what.at === 'image' ? 'Image' : 'Volume'}`;
+      if (what.at === 'image') return 'Placed on the Image';
+      return what.at === 'entry' ? 'Placed the entry' : 'Placed in the Volume';
     case 'discard':
       return 'Discarded the Box';
     case 'cite':
@@ -148,7 +149,7 @@ export function doneLabel(what: ChangeWhat) {
 // Image counts. Null when there's nothing more.
 export function detailOf(what: ChangeWhat) {
   switch (what.kind) {
-    case 'mark': {
+    case 'convert': {
       const parts = [inVolume(what.volume, what.image)];
       if (what.citations > 1) {
         parts.push(`in ${count(what.citations, 'Citation', 'Citations')}`);

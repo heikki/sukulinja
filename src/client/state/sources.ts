@@ -13,7 +13,8 @@ import type {
 // `browse` is set when its parish's Volumes can be looked through for it.
 // `unlinked` says why it has no Link, once that's known.
 export interface LinkStatus {
-  label: string;
+  // Null for a Link placed by hand, which says nothing.
+  label: string | null;
   link: Link | null;
   browse: UnlinkedResolution | null;
   unlinked: Unlinked | null;

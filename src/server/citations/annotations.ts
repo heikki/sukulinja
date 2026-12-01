@@ -1,10 +1,10 @@
-// A Citation's Annotation: what the app adds to it (ADR-0013). Its Mark or
-// Match, the page a Mark on an Image moved aside (its original
+// A Citation's Annotation: what the app adds to it (ADR-0013). Its Conversion
+// or Match, the page an older Conversion on an Image moved aside (its original
 // page), and whether the app made the Citation. Only this module knows the
-// columns an Annotation is stored in, and `entries/` which of them an
-// Entry holds for its Citations (ADR-0026), read as their own through
-// CITATIONS_READ; it works on single Citation rows, and the import, the
-// export and the Marks go through it.
+// columns an Annotation is stored in, and `entries/` which of them an Entry
+// holds for its Citations (ADR-0026), read as their own through CITATIONS_READ;
+// it works on single Citation rows, and the import, the export and the
+// Conversions go through it.
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
@@ -12,7 +12,7 @@ import type { Box, Provenance } from '@/common/types';
 
 import { CITATIONS_READ } from './entries';
 
-// Where a Mark or Match says a record is: on an Image of a Volume,
+// Where a Conversion or Match says a record is: on an Image of a Volume,
 // with the entry's Box in pixels of the full-size Image, or only in the
 // Volume. `volume` is the Volume's label. The Image's file id tells the
 // filming it was made on.
@@ -204,7 +204,7 @@ export function openAnnotations(db: Database) {
       return Number(res.lastInsertRowid);
     },
 
-    // Writes a Mark or Match into the Citations, or clears it for a
+    // Writes a Conversion or Match into the Citations, or clears it for a
     // Discard. Their page stays the reference's (ADR-0039).
     swap(ids: number[], link: CitationLink | null) {
       swapRows.run({ ...linkParams(link), $ids: JSON.stringify(ids) });

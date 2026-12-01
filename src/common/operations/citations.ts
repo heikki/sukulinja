@@ -1,4 +1,4 @@
-// The operations on a dataset's Citations: a person's Links, a Mark or a
+// The operations on a dataset's Citations: a person's Links, a Conversion or a
 // Discard on a reference, an Entry made, edited or deleted, what a
 // Citation says and the Facts it supports, and the Volumes and archives
 // they're in.
@@ -48,9 +48,9 @@ function isPages(value: unknown): value is number[] {
   );
 }
 
-// Where a Mark says the record's entry is: its Box on an Image, in pixels
+// Where a Conversion says the record's entry is: its Box on an Image, in pixels
 // of the full-size Image. Confirming a Match gives the Match's Box.
-export interface MarkTarget {
+export interface ConversionTarget {
   volumeId: string;
   image: number;
   box: Box;
@@ -63,7 +63,7 @@ export interface BoxAt {
 }
 
 // `{ volumeId, image, box }`.
-function markTargetOf(value: unknown): MarkTarget | null {
+function conversionTargetOf(value: unknown): ConversionTarget | null {
   const fields = fieldsOf(value);
   if (fields === null || !isName(fields.volumeId)) return null;
   const { volumeId, image, box } = fields;
@@ -87,18 +87,18 @@ export const CITATION_OPERATIONS = {
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
-  // Saves a Mark: the reference's Links, resolved again.
-  mark: answers<{ citationId: number; at: MarkTarget }, CitationLinks>(
+  // Saves a Conversion: the reference's Links, resolved again.
+  convert: answers<{ citationId: number; at: ConversionTarget }, CitationLinks>(
     '{ citationId, at: { volumeId, image, box } }',
     ({ citationId, at }) => {
-      const target = markTargetOf(at);
+      const target = conversionTargetOf(at);
       return isId(citationId) && target !== null
         ? { citationId, at: target }
         : null;
     }
   ),
 
-  // Takes back the reference's Box at `at`, a Mark's or a Match's: its
+  // Takes back the reference's Box at `at`, a Conversion's or a Match's: its
   // Links, resolved again.
   discard: answers<{ citationId: number; at: BoxAt }, CitationLinks>(
     '{ citationId, at: { volumeId, image } }',

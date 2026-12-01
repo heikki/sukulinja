@@ -16,7 +16,7 @@ const AT_ENTRY: Link = {
   precision: 'entry',
   image: 18,
   box: BOX,
-  certainty: 'marked'
+  certainty: 'hand'
 };
 // Estimated on the Image, with no Box.
 const ON_IMAGE: Link = {
@@ -39,7 +39,7 @@ function citation(id: number, entryId: number | null): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage: null,
     cited: null,
     supports: [],
@@ -80,7 +80,7 @@ function labels(
   return linkItems(viewer, where, NONE).map((i) => i.label);
 }
 
-test('an Entry offers Delete on its Box; a Mark or Match, Discard; a Match, Confirm', async () => {
+test('an Entry offers Delete on its Box; a Conversion or Match, Discard; a Match, Confirm', async () => {
   const made = await viewing(citation(1, 1));
   expect(labels(made, { onBox: true, canBox: true })).toEqual([
     'Edit',
@@ -215,7 +215,7 @@ test("an Entry's Box offers Edit, and with others in it, Delete entry", async ()
   const volume = 'I C:1 Syntyneiden ja kastettujen luettelot';
   const link = { ...AT_ENTRY, volume };
   function row(id: number, personId: number) {
-    const c = { ...citation(id, id), markKey: 'entry 7', entryId: 7 };
+    const c = { ...citation(id, id), recordKey: 'entry 7', entryId: 7 };
     return { personId, citation: c, link };
   }
   const api = memoryDatasetApi({

@@ -16,7 +16,7 @@ import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
 import type { EntryStart, PendingChange } from './pending-change';
 import type { EntryForm } from './pending-entry';
-import { boxOn, clampImage, fileIdOf, imageOf, markedIn } from './places';
+import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
 import type { Readable, Selected } from './selected';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
@@ -104,7 +104,7 @@ export interface Viewer {
   toCitation: (personId: number, citationId: number) => number | null;
   // Called by the chart once `id` is selected.
   selected: (id: number) => void;
-  // Marks a Match's Image, throwing ApiError if it's refused.
+  // Confirms a Match at its Box, throwing ApiError if it's refused.
   confirm: (row: Pick<VolumeCitation, 'citation' | 'link'>) => Promise<void>;
   // Confirms the source's Match, as its Box's menu asks.
   confirmSource: () => Promise<void>;
@@ -133,7 +133,7 @@ export interface Viewer {
   visionBatch: Readable<VisionBatch | null>;
   forgetVisionBatch: () => void;
   close: () => void;
-  // The change not saved yet: a Mark, a new Entry or the source's edited.
+  // The change not saved yet: a Conversion, a new Entry or the source's edited.
   pending: Readable<PendingChange | null>;
   // A way out of the source is waiting on `answer`.
   leaving: Readable<boolean>;
@@ -185,7 +185,7 @@ export interface Viewer {
   // the app, deletes it instead, with its whole Entry, and the viewer
   // closes.
   confirmDiscard: () => Promise<void>;
-  // Saves the pending change as a Mark and follows the new Link, or makes
+  // Saves the pending change as a Conversion and follows the new Link, or makes
   // the pending Citation and opens on it, throwing ApiError if it's
   // refused. Its person's id when they aren't the Selected person, for the
   // caller to select them, as `pick` gives it.
@@ -483,7 +483,7 @@ export function openViewer(
     confirmation.forget();
   }
 
-  // The citations reload, as after a Mark: a Record pin taken back moves
+  // The citations reload, as after a Conversion: a Record pin taken back moves
   // everyone citing the record. The viewer stays on the Image.
   async function confirmDiscard() {
     const shown = source.get();
@@ -504,7 +504,7 @@ export function openViewer(
     if (source.get() !== shown) return;
     discarding.set(false);
     const links = 'links' in resolved ? resolved.links : [];
-    const link = markedIn(resolved, at.id) ?? links[0];
+    const link = placedIn(resolved, at.id) ?? links[0];
     if (link !== undefined) opened.set({ citation: shown.citation, link });
   }
 
@@ -604,7 +604,7 @@ export function openViewer(
     const current = source.get();
     if (current === null || current !== opened) return;
     const resolved = selected.links.get().get(current.citation.id);
-    const link = resolved === undefined ? null : markedIn(resolved, shown.id);
+    const link = resolved === undefined ? null : placedIn(resolved, shown.id);
     if (link !== null) openNow({ citation: current.citation, link });
   }
 

@@ -23,7 +23,7 @@ function row(
       record: null,
       text: null,
       churchBook: true,
-      markKey: `citation ${personId}`,
+      recordKey: `citation ${personId}`,
       citedPage: null,
       cited: null,
       supports: [],
@@ -47,7 +47,7 @@ test('those citing the Image are the people beside it, of any certainty', () => 
       box: { left: 0, top: 0, width: 10, height: 10 },
       certainty: 'match'
     }),
-    row(3, { ...at, precision: 'image', image: 19, certainty: 'marked' }),
+    row(3, { ...at, precision: 'image', image: 19, certainty: 'hand' }),
     row(4, { ...at, precision: 'volume', certainty: 'estimated' })
   ];
   expect([...citingImage(rows, 18)]).toEqual([1, 2]);
@@ -61,7 +61,7 @@ test("the Entry's own Citations don't keep its people out", () => {
     precision: 'entry',
     image: 18,
     box,
-    certainty: 'marked'
+    certainty: 'hand'
   } as const;
   const rows = [row(1, on, 7), row(2, on, 8)];
   expect([...citingImage(rows, 18, 7)]).toEqual([2]);

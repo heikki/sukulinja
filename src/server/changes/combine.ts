@@ -10,9 +10,10 @@ import type { ChangeWhat } from '@/common/types';
 export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
   if (last.kind !== next.kind) return false;
   switch (next.kind) {
-    // A Tag made or moved, a Mark moved again, a portrait chosen again.
+    // A Tag made or moved, a Conversion moved again, a portrait chosen
+    // again.
     case 'tag':
-    case 'mark':
+    case 'convert':
     case 'portrait':
       return true;
     // The same Fact edited again: an edit that starts from what the last

@@ -43,7 +43,8 @@ export function mimeOf(form: string | null) {
 // The OBJE records of a file, by xref, for the links that point at them.
 export type ObjectRecords = Map<string, GedNode>;
 
-// An Astia Image a Mark links is no media of the dataset's (import/links.ts).
+// An Astia Image a Conversion links is no media of the dataset's
+// (import/links.ts).
 function isAstiaImage(record: GedNode) {
   const file = findChild(record, 'FILE');
   return (

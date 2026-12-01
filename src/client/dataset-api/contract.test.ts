@@ -40,7 +40,7 @@ async function cannedAssistant(
 // Juva's first rippikirja, under an id like Astia's own: the app's routes
 // take only those.
 const VOLUME = '201';
-// Where a Mark puts the record's entry.
+// Where a Conversion puts the record's entry.
 const BOX = { left: 10, top: 10, width: 100, height: 20 };
 const AT = { volumeId: VOLUME, image: 7, box: BOX };
 
@@ -122,11 +122,11 @@ describe('the answers', () => {
     expect(lines[1]).toEqual({ citationId: 2, unlinked: 'no-volume' });
   });
 
-  test('a Mark answers the reference resolved again', async () => {
-    const resolved = await api.mark(1, AT);
+  test('a Conversion answers the reference resolved again', async () => {
+    const resolved = await api.convert(1, AT);
     expect(resolved).toMatchObject({
       citationId: 1,
-      links: [{ volumeId: VOLUME, image: 7, certainty: 'marked' }]
+      links: [{ volumeId: VOLUME, image: 7, certainty: 'hand' }]
     });
   });
 
@@ -163,7 +163,7 @@ describe('the answers', () => {
   });
 
   test("a Discard takes a Match's Box back to the estimate, once", async () => {
-    // As Vision Match saves one: a Mark at the entry would convert the
+    // As Vision Match saves one: a Conversion would convert the
     // reference to a Citation of its Image instead (ADR-0016).
     served!.db().run(
       `UPDATE citations SET link_volume_id = ?, link_volume = ?,
@@ -485,7 +485,7 @@ describe('the assistant', () => {
 describe('failing', () => {
   test("says why in the server's words", async () => {
     expect(await failure(api.person(99))).toBe('person not found');
-    expect(await failure(api.mark(9, AT))).toBe('citation not found');
+    expect(await failure(api.convert(9, AT))).toBe('citation not found');
   });
 
   test('says when Astia fails', async () => {

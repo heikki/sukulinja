@@ -19,7 +19,11 @@ const LINK: Link = {
   certainty: 'estimated'
 };
 
-function row(personId: number, markKey: string, entry: string): VolumeCitation {
+function row(
+  personId: number,
+  recordKey: string,
+  entry: string
+): VolumeCitation {
   const citation: CitationRow = {
     id: personId,
     source: null,
@@ -30,7 +34,7 @@ function row(personId: number, markKey: string, entry: string): VolumeCitation {
     record: null,
     text: null,
     churchBook: true,
-    markKey,
+    recordKey,
     citedPage: null,
     cited: null,
     supports: [],
@@ -69,26 +73,26 @@ test('names stale marks first, then Matches, then each Page pin once', () => {
       by: 'vision',
       image: 247,
       record: 500,
-      markKey: 'record 500'
+      recordKey: 'record 500'
     },
     {
       kind: 'reference',
       by: 'hand',
       image: 40,
       url: 'https://mh/y?itemId=9',
-      markKey: 'url https://mh/y?itemId=9'
+      recordKey: 'url https://mh/y?itemId=9'
     },
     {
       kind: 'record',
       by: 'hand',
       image: 30,
       record: 777,
-      markKey: 'record 777'
+      recordKey: 'record 777'
     }
   ];
   expect(staleLines(stale, ROWS, PERSONS)).toEqual([
-    'Mark: record 777, Image 30',
-    'Mark: Person3 Esimerkki, 3.3.1761, Image 40',
+    'By hand: record 777, Image 30',
+    'By hand: Person3 Esimerkki, 3.3.1761, Image 40',
     'Match: Person1 Esimerkki, p. 463; Person2 Esimerkki, p. 463, Image 247',
     'Page pin: pp. 234–235, Image 125'
   ]);

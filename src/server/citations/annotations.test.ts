@@ -78,7 +78,7 @@ test('inserts a Citation with an Annotation as given, and reads it back', () => 
   expect(Object.keys(row).filter((k) => k.startsWith('link_'))).toEqual([]);
 });
 
-test('a hand Mark on an Image links it, and the page stays the reference', () => {
+test('a Conversion on an Image links it, and the page stays the reference', () => {
   const id = cite(MYHERITAGE);
   annotations.swap([id], ON_IMAGE);
   expect(stored(id)).toEqual({

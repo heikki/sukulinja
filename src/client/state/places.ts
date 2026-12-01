@@ -29,7 +29,7 @@ export function fileIdOf(url: string | undefined) {
 }
 
 // Of a reference's Links resolved again, the one in the Volume marked.
-export function markedIn(resolved: LinkResolution, volumeId: string) {
+export function placedIn(resolved: LinkResolution, volumeId: string) {
   const links = 'links' in resolved ? resolved.links : [];
   return links.find((l) => l.volumeId === volumeId) ?? null;
 }

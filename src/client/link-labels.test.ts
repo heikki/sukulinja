@@ -12,10 +12,10 @@ import {
 
 const BOX: Box = { left: 0, top: 0.5, width: 1, height: 0.05 };
 
-function marked(image: number, box?: Box): LinkTarget {
+function byHand(image: number, box?: Box): LinkTarget {
   return box === undefined
-    ? { precision: 'image', image, certainty: 'marked' }
-    : { precision: 'entry', image, box, certainty: 'marked' };
+    ? { precision: 'image', image, certainty: 'hand' }
+    : { precision: 'entry', image, box, certainty: 'hand' };
 }
 
 function estimated(image: number, from: 'pins' | 'numbering'): LinkTarget {
@@ -30,12 +30,10 @@ const VISION: LinkTarget = {
 };
 const VOLUME: LinkTarget = { precision: 'volume', certainty: 'estimated' };
 
-test('names a Link by who says so, however far down', () => {
-  expect(linkLabel(marked(7, BOX))).toBe('Marked');
-  expect(linkLabel(marked(7))).toBe('Marked');
-  expect(linkLabel({ precision: 'volume', certainty: 'marked' })).toBe(
-    'Marked'
-  );
+test('names a Link by who says so, however far down, but one placed by hand', () => {
+  expect(linkLabel(byHand(7, BOX))).toBeNull();
+  expect(linkLabel(byHand(7))).toBeNull();
+  expect(linkLabel({ precision: 'volume', certainty: 'hand' })).toBeNull();
   expect(linkLabel(VISION)).toBe('Match');
   expect(linkLabel(estimated(7, 'pins'))).toBe('Estimate');
   expect(linkLabel(VOLUME)).toBe('Estimate');

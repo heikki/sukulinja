@@ -42,7 +42,7 @@ function dataset() {
     details: { 1: DETAILS },
     links: { 1: [UNLINKED] },
     volumes: { '201': { images: 3, citations: ROWS } },
-    marks: { 7: MARKED }
+    conversions: { 7: MARKED }
   });
 }
 
@@ -62,7 +62,7 @@ test('answers what it was given, and records what was asked', async () => {
   for await (const line of api.personLinks(1)) lines.push(line);
   expect(lines).toEqual([UNLINKED]);
   expect(
-    await api.mark(7, {
+    await api.convert(7, {
       volumeId: '201',
       image: 2,
       box: { left: 10, top: 10, width: 100, height: 20 }
@@ -75,7 +75,7 @@ test('answers what it was given, and records what was asked', async () => {
     'families',
     'person 1',
     'links 1',
-    'mark 7 201/2',
+    'convert 7 201/2',
     'citations 201',
     'volume 201'
   ]);
@@ -86,7 +86,7 @@ test("fails in the server's words for what it wasn't given", async () => {
   expect(await failure(api.person(2))).toBe('person not found');
   expect(
     await failure(
-      api.mark(8, {
+      api.convert(8, {
         volumeId: '201',
         image: 1,
         box: { left: 10, top: 10, width: 100, height: 20 }

@@ -8,7 +8,7 @@ import { NO_TYPED } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import { pendingEntry } from './pending-entry';
 import type { EntryEdit, EntryForm, PendingCite } from './pending-entry';
-import { markedIn } from './places';
+import { placedIn } from './places';
 import type { Readable, Selected } from './selected';
 import type { ImageOpen, LinkOpen } from './source-open';
 
@@ -21,7 +21,7 @@ export interface PendingAt {
 }
 
 // A change in the Scan viewer not saved yet, of one of three kinds:
-// - 'place': a Church-book reference's entry is at the Box, its Mark
+// - 'place': a Church-book reference's entry is at the Box, its Conversion
 //   making it an Entry (ADR-0016), which is then named and told as an
 //   edited one is; `named` are those it started with, everyone citing
 //   the record;
@@ -34,7 +34,7 @@ export type PendingChange =
       kind: 'place';
       cite: PendingCite;
       named: number[];
-      markKey: string;
+      recordKey: string;
     })
   | (PendingAt & { kind: 'new'; cite: PendingCite })
   | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
@@ -82,7 +82,7 @@ export interface Pending {
   newEntry: (box: Box, event: EntryEvent | null, people: InEntry[]) => void;
   // The source's entry at the Box, on the Image shown, as its Entry pane says:
   // its Entry's edited, with its Box moved here; a Church-book
-  // reference's placed, its Mark making it an Entry of `start`'s; a
+  // reference's placed, its Conversion making it an Entry of `start`'s; a
   // Citation made in the app with no Entry only moved, as `mark` does.
   // With a change pending, its Box moved here.
   placeSource: (box: Box, start: EntryStart) => void;
@@ -100,13 +100,13 @@ export interface Pending {
   form: EntryForm;
   // Nothing pending.
   drop: () => void;
-  // Back from the change: a Mark back to the source's Link; anything
+  // Back from the change: a Conversion back to the source's Link; anything
   // else stays on the Image.
   cancel: () => void;
   // Saves it, throwing ApiError if it's refused: a new Entry's Citation
   // to open, its person's if they're the Selected person, else null.
   save: () => Promise<VolumeCitation | null>;
-  // A Match in the Volume confirmed: a Mark where its Box is.
+  // A Match in the Volume confirmed: a Conversion where its Box is.
   confirm: (
     row: Pick<VolumeCitation, 'citation' | 'link'>,
     volumeId: string
@@ -115,14 +115,14 @@ export interface Pending {
 
 // What a pending change is, wherever it is.
 type Kind =
-  | { kind: 'place'; cite: PendingCite; named: number[]; markKey: string }
+  | { kind: 'place'; cite: PendingCite; named: number[]; recordKey: string }
   | { kind: 'new'; cite: PendingCite }
   | { kind: 'edit'; cite: PendingCite; editing: EntryEdit };
 
 function kindOf(change: PendingChange): Kind {
   if (change.kind === 'place') {
-    const { cite, named, markKey } = change;
-    return { kind: 'place', cite, named, markKey };
+    const { cite, named, recordKey } = change;
+    return { kind: 'place', cite, named, recordKey };
   }
   if (change.kind === 'new') return { kind: 'new', cite: change.cite };
   return { kind: 'edit', cite: change.cite, editing: change.editing };
@@ -238,20 +238,20 @@ export function pendingChange(deps: PendingDeps): Pending {
     }
   }
 
-  // The Mark reloads the Volume's citations, as a confirmation does, and
+  // The Conversion reloads the Volume's citations, as a confirmation does, and
   // the viewer follows the new Link. The pending Box stays until they're
   // in, or the Link's old Box shows again in between.
   // The Citation it opened on, null when it didn't.
-  async function saveMark(was: PendingChange) {
+  async function saveConversion(was: PendingChange) {
     const shown = source.get();
     if (shown === null) return null;
     const { volumeId, image, box } = was;
-    const resolved = await selected.mark(shown.citation.id, {
+    const resolved = await selected.convert(shown.citation.id, {
       volumeId,
       image,
       box
     });
-    const link = markedIn(resolved, volumeId);
+    const link = placedIn(resolved, volumeId);
     if (source.get() !== shown) return null;
     await reload(volumeId);
     if (source.get() !== shown) return null;
@@ -264,14 +264,14 @@ export function pendingChange(deps: PendingDeps): Pending {
     return citation;
   }
 
-  // The reference's entry placed: its Mark first, which makes it an Entry
-  // with everyone citing the record (ADR-0016); then that Entry as the
-  // Entry pane says, as an edit, unless it says what the Mark made already. A
-  // Entry pane that can't be saved is refused before the Mark, and an edit
-  // refused stays open on the Entry, its Box saved.
+  // The reference's entry placed: its Conversion first, which makes it an Entry
+  // with everyone citing the record (ADR-0016); then that Entry as the Entry
+  // pane says, as an edit, unless it says what the Conversion made already. A
+  // Entry pane that can't be saved is refused before the Conversion, and an
+  // edit refused stays open on the Entry, its Box saved.
   async function savePlace(was: PendingChange & { kind: 'place' }) {
     const { cite } = was;
-    // Left as it started, it needs no Event: the Mark is all it saves.
+    // Left as it started, it needs no Event: the Conversion is all it saves.
     const asStarted =
       untold(cite) &&
       cite.fields.page.trim() === started.page &&
@@ -279,7 +279,7 @@ export function pendingChange(deps: PendingDeps): Pending {
       cite.people.length === was.named.length &&
       cite.people.every((p) => was.named.includes(p.personId));
     if (!asStarted) entry.refuse(cite, true);
-    const citation = await saveMark(was);
+    const citation = await saveConversion(was);
     if (citation === null || cite.event === null) return;
     const edit = convertedEdit(was, citation);
     if (edit === null) return;
@@ -288,11 +288,10 @@ export function pendingChange(deps: PendingDeps): Pending {
     await saveEdit(edit);
   }
 
-  // The Entry the Mark made, to change as the Entry pane says: those it named
-  // to start with and since taken out go, anyone else the Mark brought
-  // stays, and what it says is the pane's text, else the record's. Null
-  // when there's no Entry,
-  // or the Entry pane says nothing it doesn't.
+  // The Entry the Conversion made, to change as the Entry pane says: those it
+  // named to start with and since taken out go, anyone else the Conversion
+  // brought stays, and what it says is the pane's text, else the record's. Null
+  // when there's no Entry, or the Entry pane says nothing it doesn't.
   function convertedEdit(
     was: PendingChange & { kind: 'place' },
     citation: CitationRow
@@ -314,7 +313,7 @@ export function pendingChange(deps: PendingDeps): Pending {
       fields.page.trim() === '' ? made.cite.fields.page : fields.page;
     const cite = {
       ...was.cite,
-      // No page typed keeps the one the Mark gave the Entry.
+      // No page typed keeps the one the Conversion gave the Entry.
       fields: { ...fields, page },
       people: [...asked, ...brought],
       text: was.cite.text.trim() === '' ? made.cite.text : was.cite.text
@@ -329,7 +328,7 @@ export function pendingChange(deps: PendingDeps): Pending {
     };
   }
 
-  // The Citation as the Volume's citations read again have it: a Mark at
+  // The Citation as the Volume's citations read again have it: a Conversion at
   // the entry makes a reference a Citation of its Image (ADR-0016).
   function reread(citation: CitationRow) {
     const rows = citations.get();
@@ -339,9 +338,9 @@ export function pendingChange(deps: PendingDeps): Pending {
     return now?.citation ?? citation;
   }
 
-  // A confirmation is a Mark at the Match's Box. It moves its row, and a
+  // A confirmation is a Conversion at the Match's Box. It moves its row, and a
   // Page pin its neighbours', so the citations reload. The viewer follows
-  // the Link in the marked Volume only when the Mark was for its own
+  // the Link in the Volume it confirmed in only when the Match was of its own
   // reference.
   async function confirm(
     row: Pick<VolumeCitation, 'citation' | 'link'>,
@@ -349,14 +348,14 @@ export function pendingChange(deps: PendingDeps): Pending {
   ) {
     const match = row.link;
     if (match.precision !== 'entry') return;
-    const resolved = await selected.mark(row.citation.id, {
+    const resolved = await selected.convert(row.citation.id, {
       volumeId,
       image: match.image,
       box: match.box
     });
     await reload(volumeId);
     const current = source.get();
-    const link = markedIn(resolved, volumeId);
+    const link = placedIn(resolved, volumeId);
     if (current?.citation.id === resolved.citationId && link !== null) {
       deps.openLink({ citation: reread(current.citation), link });
     }
@@ -420,8 +419,8 @@ export function pendingChange(deps: PendingDeps): Pending {
         const named = [...new Set(start.people.map((p) => p.personId))];
         const { event, people, fields, text } = start;
         const cite = startCite(event, people, fields, text);
-        const { markKey } = citation;
-        place(box, { kind: 'place', cite, named, markKey }, true);
+        const { recordKey } = citation;
+        place(box, { kind: 'place', cite, named, recordKey }, true);
       }
     },
     editEntry(entryId, box, rows, from) {

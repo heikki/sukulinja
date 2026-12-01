@@ -28,7 +28,7 @@ function churchBook(id: number): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage: null,
     cited: null,
     supports: [],
@@ -73,7 +73,7 @@ const VISION_21: Link = {
   box: BOX,
   certainty: 'match'
 };
-const MARKED_21: Link = { ...VISION_21, certainty: 'marked' };
+const MARKED_21: Link = { ...VISION_21, certainty: 'hand' };
 const C31 = churchBook(31);
 const VISION_31: Link = { ...VISION_21, image: 20 };
 
@@ -96,7 +96,7 @@ function dataset() {
     volumes: {
       '201': { images: 40, citations: [ROW_11, ROW_21, ROW_31] }
     },
-    marks: { 21: linksOf(21, MARKED_21) }
+    conversions: { 21: linksOf(21, MARKED_21) }
   });
 }
 
@@ -122,7 +122,7 @@ test("confirm reloads the citations and the Selected person's details and Links,
   await settle();
   // Confirmed, it's a Citation of its Image (ADR-0016): their details too.
   expect(api.asked.slice(-5)).toEqual([
-    'mark 21 201/18',
+    'convert 21 201/18',
     'person 2',
     'citations 201',
     'pages 201',
@@ -154,7 +154,7 @@ test("confirmSource confirms the source's Match, saying so while it saves", asyn
   expect(viewer.confirming.get()).toBe('saving');
   await saving;
   expect(viewer.confirming.get()).toBe(null);
-  expect(api.asked).toContain('mark 21 201/18');
+  expect(api.asked).toContain('convert 21 201/18');
   expect(viewer.source.get()?.link).toEqual(MARKED_21);
 });
 

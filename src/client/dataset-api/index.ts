@@ -6,12 +6,12 @@
 import type { ClaudeModel } from '@/common/assistant-choices';
 import type {
   BoxAt,
+  ConversionTarget,
   EntryAsked,
   EntryEdit,
   EntryLines,
   EntryTarget,
   InEntry,
-  MarkTarget,
   Operations
 } from '@/common/operations';
 import type { MoveTarget } from '@/common/tree-cut';
@@ -64,7 +64,7 @@ export type {
   EntryEdit,
   EntryTarget,
   InEntry,
-  MarkTarget
+  ConversionTarget
 } from '@/common/operations';
 
 // Each call rejects with ApiError when it fails, and with the signal's
@@ -78,9 +78,9 @@ export interface DatasetApi {
     id: number,
     signal?: AbortSignal
   ) => AsyncGenerator<CitationLinks, void, undefined>;
-  // Saves a Mark: the reference's Links, resolved again.
-  mark: (citationId: number, at: MarkTarget) => Promise<CitationLinks>;
-  // Takes back the reference's Box at `at`, a Mark's or a Match's:
+  // Saves a Conversion: the reference's Links, resolved again.
+  convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
+  // Takes back the reference's Box at `at`, a Conversion's or a Match's:
   // its Links, resolved again.
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
   // Looks for the citations' references on the Image `at` in one question
@@ -317,8 +317,8 @@ export function openDatasetApi(
       await call('person', { personId }, 'person', signal),
     personLinks: (personId, signal) =>
       lines('personLinks', { personId }, 'Links', signal),
-    mark: async (citationId, at) =>
-      await call('mark', { citationId, at }, 'Mark'),
+    convert: async (citationId, at) =>
+      await call('convert', { citationId, at }, 'Placing the entry'),
     discard: async (citationId, at) =>
       await call('discard', { citationId, at }, 'Discard'),
     findAllOnImage: async (citationIds, at, model) =>

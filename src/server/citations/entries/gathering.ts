@@ -11,7 +11,7 @@ import { placeEntryRoles } from './roles';
 import { HELD, openEntries } from './storage';
 
 // The app's Citations of an Image, not yet of an Entry: by hand, with a
-// Box, as a Mark at the entry makes a reference one (ADR-0016). Those alike
+// Box, as a Conversion makes a reference one (ADR-0016). Those alike
 // in all an Entry holds are one.
 function looseSql(ids: readonly number[] | undefined) {
   const only =
@@ -28,8 +28,8 @@ const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 // group, and the Entry's columns are emptied on them; then Entries of one
 // entry are one (`mergeEntries`), and a baptism's people are placed in
 // its Roles (`placeEntryRoles`). Run by the import on them all, and by the
-// Conversion on the `ids` it converted: a Mark whose Conversion failed is
-// still a reference.
+// Conversion on the `ids` it converted: a reference whose conversion failed
+// stays one.
 export function gatherEntries(db: Database, ids?: readonly number[]) {
   const loose = looseSql(ids);
   db.run(

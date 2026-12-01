@@ -25,7 +25,7 @@ export const OPERATIONS = {
 export type Operations = typeof OPERATIONS;
 export type OperationName = keyof Operations;
 
-export type { BoxAt, MarkTarget } from './citations';
+export type { BoxAt, ConversionTarget } from './citations';
 export type {
   EntryAsked,
   EntryAt,

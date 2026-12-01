@@ -187,10 +187,10 @@ export interface CitationRow {
   text: string | null;
   // Cites a Finnish church book, so it may get a Link.
   churchBook: boolean;
-  // Citations with the same markKey share one Mark and its Box: those of
-  // one record. A Citation with no Church-book reference has its own.
-  markKey: string;
-  // The church-book page cited, which a Mark places.
+  // Citations with the same recordKey share one Conversion and its Box: those
+  // of one record. A Citation with no Church-book reference has its own.
+  recordKey: string;
+  // The church-book page cited, which a Conversion places.
   citedPage: number | null;
   // What a Church-book reference cites, as far as it can be read; null for
   // other sources.
@@ -237,9 +237,9 @@ export interface HouseholdMember {
   born: string | null;
 }
 
-// Who says where a Link points: a person (a Mark), the vision model (a
+// Who says where a Link points: a person (a Conversion), the vision model (a
 // suggestion), or a count.
-export type Certainty = 'marked' | 'match' | 'estimated';
+export type Certainty = 'hand' | 'match' | 'estimated';
 
 // What an estimate is counted from: the Volume's Page pins, or the Book's
 // usual numbering.
@@ -277,16 +277,16 @@ export type LinkTarget =
       precision: 'entry';
       image: number;
       box: Box;
-      certainty: 'marked' | 'match';
+      certainty: 'hand' | 'match';
     }
   | {
       precision: 'image';
       image: number;
-      certainty: 'marked' | 'estimated';
+      certainty: 'hand' | 'estimated';
       // Set on an estimate: what it's counted from.
       from?: EstimateBasis;
     }
-  | { precision: 'volume'; certainty: 'marked' | 'estimated' };
+  | { precision: 'volume'; certainty: 'hand' | 'estimated' };
 
 // Why a Church-book reference has no Link. Most are facts about the books;
 // `astia-error` passes.
@@ -545,7 +545,7 @@ export interface OffloadFolder {
 
 // A pin made on a filming of its Volume that Astia has since replaced,
 // which switching to the new filming leaves out: saved in the data folder
-// or a dataset's Marks, on the Image it gives. A Page pin gives its
+// or a dataset's Conversions, on the Image it gives. A Page pin gives its
 // pages, a Record pin its record, a Reference pin the URL of its
 // reference.
 export interface StalePin {
@@ -555,8 +555,8 @@ export interface StalePin {
   pages?: number[];
   record?: number;
   url?: string;
-  // A Record or Reference pin's: the markKey of the Citations it pins.
-  markKey?: string;
+  // A Record or Reference pin's: the recordKey of the Citations it pins.
+  recordKey?: string;
 }
 
 // GET /astia/volumes/:id/rescan: Astia's re-scan of the Volume not yet
@@ -621,16 +621,17 @@ export type OnTarget =
       personId?: number;
     };
 
-// What a Change did, as it was said when it was done: a Mark, at the
-// entry, the Image or only the Volume (`confirmed` when it confirmed a
-// Match there; `moved` for a Citation of an Image moved to another entry,
-// as written before an Entry's Box moved as a `move`;
-// `pagePin` the cited page it pinned); a Discard; a Citation made in the
-// Scan viewer, or deleted (with what it cited); an import, which made the
-// dataset; or a Volume switched to Astia's new filming, with the Image counts and how many pins it left out.
+// What a Change did, as it was said when it was done: a Conversion, at the
+// entry (at the Image or only the Volume in older ones, from before ADR-0040;
+// `confirmed` when it confirmed a Match there; `moved` for a Citation of an
+// Image moved to another entry, as written before an Entry's Box moved as a
+// `move`; `pagePin` the cited page it pinned); a Discard; a Citation made in
+// the Scan viewer, or deleted (with what it cited); an import, which made the
+// dataset; or a Volume switched to Astia's new filming, with the Image counts
+// and how many pins it left out.
 export type ChangeWhat =
   | {
-      kind: 'mark';
+      kind: 'convert';
       at: 'entry' | 'image' | 'volume';
       volume: string;
       image: number | null;

@@ -303,21 +303,21 @@ export function churchBookRefOf(
     : null;
 }
 
-// What a Mark of the reference is written for: every citation of its
+// What a Conversion of the reference is written for: every citation of its
 // record, for one with a Record number, else every citation of its URL.
-export function markKey(ref: { url: string; recordId: number | null }) {
-  return ref.recordId === null ? `url ${ref.url}` : recordMarkKey(ref.recordId);
+export function recordKey(ref: { url: string; recordId: number | null }) {
+  return ref.recordId === null ? `url ${ref.url}` : recordIdKey(ref.recordId);
 }
 
-// The markKey of every reference to the record.
-export function recordMarkKey(recordId: number) {
+// The recordKey of every reference to the record.
+export function recordIdKey(recordId: number) {
   return `record ${recordId}`;
 }
 
-// The reference a citation's page makes, as far as a Mark needs it: its
+// The reference a citation's page makes, as far as a Conversion needs it: its
 // URL and Record number, without reading the citation's text. Null as for
 // churchBookRefOf.
-export function markedRefOf(given: string | null, role: string | null = null) {
+export function linkedRefOf(given: string | null, role: string | null = null) {
   const page = referencePageOf(given, role);
   if (page === null || !/^https?:/.test(page)) return null;
   const collection = collectionOf(page);

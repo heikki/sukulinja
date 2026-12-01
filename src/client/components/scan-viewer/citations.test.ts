@@ -14,8 +14,8 @@ const BOX: Box = { left: 0, top: 0.5, width: 1, height: 0.05 };
 
 function marked(image: number, box?: Box): LinkTarget {
   return box === undefined
-    ? { precision: 'image', image, certainty: 'marked' }
-    : { precision: 'entry', image, box, certainty: 'marked' };
+    ? { precision: 'image', image, certainty: 'hand' }
+    : { precision: 'entry', image, box, certainty: 'hand' };
 }
 
 function vision(image: number, box = BOX): LinkTarget {
@@ -28,12 +28,12 @@ function estimated(image: number, from: 'pins' | 'numbering'): LinkTarget {
 
 const VOLUME: LinkTarget = { precision: 'volume', certainty: 'estimated' };
 
-// A row with its Link pointing at `target`, sharing a Mark with those of
-// the same markKey.
+// A row with its Link pointing at `target`, sharing a Conversion with those of
+// the same recordKey.
 function row(
   personId: number,
   target: LinkTarget,
-  markKey = `citation ${personId * 10}`
+  recordKey = `citation ${personId * 10}`
 ): VolumeCitation {
   return {
     personId,
@@ -47,7 +47,7 @@ function row(
       record: null,
       text: null,
       churchBook: true,
-      markKey,
+      recordKey,
       citedPage: 12,
       cited: null,
       supports: [],
@@ -94,21 +94,21 @@ test("groups the Image's rows by who says so", () => {
     row(4, vision(8)),
     row(5, VOLUME),
     row(6, vision(7)),
-    row(7, { precision: 'volume', certainty: 'marked' })
+    row(7, { precision: 'volume', certainty: 'hand' })
   ];
   expect(shown(rows, 7)).toEqual([
-    { label: 'Marked', people: ['Liisa'] },
-    { label: 'Match', people: ['Pekka'] },
-    { label: 'Estimate', people: ['Anna', 'Matti'] }
+    { label: null, people: ['Liisa'] },
+    { label: 'Matches', people: ['Pekka'] },
+    { label: 'Estimates', people: ['Anna', 'Matti'] }
   ]);
-  expect(shown(rows, 8)).toEqual([{ label: 'Match', people: ['Juho'] }]);
+  expect(shown(rows, 8)).toEqual([{ label: 'Matches', people: ['Juho'] }]);
 });
 
-test('lists Marks of the entry before Marks of only the Image', () => {
+test('lists Conversions of the entry before Conversions of only the Image', () => {
   const rows = [row(1, marked(7)), row(2, marked(7, BOX)), row(3, vision(7))];
   expect(shown(rows, 7)).toEqual([
-    { label: 'Marked', people: ['Liisa', 'Matti'] },
-    { label: 'Match', people: ['Anna'] }
+    { label: null, people: ['Liisa', 'Matti'] },
+    { label: 'Matches', people: ['Anna'] }
   ]);
 });
 
@@ -122,8 +122,8 @@ test('lists entries in the order written on the Image', () => {
     row(3, vision(7, at(0.2)))
   ];
   expect(shown(rows, 7)).toEqual([
-    { label: 'Marked', people: ['Liisa'] },
-    { label: 'Match', people: ['Anna', 'Matti'] }
+    { label: null, people: ['Liisa'] },
+    { label: 'Matches', people: ['Anna', 'Matti'] }
   ]);
 });
 
@@ -163,7 +163,7 @@ test('a Box and an Image are there only as far down as the Link points', () => {
     image: 7,
     // @ts-expect-error: a Box only at the entry
     box: BOX,
-    certainty: 'marked'
+    certainty: 'hand'
   };
   const imaged: LinkTarget = {
     precision: 'volume',

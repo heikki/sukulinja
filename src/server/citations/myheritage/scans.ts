@@ -1,7 +1,7 @@
 // Astia Links for MyHeritage's Church-book references, resolved on demand,
-// and every save of where one is: a Mark, a Match or a Discard. Opened by
+// and every save of where one is: a Conversion, a Match or a Discard. Opened by
 // data folder, whose Page pins and Record ranges every dataset shares, then
-// by dataset, whose Marks and Matches are in its citations.
+// by dataset, whose Conversions and Matches are in its citations.
 
 import type { Database } from 'bun:sqlite';
 
@@ -21,9 +21,9 @@ import { OLD_FILMING, onOldFilming } from '../images';
 import type { Images } from '../images';
 import type { Pins, VolumeFacts } from '../volume-facts';
 import { resolveChurchBookRef } from './pins/locate';
-import { openMarks } from './pins/marks';
 import { openPins } from './pins/pins';
-import type { BoxAt, MarkTarget, PinStore } from './pins/pins';
+import type { BoxAt, ConversionTarget, PinStore } from './pins/pins';
+import { openRecordLinks } from './pins/record-links';
 import type { ChurchBookRef } from './record';
 import { referencesOf } from './references';
 import type { Candidate, Match } from './vision/matcher';
@@ -79,7 +79,7 @@ function openScans({
   }
 
   // The Volumes of every series of the reference's parish, for checking a
-  // Mark and choosing another Volume.
+  // Conversion and choosing another Volume.
   async function parishVolumes(ref: ChurchBookRef) {
     const archiveId = parishes.archiveOf(ref.parish);
     return archiveId === null ? [] : await astia.archiveVolumes(archiveId);
@@ -107,11 +107,11 @@ function openScans({
     resolveRef,
 
     // What resolution reads: the folder's facts about Volumes with the
-    // dataset's Marks and Matches read over them.
+    // dataset's Conversions and Matches read over them.
     snapshot: async () => await pins.snapshot(),
 
-    // The dataset's Marks and Matches as the pins they're kept as.
-    marked: () => pins.marked(),
+    // The dataset's Conversions and Matches as the pins they're kept as.
+    linkedPins: () => pins.linkedPins(),
 
     // Changes when a save, a Volume's list kept anew, or a spelling given
     // another archive changes what references resolve to.
@@ -191,12 +191,16 @@ function openScans({
       return { fits: fits.map(choiceOf), others: others.map(choiceOf) };
     },
 
-    // Saves a Mark at a target the Citations checked citable, `volume`
+    // Saves a Conversion at a target the Citations checked citable, `volume`
     // being its Volume's label, and gives the reference's links as they
     // now resolve, with what it did.
-    async markRef(ref: ChurchBookRef, target: MarkTarget, volume: string) {
+    async convertRef(
+      ref: ChurchBookRef,
+      target: ConversionTarget,
+      volume: string
+    ) {
       const linked = (await linkedVolumes(ref)).has(target.volumeId);
-      const done = await pins.recordMark(ref, target, { volume, linked });
+      const done = await pins.recordConversion(ref, target, { volume, linked });
       return { resolution: await resolveRef(ref), done };
     },
 
@@ -249,7 +253,7 @@ function openScans({
 export type Scans = ReturnType<typeof openScans>;
 
 // A data folder's scans: its Volume facts, read and kept once for every
-// dataset, with each dataset's Marks and Matches, and its parishes.
+// dataset, with each dataset's Conversions and Matches, and its parishes.
 export function openScanFolder(
   facts: VolumeFacts,
   options: { astia: Astia; parishes: Parishes; images: Images }
@@ -257,11 +261,11 @@ export function openScanFolder(
   const { astia, parishes, images } = options;
 
   function pinsOf(db: Database) {
-    return openPins(facts, openMarks(db));
+    return openPins(facts, openRecordLinks(db));
   }
 
   return {
-    // A dataset's Scans, resolving with its Marks and Matches.
+    // A dataset's Scans, resolving with its Conversions and Matches.
     scans: (db: Database) =>
       openScans({ pins: pinsOf(db), astia, parishes, images }),
 
@@ -269,14 +273,14 @@ export function openScanFolder(
     references: (db: Database) =>
       referencesOf(openScans({ pins: pinsOf(db), astia, parishes, images }), {
         db,
-        marks: openMarks(db)
+        links: openRecordLinks(db)
       }),
 
-    // The pins on Astia's Images: the folder's, and each dataset's Marks
+    // The pins on Astia's Images: the folder's, and each dataset's Conversions
     // and Matches, which a switch to a new filming leaves out alike.
     async kept(dbs: Database[]) {
-      const marked = dbs.map((db) => pinsOf(db).marked());
-      return [await facts.kept(), ...marked];
+      const linked = dbs.map((db) => pinsOf(db).linkedPins());
+      return [await facts.kept(), ...linked];
     }
   };
 }

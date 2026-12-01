@@ -299,14 +299,14 @@ export function matchAt(tried: VisionTry): ImageAt | null {
     : { volumeId: match.volumeId, image: match.image };
 }
 
-// The records a finished batch found, by their markKey, for their Boxes to
+// The records a finished batch found, by their recordKey, for their Boxes to
 // show while it's told.
 export function foundKeys(batch: VisionBatch | null) {
   if (batch === null || 'searching' in batch) return new Set<string>();
   return new Set(
     batch.tries
       .filter((t) => t.tried.missed === null)
-      .map((t) => t.row.citation.markKey)
+      .map((t) => t.row.citation.recordKey)
   );
 }
 

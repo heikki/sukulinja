@@ -5,22 +5,21 @@ import { referenceName } from '@/common/books';
 
 import type { MenuItem } from '../context-menu';
 
-// What the menu offers for the current source's Link. On its own entry
-// Box (`onBox`), only that Box: a Vision match's to confirm, adjusted in
-// its Entry pane first (`editBox`), or discard, a Mark's to edit or
-// discard, and once it's pending, the change to discard. Elsewhere,
-// only over the full Image (`canBox`): a pending Box placing the source's
-// Citation here, named under it as the lists name it, unless its Box is on
-// the Image already, and with nothing pending, one for a new Citation of
-// an entry for someone; then, with nothing pending, a Reminder, once Astia
-// lists the Image; then, where Vision Match can be asked (`locate`) and
-// there are estimates on the Image, a search for them all (ADR-0029); then
-// Change Volume…, which only shows another Volume.
-// A Box's menu offers a Reminder too. An Entry made in the app is edited
-// in the Entry pane it was made in, people, words and Box at once (ADR-0026),
-// and deleting it deletes everyone's Citation of it. Opened on an Image with no source,
-// the same but for what's the source's: a new Citation and a Reminder, and
-// a pending new Citation's Box to discard.
+// What the menu offers for the current source's Link. On its own entry Box
+// (`onBox`), only that Box: a Vision match's to confirm, adjusted in its Entry
+// pane first (`editBox`), or discard, a Conversion's to edit or discard, and
+// once it's pending, the change to discard. Elsewhere, only over the full Image
+// (`canBox`): a pending Box placing the source's Citation here, named under it
+// as the lists name it, unless its Box is on the Image already, and with
+// nothing pending, one for a new Citation of an entry for someone; then, with
+// nothing pending, a Reminder, once Astia lists the Image; then, where Vision
+// Match can be asked (`locate`) and there are estimates on the Image, a search
+// for them all (ADR-0029); then Change Volume…, which only shows another
+// Volume. A Box's menu offers a Reminder too. An Entry made in the app is
+// edited in the Entry pane it was made in, people, words and Box at once
+// (ADR-0026), and deleting it deletes everyone's Citation of it. Opened on an
+// Image with no source, the same but for what's the source's: a new Citation
+// and a Reminder, and a pending new Citation's Box to discard.
 export function linkItems(
   viewer: Viewer,
   where: { onBox: boolean; canBox: boolean },
@@ -146,7 +145,7 @@ function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
           : [{ label: 'Confirm', run: editBox }]),
         { label: 'Discard', run: viewer.discard }
       ];
-    case 'mark':
+    case 'hand':
       return [
         { label: 'Edit', run: editBox },
         { label: 'Discard', run: viewer.discard }

@@ -22,7 +22,7 @@ function churchBook(id: number): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage: null,
     cited: null,
     supports: [],
@@ -56,7 +56,7 @@ const AT_18: Link = {
   precision: 'entry',
   image: 18,
   box: { left: 100, top: 200, width: 500, height: 50 },
-  certainty: 'marked'
+  certainty: 'hand'
 };
 
 // On Image 18: Matti's 11 and 13, and Maija's 12. Matti's 14 is on 19.

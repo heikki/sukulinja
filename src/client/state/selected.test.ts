@@ -22,7 +22,7 @@ function churchBook(id: number, citedPage: number | null): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage,
     cited: null,
     supports: [],
@@ -53,7 +53,7 @@ function marked(volumeId: string, image: number): Link {
     archive: 'Juvan seurakunnan arkisto',
     precision: 'image',
     image,
-    certainty: 'marked'
+    certainty: 'hand'
   };
 }
 
@@ -74,7 +74,7 @@ function dataset() {
   return memoryDatasetApi({
     details: { 1: MATTI, 2: MARIA },
     links: { 1: [MATTI_11, MATTI_12], 2: [MARIA_21] },
-    marks: { 12: MARKED_12 }
+    conversions: { 12: MARKED_12 }
   });
 }
 
@@ -153,7 +153,7 @@ test("the sources are in the panel's order, with link statuses", async () => {
     rows: g.sources.map((s) => [s.citation.id, s.status?.label])
   }));
   expect(sources).toEqual([
-    { label: 'Juvan seurakunnan arkisto', rows: [[11, 'Marked']] },
+    { label: 'Juvan seurakunnan arkisto', rows: [[11, null]] },
     { label: 'Church books', rows: [[12, 'Not found']] }
   ]);
   await loading;
@@ -209,14 +209,14 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
   const data = {
     details: { 1: MATTI },
     links: { 1: [MATTI_11, MATTI_12] },
-    marks: { 12: MARKED_12 }
+    conversions: { 12: MARKED_12 }
   };
   const api = memoryDatasetApi(data);
   const selected = openSelected(api);
   await selected.select(1);
-  // What the server answers once the Mark is saved.
+  // What the server answers once the Conversion is saved.
   data.links[1] = [MATTI_11, MARKED_12];
-  const resolved = await selected.mark(12, {
+  const resolved = await selected.convert(12, {
     volumeId: '201',
     image: 19,
     box: { left: 10, top: 10, width: 100, height: 20 }
@@ -227,11 +227,11 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
     [12, { links: [ON_19] }]
   ]);
   await settle();
-  // A Mark at the entry may have converted the reference (ADR-0016).
+  // a Conversion may have converted the reference (ADR-0016).
   expect(api.asked).toEqual([
     'person 1',
     'links 1',
-    'mark 12 201/19',
+    'convert 12 201/19',
     'person 1',
     'links 1'
   ]);
@@ -269,11 +269,11 @@ test("uncite deletes the Citation and reloads the person's details", async () =>
   expect(rows).toEqual([11]);
 });
 
-test("a refused Mark throws in the server's words", async () => {
+test("a refused Conversion throws in the server's words", async () => {
   const selected = openSelected(dataset());
   await selected.select(1);
   const refused = await selected
-    .mark(11, {
+    .convert(11, {
       volumeId: '201',
       image: 2,
       box: { left: 10, top: 10, width: 100, height: 20 }

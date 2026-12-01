@@ -68,14 +68,14 @@ const STALE: StalePin[] = [
     by: 'vision',
     image: 6,
     record: 7,
-    markKey: 'record 7'
+    recordKey: 'record 7'
   },
   {
     kind: 'reference',
     by: 'hand',
     image: 4,
     url: 'ref-a',
-    markKey: 'url ref-a'
+    recordKey: 'url ref-a'
   }
 ];
 
@@ -130,7 +130,7 @@ test('tells of a re-scan, and what switching leaves out, without switching', asy
     by: 'hand',
     image: 7,
     record: 8,
-    markKey: 'record 8'
+    recordKey: 'record 8'
   };
   expect(rescan).toEqual({
     cached: 10,

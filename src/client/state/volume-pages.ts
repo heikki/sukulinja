@@ -7,12 +7,12 @@ import type { ImagePages, VolumePages } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// The pages the shown Volume's Page pins put on its Images (ADR-0032),
-// for the Scan viewer to tell those of the Image shown, and what's known
-// of its numbering: loaded with the Volume's citations, as a Mark, a Match
-// or a page survey changes both. One set here by hand moves the estimates
-// counted from it, so `reload` loads them anew. Page pins are the
-// install's, for every dataset.
+// The pages the shown Volume's Page pins put on its Images (ADR-0032), for the
+// Scan viewer to tell those of the Image shown, and what's known of its
+// numbering: loaded with the Volume's citations, as a Conversion, a Match or a
+// page survey changes both. One set here by hand moves the estimates counted
+// from it, so `reload` loads them anew. Page pins are the install's, for every
+// dataset.
 export function volumePagesOf(
   api: Pick<DatasetApi, 'volumePages' | 'setImagePage' | 'clearVolumePages'>,
   shown: {

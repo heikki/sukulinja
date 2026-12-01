@@ -1,4 +1,4 @@
-// A Mark or Match in GEDCOM 7 (ADR-0013), written by the export and
+// A Conversion or Match in GEDCOM 7 (ADR-0013), written by the export and
 // read back by the import. A link to an Image is an OBJE under the
 // citation, pointing at an OBJE record per Image whose FILE is the Image's
 // JPEG in Astia, titled with its Volume and Image number; the Box is the

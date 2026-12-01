@@ -11,13 +11,13 @@ import { plainRecord } from '@/common/record-text';
 import { annotated, annotationColumnsSql } from '../annotations';
 import { CITATIONS_READ } from '../entries';
 import type { References } from '../references';
-import type { Marks } from './pins/marks';
+import type { RecordLinks } from './pins/record-links';
 import {
   churchBookRefOf,
   indexEventDateOf,
   indexRoleOf,
-  markKey,
   readRecord,
+  recordKey,
   referencePageOf
 } from './record';
 import type { ChurchBookRef } from './record';
@@ -45,7 +45,7 @@ function entryDateOf(ref: ChurchBookRef, plain: string) {
 
 export function referencesOf(
   scans: Scans,
-  { db, marks }: { db: Database; marks: Marks }
+  { db, links }: { db: Database; links: RecordLinks }
 ): References<ChurchBookRef> {
   const rowOf = db.prepare<TextRow, [number]>(
     `SELECT id, text, role, ${annotationColumnsSql()} FROM ${CITATIONS_READ} WHERE id = ?`
@@ -54,7 +54,7 @@ export function referencesOf(
   return {
     refOf: ({ page, text, role, entryId }) =>
       entryId === null ? churchBookRefOf(page, text, role) : null,
-    markKey,
+    recordKey,
     recordOf: ({ page, text, role, entryId }) =>
       entryId === null && isRecordPage(referencePageOf(page, role))
         ? readRecord(text ?? '')
@@ -65,15 +65,15 @@ export function referencesOf(
       await scans.volumeLinks(volumeId, refs),
     archiveLinks: async (archiveId, refs) =>
       await scans.archiveLinks(archiveId, refs),
-    mark: async (ref, target, volume) =>
-      await scans.markRef(ref, target, volume),
+    convert: async (ref, target, volume) =>
+      await scans.convertRef(ref, target, volume),
     discard: async (ref, at) => await scans.discardRef(ref, at),
     volumeChoices: async (ref) => await scans.volumeChoices(ref),
     findAllOnImage: async (refs, at, reader) =>
       await findAllOnImage(scans, at, refs, reader),
 
     converts(ref) {
-      return marks.idsOf(markKey(ref)).flatMap((id) => {
+      return links.idsOf(recordKey(ref)).flatMap((id) => {
         const row = rowOf.get(id);
         if (row === null) return [];
         const { text, annotation } = annotated(row);

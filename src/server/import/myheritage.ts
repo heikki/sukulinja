@@ -216,7 +216,7 @@ export function transformObjes(roots: GedNode[]): void {
 // or "-M" for a parent, sometimes with the site (`s`) and the person in the
 // tree (`indId`) it was saved from. Older exports give everyone the bare
 // number, which opens the same entry. Cited by the bare number alone, every
-// Citation of the entry is of one reference, so a Mark on one is on all.
+// Citation of the entry is of one reference, so a Conversion on one is on all.
 function entryPage(page: string) {
   if (collectionOf(page) !== BAPTISM_COLLECTION || !URL.canParse(page)) {
     return page;

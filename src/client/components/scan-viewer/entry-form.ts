@@ -50,16 +50,16 @@ export interface ChooseDetail {
   at: { x: number; y: number };
 }
 
-// A new Entry's kind and people, the source's being edited, or a
-// Church-book reference's being placed, which its Mark makes an Entry
-// (pending-change.ts), in a pane beside the scan in place of People here
-// while its Box is pending (ADR-0026), so the scan stays in view. First what it records, its
-// Event; then in a baptism or a marriage a row for each Role, its person
-// or none, each chosen (`choose`, picked over the scan) or taken out; in
-// a burial or a household line its one person; then its fields and what
-// they'd do to the tree (entry-fields.ts), among them what it says, its
-// text, also changed in the person's sources (source-text.ts). Cancel and
-// Save under them (edit.ts). It can't be hidden while the Box is pending.
+// A new Entry's kind and people, the source's being edited, or a Church-book
+// reference's being placed, which its Conversion makes an Entry
+// (pending-change.ts), in a pane beside the scan in place of People here while
+// its Box is pending (ADR-0026), so the scan stays in view. First what it
+// records, its Event; then in a baptism or a marriage a row for each Role, its
+// person or none, each chosen (`choose`, picked over the scan) or taken out; in
+// a burial or a household line its one person; then its fields and what they'd
+// do to the tree (entry-fields.ts), among them what it says, its text, also
+// changed in the person's sources (source-text.ts). Cancel and Save under them
+// (edit.ts). It can't be hidden while the Box is pending.
 @customElement('sl-scan-entry')
 class ScanEntryElement extends SignalWatcher(LitElement) {
   static override styles = [

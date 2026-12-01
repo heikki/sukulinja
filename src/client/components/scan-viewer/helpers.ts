@@ -2,7 +2,7 @@ import type { LinkOpen, PendingChange } from '@/client/state';
 import type { VolumeCitation } from '@/common/types';
 
 // The Volume's rows to box on the scan: all but those whose Box the
-// pending change replaces, as its own Box takes their place. A Mark moves
+// pending change replaces, as its own Box takes their place. A Conversion moves
 // the source's Box, shared by everyone citing its record; an edited Entry
 // moves the Box of everyone in it; a new Entry replaces none.
 export function rowsShown(
@@ -19,8 +19,8 @@ function replacedBy(
   source: LinkOpen | null
 ): (row: VolumeCitation) => boolean {
   if (pending?.kind === 'place' && source !== null) {
-    const { markKey } = source.citation;
-    return (r) => r.citation.markKey === markKey;
+    const { recordKey } = source.citation;
+    return (r) => r.citation.recordKey === recordKey;
   }
   if (pending?.kind === 'edit') {
     const ids = new Set(pending.editing.was.map((p) => p.citationId));

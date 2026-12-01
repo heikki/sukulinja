@@ -180,7 +180,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
             box
           });
     if (source === null) return { event, people: [], fields: NO_TYPED };
-    const { id, markKey } = source.citation;
+    const { id, recordKey } = source.citation;
     // Its own person first: the Selected person's, unless the Volume's
     // citations list it.
     const own =
@@ -190,7 +190,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       ...new Set([
         ...(own === null ? [] : [own]),
         ...listed
-          .filter((r) => r.citation.markKey === markKey)
+          .filter((r) => r.citation.recordKey === recordKey)
           .map((r) => r.personId)
       ])
     ];
@@ -413,9 +413,9 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ${this.renderDiscard()} ${this.renderConfirming()}`;
   }
 
-  // Taking back the source's Box, asked as its menu's item was named,
-  // where the menu was: a Match or a Mark discarded, with whom the Mark
-  // goes for too, or a Citation made in the app deleted, with its Entry.
+  // Taking back the source's Box, asked as its menu's item was named, where the
+  // menu was: a Match or a Conversion discarded, with whom the Conversion goes
+  // for too, or a Citation made in the app deleted, with its Entry.
   private renderDiscard() {
     const { viewer } = this;
     const source = viewer.source.get();
@@ -457,7 +457,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     const names = alsoCiting(this.state, source);
     return {
       title: match ? 'Discard match?' : 'Discard mark?',
-      // A Mark shared by everyone citing the record goes for them too.
+      // A Conversion shared by everyone citing the record goes for them too.
       text: names.length === 0 ? undefined : `Also for ${names.join(', ')}.`,
       step: 'Discard',
       tone: 'danger'

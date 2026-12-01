@@ -53,11 +53,11 @@ const LINK: Link = {
   precision: 'entry',
   image: 13,
   box: { left: 100, top: 200, width: 500, height: 50 },
-  certainty: 'marked',
+  certainty: 'hand',
   archive: 'Juvan seurakunnan arkisto'
 };
-const MARKED: LinkStatus = {
-  label: 'Marked',
+const BY_HAND: LinkStatus = {
+  label: null,
   link: LINK,
   browse: null,
   unlinked: null
@@ -74,7 +74,7 @@ const OF_IMAGE: CitationRow = {
   record: null,
   text: 'Baptism 12.3.1795',
   churchBook: true,
-  markKey: 'citation 4',
+  recordKey: 'citation 4',
   citedPage: null,
   cited: null,
   supports: [],
@@ -85,7 +85,7 @@ const OF_IMAGE: CitationRow = {
 };
 
 test('names a Citation of an Image by its Volume, whatever its text', () => {
-  expect(titleText(OF_IMAGE, MARKED)).toBe('Pää- ja rippikirjat (1790-1796)');
+  expect(titleText(OF_IMAGE, BY_HAND)).toBe('Pää- ja rippikirjat (1790-1796)');
   // Its text isn't its heading, so it unfolds below.
   expect(headingOf(OF_IMAGE)).toBe(VOLUME);
 });
@@ -96,7 +96,7 @@ test('names a linked Church-book reference by its Volume, whatever its text', ()
     reference: 'Juva · Pää- ja rippikirjat 1790–1796 · p. 12',
     cited: { parish: 'Juva', kind: 'rippi' as const, years: null }
   };
-  expect(titleText(imported, MARKED)).toBe('Pää- ja rippikirjat (1790-1796)');
+  expect(titleText(imported, BY_HAND)).toBe('Pää- ja rippikirjat (1790-1796)');
 });
 
 test("a reference's archive is found only where none is known", () => {
@@ -111,7 +111,7 @@ test("a reference's archive is found only where none is known", () => {
     unlinked: 'no-archive'
   };
   expect(findsArchive(imported, none)).toBe(true);
-  expect(findsArchive(imported, MARKED)).toBe(false);
+  expect(findsArchive(imported, BY_HAND)).toBe(false);
   const failed = { ...none, unlinked: 'astia-error' as const };
   expect(findsArchive(imported, failed)).toBe(false);
   // A Citation of an Image has no parish's spelling to link.

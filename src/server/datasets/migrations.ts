@@ -164,7 +164,7 @@ function withDay(dayText: string | undefined, month: number, year: string) {
 // (ADR-0039) is kept where it belongs, read once here from the text it
 // was converted with, on its Entry: the page number the book writes, from
 // a rippikirja reference, and the date of its Event an index gives, where
-// the Entry says none. Nothing then needs the page a hand Mark
+// the Entry says none. Nothing then needs the page a Conversion
 // moved aside: a reference's page is its own again, and `original_page`
 // goes.
 function convertedSays(db: Database) {
@@ -200,10 +200,20 @@ function convertedSays(db: Database) {
   db.run('ALTER TABLE citations DROP COLUMN original_page');
 }
 
+// Schema 18: a Mark is a Conversion now that every one is at the entry
+// (ADR-0040), and the Changes that told of one say `convert`.
+function marksAreConversions(db: Database) {
+  db.run(
+    `UPDATE changes SET what = json_set(what, '$.kind', 'convert')
+     WHERE json_extract(what, '$.kind') = 'mark'`
+  );
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
-  { to: 17, up: convertedSays }
+  { to: 17, up: convertedSays },
+  { to: 18, up: marksAreConversions }
 ];
 
 // The version the steps take a database to.

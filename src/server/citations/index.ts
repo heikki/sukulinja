@@ -56,7 +56,7 @@ interface Options {
   // The parishes whose church books are found; by default the data
   // folder's.
   parishes?: Parishes;
-  // The datasets whose Marks a re-scan of a Volume has to keep.
+  // The datasets whose Conversions a re-scan of a Volume has to keep.
   datasets: () => Promise<Database[]>;
   // Told of each change made to a dataset through its Citations.
   changed?: (db: Database, change: NewChange) => void;
@@ -114,7 +114,7 @@ export function openCitations(root: string, options: Options) {
   });
 
   // The pins on Astia's Images: the data folder's, and every dataset's
-  // Marks, which a switch to a new filming leaves out alike.
+  // Conversions, which a switch to a new filming leaves out alike.
   async function kept() {
     return await folder.kept(await options.datasets());
   }

@@ -17,7 +17,7 @@ const ARCHIVE = { url: '', archive: 'Juvan seurakunnan arkisto' };
 function onImage(
   volumeId: string,
   image: number,
-  certainty: 'marked' | 'estimated'
+  certainty: 'hand' | 'estimated'
 ): Link {
   return {
     ...ARCHIVE,
@@ -40,7 +40,7 @@ function churchBook(id: number): CitationRow {
     record: null,
     text: null,
     churchBook: true,
-    markKey: `citation ${id}`,
+    recordKey: `citation ${id}`,
     citedPage: 463,
     cited: null,
     supports: [],
@@ -52,7 +52,7 @@ function churchBook(id: number): CitationRow {
 }
 
 const C1 = churchBook(1);
-const MARKED = onImage('301', 247, 'marked');
+const MARKED = onImage('301', 247, 'hand');
 const STALE: StalePin[] = [
   { kind: 'record', by: 'hand', image: 247, record: 5 }
 ];
@@ -142,7 +142,8 @@ test("showing a Volume Astia hasn't re-scanned asks nothing more", async () => {
 
 test('switching takes the new filming, and follows the Link resolved anew', async () => {
   const { api, data: given, viewer } = await opened();
-  // The Mark was made on the old filming: resolved anew, it's an estimate.
+  // The Conversion was made on the old filming: resolved anew, it's an
+  // estimate.
   given.links![1] = [
     { citationId: 1, links: [onImage('301', 232, 'estimated')] }
   ];
@@ -193,5 +194,5 @@ test('a Volume on its old filming is read-only', async () => {
   viewer.setBox({ left: 0, top: 0.5, width: 0.5, height: 0.05 });
   expect(viewer.pending.get()).toBeNull();
   await viewer.confirm({ citation: C1, link: MARKED });
-  expect(asked(api, 'mark')).toEqual([]);
+  expect(asked(api, 'convert')).toEqual([]);
 });

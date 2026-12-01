@@ -9,10 +9,10 @@ import type { Astia } from '../../astia/astia';
 import type { StorageImages } from '../../storage';
 import { split } from '../../volume-facts';
 import type { Filming, LocalPins, Pins } from '../../volume-facts';
-import { markKey, recordMarkKey } from '../record';
+import { recordIdKey, recordKey } from '../record';
 
 // The pins as kept: the data folder's, in its file and in each dataset's
-// Marks.
+// Conversions.
 export type KeptPins = LocalPins[];
 
 // One pin on an Image of a Volume, and how it's reported when stale.
@@ -59,7 +59,7 @@ function volumeEntries(volumes: Pins['volumes']) {
         kind: 'record' as const,
         by: provenance(pin),
         record: pin.record,
-        markKey: recordMarkKey(pin.record)
+        recordKey: recordIdKey(pin.record)
       }
     }));
     return [...pages, ...records];
@@ -78,7 +78,7 @@ function localEntries(local: LocalPins): Entry[] {
               kind: 'reference' as const,
               by: provenance(pin),
               url,
-              markKey: markKey({ url, recordId: null })
+              recordKey: recordKey({ url, recordId: null })
             }
           }
         ]

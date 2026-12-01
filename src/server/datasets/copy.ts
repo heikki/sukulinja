@@ -3,7 +3,7 @@
 // deletion takes a person (records.ts), and what no one left holds swept
 // out, then the copy exported as any dataset is (ADR-0013). So the new
 // dataset holds what an export carries: the people, the families among
-// them, their Facts, Citations, sources, Entries and Marks, and their
+// them, their Facts, Citations, sources, Entries and Conversions, and their
 // photos, with no one else's Tags; not the Reminders or the Changes.
 
 import type { Database } from 'bun:sqlite';
