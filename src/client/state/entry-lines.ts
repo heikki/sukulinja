@@ -76,9 +76,11 @@ function recordPlace(event: EntryEvent | null, record: RecordView) {
     return record.fields.find((f) => f.label === label)?.value.trim() ?? '';
   }
   const parish = withoutParens(value('Hallintoalue'));
-  const parts = [value('Maatila'), value('Kylä'), parish].filter(
-    (p, i, all) => p !== '' && p.toLowerCase() !== all[i - 1]?.toLowerCase()
-  );
+  const parts: string[] = [];
+  for (const part of [value('Maatila'), value('Kylä'), parish]) {
+    const before = parts.at(-1)?.toLowerCase();
+    if (part !== '' && part.toLowerCase() !== before) parts.push(part);
+  }
   if (parts.length === 0) return '';
   return parish === '' ? parts.join(', ') : [...parts, 'Suomi'].join(', ');
 }
