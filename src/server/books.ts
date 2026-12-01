@@ -5,7 +5,7 @@
 
 import type { BOOK_OPERATIONS } from '@/common/operations/books';
 
-import { askingAstia } from './citations';
+import { astiaRefused } from './citations';
 import type { DatasetServices } from './datasets/services';
 import { answered } from './operations';
 import type { Handlers } from './operations';
@@ -16,26 +16,26 @@ export function bookOperations({
 }: DatasetServices): Handlers<typeof BOOK_OPERATIONS> {
   const { bookList } = scans;
   async function listed() {
-    return await askingAstia(bookList.all());
+    return await bookList.all();
   }
-  return {
+  return astiaRefused<typeof BOOK_OPERATIONS>({
     bookList: listed,
 
     volumesView: async () => await scans.volumesView(),
 
     async listBook({ volumeId, archiveId }) {
-      await askingAstia(bookList.add(volumeId, archiveId));
+      await bookList.add(volumeId, archiveId);
       return await listed();
     },
 
     async unlistBook({ volumeId }) {
-      await askingAstia(bookList.remove(volumeId));
+      await bookList.remove(volumeId);
       return await listed();
     },
 
     async personBooks({ personId }) {
       const { facts, citations } = answered(personDetails(personId), 'person');
-      return await askingAstia(scans.booksFor({ facts, citations }));
+      return await scans.booksFor({ facts, citations });
     }
-  };
+  });
 }

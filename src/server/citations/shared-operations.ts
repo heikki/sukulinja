@@ -15,7 +15,7 @@ import type { Astia } from './astia/astia';
 import { parishBooks } from './astia/church-books';
 import { findParishArchives, isParishArchive } from './astia/parish-search';
 import type { Parishes } from './astia/parishes';
-import { askingAstia } from './operations';
+import { astiaRefused } from './operations';
 import { CAPS, FolderAwayError } from './storage';
 import type { StorageVolumes } from './storage';
 
@@ -81,7 +81,7 @@ export function sharedOperations({
     }
   }
 
-  return {
+  return astiaRefused<SharedOperations>({
     parishes: async () =>
       await Promise.all(
         parishes
@@ -92,7 +92,7 @@ export function sharedOperations({
           }))
       ),
     findParishArchives: async ({ name }) =>
-      await askingAstia(findParishArchives(astia, name)),
+      await findParishArchives(astia, name),
     async addParish({ archiveId }) {
       await parishArchive(archiveId);
       await parishes.add(archiveId);
@@ -108,7 +108,7 @@ export function sharedOperations({
       await parishes.link(spelling, archiveId);
     },
     churchBooks: async ({ archiveId }) =>
-      await askingAstia(parishBooks({ astia, storage }, archiveId)),
+      await parishBooks({ astia, storage }, archiveId),
     downloads: () => storage.downloads(),
     async startDownload({ volumeId }) {
       await storage.download(volumeId).catch(folderAway);
@@ -132,7 +132,7 @@ export function sharedOperations({
       if (offloaded === null && !isWhole(onDisk)) {
         throw new Refusal(409, "The volume isn't fully downloaded.");
       }
-      await askingAstia(storage.offload(volumeId)).catch(folderAway);
+      await storage.offload(volumeId).catch(folderAway);
     },
     isOffloaded: async ({ volumeId }) =>
       (await storage.of(volumeId)).offloaded !== null,
@@ -167,5 +167,5 @@ export function sharedOperations({
       await storage.setFolder(null);
       return null;
     }
-  };
+  });
 }

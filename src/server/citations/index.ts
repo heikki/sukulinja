@@ -17,7 +17,7 @@ import { createCitations } from './citations';
 import type { Citations } from './citations';
 import { openImages } from './images';
 import { openScanFolder, pacedImages, switchFilming } from './myheritage';
-import { askingAstia, citationOperations } from './operations';
+import { astiaRefused, citationOperations } from './operations';
 import { openPersonBooks } from './person-books';
 import type { PersonLife } from './person-books';
 import { sharedOperations } from './shared-operations';
@@ -47,7 +47,7 @@ export { viewerUrl } from './astia/astia';
 export { dropUnownedSupport, leaveFamilySupport, openSupport } from './support';
 export type { FactScope } from './support';
 export { BAPTISM_COLLECTION, collectionOf } from './myheritage';
-export { askingAstia };
+export { astiaRefused };
 export type { PersonLife } from './person-books';
 
 interface Options {

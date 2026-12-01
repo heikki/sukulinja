@@ -47,17 +47,36 @@ interface Doers {
   >;
 }
 
-// A request to Astia failing is refused (502), in words the Scan viewer
-// can show; anything else thrown is a bug, and is thrown on.
-export async function askingAstia<T>(asked: Promise<T>) {
-  try {
-    return await asked;
-  } catch (err) {
-    if (err instanceof AstiaError) {
-      throw new Refusal(502, "Astia couldn't be reached or gave no answer.");
-    }
-    throw err;
+// A request to Astia that fails is refused (502), in words the Scan viewer
+// can show. Anything else that is thrown is a bug, and is thrown on.
+function refusedForAstia(err: unknown): never {
+  if (err instanceof AstiaError) {
+    throw new Refusal(502, "Astia couldn't be reached or gave no answer.");
   }
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- what was thrown, thrown on
+  throw err;
+}
+
+// The handlers, each refusing (502) when Astia fails while it answers. A
+// streamed answer is refused only before its first line.
+export function astiaRefused<T>(handlers: Handlers<T>): Handlers<T> {
+  const each = handlers as Record<string, (...args: unknown[]) => unknown>;
+  const wrapped = Object.fromEntries(
+    Object.entries(each).map(([name, handle]) => [
+      name,
+      (...args: unknown[]) => {
+        try {
+          const answer = handle(...args);
+          return answer instanceof Promise
+            ? answer.catch(refusedForAstia)
+            : answer;
+        } catch (err) {
+          return refusedForAstia(err);
+        }
+      }
+    ])
+  );
+  return wrapped as Handlers<T>;
 }
 
 // A refusal to change a Volume's page numbers is refused (409) in its
@@ -73,20 +92,20 @@ export function citationOperations(
   // The Volume's pages, and what's known of its numbering.
   async function volumePagesOf(volumeId: string, volume: string) {
     const [images, numbering] = await Promise.all([
-      askingAstia(pages.pagesOn(volumeId, volume)),
+      pages.pagesOn(volumeId, volume),
       pages.numbering(volumeId)
     ]);
     return { images, numbering };
   }
 
-  return {
+  return astiaRefused<typeof CITATION_OPERATIONS>({
     // Astia is slow and throttled, so a person's citations share one
     // streamed request rather than holding a connection each.
     personLinks: ({ personId }) => citations.linksOf(personId),
 
     async convert({ citationId, at }) {
       const { resolution } = answered(
-        await askingAstia(citations.convert(citationId, at)),
+        await citations.convert(citationId, at),
         'citation'
       );
       return { citationId, ...resolution };
@@ -94,7 +113,7 @@ export function citationOperations(
 
     async discard({ citationId, at }) {
       const { resolution } = answered(
-        await askingAstia(citations.discard(citationId, at)),
+        await citations.discard(citationId, at),
         'citation'
       );
       return { citationId, ...resolution };
@@ -103,26 +122,22 @@ export function citationOperations(
     async citeEntry({ at, people }) {
       const { text, ...where } = at;
       return answered(
-        await askingAstia(citations.entries.make(where, text, people)),
+        await citations.entries.make(where, text, people),
         'person'
       );
     },
 
-    entryOffers: async (asked) =>
-      await askingAstia(citations.entries.lines(asked)),
+    entryOffers: async (asked) => await citations.entries.lines(asked),
 
     async editEntry({ entryId, edit }) {
       return answered(
-        await askingAstia(citations.entries.edit(entryId, edit)),
+        await citations.entries.edit(entryId, edit),
         'entry or person'
       );
     },
 
     async retext({ citationId, text }) {
-      answered(
-        await askingAstia(citations.retext(citationId, text)),
-        'citation'
-      );
+      answered(await citations.retext(citationId, text), 'citation');
     },
 
     deleteEntry({ entryId }) {
@@ -137,41 +152,29 @@ export function citationOperations(
       answered(citations.support(citationId, factId, on), 'citation or fact'),
 
     findAllOnImage: async ({ citationIds, at, model }) =>
-      answered(
-        await askingAstia(findAllOnImage(citationIds, at, model)),
-        'citation'
-      ),
+      answered(await findAllOnImage(citationIds, at, model), 'citation'),
 
     surveyPages: async ({ volumeId, volume, model, fresh }) =>
-      answered(
-        await askingAstia(surveyPages(volumeId, volume, model, fresh)),
-        'volume'
-      ),
+      answered(await surveyPages(volumeId, volume, model, fresh), 'volume'),
 
     locateVolume: ({ volumeId, volume, model }) =>
       locateVolume(volumeId, volume, model),
 
     volumeChoices: async ({ citationId }) =>
-      answered(
-        await askingAstia(citations.volumeChoices(citationId)),
-        'citation'
-      ),
+      answered(await citations.volumeChoices(citationId), 'citation'),
 
-    volumeCitations: async ({ volumeId }) =>
-      await askingAstia(citations.inVolume(volumeId)),
+    volumeCitations: async ({ volumeId }) => await citations.inVolume(volumeId),
 
     volumePages: async ({ volumeId, volume }) =>
       await volumePagesOf(volumeId, volume),
 
     async setImagePage({ volumeId, volume, image, pages: set }) {
-      refused(
-        await askingAstia(pages.setImagePage({ volumeId, volume, image }, set))
-      );
+      refused(await pages.setImagePage({ volumeId, volume, image }, set));
       return await volumePagesOf(volumeId, volume);
     },
 
     async clearVolumePages({ volumeId, volume }) {
-      refused(await askingAstia(pages.clearPages(volumeId)));
+      refused(await pages.clearPages(volumeId));
       return await volumePagesOf(volumeId, volume);
     },
 
@@ -180,15 +183,14 @@ export function citationOperations(
       return await pages.numbering(volumeId);
     },
 
-    archives: async () => await askingAstia(citations.churchBookArchives()),
+    archives: async () => await citations.churchBookArchives(),
 
     archiveCitations: async ({ archiveId }) =>
-      await askingAstia(citations.countInArchive(archiveId)),
+      await citations.countInArchive(archiveId),
 
-    volume: async ({ volumeId }) =>
-      await askingAstia(citations.contentsOf(volumeId)),
+    volume: async ({ volumeId }) => await citations.contentsOf(volumeId),
 
     switchFilming: async ({ volumeId, volume }) =>
-      await askingAstia(switchFilming(volumeId, volume))
-  };
+      await switchFilming(volumeId, volume)
+  });
 }
