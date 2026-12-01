@@ -136,6 +136,22 @@ export function placeShown(place: string | null) {
   return place?.replace(/,\s*(?:suomi|finland)\s*$/i, '') ?? null;
 }
 
+// Whether two places are the same as the app reads them. Case, spacing,
+// how a letter such as "å" is encoded and a Finnish place's country don't
+// matter, so "Tuorila, Wäisälä, Pieksämäki,
+// Suomi" is the same as "Tuorila,Wäisälä, Pieksämäki".
+export function samePlace(a: string | null, b: string | null) {
+  if (a === null || b === null) return a === b;
+  return placeKey(a) === placeKey(b);
+}
+
+function placeKey(place: string) {
+  return (placeShown(place.normalize('NFC')) ?? '')
+    .split(',')
+    .map((p) => p.trim().replaceAll(/\s+/g, ' ').toLowerCase())
+    .join(',');
+}
+
 // A Fact in words as the app shows it. It is what factWords says, with the
 // place as placeShown gives it. The person panel's Facts list and the Entry
 // pane's lines both use it, so they say a Fact the same way.

@@ -7,7 +7,7 @@
 import { dateSpan, gedcomDate } from './dates';
 import { eventDates } from './entry-events';
 import type { EntryEvent, EntryFields } from './entry-events';
-import { factKindLabel, factShown, placeShown } from './facts';
+import { factKindLabel, factShown, placeShown, samePlace } from './facts';
 import type { Years } from './types';
 
 // A Fact as the Entry is held to it; `supported` when the Entry being
@@ -98,7 +98,7 @@ function dateTo(entry: string, fact: string | null) {
 // How the Entry's place stands to the Fact's: the same (or the Entry has
 // none), not given by the Fact, or another.
 function placeTo(entry: string | null, fact: string | null) {
-  if (entry === null || entry === fact) return 'same';
+  if (entry === null || samePlace(entry, fact)) return 'same';
   return fact === null ? 'none' : 'other';
 }
 
@@ -224,11 +224,14 @@ function residenceOffers(
   const resi = facts.filter((f) => f.tag === 'RESI');
   const own = resi.filter((f) => f.supported === true);
   const same = resi.find(
-    (f) => f.supported !== true && f.place === place && overlaps(f.date, years)
+    (f) =>
+      f.supported !== true &&
+      samePlace(f.place, place) &&
+      overlaps(f.date, years)
   );
   const kept = own.map((f) => supportOf('RESI', f));
   if (same !== undefined) return [...kept, supportOf('RESI', same)];
-  if (own.some((f) => f.place === place)) return kept;
+  if (own.some((f) => samePlace(f.place, place))) return kept;
   const [moved] = own;
   if (moved !== undefined) {
     const was = { date: moved.date, place: moved.place };

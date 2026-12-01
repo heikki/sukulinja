@@ -337,3 +337,21 @@ test('of two Facts of its kind, the one the Entry supports already is its own', 
     { tag: 'CHR', action: 'add' }
   ]);
 });
+
+test("a household line's Residence matches one at the same place written another way", () => {
+  const years = { from: 1783, to: 1811 };
+  const place = 'Häyrylä Rusthålds Tårpare Haukiwuori, Haukivuori, Suomi';
+  for (const stored of [
+    'Häyrylä Rusthålds Tårpare Haukiwuori, Haukivuori',
+    'Häyrylä Rusthålds Tårpare Haukiwuori,Haukivuori, Finland',
+    'häyrylä rusthålds  tårpare haukiwuori, Haukivuori, Suomi',
+    'Häyrylä Rusthålds Tårpare Haukiwuori, Haukivuori'.normalize('NFD')
+  ]) {
+    const facts = [
+      { id: 7, tag: 'RESI', date: 'BET 1783 AND 1811', place: stored }
+    ];
+    expect(
+      entryOffers('RESI', { fields: NO_FIELDS, place, years }, facts)
+    ).toMatchObject([{ tag: 'RESI', action: 'support', factId: 7 }]);
+  }
+});
