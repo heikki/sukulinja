@@ -91,9 +91,11 @@ function recordPlace(event: EntryEvent | null, record: RecordView) {
 function residenceChain(residence: string, parish: string) {
   const place = /\s-\s(?<p>.+)$/.exec(residence)?.groups?.p;
   if (place === undefined || parish === '') return '';
-  const parts = place.split(',').map((p) => withoutParens(p));
-  const end = parts.findIndex(
-    (p) => p.toLowerCase() === withoutParens(parish).toLowerCase()
+  const parts = place.split(',').map((p) => p.trim());
+  // The parish comes after the farm and village, which may share its name.
+  const end = parts.findLastIndex(
+    (p) =>
+      withoutParens(p).toLowerCase() === withoutParens(parish).toLowerCase()
   );
   return end > 0 ? parts.slice(0, end).join(', ') : '';
 }

@@ -251,9 +251,12 @@ function residenceOffers(
 export function entryPlace(fields: EntryFields, parish: string | null) {
   const { place } = fields;
   if (place === null) return null;
-  const parts = place.split(',').map((p) => p.trim());
+  const parts = place
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => p !== '');
   const last = parts.at(-1)?.toLowerCase();
-  if (last === 'suomi') return place;
+  if (last === 'suomi') return parts.join(', ');
   if (last === 'finland') return [...parts.slice(0, -1), 'Suomi'].join(', ');
   const named = parish !== null && last === parish.toLowerCase();
   return [...parts, named ? null : parish, 'Suomi']

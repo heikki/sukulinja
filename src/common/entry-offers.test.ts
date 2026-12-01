@@ -145,6 +145,10 @@ test('the place is as the book writes it, in its parish, in Finland', () => {
   expect(
     entryPlace({ ...BAPTISM, place: 'Tuorila, Wäisälä' }, 'Pieksämäki')
   ).toBe('Tuorila, Wäisälä, Pieksämäki, Suomi');
+  // Stray commas and spaces are left out.
+  expect(entryPlace({ ...BAPTISM, place: 'Tuorila , ' }, 'Juva')).toBe(
+    'Tuorila, Juva, Suomi'
+  );
   // One that names the parish last gets Suomi only.
   expect(entryPlace({ ...BAPTISM, place: 'Malliranta, Juva' }, 'Juva')).toBe(
     'Malliranta, Juva, Suomi'

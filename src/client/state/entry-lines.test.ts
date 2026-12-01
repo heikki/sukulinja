@@ -104,6 +104,15 @@ test("a household line's place is its residence's names before the parish", () =
     ['Hallintoalue', 'Juva (Jockas)']
   ]);
   expect(recordTyped('RESI', juva).place).toBe('Pekola No. 11, Kylämaa');
+  // A village named as its parish is kept, as the parish comes last.
+  const church = record([
+    [
+      'Asuinpaikka',
+      'päivämäärien 1794 ja 1808 välissä - Kirkonkylä, Juva, Juva, Mikkeli, Finland'
+    ],
+    ['Hallintoalue', 'Juva']
+  ]);
+  expect(recordTyped('RESI', church).place).toBe('Kirkonkylä, Juva');
   // A residence that doesn't name the parish gives the farm and village.
   const other = record([
     [
