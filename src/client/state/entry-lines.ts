@@ -62,42 +62,25 @@ const RECORD_DATES: Partial<
   BURI: { lifeDate: ['Kuolema', 'Kuolinpäivä'], date: ['Hautaus'] }
 };
 
-// Where a household line's record says its people lived, written the way
-// MyHeritage writes a residence's place, so the tree's Fact at that place
-// matches it. The record's residence names the farm and the village before
-// the parish ("Asuinpaikka: … - Tuorila, Wäisälä, Pieksämäki, Mikkeli,
-// Finland"), and those are its place: "Tuorila, Wäisälä". A record without
-// that line gives its farm, then its village ("No. 3, Kylämaa"). A farm that
-// names its village in full stands alone ("No. 15 Haukivuori"). Other
-// records name only the parish, which isn't a place.
+// Where a household line's record says its people lived: its farm, village
+// and parish, then Suomi, as in "Tuorila, Wäisälä, Pieksämäki, Suomi". This
+// is how the tree's Facts write a place (ADR-0024), so the Fact at that
+// place matches it. A part the record doesn't give is left out, and a part
+// named as the one before it is named once. The parish is written without
+// its other name in parentheses ("Juva (Jockas)" is Juva). Without a parish
+// there is no Suomi either, and saving adds the Volume's parish and Suomi.
+// Other records name only the parish, which isn't a place.
 function recordPlace(event: EntryEvent | null, record: RecordView) {
   if (event !== 'RESI') return '';
   function value(label: string) {
     return record.fields.find((f) => f.label === label)?.value.trim() ?? '';
   }
-  const chain = residenceChain(value('Asuinpaikka'), value('Hallintoalue'));
-  if (chain !== '') return chain;
-  const village = value('Kylä');
-  const farm = value('Maatila');
-  const named = farm
-    .toLowerCase()
-    .split(/[\s,]+/)
-    .includes(village.toLowerCase());
-  return [farm, named ? '' : village].filter((v) => v !== '').join(', ');
-}
-
-// The names a residence's place gives before its parish, joined as it
-// writes them. Empty when the place doesn't name the parish.
-function residenceChain(residence: string, parish: string) {
-  const place = /\s-\s(?<p>.+)$/.exec(residence)?.groups?.p;
-  if (place === undefined || parish === '') return '';
-  const parts = place.split(',').map((p) => p.trim());
-  // The parish comes after the farm and village, which may share its name.
-  const end = parts.findLastIndex(
-    (p) =>
-      withoutParens(p).toLowerCase() === withoutParens(parish).toLowerCase()
+  const parish = withoutParens(value('Hallintoalue'));
+  const parts = [value('Maatila'), value('Kylä'), parish].filter(
+    (p, i, all) => p !== '' && p.toLowerCase() !== all[i - 1]?.toLowerCase()
   );
-  return end > 0 ? parts.slice(0, end).join(', ') : '';
+  if (parts.length === 0) return '';
+  return parish === '' ? parts.join(', ') : [...parts, 'Suomi'].join(', ');
 }
 
 // A name without what it says in parentheses: "Juva (Jockas)" is Juva.
