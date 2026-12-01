@@ -150,7 +150,7 @@ _Avoid_: method, scan method (they said how a link was found, not how far to tru
 ### Pins
 
 **Pin**:
-Something known to be in a Volume, and on which Image: a page, a record, or one reference. Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Conversions and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
+Something known to be in a Volume, and on which Image: a page, a record, or one reference (an older hand one may be pinned to the Volume alone). Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Conversions and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
 _Avoid_: correction, anchor (alone), placement.
 
 **Volume facts**:

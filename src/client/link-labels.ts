@@ -9,30 +9,24 @@ import type {
   Unlinked
 } from '@/common/types';
 
-// Only a Link still to confirm is named: one placed by hand is an Entry,
-// the end of the way, and says nothing.
-const CERTAINTY: Record<Certainty, string | null> = {
+// Only a Link still to confirm is named, and headed in the Scan viewer in
+// the plural: one placed by hand is an Entry, the end of the way, and says
+// nothing.
+const CERTAINTY: Record<Certainty, { name: string; heading: string } | null> = {
   hand: null,
-  match: 'Match',
-  estimated: 'Estimate'
-};
-
-// The Scan viewer's headings, in the plural, over the rows of each.
-const CERTAINTIES: Record<Certainty, string | null> = {
-  hand: null,
-  match: 'Matches',
-  estimated: 'Estimates'
+  match: { name: 'Match', heading: 'Matches' },
+  estimated: { name: 'Estimate', heading: 'Estimates' }
 };
 
 // Who says where a Link points, by name; null for one placed by hand.
 export function certaintyName(certainty: Certainty) {
-  return CERTAINTY[certainty];
+  return CERTAINTY[certainty]?.name ?? null;
 }
 
 // The heading over the Links of a Certainty; null for those placed by
 // hand, listed first under none.
 export function certaintyHeading(certainty: Certainty) {
-  return CERTAINTIES[certainty];
+  return CERTAINTY[certainty]?.heading ?? null;
 }
 
 // A Link's name: who says so, however far down it points; null for one

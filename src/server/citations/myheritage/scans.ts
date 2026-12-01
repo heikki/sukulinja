@@ -78,8 +78,8 @@ function openScans({
     return await resolveChurchBookRef(astia, ref, snapshot, archiveId);
   }
 
-  // The Volumes of every series of the reference's parish, for checking a
-  // Conversion and choosing another Volume.
+  // The Volumes of every series of the reference's parish, for choosing
+  // another Volume.
   async function parishVolumes(ref: ChurchBookRef) {
     const archiveId = parishes.archiveOf(ref.parish);
     return archiveId === null ? [] : await astia.archiveVolumes(archiveId);

@@ -35,7 +35,7 @@ import type { ChurchBookRef } from '../record';
 import { contains, extendedRange } from './ranges';
 import type { RecordLinks } from './record-links';
 
-// ---------------------------------------------------------------- marks as pins
+// ---------------------------------------------------------------- Conversions as pins
 
 function pinFields(link: CitationLink) {
   const { image, box, fileId, by } = link;

@@ -191,7 +191,7 @@ const SCHEMA_SQL = `
     quality INTEGER,
     data_date TEXT,
     text TEXT,
-    -- The Astia Image or Volume a Mark or Match links, with the
+    -- The Astia Image or Volume a Conversion or Match links, with the
     -- entry's Box in pixels of the full-size Image.
     link_volume_id TEXT,
     link_volume TEXT,

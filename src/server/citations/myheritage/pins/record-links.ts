@@ -1,7 +1,7 @@
 // A dataset's Conversions and Matches, written into its citations
 // (ADR-0013). A Conversion is of a record: every citation of
 // the record holds its Link, and a reference with no Record number is
-// marked by its URL (record.ts, recordKey). What a Conversion does to each
+// keyed by its URL (record.ts, recordKey). What a Conversion does to each
 // citation is its Annotation's (annotations.ts).
 //
 // More than one process may write here at once; each change is one

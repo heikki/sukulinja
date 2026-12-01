@@ -28,7 +28,7 @@ export function fileIdOf(url: string | undefined) {
     : (/[?&]fileId=(?<id>[^&]+)/.exec(url)?.groups?.id ?? null);
 }
 
-// Of a reference's Links resolved again, the one in the Volume marked.
+// Of a reference's Links resolved again, the one in the Volume `volumeId`.
 export function placedIn(resolved: LinkResolution, volumeId: string) {
   const links = 'links' in resolved ? resolved.links : [];
   return links.find((l) => l.volumeId === volumeId) ?? null;

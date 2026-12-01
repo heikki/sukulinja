@@ -83,7 +83,7 @@ export interface Pending {
   // The source's entry at the Box, on the Image shown, as its Entry pane says:
   // its Entry's edited, with its Box moved here; a Church-book
   // reference's placed, its Conversion making it an Entry of `start`'s; a
-  // Citation made in the app with no Entry only moved, as `mark` does.
+  // Citation made in the app with no Entry only moved, as `convert` does.
   // With a change pending, its Box moved here.
   placeSource: (box: Box, start: EntryStart) => void;
   // The source's Entry to edit, from its Citations' rows, at the Box on
@@ -266,7 +266,7 @@ export function pendingChange(deps: PendingDeps): Pending {
 
   // The reference's entry placed: its Conversion first, which makes it an Entry
   // with everyone citing the record (ADR-0016); then that Entry as the Entry
-  // pane says, as an edit, unless it says what the Conversion made already. A
+  // pane says, as an edit, unless it says what the Conversion made already. An
   // Entry pane that can't be saved is refused before the Conversion, and an
   // edit refused stays open on the Entry, its Box saved.
   async function savePlace(was: PendingChange & { kind: 'place' }) {

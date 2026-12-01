@@ -110,8 +110,8 @@ export interface References<R extends BookRef = BookRef> {
   ) => Promise<Array<{ resolution: LinkResolution; missed: string | null }>>;
   // The citations the reference's Conversion is written into that it puts at
   // the entry by hand, each with its text as plain lines: what a
-  // Conversion makes Citations of their Image. None for a Conversion that
-  // doesn't, or a Match not yet confirmed.
+  // Conversion makes Citations of their Image. None for a Match not yet
+  // confirmed, or a hand link older ones left at the Image or Volume.
   converts: (ref: R) => Converting[];
 }
 

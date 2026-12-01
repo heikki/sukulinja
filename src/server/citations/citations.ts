@@ -267,7 +267,7 @@ export function createCitations<R extends BookRef>(
     return book;
   }
 
-  // Makes the citations a Conversion puts at the entry by hand Citations of
+  // Turns the citations a Conversion put at the entry into Citations of
   // their Image (ADR-0016), which are then no references.
   // The Volume each converted is in, by its label. Each cites its Volume's
   // source, named by its archive (ADR-0019).
@@ -556,7 +556,7 @@ export function createCitations<R extends BookRef>(
       return result;
     },
 
-    // Takes back the reference's Box; null as for `mark`. A Match taken
+    // Takes back the reference's Box; null as for `convert`. A Match taken
     // back only undoes the Vision Match that saved it, which wrote no
     // Change, so it writes none either (ADR-0029).
     async discard(citationId: number, at: BoxAt) {
@@ -593,7 +593,7 @@ export function createCitations<R extends BookRef>(
       return asked.map(({ citationId }, i) => ({ citationId, ...found[i]! }));
     },
 
-    // The Volumes the reference can be put in; null as for `mark`.
+    // The Volumes the reference can be put in; null as for `convert`.
     async volumeChoices(citationId: number) {
       const book = churchBookOf(citationId);
       return book === null ? null : await references.volumeChoices(book);
