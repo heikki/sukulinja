@@ -2,90 +2,31 @@
 // and answers the client expects are the ones the server gives.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
-
-import type Anthropic from '@anthropic-ai/sdk';
 
 import { DEFAULT_CHOICE } from '@/common/assistant-choices';
 import { NO_FIELDS } from '@/common/entry-events';
-import type { Model } from '@/server/assistant/model';
-import {
-  IMAGES,
-  juvaAstia,
-  memoryAstia,
-  rippiCitation,
-  VOLUMES
-} from '@/server/citations/testing';
+import { OPERATIONS } from '@/common/operations';
+import { IMAGES, memoryAstia, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError, NOT_RESPONDING, openDatasetApi } from './';
 import type { DatasetApi } from './';
-import { ORIGIN, servedDataset } from './served';
+import { AT, BOX, contractDataset, VOLUME } from './contract-dataset';
+import { ORIGIN } from './served';
 
-// Answers every question the same, as Claude would without asking a tool.
-async function cannedAssistant(
-  ...[, onText]: Parameters<Model>
-): ReturnType<Model> {
-  onText('Hei.');
-  return await Promise.resolve({
-    content: [{ type: 'text', text: 'Hei.', citations: null }],
-    stopReason: 'end_turn',
-    usage: JSON.parse(
-      '{"input_tokens":10,"output_tokens":2}'
-    ) as Anthropic.Beta.BetaUsage,
-    model: 'claude-opus-5-5'
-  });
-}
-
-// Juva's first rippikirja, under an id like Astia's own: the app's routes
-// take only those.
-const VOLUME = '201';
-// Where a Conversion puts the record's entry.
-const BOX = { left: 10, top: 10, width: 100, height: 20 };
-const AT = { volumeId: VOLUME, image: 7, box: BOX };
-
-// Made-up people: a couple and their child.
-const GEDCOM = [
-  '0 @I1@ INDI',
-  '1 NAME Matti /Esimerkki/',
-  '1 SEX M',
-  '0 @I2@ INDI',
-  '1 NAME Maria /Esimerkki/',
-  '1 SEX F',
-  '0 @I3@ INDI',
-  '1 NAME Juho /Esimerkki/',
-  '0 @F1@ FAM',
-  '1 HUSB @I1@',
-  '1 WIFE @I2@',
-  '1 CHIL @I3@',
-  ''
-].join('\n');
-
-let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
+let served: Awaited<ReturnType<typeof contractDataset>> | null = null;
 let serve: ((req: Request) => Promise<Response>) | null = null;
 let api: DatasetApi = openDatasetApi('juva');
 
 beforeEach(async () => {
-  const astia = juvaAstia(undefined, { [VOLUME]: VOLUMES['juva-1'] });
-  served = await servedDataset(GEDCOM, astia, {
-    assistant: cannedAssistant,
-    async seed({ db, mediaDir }) {
-      const insert = db.prepare(
-        `INSERT INTO citations (scope_type, scope_id, page, text, sort_order)
-         VALUES ('person', 1, ?, ?, ?)`
-      );
-      // One in the Volume Astia has, one in a later Volume it doesn't.
-      const kept = rippiCitation(5001, '1790 - 1796', 12);
-      const later = rippiCitation(5002, '1797 - 1803', 3);
-      insert.run(kept.page, kept.text, 0);
-      insert.run(later.page, later.text, 1);
-      await writeFile(join(mediaDir, 'photo.jpg'), 'jpeg');
-    }
-  });
+  served = await contractDataset();
   ({ api, serve } = served);
 });
 
+// Every operation this file asked the server, over all its tests.
+const asked = new Set<string>();
+
 afterEach(async () => {
+  for (const name of served?.asked ?? []) asked.add(name);
   await served?.close();
 });
 
@@ -265,6 +206,16 @@ describe('the answers', () => {
     ).toBe('person not found');
   });
 
+  test("a Citation made to support one of its person's Facts, and no longer", async () => {
+    const blank = { date: '', place: '', address: '', value: '', type: '' };
+    const fact = { ...blank, tag: 'BIRT', familyId: null, date: '1761' };
+    const factId = await api.addFact({ personId: 1, fact });
+    const on = await api.support({ citationId: 1, factId, on: true });
+    expect(on.supports).toEqual([factId]);
+    const off = await api.support({ citationId: 1, factId, on: false });
+    expect(off.supports).toEqual([]);
+  });
+
   test("a person's Facts, added, changed and deleted, and a marriage", async () => {
     const blank = { date: '', place: '', address: '', value: '', type: '' };
     const birth = await api.addFact({
@@ -345,6 +296,12 @@ describe('the answers', () => {
     const added = await api.addPhoto(file);
     expect(added).toMatchObject({ already: false, photo: { people: [] } });
     expect(await api.addPhoto(file)).toEqual({ ...added, already: true });
+    const photoId = added.photo.id;
+    const tagged = await api.tag({ photoId, personId: 1, box: BOX });
+    expect(tagged.people).toEqual([{ personId: 1, box: BOX }]);
+    const portrait = await api.choosePortrait({ photoId, personId: 1 });
+    expect(portrait.people).toEqual(tagged.people);
+    expect((await api.untag({ photoId, personId: 1 })).people).toEqual([]);
     expect(await status(api.mediaUrl(added.photo.path))).toBe(200);
     expect(await status(api.photoThumbUrl(added.photo.path))).toBe(200);
     expect(await failure(api.addPhoto(new File(['x'], 'kirje.txt')))).toBe(
@@ -356,8 +313,11 @@ describe('the answers', () => {
     expect(await failure(api.deletePhoto({ photoId: added.photo.id }))).toBe(
       'photo not found'
     );
-    expect((await api.changes()).map((c) => c.what)).toEqual([
+    expect((await api.changes()).map((c) => c.what)).toMatchObject([
       { kind: 'photo', did: 'delete', photo: 'Talo.jpg', people: 0 },
+      { kind: 'untag', photo: 'Talo.jpg' },
+      { kind: 'portrait', photo: 'Talo.jpg' },
+      { kind: 'tag', photo: 'Talo.jpg', moved: false },
       { kind: 'photo', did: 'add', photo: 'Talo.jpg' }
     ]);
   });
@@ -474,5 +434,46 @@ describe('aborting', () => {
     const reason = new Error('superseded');
     const lines = api.personLinks({ personId: 1 }, AbortSignal.abort(reason));
     expect(await failure(lines.next())).toBe(reason);
+  });
+});
+
+// The operations asked of the served dataset in other files, not this
+// one, by the file that asks them.
+const ELSEWHERE: Record<string, string> = {
+  addRelative: 'contract-tree.test.ts',
+  editPerson: 'contract-tree.test.ts',
+  unlink: 'contract-tree.test.ts',
+  move: 'contract-tree.test.ts',
+  deletePerson: 'contract-tree.test.ts',
+  copyToNewDataset: 'contract-tree.test.ts',
+  volumePages: 'contract-pages.test.ts',
+  setImagePage: 'contract-pages.test.ts',
+  clearVolumePages: 'contract-pages.test.ts',
+  markPages: 'contract-pages.test.ts',
+  archives: 'contract-books.test.ts',
+  archiveCitations: 'contract-books.test.ts',
+  bookList: 'contract-books.test.ts',
+  volumesView: 'contract-books.test.ts',
+  listBook: 'contract-books.test.ts',
+  unlistBook: 'contract-books.test.ts',
+  personBooks: 'contract-books.test.ts',
+  volumeChoices: 'contract-books.test.ts',
+  findAllOnImage: 'contract-books.test.ts',
+  surveyPages: 'contract-books.test.ts',
+  locateVolume: 'contract-books.test.ts',
+  entryOffers: '../state/place-entry.test.ts',
+  retext: '../state/entry-edit.test.ts',
+  uncite: '../state/entry-edit.test.ts',
+  applyProposal: '../state/proposal.test.ts'
+};
+
+// Each operation is asked of the server at least once, here or in the
+// file named above. This test runs last, after every test here asked.
+describe('every operation', () => {
+  test('is asked of the server', () => {
+    const missing = Object.keys(OPERATIONS).filter(
+      (name) => !asked.has(name) && !(name in ELSEWHERE)
+    );
+    expect(missing).toEqual([]);
   });
 });

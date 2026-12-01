@@ -1,6 +1,7 @@
 // The fetch adapter against the app's own server, in-process, for the
 // tree's own edits: a relative added, a person taken out of a family,
-// moved, deleted or renamed, and why not.
+// moved, deleted or renamed, and why not. People are also copied as a new
+// dataset.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -8,24 +9,8 @@ import { memoryAstia } from '@/server/citations/testing';
 
 import { ApiError, openDatasetApi } from './';
 import type { DatasetApi } from './';
+import { GEDCOM } from './contract-dataset';
 import { servedDataset } from './served';
-
-// Made-up people: a couple and their child.
-const GEDCOM = [
-  '0 @I1@ INDI',
-  '1 NAME Matti /Esimerkki/',
-  '1 SEX M',
-  '0 @I2@ INDI',
-  '1 NAME Maria /Esimerkki/',
-  '1 SEX F',
-  '0 @I3@ INDI',
-  '1 NAME Juho /Esimerkki/',
-  '0 @F1@ FAM',
-  '1 HUSB @I1@',
-  '1 WIFE @I2@',
-  '1 CHIL @I3@',
-  ''
-].join('\n');
 
 let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
 let api: DatasetApi = openDatasetApi('juva');
@@ -208,5 +193,17 @@ describe("the tree's edits", () => {
       )
     ).toBe('person not found');
     expect((await api.person({ personId: 3 })).id).toBe(3);
+  });
+
+  test('people copied as a new dataset', async () => {
+    const copied = await api.copyToNewDataset({
+      name: 'Kopio',
+      personIds: [1]
+    });
+    expect(copied).toMatchObject({
+      slug: 'kopio',
+      displayName: 'Kopio',
+      personCount: 1
+    });
   });
 });

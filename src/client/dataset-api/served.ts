@@ -40,9 +40,13 @@ export async function servedDataset(
   await seed?.(staging);
   await staging.commit();
 
+  // The name of every operation the client asked the server.
+  const asked = new Set<string>();
+  const operation = new RegExp(`^${ORIGIN}/d/juva/api/(\\w+)$`, 'u');
+
   // The server over `over`, and the client asking it.
   function servedOver(over: MemoryAstia) {
-    const serve = createStaticFetch({
+    const answer = createStaticFetch({
       api: createApi(registry, {
         astia: over,
         keyStore: memoryKeyStore('sk-test'),
@@ -50,6 +54,11 @@ export async function servedDataset(
       }),
       staticRoots: []
     });
+    async function serve(req: Request) {
+      const name = operation.exec(req.url)?.[1];
+      if (name !== undefined) asked.add(name);
+      return await answer(req);
+    }
     const api = openDatasetApi('juva', { fetch: serve, origin: ORIGIN });
     return { api, serve };
   }
@@ -57,6 +66,7 @@ export async function servedDataset(
   return {
     ...servedOver(astia),
     servedOver,
+    asked,
     // The dataset as stored.
     db: () => registry.open('juva'),
     async close() {
