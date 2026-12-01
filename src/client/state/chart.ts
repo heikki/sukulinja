@@ -124,6 +124,21 @@ export interface Chart {
   follow: (read: () => UrlView, stay: () => void) => void;
 }
 
+// Numbers reads as they start, and says whether a read's answer is newer
+// than any kept before it.
+function latestRead() {
+  let started = 0;
+  let kept = 0;
+  return {
+    start: () => ++started,
+    keeps(read: number) {
+      if (read < kept) return false;
+      kept = read;
+      return true;
+    }
+  };
+}
+
 // Each person's parent Family, and their spouse Families in the order
 // given.
 function familiesByPerson(families: FamilyRow[]) {
@@ -203,16 +218,40 @@ export function openChart(
     return first.done === true ? null : first.value;
   }
 
+  // Each read is numbered as it starts. A read's answer is kept only if no
+  // read that started after it has been kept already. Otherwise a slow,
+  // older answer could put back people as they were. The persons and the
+  // families are counted apart, since a portrait reads only the persons.
+  const personReads = latestRead();
+  const familyReads = latestRead();
+
+  // The persons and the families read, each only if no newer read of it
+  // has been kept. Either may be left out.
+  function setPeople(
+    persons: { read: number; rows: PersonRow[] } | null,
+    families: { read: number; rows: FamilyRow[] } | null
+  ) {
+    const next = { ...people.get() };
+    if (persons !== null && personReads.keeps(persons.read)) {
+      next.persons = new Map(persons.rows.map((p) => [p.id, p]));
+    }
+    if (families !== null && familyReads.keeps(families.read)) {
+      Object.assign(next, familiesByPerson(families.rows));
+    }
+    people.set(next);
+  }
+
   // The people and their families, as they are now.
   async function readPeople() {
+    const reads = [personReads.start(), familyReads.start()] as const;
     const [persons, families] = await Promise.all([
       api.persons(),
       api.families()
     ]);
-    people.set({
-      persons: new Map(persons.map((p) => [p.id, p])),
-      ...familiesByPerson(families)
-    });
+    setPeople(
+      { read: reads[0], rows: persons },
+      { read: reads[1], rows: families }
+    );
   }
 
   async function load(read: () => UrlView) {
@@ -251,11 +290,8 @@ export function openChart(
     load,
     async reloadPeople() {
       try {
-        const persons = await api.persons();
-        people.set({
-          ...people.get(),
-          persons: new Map(persons.map((p) => [p.id, p]))
-        });
+        const read = personReads.start();
+        setPeople({ read, rows: await api.persons() }, null);
       } catch (err) {
         if (!(err instanceof ApiError)) throw err;
       }

@@ -215,3 +215,49 @@ test('someone added is selected once the chart is drawn with them', async () => 
     'push'
   ]);
 });
+
+test("an older read of the people that answers late doesn't put them back", async () => {
+  const api = dataset();
+  const state = openAppState(api);
+  state.chart.attach(fakeView([1, 2, 3]).view);
+  await state.chart.load(url(1));
+  // The first read is held, and answers with the people as they were.
+  const before = [1, 2, 3, 4].map(row);
+  const held = Promise.withResolvers<undefined>();
+  api.persons = async () => {
+    await held.promise;
+    return before;
+  };
+  const old = state.chart.reloadPeople();
+  // A newer read answers first, with someone renamed.
+  api.persons = async () =>
+    await Promise.resolve([
+      { ...row(1), given: 'Renamed' },
+      ...before.slice(1)
+    ]);
+  await state.chart.relinked();
+  held.resolve(undefined);
+  await old;
+  expect(state.chart.people.get().persons.get(1)?.given).toBe('Renamed');
+});
+
+test("a newer read of the persons alone doesn't drop the families an older read brings", async () => {
+  const api = dataset();
+  const state = openAppState(api);
+  state.chart.attach(fakeView([1, 2, 3]).view);
+  await state.chart.load(url(1));
+  // The families are read with 4 as 3's spouse, and held.
+  const held = Promise.withResolvers<undefined>();
+  api.families = async () => {
+    await held.promise;
+    return [
+      { id: 1, husband_id: 1, wife_id: 2, child_ids: [3] },
+      { id: 2, husband_id: 3, wife_id: 4, child_ids: [] }
+    ];
+  };
+  const relinked = state.chart.relinked();
+  await state.chart.reloadPeople();
+  held.resolve(undefined);
+  await relinked;
+  expect(state.chart.people.get().spouseFamsByPerson.get(4)?.[0]?.id).toBe(2);
+});
