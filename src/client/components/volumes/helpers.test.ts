@@ -8,7 +8,6 @@ import type {
 } from '@/common/types';
 
 import {
-  busy,
   diskCell,
   diskLine,
   groupByArchive,
@@ -80,11 +79,6 @@ describe('diskLine', () => {
     expect(diskLine(offloaded(19, 3 * MB))).toBe('Offloaded: 19 Images, 3 MB');
     expect(diskLine(offloaded(0, 0))).toBe('Offloaded');
   });
-});
-
-test('busy while any is downloading or waiting to', () => {
-  expect(busy([volume(null), volume({ state: 'stopped' })])).toBe(false);
-  expect(busy([volume(null), volume({ state: 'queued' })])).toBe(true);
 });
 
 test("the install's other parishes leave out the dataset's own", () => {

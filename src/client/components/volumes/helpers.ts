@@ -75,14 +75,6 @@ function volumeLine(volume: Shown) {
   return `${ofImages(onDisk)} Images on disk${size}`;
 }
 
-// Whether any of the Volumes is downloading or waiting to: then the list
-// is asked for again until none is.
-export function busy(volumes: Shown[]) {
-  return volumes.some(
-    (v) => v.download?.state === 'queued' || v.download?.state === 'downloading'
-  );
-}
-
 // The install's parishes the dataset's own archives leave out, in the
 // order they were added.
 export function othersOf(own: ChurchBookArchive[], all: ChurchBookArchive[]) {

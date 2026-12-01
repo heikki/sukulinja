@@ -27,6 +27,8 @@ import { openSelected } from './selected';
 import type { Selected } from './selected';
 import { openViewer } from './viewer';
 import type { Viewer } from './viewer';
+import { openVolumes } from './volumes';
+import type { Volumes } from './volumes';
 
 export type { Assistant, Exchange, ProposedItem } from './assistant';
 export type { Changes } from './changes';
@@ -68,6 +70,8 @@ export interface AppState {
   photoViewer: PhotoViewer;
   // Every Photo, as the Photos view lists them.
   photos: Photos;
+  // The Volumes tab's view, and what its rows do.
+  volumes: Volumes;
   // The people, Root, and selecting someone: it moves `selected`, then
   // the viewer.
   chart: Chart;
@@ -118,6 +122,7 @@ export function openAppState(
     viewer,
     photoViewer,
     photos,
+    volumes: openVolumes(api, app),
     chart,
     reminders,
     changes: openChanges(api),

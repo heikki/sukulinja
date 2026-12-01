@@ -3,18 +3,16 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { Asking } from '@/client/asking';
 import { visionModel } from '@/client/assistant-choices';
 import { assistantOn } from '@/client/assistant-flag';
-import type { DatasetApi } from '@/client/dataset-api';
 import type { Point } from '@/client/pan-zoom';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
-import type { VolumesRow, VolumesView } from '@/common/types';
+import type { VolumesRow } from '@/common/types';
 
 import { formatBytes } from '../settings/helpers';
-import { busy, citedOf, listSummary, matches } from './helpers';
+import { citedOf, listSummary, matches } from './helpers';
 import type { DownloadAction } from './helpers';
 import { renderLeaveDialog } from './leave-dialog';
 import { pageWork } from './page-work';
@@ -40,11 +38,6 @@ function renderEmpty(why: string) {
   return html`<div class="table"><p class="empty">${why}</p></div>`;
 }
 
-// How often the Volumes are asked for again while one downloads: soon at
-// first, so a short download is seen done at once, then less often.
-const POLL_FIRST_MS = 250;
-const POLL_MS = 2000;
-
 // The Volumes tab of the corner panel: one table by archive, of the
 // dataset's Book list (_This tree_) or of every dataset's with every
 // other Volume on this computer (_All trees_), the choice offered only
@@ -59,22 +52,8 @@ const POLL_MS = 2000;
 // it, by a year a Volume covers or words in it. Clicking a row opens it
 // (`open-volume`); the one the Scan viewer shows is marked. _Add
 // volumes…_ opens the Volume picker, whose Volumes join the Book list.
-// Leaving the tab stops asking.
-// Each dataset's view as its tab last showed it, and its This tree / All
-// books choice.
-const lastViews = new WeakMap<object, VolumesView>();
-const lastTreeOnly = new WeakMap<object, boolean>();
-
-// Asks for the dataset's view as it opens, so even the tab's first opening
-// has one to show at once.
-export function preloadVolumes(api: DatasetApi) {
-  void api
-    .volumesView()
-    .then((view) => {
-      if (!lastViews.has(api)) lastViews.set(api, view);
-    })
-    .catch(() => undefined);
-}
+// Leaving the tab stops asking. What the tab shows and does is the
+// dataset's Volumes state (state/volumes.ts), which outlives the tab.
 
 @customElement('sl-volumes-list')
 class VolumesListElement extends SignalWatcher(LitElement) {
@@ -153,10 +132,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // Whether only the Book list's Volumes are shown, or every one on this
-  // computer too.
-  @state() private treeOnly = true;
-  @state() private view: VolumesView | 'failed' | null = null;
   @state() private filter = '';
 
   // Whether the Volume picker is open.
@@ -168,27 +143,14 @@ class VolumesListElement extends SignalWatcher(LitElement) {
   // The Volume whose removal waits to be confirmed.
   @state() private confirming: VolumesRow | null = null;
 
-  // What offloading a Volume would free, by its id, asked as its Offload
-  // is pointed at; null when that can't be known.
-  @state() private frees = new Map<string, number | null>();
-
   // The shown Volume last scrolled to, so it's brought into view once as
   // the tab opens and again only when another is shown.
   private revealed: string | null = null;
 
-  private readonly asking = new Asking(this);
-
-  private poll: ReturnType<typeof setTimeout> | null = null;
-  private pollMs = POLL_FIRST_MS;
-
   override connectedCallback() {
     super.connectedCallback();
     this.revealed = null;
-    // The tab is made anew each time it opens: what it showed last is
-    // shown at once, and the view asked for behind it.
-    this.view = lastViews.get(this.state.api) ?? this.view;
-    this.treeOnly = lastTreeOnly.get(this.state.api) ?? this.treeOnly;
-    void this.load();
+    void this.state.volumes.open();
   }
 
   override updated() {
@@ -201,52 +163,26 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.stopPolling();
+    this.state.volumes.close();
+  }
+
+  private get view() {
+    return this.state.volumes.view.get();
   }
 
   private shownId() {
     return this.state.viewer.volume.get()?.id ?? null;
   }
 
-  private stopPolling() {
-    if (this.poll !== null) clearTimeout(this.poll);
-    this.poll = null;
-  }
-
-  // The view, asked for again while any Volume downloads; one that fails
-  // keeps what was shown, once something was.
-  private async load(polled = false) {
-    this.stopPolling();
-    if (!polled) this.pollMs = POLL_FIRST_MS;
-    const view = await this.state.api.volumesView().catch(() => null);
-    if (view === null) this.view ??= 'failed';
-    else {
-      this.view = view;
-      lastViews.set(this.state.api, view);
-    }
-    this.frees = new Map();
-    const going = view !== null && busy(view.rows);
-    if (going && this.isConnected) {
-      const wait = this.pollMs;
-      this.pollMs = Math.min(wait * 2, POLL_MS);
-      this.poll = setTimeout(() => {
-        void this.load(true);
-      }, wait);
-    }
-  }
-
   // Done, refused or not, then the view asked for again.
   private async doing(work: () => Promise<unknown>) {
-    await this.asking.run(async () => {
-      await work();
-    });
-    await this.load();
+    await this.state.volumes.run(work);
   }
 
   // The row's menu where it was right-clicked: its page numbers'.
   private readonly openMenu = (book: VolumesRow, e: MouseEvent) => {
     e.preventDefault();
-    if (this.asking.busy) return;
+    if (this.state.volumes.busy.get()) return;
     const box = this.getBoundingClientRect();
     this.pagesMenu = {
       book,
@@ -321,48 +257,35 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   private readonly does: Omit<RowActions, 'busy' | 'frees'> = {
     askFrees: (book) => {
-      void this.askFrees(book.id);
+      void this.state.volumes.askFrees(book.id);
     },
     download: (book, action: DownloadAction) => {
-      const { app } = this.state;
-      const send = action === 'start' ? app.startDownload : app.stopDownload;
-      void this.doing(async () => {
-        await send(book.id);
-      });
+      const { volumes } = this.state;
+      void (action === 'start'
+        ? volumes.startDownload(book.id)
+        : volumes.stopDownload(book.id));
     },
     // At once, as nothing leaves for good.
     offload: (book) => {
-      void this.doing(async () => {
-        await this.state.app.offload(book.id);
-      });
+      void this.state.volumes.offload(book.id);
     },
     remove: (book) => {
       this.confirming = book;
     },
     unlist: (book) => {
-      void this.doing(async () => await this.state.api.unlistBook(book.id));
+      void this.state.volumes.unlist(book.id);
     }
   };
-
-  // Asked once for each showing of the Volumes.
-  private async askFrees(volumeId: string) {
-    if (this.frees.has(volumeId)) return;
-    this.frees.set(volumeId, null);
-    const freed = await this.state.app.offloadFrees(volumeId).catch(() => null);
-    this.frees = new Map(this.frees).set(volumeId, freed);
-  }
 
   // All of it off the disk and out of the offload folder.
   private async removeVolume(book: VolumesRow) {
     this.confirming = null;
-    await this.doing(async () => {
-      await this.state.app.removeVolume(book.id);
-    });
+    await this.state.volumes.remove(book.id);
   }
 
   // The picker changed the Book list: the view asked for again.
   private readonly onListed = (_: BookListEvent) => {
-    void this.load();
+    void this.state.volumes.load();
   };
 
   private open(volumeId: string, label: string) {
@@ -390,6 +313,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
   private renderModes() {
     if (this.view !== null && !this.offered()) return nothing;
     const waiting = this.view === null;
+    const treeOnly = this.state.volumes.treeOnly.get();
     const modes = [
       { label: 'This tree', treeOnly: true },
       { label: 'All trees', treeOnly: false }
@@ -398,11 +322,10 @@ class VolumesListElement extends SignalWatcher(LitElement) {
       ${modes.map(
         (m) =>
           html`<button
-            aria-pressed=${this.treeOnly === m.treeOnly ? 'true' : 'false'}
+            aria-pressed=${treeOnly === m.treeOnly ? 'true' : 'false'}
             ?disabled=${waiting}
             @click=${() => {
-              this.treeOnly = m.treeOnly;
-              lastTreeOnly.set(this.state.api, m.treeOnly);
+              this.state.volumes.setTreeOnly(m.treeOnly);
             }}
           >
             ${m.label}
@@ -451,8 +374,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
       acts: (b) =>
         renderActs(b, {
           ...this.does,
-          busy: this.asking.busy,
-          frees: this.frees
+          busy: this.state.volumes.busy.get(),
+          frees: this.state.volumes.frees.get()
         }),
       open: (b) => {
         this.open(b.id, b.label);
@@ -473,7 +396,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   override render() {
     const offered = this.offered();
-    const treeOnly = !offered || this.treeOnly;
+    const treeOnly = !offered || this.state.volumes.treeOnly.get();
     const rows = this.rows(treeOnly);
     const shown =
       typeof rows === 'string'
@@ -500,8 +423,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         </button>
       </div>
       ${this.renderBody(rows, shown, !treeOnly)}
-      ${this.renderFoot(shown, !treeOnly)} ${renderRefused(this.asking.refused)}
-      ${this.renderConfirm()}
+      ${this.renderFoot(shown, !treeOnly)}
+      ${renderRefused(this.state.volumes.refused.get())} ${this.renderConfirm()}
       ${renderPagesMenu(this.pagesMenu, this.pagesActions(), () => {
         this.pagesMenu = null;
       })}

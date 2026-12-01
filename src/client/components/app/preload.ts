@@ -3,7 +3,6 @@ import type { AppState } from '@/client/state';
 
 import { preloadPhotos } from '../photos-list';
 import { preloadSettings } from '../settings/known';
-import { preloadVolumes } from '../volumes';
 
 // Everything asked for ahead, as a page opens, so a popover or tab opened
 // the first time draws at once, at its full size, rather than growing as
@@ -13,6 +12,6 @@ import { preloadVolumes } from '../volumes';
 export function preload(app: AppApi, dataset: AppState | null) {
   preloadSettings(app);
   if (dataset === null) return;
-  preloadVolumes(dataset.api);
+  void dataset.volumes.load();
   preloadPhotos(dataset);
 }
