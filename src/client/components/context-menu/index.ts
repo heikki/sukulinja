@@ -8,12 +8,13 @@ import { contextMenuStyles } from './styles';
 
 // One thing the menu offers, with muted text beside its label when it has
 // some: who someone is to the Selected person before, their years after;
-// and with `detail`, what it acts on, muted on a line of its own below.
+// and with `detail`, what it acts on, muted below. Each of its lines is a
+// line of its own.
 // `hover` hears when it's pointed at or focused, and when that ends.
 export interface MenuItem {
   label: string;
   muted?: { before?: string; after?: string };
-  detail?: string;
+  detail?: string | string[];
   hover?: (on: boolean) => void;
   run: () => void;
 }
@@ -145,7 +146,9 @@ class ContextMenuElement extends LitElement {
             }${
               item.detail === undefined
                 ? nothing
-                : html`<span class="muted detail">${item.detail}</span>`
+                : [item.detail]
+                    .flat()
+                    .map((d) => html`<span class="muted detail">${d}</span>`)
             }
           </button>
         `

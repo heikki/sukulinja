@@ -53,7 +53,10 @@ test("a reference's entry is placed by hand", async () => {
         '12'
       );
       await rightClickLine(page, 12, 3);
-      await page.getByRole('menuitem', { name: /^Place entry/ }).click();
+      const placing = page.getByRole('menuitem', { name: /^Place entry/ });
+      await placing.waitFor();
+      await shot(page, 'manual-mark-menu');
+      await placing.click();
       // Placed with an Entry's card beside the scan, as Edit's is.
       const card = page.locator('sl-scan-entry');
       await card.getByText('Place entry').waitFor();

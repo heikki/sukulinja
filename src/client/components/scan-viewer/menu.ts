@@ -47,7 +47,7 @@ export function linkItems(
     if (viewer.source.get() !== null && viewer.boxHere.get() === null) {
       items.push({
         label: 'Place entry',
-        detail: sourceName(viewer) ?? undefined,
+        detail: placedLines(viewer),
         hover: viewer.setPlacing,
         run: open.placeBox
       });
@@ -110,6 +110,14 @@ function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
     });
   }
   return items;
+}
+
+// What placing the entry places: whom its record names, then its reference.
+// Either is left out where it isn't known.
+function placedLines(viewer: Viewer) {
+  const named = viewer.source.get()?.citation.record?.name ?? '';
+  const lines = [named, sourceName(viewer) ?? ''].filter((l) => l !== '');
+  return lines.length === 0 ? undefined : lines;
 }
 
 // The source's Citation by its reference, or one made in the app by the

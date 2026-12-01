@@ -148,9 +148,10 @@ test('Add reminder… waits for the pending Box, and for Astia to list the Image
   );
 });
 
-test('Place entry names the source by its reference, under the label', async () => {
+test('Place entry names whom the record names and its reference, under the label', async () => {
   const cited = {
     ...citation(1, null),
+    record: { name: 'Anna Putkoin', fields: [], household: [] },
     cited: {
       parish: null,
       kind: 'rippi' as const,
@@ -162,14 +163,16 @@ test('Place entry names the source by its reference, under the label', async () 
   const where = { onBox: false, canBox: true };
   expect(linkItems(viewer, where, NONE)[0]).toMatchObject({
     label: 'Place entry',
-    detail: 'Pää- ja rippikirjat 1790–1796\u00a0· p.\u00a018'
+    detail: ['Anna Putkoin', 'Pää- ja rippikirjat 1790–1796\u00a0· p.\u00a018']
   });
 });
 
 test('Place entry names one made in the app by its Image', async () => {
   const viewer = await viewing(citation(1, 1), ON_IMAGE);
   const where = { onBox: false, canBox: true };
-  expect(linkItems(viewer, where, NONE)[0]?.detail).toBe('I Aa:201, Image 18');
+  expect(linkItems(viewer, where, NONE)[0]?.detail).toEqual([
+    'I Aa:201, Image 18'
+  ]);
 });
 
 test('Change Volume… is offered whatever the source', async () => {
