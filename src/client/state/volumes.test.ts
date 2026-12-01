@@ -5,7 +5,12 @@ import { expect, test } from 'bun:test';
 
 import { ApiError } from '@/client/dataset-api';
 import { cannedAppApi } from '@/client/dataset-api/app-canned';
-import type { DownloadState, VolumesRow, VolumesView } from '@/common/types';
+import type {
+  DownloadState,
+  PageMark,
+  VolumesRow,
+  VolumesView
+} from '@/common/types';
 
 import { downloading, openVolumes, POLL_FIRST_MS, POLL_MS } from './volumes';
 
@@ -38,18 +43,21 @@ function viewOf(...rows: VolumesRow[]): VolumesView {
   };
 }
 
-// A dataset whose view is each of `views` in turn, then the last again;
-// 'fail' fails that ask. Each later wait is recorded, to be run by hand.
-function dataset(views: Array<VolumesView | 'fail'>) {
+// A dataset whose view is each of `views` in turn. After the last, it is
+// the last again. A 'fail' makes that ask fail. A promise answers when
+// it settles. Each wait the polling asks
+// for is kept here, and a test runs it by hand.
+function dataset(views: Array<VolumesView | 'fail' | Promise<VolumesView>>) {
   let asked = 0;
   const waits: Array<{ ms: number; then: () => void }> = [];
   const unlisted: string[] = [];
+  const pageWork: string[] = [];
   const api = {
     async volumesView() {
       const next = views[Math.min(asked, views.length - 1)]!;
       asked += 1;
       if (next === 'fail') throw new ApiError('Astia failed.');
-      return await Promise.resolve(next);
+      return await next;
     },
     async unlistBook(volumeId: string) {
       unlisted.push(volumeId);
@@ -63,49 +71,67 @@ function dataset(views: Array<VolumesView | 'fail'>) {
       waits.splice(waits.indexOf(at), 1);
     };
   }
-  return { api, waits, unlisted, asked: () => asked, wait };
+  const pages = {
+    counts: async () => await Promise.resolve({ byHand: 2, pinned: 5 }),
+    async mark(book: VolumesRow, as: PageMark | null) {
+      pageWork.push(`mark ${book.id} ${as}`);
+      await Promise.resolve();
+    },
+    async survey(book: VolumesRow, model: string) {
+      pageWork.push(`survey ${book.id} ${model}`);
+      await Promise.resolve();
+    },
+    async clear(book: VolumesRow) {
+      pageWork.push(`clear ${book.id}`);
+      await Promise.resolve();
+    }
+  };
+  function open(app = cannedAppApi()) {
+    return openVolumes({ api, app, pages, wait });
+  }
+  return { open, waits, unlisted, pageWork, asked: () => asked };
 }
 
-// The next wait run, as its time comes.
-async function tick(waits: Array<{ then: () => void }>) {
-  const next = waits.shift();
-  next?.then();
+// Runs the next wait, as if its time had come.
+async function runWait(waits: Array<{ then: () => void }>) {
+  waits.shift()?.then();
   await Bun.sleep(0);
 }
 
-test('busy while any is downloading or waiting to', () => {
+test('a Volume is downloading while it is downloading or waiting to', () => {
   expect(downloading([row('1'), row('2', 'stopped')])).toBe(false);
   expect(downloading([row('1'), row('2', 'queued')])).toBe(true);
 });
 
-test('asks again while a Volume downloads and the tab is open, soon at first, then less often', async () => {
+test('the open tab asks again while a Volume downloads, soon at first, then less often', async () => {
   const going = viewOf(row('1', 'downloading'));
-  const { api, waits, wait, asked } = dataset([
+  const { open, waits, asked } = dataset([
+    going,
     going,
     going,
     going,
     going,
     viewOf(row('1'))
   ]);
-  const volumes = openVolumes(api, cannedAppApi(), { wait });
+  const volumes = open();
   await volumes.open();
-  expect(waits.map((w) => w.ms)).toEqual([POLL_FIRST_MS]);
-  await tick(waits);
-  await tick(waits);
-  await tick(waits);
-  expect(asked()).toBe(4);
-  expect(waits.map((w) => w.ms)).toEqual([POLL_MS]);
-  // Done: no more asking.
-  await tick(waits);
+  const seen: number[] = [];
+  for (let i = 0; i < 5; i += 1) {
+    seen.push(waits[0]!.ms);
+    // eslint-disable-next-line no-await-in-loop -- one wait at a time
+    await runWait(waits);
+  }
+  expect(seen).toEqual([POLL_FIRST_MS, 500, 1000, POLL_MS, POLL_MS]);
+  expect(asked()).toBe(6);
+  // The download is done, so the asking stops.
   expect(waits).toEqual([]);
   expect(volumes.view.get()).toEqual(viewOf(row('1')));
 });
 
-test('a closed tab stops asking, and the view asked as the dataset opens never polls', async () => {
-  const going = viewOf(row('1', 'downloading'));
-  const { api, waits, wait } = dataset([going]);
-  const volumes = openVolumes(api, cannedAppApi(), { wait });
-  await volumes.load();
+test('a closed tab stops asking, and the view preloaded as the dataset opens never polls', async () => {
+  const { open, waits } = dataset([viewOf(row('1', 'downloading'))]);
+  const volumes = open();
+  await volumes.preload();
   expect(waits).toEqual([]);
   await volumes.open();
   expect(waits).toHaveLength(1);
@@ -113,23 +139,44 @@ test('a closed tab stops asking, and the view asked as the dataset opens never p
   expect(waits).toEqual([]);
 });
 
-test('a view that fails keeps the one shown, and is failed when there was none', async () => {
-  const shown = viewOf(row('1'));
-  const failing = dataset(['fail']);
-  const first = openVolumes(failing.api, cannedAppApi(), failing);
+test('a preload keeps the view already there, and its failure shows nothing', async () => {
+  const failing = dataset(['fail']).open();
+  await failing.preload();
+  expect(failing.view.get()).toBeNull();
+  const first = viewOf(row('1'));
+  const later = dataset([first, viewOf(row('2'))]).open();
+  await later.load();
+  await later.preload();
+  expect(later.view.get()).toEqual(first);
+});
+
+test('a view that fails keeps the one shown, and is failed when there was none until the tab opens again', async () => {
+  const first = dataset(['fail']).open();
   await first.load();
   expect(first.view.get()).toBe('failed');
-  const later = dataset([shown, 'fail']);
-  const volumes = openVolumes(later.api, cannedAppApi(), later);
+  const shown = viewOf(row('1'));
+  const volumes = dataset([shown, 'fail']).open();
   await volumes.load();
   await volumes.load();
   expect(volumes.view.get()).toEqual(shown);
 });
 
+test("only the latest ask's view is shown", async () => {
+  const old = viewOf(row('old'));
+  const now = viewOf(row('now'));
+  const slow = Promise.withResolvers<VolumesView>();
+  const volumes = dataset([slow.promise, now]).open();
+  const first = volumes.load();
+  await volumes.load();
+  slow.resolve(old);
+  await first;
+  expect(volumes.view.get()).toEqual(now);
+});
+
 test("a row's action is done, then the view asked for again", async () => {
-  const { api, wait, asked, unlisted } = dataset([viewOf(row('1'))]);
+  const { open, asked, unlisted } = dataset([viewOf(row('1'))]);
   const app = cannedAppApi();
-  const volumes = openVolumes(api, app, { wait });
+  const volumes = open(app);
   await volumes.startDownload('1');
   await volumes.offload('1');
   await volumes.remove('1');
@@ -143,15 +190,28 @@ test("a row's action is done, then the view asked for again", async () => {
   expect(asked()).toBe(4);
 });
 
+test("the page numbers' menu works through the state, one action at a time", async () => {
+  const { open, pageWork } = dataset([viewOf(row('1'))]);
+  const volumes = open();
+  expect(await volumes.pageCounts(row('1'))).toEqual({ byHand: 2, pinned: 5 });
+  await volumes.markPages(row('1'), 'checked');
+  await volumes.surveyPages(row('1'), 'claude-haiku-5-5');
+  await volumes.clearPages(row('1'));
+  expect(pageWork).toEqual([
+    'mark 1 checked',
+    'survey 1 claude-haiku-5-5',
+    'clear 1'
+  ]);
+});
+
 test('a refused action keeps the last view and says why, until the tab closes', async () => {
   const shown = viewOf(row('1'));
-  const { api, wait } = dataset([shown, 'fail']);
   const app = cannedAppApi({
     offload: async () => {
       await Promise.reject(new ApiError('The offload folder is away.'));
     }
   });
-  const volumes = openVolumes(api, app, { wait });
+  const volumes = dataset([shown, 'fail']).open(app);
   await volumes.open();
   await volumes.offload('1');
   expect(volumes.refused.get()).toBe('The offload folder is away.');
@@ -159,14 +219,16 @@ test('a refused action keeps the last view and says why, until the tab closes', 
   expect(volumes.busy.get()).toBe(false);
   volumes.close();
   expect(volumes.refused.get()).toBeNull();
+  // Refused with the tab closed, nothing is kept to show.
+  await volumes.offload('1');
+  expect(volumes.refused.get()).toBeNull();
 });
 
 test('what offloading frees is asked once for each view', async () => {
-  const { api, wait } = dataset([viewOf(row('1'))]);
   const app = cannedAppApi({
     offloadFrees: async () => await Promise.resolve(42)
   });
-  const volumes = openVolumes(api, app, { wait });
+  const volumes = dataset([viewOf(row('1'))]).open(app);
   await volumes.load();
   await volumes.askFrees('1');
   await volumes.askFrees('1');
@@ -176,11 +238,12 @@ test('what offloading frees is asked once for each view', async () => {
   expect(app.calls.filter((c) => c.name === 'offloadFrees')).toHaveLength(2);
 });
 
-test('the This tree / All trees choice stays as it was left', () => {
-  const { api, wait } = dataset([viewOf()]);
-  const volumes = openVolumes(api, cannedAppApi(), { wait });
+test('the This tree / All trees choice stays as it was left when the tab opens again', async () => {
+  const volumes = dataset([viewOf()]).open();
+  await volumes.open();
   expect(volumes.treeOnly.get()).toBe(true);
   volumes.setTreeOnly(false);
   volumes.close();
+  await volumes.open();
   expect(volumes.treeOnly.get()).toBe(false);
 });

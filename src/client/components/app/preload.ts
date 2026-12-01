@@ -12,6 +12,6 @@ import { preloadSettings } from '../settings/known';
 export function preload(app: AppApi, dataset: AppState | null) {
   preloadSettings(app);
   if (dataset === null) return;
-  void dataset.volumes.load();
+  void dataset.volumes.preload();
   preloadPhotos(dataset);
 }

@@ -15,7 +15,6 @@ import { formatBytes } from '../settings/helpers';
 import { citedOf, listSummary, matches } from './helpers';
 import type { DownloadAction } from './helpers';
 import { renderLeaveDialog } from './leave-dialog';
-import { pageWork } from './page-work';
 import { clearAsk, renderPagesMenu, surveyAsk } from './pages-menu';
 import type { PagesActions, PagesMenu } from './pages-menu';
 import type { BookListEvent, VolumeOpen } from './picker';
@@ -174,11 +173,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     return this.state.viewer.volume.get()?.id ?? null;
   }
 
-  // Done, refused or not, then the view asked for again.
-  private async doing(work: () => Promise<unknown>) {
-    await this.state.volumes.run(work);
-  }
-
   // The row's menu where it was right-clicked: its page numbers'.
   private readonly openMenu = (book: VolumesRow, e: MouseEvent) => {
     e.preventDefault();
@@ -196,13 +190,13 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     at: Point,
     what: 'survey' | 'clear'
   ) {
-    const work = pageWork(this.state);
-    const run = () => {
-      void this.doing(async () => {
-        await work[what](book);
-      });
-    };
-    const { byHand, pinned } = await work.counts(book).catch(() => ({
+    const { volumes } = this.state;
+    function run() {
+      void (what === 'survey'
+        ? volumes.surveyPages(book, visionModel.get())
+        : volumes.clearPages(book));
+    }
+    const { byHand, pinned } = await volumes.pageCounts(book).catch(() => ({
       byHand: 0,
       pinned: 0
     }));
@@ -242,9 +236,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         ? (CLAUDE_MODELS.find((m) => m.id === model)?.label ?? model)
         : null,
       mark: (book, as) => {
-        void this.doing(async () => {
-          await pageWork(this.state).mark(book, as);
-        });
+        void this.state.volumes.markPages(book, as);
       },
       survey: (book, at) => {
         void this.askPages(book, at, 'survey');

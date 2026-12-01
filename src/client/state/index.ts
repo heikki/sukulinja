@@ -15,6 +15,7 @@ import { openChart } from './chart';
 import type { Chart } from './chart';
 import { openFacts } from './facts';
 import type { Facts } from './facts';
+import { pageWork } from './page-work';
 import { openPersonEdits } from './person-edits';
 import type { PersonEdits } from './person-edits';
 import { openPhotoViewer } from './photo-viewer';
@@ -122,7 +123,7 @@ export function openAppState(
     viewer,
     photoViewer,
     photos,
-    volumes: openVolumes(api, app),
+    volumes: openVolumes({ api, app, pages: pageWork(api, viewer) }),
     chart,
     reminders,
     changes: openChanges(api),

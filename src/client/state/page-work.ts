@@ -1,16 +1,23 @@
-import { visionModel } from '@/client/assistant-choices';
-import type { AppState } from '@/client/state';
+import type { DatasetApi } from '@/client/dataset-api';
+import type { ClaudeModel } from '@/common/assistant-choices';
 import { pageCounts } from '@/common/page-numbering';
 import type { PageMark, VolumesRow } from '@/common/types';
 
-// The work a Volume's page numbers menu asks for. A survey or clearing
-// shows the Volume in the Scan viewer first, which tells how they went;
-// a mark tells the viewer too, should it show the Volume.
+import type { Viewer } from './viewer';
+
+// The work a Volume's page numbers menu asks for. A survey or a clearing
+// first shows the Volume in the Scan viewer, which tells how it went. A
+// mark is told to the viewer too, in case it shows the Volume.
 function at(book: VolumesRow) {
   return { volumeId: book.id, volume: book.label };
 }
 
-export function pageWork({ api, viewer }: AppState) {
+export type PageWork = ReturnType<typeof pageWork>;
+
+export function pageWork(
+  api: Pick<DatasetApi, 'volumePages' | 'markPages'>,
+  viewer: Pick<Viewer, 'volume' | 'openImage' | 'pages' | 'surveyPagesByVision'>
+) {
   function shown(book: VolumesRow) {
     return viewer.volume.get()?.id === book.id;
   }
@@ -31,8 +38,9 @@ export function pageWork({ api, viewer }: AppState) {
       await api.markPages(at(book), as);
       if (shown(book)) await viewer.pages.load(book.id);
     },
-    async survey(book: VolumesRow) {
-      if (show(book)) await viewer.surveyPagesByVision(visionModel.get());
+    // Surveyed by the vision model `model`.
+    async survey(book: VolumesRow, model: ClaudeModel) {
+      if (show(book)) await viewer.surveyPagesByVision(model);
     },
     async clear(book: VolumesRow) {
       if (show(book)) await viewer.pages.clearVolume();
