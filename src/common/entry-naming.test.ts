@@ -3,7 +3,7 @@
 
 import { expect, test } from 'bun:test';
 
-import { citingImage, namingRefusal } from '@/common/entry-naming';
+import { citingHere, citingImage, namingRefusal } from '@/common/entry-naming';
 import type { Link, VolumeCitation } from '@/common/types';
 
 function row(
@@ -65,6 +65,22 @@ test("the Entry's own Citations don't keep its people out", () => {
   } as const;
   const rows = [row(1, on, 7), row(2, on, 8)];
   expect([...citingImage(rows, 18, 7)]).toEqual([2]);
+});
+
+test("the record placed and the Entry edited don't keep their own people out", () => {
+  const at = { volumeId: '201', volume: 'I Aa:1', url: '' };
+  const on = {
+    ...at,
+    precision: 'image',
+    image: 18,
+    certainty: 'estimated'
+  } as const;
+  const rows = [row(1, on), row(2, on, 7), row(3, on)];
+  expect([...citingHere(rows, 18)]).toEqual([1, 2, 3]);
+  expect([...citingHere(rows, 18, { joining: 'citation 1' })]).toEqual([2, 3]);
+  expect([
+    ...citingHere(rows, 18, { editing: 7, joining: 'citation 3' })
+  ]).toEqual([1]);
 });
 
 test('an entry names someone, each once, in a Role of its Event', () => {

@@ -77,7 +77,7 @@ async function madeNow() {
 // Matti selected, his reference open on Image 12.
 async function viewing() {
   const state = openAppState(api!);
-  state.chart.select(1);
+  await state.chart.load(() => ({ rootId: 1, selectedId: 1, panned: false }));
   await until(() => state.selected.details.get() !== null);
   const [reference] = (await api!.person(1)).citations;
   const link: Link = (await api!.volumeCitations(VOLUME))[0]!.link;
@@ -89,7 +89,14 @@ async function viewing() {
 
 test('a pending Citation is saved for its person, with its text, and opens', async () => {
   const { state, viewer } = await viewing();
-  viewer.newEntry(BOX, 'RESI', [{ personId: 2, role: null }]);
+  viewer.newEntry(BOX);
+  // A rippikirja's, naming no one: the Selected person's reference links
+  // the Image already.
+  expect(viewer.pending.get()?.cite).toMatchObject({
+    event: 'RESI',
+    people: []
+  });
+  viewer.entryForm.setPeople([{ personId: 2, role: null }]);
   expect(viewer.boxHere.get()).toEqual(BOX);
   expect(viewer.boxPending.get()).toBe(true);
   const moved = { ...BOX, top: 260 };
@@ -116,7 +123,8 @@ test('a pending Citation is saved for its person, with its text, and opens', asy
 
 test("a pending entry's Role goes to whoever is named in it, and someone taken out leaves it", async () => {
   const { viewer } = await viewing();
-  viewer.newEntry(BOX, 'RESI', [
+  viewer.newEntry(BOX);
+  viewer.entryForm.setPeople([
     { personId: 1, role: 'CHIL' },
     { personId: 2, role: 'FATH' }
   ]);
@@ -133,14 +141,14 @@ test("a pending entry's Role goes to whoever is named in it, and someone taken o
 
 test('a pending Citation without text is saved with none, and Cancel leaves nothing', async () => {
   const { viewer, reference } = await viewing();
-  viewer.newEntry(BOX, 'RESI', [{ personId: 2, role: null }]);
+  viewer.newEntry(BOX);
   viewer.cancel();
   expect(viewer.pending.get()).toBeNull();
   expect(viewer.source.get()?.citation.id).toBe(reference.id);
 
   viewer.show(14);
   await until(() => viewer.image.get() === 14);
-  viewer.newEntry(BOX, 'RESI', [{ personId: 1, role: null }]);
+  viewer.newEntry(BOX);
   expect(await viewer.save()).toBeNull();
   expect(await madeNow()).toEqual([
     { personId: 1, text: null, image: 14, box: BOX }
@@ -155,7 +163,7 @@ test('opened on an Image with no source, a new Citation is made and opens', asyn
   const { viewer } = await viewing();
   viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });
   await until(() => viewer.image.get() === 16);
-  viewer.newEntry(BOX, 'RESI', [{ personId: 1, role: null }]);
+  viewer.newEntry(BOX);
   viewer.setBox({ ...BOX, top: 300 });
   expect(viewer.pending.get()).toMatchObject({
     image: 16,
@@ -173,7 +181,7 @@ test('opened on an Image with no source, Cancel drops the pending Citation', asy
   const { viewer } = await viewing();
   viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });
   await until(() => viewer.image.get() === 16);
-  viewer.newEntry(BOX, 'RESI', [{ personId: 2, role: null }]);
+  viewer.newEntry(BOX);
   viewer.cancel();
   expect(viewer.pending.get()).toBeNull();
   expect(viewer.image.get()).toBe(16);

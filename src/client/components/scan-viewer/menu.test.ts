@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
-import { NO_TYPED, openAppState } from '@/client/state';
+import { openAppState } from '@/client/state';
 import { openSelected } from '@/client/state/selected';
 import { openViewer } from '@/client/state/viewer';
 import type { CitationRow, Link } from '@/common/types';
@@ -116,7 +116,7 @@ test('New entry shows over the full Image, with nothing pending', async () => {
     'Add reminder…',
     'Change Volume…'
   ]);
-  viewer.placeEntry(BOX, { event: null, people: [], fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   expect(labels(viewer, { onBox: false, canBox: true })).toEqual([
     'Change Volume…'
   ]);
@@ -133,7 +133,7 @@ test("Place entry isn't offered with the source's Box on the Image", async () =>
 
 test('Add reminder… waits for the pending Box, and for Astia to list the Image', async () => {
   const viewer = await viewing(citation(1, null));
-  viewer.placeEntry(BOX, { event: null, people: [], fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   expect(labels(viewer, { onBox: true, canBox: true })).toEqual([
     'Discard changes'
   ]);
@@ -196,7 +196,7 @@ test('opened on an Image with no source, a new Citation and a Reminder are offer
     'Add reminder…',
     'Change Volume…'
   ]);
-  viewer.newEntry(BOX, 'RESI', [{ personId: 1, role: null }]);
+  viewer.newEntry(BOX);
   expect(labels(viewer, { onBox: true, canBox: true })).toEqual([
     'Discard changes'
   ]);

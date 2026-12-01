@@ -6,6 +6,9 @@ import type { Box, CitationRow, VolumeCitation } from '@/common/types';
 
 import { NO_TYPED } from './entry-lines';
 import type { TypedFields } from './entry-lines';
+import type { FamilyIndices } from './entry-people';
+import { newStart, placeStart } from './entry-start';
+import type { StartAt } from './entry-start';
 import { pendingEntry } from './pending-entry';
 import type { EntryEdit, EntryForm, PendingCite } from './pending-entry';
 import { placedIn } from './places';
@@ -41,15 +44,6 @@ export type PendingChange =
 
 // Whom a Church-book reference's entry names, and of what Event, as its
 // Box is placed: the Entry pane's first guess, as for a new Entry.
-export interface EntryStart {
-  event: EntryEvent | null;
-  people: InEntry[];
-  // What its record says of it, typed as the Entry pane types it.
-  fields: TypedFields;
-  // Its record's transcription, as the Entry will say it.
-  text?: string;
-}
-
 // What the pending change needs of the viewer it's in.
 export interface PendingDeps {
   api: DatasetApi;
@@ -65,6 +59,8 @@ export interface PendingDeps {
   citations: Readable<VolumeCitation[] | null | 'failed'>;
   // Told once an Entry saved may have made people or Facts.
   treeChanged: () => void;
+  // The tree's people and families, whom an Entry names by.
+  tree: () => FamilyIndices;
   // Told as a Box is placed: what else was asked of the Image is dropped.
   placing: () => void;
   // The viewer to the source's Link, or onto an Image with no source.
@@ -77,15 +73,15 @@ export interface PendingDeps {
 
 export interface Pending {
   change: Readable<PendingChange | null>;
-  // A new Entry at the Box, of the Event guessed, with the people in it
-  // so far.
-  newEntry: (box: Box, event: EntryEvent | null, people: InEntry[]) => void;
+  // A new Entry at the Box, as entry-start.ts starts one.
+  newEntry: (box: Box) => void;
   // The source's entry at the Box, on the Image shown, as its Entry pane says:
   // its Entry's edited, with its Box moved here; a Church-book
-  // reference's placed, its Conversion making it an Entry of `start`'s; a
-  // Citation made in the app with no Entry only moved, as `convert` does.
-  // With a change pending, its Box moved here.
-  placeSource: (box: Box, start: EntryStart) => void;
+  // reference's placed, its Conversion making it an Entry, its pane
+  // started as entry-start.ts starts it; a Citation made in the app with
+  // no Entry only moved, as `convert` does. With a change pending, its Box
+  // moved here.
+  placeSource: (box: Box) => void;
   // The source's Entry to edit, from its Citations' rows, at the Box on
   // the Image shown; `from` is where its Box was, when on another Image.
   editEntry: (
@@ -184,8 +180,18 @@ export function pendingChange(deps: PendingDeps): Pending {
     fileOf,
     reload,
     citations,
-    treeChanged: deps.treeChanged
+    treeChanged: deps.treeChanged,
+    tree: deps.tree
   });
+
+  // Where a Box placed now is, to start its Entry pane from.
+  function startAt(box: Box): StartAt | null {
+    const at = placeable();
+    if (at === null) return null;
+    const rows = citations.get();
+    const listed = Array.isArray(rows) ? rows : [];
+    return { volume: at.volume, rows: listed, image: at.image, box };
+  }
 
   // The page the Image's numbering filled in, and the page and text a
   // reference placed started with: neither is told by hand.
@@ -393,10 +399,13 @@ export function pendingChange(deps: PendingDeps): Pending {
 
   return {
     change,
-    newEntry(box, event, people) {
+    newEntry(box) {
+      const at = startAt(box);
+      if (at === null) return;
+      const { event, people } = newStart(at, selected.id.get(), deps.tree());
       place(box, { kind: 'new', cite: startCite(event, people) }, true);
     },
-    placeSource(box, start) {
+    placeSource(box) {
       const shown = source.get();
       if (shown === null) return;
       if (change.get() !== null) {
@@ -416,6 +425,10 @@ export function pendingChange(deps: PendingDeps): Pending {
         const editing = entry.editing(entryId, box, rows, from);
         place(box, { kind: 'edit', ...editing });
       } else if (entryId === null) {
+        const at = startAt(box);
+        if (at === null) return;
+        const tree = deps.tree();
+        const start = placeStart(at, citation, selected.id.get(), tree);
         const named = [...new Set(start.people.map((p) => p.personId))];
         const { event, people, fields, text } = start;
         const cite = startCite(event, people, fields, text);

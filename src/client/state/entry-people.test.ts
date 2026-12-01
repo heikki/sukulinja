@@ -4,13 +4,11 @@ import type { FamilyRow, PersonRow } from '@/common/types';
 
 import {
   parentRows,
-  pickFor,
   placingPeople,
-  rolePickLabel,
   startingPeople,
   withChild,
   withEvent
-} from './cite';
+} from './entry-people';
 
 function person(id: number, sex: string): PersonRow {
   return {
@@ -72,8 +70,6 @@ test('a new marriage names them groom or bride, another Book with no Role', () =
   expect(startingPeople(RIPPI, 1, IX, new Set())).toEqual([
     { personId: 1, role: null }
   ]);
-  expect(rolePickLabel(BAPTISMS, 'FATH')).toBe('Father');
-  expect(rolePickLabel(RIPPI, null)).toBe('Person');
 });
 
 test('choosing another kind of entry keeps whom it fits, in their Role', () => {
@@ -115,62 +111,6 @@ test('choosing another kind of entry keeps whom it fits, in their Role', () => {
     { personId: 2, role: 'HUSB' },
     { personId: 3, role: 'WIFE' }
   ]);
-});
-
-test("a baptism's parents are the child's in the tree, its child theirs; no search", () => {
-  const child = { personId: 1, role: 'CHIL' };
-  function ids(p: ReturnType<typeof pickFor>) {
-    return p.choices.map((c) => c.personId);
-  }
-  const father = pickFor(
-    { event: BAPTISMS, role: 'FATH', named: [child] },
-    IX,
-    1,
-    new Set()
-  );
-  expect(ids(father)).toEqual([2]);
-  expect(father).toMatchObject({
-    newOne: { label: 'father', sex: 'M' },
-    search: false
-  });
-  // With no parent in the tree, only a new one.
-  expect(
-    pickFor(
-      {
-        event: BAPTISMS,
-        role: 'MOTH',
-        named: [{ personId: 4, role: 'CHIL' }]
-      },
-      IX,
-      4,
-      new Set()
-    )
-  ).toMatchObject({ choices: [], newOne: { label: 'mother', sex: 'F' } });
-  const ofParents = pickFor(
-    {
-      event: BAPTISMS,
-      role: 'CHIL',
-      named: [
-        { personId: 2, role: 'FATH' },
-        { personId: 3, role: 'MOTH' }
-      ]
-    },
-    IX,
-    2,
-    new Set()
-  );
-  expect(ids(ofParents)).toEqual([1]);
-  expect(ofParents).toMatchObject({ newOne: { label: 'child', sex: null } });
-  // With no one named yet, or in another Book, anyone.
-  expect(
-    pickFor({ event: BAPTISMS, role: 'FATH', named: [] }, IX, 1, new Set())
-  ).toMatchObject({ search: true, newOne: { label: 'father' } });
-  expect(
-    pickFor({ event: RIPPI, role: null, named: [child] }, IX, 1, new Set())
-  ).toMatchObject({ search: true, newOne: null });
-  expect(
-    pickFor({ event: 'MARR', role: 'WIFE', named: [] }, IX, 1, new Set())
-  ).toMatchObject({ search: true, newOne: { label: 'bride', sex: 'F' } });
 });
 
 test("a baptism's parents rows are the child's in the tree, and a new child brings theirs", () => {

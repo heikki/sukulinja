@@ -6,6 +6,8 @@ import { customElement } from 'lit/decorators.js';
 import { selectStyles } from '@/client/form-styles';
 import { appState } from '@/client/state';
 import type { AppState, PendingCite } from '@/client/state';
+import { parentRows, treeOf } from '@/client/state/entry-people';
+import type { ParentRow } from '@/client/state/entry-people';
 import type { Lock } from '@/client/state/pending-entry';
 import { boxOn } from '@/client/state/places';
 import {
@@ -20,8 +22,6 @@ import { differenceWords, treeDifferences } from '@/common/entry-tree';
 
 import { buttonStyles } from '../box-stage/styles';
 import { formatName } from '../tree-view/renderer';
-import { parentRows, treeOf, withEvent } from './cite';
-import type { ParentRow } from './cite';
 import { scanPaneStyles } from './edit-styles';
 import type { FieldDetail, TickDetail } from './entry-fields';
 
@@ -252,9 +252,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   }
 
   // Its Event chosen anew, with whom it names then.
-  private chooseEvent(event: EntryEvent, cite: PendingCite) {
-    const ix = this.state.chart.people.get();
-    this.viewer.entryForm.setEvent(event, withEvent(cite.people, event, ix));
+  private chooseEvent(event: EntryEvent) {
+    this.viewer.entryForm.setEvent(event);
   }
 
   private renderPerson(personId: number) {
@@ -295,7 +294,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         @change=${(e: Event) => {
           const { value } = e.target as HTMLSelectElement;
           if (!isEntryEvent(value)) return;
-          this.chooseEvent(value, this.shown);
+          this.chooseEvent(value);
         }}
       >
         ${event === null ? html`<option selected>Choose…</option>` : nothing}

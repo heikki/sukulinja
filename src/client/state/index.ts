@@ -101,7 +101,8 @@ export function openAppState(
     // An Entry saved may make people and Facts.
     treeChanged: () => {
       void chart.relinked();
-    }
+    },
+    tree: () => chart.people.get()
   });
   const chart = openChart(api, selected, viewer, photoViewer);
   const facts = openFacts(api, selected, {

@@ -6,13 +6,15 @@ import type { DatasetApi, InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entry-events';
 import type { EntryEvent } from '@/common/entry-events';
 import { changesLock, TREE_CHANGED } from '@/common/entry-lock';
-import { citingImage } from '@/common/entry-naming';
+import { citingHere } from '@/common/entry-naming';
 import type { Offer } from '@/common/entry-offers';
 import type { Newcomer } from '@/common/operations';
 import type { Box, PersonName, VolumeCitation } from '@/common/types';
 
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
 import type { TypedFields } from './entry-lines';
+import { withEvent } from './entry-people';
+import type { FamilyIndices } from './entry-people';
 import type { PendingChange } from './pending-change';
 import type { Readable, Selected } from './selected';
 
@@ -55,8 +57,9 @@ export interface EntryForm {
   // those named, but someone named in no Role of a Book with Roles can
   // still be given one.
   notNamable: Readable<Set<number>>;
-  // Chooses the Event it records, naming these people then.
-  setEvent: (event: EntryEvent, people: InEntry[]) => void;
+  // Chooses the Event it records, its people in its Roles as the tree
+  // places them (withEvent).
+  setEvent: (event: EntryEvent) => void;
   setText: (text: string) => void;
   setField: (key: keyof TypedFields, text: string) => void;
   // A line's box set, by lineKey.
@@ -88,6 +91,8 @@ interface SaveDeps {
   citations: Readable<VolumeCitation[] | null | 'failed'>;
   // Told once an Entry saved may have made people or Facts.
   treeChanged: () => void;
+  // The tree's people and families, whom an Entry names by.
+  tree: () => FamilyIndices;
 }
 
 type NewEntry = PendingChange & { kind: 'new' };
@@ -135,7 +140,7 @@ function refuse(cite: PendingCite, needsEvent: boolean) {
 // what it says, and who is in it; and saving it.
 export function pendingEntry(
   pending: Signal.State<PendingChange | null>,
-  { api, selected, fileOf, reload, citations, treeChanged }: SaveDeps
+  { api, selected, fileOf, reload, citations, treeChanged, tree }: SaveDeps
 ) {
   const lines = entryLines(api);
 
@@ -166,11 +171,9 @@ export function pendingEntry(
     const named = cite.people.filter((p) => p.role !== null || roles === 0);
     // The record being placed's Citations join its Entry.
     const joining = change.kind === 'place' ? change.recordKey : null;
-    const others = (Array.isArray(rows) ? rows : []).filter(
-      (r) => r.citation.recordKey !== joining
-    );
+    const listed = Array.isArray(rows) ? rows : [];
     return new Set([
-      ...citingImage(others, change.image, editing),
+      ...citingHere(listed, change.image, { editing, joining }),
       ...named.map((p) => p.personId)
     ]);
   });
@@ -183,8 +186,11 @@ export function pendingEntry(
     refresh();
   }
 
-  function setEvent(event: EntryEvent, people: InEntry[]) {
-    change(() => ({ event, people }));
+  function setEvent(event: EntryEvent) {
+    change(({ people }) => ({
+      event,
+      people: withEvent(people, event, tree())
+    }));
   }
 
   // What it says, as typed.

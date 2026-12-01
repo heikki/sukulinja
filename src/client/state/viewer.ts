@@ -1,8 +1,7 @@
 import { computed, signal } from '@lit-labs/signals';
 
-import type { DatasetApi, InEntry } from '@/client/dataset-api';
+import type { DatasetApi } from '@/client/dataset-api';
 import type { ClaudeModel } from '@/common/assistant-choices';
-import type { EntryEvent } from '@/common/entry-events';
 import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/common/types';
 
 import { confirmingSource } from './confirming';
@@ -10,11 +9,12 @@ import type { Confirming } from './confirming';
 import { entryBox } from './entry-box';
 import type { EntryBox } from './entry-box';
 import { pageOfBox } from './entry-lines';
+import { NO_PEOPLE } from './entry-people';
 import { filmingOf } from './filming';
 import { Latest } from './latest';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
-import type { EntryStart, PendingChange } from './pending-change';
+import type { PendingChange, PendingDeps } from './pending-change';
 import type { EntryForm } from './pending-entry';
 import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
 import type { Readable, Selected } from './selected';
@@ -26,7 +26,7 @@ import type { VisionBatch } from './vision-batch';
 import { volumePagesOf } from './volume-pages';
 import type { ShownPages } from './volume-pages';
 
-export type { EntryStart, PendingAt, PendingChange } from './pending-change';
+export type { PendingAt, PendingChange } from './pending-change';
 export type { EntryEdit, PendingCite } from './pending-entry';
 export type { ImageOpen, LinkOpen } from './source-open';
 
@@ -149,10 +149,9 @@ export interface Viewer {
   setBox: (box: Box) => void;
   // As `setBox`, with the Entry pane an Entry's edited has (placeSource); on
   // the source's own Box, to adjust it as its Entry pane does.
-  placeEntry: (box: Box, start: EntryStart) => void;
-  // Puts a new Entry at the Box, on the Image shown, pending, of the
-  // Event guessed and with the people in it so far.
-  newEntry: (box: Box, event: EntryEvent | null, people: InEntry[]) => void;
+  placeEntry: (box: Box) => void;
+  // Puts a new Entry at the Box, on the Image shown, pending (entry-start).
+  newEntry: (box: Box) => void;
   // Changing the pending Entry: who can't be named in it
   // (`notNamable`), what it says (`setText`), who is named in each Role,
   // in place of whoever had it, or for a Role-less Book added
@@ -213,17 +212,17 @@ export interface Viewer {
   keepFilming: () => void;
 }
 
-// `opening` is told as it opens on anything, for the Photo viewer to close.
+// `opening` is told as it opens on anything, for the Photo viewer to close;
+// `treeChanged` once an Entry saved may have made people or Facts; `tree`
+// gives the tree's people and families, whom an Entry names by.
+export type ViewerHooks = Partial<Pick<PendingDeps, 'treeChanged' | 'tree'>> & {
+  opening?: () => void;
+};
+
 export function openViewer(
   api: DatasetApi,
   selected: Selected,
-  {
-    opening = () => undefined,
-    treeChanged = () => undefined
-  }: {
-    opening?: () => void;
-    treeChanged?: () => void;
-  } = {}
+  { opening = () => undefined, ...told }: ViewerHooks = {}
 ): Viewer {
   const opened = signal<LinkOpen | ImageOpen | null>(null);
   const source = computed(() => {
@@ -290,7 +289,8 @@ export function openViewer(
     fileOf: (n) => fileIdOf(files[n - 1]),
     reload: loadCitations,
     citations,
-    treeChanged,
+    treeChanged: told.treeChanged ?? (() => undefined),
+    tree: told.tree ?? (() => NO_PEOPLE),
     placing() {
       discarding.set(false);
       confirmation.forget();

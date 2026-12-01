@@ -25,6 +25,25 @@ export function citingImage(
   );
 }
 
+// Who can't be named in an entry on the Image for having cited it already
+// (citingImage), but those of the Entry being edited and of the record
+// being placed, whose Citations join it.
+export function citingHere(
+  rows: VolumeCitation[],
+  image: number,
+  { editing = null, joining = null }: Entering = {}
+) {
+  const others = rows.filter((r) => r.citation.recordKey !== joining);
+  return citingImage(others, image, editing);
+}
+
+// The Entry an entry on the Image is (`editing`), or the record placed in
+// it (`joining`, its recordKey).
+export interface Entering {
+  editing?: number | null;
+  joining?: string | null;
+}
+
 // Why the people can't be named in an Entry of the Event (ADR-0033),
 // whoever else cites the Image: no one named, no Event chosen, a Role not
 // one of its Event's, someone named twice, or more than one in an Entry

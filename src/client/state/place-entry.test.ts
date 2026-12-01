@@ -75,7 +75,7 @@ async function until(done: () => boolean) {
 // The child selected, open on their reference, which links the Volume.
 async function viewing() {
   const state = openAppState(api!);
-  state.chart.select(1);
+  await state.chart.load(() => ({ rootId: 1, selectedId: 1, panned: false }));
   await until(() => state.selected.details.get() !== null);
   const citation = state.selected.details.get()!.citations[0]!;
   const links = await linksOf(citation.id);
@@ -119,16 +119,21 @@ const BOTH = [
 
 test("Place entry's pane names the record's people and tells its kind, as Edit's does", async () => {
   const { viewer, citation } = await viewing();
-  viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   expect(viewer.pending.get()).toMatchObject({
     kind: 'place',
     image: 1,
     box: BOX,
-    // The page is the Image's, as its page numbering gives it.
-    cite: { event: 'CHR', people: BOTH, fields: { ...NO_TYPED, page: '1' } },
+    // A baptism, in a Volume of baptisms, naming the child and its mother
+    // as the tree has them, its record's date; the page is the Image's, as
+    // its page numbering gives it.
+    cite: {
+      event: 'CHR',
+      people: BOTH,
+      fields: { ...NO_TYPED, date: '3.3.1795', page: '1' }
+    },
     named: [1, 2]
   });
-  viewer.entryForm.setField('date', '3.3.1795');
   expect(await viewer.save()).toBeNull();
 
   const entryId = (await citingNow())[0]?.entryId ?? null;
@@ -152,7 +157,7 @@ test("Place entry's pane names the record's people and tells its kind, as Edit's
 
 test('an Entry pane left as it starts saves only the Conversion', async () => {
   const { viewer } = await viewing();
-  viewer.placeEntry(BOX, { event: null, people: BOTH, fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   await viewer.save();
   const rows = await citingNow();
   expect(rows.map((r) => [r.personId, r.box])).toEqual([
@@ -167,12 +172,7 @@ test('an Entry pane left as it starts saves only the Conversion', async () => {
 test("the record's transcription starts the Entry pane's text, and the text as changed is the Entry's", async () => {
   const { viewer, citation } = await viewing();
   const text = plainRecord(citation.record!)!;
-  viewer.placeEntry(BOX, {
-    event: 'CHR',
-    people: BOTH,
-    fields: NO_TYPED,
-    text
-  });
+  viewer.placeEntry(BOX);
   expect(viewer.pending.get()?.cite.text).toBe(text);
   viewer.entryForm.setText(`${text}\nChecked against the scan`);
   await viewer.save();
@@ -185,7 +185,7 @@ test("the record's transcription starts the Entry pane's text, and the text as c
 
 test('one taken out of the Entry pane goes from the Entry the Conversion made', async () => {
   const { viewer } = await viewing();
-  viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   viewer.entryForm.drop(2);
   await viewer.save();
   expect(await citingNow()).toMatchObject([
@@ -195,7 +195,7 @@ test('one taken out of the Entry pane goes from the Entry the Conversion made', 
 
 test('an Entry pane that would be refused is refused before the Conversion', async () => {
   const { viewer } = await viewing();
-  viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields: NO_TYPED });
+  viewer.placeEntry(BOX);
   viewer.entryForm.setField('date', 'sometime');
   await refused(viewer.save(), 'write the date as');
   viewer.entryForm.setField('date', '');
@@ -215,7 +215,8 @@ test("the record's dates start the Entry pane, and the tree's Fact that agrees t
     place: '',
     page: ''
   });
-  viewer.placeEntry(BOX, { event: 'CHR', people: BOTH, fields });
+  viewer.placeEntry(BOX);
+  expect(viewer.pending.get()?.cite.fields).toEqual({ ...fields, page: '1' });
   await viewer.save();
   expect((await citingNow())[0]).toMatchObject({ date: '3 MAR 1795' });
   await until(
@@ -229,7 +230,8 @@ test("the record's dates start the Entry pane, and the tree's Fact that agrees t
 
 test("Edit of an Entry with no dates starts from its Transcription's, as Place entry does", async () => {
   const { state, viewer } = await viewing();
-  viewer.placeEntry(BOX, { event: null, people: BOTH, fields: NO_TYPED });
+  viewer.placeEntry(BOX);
+  viewer.entryForm.setField('date', '');
   await viewer.save();
   await until(() => viewer.entry.kind.get() === 'entry');
   viewer.editEntry();
@@ -248,11 +250,7 @@ test("Edit of an Entry with no dates starts from its Transcription's, as Place e
 
 test("an edited Entry's lines know the Fact it supports from another of its kind", async () => {
   const { viewer } = await viewing();
-  viewer.placeEntry(BOX, {
-    event: 'CHR',
-    people: BOTH,
-    fields: { ...NO_TYPED, date: '3.3.1795' }
-  });
+  viewer.placeEntry(BOX);
   await viewer.save();
   const entryId = (await citingNow())[0]!.entryId!;
   // A second Christening, made by hand since.
@@ -273,4 +271,21 @@ test("an edited Entry's lines know the Fact it supports from another of its kind
   expect((await api!.entryOffers({ ...asked, entryId })).offers).toMatchObject([
     { tag: 'CHR', action: 'support', kept: true }
   ]);
+});
+
+test('another kind of entry chosen keeps whom it names, in the Roles it has', async () => {
+  const { viewer } = await viewing();
+  viewer.placeEntry(BOX);
+  viewer.entryForm.setEvent('RESI');
+  expect(viewer.pending.get()?.cite).toMatchObject({
+    event: 'RESI',
+    people: [
+      { personId: 1, role: null },
+      { personId: 2, role: null }
+    ]
+  });
+  // One named alone in a baptism is its child, with their parents.
+  viewer.entryForm.drop(2);
+  viewer.entryForm.setEvent('CHR');
+  expect(viewer.pending.get()?.cite.people).toEqual(BOTH);
 });

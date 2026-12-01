@@ -10,7 +10,7 @@ import type {
   VolumeCitation
 } from '@/common/types';
 
-import { NO_TYPED, openAppState } from './';
+import { openAppState } from './';
 import { clampImage } from './places';
 
 const ARCHIVE = { url: '', archive: 'Juvan seurakunnan arkisto' };
@@ -75,8 +75,6 @@ const L11 = onImage('201', 18);
 const L12 = inVolume('201');
 const L13 = onImage('202', 5);
 // The source's entry put at BOX on Image `image` of Volume 201, pending.
-// The source's entry placed at the Box, its Entry pane as it starts.
-const START = { event: null, people: [], fields: NO_TYPED };
 
 function placing(image: number) {
   return {
@@ -367,7 +365,7 @@ test('a source with no Link opens on no Volume, and Cancel stays where the Box w
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 1]);
   await settle();
   viewer.show(7);
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   expect(viewer.pending.get()).toMatchObject({ volumeId: '202', image: 7 });
   viewer.cancel();
   expect(viewer.pending.get()).toBe(null);
@@ -379,7 +377,7 @@ test('placing a Box puts the source there, pending, and Cancel goes back to the 
   const { viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   expect(viewer.pending.get()).toMatchObject(placing(18));
   expect(viewer.boxPending.get()).toBe(true);
   viewer.cancel();
@@ -391,7 +389,7 @@ test('moving off the Image of a pending Box waits on it', async () => {
   const { viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   viewer.show(19);
   expect(viewer.leaving.get()).toBe(true);
   expect(viewer.image.get()).toBe(18);
@@ -412,7 +410,7 @@ test('a way out waits on the pending change: kept or discarded', async () => {
   const vision = { citation: C21, link: VISION_21 };
   viewer.open(vision);
   await settle();
-  viewer.placeEntry(viewer.boxHere.get()!, START);
+  viewer.placeEntry(viewer.boxHere.get()!);
   viewer.close();
   expect(viewer.leaving.get()).toBe(true);
   expect(viewer.source.get()?.citation.id).toBe(21);
@@ -434,7 +432,7 @@ test('leaving runs at once with nothing pending, and keeping on editing runs `st
   viewer.leave(() => {
     ran.push('go');
   });
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   viewer.leave(
     () => {
       ran.push('go');
@@ -452,7 +450,7 @@ test('selecting someone else waits on the pending change, then closes', async ()
   const { state, viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   state.chart.select(2);
   expect(viewer.leaving.get()).toBe(true);
   viewer.answer('keep');
@@ -470,7 +468,7 @@ test("editing a Match's Box starts from it, and Save sends the Box", async () =>
   await settle();
   expect(viewer.boxHere.get()).toEqual(BOX);
   expect(viewer.boxPending.get()).toBe(false);
-  viewer.placeEntry(viewer.boxHere.get()!, START);
+  viewer.placeEntry(viewer.boxHere.get()!);
   expect(viewer.pending.get()).toMatchObject(placing(18));
   expect(viewer.boxPending.get()).toBe(true);
   const moved = { ...BOX, top: 0.6 };
@@ -522,7 +520,7 @@ test('a Discard needs a Box, and moving off its Image drops it', async () => {
   viewer.show(18);
   viewer.discard();
   // Editing the Box instead drops it too.
-  viewer.placeEntry(viewer.boxHere.get()!, START);
+  viewer.placeEntry(viewer.boxHere.get()!);
   expect(viewer.discarding.get()).toBe(false);
   expect(viewer.boxPending.get()).toBe(true);
 });
@@ -532,6 +530,6 @@ test('a Box drawn on another Image moves the source there', async () => {
   viewer.open(S11);
   await settle();
   viewer.show(22);
-  viewer.placeEntry(BOX, START);
+  viewer.placeEntry(BOX);
   expect(viewer.pending.get()).toMatchObject(placing(22));
 });

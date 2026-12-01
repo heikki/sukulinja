@@ -8,12 +8,10 @@ import { visionModel } from '@/client/assistant-choices';
 import { assistantOn } from '@/client/assistant-flag';
 import { ApiError } from '@/client/dataset-api';
 import type { Point, Transform } from '@/client/pan-zoom';
-import { appState, citingImage, NO_TYPED } from '@/client/state';
+import { appState } from '@/client/state';
 import type { AppState, LinkOpen } from '@/client/state';
-import { recordTyped } from '@/client/state/entry-lines';
+import { withChild } from '@/client/state/entry-people';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
-import { firstGuess } from '@/common/entry-events';
-import { plainRecord } from '@/common/record-text';
 import type { Box, PersonName } from '@/common/types';
 
 import type { Ask } from '../ask';
@@ -22,17 +20,11 @@ import { searchable } from '../person-search/choices';
 import { placesHere } from '../reminders-list/places';
 import { alsoCiting } from './also';
 import { entriesOn } from './citations';
-import {
-  pickFor,
-  placingPeople,
-  rolePickLabel,
-  startingPeople,
-  withChild
-} from './cite';
 import { scanLayerStyles } from './edit-styles';
 import { newEntryBox } from './frame';
 import type { Frame } from './frame';
 import { linkItems } from './menu';
+import { pickFor, rolePickLabel } from './role-pick';
 import { renderVolumeChange } from './volume-change';
 
 import '../ask';
@@ -152,89 +144,24 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   }
 
   // A new pending Box at `at` for the source's entry, to move and resize
-  // from there, with its Entry pane as a new Entry's starts (placeStart).
+  // from there, its Entry pane started as a placed entry's is.
   private placeBox(at: Point) {
     const box = this.newBoxAt(at);
-    if (box !== null) this.viewer.placeEntry(box, this.placeStart(box));
+    if (box !== null) this.viewer.placeEntry(box);
   }
 
   // The source's own Box to adjust, a reference's with its Entry pane.
   private editBox() {
     const box = this.viewer.boxHere.get();
-    if (box !== null) this.viewer.placeEntry(box, this.placeStart(box));
+    if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // The Entry pane a reference's entry starts with at the Box: the Event the
-  // Entry before it or the Book suggests, naming everyone citing its
-  // record in the Roles the tree gives them.
-  private placeStart(box: Box) {
-    const shown = this.viewer.volume.get();
-    const source = this.viewer.source.get();
-    const rows = this.viewer.citations.get();
-    const listed = Array.isArray(rows) ? rows : [];
-    const event =
-      shown === null
-        ? null
-        : firstGuess(shown.label, listed, {
-            image: this.viewer.image.get(),
-            box
-          });
-    if (source === null) return { event, people: [], fields: NO_TYPED };
-    const { id, recordKey } = source.citation;
-    // Its own person first: the Selected person's, unless the Volume's
-    // citations list it.
-    const own =
-      listed.find((r) => r.citation.id === id)?.personId ??
-      this.state.selected.id.get();
-    const citers = [
-      ...new Set([
-        ...(own === null ? [] : [own]),
-        ...listed
-          .filter((r) => r.citation.recordKey === recordKey)
-          .map((r) => r.personId)
-      ])
-    ];
-    const ix = this.state.chart.people.get();
-    const people = placingPeople(event, citers, ix, this.citingHere());
-    // Its dates as the record gives them, so the tree's Facts that agree
-    // are offered as theirs.
-    const { record } = source.citation;
-    const fields = recordTyped(event, record);
-    // What the Entry will say: its record's transcription, as converting
-    // it saves it.
-    const said = record === null ? '' : (plainRecord(record) ?? '');
-    return { event, people, fields, text: said };
-  }
-
-  // A pending Box at `at` for a new Entry, of the Event the Entry before
-  // it or the Volume's Book suggests, naming to start with whom that and
-  // the Selected person suggest.
+  // A pending Box at `at` for a new Entry, its Entry pane started as a new
+  // one's is.
   private newEntry(at: Point) {
     this.popup = null;
     const box = this.newBoxAt(at);
-    const shown = this.viewer.volume.get();
-    if (box === null || shown === null) return;
-    const rows = this.viewer.citations.get();
-    const event = firstGuess(shown.label, Array.isArray(rows) ? rows : [], {
-      image: this.viewer.image.get(),
-      box
-    });
-    const people = startingPeople(
-      event,
-      this.state.selected.id.get(),
-      this.state.chart.people.get(),
-      this.citingHere()
-    );
-    this.viewer.newEntry(box, event, people);
-  }
-
-  // Whose Citations already link the Image shown: not cited for again.
-  private citingHere() {
-    const rows = this.viewer.citations.get();
-    return citingImage(
-      Array.isArray(rows) ? rows : [],
-      this.viewer.image.get()
-    );
+    if (box !== null) this.viewer.newEntry(box);
   }
 
   // Whom to name in the Role (`label`): in a baptism, once its child or a
