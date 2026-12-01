@@ -7,7 +7,7 @@
 import { dateSpan, gedcomDate } from './dates';
 import { eventDates } from './entry-events';
 import type { EntryEvent, EntryFields } from './entry-events';
-import { factKindLabel } from './facts';
+import { factKindLabel, factShown } from './facts';
 import type { Years } from './types';
 
 // A Fact as the Entry is held to it; `supported` when the Entry being
@@ -264,6 +264,12 @@ export function entryPlace(fields: EntryFields, parish: string | null) {
     .join(', ');
 }
 
+// The Fact's kind, then the Fact as the person panel's Facts list shows it.
+function shownFact(kind: string, says: FactSays) {
+  const said = factShown({ ...says, address: null, value: null });
+  return said === null ? kind : `${kind} ${said}`;
+}
+
 function dateWords(date: string | null) {
   return date === null ? 'no date' : gedcomDate(date);
 }
@@ -284,25 +290,19 @@ function changeWords(was: FactSays, now: FactSays) {
   return parts.join(', ');
 }
 
-// A line as its Entry pane writes it: "Add fact: Birth 3.3.1761 at Esimerkkilä 2, …",
-// "Use as source: Christening 5.3.1761", "Keep as source: Birth 1762",
-// "Change fact: Birth 1761 → 3.3.1761", "Two Births:
-// none matches".
+// A line as its Entry pane writes it. A Fact added or supported is said as
+// the person panel's Facts list says it: "Add fact: Birth 3.3.1761 ·
+// Esimerkkilä 2, Juva", "Source for: Christening 5.3.1761". A Fact the
+// Entry supports already reads the same: its box shows that it does. A
+// change says what changes: "Change fact: Birth 1761 → 3.3.1761". Two of
+// a kind say "Two Births: none matches".
 export function offerWords(offer: Offer) {
   const kind = factKindLabel(offer.tag);
   switch (offer.action) {
-    case 'add': {
-      const { date, place } = offer.now;
-      const at = place === null ? '' : ` at ${place}`;
-      return `Add fact: ${kind} ${dateWords(date)}${at}`;
-    }
-    case 'support': {
-      const date =
-        offer.was.date === null ? '' : ` ${dateWords(offer.was.date)}`;
-      return offer.kept === true
-        ? `Keep as source: ${kind}${date}`
-        : `Use as source: ${kind}${date}`;
-    }
+    case 'add':
+      return `Add fact: ${shownFact(kind, offer.now)}`;
+    case 'support':
+      return `Source for: ${shownFact(kind, offer.was)}`;
     case 'change':
       return `Change fact: ${kind} ${changeWords(offer.was, offer.now)}`;
     case 'two':

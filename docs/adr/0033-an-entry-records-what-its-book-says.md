@@ -33,3 +33,7 @@ So far a tree came from MyHeritage with its Facts, and the app tied its Citation
 - The Role-less Entry pane shows one person's row instead of _People on this line_ and _Add person…_.
 - `books.ts` gets the burial book (_Kuolleiden ja haudattujen luettelot_).
 - Amends ADR-0022 (support at making) and ADR-0026 (what an Entry holds, its Event told by its Book).
+
+## Amended 2026-12-01
+
+Heikki (2026-12-01) asked for the lines to name the Fact as the person panel's Facts list does, with the same function, so the two can't drift apart. A line now reads "Add fact: Residence 1849–1858 · Tuorila, Wäisälä, Pieksämäki", "Source for: …" or "Change fact: …". _Use as source_ and _Keep as source_ became one _Source for_, as the box already shows whether the Entry supports the Fact.

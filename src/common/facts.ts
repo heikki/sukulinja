@@ -128,3 +128,12 @@ export function factWords(fact: {
   const said = parts.filter((x) => x !== null && x !== '');
   return said.length === 0 ? null : said.join(' · ');
 }
+
+// A Fact in words as the app shows it: as factWords says it, with a place in
+// Finland read without its "Suomi", as the app is for Finnish trees. A place
+// elsewhere keeps its country. The person panel's Facts list and the Entry
+// pane's lines both use it, so they say a Fact the same way.
+export function factShown(fact: Parameters<typeof factWords>[0]) {
+  const place = fact.place?.replace(/, (?:Suomi|Finland)$/, '') ?? null;
+  return factWords({ ...fact, place });
+}

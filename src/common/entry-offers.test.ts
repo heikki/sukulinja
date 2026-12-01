@@ -169,11 +169,11 @@ test('the place is as the book writes it, in its parish, in Finland', () => {
 test('a line is written as the Entry pane shows it', () => {
   const now = { date: '3 MAR 1761', place: 'Esimerkkilä 2, Juva, Suomi' };
   expect(offerWords({ tag: 'BIRT', action: 'add', now })).toBe(
-    'Add fact: Birth 3.3.1761 at Esimerkkilä 2, Juva, Suomi'
+    'Add fact: Birth 3.3.1761 · Esimerkkilä 2, Juva'
   );
   const was = { date: '5 MAR 1761', place: null };
   expect(offerWords({ tag: 'CHR', action: 'support', factId: 1, was })).toBe(
-    'Use as source: Christening 5.3.1761'
+    'Source for: Christening 5.3.1761'
   );
   expect(
     offerWords({
@@ -250,7 +250,9 @@ test('a Residence the line supports already, its place changed since, is kept as
     }
   ]);
   expect(offers.map(tickedFirst)).toEqual([true, false]);
-  expect(offerWords(offers[0]!)).toBe('Keep as source: Residence 1790–1796');
+  expect(offerWords(offers[0]!)).toBe(
+    'Source for: Residence 1790–1796 · Kylämaa 4, Juva'
+  );
 });
 
 test('a Fact the Entry supports that no line names, its date emptied or its kind changed, is kept to untick', () => {
