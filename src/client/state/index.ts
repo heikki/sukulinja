@@ -35,7 +35,6 @@ export type { Facts } from './facts';
 export type { Selected } from './selected';
 export { lineKey, NO_TYPED } from './entry-lines';
 export type { TypedFields } from './entry-lines';
-export { citingImage } from '@/common/entry-naming';
 export type { LinkStatus, Source, SourceGroup } from './sources';
 export type { Confirming } from './confirming';
 export type { PendingTag, PhotosFrom, PhotoViewer } from './photo-viewer';

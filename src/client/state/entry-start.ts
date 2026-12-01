@@ -32,10 +32,6 @@ export interface EntryStart {
   text: string;
 }
 
-function guess({ volume, rows, image, box }: StartAt) {
-  return firstGuess(volume, rows, { image, box });
-}
-
 // A new Entry's: naming whom the Event and the Selected person suggest,
 // but those citing the Image already.
 export function newStart(
@@ -43,7 +39,7 @@ export function newStart(
   selectedId: number | null,
   ix: FamilyIndices
 ): EntryStart {
-  const event = guess(at);
+  const event = firstGuess(at.volume, at.rows, at);
   const citing = citingHere(at.rows, at.image);
   const people = startingPeople(event, selectedId, ix, citing);
   return { event, people, fields: NO_TYPED, text: '' };
@@ -60,7 +56,7 @@ export function placeStart(
   selectedId: number | null,
   ix: FamilyIndices
 ): EntryStart {
-  const event = guess(at);
+  const event = firstGuess(at.volume, at.rows, at);
   const { id, recordKey, record } = citation;
   const own = at.rows.find((r) => r.citation.id === id)?.personId ?? selectedId;
   const citers = [

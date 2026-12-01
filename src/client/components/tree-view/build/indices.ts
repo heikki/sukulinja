@@ -22,11 +22,9 @@ export function couplePitch(ix: LayoutIndices) {
   return ix.couplePitch ?? 1;
 }
 
-export function otherSpouseOf(fam: FamilyRow, personId: number) {
-  if (fam.husband_id === personId) return fam.wife_id;
-  if (fam.wife_id === personId) return fam.husband_id;
-  return null;
-}
+import { otherSpouseOf } from '@/common/families';
+
+export { otherSpouseOf };
 
 export function isPersonKnown(
   personId: number | null,

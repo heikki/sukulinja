@@ -42,8 +42,6 @@ export type PendingChange =
   | (PendingAt & { kind: 'new'; cite: PendingCite })
   | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
 
-// Whom a Church-book reference's entry names, and of what Event, as its
-// Box is placed: the Entry pane's first guess, as for a new Entry.
 // What the pending change needs of the viewer it's in.
 export interface PendingDeps {
   api: DatasetApi;

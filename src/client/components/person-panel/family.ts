@@ -1,14 +1,11 @@
+import type { FamilyIndices } from '@/client/state/entry-people';
 import { gedcomDate } from '@/common/dates';
 import type { FamilyRow, PersonRow } from '@/common/types';
 
 import { otherSpouseOf } from '../tree-view/build/indices';
-import type { LayoutIndices } from '../tree-view/build/indices';
 import { CROSS } from '../tree-view/renderer';
 
-export type FamilyIndices = Pick<
-  LayoutIndices,
-  'persons' | 'parentFamByPerson' | 'spouseFamsByPerson'
->;
+export type { FamilyIndices };
 
 // One of the people in a household, and how they're related to the person
 // the panel is about.

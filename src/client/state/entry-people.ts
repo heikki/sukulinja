@@ -7,6 +7,7 @@ import type { InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entry-events';
 import type { EntryEvent } from '@/common/entry-events';
 import type { TreeOf } from '@/common/entry-tree';
+import { otherSpouseOf } from '@/common/families';
 
 import type { People } from './chart';
 
@@ -43,9 +44,7 @@ export function treeOf(ix: FamilyIndices): TreeOf {
   return {
     couple: (a, b) =>
       (ix.spouseFamsByPerson.get(a) ?? []).some(
-        (f) =>
-          (f.husband_id === a && f.wife_id === b) ||
-          (f.wife_id === a && f.husband_id === b)
+        (f) => otherSpouseOf(f, a) === b
       ),
     parents: (child) => {
       const family = ix.parentFamByPerson.get(child);
