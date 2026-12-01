@@ -477,7 +477,7 @@ test("editing a Match's Box starts from it, and Save sends the Box", async () =>
   viewer.setBox(moved);
   expect(viewer.boxHere.get()).toEqual(moved);
   await viewer.save();
-  expect(api.asked).toContain('mark 21 201/18 box');
+  expect(api.asked).toContain('mark 21 201/18');
 });
 
 test('a Discard waits to be saved, and takes the Box back where it is', async () => {

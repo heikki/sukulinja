@@ -96,10 +96,9 @@ export interface MemoryOptions {
 
 type MemoryDatasetApi = DatasetApi & {
   // What was asked, in order: "persons", "families", "person <id>",
-  // "links <id>", "mark <citation> <volume>/<image>" (or "<volume>" for
-  // only the Volume; " box" or " no box" when it says), "discard <citation>
-  // <volume>/<image>", "vision <citation> <model>", "uncite <citation>", "choices <citation>",
-  // "citations <volume>", "volume <volume>", "rescan <volume>", "switch
+  // "links <id>", "mark <citation> <volume>/<image>", "discard <citation>
+  // <volume>/<image>", "vision <citation> <model>", "uncite <citation>",
+  // "choices <citation>", "citations <volume>", "volume <volume>", "rescan <volume>", "switch
   // <volume>", "changes", "clear changes", "reminders", "remind person
   // <id>: <text>" (or "<volume>/<image> <file>", or "nothing"), "change reminder <id>",
   // "delete reminder <id>", "photos", "add photo <file name>", "delete
@@ -248,7 +247,7 @@ export function memoryDatasetApi(
 
     mark: async (citationId, at) =>
       await answer(
-        `mark ${citationId} ${at.volumeId}${at.image === undefined ? '' : `/${at.image}`}${at.box === undefined ? '' : at.box === null ? ' no box' : ' box'}`,
+        `mark ${citationId} ${at.volumeId}/${at.image}`,
         undefined,
         () => found(data.marks?.[citationId], 'citation not found')
       ),

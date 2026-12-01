@@ -17,14 +17,8 @@ import { AstiaError } from '../astia/astia';
 import type { Astia, Volume } from '../astia/astia';
 import type { Viewport } from '../astia/jpeg';
 import type { Parishes } from '../astia/parishes';
-import {
-  OFF_IMAGE,
-  OLD_FILMING,
-  onImage,
-  onOldFilming,
-  unknownSize
-} from '../images';
-import type { ImageSizeOf } from '../images';
+import { OLD_FILMING, onOldFilming } from '../images';
+import type { Images } from '../images';
 import type { Pins, VolumeFacts } from '../volume-facts';
 import { resolveChurchBookRef } from './pins/locate';
 import { openMarks } from './pins/marks';
@@ -39,17 +33,6 @@ import type { Fractions } from './vision/reader';
 // the Book it cites, not by where it was pinned before.
 async function byBook(pins: PinStore) {
   return { volumes: (await pins.snapshot()).volumes, references: {} };
-}
-
-// What's wrong with a Mark's entry Box, if anything.
-async function boxProblem(
-  { image, box, volumeId }: MarkTarget,
-  sizeOf: ImageSizeOf
-) {
-  if (box === undefined || box === null) return null;
-  if (image === undefined) return 'An entry box needs its Image.';
-  const size = await sizeOf({ volumeId, image });
-  return onImage(box, size) ? null : OFF_IMAGE;
 }
 
 // A reading's Box in pixels of the full-size Image.
@@ -76,18 +59,18 @@ function byYears(a: Volume, b: Volume) {
 }
 
 // A dataset's references resolved with the pins saved so far, against the
-// Astia given, each in its parish's archive. `sizeOf` tells a Box past its
-// Image's edges; without it, none is.
+// Astia given, each in its parish's archive. `images` says where a Match
+// can be saved, as where an entry can be cited.
 function openScans({
   pins,
   astia,
   parishes,
-  sizeOf = unknownSize
+  images
 }: {
   pins: PinStore;
   astia: Astia;
   parishes: Parishes;
-  sizeOf?: ImageSizeOf;
+  images: Images;
 }) {
   // Where the reference links in its parish's archive, with `snapshot`.
   async function resolveIn(ref: ChurchBookRef, snapshot: Pins) {
@@ -112,34 +95,6 @@ function openScans({
       if (err instanceof AstiaError) return { unlinked: 'astia-error' };
       throw err;
     }
-  }
-
-  // Why a Mark or Match can't be saved at the target, if it can't: the
-  // Volume's label otherwise.
-  async function refusal(
-    ref: ChurchBookRef,
-    target: MarkTarget,
-    sizeOfTarget: ImageSizeOf
-  ): Promise<{ volume: string } | { rejected: string }> {
-    const volume = (await parishVolumes(ref)).find(
-      (v) => v.id === target.volumeId
-    );
-    if (volume === undefined) {
-      return { rejected: "That Volume isn't in this parish's church books." };
-    }
-    const boxed = await boxProblem(target, sizeOfTarget);
-    if (boxed !== null) return { rejected: boxed };
-    if (await onOldFilming(astia, target.volumeId)) {
-      return { rejected: OLD_FILMING };
-    }
-    const { image } = target;
-    if (image !== undefined) {
-      const count = (await astia.volumeImages(target.volumeId)).length;
-      if (!Number.isInteger(image) || image < 1 || image > count) {
-        return { rejected: `The volume has images 1–${count}.` };
-      }
-    }
-    return { volume: volume.label };
   }
 
   async function linkedVolumes(ref: ChurchBookRef) {
@@ -236,37 +191,33 @@ function openScans({
       return { fits: fits.map(choiceOf), others: others.map(choiceOf) };
     },
 
-    // Saves a Mark, and gives the reference's links as they now resolve,
-    // with what it did.
-    async markRef(ref: ChurchBookRef, target: MarkTarget) {
-      const checked = await refusal(ref, target, sizeOf);
-      if ('rejected' in checked) return checked;
+    // Saves a Mark at a target the Citations checked citable, `volume`
+    // being its Volume's label, and gives the reference's links as they
+    // now resolve, with what it did.
+    async markRef(ref: ChurchBookRef, target: MarkTarget, volume: string) {
       const linked = (await linkedVolumes(ref)).has(target.volumeId);
-      const done = await pins.recordMark(ref, target, {
-        volume: checked.volume,
-        linked
-      });
+      const done = await pins.recordMark(ref, target, { volume, linked });
       return { resolution: await resolveRef(ref), done };
     },
 
     // Saves a Match the vision model confirmed, its Box in fractions of the
-    // Image, where a Mark could be saved: null, or why it can't be. A dry
-    // run checks it and saves nothing.
+    // Image, where its entry could be cited, in the reference's parish:
+    // null, or why it can't be. A dry run checks it and saves nothing.
     async saveMatch(
       ref: ChurchBookRef,
       match: Match,
       { dryRun = false } = {}
     ): Promise<{ rejected: string } | null> {
       const { volumeId, image } = match;
-      const size = await sizeOf({ volumeId, image });
+      const size = await images.sizeOf({ volumeId, image });
       if (size === null) {
         throw new Error(`No size for Image ${image} of Volume ${volumeId}`);
       }
       const box = inPixels(match.box, size);
-      const checked = await refusal(
-        ref,
+      const archive = parishes.archiveOf(ref.parish);
+      const checked = await images.imageToCite(
         { volumeId, image, box },
-        async () => await Promise.resolve(size)
+        archive === null ? [] : [archive]
       );
       if ('rejected' in checked) return checked;
       if (dryRun) return null;
@@ -301,9 +252,9 @@ export type Scans = ReturnType<typeof openScans>;
 // dataset, with each dataset's Marks and Matches, and its parishes.
 export function openScanFolder(
   facts: VolumeFacts,
-  options: { astia: Astia; parishes: Parishes }
+  options: { astia: Astia; parishes: Parishes; images: Images }
 ) {
-  const { astia, parishes } = options;
+  const { astia, parishes, images } = options;
 
   function pinsOf(db: Database) {
     return openPins(facts, openMarks(db));
@@ -311,12 +262,12 @@ export function openScanFolder(
 
   return {
     // A dataset's Scans, resolving with its Marks and Matches.
-    scans: (db: Database, { sizeOf }: { sizeOf?: ImageSizeOf } = {}) =>
-      openScans({ pins: pinsOf(db), astia, parishes, sizeOf }),
+    scans: (db: Database) =>
+      openScans({ pins: pinsOf(db), astia, parishes, images }),
 
     // A dataset's references, as the rest of the Citations reach them.
-    references: (db: Database, { sizeOf }: { sizeOf?: ImageSizeOf } = {}) =>
-      referencesOf(openScans({ pins: pinsOf(db), astia, parishes, sizeOf }), {
+    references: (db: Database) =>
+      referencesOf(openScans({ pins: pinsOf(db), astia, parishes, images }), {
         db,
         marks: openMarks(db)
       }),

@@ -16,6 +16,7 @@ import {
   CITED,
   citing,
   LABELS,
+  markAt,
   match,
   pinsParish,
   ref,
@@ -48,7 +49,7 @@ function open(on = cited) {
 }
 
 function at(volumeId: string, image: number): MarkTarget {
-  return { volumeId, image };
+  return { volumeId, image, box: BOX };
 }
 
 async function writePins(pins: Partial<Pins>) {
@@ -80,7 +81,7 @@ test('a Match is refused where a Mark would be', async () => {
     rejected: 'The volume has images 1–50.'
   });
   expect(await scans.saveMatch(ref(150), match('elsewhere', 4))).toEqual({
-    rejected: "That Volume isn't in this parish's church books."
+    rejected: "That Volume isn't in this tree's church books."
   });
   parish.rescan('a', 50);
   await parish.peekImages('a');
@@ -127,12 +128,12 @@ test('a dry run checks a Match and saves nothing', async () => {
 
 test('a Match never replaces a hand pin', async () => {
   const scans = open();
-  await scans.markRef(ref(150, 21), at('a', 11));
+  await markAt(scans, ref(150, 21), at('a', 11));
   await scans.saveMatch(ref(150, 21), match('a', 12));
   // Nor a Page pin saved without a `by`, which counts as by hand.
   await scans.saveMatch(ref(160, 20), match('a', 10));
   const index = ref(null);
-  await scans.markRef(index, at('b', 5));
+  await markAt(scans, index, at('b', 5));
   await scans.saveMatch(index, match('b', 6));
 
   const { volumes, references } = await scans.snapshot();
@@ -147,7 +148,7 @@ test('a Match never replaces a hand pin', async () => {
     }
   ]);
   expect(volumes.a!.records).toEqual([
-    { record: 150, image: 11, by: 'hand', fileId: 'a-f11' },
+    { record: 150, image: 11, by: 'hand', box: BOX, fileId: 'a-f11' },
     { record: 160, image: 10, by: 'vision', box: BOX, fileId: 'a-f10' }
   ]);
   expect(references[index.url]).toEqual({
@@ -155,6 +156,7 @@ test('a Match never replaces a hand pin', async () => {
     volume: LABELS.b,
     image: 5,
     by: 'hand',
+    box: BOX,
     fileId: 'b-f5'
   });
 });
@@ -162,10 +164,10 @@ test('a Match never replaces a hand pin', async () => {
 test('a hand pin replaces a Match', async () => {
   const scans = open();
   await scans.saveMatch(ref(150, 21), match('a', 11));
-  await scans.markRef(ref(150, 21), at('a', 12));
+  await markAt(scans, ref(150, 21), at('a', 12));
   const index = ref(null);
   await scans.saveMatch(index, match('b', 6));
-  await scans.markRef(index, at('b', 5));
+  await markAt(scans, index, at('b', 5));
 
   const { volumes, references } = await scans.snapshot();
   expect(volumes.a!.pages).toEqual([
@@ -179,13 +181,14 @@ test('a hand pin replaces a Match', async () => {
     }
   ]);
   expect(volumes.a!.records).toEqual([
-    { record: 150, image: 12, by: 'hand', fileId: 'a-f12' }
+    { record: 150, image: 12, by: 'hand', box: BOX, fileId: 'a-f12' }
   ]);
   expect(references[index.url]).toEqual({
     volumeId: 'b',
     volume: LABELS.b,
     image: 5,
     by: 'hand',
+    box: BOX,
     fileId: 'b-f5'
   });
 });

@@ -40,7 +40,7 @@ export function citedArchives(images: Images, everyCited: () => CitedBook[]) {
 
   // The dataset's archives, then every other parish's: where an entry
   // can be cited from, so that a tree's first Citation in a parish can be.
-  async function citable() {
+  async function citableArchives() {
     const own = await archives();
     const others = images.parishArchives().filter((a) => !own.includes(a));
     return [...own, ...others];
@@ -49,7 +49,7 @@ export function citedArchives(images: Images, everyCited: () => CitedBook[]) {
   // The title of the archive holding the Volume, among those an entry can
   // be cited from; null when none of them does, or Astia can't say.
   async function volumeArchive(volumeId: string) {
-    return await images.archiveTitleOf(volumeId, await citable());
+    return await images.archiveTitleOf(volumeId, await citableArchives());
   }
 
   // A stored Link, naming its archive as a resolved one does.
@@ -61,5 +61,11 @@ export function citedArchives(images: Images, everyCited: () => CitedBook[]) {
     return archive === null ? link : { ...link, archive };
   }
 
-  return { archives, churchBookArchives, citable, volumeArchive, withArchive };
+  return {
+    archives,
+    churchBookArchives,
+    citableArchives,
+    volumeArchive,
+    withArchive
+  };
 }

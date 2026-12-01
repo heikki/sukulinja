@@ -216,7 +216,11 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
   await selected.select(1);
   // What the server answers once the Mark is saved.
   data.links[1] = [MATTI_11, MARKED_12];
-  const resolved = await selected.mark(12, { volumeId: '201', image: 19 });
+  const resolved = await selected.mark(12, {
+    volumeId: '201',
+    image: 19,
+    box: { left: 10, top: 10, width: 100, height: 20 }
+  });
   expect(resolved).toBe(MARKED_12);
   expect([...selected.links.get()]).toEqual([
     [11, { links: [ON_18] }],
@@ -269,7 +273,11 @@ test("a refused Mark throws in the server's words", async () => {
   const selected = openSelected(dataset());
   await selected.select(1);
   const refused = await selected
-    .mark(11, { volumeId: '201', image: 2 })
+    .mark(11, {
+      volumeId: '201',
+      image: 2,
+      box: { left: 10, top: 10, width: 100, height: 20 }
+    })
     .then(() => null)
     .catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(ApiError);

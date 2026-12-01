@@ -40,6 +40,9 @@ async function cannedAssistant(
 // Juva's first rippikirja, under an id like Astia's own: the app's routes
 // take only those.
 const VOLUME = '201';
+// Where a Mark puts the record's entry.
+const BOX = { left: 10, top: 10, width: 100, height: 20 };
+const AT = { volumeId: VOLUME, image: 7, box: BOX };
 
 // Made-up people: a couple and their child.
 const GEDCOM = [
@@ -120,7 +123,7 @@ describe('the answers', () => {
   });
 
   test('a Mark answers the reference resolved again', async () => {
-    const resolved = await api.mark(1, { volumeId: VOLUME, image: 7 });
+    const resolved = await api.mark(1, AT);
     expect(resolved).toMatchObject({
       citationId: 1,
       links: [{ volumeId: VOLUME, image: 7, certainty: 'marked' }]
@@ -482,9 +485,7 @@ describe('the assistant', () => {
 describe('failing', () => {
   test("says why in the server's words", async () => {
     expect(await failure(api.person(99))).toBe('person not found');
-    expect(await failure(api.mark(9, { volumeId: VOLUME, image: 7 }))).toBe(
-      'citation not found'
-    );
+    expect(await failure(api.mark(9, AT))).toBe('citation not found');
   });
 
   test('says when Astia fails', async () => {

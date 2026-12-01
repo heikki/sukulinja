@@ -256,10 +256,13 @@ test('deleting the Box of an Entry with others in it deletes the Entry', async (
 
 test("whom the edited Entry can't name: those named, and those with another Citation linking its Image", async () => {
   const { viewer, child } = await viewing();
-  // The mother's own baptism marked on the Image too, as a confirmation
-  // beside the scan does.
+  // The mother's own baptism marked on the Image too, at another Box, as
+  // confirming a Match there does.
   const [own] = (await api!.person(2)).citations;
-  await viewer.confirm({ citation: own!, link: child.link });
+  const { link } = child;
+  if (link.precision !== 'entry') throw new Error('The Entry has a Box.');
+  const below = { ...BOX, top: BOX.top + 2 * BOX.height };
+  await viewer.confirm({ citation: own!, link: { ...link, box: below } });
   await until(() => {
     const rows = viewer.citations.get();
     return Array.isArray(rows) && rows.some((r) => r.citation.id === own!.id);

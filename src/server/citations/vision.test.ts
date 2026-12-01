@@ -64,10 +64,11 @@ function setUp() {
     return await Promise.resolve({ width: 1000, height: 800 });
   }
   const facts = openVolumeFacts(dir, { astia });
-  const folder = openScanFolder(facts, { astia, parishes });
+  const images = openImages({ astia, parishes, sizeOf });
+  const folder = openScanFolder(facts, { astia, parishes, images });
   const citations = createCitations(db, {
-    images: openImages({ astia, parishes, sizeOf }),
-    references: folder.references(db, { sizeOf }),
+    images,
+    references: folder.references(db),
     changed: () => undefined
   });
   const vision = openVision({

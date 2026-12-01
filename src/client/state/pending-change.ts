@@ -8,7 +8,7 @@ import { NO_TYPED } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import { pendingEntry } from './pending-entry';
 import type { EntryEdit, EntryForm, PendingCite } from './pending-entry';
-import { imageOf, markedIn } from './places';
+import { markedIn } from './places';
 import type { Readable, Selected } from './selected';
 import type { ImageOpen, LinkOpen } from './source-open';
 
@@ -339,18 +339,20 @@ export function pendingChange(deps: PendingDeps): Pending {
     return now?.citation ?? citation;
   }
 
-  // A confirmation moves its row, and a Page pin its neighbours', so the
-  // citations reload. The viewer follows the Link in the marked Volume only
-  // when the Mark was for its own reference.
+  // A confirmation is a Mark at the Match's Box. It moves its row, and a
+  // Page pin its neighbours', so the citations reload. The viewer follows
+  // the Link in the marked Volume only when the Mark was for its own
+  // reference.
   async function confirm(
     row: Pick<VolumeCitation, 'citation' | 'link'>,
     volumeId: string
   ) {
-    const at = imageOf(row.link);
-    if (at === null) return;
+    const match = row.link;
+    if (match.precision !== 'entry') return;
     const resolved = await selected.mark(row.citation.id, {
       volumeId,
-      image: at
+      image: match.image,
+      box: match.box
     });
     await reload(volumeId);
     const current = source.get();

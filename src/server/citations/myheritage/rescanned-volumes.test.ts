@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import type { MemoryAstia } from '../astia/memory-astia';
 import { juvaAstia, rippiCitation as citation } from '../astia/test-parish';
 import { churchBookRefOf } from './record';
-import { citing, scansOf } from './test-pins';
+import { citing, markAt, scansOf } from './test-pins';
 
 let dir = '';
 let db: Database = citing([]);
@@ -59,7 +59,7 @@ test('pins made on a filming Astia has replaced are left out', async () => {
   const astia = juvaAstia();
   const marked = citation(5000, '1790 - 1796', 12);
   const neighbour = citation(9000, '1790 - 1796', 15);
-  await scans(astia).markRef(refOf(marked), { volumeId: 'juva-1', image: 7 });
+  await markAt(scans(astia), refOf(marked), { volumeId: 'juva-1', image: 7 });
   // Counted from the Page pin the Mark saved.
   expect(await linksOf(neighbour, astia)).toEqual([
     expect.objectContaining({ image: 10, certainty: 'estimated' })
@@ -82,7 +82,7 @@ test('pins made on a filming Astia has replaced are left out', async () => {
 test("a Reference pin made on a replaced filming is left out, the Record range it set isn't", async () => {
   const astia = juvaAstia();
   const marked = citation(5000, '1790 - 1796', null);
-  await scans(astia).markRef(refOf(marked), { volumeId: 'juva-2', image: 3 });
+  await markAt(scans(astia), refOf(marked), { volumeId: 'juva-2', image: 3 });
   await rescanned(astia);
   expect(await linksOf(marked, astia)).toEqual([
     expect.objectContaining({
@@ -93,32 +93,27 @@ test("a Reference pin made on a replaced filming is left out, the Record range i
   ]);
 });
 
-test('a Volume found re-scanned is read-only until switched', async () => {
+test('a Discard on a Volume found re-scanned is refused until switched', async () => {
   const astia = juvaAstia();
   const marked = citation(5000, '1790 - 1796', 12);
   const app = scans(astia);
-  await app.markRef(refOf(marked), { volumeId: 'juva-1', image: 7 });
+  await markAt(app, refOf(marked), { volumeId: 'juva-1', image: 7 });
   astia.rescan('juva-1', 20);
   // Not known yet: a change still goes through.
   expect(
-    await app.markRef(refOf(marked), { volumeId: 'juva-1', image: 8 })
+    await markAt(app, refOf(marked), { volumeId: 'juva-1', image: 8 })
   ).toHaveProperty('resolution.links');
   await astia.peekImages('juva-1');
   const refused = {
     rejected:
       'Astia has re-scanned this Volume. It can be changed once switched to the new filming.'
   };
-  expect(
-    await app.markRef(refOf(marked), { volumeId: 'juva-1', image: 9 })
-  ).toEqual(refused);
-  expect(await app.markRef(refOf(marked), { volumeId: 'juva-1' })).toEqual(
-    refused
-  );
+  // A Mark is refused where it's checked citable (images.ts).
   expect(
     await app.discardRef(refOf(marked), { volumeId: 'juva-1', image: 8 })
   ).toEqual(refused);
   await astia.refreshImages('juva-1');
   expect(
-    await app.markRef(refOf(marked), { volumeId: 'juva-1', image: 9 })
+    await markAt(app, refOf(marked), { volumeId: 'juva-1', image: 9 })
   ).toHaveProperty('resolution.links');
 });

@@ -141,17 +141,6 @@ test('a hand Mark at the entry converts every citation of the record', async () 
   expect(citations.uncite(1)).toMatchObject({ citation: { id: 1 } });
 });
 
-test('a Mark at the Image only leaves the reference as it is', async () => {
-  const { db, citations } = dataset();
-  await citations.mark(1, { volumeId: 'juva-1', image: 13, box: null });
-  expect(rows(db).map((r) => [r.link_image, r.in_entry])).toEqual([
-    [13, 0],
-    [13, 0],
-    [null, 0]
-  ]);
-  expect(citations.ofPerson(1)).toMatchObject([{ entryId: null }]);
-});
-
 test('confirming a Match converts it', async () => {
   const { db, citations } = dataset();
   db.run(
@@ -162,7 +151,7 @@ test('confirming a Match converts it', async () => {
      WHERE id = 3`,
     [VOLUMES['juva-1']]
   );
-  await citations.mark(3, { volumeId: 'juva-1', image: 13 });
+  await citations.mark(3, { volumeId: 'juva-1', image: 13, box: BOX });
   expect(rows(db).at(-1)).toMatchObject({
     source: VOLUMES['juva-1'],
     link_image: 13,

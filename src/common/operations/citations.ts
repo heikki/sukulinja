@@ -48,14 +48,12 @@ function isPages(value: unknown): value is number[] {
   );
 }
 
-// Where a Mark says the record is, in any Volume of the parish: on an
-// Image, or only somewhere in the Volume. On an Image, `box` is where the
-// entry is drawn, in pixels of the full-size Image, null for none; left
-// out, a Match's Box on that Image is kept, as confirming one does.
+// Where a Mark says the record's entry is: its Box on an Image, in pixels
+// of the full-size Image. Confirming a Match gives the Match's Box.
 export interface MarkTarget {
   volumeId: string;
-  image?: number;
-  box?: Box | null;
+  image: number;
+  box: Box;
 }
 
 // Where a Box is: on an Image of a Volume.
@@ -64,15 +62,12 @@ export interface BoxAt {
   image: number;
 }
 
-// `{ volumeId, image, box? }`, or `{ volumeId }` for only the Volume; `box`
-// null for none.
+// `{ volumeId, image, box }`.
 function markTargetOf(value: unknown): MarkTarget | null {
   const fields = fieldsOf(value);
   if (fields === null || !isName(fields.volumeId)) return null;
   const { volumeId, image, box } = fields;
-  if (image === undefined) return box === undefined ? { volumeId } : null;
   if (!isInteger(image)) return null;
-  if (box === undefined || box === null) return { volumeId, image, box };
   const drawn = boxOf(box);
   return drawn === null ? null : { volumeId, image, box: drawn };
 }
@@ -94,7 +89,7 @@ export const CITATION_OPERATIONS = {
 
   // Saves a Mark: the reference's Links, resolved again.
   mark: answers<{ citationId: number; at: MarkTarget }, CitationLinks>(
-    '{ citationId, at: { volumeId, image?, box? } }',
+    '{ citationId, at: { volumeId, image, box } }',
     ({ citationId, at }) => {
       const target = markTargetOf(at);
       return isId(citationId) && target !== null

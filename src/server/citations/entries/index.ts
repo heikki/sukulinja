@@ -57,7 +57,7 @@ interface EntryDeps<R> {
   made: ReturnType<typeof openAppCitations>;
   images: Images;
   // The archives an Image may be cited from.
-  citable: () => Promise<string[]>;
+  citableArchives: () => Promise<string[]>;
   // The Citations linking into the Volume, as the Scan viewer lists them.
   inVolume: (volumeId: string) => Promise<VolumeCitation[]>;
   volumeArchive: (volumeId: string) => Promise<string | null>;
@@ -110,7 +110,14 @@ function saved<T>(db: Database, save: () => T): T | Refused {
 }
 
 export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
-  const { made, images, citable, inVolume, volumeArchive, personExists } = deps;
+  const {
+    made,
+    images,
+    citableArchives,
+    inVolume,
+    volumeArchive,
+    personExists
+  } = deps;
   const { tree, newcomers, changed, listed, uncite } = deps;
   const stored = openEntries(db);
 
@@ -228,7 +235,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     if (at.volumeId !== entry.volumeId) {
       return { rejected: 'An entry stays in its Volume.' };
     }
-    const checked = await images.imageToCite(at, await citable());
+    const checked = await images.imageToCite(at, await citableArchives());
     if ('rejected' in checked) return checked;
     return { ...at, ...checked };
   }
@@ -298,7 +305,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     if (replacing === null || 'rejected' in replacing) return replacing;
     const fresh = newcomersRefusal(at.event, people, at.newcomers ?? []);
     if (fresh !== null) return { rejected: fresh };
-    const checked = await images.imageToCite(at, await citable());
+    const checked = await images.imageToCite(at, await citableArchives());
     if ('rejected' in checked) return checked;
     const replaced = replacing.entry;
     const refused = await refusal(at, at.event, people, replaced);

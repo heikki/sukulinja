@@ -67,12 +67,13 @@ const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
 // A Match of the record on Image 9 of juva-1, saved as the vision
 // pass saves it, from another process: the app isn't told.
-function visionSaved(record: number) {
+function visionSaved(record: number, fileId?: string) {
   const other = openDb(join(dir, 'db.sqlite'));
   openMarks(other).write(`record ${record}`, {
     volumeId: 'juva-1',
     volume: 'I Aa:1',
     image: 9,
+    ...(fileId === undefined ? {} : { fileId }),
     box: BOX,
     by: 'vision'
   });
@@ -259,14 +260,14 @@ test('a Mark is saved, and the scan lines show it', async () => {
   ]);
 
   expect(
-    await citations.mark(1, { volumeId: 'juva-1', image: 7 })
+    await citations.mark(1, { volumeId: 'juva-1', image: 7, box: BOX })
   ).toMatchObject({
     resolution: {
       links: [
         {
           volumeId: 'juva-1',
           image: 7,
-          precision: 'image',
+          precision: 'entry',
           certainty: 'marked'
         }
       ]
@@ -276,7 +277,7 @@ test('a Mark is saved, and the scan lines show it', async () => {
   const [line] = await linesOf(citations.linksOf(1));
   expect(line).toMatchObject({
     citationId: 1,
-    links: [{ image: 7, precision: 'image', certainty: 'marked' }]
+    links: [{ image: 7, precision: 'entry', certainty: 'marked' }]
   });
 });
 
@@ -286,14 +287,20 @@ test('a Mark needs a church-book Citation and an Image in the Volume', async () 
     cite(1, { page: null, text: 'Family bible' })
   ]);
 
-  expect(await citations.mark(99, { volumeId: 'juva-1', image: 7 })).toBeNull();
-  expect(await citations.mark(2, { volumeId: 'juva-1', image: 7 })).toBeNull();
-  expect(await citations.mark(1, { volumeId: 'juva-1', image: 21 })).toEqual({
+  expect(
+    await citations.mark(99, { volumeId: 'juva-1', image: 7, box: BOX })
+  ).toBeNull();
+  expect(
+    await citations.mark(2, { volumeId: 'juva-1', image: 7, box: BOX })
+  ).toBeNull();
+  expect(
+    await citations.mark(1, { volumeId: 'juva-1', image: 21, box: BOX })
+  ).toEqual({
     rejected: 'The volume has images 1–20.'
   });
   expect(
-    await citations.mark(1, { volumeId: 'elsewhere-1', image: 1 })
-  ).toEqual({ rejected: "That Volume isn't in this parish's church books." });
+    await citations.mark(1, { volumeId: 'elsewhere-1', image: 1, box: BOX })
+  ).toEqual({ rejected: "That Volume isn't in this tree's church books." });
 });
 
 // ---------------------------------------------------------------- a Volume's
@@ -389,7 +396,7 @@ test('Citations of one record share a markKey, whatever their URL', async () => 
   ]);
 });
 
-test('a Mark shows in the next answer, dropping the vision box', async () => {
+test('a Mark shows in the next answer, at its Box', async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12))
   ]);
@@ -406,27 +413,27 @@ test('a Mark shows in the next answer, dropping the vision box', async () => {
     box: BOX
   });
 
-  await citations.mark(1, { volumeId: 'juva-1', image: 10 });
+  await citations.mark(1, { volumeId: 'juva-1', image: 10, box: BOX });
   const [row] = await citations.inVolume('juva-1');
   expect(row!.link).toMatchObject({
     image: 10,
-    precision: 'image',
+    precision: 'entry',
     certainty: 'marked'
   });
-  expect(boxOf(row!)).toBeNull();
+  expect(boxOf(row!)).toEqual(BOX);
 });
 
 test("a Volume switched to Astia's new filming resolves anew", async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12))
   ]);
-  await citations.mark(1, { volumeId: 'juva-1', image: 10 });
+  visionSaved(5001, 'juva-1-f9');
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
-    { personId: 1, image: 10, at: 'marked image' }
+    { personId: 1, image: 9, at: 'match entry' }
   ]);
   astia.rescan('juva-1', 20);
   await astia.refreshImages('juva-1');
-  // The Mark was made on the filming replaced.
+  // The Match was made on the filming replaced.
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
     { personId: 1, image: 12, at: 'estimated image' }
   ]);
@@ -456,18 +463,18 @@ test('a Volume in none of the parishes cited has no one in it', async () => {
   expect(await citations.inVolume('elsewhere-1')).toEqual([]);
 });
 
-test("a Church-book reference can be deleted; the record's Mark stays with the others citing it", async () => {
+test("a Church-book reference can be deleted; the record's Match stays with the others citing it", async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12)),
     cite(2, rippiCitation(5001, '1790 - 1796', 12)),
     cite(3, rippiCitation(5002, '1790 - 1796', 4))
   ]);
-  await citations.mark(1, { volumeId: 'juva-1', image: 18 });
+  visionSaved(5001);
   const marked = placesOf(await citations.inVolume('juva-1'));
   expect(marked).toContainEqual({
     personId: 2,
-    image: 18,
-    at: 'marked image'
+    image: 9,
+    at: 'match entry'
   });
 
   expect(citations.uncite(1)).toMatchObject({

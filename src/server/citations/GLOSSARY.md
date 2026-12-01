@@ -138,11 +138,11 @@ How far down a Link points: the **entry** on its Image (where on the Image, its 
 **Certainty**:
 Who says where a Link points, most trusted first:
 
-- **Marked** — a person, with a Mark: at the entry, the Image, or only the Volume.
+- **Marked** — a person, with a Mark, always at the entry (ADR-0040).
 - **Match** — the vision model, at the entry: a suggestion, to confirm or correct with a Mark.
 - **Estimate** — a count: the Image counted from the Volume's nearest Page pins or, failing any, guessed from the Book's usual numbering; or only the Volume, chosen by the Book's years or a Record range. Counted from Page pins it's usually right; guessed, often a few Images off.
 
-Not every pair occurs: a person may stop at any Precision, the vision model only saves an entry, and a count never reaches one. A Link is named by its Certainty alone, however far down it points: Marked, Match or Estimate.
+Not every pair occurs: a person and the vision model only save an entry, and a count never reaches one. A Link is named by its Certainty alone, however far down it points: Marked, Match or Estimate.
 
 A Church-book reference whose Volume can't be told apart has several candidate Volumes: it is **Split**.
 _Avoid_: method, scan method (they said how a link was found, not how far to trust it); exact (that's Precision's job).
@@ -150,7 +150,7 @@ _Avoid_: method, scan method (they said how a link was found, not how far to tru
 ### Pins
 
 **Pin**:
-Something known to be in a Volume, and on which Image: a page, a record, or one reference (which may be pinned to the Volume alone). Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Marks and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
+Something known to be in a Volume, and on which Image: a page, a record, or one reference. Page pins and Record ranges are facts about Volumes, saved in the data folder and shared by every dataset; none ship with the app, so an estimate starts from the reference alone. Record pins and Reference pins are a dataset's Marks and Matches, kept in its citations (ADR-0013) and read as pins when a Link is resolved. A pin on an Image keeps the Image's file id, so it holds for one filming: after a **Re-scan** it's **stale**, left out as if never saved, with its Box, until the page or record is pinned again. Record ranges and villages aren't about Images, and stay.
 _Avoid_: correction, anchor (alone), placement.
 
 **Volume facts**:
@@ -179,11 +179,11 @@ One Church-book reference known to be in a Volume, and on which Image when known
 _Avoid_: placement.
 
 **Mark**:
-Saying by hand, in the Scan viewer, which Image a Church-book reference's record is on, or only which Volume. It's written into every citation of the record (by its Record number, or by the reference's URL for one without): on an Image, its Link holds the Image, its page staying the reference's. A cited page found in a Volume the reference already links also becomes a Page pin; a reference with neither a Record number nor a Box then needs no Link of its own. A Mark may also say where on the Image the entry is, its **Box**, drawn by hand. Confirming a **Match** is a Mark too, and keeps where the model said the entry is. A Mark at the entry, with its Box, is a **Conversion** of every citation of the record.
+Saying by hand, in the Scan viewer, where a Church-book reference's record is: its entry's **Box** on an Image, drawn by placing the reference. Always at the entry (ADR-0040), so it's a **Conversion** of every citation of the record. It's written into every citation of the record (by its Record number, or by the reference's URL for one without), its page staying the reference's until converted. A cited page found in a Volume the reference already links also becomes a Page pin. Confirming a **Match** is a Mark too, at the model's Box. Where it can be saved is asked as for any Citation of an Image (`imageToCite`): any parish's Volume, not only the reference's own.
 _Avoid_: correction (the link it replaces is often not wrong, only less exact).
 
 **Conversion**:
-Turning a Church-book reference Marked at the entry, with its Box, into a Citation of its Image, as if made in the app: it cites the Volume's source, its text is the record's transcription as plain lines, its page the Image's address, and its Entry keeps the page number or date the reference gave (ADR-0039). A Citation made in the app is never a Church-book reference. Every citation of the record converts together. A converted Citation is no **Record pin** (ADR-0039), and can be deleted like any Citation (ADR-0021).
+Turning a Church-book reference Marked, with its Box, into a Citation of its Image, as if made in the app: it cites the Volume's source, its text is the record's transcription as plain lines, its page the Image's address, and its Entry keeps the page number or date the reference gave (ADR-0039). A Citation made in the app is never a Church-book reference. Every citation of the record converts together. A converted Citation is no **Record pin** (ADR-0039), and can be deleted like any Citation (ADR-0021).
 _Avoid_: migration (that's the one-off script).
 
 **Discard**:
@@ -217,7 +217,7 @@ Searching the scans for a Church-book reference with the **Reader**, and saving 
 Finding the person's name on the Image a search landed on, or on the Images around it. Only a confirmed match is saved.
 
 **Match**:
-A link the vision model wrote into the citations of a record after a Confirmation, always with where the entry is, and the Link it gives: a suggestion, ranked above an estimate. The citations keep their original page. A match with no entry found isn't saved. Confirming it from its Box's menu in the Scan viewer is a Mark, which makes the Link Marked at the entry.
+A link the vision model wrote into the citations of a record after a Confirmation, always with where the entry is, and the Link it gives: a suggestion, ranked above an estimate. The citations keep their original page. A match with no entry found isn't saved. Confirming it from its Box's menu in the Scan viewer is a Mark at its Box.
 _Avoid_: Vision Match (that's the search), suggestion (as names).
 
 **Same scan** / **Different photograph**:

@@ -15,6 +15,7 @@ import {
   CITED,
   citing,
   LABELS,
+  markAt,
   match,
   pinsParish,
   ref,
@@ -47,7 +48,7 @@ function open(on = cited) {
 }
 
 function at(volumeId: string, image: number): MarkTarget {
-  return { volumeId, image };
+  return { volumeId, image, box: BOX };
 }
 
 function spot(volumeId: string, image: number): BoxAt {
@@ -117,7 +118,7 @@ test('a Mark is written into every citation of the record, which then cites the 
   );
   const scans = open(three);
   expect(
-    await scans.markRef(ref(150, 21), { ...at('a', 11), box: BOX })
+    await markAt(scans, ref(150, 21), { ...at('a', 11), box: BOX })
   ).toMatchObject({
     resolution: { links: [{ image: 11 }] },
     done: { confirmed: false, citations: 3 }
@@ -160,10 +161,10 @@ test('a Mark is written into every citation of the record, which then cites the 
   three.close();
 });
 
-test('a Match keeps its page, and a Mark of only the Volume too', async () => {
+test('a Match keeps its page, and a Mark too', async () => {
   const scans = open();
   await scans.saveMatch(ref(150), match('a', 11));
-  await scans.markRef(ref(160), { volumeId: 'b' });
+  await markAt(scans, ref(160), at('b', 4));
   expect(
     cited
       .query(
@@ -188,9 +189,9 @@ test('a Match keeps its page, and a Mark of only the Volume too', async () => {
 
 test('a Mark of a page in a linked Volume saves a hand Page pin and Record pin', async () => {
   const scans = open();
-  await scans.markRef(ref(150, 21), at('a', 11));
+  await markAt(scans, ref(150, 21), at('a', 11));
   // Marking page 21 again moves it rather than adding a second claim.
-  await scans.markRef(ref(150, 21), at('a', 12));
+  await markAt(scans, ref(150, 21), at('a', 12));
 
   const a = (await scans.snapshot()).volumes.a!;
   expect(a.pages).toEqual([
@@ -204,7 +205,7 @@ test('a Mark of a page in a linked Volume saves a hand Page pin and Record pin',
     }
   ]);
   expect(a.records).toEqual([
-    { record: 150, image: 12, by: 'hand', fileId: 'a-f12' }
+    { record: 150, image: 12, by: 'hand', box: BOX, fileId: 'a-f12' }
   ]);
 });
 
@@ -212,7 +213,7 @@ test('a Volume numbered by page takes both pages of an Image', async () => {
   await writeBase(dir, {});
   const scans = open();
   const lasten = { ...ref(null, 40), kind: 'lasten' as const };
-  await scans.markRef(lasten, at('c', 5));
+  await markAt(scans, lasten, at('c', 5));
   expect((await scans.snapshot()).volumes.c?.pages).toEqual([
     {
       image: 5,
@@ -224,29 +225,31 @@ test('a Volume numbered by page takes both pages of an Image', async () => {
   ]);
 });
 
-test('a Mark outside the linked Volumes saves a Reference pin, which a linked Mark takes back', async () => {
+test('a Mark outside the linked Volumes saves only a Reference pin, and in one a Page pin too', async () => {
   const scans = open();
   const page = ref(null, 21);
-  await scans.markRef(page, at('b', 3));
+  await markAt(scans, page, at('b', 3));
   expect((await scans.snapshot()).references).toEqual({
     [page.url]: {
       volumeId: 'b',
       volume: LABELS.b,
       image: 3,
       by: 'hand',
+      box: BOX,
       fileId: 'b-f3'
     }
   });
-  await scans.markRef(page, at('a', 11));
+  expect((await scans.snapshot()).volumes.b).toBeUndefined();
+  await markAt(scans, page, at('a', 11));
   const { volumes, references } = await scans.snapshot();
-  expect(references).toEqual({});
+  expect(references[page.url]).toMatchObject({ volumeId: 'a', image: 11 });
   expect(volumes.a!.pages.map((p) => p.image)).toEqual([10, 11]);
 });
 
-test('confirming a Match by hand keeps its Box', async () => {
+test('confirming a Match is a Mark at its Box', async () => {
   const scans = open();
   await scans.saveMatch(ref(150), match('a', 11));
-  await scans.markRef(ref(150, 21), at('a', 11));
+  await markAt(scans, ref(150, 21), at('a', 11));
   expect((await scans.snapshot()).volumes.a!.records).toEqual([
     { record: 150, image: 11, by: 'hand', box: BOX, fileId: 'a-f11' }
   ]);
@@ -256,7 +259,7 @@ const DRAWN = { left: 200, top: 600, width: 400, height: 40 };
 
 test('a Mark with a Box saves it on the Record pin', async () => {
   const scans = open();
-  await scans.markRef(ref(150, 21), { ...at('a', 11), box: DRAWN });
+  await markAt(scans, ref(150, 21), { ...at('a', 11), box: DRAWN });
   expect((await scans.snapshot()).volumes.a!.records).toEqual([
     { record: 150, image: 11, by: 'hand', box: DRAWN, fileId: 'a-f11' }
   ]);
@@ -265,7 +268,7 @@ test('a Mark with a Box saves it on the Record pin', async () => {
 test('a Mark with a Box of a reference with no record id saves it on the Reference pin', async () => {
   const scans = open();
   const index = ref(null);
-  await scans.markRef(index, { ...at('b', 5), box: DRAWN });
+  await markAt(scans, index, { ...at('b', 5), box: DRAWN });
   expect((await scans.snapshot()).references[index.url]).toEqual({
     volumeId: 'b',
     volume: LABELS.b,
@@ -279,7 +282,7 @@ test('a Mark with a Box of a reference with no record id saves it on the Referen
 test('a page marked with a Box and no record id keeps the Box on a Reference pin beside the Page pin', async () => {
   const scans = open();
   const page = ref(null, 21);
-  await scans.markRef(page, { ...at('a', 11), box: DRAWN });
+  await markAt(scans, page, { ...at('a', 11), box: DRAWN });
   const { volumes, references } = await scans.snapshot();
   expect(volumes.a!.pages.map((p) => p.image)).toEqual([10, 11]);
   expect(references[page.url]).toEqual({
@@ -290,21 +293,14 @@ test('a page marked with a Box and no record id keeps the Box on a Reference pin
     box: DRAWN,
     fileId: 'a-f11'
   });
-  // Marked again without one, only the Page pin is left.
-  await scans.markRef(page, { ...at('a', 11), box: null });
-  expect((await scans.snapshot()).references).toEqual({});
 });
 
-test("a drawn Box replaces a Match's, and none drops it", async () => {
+test("a drawn Box replaces a Match's", async () => {
   const scans = open();
   await scans.saveMatch(ref(150), match('a', 11));
-  await scans.markRef(ref(150, 21), { ...at('a', 11), box: DRAWN });
+  await markAt(scans, ref(150, 21), { ...at('a', 11), box: DRAWN });
   expect((await scans.snapshot()).volumes.a!.records).toEqual([
     { record: 150, image: 11, by: 'hand', box: DRAWN, fileId: 'a-f11' }
-  ]);
-  await scans.markRef(ref(150, 21), { ...at('a', 11), box: null });
-  expect((await scans.snapshot()).volumes.a!.records).toEqual([
-    { record: 150, image: 11, by: 'hand', fileId: 'a-f11' }
   ]);
 });
 
@@ -312,7 +308,7 @@ test("a drawn Box replaces a Match's, and none drops it", async () => {
 
 test("discarding a Mark's Box takes its pins back, leaving the Page pin", async () => {
   const scans = open();
-  await scans.markRef(ref(150, 21), { ...at('a', 11), box: DRAWN });
+  await markAt(scans, ref(150, 21), { ...at('a', 11), box: DRAWN });
   expect(await scans.discardRef(ref(150, 21), spot('a', 11))).toMatchObject({
     resolution: { links: [{ certainty: 'estimated' }] },
     done: { match: false }
@@ -322,7 +318,7 @@ test("discarding a Mark's Box takes its pins back, leaving the Page pin", async 
   expect(volumes.a!.pages.map((p) => p.image)).toEqual([10, 11]);
   expect(references).toEqual({});
   const index = ref(null);
-  await scans.markRef(index, { ...at('b', 5), box: DRAWN });
+  await markAt(scans, index, { ...at('b', 5), box: DRAWN });
   expect(await scans.discardRef(index, spot('b', 5))).toHaveProperty(
     'resolution.links'
   );
@@ -343,19 +339,18 @@ test('discarding a Match only undoes it: it may be saved there again', async () 
   ]);
 });
 
-test('a Discard finds no Box elsewhere, nor on a Mark without one', async () => {
+test('a Discard finds no Box elsewhere', async () => {
   const scans = open();
-  const none = { rejected: 'There is no box there to discard.' };
   await scans.saveMatch(ref(150), match('a', 11));
-  expect(await scans.discardRef(ref(150), spot('a', 12))).toEqual(none);
-  await scans.markRef(ref(160, 21), at('a', 11));
-  expect(await scans.discardRef(ref(160, 21), spot('a', 11))).toEqual(none);
-  expect((await scans.snapshot()).volumes.a!.records).toHaveLength(2);
+  expect(await scans.discardRef(ref(150), spot('a', 12))).toEqual({
+    rejected: 'There is no box there to discard.'
+  });
+  expect((await scans.snapshot()).volumes.a!.records).toHaveLength(1);
 });
 
 test('a Citation converted from a reference is no pin, and no Mark writes to it', async () => {
   const two = citing([ref(150).url, ref(160).url], join(dir, 'two.sqlite'));
-  await open(two).markRef(ref(150, 21), { ...at('a', 11), box: BOX });
+  await markAt(open(two), ref(150, 21), { ...at('a', 11), box: BOX });
   // Converted (ADR-0016): it cites an Entry.
   two.run(
     `INSERT INTO entries (id, volume_id, volume, image, file_id, box_left,
@@ -370,7 +365,7 @@ test('a Citation converted from a reference is no pin, and no Mark writes to it'
   const { volumes } = await scans.snapshot();
   const pins = (volumes.a?.records ?? []).map((r) => [r.record, r.image]);
   expect(pins).not.toContainEqual([150, 11]);
-  await scans.markRef(ref(150, 21), { ...at('a', 12), box: BOX });
+  await markAt(scans, ref(150, 21), { ...at('a', 12), box: BOX });
   const row = two
     .query(`SELECT link_image FROM ${CITATIONS_READ} WHERE id = 1`)
     .get();

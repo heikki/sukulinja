@@ -86,7 +86,12 @@ export function openCitations(root: string, options: Options) {
     return await storage.images.sizeOf(at);
   }
   const parishes = options.parishes ?? openParishes(root);
-  const images = openImages({ astia, parishes, sizeOf });
+  const images = openImages({
+    astia,
+    parishes,
+    sizeOf,
+    kept: async (at) => await storage.images.citable(at)
+  });
   const personBooks = openPersonBooks({ astia, parishes });
   // The Volumes' facts, kept in the offload folder too.
   const facts = openVolumeFacts(root, {
@@ -95,7 +100,7 @@ export function openCitations(root: string, options: Options) {
     parishes: () => parishes.archives()
   });
   void facts.syncFolder().catch(() => undefined);
-  const folder = openScanFolder(facts, { astia, parishes });
+  const folder = openScanFolder(facts, { astia, parishes, images });
   // One queue for every search, so they don't hammer Astia together.
   const visionImage = pacedImages(storage.images);
   // Readings are kept on disk, so the same question isn't asked twice.
@@ -120,7 +125,7 @@ export function openCitations(root: string, options: Options) {
   function citationsOf(db: Database) {
     let citations = made.get(db);
     if (citations === undefined) {
-      const references = folder.references(db, { sizeOf });
+      const references = folder.references(db);
       citations = createCitations(db, {
         images,
         references,
@@ -248,8 +253,7 @@ export function openCitations(root: string, options: Options) {
             ),
           locateVolume: (volumeId, volume, model) =>
             vision.locateVolume(citations, { volumeId, volume }, model),
-          pages: facts,
-          citable: async (at) => await storage.images.citable(at)
+          pages: facts
         }),
         // The dataset's Book list, and adding and taking off Volumes.
         bookList,

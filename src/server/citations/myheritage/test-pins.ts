@@ -10,12 +10,14 @@ import type { Astia } from '../astia/astia';
 import { memoryAstia } from '../astia/memory-astia';
 import { memoryParishes } from '../astia/parishes';
 import type { Parishes } from '../astia/parishes';
-import { JUVA } from '../astia/test-parish';
+import { JUVA, VOLUMES } from '../astia/test-parish';
+import { openImages } from '../images';
 import type { ImageSizeOf } from '../images';
 import type { Pins } from '../volume-facts';
 import { openVolumeFacts } from '../volume-facts';
 import type { ChurchBookRef } from './record';
 import { openScanFolder } from './scans';
+import type { Scans } from './scans';
 import type { Match } from './vision/matcher';
 
 // In pixels of the full-size Image.
@@ -83,11 +85,12 @@ interface FolderOptions {
 // The scans of a data folder, over its Volume facts.
 export function scanFolder(
   folder: string,
-  { astia, parishes = memoryParishes() }: FolderOptions
+  { astia, parishes = memoryParishes(), sizeOf }: FolderOptions
 ) {
   return openScanFolder(openVolumeFacts(folder, { astia }), {
     astia,
-    parishes
+    parishes,
+    images: openImages({ astia, parishes, sizeOf })
   });
 }
 
@@ -97,7 +100,7 @@ export function scansOf(
   db: ReturnType<typeof openDb>,
   options: FolderOptions
 ) {
-  return scanFolder(folder, options).scans(db, { sizeOf: options.sizeOf });
+  return scanFolder(folder, options).scans(db);
 }
 
 // A dataset's references, as the rest of the Citations reach them.
@@ -106,9 +109,7 @@ export function referencesFor(
   db: ReturnType<typeof openDb>,
   options: FolderOptions
 ) {
-  return scanFolder(folder, options).references(db, {
-    sizeOf: options.sizeOf
-  });
+  return scanFolder(folder, options).references(db);
 }
 
 // A Match the vision model confirmed at BOX, on an Image of SIZE.
@@ -175,4 +176,18 @@ export const BASE: Pins['volumes'] = {
 export async function writeBase(folder: string, volumes = BASE) {
   const pins: Pins = { volumes, references: {} };
   await Bun.write(join(folder, 'pins.local.json'), JSON.stringify(pins));
+}
+
+// Saves a Mark through the Scans at `target`, at BOX unless it gives a
+// Box, as the Citations do once they've checked it citable: in the
+// Volume as LABELS or Juva's test parish names it.
+export async function markAt(
+  scans: Scans,
+  book: ChurchBookRef,
+  target: { volumeId: string; image: number; box?: Box }
+) {
+  const { volumeId, image, box = BOX } = target;
+  const labels: Record<string, string> = { ...LABELS, ...VOLUMES };
+  const label = labels[volumeId] ?? volumeId;
+  return await scans.markRef(book, { volumeId, image, box }, label);
 }

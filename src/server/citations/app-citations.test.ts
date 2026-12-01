@@ -20,7 +20,8 @@ import { memoryParishes } from './astia/parishes';
 import { juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations } from './citations';
 import { CITATIONS_READ } from './entries';
-import { openImages } from './images';
+import { OFFLOADED, openImages } from './images';
+import type { ImageKept } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
 let dir = '';
@@ -62,8 +63,9 @@ function placesOf(rows: VolumeCitation[] | null) {
 }
 
 // A dataset of the citations given, numbered from 1 in order, with a
-// person for each id up to `people`, and Images 1000×800 pixels.
-function withPeople(cited: Cited[], people = 3) {
+// person for each id up to `people`, and Images 1000×800 pixels, each
+// kept here unless `kept` says.
+function withPeople(cited: Cited[], people = 3, kept?: ImageKept) {
   const db = openDb(join(dir, 'db.sqlite'));
   for (let id = 1; id <= people; id += 1) {
     db.run('INSERT INTO persons (id, xref) VALUES (?, ?)', [id, `@I${id}@`]);
@@ -79,7 +81,12 @@ function withPeople(cited: Cited[], people = 3) {
     return await Promise.resolve({ width: 1000, height: 800 });
   }
   const references = referencesFor(dir, db, { astia, sizeOf });
-  const images = openImages({ astia, parishes: memoryParishes(), sizeOf });
+  const images = openImages({
+    astia,
+    parishes: memoryParishes(),
+    sizeOf,
+    kept
+  });
   return { db, citations: createCitations(db, { images, references }) };
 }
 
@@ -530,4 +537,25 @@ test("a Citation of a baptism keeps the person's Role in the entry, and refuses 
   expect(await citeFor(citations, 3, { ...entry(13), role: 'CHIL' })).toEqual(
     refused
   );
+});
+
+test("an Image an offloaded Volume doesn't keep is cited neither by a new Entry nor by a Mark", async () => {
+  async function notKept({ image }: { image: number }) {
+    return await Promise.resolve(image !== 13);
+  }
+  const { citations } = withPeople(
+    [cite(1, rippiCitation(5001, '1790 - 1796', 12))],
+    3,
+    notKept
+  );
+  expect(await citeFor(citations, 2, { ...entry(13), role: null })).toEqual({
+    rejected: OFFLOADED
+  });
+  expect(
+    await citations.mark(1, { volumeId: 'juva-1', image: 13, box: BOX })
+  ).toEqual({ rejected: OFFLOADED });
+  // One it keeps is cited.
+  expect(
+    await citations.mark(1, { volumeId: 'juva-1', image: 14, box: BOX })
+  ).toHaveProperty('resolution');
 });

@@ -326,8 +326,13 @@ export function createCitations<R extends BookRef>(
     });
   }
 
-  const { archives, churchBookArchives, citable, volumeArchive, withArchive } =
-    citedArchives(images, everyCited);
+  const {
+    archives,
+    churchBookArchives,
+    citableArchives,
+    volumeArchive,
+    withArchive
+  } = citedArchives(images, everyCited);
 
   // The Citations of Images in the Volume, with no Church-book reference.
   async function storedIn(volumeId: string) {
@@ -443,7 +448,7 @@ export function createCitations<R extends BookRef>(
   const entries = createEntries(db, {
     made,
     images,
-    citable,
+    citableArchives,
     inVolume,
     volumeArchive,
     personExists: (id) => personExists.get(id) !== null,
@@ -452,7 +457,7 @@ export function createCitations<R extends BookRef>(
       facts: createFacts(db, changed),
       support,
       volumeWhere: async (volumeId) =>
-        await images.volumeWhere(volumeId, await citable())
+        await images.volumeWhere(volumeId, await citableArchives())
     }),
     newcomers: entryNewcomers(db, createRelatives(db, changed)),
     changed,
@@ -532,16 +537,19 @@ export function createCitations<R extends BookRef>(
       }
       const book = bookOf(row);
       if (book === null) return null;
-      const result = await references.mark(book, target);
+      const checked = await images.imageToCite(target, await citableArchives());
+      if ('rejected' in checked) return checked;
+      const result = await references.mark(book, target, checked.volume);
       if ('rejected' in result) return result;
       await convert(book);
-      const { at, volume, confirmed, citations, pagePin } = result.done;
-      const image = target.image ?? null;
+      const { volume, confirmed, citations, pagePin } = result.done;
       changed({
         on: { citationId },
         what: {
           kind: 'mark',
-          ...{ at, volume, image, confirmed, moved: false, citations, pagePin }
+          at: 'entry',
+          image: target.image,
+          ...{ volume, confirmed, moved: false, citations, pagePin }
         }
       });
       return result;

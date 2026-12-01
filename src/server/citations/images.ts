@@ -1,6 +1,7 @@
 // What citing an Image of a Volume needs, whatever the Citation: whether
 // the Volume is in the tree's church books, whether Astia has re-scanned
-// it, the Image's file, and whether a Box lies on the Image.
+// it, the Image's file, whether a Box lies on the Image, and whether this
+// computer keeps the Image of an offloaded Volume.
 
 import type { Box, Years } from '@/common/types';
 
@@ -36,6 +37,17 @@ export function onImage(box: Box, size: Viewport | null) {
 export const OFF_IMAGE =
   'The entry box must lie on the Image, in whole pixels.';
 
+export const OFFLOADED =
+  'The volume is offloaded: only its cited images can be cited.';
+
+// Whether this computer keeps the Image: every one of a Volume not
+// offloaded, and those an offloaded one keeps.
+export type ImageKept = (at: ImageRef) => Promise<boolean>;
+
+function everyKept() {
+  return Promise.resolve(true);
+}
+
 export const OLD_FILMING =
   'Astia has re-scanned this Volume. It can be changed once switched to the new filming.';
 
@@ -48,16 +60,36 @@ export async function onOldFilming(astia: Astia, volumeId: string) {
   return first !== undefined && (await astia.isGone(volumeId, first));
 }
 
+// The file of the Image `at` names among the Volume's `files`, of the
+// filming its `fileId` is of if given; or why there's none.
+function fileOf(
+  files: string[],
+  at: { image: number; fileId?: string }
+): { fileId: string } | { rejected: string } {
+  const { image } = at;
+  if (!Number.isInteger(image) || image < 1 || image > files.length) {
+    return { rejected: `The volume has images 1–${files.length}.` };
+  }
+  const fileId = files[image - 1]!;
+  if (at.fileId !== undefined && fileId !== at.fileId) {
+    return { rejected: "That isn't the Image's file in Astia." };
+  }
+  return { fileId };
+}
+
 // The Images of the Astia given, in the parishes' archives. `sizeOf` tells
-// a Box past its Image's edges; without it, none is.
+// a Box past its Image's edges, and `kept` an Image an offloaded Volume
+// doesn't keep; without them, none is.
 export function openImages({
   astia,
   parishes,
-  sizeOf = unknownSize
+  sizeOf = unknownSize,
+  kept = everyKept
 }: {
   astia: Astia;
   parishes: Parishes;
   sizeOf?: ImageSizeOf;
+  kept?: ImageKept;
 }) {
   return {
     // The parish archives a dataset's church books are in, in order.
@@ -89,6 +121,9 @@ export function openImages({
         // Not the app's to answer.
       }
     },
+
+    // The full-size Image's size in pixels, or null when it can't be told.
+    sizeOf,
 
     // The archive's title in Astia; null when Astia can't say.
     async titleOf(archiveId: string) {
@@ -136,7 +171,9 @@ export function openImages({
     // The label of the Volume an entry is cited in, by its Box on an Image
     // of the filming `fileId` is of (the one listed now if not given), and
     // the Image's file id; or why it can't be. The Volume must be in one of
-    // the `archives`.
+    // the `archives`, and the Image kept here if the Volume is offloaded.
+    // Every Citation of an Image is checked here, made in the app or
+    // converted.
     async imageToCite(
       at: { volumeId: string; image: number; fileId?: string; box: Box },
       archives: string[]
@@ -155,16 +192,14 @@ export function openImages({
       if (await onOldFilming(astia, volumeId)) {
         return { rejected: OLD_FILMING };
       }
-      const files = await astia.volumeImages(volumeId);
-      if (!Number.isInteger(image) || image < 1 || image > files.length) {
-        return { rejected: `The volume has images 1–${files.length}.` };
-      }
-      const fileId = files[image - 1]!;
-      if (at.fileId !== undefined && fileId !== at.fileId) {
-        return { rejected: "That isn't the Image's file in Astia." };
-      }
+      const file = fileOf(await astia.volumeImages(volumeId), at);
+      if ('rejected' in file) return file;
+      const { fileId } = file;
       if (!onImage(at.box, await sizeOf({ volumeId, image }))) {
         return { rejected: OFF_IMAGE };
+      }
+      if (!(await kept({ volumeId, image }))) {
+        return { rejected: OFFLOADED };
       }
       return { volume: volume.label, fileId };
     },

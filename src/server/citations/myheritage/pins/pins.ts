@@ -23,7 +23,6 @@ import type {
 } from '../../references';
 import { fileOf, isHand, leavesOut } from '../../volume-facts';
 import type {
-  Filming,
   LocalPins,
   Pins,
   RecordPin,
@@ -108,18 +107,6 @@ interface PixelMatch {
   box: Box;
 }
 
-// The Link's Box, when it's on the Image of the filming now: a Mark there
-// keeps it, as confirming a Match does.
-function boxThere(
-  link: CitationLink | null,
-  filming: Filming,
-  image: number
-): { box?: Box } {
-  if (link?.volumeId !== filming.volumeId || link.image !== image) return {};
-  if (link.box === undefined || leavesOut(filming, link)) return {};
-  return { box: link.box };
-}
-
 // A dataset's pins: the data folder's facts about Volumes, and the
 // dataset's Marks.
 export function openPins(facts: VolumeFacts, marks: Marks) {
@@ -171,37 +158,21 @@ export function openPins(facts: VolumeFacts, marks: Marks) {
       return { volumes, references };
     },
 
-    // A Mark: the reference's record is on the Image, or in the Volume when
-    // the target gives none. `volume` is the Volume's label; `linked`,
-    // whether the reference links that Volume by the Book it cites.
-    //
-    // Only a Volume is the record's own Link, and nothing its neighbours
-    // count from. On an Image, a cited page found in a Volume the reference
-    // already links is also a Page pin, which moves the Volume's other
-    // references near it too; a reference with neither a Record number nor
-    // a Box then needs no Link of its own. Says what it did.
+    // A Mark: the reference's record's entry is at the Box on the Image.
+    // `volume` is the Volume's label; `linked`, whether the reference links
+    // that Volume by the Book it cites. A cited page found in a Volume the
+    // reference already links is also a Page pin, which moves the Volume's
+    // other references near it too. Says what it did.
     async recordMark(
       ref: ChurchBookRef,
       target: MarkTarget,
       where: { volume: string; linked: boolean }
     ): Promise<MarkDone> {
       const key = markKey(ref);
-      const { volumeId, image } = target;
+      const { volumeId, image, box } = target;
       const { volume, linked } = where;
       const before = marks.linkOf(key);
       const citations = marks.countOf(key);
-      if (image === undefined) {
-        marks.change(() => {
-          marks.write(key, { volumeId, volume, by: 'hand' });
-        });
-        return {
-          at: 'volume',
-          volume,
-          confirmed: false,
-          citations,
-          pagePin: null
-        };
-      }
       const confirmed =
         before !== null &&
         !isHand(before) &&
@@ -216,28 +187,17 @@ export function openPins(facts: VolumeFacts, marks: Marks) {
           { volume, image, by: 'hand' }
         );
       }
-      const entry = marks.change(() => {
-        const drawn = target.box;
-        const box =
-          drawn === undefined
-            ? boxThere(marks.linkOf(key), filming, image)
-            : drawn === null
-              ? {}
-              : { box: drawn };
-        const own = !pagePinned || ref.recordId !== null || 'box' in box;
-        const link: CitationLink = {
+      marks.change(() => {
+        marks.write(key, {
           volumeId,
           volume,
           image,
           ...fileOf(filming, image),
-          ...box,
+          box,
           by: 'hand'
-        };
-        marks.write(key, own ? link : null);
-        return 'box' in box;
+        });
       });
       return {
-        at: entry ? 'entry' : 'image',
         volume,
         confirmed,
         citations,

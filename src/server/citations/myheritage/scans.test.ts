@@ -16,7 +16,7 @@ import {
 } from '../astia/test-parish';
 import { openMarks } from './pins/marks';
 import { churchBookRefOf, markKey, parseChurchBookRef } from './record';
-import { citing, scansOf } from './test-pins';
+import { BOX, citing, markAt, scansOf } from './test-pins';
 
 let dir = '';
 // The dataset citing every reference a test reads (refOf).
@@ -71,19 +71,19 @@ async function linksOf(c: { page: string; text: string }, astia?: Astia) {
 
 test('marking a record with a Record number saves a hand Record pin', async () => {
   const marked = citation(5000, '1790 - 1796', 12);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-1', image: 7 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-1', image: 7 });
 
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({
       volumeId: 'juva-1',
       image: 7,
-      precision: 'image',
+      precision: 'entry',
       certainty: 'marked'
     })
   ]);
   const volume = (await scans().snapshot()).volumes['juva-1']!;
   expect(volume.records).toEqual([
-    { record: 5000, image: 7, by: 'hand', fileId: 'juva-1-f7' }
+    { record: 5000, image: 7, by: 'hand', box: BOX, fileId: 'juva-1-f7' }
   ]);
   expect(volume.pages).toEqual([
     {
@@ -98,13 +98,13 @@ test('marking a record with a Record number saves a hand Record pin', async () =
 
 test('a record marked in another Book gets a Reference pin and a Record pin there', async () => {
   const marked = citation(5000, '1790 - 1796', null);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-2', image: 3 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-2', image: 3 });
 
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({
       volumeId: 'juva-2',
       image: 3,
-      precision: 'image',
+      precision: 'entry',
       certainty: 'marked'
     })
   ]);
@@ -114,11 +114,12 @@ test('a record marked in another Book gets a Reference pin and a Record pin ther
       volume: VOLUMES['juva-2'],
       image: 3,
       by: 'hand',
+      box: BOX,
       fileId: 'juva-2-f3'
     }
   ]);
   expect((await scans().snapshot()).volumes['juva-2']!.records).toEqual([
-    { record: 5000, image: 3, by: 'hand', fileId: 'juva-2-f3' }
+    { record: 5000, image: 3, by: 'hand', box: BOX, fileId: 'juva-2-f3' }
   ]);
 });
 
@@ -128,7 +129,7 @@ test('a hand marking extends the Record range, routing records in between', asyn
     'juva-2': { pages: [], ranges: [{ from: 4000, to: 5000 }] }
   });
   const marked = citation(2500, '1790 - 1796', 40);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-1', image: 9 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-1', image: 9 });
 
   // Record 2200 cites the later Book, but its number puts it in juva-1 now.
   const between = citation(2200, '1797 - 1803', 30);
@@ -146,13 +147,13 @@ test('a Record range is never extended across another Volume', async () => {
     'juva-2': { pages: [], ranges: [{ from: 3000, to: 3500 }] }
   });
   const marked = citation(4000, '1790 - 1796', 40);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-1', image: 9 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-1', image: 9 });
 
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({
       volumeId: 'juva-1',
       image: 9,
-      precision: 'image',
+      precision: 'entry',
       certainty: 'marked'
     })
   ]);
@@ -161,7 +162,6 @@ test('a Record range is never extended across another Volume', async () => {
   expect(volumes['juva-2']!.ranges).toEqual([{ from: 3000, to: 3500 }]);
 });
 
-const BOX = { left: 100, top: 400, width: 500, height: 50 };
 const JUVA_1 = { volumeId: 'juva-1', volume: VOLUMES['juva-1'] };
 
 test('a hand marking replaces a Match', async () => {
@@ -170,11 +170,11 @@ test('a hand marking replaces a Match', async () => {
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({ image: 4, certainty: 'match' })
   ]);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-1', image: 7 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-1', image: 7 });
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({
       image: 7,
-      precision: 'image',
+      precision: 'entry',
       certainty: 'marked'
     })
   ]);
@@ -203,89 +203,6 @@ test('a vision pin without a box is left out, a hand one without is Marked at th
   ]);
 });
 
-test('a Mark of only the Volume saves a hand Reference pin and nothing else', async () => {
-  const marked = citation(5000, '1790 - 1796', 12);
-  await scans().markRef(refOf(marked), { volumeId: 'juva-2' });
-
-  const links = await linksOf(marked);
-  expect(links).toEqual([
-    expect.objectContaining({
-      volumeId: 'juva-2',
-      precision: 'volume',
-      certainty: 'marked'
-    })
-  ]);
-  const { volumes, references } = await scans().snapshot();
-  expect(Object.values(references)).toEqual([
-    { volumeId: 'juva-2', volume: VOLUMES['juva-2'], by: 'hand' }
-  ]);
-  expect(volumes['juva-2']).toBeUndefined();
-});
-
-test('a Mark of only the Volume replaces an Image Mark, and an Image Mark replaces it', async () => {
-  const marked = citation(5000, '1790 - 1796', null);
-  const s = scans();
-  await s.markRef(refOf(marked), { volumeId: 'juva-2', image: 3 });
-  await s.markRef(refOf(marked), { volumeId: 'juva-1' });
-  expect(await linksOf(marked)).toEqual([
-    expect.objectContaining({ volumeId: 'juva-1', precision: 'volume' })
-  ]);
-  await s.markRef(refOf(marked), { volumeId: 'juva-1', image: 5 });
-  expect(await linksOf(marked)).toEqual([
-    expect.objectContaining({
-      volumeId: 'juva-1',
-      image: 5,
-      precision: 'image',
-      certainty: 'marked'
-    })
-  ]);
-});
-
-test('a Mark of only the Volume is refused outside the parish, and an Image only past its Images', async () => {
-  const ref = refOf(citation(5000, '1790 - 1796', 12));
-  expect(await scans().markRef(ref, { volumeId: 'elsewhere' })).toEqual({
-    rejected: "That Volume isn't in this parish's church books."
-  });
-  expect(await scans().markRef(ref, { volumeId: 'juva-1', image: 21 })).toEqual(
-    { rejected: 'The volume has images 1–20.' }
-  );
-});
-
-test('an entry box must lie on its Image', async () => {
-  const ref = refOf(citation(5000, '1790 - 1796', 12));
-  const box = { left: 800, top: 500, width: 300, height: 50 };
-  // An Image 1000 pixels wide.
-  const sized = scansOf(dir, db, {
-    astia: juvaAstia(),
-    sizeOf: async () => await Promise.resolve({ width: 1000, height: 800 })
-  });
-  const off = 'The entry box must lie on the Image, in whole pixels.';
-  expect(
-    await sized.markRef(ref, { volumeId: 'juva-1', image: 7, box })
-  ).toEqual({ rejected: off });
-  expect(
-    await sized.markRef(ref, {
-      volumeId: 'juva-1',
-      image: 7,
-      box: { ...box, left: 100.5 }
-    })
-  ).toEqual({ rejected: off });
-  expect(
-    await sized.markRef(ref, {
-      volumeId: 'juva-1',
-      box: { ...box, left: 100 }
-    })
-  ).toEqual({ rejected: 'An entry box needs its Image.' });
-  const marked = await sized.markRef(ref, {
-    volumeId: 'juva-1',
-    image: 7,
-    box: { ...box, left: 100 }
-  });
-  expect(marked).toMatchObject({
-    resolution: { links: [{ precision: 'entry', image: 7 }] }
-  });
-});
-
 test("the Volumes to choose from are the cited Book's, those it links first", async () => {
   const ref = refOf(citation(5000, '1797 - 1803', 12));
   const choices = await scans().volumeChoices(ref);
@@ -305,11 +222,6 @@ test("the Volumes to choose from are the cited Book's, those it links first", as
       }
     ]
   });
-  // Its own pin doesn't move it out of what fits.
-  await scans().markRef(ref, { volumeId: 'juva-1' });
-  expect((await scans().volumeChoices(ref)).fits.map((v) => v.id)).toEqual([
-    'juva-2'
-  ]);
 });
 
 test('the Volumes to choose from leave out those not digitized', async () => {
@@ -352,7 +264,7 @@ test('confirming a Match by hand keeps its box', async () => {
     box,
     fileId: 'juva-1-f4'
   });
-  await scans().markRef(refOf(marked), { volumeId: 'juva-1', image: 4 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-1', image: 4 });
   expect(await linksOf(marked)).toEqual([
     expect.objectContaining({
       image: 4,
@@ -375,7 +287,7 @@ test('a vision Reference pin confirmed by hand keeps its box', async () => {
     by: 'vision',
     box
   });
-  await scans().markRef(refOf(marked), { volumeId: 'juva-2', image: 3 });
+  await markAt(scans(), refOf(marked), { volumeId: 'juva-2', image: 3 });
   expect(Object.values((await scans().snapshot()).references)).toEqual([
     {
       volumeId: 'juva-2',

@@ -61,7 +61,13 @@ test('answers what it was given, and records what was asked', async () => {
   const lines = [];
   for await (const line of api.personLinks(1)) lines.push(line);
   expect(lines).toEqual([UNLINKED]);
-  expect(await api.mark(7, { volumeId: '201', image: 2 })).toBe(MARKED);
+  expect(
+    await api.mark(7, {
+      volumeId: '201',
+      image: 2,
+      box: { left: 10, top: 10, width: 100, height: 20 }
+    })
+  ).toBe(MARKED);
   expect(await api.volumeCitations('201')).toBe(ROWS);
   expect((await api.volume('201')).images).toHaveLength(3);
   expect(api.asked).toEqual([
@@ -78,9 +84,15 @@ test('answers what it was given, and records what was asked', async () => {
 test("fails in the server's words for what it wasn't given", async () => {
   const api = dataset();
   expect(await failure(api.person(2))).toBe('person not found');
-  expect(await failure(api.mark(8, { volumeId: '201', image: 1 }))).toBe(
-    'citation not found'
-  );
+  expect(
+    await failure(
+      api.mark(8, {
+        volumeId: '201',
+        image: 1,
+        box: { left: 10, top: 10, width: 100, height: 20 }
+      })
+    )
+  ).toBe('citation not found');
   expect(await failure(api.volume('202'))).toBe(
     "volume not in the dataset's parishes"
   );

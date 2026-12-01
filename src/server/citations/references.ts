@@ -31,12 +31,10 @@ export interface BookRef {
 
 export type { BoxAt, MarkTarget };
 
-// What a Mark did: how far down it put the record in which Volume,
-// whether it confirmed a Match on that Image, how many citations of the
+// What a Mark did: in which Volume it put the record's entry, whether it confirmed a Match on that Image, how many citations of the
 // record it was written into, and the cited page it saved as a Page pin,
 // if any.
 export interface MarkDone {
-  at: 'entry' | 'image' | 'volume';
   volume: string;
   confirmed: boolean;
   citations: number;
@@ -89,9 +87,12 @@ export interface References<R extends BookRef = BookRef> {
   archiveLinks: (archiveId: string, refs: R[]) => Promise<string[][]>;
   // Changes whenever what references resolve to may have.
   stamp: () => Promise<string>;
+  // Saves a Mark at a target already checked citable, `volume` being its
+  // Volume's label.
   mark: (
     ref: R,
-    target: MarkTarget
+    target: MarkTarget,
+    volume: string
   ) => Promise<{ resolution: LinkResolution; done: MarkDone } | Refused>;
   discard: (
     ref: R,
