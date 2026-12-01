@@ -13,7 +13,7 @@
     "cert": "bash scripts/cert.sh",
     "postinstall": "git config core.hooksPath .githooks; electrobun sync",
     "test": "bun test --parallel",
-    "e2e": "bun test --timeout 30000 ./test/e2e/*.e2e.ts",
+    "e2e": "bun test --parallel --timeout 30000 ./test/e2e/*.e2e.ts",
     "e2e:headed": "SUKULINJA_E2E_HEADED=1 bun test --timeout 120000 ./test/e2e/*.e2e.ts",
     "typecheck": "bun check",
     "format": "bun fmt",
