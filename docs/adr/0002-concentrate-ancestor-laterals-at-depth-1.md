@@ -1,17 +1,17 @@
 # Concentrate ancestor laterals at depth 1
 
-All lateral context in the **Ancestor stack** — Aunts/Uncles, non-Primary spouses (step-fams), and Half-siblings — renders only at depth 1 (Root's parents). Depth ≥ 2 ancestors render their bloodline Couple alone: no step-spouses, no full siblings, no half-relatives. This narrows the previous GLOSSARY.md promise of "one ring of lateral context per generation" to "one ring at depth 1 only."
+The chart draws all lateral context in the **Ancestor stack** only at depth 1 (the parents of Root). This context is the Aunts/Uncles, the non-Primary spouses (step-families) and the Half-siblings. Ancestors at depth ≥ 2 show only their bloodline Couple. They show no step-spouses, no full siblings and no half-relatives. This narrows the earlier promise in GLOSSARY.md. It was "one ring of lateral context for each generation". Now it is "one ring at depth 1 only".
 
-The change keeps the parts of the chart users actually use — your own parents' siblings, your half-siblings, your parents' other marriages — visible at full detail, and removes the upper-pyramid noise (great-great-uncles, a great-grandfather's third wife) that bloats charts without adding to the user's mental model. It also dovetails with the new bloodline pyramid (see ADR-0001): with no laterals at depth ≥ 2 the pyramid is genuinely pure recursion of `{bloodline Couple → two parent Couples}`, and the "outward-only subtree extent" rule is automatically satisfied above depth 1.
+The change keeps full detail for the parts of the chart that users really use. These are the siblings of your parents, your half-siblings and the other marriages of your parents. It removes the noise in the upper pyramid, such as great-great-uncles or the third wife of a great-grandfather. That noise makes charts larger and does not help the user understand them. The change also fits the new bloodline pyramid (see ADR-0001). With no laterals at depth ≥ 2, the pyramid is a true recursion of `{bloodline Couple → two parent Couples}`. Above depth 1, the rule that subtree extents grow only outward is then always true.
 
 ## Considered options
 
-- **Laterals at every depth** (the old promise). Rejected: visually noisy, and the slot-stretching propagation at deep generations cascades width that nobody cares about.
-- **Depth ≤ 2** (one extra ring). Rejected: still includes great-aunts/uncles and great-grandparents' step-fams, which most users don't recognise.
-- **Step-spouses kept at every depth but kids hidden.** Rejected: lone step-spouse boxes without their context are confusing; users wonder who they are.
+- **Laterals at each depth** (the old promise). Rejected: it is noisy. The propagation of slot widths at deep generations adds width that nobody needs.
+- **Depth ≤ 2** (one more ring). Rejected: it still includes great-aunts, great-uncles and the step-families of great-grandparents. Most users do not know these people.
+- **Keep step-spouses at each depth, but hide their children.** Rejected: a lone step-spouse box without its context is confusing. Users do not know who the person is.
 
 ## Consequences
 
-- At depth ≥ 2, an Ancestor's PB carries only the bloodline person and their childhood Family — no marriages slot, no step-fams, no full siblings. Step-fam construction lives only at depth 1.
-- The depth-1 Step-fam fan places each parent's non-Primary marriages on that parent's own side of the chart-root parent FB: Fa's all sit past the bloodline footprint's left edge; Mo's all sit past its right edge. Chronology determines order within each side — chronologically-adjacent marriages land closest to the parent, more distant ones fan further out.
-- The GLOSSARY.md "rule of thumb" narrows to: bloodline up and down, with one ring of laterals _at depth 1 only_ in the Ancestor stack.
+- At depth ≥ 2, the PB of an Ancestor holds only the bloodline person and the childhood Family of that person. It has no slot for marriages, no step-families and no full siblings. Only depth 1 builds step-families.
+- The Step-fam fan at depth 1 puts the non-Primary marriages of each parent on the side of that parent, past the parent Couple of Root. The marriages of the Father are all past the left edge of the bloodline footprint. The marriages of the Mother are all past its right edge. On each side, time sets the order. The marriages nearest in time are nearest to the parent. Marriages farther in time fan farther out.
+- The "rule of thumb" in GLOSSARY.md becomes: the bloodline up and down, with one ring of laterals _at depth 1 only_ in the Ancestor stack.

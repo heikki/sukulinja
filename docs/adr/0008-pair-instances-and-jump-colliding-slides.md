@@ -1,24 +1,33 @@
 # Pair Transition instances one-to-one, and let colliding slides jump
 
-A Root **Relayout** re-roots the chart, so the **Transition** can only match survivors by personId / base key. The first **Planner** keyed its capture on that identity alone, which broke wherever a person or **Family** is drawn more than once (pedigree collapse, or one person in two roles — say a step-spouse at **Parent row** who is also an **Aunt/Uncle**): the last copy won the lookup, every new copy slid out of that one spot, and a surplus old copy vanished without a Ghost because its identity "survived". Edges and boxes each picked their copy independently, so a line could slide one way while its card went another. Separately, re-rooting can move cards to the other side of a neighbour — **Aunts/Uncles** switch sides of their bloodline sibling as Root steps a generation up or down — and a straight slide drove them through the cards in between.
+A Root **Relayout** re-roots the chart. So the **Transition** can match the boxes that stay only by personId or base key.
 
-Decision: the Planner builds one plan per Relayout that puts every box and edge in exactly one phase.
+The first **Planner** used only that identity as the key of its capture. This broke when the chart draws a person or a **Family** more than one time. This occurs with pedigree collapse, or with one person in two roles, for example a step-spouse on the **Parent row** who is also an **Aunt/Uncle**.
 
-- **Pairing** is one-to-one within a match key (the **Box key** on a Generation Relayout, personId / base key on a Root Relayout), nearest on screen first. Unpaired copies enter or leave.
-- A pair whose slide would pass through another sliding card **Jumps** — leaves as a Ghost, re-enters at its new spot. All slides share one easing, so two cards' separation moves in a straight line and the test is a segment-against-overlap-box check. Conflicts resolve farthest-traveller-first, so short local slides keep moving and the long side-switches jump.
-- A line slides only if every box it connects slides — its old copy's boxes pairing onto its new copy's (emit records them as `attach`). A **Tie** connects its spouses; a **Sibship connector** (Drop, Bar and Legs as one path) connects the parents and every kid. So when any part of the tree jumps, enters or leaves, the lines connecting it fade out and back in with it, rather than sliding with a loose end or stretching toward a card that isn't there yet.
+- The last copy won the lookup.
+- Each new copy slid out from that one position.
+- An extra old copy disappeared without a Ghost, because its identity "stayed".
+- Edges and boxes each chose their copy independently. So a line could slide one way while its card went another way.
 
-Enter is decided with the rest of the plan, at settle, by instance key, rather than by an identity diff at render. Settle runs in the same microtask chain as the relayout's renders, so the flags land before the first paint.
+There was a second problem. A re-root can move cards to the other side of an adjacent card. **Aunts/Uncles** change sides of their bloodline sibling when Root goes one generation up or down. A straight slide moved them through the cards between.
+
+Decision: the Planner builds one plan for each Relayout. The plan puts each box and edge in exactly one phase.
+
+- **Pairing** is one to one within a match key. On a Generation Relayout, the key is the **Box key**. On a Root Relayout, it is the personId or the base key. The nearest copy on the screen pairs first. Copies without a pair enter or leave.
+- A pair whose slide would go through another sliding card **Jumps**. It leaves as a Ghost and enters again at its new position. All slides use the same easing. So the distance between two cards changes along a straight line, and the test is a check of a segment against an overlap box. The Planner resolves conflicts from the farthest traveller first. So short local slides continue to move, and the long changes of side jump.
+- A line slides only if each box that it connects slides: the boxes of its old copy pair with the boxes of its new copy. Emit records these boxes as `attach`. A **Tie** connects its spouses. A **Sibship connector** (the Drop, the Bar and the Legs as one path) connects the parents and each child. So when any part of the tree jumps, enters or leaves, the lines that connect it fade out and in with it. They do not slide with a loose end, and they do not stretch to a card that is not there yet.
+
+The Planner decides Enter together with the rest of the plan, at settle, by instance key. It does not use an identity diff at render. Settle runs in the same microtask chain as the renders of the relayout. So the flags land before the first paint.
 
 ## Considered options
 
-- **Keep identity matching, fix up duplicates.** Rejected: any rule that folds copies to one identity has to guess which copy moved, and Enter/Leave, computed separately, disagreed with the Move about the same items.
-- **Structural pairing** (match copies by their role path from Root). Rejected: a role can change across a re-root (step-spouse becomes aunt), and the case that matters visually is the short slide, which nearest-on-screen picks directly.
-- **Slide everything, reorder paint so movers pass behind.** Already done for stationary cards, but when both cards move there is no "behind", and a pile-up of cards mid-flight still reads as a glitch.
-- **Curved paths around obstacles.** Rejected as far heavier than the problem; a jump reads cleanly with the existing out → move → in stagger.
+- **Keep the identity match, and fix the duplicates.** Rejected: each rule that folds copies into one identity must guess which copy moved. Also, Enter and Leave had a separate calculation, and they disagreed with the Move about the same items.
+- **Structural pairing** (match copies by their role path from Root). Rejected: a role can change across a re-root (a step-spouse becomes an aunt). The case that is important to the eye is the short slide, and the nearest-on-screen rule selects it directly.
+- **Slide everything, and change the paint order so moving cards go behind.** The app already does this for cards that do not move. But when both cards move, there is no "behind". A pile of cards in the middle of the animation still looks like a fault.
+- **Curved paths around obstacles.** Rejected: this is much heavier than the problem. A jump looks clean with the current sequence of out, move and in.
 
 ## Consequences
 
-- The plan's `pairs` (old key → new key) let an Enter fade still running from a rapid previous Relayout follow its card rather than snapping to full opacity.
-- Generation Relayouts are rooted and never re-order a row: a sweep of every root in the Bourbon sample at 1↔2↔3↔5 levels produced no jumps, so level changes slide exactly as before.
-- Ghosts are drawn in their own canvas-sized overlay under the chart, anchored at the old chart origin's screen spot and old scale, not inside the chart's SVG. That SVG snaps to the new chart's extents, and WebKit (the macOS app) clips what overflows it even with `overflow: visible`, so ghosts outside a smaller new chart would be cut off mid-fade.
+- The `pairs` of the plan (old key → new key) let an Enter fade follow its card when a fast previous Relayout still runs that fade. Without them, the card would jump to full opacity.
+- Generation Relayouts have a root, and they never change the order of a row. A test of each root in the Bourbon sample at 1↔2↔3↔5 levels gave no jumps. So level changes slide exactly as before.
+- The app draws Ghosts in their own overlay, with the size of the canvas, below the chart. The overlay has its anchor at the screen position of the old chart origin, with the old scale. It is not inside the SVG of the chart. That SVG changes immediately to the extents of the new chart. WebKit (the macOS app) clips what goes outside it, also with `overflow: visible`. So ghosts outside a smaller new chart would be cut in the middle of the fade.
