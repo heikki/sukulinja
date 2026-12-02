@@ -231,7 +231,7 @@ async function answerTool(
     const wrong = op.strict === false ? misfit(op.input, call.input) : null;
     if (wrong !== null) return result(call, `Not run: ${wrong}.`, true);
     const input = call.input as never;
-    tell({ type: 'reading', label: op.label(input) });
+    tell({ type: 'reading', label: op.label(view, input) });
     return result(call, JSON.stringify(await op.run(view, input)));
   } catch (e) {
     return result(

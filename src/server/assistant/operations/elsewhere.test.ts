@@ -128,6 +128,10 @@ async function read(name: string, input: unknown) {
   return answer as Record<string, unknown>;
 }
 
+function labelOf(name: string, input: unknown) {
+  return operationNamed(name)!.label(view(), input as never);
+}
+
 test('lists the other datasets', async () => {
   expect(await read('other_datasets', {})).toEqual({
     datasets: [{ slug: 'old', name: 'Old' }]
@@ -164,6 +168,13 @@ test('reads a person of the other dataset, without sources', async () => {
     expect.objectContaining({ tag: 'BIRT', date: '1770', marriage: false })
   );
   expect(antti).not.toHaveProperty('sources');
+  // The label names the person there, not their id.
+  expect(
+    labelOf('other_person', { dataset: 'old', id: idOf(there, 'Antti') })
+  ).toBe('Reading Antti Esimerkki of the other dataset');
+  expect(labelOf('other_person', { dataset: 'nope', id: 7 })).toBe(
+    'Reading person 7 of the other dataset'
+  );
   expect(
     await read('other_person', { dataset: 'old', id: idOf(there, 'Juho') })
   ).toEqual({ error: 'No such person there, or they may be living.' });

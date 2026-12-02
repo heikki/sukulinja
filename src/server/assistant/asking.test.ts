@@ -125,6 +125,26 @@ test('a question reads through the tools and is answered', async () => {
   expect(JSON.parse(results[0]!.content)).toMatchObject({ matched: 1 });
 });
 
+test('reading a person names them, not their id', async () => {
+  const { model } = scripted([
+    answer(
+      [{ type: 'tool_use', id: 't1', name: 'person', input: { id: 1 } }],
+      'tool_use'
+    ),
+    answer([{ type: 'text', text: 'Hän on Matti.' }], 'end_turn')
+  ]);
+  const { ops } = operationsWith(model);
+  const events = await ask(ops, {
+    conversation: null,
+    text: 'Kuka tämä on?',
+    personId: 1
+  });
+  expect(events[1]).toEqual({
+    type: 'reading',
+    label: 'Reading Matti Esimerkki'
+  });
+});
+
 test('a conversation goes on with what was said before', async () => {
   const { model, asked } = scripted([
     answer([{ type: 'text', text: 'Hei.' }], 'end_turn'),

@@ -21,7 +21,7 @@ export const places = readOperation<{ contains: string | null }>({
     required: ['contains'],
     additionalProperties: false
   },
-  label: (i) =>
+  label: (_view, i) =>
     i.contains === null
       ? 'Reading places'
       : `Reading places with ${i.contains}`,
@@ -44,7 +44,7 @@ export const placeFacts = readOperation<{ place: string }>({
     required: ['place'],
     additionalProperties: false
   },
-  label: (i) => `Reading what happened at ${i.place}`,
+  label: (_view, i) => `Reading what happened at ${i.place}`,
   run(view, { place }) {
     let leftOut = 0;
     const facts = view.services.facts.atPlace(place).flatMap((f) => {

@@ -38,7 +38,7 @@ export const findPersons = readOperation<Find>({
     required: ['name', 'bornFrom', 'bornTo'],
     additionalProperties: false
   },
-  label: (i) =>
+  label: (_view, i) =>
     i.name === null ? 'Finding people' : `Finding people named ${i.name}`,
   run(view, i) {
     const words = folded(i.name ?? '')
@@ -141,7 +141,7 @@ export const person = readOperation<{ id: number }>({
     required: ['id'],
     additionalProperties: false
   },
-  label: (i) => `Reading person ${i.id}`,
+  label: (view, i) => `Reading ${view.nameOf(i.id)}`,
   run(view, { id }) {
     if (!view.persons.has(id)) return { error: 'No such person.' };
     if (view.hidden(id)) return { error: `This is ${LEFT_OUT}.` };

@@ -152,7 +152,10 @@ export const otherPerson = readOperation<Other>({
     required: ['dataset', 'id'],
     additionalProperties: false
   },
-  label: (i) => `Reading person ${i.id} of the other dataset`,
+  label: (view, i) => {
+    const name = view.elsewhere(i.dataset)?.nameOf(i.id) ?? `person ${i.id}`;
+    return `Reading ${name} of the other dataset`;
+  },
   run(view, { dataset, id }) {
     const o = opened(view, dataset);
     if ('error' in o) return o;

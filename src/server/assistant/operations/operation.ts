@@ -26,7 +26,7 @@ export interface ReadOperation<Input = Record<string, unknown>> {
   description: string;
   input: InputSchema;
   // For the person: what it's doing, as it runs.
-  label: (input: Input) => string;
+  label: (view: TreeView, input: Input) => string;
   // Its answer, as JSON for Claude.
   run: (view: TreeView, input: Input) => unknown;
   // False makes its tool not strict, as for a write.
