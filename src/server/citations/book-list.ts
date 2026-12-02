@@ -11,6 +11,7 @@ import type {
   ListedBook
 } from '@/common/types';
 
+import { byStamp } from '../by-stamp';
 import { Refusal } from '../operations';
 
 interface Sources {
@@ -91,22 +92,13 @@ export function openBookList(db: Database, sources: Sources) {
   // The module makes it again only after the dataset or the resolution of its
   // references changes. It reads the Storage data of each Volume again each
   // time.
-  let kept: { stamp: string; list: Promise<ListedBook[]> } | null = null;
+  const kept = byStamp<ListedBook[]>();
 
   const list = {
     // The Book list: its archives in order, and the Volumes of each in the
     // Astia order. The function throws AstiaError when Astia does not answer.
     async all(): Promise<ListedBook[]> {
-      const stamp = await sources.stamp();
-      if (kept?.stamp !== stamp) {
-        const entry = { stamp, list: listAnew() };
-        kept = entry;
-        // The module does not keep a failure, because Astia comes back.
-        entry.list.catch(() => {
-          if (kept === entry) kept = null;
-        });
-      }
-      const books = await kept.list;
+      const books = await kept.get(await sources.stamp(), listAnew);
       return await Promise.all(
         books.map(async (b) => ({ ...b, ...(await sources.storedNow(b)) }))
       );

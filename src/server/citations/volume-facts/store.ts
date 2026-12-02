@@ -21,6 +21,7 @@ import {
 import type { SkippedRun } from '@/common/page-numbering';
 import type { BookKind, PageMark } from '@/common/types';
 
+import { byStamp } from '../../by-stamp';
 import type { Astia } from '../astia/astia';
 import { fileStamp, readLocalFile, withLock, writeLocalFile } from './files';
 import type { LocalPins } from './files';
@@ -177,8 +178,7 @@ export function openStore(
   const { astia } = options;
   const localFile = join(folder, 'pins.local.json');
   const lockFile = join(folder, 'pins.lock');
-  let merged: { stamp: string; volumes: Promise<Pins['volumes']> } | null =
-    null;
+  const merged = byStamp<Pins['volumes']>();
 
   async function readLocal() {
     return await readLocalFile(localFile);
@@ -210,7 +210,7 @@ export function openStore(
       edit(local);
       await write(local);
     });
-    merged = null;
+    merged.forget();
   }
 
   return {
@@ -218,14 +218,9 @@ export function openStore(
 
     // The store keeps them while the file does not change.
     async volumes() {
-      const now = await stamp();
-      if (merged?.stamp !== now) {
-        merged = {
-          stamp: now,
-          volumes: readLocal().then(readVolumes)
-        };
-      }
-      return await merged.volumes;
+      return await merged.get(await stamp(), async () =>
+        readVolumes(await readLocal())
+      );
     },
 
     // The stamp changes when the local file changes, from this process or
@@ -277,7 +272,7 @@ export function openStore(
         }
         await write(draft.local);
       });
-      merged = null;
+      merged.forget();
     },
 
     // Saves a hand Page pin of `pages` on the Image, as the Scan viewer sets
@@ -318,7 +313,7 @@ export function openStore(
         }
         await write(draft.local);
       });
-      merged = null;
+      merged.forget();
     },
 
     // Removes every Page pin of the filming of the Volume, by hand or by the

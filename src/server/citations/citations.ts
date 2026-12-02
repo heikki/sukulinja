@@ -21,6 +21,7 @@ import type {
   VolumeContents
 } from '@/common/types';
 
+import { keyedByStamp } from '../by-stamp';
 import type { NewChange } from '../changes/changes';
 import { createFacts } from '../facts/facts';
 import { createRelatives } from '../persons/relatives';
@@ -298,10 +299,7 @@ export function createCitations<R extends BookRef>(
 
   // The module keeps these for each Volume until a Conversion or a vision save
   // changes the pins.
-  const kept = new Map<
-    string,
-    { stamp: string; rows: Promise<VolumeCitation[] | null> }
-  >();
+  const kept = keyedByStamp<string, VolumeCitation[] | null>();
 
   async function resolveVolume(volumeId: string) {
     const church = onePerRecord(
@@ -341,18 +339,14 @@ export function createCitations<R extends BookRef>(
   }
 
   async function inVolume(volumeId: string) {
-    const stamp = await references.stamp();
-    let hit = kept.get(volumeId);
-    if (hit?.stamp !== stamp) {
-      const entry = { stamp, rows: resolveVolume(volumeId) };
-      kept.set(volumeId, entry);
-      // The module does not keep a failure, because Astia comes back.
-      entry.rows.catch(() => kept.delete(volumeId));
-      hit = entry;
-    }
+    const rows = await kept.get(
+      volumeId,
+      await references.stamp(),
+      async () => await resolveVolume(volumeId)
+    );
     // A person can open a Volume from the Church books that no reference
     // reaches. It has no one in it yet, and that is not an error.
-    const church = (await hit.rows) ?? [];
+    const church = rows ?? [];
     return [...church, ...(await storedIn(volumeId))];
   }
 
@@ -385,23 +379,13 @@ export function createCitations<R extends BookRef>(
 
   // The module counts again only after the dataset or the resolution of its
   // references changes.
-  const counted = new Map<
-    string,
-    { stamp: string; counts: Promise<Record<string, number>> }
-  >();
+  const counted = keyedByStamp<string, Record<string, number>>();
   async function countInArchive(archiveId: string) {
-    const now = await stamp();
-    let hit = counted.get(archiveId);
-    if (hit?.stamp !== now) {
-      const entry = { stamp: now, counts: countAnew(archiveId) };
-      counted.set(archiveId, entry);
-      // The module does not keep a failure, because Astia comes back.
-      entry.counts.catch(() => {
-        if (counted.get(archiveId) === entry) counted.delete(archiveId);
-      });
-      hit = entry;
-    }
-    return await hit.counts;
+    return await counted.get(
+      archiveId,
+      await stamp(),
+      async () => await countAnew(archiveId)
+    );
   }
 
   // The result is null when no person has such a Citation.

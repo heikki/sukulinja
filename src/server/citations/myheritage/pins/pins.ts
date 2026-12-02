@@ -15,6 +15,7 @@
 
 import type { Box } from '@/common/types';
 
+import { byStamp } from '../../../by-stamp';
 import type { CitationLink } from '../../annotations';
 import type {
   BoxAt,
@@ -115,27 +116,15 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
     return `${await facts.stamp()}/${links.stamp()}`;
   }
   // The module reads it again only after the stamp changes.
-  let last: { stamp: string; pins: Promise<Pins> } | null = null;
+  const last = byStamp<Pins>();
 
   return {
     // The data that resolution reads: the Volume facts with the Conversions on
     // top. The callers share it, so no caller can change it.
     async snapshot(): Promise<Pins> {
-      const now = await stamp();
-      if (last?.stamp !== now) {
-        const entry = {
-          stamp: now,
-          pins: facts
-            .volumes()
-            .then((volumes) => withRecordLinks(volumes, links))
-        };
-        last = entry;
-        // The module does not keep a failure.
-        entry.pins.catch(() => {
-          if (last === entry) last = null;
-        });
-      }
-      return await last.pins;
+      return await last.get(await stamp(), async () =>
+        withRecordLinks(await facts.volumes(), links)
+      );
     },
 
     stamp,
