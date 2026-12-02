@@ -1,6 +1,6 @@
-// The operations on a dataset's Photos (common/operations/photos),
-// answered by its Photos and Tags; and adding a picture from disk, whose
-// file a form sends.
+// The operations on the Photos of a dataset (common/operations/photos). Its
+// Photos and Tags answer them. There is also a route that adds a picture from
+// disk, with a file from a form.
 
 import type { PHOTO_OPERATIONS } from '@/common/operations/photos';
 
@@ -10,7 +10,7 @@ import type { PhotoFiles, PhotoRefused } from './files';
 import type { Photos } from './photos';
 import type { TagRefused, Tags } from './tags';
 
-// The answer, or a Refusal thrown: 404 for what's missing.
+// Gives the answer, or throws a Refusal: 404 for missing data.
 function done<T extends object>(result: T | TagRefused | PhotoRefused) {
   if (!('refused' in result)) return result;
   throw new Refusal(result.missing ? 404 : 400, result.refused);
@@ -37,9 +37,9 @@ export function photoOperations({
   };
 }
 
-// POST /api/addPhoto, a form with its `file`: the picture added as a
-// Photo linked to no one, or the one the dataset has of the same file.
-// Null for any other path.
+// POST /api/addPhoto, a form with its `file`. It adds the picture as a Photo
+// with no link, or finds the Photo of the same file. The result is null for any
+// other path.
 export async function routeAddPhoto(
   req: Request,
   photoFiles: PhotoFiles,

@@ -67,8 +67,8 @@ test('a demo that fails to import is logged, and not tried again', async () => {
   expect(await slugs()).toEqual([]);
 });
 
-// Marks the dataset's database as an older version's, optionally changing
-// which file it says it came from.
+// Marks the database of the dataset as made by an older version. It can also
+// change the name of its source file.
 function age(sourceFilename?: string) {
   const db = new Database(join(registry.root, 'bourbon', 'db.sqlite'));
   db.run('PRAGMA user_version = 0');

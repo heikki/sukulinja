@@ -1,6 +1,6 @@
-// A dataset as GEDCOM 7: every record and structure the database holds, in
-// stored order, with the stored xrefs (ADR-0013). Importing what this
-// writes gives the same dataset back.
+// Writes a dataset as GEDCOM 7: every record and structure of the database, in
+// the stored order, with the stored xrefs (ADR-0013). An import of the result
+// gives the same dataset back.
 
 import type { Database } from 'bun:sqlite';
 
@@ -26,7 +26,7 @@ import type {
   SubmitterRow
 } from './rows';
 
-// What a GEDCOM 7 citation gives when it names no source record.
+// The pointer of a GEDCOM 7 citation that names no source record.
 const VOID = '@VOID@';
 
 function changeOf(row: {
@@ -43,7 +43,8 @@ function changeOf(row: {
 
 interface Enumeration {
   allowed: Set<string>;
-  // What the line says when the value isn't in it, the value then its PHRASE.
+  // The value of the line when the given value is not in the list. The given
+  // value then becomes its PHRASE.
   other: string;
 }
 
@@ -65,9 +66,9 @@ function xrefsById(rows: Array<{ id: number; xref: string }>) {
   return new Map(rows.map((r) => [r.id, r.xref]));
 }
 
-// The dataset's GEDCOM 7 as lines: its header, records, the OBJE records
-// of its photos and of the Astia Images it links, and the media files to
-// pack beside it.
+// The GEDCOM 7 of the dataset as lines: its header, its records, and the OBJE
+// records of its photos and of its linked Astia Images. It also gives the media
+// files to pack next to it.
 function gedcomTree(db: Database) {
   const rows = readExportRows(db);
   const personXref = xrefsById(rows.persons);
@@ -105,8 +106,8 @@ function gedcomTree(db: Database) {
     return [enumLine('EVEN', c.event, EVENT, role)];
   }
 
-  // Its DATA: the date of its Entry's Event, if it says one, else its
-  // own, and its text.
+  // Its DATA: the date of the Event of its Entry, else its own date, and its
+  // text.
   function citationData(c: CitationRow) {
     const date = c.entry_date ?? c.data_date;
     if (date === null && c.text === null) return [];
@@ -118,7 +119,7 @@ function gedcomTree(db: Database) {
     ];
   }
 
-  // What its Entry says, as NOTEs the import reads back (ADR-0033).
+  // The fields of its Entry, as NOTEs that the import reads back (ADR-0033).
   function entrySays(c: CitationRow) {
     const fields = {
       date: c.entry_date,
@@ -129,8 +130,8 @@ function gedcomTree(db: Database) {
     return entryNotes(dates, fields).map((note) => line('NOTE', note));
   }
 
-  // What a citation says of where it's from: its PAGE, DATA, EVEN and
-  // QUAY, all a copy under a Fact repeats.
+  // The origin lines of a citation: its PAGE, DATA, EVEN and QUAY. A copy under
+  // a Fact repeats all of them.
   function cites(c: CitationRow) {
     return [
       ...optional(
@@ -166,8 +167,8 @@ function gedcomTree(db: Database) {
     });
   }
 
-  // A copy of each Citation supporting the Fact, as GEDCOM repeats one
-  // under each Fact it supports, with its image and Box; the Citation
+  // A copy of each Citation that supports the Fact, with its image and Box.
+  // GEDCOM repeats a citation under each Fact that it supports. The Citation
   // itself, with its notes and media, is under its owner (ADR-0022).
   function support(factId: number): OutLine[] {
     return rows
@@ -213,7 +214,7 @@ function gedcomTree(db: Database) {
     return [line('PLAC', f.place, [...map, ...placeNotes])];
   }
 
-  // An event with nothing left to say is still known to have happened.
+  // An event with no other data still tells that it happened.
   function fact(f: FactRow) {
     const details = [
       ...optional('TYPE', f.type),

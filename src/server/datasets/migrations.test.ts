@@ -1,6 +1,6 @@
-// Migrating a dataset's database as it's opened (ADR-0018): a database of
-// the oldest schema migrated ends with the tables a new one has and the
-// rows it had, and a step that fails leaves it as it was.
+// Tests the migration of the database of a dataset when it opens (ADR-0018). A
+// database of the oldest migrated schema ends with the tables of a new database
+// and with its old rows. A failed step leaves the database as it was.
 
 import { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
@@ -36,7 +36,7 @@ function runAll(db: Database, sql: string) {
   }
 }
 
-// A database the oldest schema migrated built, at `version`.
+// A database from the oldest migrated schema, at `version`.
 function oldest(version = OLDEST_MIGRATED) {
   const db = new Database(path, { create: true });
   db.run('PRAGMA foreign_keys = ON;');
@@ -45,7 +45,7 @@ function oldest(version = OLDEST_MIGRATED) {
   return db;
 }
 
-// What the app made in a dataset, and a bit of the tree it's on.
+// Fills the data that the app makes in a dataset, and a small part of the tree.
 function fill(db: Database) {
   runAll(
     db,
@@ -89,7 +89,7 @@ function tablesOf(db: Database) {
     .map((t) => t.name);
 }
 
-// SQL as written, without comments, IF NOT EXISTS and spacing.
+// The SQL as written, without comments, IF NOT EXISTS and spaces.
 function normalized(sql: string) {
   return sql
     .replace(/--[^\n]*/gu, '')
@@ -99,7 +99,7 @@ function normalized(sql: string) {
     .trim();
 }
 
-// A table's CHECKs, which no PRAGMA gives.
+// The CHECKs of a table. No PRAGMA gives them.
 function checksOf(sql: string) {
   const s = normalized(sql);
   const out: string[] = [];
@@ -149,7 +149,7 @@ function rowsOf(db: Database, table: string) {
   return db.query(`SELECT * FROM ${table} ORDER BY rowid`).all();
 }
 
-// A row with only the columns still there.
+// A row with only the remaining columns.
 function only(row: object, kept: Set<string>) {
   return Object.fromEntries(Object.entries(row).filter(([n]) => kept.has(n)));
 }
@@ -173,8 +173,8 @@ describe('a database of the oldest schema migrated', () => {
     }));
     before.close();
     const migrated = openDb(path);
-    // Only the columns both have: a step may add some, or drop one that
-    // says what the others do.
+    // Only the columns of both databases. A step can add columns, or drop a
+    // column that only repeats the others.
     for (const { table, rows } of had) {
       const kept = new Set(
         migrated
@@ -225,7 +225,7 @@ describe('schema 16', () => {
     before.run('DELETE FROM media_links WHERE id = 9');
     before.close();
     const migrated = openDb(path);
-    // Person 2's Box is still their one Tag in the Photo.
+    // The Box of person 2 is still their one Tag in the Photo.
     expect(() =>
       migrated.run(
         "INSERT INTO media_links (media_id, scope_type, scope_id, crop_top, crop_left, crop_width, crop_height) VALUES (1, 'person', 2, 5, 6, 7, 8)"
@@ -416,8 +416,8 @@ describe('migrate', () => {
 describe('a step', () => {
   const ALLOWED = new Set(['bun:sqlite', './migrations']);
 
-  // A step that used the app's code would change with it, or fail on a
-  // database older than that code expects.
+  // A step that used the code of the app would change with it. It could also
+  // fail on a database that is older than that code expects.
   test("is frozen: it imports none of the app's code", () => {
     const steps = readdirSync(import.meta.dir).filter((f) =>
       /^migration-\d+\.ts$/u.test(f)

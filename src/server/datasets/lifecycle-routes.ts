@@ -1,16 +1,19 @@
-// The routes for datasets as a whole, each a registry verb: GET /datasets
-// lists them; POST /datasets starts a new one with its first person, from
-// `{ name, given, surname, sex }`; DELETE /datasets/<slug> deletes one; POST …/export saves its
-// GEDZIP.
+// The routes for whole datasets. Each route is a verb of the registry:
 //
-// POST /import streams the import as newline-delimited ImportEvents: log
-// lines, then done or error. Headers are already sent by the time the
-// import runs, so failures surface as an error event rather than an HTTP
-// status. An import only makes a new dataset, as the tree is edited in the
-// app (ADR-0021): one under a name taken is refused with 409.
+// - GET /datasets lists them.
+// - POST /datasets starts a new dataset with its first person, from `{ name,
+//   given, surname, sex }`.
+// - DELETE /datasets/<slug> deletes a dataset.
+// - POST …/export saves its GEDZIP.
 //
-// A verb refused in words the app can show answers 404 or 409; anything
-// else thrown is a bug, and is thrown on.
+// POST /import streams the import as newline-delimited ImportEvents: log lines,
+// then done or error. The server sends the headers before the import runs. So a
+// failure comes as an error event, not as an HTTP status. An import only makes
+// a new dataset, because a person edits the tree in the app (ADR-0021). An
+// import under a used name answers 409.
+//
+// A verb that the app refuses in words answers 404 or 409. Any other error is a
+// bug, and the function throws it again.
 
 import { slugFromFilename, withoutExtension } from '@/common/slug';
 import type { ImportEvent, Sex } from '@/common/types';
@@ -39,7 +42,8 @@ function notAllowed() {
   return new Response('method not allowed', { status: 405 });
 }
 
-// What an upload holds, by its extension: a GEDZIP, or a GEDCOM's text.
+// The content of an upload, by its extension: a GEDZIP, or the text of a
+// GEDCOM.
 async function importSource(file: File) {
   if (/\.gdz$/iu.test(file.name)) return { gedzip: await file.bytes() };
   if (/\.ged(?:com)?$/iu.test(file.name)) return { gedcom: await file.text() };
@@ -60,7 +64,8 @@ async function readUpload(req: Request) {
   if (slug === '') return 'The name needs a letter or a digit.';
   const source = await importSource(file);
   if (source === null) return 'expected a .ged, .gedcom or .gdz file';
-  // Keep the readable name (accents/casing) for display; the slug is derived.
+  // The readable name keeps its accents and case for display. The slug comes
+  // from it.
   return {
     source,
     displayName: withoutExtension(rawName).trim(),
@@ -69,8 +74,8 @@ async function readUpload(req: Request) {
   };
 }
 
-// `{ name, given, surname, sex }`, each a string, as a new dataset and its
-// first person; the reason in words when it isn't one.
+// Reads `{ name, given, surname, sex }`, each a string, as a new dataset and
+// its first person. Else the result is the reason in words.
 async function readNew(req: Request) {
   const body = (await req.json().catch(() => null)) as unknown;
   if (typeof body !== 'object' || body === null) return 'expected JSON';
@@ -93,9 +98,9 @@ async function readNew(req: Request) {
 type Upload = Exclude<Awaited<ReturnType<typeof readUpload>>, string>;
 
 interface LifecycleOptions {
-  // Where exports are saved; by default the user's Downloads.
+  // The folder for exports. By default, it is the Downloads folder of the user.
   exportDir?: string;
-  // Told of an import saved, into the new dataset.
+  // Gets a Change for each saved import, into the new dataset.
   changed?: (slug: string, change: NewChange) => void;
 }
 
@@ -153,7 +158,7 @@ export function lifecycleRoutes(
     return handleImport(upload);
   }
 
-  // A new dataset with its first person, the Change on them saying so.
+  // Makes a new dataset with its first person, and a Change on that person.
   async function handleCreate(req: Request) {
     const read = await readNew(req);
     if (typeof read === 'string') return new Response(read, { status: 400 });
@@ -171,7 +176,7 @@ export function lifecycleRoutes(
     return Response.json(info, { status: 201 });
   }
 
-  // One dataset's verb: deleting it or exporting it.
+  // A verb on one dataset: delete or export.
   async function onDataset(slug: string, verb: string | undefined) {
     if (verb === undefined) {
       return (await registry.delete(slug))

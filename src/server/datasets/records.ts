@@ -1,7 +1,7 @@
-// What every change to the tree's records needs, whichever record it is:
-// the record's `CHAN` brought up to now, and what a record holds removed
-// with it. The holders are named by `scope_type` or `owner_type`, with no
-// foreign key, so they're only ever removed here.
+// Helpers for every change to the records of the tree. They set the `CHAN` of a
+// record to now. They also remove the data that a record holds with it.
+// `scope_type` or `owner_type` name the holders, with no foreign key. So only
+// this module removes them.
 
 import type { Database } from 'bun:sqlite';
 
@@ -13,7 +13,7 @@ function two(n: number) {
   return String(n).padStart(2, '0');
 }
 
-// Now as GEDCOM's CHAN writes it: "11 NOV 2026" and "21:51:02".
+// The current time as the GEDCOM CHAN writes it: "11 NOV 2026" and "21:51:02".
 export function changeStamp(now = new Date()) {
   return {
     date: `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`,
@@ -21,7 +21,7 @@ export function changeStamp(now = new Date()) {
   };
 }
 
-// Says the person or family was changed now, in their CHAN.
+// Records in the CHAN of the person or family that they changed now.
 export function touchRecord(
   db: Database,
   record: { table: 'persons' | 'families'; id: number },
@@ -34,17 +34,17 @@ export function touchRecord(
   );
 }
 
-// Removes what a Fact's place holds: its notes. Its coordinates are on the
-// Fact's row.
+// Removes the data of the place of a Fact: its notes. The coordinates are on
+// the row of the Fact.
 export function deletePlaceHeld(db: Database, owner: { fact: number }) {
   db.run("DELETE FROM notes WHERE owner_type = 'place' AND owner_id = ?", [
     owner.fact
   ]);
 }
 
-// Removes the notes, media links (and their notes), place notes and address
-// a Fact holds. Its Citations are its owner's, and their support of it
-// goes with the Fact's row (ADR-0022).
+// Removes the notes, media links (with their notes), place notes and address of
+// a Fact. Its Citations belong to its owner. Their support of the Fact goes
+// with the row of the Fact (ADR-0022).
 export function deleteHeld(db: Database, owner: { fact: number }) {
   const id = owner.fact;
   deletePlaceHeld(db, owner);
@@ -127,9 +127,9 @@ function deleteFacts(db: Database, scope: 'person' | 'family', id: number) {
   ]);
 }
 
-// Removes a person's own: their names (with what each holds), Facts,
-// Citations, notes and media links, Tags among them. Their places in
-// families are the caller's, who says what becomes of the families.
+// Removes the data of a person: their names (with the data of each), Facts,
+// Citations, notes and media links, with their Tags. The caller handles their
+// places in families and decides the result for the families.
 export function deletePersonHeld(db: Database, id: number) {
   const names = db
     .query<{ id: number }, [number]>('SELECT id FROM names WHERE person_id = ?')
@@ -154,8 +154,8 @@ export function deletePersonHeld(db: Database, id: number) {
   ]);
 }
 
-// Removes a family and all it holds: its Facts, Citations, notes and
-// media links, and its places for its members, who stay.
+// Removes a family and all its data: its Facts, Citations, notes and media
+// links, and the places of its members. The members stay.
 export function deleteFamily(db: Database, id: number) {
   deleteFacts(db, 'family', id);
   deleteCitations(db, 'family', id);

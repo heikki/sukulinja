@@ -6,8 +6,8 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createFacts } from './facts';
 
-// Made-up people: Matti (1), married to Liisa (2), and Juho (3), in no
-// family of theirs.
+// Made-up people: Matti (1) is married to Liisa (2). Juho (3) is not in their
+// family.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -169,7 +169,7 @@ test('refuses a second birth, christening, death or burial', () => {
       'rejected'
     );
   }
-  // Of the kinds a person has many of, one more is added.
+  // A person can have many Facts of some kinds, so the add makes one more.
   const residence = { ...BLANK, tag: 'RESI', familyId: null, place: 'Juva' };
   expect(facts.add(1, residence)).toEqual({ id: expect.any(Number) as number });
   expect(facts.add(1, residence)).toEqual({ id: expect.any(Number) as number });
@@ -180,7 +180,7 @@ test('an edit keeps a date typed as the panel shows it, and the rest of the Fact
   expect(
     facts.edit(1, birth, { ...BLANK, date: '1757–1758', place: 'Pitäjä' })
   ).toEqual({ id: birth });
-  // Nothing changed, so nothing is said to.
+  // Nothing changed, so there is no Change.
   expect(changes).toEqual([]);
   facts.edit(1, birth, { ...BLANK, date: '3.3.1757', place: 'Pitäjä' });
   expect(factRow(birth)).toMatchObject({

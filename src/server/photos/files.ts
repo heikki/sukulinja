@@ -1,9 +1,9 @@
-// Adding a picture from disk as a Photo, and deleting a Photo with its
-// file. A Photo added is linked to no one until someone is tagged in it.
-// A Photo deleted takes every link to it with it, Tags and the import's
-// links alike (ADR-0021: nothing brings it back), and the portrait of
-// anyone it was falls to their next Photo. Each is a Change on nothing,
-// naming the Photo by its file name, as the Photo is gone or on no one.
+// Adds a picture from disk as a Photo, and deletes a Photo with its file. A new
+// Photo has no link until a person gets a Tag in it. A delete of a Photo
+// removes all its links, both Tags and import links (ADR-0021: nothing brings
+// it back). When the Photo was a portrait, the next Photo of that person
+// becomes the portrait. Each action is a Change on nothing that names the Photo
+// by its file name, because the Photo is gone or has no link.
 
 import type { Database } from 'bun:sqlite';
 import { extname } from 'node:path';
@@ -17,7 +17,7 @@ import type { Photos } from './photos';
 import { photoName } from './tags';
 import { removeThumbnail } from './thumbs';
 
-// The pictures a Photo can be: what the Photo viewer shows.
+// The picture types of a Photo: the types that the Photo viewer shows.
 const PICTURES = new Set([
   'image/jpeg',
   'image/png',
@@ -27,8 +27,7 @@ const PICTURES = new Set([
   'image/heif'
 ]);
 
-// What couldn't be added or deleted: a 404 for what isn't there, else a
-// 400.
+// A failed add or delete: 404 for missing data, else 400.
 export interface PhotoRefused {
   refused: string;
   missing: boolean;
@@ -55,13 +54,13 @@ export function openPhotoFiles(
     `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
        (SELECT id FROM media_links WHERE media_id = ?)`
   );
-  // Its links go with it (ON DELETE CASCADE), and its Changes stay on
-  // their person (ON DELETE SET NULL).
+  // Its links go with it (ON DELETE CASCADE). Its Changes stay on their person
+  // (ON DELETE SET NULL).
   const remove = db.prepare<null, [number]>('DELETE FROM media WHERE id = ?');
 
   return {
-    // Adds the picture, `name` its file name, as a Photo linked to no
-    // one, or finds the one the dataset has of the same file.
+    // Adds the picture as a Photo with no link. `name` is its file name. When
+    // the dataset has the same file, the function finds that Photo.
     async add(
       name: string,
       bytes: Uint8Array
@@ -84,8 +83,8 @@ export function openPhotoFiles(
       return { photo: photos.photo(id)!, already: false };
     },
 
-    // Deletes the Photo, its links and its file: the people who were on
-    // it.
+    // Deletes the Photo, its links and its file. The result is the people that
+    // were on it.
     async remove(photoId: number): Promise<number[] | PhotoRefused> {
       const photo = photos.photo(photoId);
       const media = photo === null ? null : mediaOf.get(photoId);

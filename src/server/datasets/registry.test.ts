@@ -23,7 +23,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// A dataset under `slug`, with whatever `fill` writes into it.
+// A dataset under `slug`, with the data that `fill` writes into it.
 async function make(
   slug: string,
   fill: (db: Database) => void = () => undefined
@@ -75,7 +75,8 @@ describe('createStaging', () => {
     const first = await registry.createStaging('foo');
     first.db.prepare("INSERT INTO persons (xref) VALUES ('@I1@')").run();
     await first.commit();
-    registry.open('foo'); // warm the cache with the old handle
+    // Puts the old handle in the cache.
+    registry.open('foo');
 
     const second = await registry.createStaging('foo');
     second.db
@@ -100,7 +101,8 @@ describe('createStaging', () => {
 describe('sweepStaging', () => {
   test('removes leftover .staging- dirs but keeps real datasets', async () => {
     await make('keeper');
-    await mkdtemp(join(root, '.staging-')); // an interrupted import's leftover
+    // The leftover of an interrupted import.
+    await mkdtemp(join(root, '.staging-'));
     await mkdtemp(join(root, '.staging-'));
 
     await registry.sweepStaging();
@@ -189,7 +191,8 @@ describe('list', () => {
 
   test('skips junk subdirs without a db.sqlite', async () => {
     await make('real');
-    await mkdtemp(join(root, 'junk-')); // a dir without db.sqlite
+    // A folder without db.sqlite.
+    await mkdtemp(join(root, 'junk-'));
     const list = await registry.list();
     expect(list.map((d) => d.slug)).toEqual(['real']);
   });

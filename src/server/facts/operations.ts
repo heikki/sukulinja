@@ -1,5 +1,5 @@
-// The operations on a person's Facts (common/operations/facts), answered
-// by the dataset's Facts.
+// The operations on the Facts of a person (common/operations/facts). The Facts
+// of the dataset answer them.
 
 import type { FACT_OPERATIONS } from '@/common/operations/facts';
 

@@ -21,8 +21,8 @@ afterEach(async () => {
   await rm(mediaDir, { recursive: true, force: true });
 });
 
-// Two people and a group photo of both, which the import gave with a note
-// on 1's link, a Tag of 2, and a family link; and a portrait of 1 after it.
+// Two people and a group photo of both. The import gave the photo a note on the
+// link of 1, a Tag of 2, and a family link. After it comes a portrait of 1.
 async function dataset() {
   const db = openDb(':memory:');
   db.run(`INSERT INTO persons (id, xref) VALUES (1, '@I1@'), (2, '@I2@')`);

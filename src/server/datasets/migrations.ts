@@ -1,17 +1,17 @@
-// A dataset's database is taken to the app's schema as it's opened, a step
-// at a time (ADR-0018). Each step takes it from the version before to `to`
-// and keeps everything the app made: Citations, Tags, Reminders, the
-// Changes.
+// When the database of a dataset opens, the migration takes it to the schema of
+// the app, one step at a time (ADR-0018). Each step takes it from the version
+// before to `to`. It keeps all data that the app made: Citations, Tags,
+// Reminders and Changes.
 //
-// A step runs with foreign keys off, so it can rebuild a table the way
-// SQLite's ALTER TABLE page describes: create `new_<table>` as the schema
-// now has it, copy the rows across, drop the old one and rename the new one
-// into its place. The keys are checked before it's committed.
+// A step runs with foreign keys off, so it can rebuild a table as the ALTER
+// TABLE page of SQLite describes. It makes `new_<table>` as in the current
+// schema, copies the rows, drops the old table and renames the new table. The
+// step checks the keys before the commit.
 //
-// A step is frozen: it does what it did when it was written, whatever the
-// app does now. It holds its own SQL and helpers, and imports no code of
-// the app's but this file (migrations.test.ts checks), so a change to the
-// app's tables or rules can't change it.
+// A step is frozen. It does what it did when it was written, whatever the app
+// does now. It has its own SQL and helpers. It imports no code of the app
+// except this file (migrations.test.ts checks this). So a change to the tables
+// or rules of the app cannot change it.
 
 import type { Database } from 'bun:sqlite';
 import { copyFileSync } from 'node:fs';
@@ -21,11 +21,12 @@ export interface Migration {
   up: (db: Database) => void;
 }
 
-// The oldest schema a database is taken from. One older is imported again.
+// The oldest schema that a migration starts from. An older database must be
+// imported again.
 export const OLDEST_MIGRATED = 14;
 
-// Schema 15: a Reminder can be on nothing, so the CHECK that it's on a
-// person or an Image goes.
+// Schema 15: a Reminder can be on nothing. So the step removes the CHECK for a
+// person or an Image.
 function remindersOnNothing(db: Database) {
   db.run(`
     CREATE TABLE new_reminders (
@@ -48,8 +49,7 @@ function remindersOnNothing(db: Database) {
   db.run(
     `INSERT INTO new_reminders (${columns}) SELECT ${columns} FROM reminders`
   );
-  // The ids handed out so far, so a deleted Reminder's isn't handed out
-  // again.
+  // Keeps the used ids, so the id of a deleted Reminder does not come again.
   db.run("DELETE FROM sqlite_sequence WHERE name = 'new_reminders'");
   db.run(`
     INSERT INTO sqlite_sequence (name, seq)
@@ -59,10 +59,10 @@ function remindersOnNothing(db: Database) {
   db.run('ALTER TABLE new_reminders RENAME TO reminders');
 }
 
-// Schema 16: what the app made is told by what it holds, not a flag. A
-// Citation made in the app is one of an Entry (ADR-0026), and a person's
-// media link with a Box is their Tag (ADR-0020), so `added_in_app` goes
-// from both. Nothing reads it for anything else, and nothing re-imports.
+// Schema 16: the data of a record tells if the app made it, not a flag. A
+// Citation from the app is a Citation of an Entry (ADR-0026). A media link of a
+// person with a Box is their Tag (ADR-0020). So the step removes `added_in_app`
+// from both. Nothing else reads it, and there is no new import.
 function noAddedInApp(db: Database) {
   db.run('ALTER TABLE citations DROP COLUMN added_in_app');
   db.run(`
@@ -104,8 +104,8 @@ function noAddedInApp(db: Database) {
   `);
 }
 
-// The page number a converted MyHeritage rippikirja reference's text
-// gives ("Sivu: 12", or "Sivu12" double-escaped), as its parser read it.
+// The page number in the text of a converted MyHeritage rippikirja reference
+// ("Sivu: 12", or "Sivu12" with a double escape), as its parser read it.
 function rippiPageOf(text: string) {
   const found = /Sivu:?[ \t]*(?<n>\d+)/u.exec(text);
   return found === null ? null : Number(found.groups!.n);
@@ -127,10 +127,10 @@ const FINNISH_MONTHS = [
   'joulu'
 ];
 
-// The date of the event a converted MyHeritage index reference's text
-// names, its baptism or marriage ("Ristiäiset: 29. Marras 1829 - Mikkeli,
-// …"), as a GEDCOM date: "29 NOV 1829", "NOV 1829" or "1829", a day the
-// month doesn't have left out.
+// The date of the event in the text of a converted MyHeritage index reference,
+// its baptism or marriage ("Ristiäiset: 29. Marras 1829 - Mikkeli, …"). The
+// result is a GEDCOM date: "29 NOV 1829", "NOV 1829" or "1829". A day that the
+// month does not have is left out.
 function indexDateOf(text: string) {
   const event =
     /(?:Ristiäiset|Kaste|Avioliitto)\s*:\s*(?<date>[^\n]*?)\s+-\s+[^,\n]+/u.exec(
@@ -151,7 +151,7 @@ function indexDateOf(text: string) {
   return withDay(m.day, month, m.year!);
 }
 
-// "<day> <MON> <year>", the day left out where the month hasn't it.
+// "<day> <MON> <year>". The day is left out when the month does not have it.
 function withDay(dayText: string | undefined, month: number, year: string) {
   const ym = `${MONTHS[month]} ${year}`;
   if (dayText === undefined) return ym;
@@ -160,13 +160,12 @@ function withDay(dayText: string | undefined, month: number, year: string) {
   return day < 1 || day > days ? ym : `${day} ${ym}`;
 }
 
-// Schema 17: what a converted reference said of where in its book it is
-// (ADR-0039) is kept where it belongs, read once here from the text it
-// was converted with, on its Entry: the page number the book writes, from
-// a rippikirja reference, and the date of its Event an index gives, where
-// the Entry says none. Nothing then needs the page a Conversion
-// moved aside: a reference's page is its own again, and `original_page`
-// goes.
+// Schema 17: the Entry keeps the location in the book from a converted
+// reference (ADR-0039). The step reads it one time from the text of the
+// Conversion. A rippikirja reference gives the page number in the book. An
+// index gives the date of its Event, when the Entry has none. After that,
+// nothing needs the page that a Conversion moved aside. The page of a reference
+// is its own again, and the step removes `original_page`.
 function convertedSays(db: Database) {
   db.run('ALTER TABLE entries ADD COLUMN book_page INTEGER');
   const converted = db
@@ -200,8 +199,8 @@ function convertedSays(db: Database) {
   db.run('ALTER TABLE citations DROP COLUMN original_page');
 }
 
-// Schema 18: a Mark is a Conversion now that every one is at the entry
-// (ADR-0040), and the Changes that told of one say `convert`.
+// Schema 18: a Mark is now a Conversion, because every Mark is at the entry
+// (ADR-0040). The Changes of a Mark now say `convert`.
 function marksAreConversions(db: Database) {
   db.run(
     `UPDATE changes SET what = json_set(what, '$.kind', 'convert')
@@ -216,23 +215,23 @@ export const MIGRATIONS: Migration[] = [
   { to: 18, up: marksAreConversions }
 ];
 
-// The version the steps take a database to.
+// The version at the end of the steps.
 export function latestOf(steps: Migration[]) {
   return steps.at(-1)?.to ?? OLDEST_MIGRATED;
 }
 
-// The schema version, kept in SQLite's own header field; 0 in a database
-// from before versions started at 1.
+// The schema version, in the header field of SQLite. It is 0 in a database from
+// before the versions started at 1.
 export function versionOf(db: Database) {
   return db.query<{ user_version: number }, []>('PRAGMA user_version').get()!
     .user_version;
 }
 
-// Takes the database from its version through the steps, in one
-// transaction. Two processes may open it at once: the first to lock it
-// migrates, and the other finds it done. With `backup`, the
-// database's file as it was is copied there first: with the write lock
-// held and no write-ahead log, the file alone is the whole database.
+// Takes the database from its version through the steps, in one transaction.
+// Two processes can open it at the same time. The first process to lock it
+// migrates, and the other finds the migration done. With `backup`, the function
+// first copies the old database file there. With the write lock and no
+// write-ahead log, the file alone is the whole database.
 export function migrate(
   db: Database,
   steps: Migration[],

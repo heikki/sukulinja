@@ -1,6 +1,6 @@
-// A dataset's Photos, each with everyone it's linked to and where they are
-// on it, their Tag's Box (ADR-0020): a person's, or every one. Files that aren't pictures are left out, and so are a
-// family's or an event's links.
+// The Photos of a dataset, each with its linked people and the Box of their Tag
+// (ADR-0020). It gives the Photos of a person, or all Photos. It leaves out
+// files that are not pictures, and the links of a family or an event.
 
 import type { Database } from 'bun:sqlite';
 
@@ -23,7 +23,8 @@ function boxOf(r: LinkRow): Box | null {
     : null;
 }
 
-// One per person, in the order first linked, with their Tag's Box.
+// One row for each person, in the order of the first link, with the Box of
+// their Tag.
 function peopleOf(links: LinkRow[]): PhotoPerson[] {
   const people = new Map<number, PhotoPerson>();
   for (const link of links) {
@@ -56,7 +57,7 @@ export function createPhotos(db: Database) {
      WHERE media_id = ? AND scope_type = 'person'
      ORDER BY id`
   );
-  // Every picture as the import listed them, and every person's link.
+  // Every picture in the import order, and the link of every person.
   const allMedia = db.prepare<{ id: number; path: string }, []>(
     `SELECT id, file_path AS path FROM media
      WHERE format LIKE 'image/%'
@@ -79,8 +80,8 @@ export function createPhotos(db: Database) {
       return ofPerson.all(personId).map(withPeople);
     },
 
-    // Every Photo: those no one is linked to or tagged in first, then the
-    // rest, each as the import listed them.
+    // Every Photo. The Photos with no link or Tag come first, then the others,
+    // in the import order.
     all(): PhotoRow[] {
       const links = Map.groupBy(allLinks.all(), (l) => l.media_id);
       const photos = allMedia
@@ -92,7 +93,8 @@ export function createPhotos(db: Database) {
       ];
     },
 
-    // A Photo by its id; null when there's none, or it isn't a picture.
+    // A Photo by its id. The result is null when it does not exist or is not a
+    // picture.
     photo(id: number): PhotoRow | null {
       const m = ofId.get(id);
       return m === null ? null : withPeople(m);

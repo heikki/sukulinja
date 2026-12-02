@@ -23,8 +23,8 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// A plain grey picture, `width` × `height`, as the simplest file Bun.Image
-// reads: a 24-bit BMP, its rows padded to four bytes.
+// A plain grey picture, `width` × `height`, in the simplest file that Bun.Image
+// reads: a 24-bit BMP with rows padded to four bytes.
 async function picture(name: string, width: number, height: number) {
   const stride = Math.ceil((width * 3) / 4) * 4;
   const bmp = new Uint8Array(54 + stride * height).fill(200, 54);

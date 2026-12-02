@@ -299,13 +299,14 @@ const SCHEMA_SQL = `
   );
 `;
 
-// The schema a new database is built with. A change to it is a step in
-// MIGRATIONS too, which takes a database built before it there, ending in
-// the same tables (ADR-0018). A column a step adds goes last in its table
-// here, where ALTER TABLE puts it.
+// The schema of a new database. Each change to it is also a step in MIGRATIONS.
+// That step takes an older database to the same tables (ADR-0018). A column
+// that a step adds goes last in its table here, because ALTER TABLE puts it
+// there.
 export const SCHEMA_VERSION = latestOf(MIGRATIONS);
 
-// A dataset whose database is too old to migrate, or a newer app built.
+// A dataset with a database that is too old to migrate, or that a newer app
+// built.
 export class OutdatedDatasetError extends Error {
   constructor(
     message: string,
@@ -325,20 +326,21 @@ function hasTables(db: Database) {
   );
 }
 
-// Where a database's copy from before its last migration is kept, beside
-// it; none for one in memory.
+// The path of the copy of a database from before its last migration, next to
+// it. The result is null for a database in memory.
 function backupOf(path: string) {
   if (path === ':memory:' || path === '') return null;
   return `${path.replace(/\.sqlite$/u, '')}.before-migration.sqlite`;
 }
 
-// Opens a dataset's database, creating the schema in a new one and
-// migrating an older one. Throws OutdatedDatasetError for one built before
-// the oldest schema migrated, or by a newer app.
+// Opens the database of a dataset. It makes the schema in a new database and
+// migrates an older one. It throws OutdatedDatasetError for a database that is
+// older than the oldest migrated schema, or that a newer app built.
 export function openDb(path: string): Database {
   const db = new Database(path, { create: true });
   db.run('PRAGMA foreign_keys = ON;');
-  // Two processes may write at once, as the dev server beside the app.
+  // Two processes can write at the same time, for example the dev server and
+  // the app.
   db.run('PRAGMA busy_timeout = 5000;');
   if (hasTables(db)) {
     const version = versionOf(db);
@@ -375,8 +377,8 @@ export function openDb(path: string): Database {
   return db;
 }
 
-// Reads an existing database whatever its schema, for what an import carries
-// over from the dataset it replaces.
+// Opens an existing database with any schema. An import uses it to read the
+// data that it keeps from the dataset that it replaces.
 export function openAnyDb(path: string): Database {
   return new Database(path, { readonly: true });
 }

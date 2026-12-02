@@ -1,5 +1,5 @@
-// A dataset's database read whole for export, each kind of row grouped by
-// what it belongs to and in its stored order.
+// Reads the whole database of a dataset for export. It groups each kind of row
+// by its owner, in the stored order.
 
 import type { Database } from 'bun:sqlite';
 
@@ -68,7 +68,7 @@ interface AddressRow {
   country: string | null;
 }
 
-// What a Citation's Entry says, its columns as a CitationRow names them.
+// The columns of the Entry of a Citation, with the names of a CitationRow.
 const ENTRY_SAYS = `e.date AS entry_date, e.life_date AS entry_life_date,
   e.place AS entry_place, e.book_page AS entry_book_page`;
 
@@ -83,7 +83,7 @@ export interface CitationRow {
   quality: number | null;
   data_date: string | null;
   text: string | null;
-  // What its Entry says (ADR-0033); all null with none.
+  // The fields of its Entry (ADR-0033). All are null when there is no Entry.
   entry_date: string | null;
   entry_life_date: string | null;
   entry_place: string | null;
@@ -214,8 +214,8 @@ export function readExportRows(db: Database) {
       ).map(annotated),
       (r) => ownerKey(r.scope_type, r.scope_id)
     ),
-    // The Citations supporting each Fact (ADR-0022), in their owner's
-    // order.
+    // The Citations that support each Fact (ADR-0022), in the order of their
+    // owner.
     supportOf: grouped(
       all<Omit<CitationRow, 'annotation'> & { fact_id: number }>(
         `SELECT c.*, ${ENTRY_SAYS}, fc.fact_id FROM fact_citations fc
@@ -235,7 +235,7 @@ export function readExportRows(db: Database) {
       ),
       (r) => ownerKey(r.scope_type, r.scope_id)
     ),
-    // The Photos linked to no one.
+    // The Photos with no link.
     unlinkedMedia: all<MediaRow>(
       `SELECT file_path, format, original_path FROM media m
        WHERE NOT EXISTS (SELECT 1 FROM media_links ml WHERE ml.media_id = m.id)
@@ -252,7 +252,7 @@ export function readExportRows(db: Database) {
       (r) => String(r.source_id)
     ),
     childrenOf: grouped(children, (r) => String(r.family_id)),
-    // A person's families as a child and as a spouse, in family order.
+    // The families of a person as a child and as a spouse, in family order.
     parentFamiliesOf: grouped(children, (r) => String(r.person_id)),
     spouseFamiliesOf: grouped(
       families.flatMap((f) =>

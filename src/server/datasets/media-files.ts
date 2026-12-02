@@ -1,13 +1,12 @@
-// A dataset's media files, in its media folder, each named by its content
-// (a hash and its extension), so the same file is stored once however
-// often it comes, and no two names clash.
+// The media files of a dataset, in its media folder. The content of each file
+// gives its name (a hash and its extension). So the app stores the same file
+// only one time, and no two names clash.
 
 import { createHash } from 'node:crypto';
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-// Stores the bytes under their name, unless they're there already: the
-// name.
+// Stores the bytes under their name, unless they exist. The result is the name.
 export async function storeMediaFile(
   bytes: Uint8Array,
   ext: string,
@@ -23,7 +22,7 @@ export async function storeMediaFile(
   return name;
 }
 
-// Removes a stored file; one that's gone already is fine.
+// Removes a stored file. A missing file is not an error.
 export async function removeMediaFile(name: string, mediaDir: string) {
   await rm(join(mediaDir, name), { force: true });
 }

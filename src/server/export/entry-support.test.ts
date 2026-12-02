@@ -1,6 +1,7 @@
-// An Entry's support through a GEDZIP (ADR-0037): the copies of its
-// Citations under Facts are read back as support of its owner's Facts
-// only, as the import leaves an Entry's Citation supporting no one else's.
+// Tests the support of an Entry through a GEDZIP (ADR-0037). The import reads
+// the copies of its Citations under Facts as support of the Facts of its owner
+// only. So a Citation of an Entry supports no Fact of another person after the
+// import.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -27,7 +28,7 @@ afterEach(async () => {
 test("reads an Entry's copies back as support of its owner's Facts only", async () => {
   await importGedcomFixture(registry, 'a');
   const db = registry.open('a');
-  // A baptism of Person 1, naming Person 2, her husband, as the father.
+  // A baptism of Person 1. It names Person 2, her husband, as the father.
   function cite(personId: number) {
     return openAppCitations(db).create({
       personId,
@@ -46,8 +47,8 @@ test("reads an Entry's copies back as support of its owner's Facts only", async 
   db.run("UPDATE entries SET event = 'CHR'");
   db.run("UPDATE citations SET role = 'CHIL' WHERE id = ?", [child]);
   db.run("UPDATE citations SET role = 'FATH' WHERE id = ?", [father]);
-  // Support made before the rule: her Birth by hers, and the couple's
-  // Marriage by his.
+  // Support from before the rule: her Citation supports her Birth, and his
+  // Citation supports the Marriage of the couple.
   const support = openSupport(db);
   support.add(child, 1);
   support.add(father, 5);

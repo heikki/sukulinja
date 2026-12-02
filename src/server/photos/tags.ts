@@ -1,9 +1,9 @@
-// Tagging people in a Photo (ADR-0017, ADR-0020): a Tag is the person's
-// media link to it with their Box, and every Box is a Tag. Making, moving
-// and taking back a Tag is a Change on the person. Taking it back leaves
-// them linked to the Photo without a Box where the import linked them.
-// A Tag's Photo is chosen as the person's portrait by putting the Tag
-// first among their links, as GEDCOM 7 takes the first as preferred.
+// Tags people in a Photo (ADR-0017, ADR-0020). A Tag is the media link of the
+// person to the Photo with their Box, and every Box is a Tag. A new, moved or
+// removed Tag is a Change on the person. When the import linked the person, a
+// removed Tag leaves the link with no Box. The portrait choice puts the Tag
+// first among the links of the person, because GEDCOM 7 takes the first as
+// preferred.
 
 import type { Database } from 'bun:sqlite';
 
@@ -12,13 +12,13 @@ import type { Box, PhotoRow } from '@/common/types';
 import type { NewChange } from '../changes/changes';
 import type { Photos } from './photos';
 
-// What a Tag couldn't be: a 404 for what isn't there, else a 400.
+// A failed Tag: 404 for missing data, else 400.
 export interface TagRefused {
   refused: string;
   missing: boolean;
 }
 
-// The Photo's file name, as the Changes name it.
+// The file name of the Photo, as the Changes name it.
 export function photoName(m: {
   original_path: string | null;
   file_path: string;
@@ -62,7 +62,7 @@ export function openTags(
      WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?
        AND crop_top IS NOT NULL`
   );
-  // After the person's other photos, in an OBJE of its own.
+  // After the other photos of the person, in its own OBJE.
   const next = db.prepare<{ sort: number; object: number }, [number]>(
     `SELECT COALESCE(MAX(sort_order) + 1, 0) AS sort,
        COALESCE(MAX(object_order) + 1, 0) AS object
@@ -84,8 +84,8 @@ export function openTags(
   const remove = db.prepare<null, [number]>(
     'DELETE FROM media_links WHERE id = ?'
   );
-  // The person's links numbered again, the link first and the rest as
-  // they were.
+  // Numbers the links of the person again. The link comes first, and the others
+  // keep their order.
   const toFront = db.prepare<null, [number, number]>(
     `UPDATE media_links SET sort_order = ranked.n
      FROM (
@@ -96,7 +96,7 @@ export function openTags(
      WHERE media_links.id = ranked.id`
   );
 
-  // The Photo and person, or why they can't be tagged.
+  // The Photo and the person, or the reason that a Tag is not possible.
   function found(
     photoId: number,
     personId: number
@@ -110,8 +110,8 @@ export function openTags(
   }
 
   return {
-    // Tags the person in the Photo at `box`, or moves their Tag there: the
-    // Photo as it is now.
+    // Tags the person in the Photo at `box`, or moves their Tag there. The
+    // result is the new Photo.
     tag(photoId: number, personId: number, box: Box): PhotoRow | TagRefused {
       if (!isBox(box)) return { refused: 'expected a box', missing: false };
       const at = found(photoId, personId);
@@ -131,8 +131,8 @@ export function openTags(
       return photos.photo(photoId)!;
     },
 
-    // Takes back the person's Tag in the Photo: the Photo as it is now.
-    // The Photo stays, linked to no one if nothing else links it.
+    // Removes the Tag of the person in the Photo, and gives the new Photo. The
+    // Photo stays, with no link when nothing else links it.
     untag(photoId: number, personId: number): PhotoRow | TagRefused {
       const at = found(photoId, personId);
       if ('refused' in at) return at;
@@ -146,8 +146,8 @@ export function openTags(
       return photos.photo(photoId)!;
     },
 
-    // Makes the Photo the person's portrait, cropped to their Tag's Box:
-    // the Photo as it is now.
+    // Makes the Photo the portrait of the person, cropped to the Box of their
+    // Tag. The result is the new Photo.
     choosePortrait(photoId: number, personId: number): PhotoRow | TagRefused {
       const at = found(photoId, personId);
       if ('refused' in at) return at;

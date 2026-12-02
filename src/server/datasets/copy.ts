@@ -1,10 +1,11 @@
-// Some of a dataset's people as a GEDZIP of their own, for a new dataset:
-// the dataset copied aside, everyone else deleted from the copy as a
-// deletion takes a person (records.ts), and what no one left holds swept
-// out, then the copy exported as any dataset is (ADR-0013). So the new
-// dataset holds what an export carries: the people, the families among
-// them, their Facts, Citations, sources, Entries and Conversions, and their
-// photos, with no one else's Tags; not the Reminders or the Changes.
+// Makes a GEDZIP of some people of a dataset, for a new dataset. The module
+// copies the dataset to a scratch path. It deletes all other people from the
+// copy, as a delete of a person does (records.ts). It removes the data that no
+// remaining person holds. Then it exports the copy as any dataset (ADR-0013).
+//
+// So the new dataset has the data of an export: the people, their families,
+// Facts, Citations, sources, Entries and Conversions, and their photos. It has
+// no Tags of other people, and no Reminders or Changes.
 
 import type { Database } from 'bun:sqlite';
 import { rm } from 'node:fs/promises';
@@ -18,7 +19,7 @@ import { createTree } from '../tree';
 import { openDb } from './db';
 import { deleteCitations, deleteFamily, deletePersonHeld } from './records';
 
-// The ids a query lists.
+// The ids from a query.
 function idsOf(db: Database, sql: string) {
   return new Set(
     db
@@ -28,9 +29,9 @@ function idsOf(db: Database, sql: string) {
   );
 }
 
-// What no one holds: shared notes no note points at; sources no Citation
-// or Entry cites; repositories no source is in; media nothing links. Each
-// by the query listing it.
+// The queries for unused records: shared notes with no note that points to
+// them, sources with no Citation or Entry, repositories with no source, and
+// media with no link.
 const UNUSED = {
   shared_notes: `SELECT id FROM shared_notes WHERE id NOT IN
     (SELECT shared_note_id FROM notes WHERE shared_note_id IS NOT NULL)`,
@@ -45,11 +46,12 @@ const UNUSED = {
 
 type Held = keyof typeof UNUSED;
 
-// Deletes what only the people deleted held, with what it held in turn:
-// a source's notes, a note's or a shared note's Citations. Again until
-// nothing more goes, as a source gone can leave a shared note unused, and
-// a shared note gone a source. What no one held before stays, as an
-// export of the whole dataset would write it. Whether any went.
+// Deletes the records that only the deleted people held, with the records that
+// those held: the notes of a source, and the Citations of a note or shared
+// note. The function repeats until nothing more goes, because a deleted source
+// can leave a shared note unused, and the reverse. Records that were unused
+// before stay, as an export of the whole dataset would write them. The result
+// is true when a record went.
 function sweepOnce(db: Database, before: Map<Held, Set<number>>) {
   function gone(record: Held) {
     const was = before.get(record)!;
@@ -90,9 +92,9 @@ function sweep(db: Database, before: Map<Held, Set<number>>) {
   }
 }
 
-// Deletes everyone but `keep` from the copy, as a deletion takes a person:
-// a family they were in goes when fewer than two of its members are left
-// (membership.ts), and so does what only they held.
+// Deletes all people except `keep` from the copy, as a delete of a person does.
+// A family goes when fewer than two of its members are left (membership.ts).
+// The data that only the deleted people held also goes.
 function prune(db: Database, keep: ReadonlySet<number>) {
   const ids = [...idsOf(db, 'SELECT id FROM persons')].filter(
     (id) => !keep.has(id)
@@ -121,8 +123,8 @@ function prune(db: Database, keep: ReadonlySet<number>) {
   })();
 }
 
-// The people of the dataset as a GEDZIP, its media read from `mediaDir`;
-// the copy is made at `scratch`, a path no file has, and removed after.
+// Makes a GEDZIP of the people of the dataset, with media from `mediaDir`. The
+// copy is at `scratch`, a path with no file, and the function removes it after.
 export async function packPeople(
   db: Database,
   mediaDir: string,
@@ -141,8 +143,8 @@ export async function packPeople(
   }
 }
 
-// Why the people can't be copied as a dataset: one isn't in the tree, or
-// they aren't one tree; null when they can.
+// The reason that the people cannot be a new dataset: a person is not in the
+// tree, or the people are not one tree. The result is null when they can.
 export function copyRefused(
   tree: { persons: () => Array<{ id: number }>; families: () => FamilyRow[] },
   personIds: readonly number[]

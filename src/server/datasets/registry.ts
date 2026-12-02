@@ -1,6 +1,6 @@
-// The datasets in the data folder, and everything done to one as a whole:
-// listing, importing, starting one, exporting and deleting. A dataset's meta is read and written only
-// here.
+// The datasets in the data folder, and all actions on a whole dataset: list,
+// import, start, export and delete. Only this module reads and writes the meta
+// of a dataset.
 
 import type { Database } from 'bun:sqlite';
 import { existsSync } from 'node:fs';
@@ -24,14 +24,14 @@ function validateSlug(slug: string): void {
   }
 }
 
-// No dataset is stored under the slug.
+// No dataset exists under the slug.
 export class DatasetNotFound extends Error {
   constructor(slug: string) {
     super(`dataset not found: ${slug}`);
   }
 }
 
-// An import under a name a dataset already has.
+// An import under the name of an existing dataset.
 export class DatasetExists extends Error {
   constructor(name: string) {
     super(
@@ -43,10 +43,10 @@ export class DatasetExists extends Error {
 interface StagingDataset {
   db: Database;
   mediaDir: string;
-  // Atomically swap the staged dataset into place under its slug. Closes
-  // the staged handle; the next open() reopens fresh.
+  // Puts the staged dataset in place under its slug in one atomic step. It
+  // closes the staged handle, and the next open() opens the new dataset.
   commit: () => Promise<void>;
-  // Throw the staged dataset away without publishing it.
+  // Removes the staged dataset without a commit.
   discard: () => Promise<void>;
 }
 
@@ -58,7 +58,7 @@ export class DatasetRegistry {
     this.root = resolve(root);
   }
 
-  // Whether there's a dataset under the slug, outdated or not.
+  // True when a dataset exists under the slug, outdated or not.
   has(slug: string) {
     validateSlug(slug);
     return existsSync(this.datasetDir(slug));
@@ -69,8 +69,8 @@ export class DatasetRegistry {
     return join(this.datasetDir(slug), 'media');
   }
 
-  // Close any open handle and remove the dataset from disk. Returns false if no
-  // dataset by that slug existed.
+  // Closes any open handle and removes the dataset from disk. The result is
+  // false when no dataset with that slug existed.
   async delete(slug: string): Promise<boolean> {
     validateSlug(slug);
     const dir = this.datasetDir(slug);
@@ -80,10 +80,10 @@ export class DatasetRegistry {
     return true;
   }
 
-  // Remove staging dirs orphaned by an import that was killed before it could
-  // commit or discard (a crash, or a dev hot-reload mid-import). Safe to call at
-  // startup, when no import is in flight. Named with a leading dot, so this
-  // never touches a real dataset dir.
+  // Removes the staging folders of an import that stopped before its commit or
+  // discard. A crash or a dev hot reload during an import can cause this. Call
+  // it at startup, when no import runs. The staging folders start with a dot,
+  // so this never touches a real dataset folder.
   async sweepStaging(): Promise<void> {
     if (!existsSync(this.root)) return;
     const entries = await readdir(this.root, { withFileTypes: true });
@@ -96,18 +96,18 @@ export class DatasetRegistry {
     );
   }
 
-  // Imports a GEDCOM or GEDZIP as a new dataset under its slug; one there
-  // already is never replaced, as its tree is edited in the app
-  // (ADR-0021). Built off to the side, so readers see the whole import or
-  // nothing.
+  // Imports a GEDCOM or GEDZIP as a new dataset under its slug. It never
+  // replaces an existing dataset, because a person edits its tree in the app
+  // (ADR-0021). The import builds in a separate folder, so readers see the
+  // whole import or nothing.
   async import(req: ImportRequest) {
     if (this.has(req.slug)) {
       throw new DatasetExists(req.displayName ?? req.slug);
     }
     const staging = await this.createStaging(req.slug);
     try {
-      // Its scratch folders are staging dirs too, so a killed import's
-      // are swept with the rest.
+      // Its scratch folders are also staging folders. So the sweep also removes
+      // the folders of a stopped import.
       const built = await buildImport(
         {
           ...staging,
@@ -133,9 +133,10 @@ export class DatasetRegistry {
     }
   }
 
-  // Starts a new dataset under its slug with its first person, the only
-  // one made in no place in the tree, as there's no tree yet; the chart
-  // starts from them. Their id, and the dataset as listed.
+  // Starts a new dataset under its slug with its first person. This is the only
+  // person with no place in the tree, because there is no tree yet. The chart
+  // starts from this person. The result is the id of the person and the listed
+  // dataset.
   async create(req: { slug: string; displayName: string; first: PersonName }) {
     if (this.has(req.slug)) throw new DatasetExists(req.displayName);
     const staging = await this.createStaging(req.slug);
@@ -157,9 +158,9 @@ export class DatasetRegistry {
     }
   }
 
-  // Copies some of a dataset's people as a new dataset under its slug,
-  // through a GEDZIP of theirs imported as any is (copy.ts); the one they're
-  // from is left as it was. Whether they can be is the caller's to say.
+  // Copies some people of a dataset as a new dataset under its slug. It imports
+  // a GEDZIP of these people as any import (copy.ts). The old dataset does not
+  // change. The caller checks that the copy is possible.
   async copy(req: {
     from: string;
     personIds: readonly number[];
@@ -182,15 +183,15 @@ export class DatasetRegistry {
     try {
       this.copyBookList(req.from, req.slug);
     } catch (err) {
-      // Not left half made, under a name then taken.
+      // Removes the half-made dataset, so its name is free.
       await this.delete(req.slug);
       throw err;
     }
     return info;
   }
 
-  // The Volumes listed by hand in one dataset's Book list, listed in the
-  // other's too: no GEDZIP carries them.
+  // Copies the Volumes that a person added to the Book list of one dataset into
+  // the other. No GEDZIP carries them.
   private copyBookList(from: string, to: string) {
     const rows = this.open(from)
       .query<{ volume_id: string; archive_id: string }, []>(
@@ -203,8 +204,8 @@ export class DatasetRegistry {
     for (const r of rows) add.run(r.volume_id, r.archive_id);
   }
 
-  // Saves the dataset as a GEDZIP into `dir` (Downloads by default), and
-  // says where.
+  // Saves the dataset as a GEDZIP into `dir` (Downloads by default) and gives
+  // the path.
   async export(slug: string, options: { dir?: string } = {}) {
     return await saveExport(
       { slug, db: this.open(slug), mediaDir: this.mediaDir(slug) },
@@ -212,9 +213,8 @@ export class DatasetRegistry {
     );
   }
 
-  // Build a dataset by hand, as a test does, off to the side in a hidden
-  // staging dir (the dot prefix keeps it out of list()) and only swap it into
-  // place on commit.
+  // Builds a dataset by hand, as a test does, in a hidden staging folder. The
+  // dot prefix keeps it out of list(). The commit puts it in place.
   async createStaging(slug: string): Promise<StagingDataset> {
     validateSlug(slug);
     const finalDir = this.datasetDir(slug);
@@ -260,7 +260,8 @@ export class DatasetRegistry {
     return out;
   }
 
-  // The dataset under the slug, outdated or not; null when none can be read.
+  // The dataset under the slug, outdated or not. The result is null when no
+  // dataset can be read.
   info(slug: string) {
     validateSlug(slug);
     const by = this.outdatedBy(slug);
@@ -281,8 +282,8 @@ export class DatasetRegistry {
     });
   }
 
-  // Which version built the dataset, when it won't open for that; null
-  // when it opens, or fails for another reason.
+  // The version that built the dataset, when the dataset does not open for that
+  // reason. The result is null when it opens, or fails for another reason.
   private outdatedBy(slug: string) {
     try {
       this.open(slug);
@@ -292,8 +293,8 @@ export class DatasetRegistry {
     }
   }
 
-  // The dataset's database. Throws DatasetNotFound, or OutdatedDatasetError
-  // for one an older version built.
+  // The database of the dataset. It throws DatasetNotFound, or
+  // OutdatedDatasetError for a database from an older version.
   open(slug: string): Database {
     validateSlug(slug);
     const cached = this.cache.get(slug);
@@ -305,14 +306,14 @@ export class DatasetRegistry {
     return db;
   }
 
-  // Closes the dataset's open database, which is about to be replaced.
+  // Closes the open database of the dataset before a replace.
   private forget(slug: string) {
     this.cache.get(slug)?.close();
     this.cache.delete(slug);
   }
 
-  // Reads the dataset's database, read-only and whatever version built it;
-  // null when there's none or it can't be opened.
+  // Reads the database of the dataset, read-only and from any version. `read`
+  // gets null when there is no database or it cannot open.
   private readAny<T>(slug: string, read: (db: Database | null) => T) {
     const dbPath = join(this.datasetDir(slug), 'db.sqlite');
     let db: Database | null = null;
@@ -333,18 +334,19 @@ export class DatasetRegistry {
   }
 }
 
-// The media folder beside a dataset's open database, as mediaDir() names
-// it by the dataset's slug.
+// The media folder next to the open database of a dataset, as mediaDir() names
+// it by the slug.
 export function mediaDirOf(db: Database): string {
   return join(dirname(db.filename), 'media');
 }
 
-// The slug of a dataset's open database: its folder's name.
+// The slug of the open database of a dataset: the name of its folder.
 export function slugOf(db: Database): string {
   return basename(dirname(db.filename));
 }
 
-// The dataset's meta, by key; a null value isn't written.
+// Writes the meta of the dataset by key. The function does not write a null
+// value.
 function writeMeta(db: Database, meta: Record<string, string | null>) {
   const write = db.prepare('INSERT INTO meta (key, value) VALUES (?, ?)');
   for (const [key, value] of Object.entries(meta)) {

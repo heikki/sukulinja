@@ -8,8 +8,8 @@ import { openTags, photoName } from './tags';
 
 const BOX = { left: 10, top: 20, width: 30, height: 40 };
 
-// Three people; a group photo the import links 1 to without a Box and 2
-// with one, as their Tag beside the link, and a PDF.
+// Three people, a group photo and a PDF. The import links 1 to the photo with
+// no Box. It links 2 with a Box, as their Tag next to the link.
 function dataset() {
   const db = openDb(':memory:');
   db.run(
@@ -178,7 +178,7 @@ test('choosing a Tagged Photo makes it the portrait and first of their Photos', 
       what: { kind: 'portrait', photo: 'Kesä talo.jpg' }
     }
   ]);
-  // Another person's links stay as they were.
+  // The links of another person do not change.
   expect(
     db
       .query<{ sort_order: number }, []>(

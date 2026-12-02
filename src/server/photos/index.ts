@@ -1,5 +1,5 @@
-// A dataset's Photos, added and deleted in the app, and the Tags made on
-// them (ADR-0017).
+// The Photos of a dataset, which a person adds and deletes in the app, and
+// their Tags (ADR-0017).
 
 export { openPhotoFiles } from './files';
 export type { PhotoFiles } from './files';

@@ -75,7 +75,7 @@ async function importFixture() {
   await importGedcomFixture(registry, 'a');
 }
 
-// Imports the dataset `a` exported, as `b`.
+// Imports the export of dataset `a` as `b`.
 async function roundTrip() {
   const gdz = await packDataset(registry.open('a'), registry.mediaDir('a'));
   await registry.import({
@@ -272,8 +272,8 @@ describe('exporting a GEDZIP', () => {
     const marks = openRecordLinks(db);
     const volume =
       'I Aa:5 Pää- ja rippikirjat, I Haapakoski - Längelmäki (1859-1868)';
-    // a Conversion with a Box makes an Entry (ADR-0026); at the Image only,
-    // it stays a reference.
+    // A Conversion with a Box makes an Entry (ADR-0026). A Conversion at the
+    // Image only stays a reference.
     marks.write('record 1', {
       volumeId: '1234',
       volume,
@@ -289,7 +289,7 @@ describe('exporting a GEDZIP', () => {
       box: { left: 10, top: 80, width: 300, height: 40 },
       by: 'vision'
     });
-    // A reference linked by hand at a Volume only, as older ones were.
+    // A reference with a hand link at a Volume only, as in older versions.
     openAnnotations(db).swap([Number(ids[1])], {
       volumeId: '999',
       volume: 'I Ab:1',
@@ -299,7 +299,7 @@ describe('exporting a GEDZIP', () => {
     const text = gedcomOf(await roundTrip());
     expect(treeSnapshot(registry.open('b'))).toEqual(treeSnapshot(db));
     expect(gedcom7Errors(text)).toEqual([]);
-    // a Conversion at the Image leaves the page the reference's (ADR-0039).
+    // A Conversion at the Image leaves the page of the reference (ADR-0039).
     expect(text).toContain(
       [
         '2 PAGE https://www.myheritage.fi/research/collection-10509/x?itemId=1',
@@ -331,7 +331,7 @@ describe('exporting a GEDZIP', () => {
         `2 TITL ${volume}, Image 25`
       ].join('\r\n')
     );
-    // One OBJE record per Image, and no media made of it.
+    // One OBJE record for each Image, and no media from it.
     expect(text.match(/0 @A\d+@ OBJE/g)).toHaveLength(1);
     expect(
       registry.open('b').query('SELECT COUNT(*) AS n FROM media').get()
@@ -356,7 +356,7 @@ describe('exporting a GEDZIP', () => {
       });
     }
 
-    // A converted reference's page number, on the Entry (ADR-0039).
+    // The page number of a converted reference, on the Entry (ADR-0039).
     db.run('UPDATE entries SET book_page = 12');
 
     const text = gedcomOf(await roundTrip());
@@ -370,9 +370,9 @@ describe('exporting a GEDZIP', () => {
       ].join('\r\n')
     );
     expect(text.match(/1 SOUR @ASTIA_1234@/g)).toHaveLength(2);
-    // Its PAGE reads as an archive's book is cited, its address last, which
-    // the import reads back as its page (ADR-0019), and the page number as
-    // its Entry's (ADR-0039).
+    // Its PAGE has the form of a cited book of an archive, with its address
+    // last. The import reads the address back as its page (ADR-0019), and the
+    // page number as the page number of its Entry (ADR-0039).
     expect(text).toContain(
       `2 PAGE Juvan seurakunnan arkisto, ${volume}, s. 12. Kansallisarkisto, Astia, kuva 25. https://astia.narc.fi/uusiastia/viewer/?fileId=5678&aineistoId=1234`
     );
@@ -416,7 +416,8 @@ describe('exporting a GEDZIP', () => {
     const text = gedcomOf(await roundTrip());
     expect(text.match(/SOUR @ASTIA_1234@/g)).toHaveLength(3);
     expect(text.match(/\d TEXT Born 1\.2\.1801, died 1870/g)).toHaveLength(3);
-    // Each copy shows the entry on its Image too, one OBJE record for all.
+    // Each copy also shows the entry on its Image, with one OBJE record for
+    // all.
     expect(text.match(/\d OBJE @A\d+@\r\n\d CROP/g)).toHaveLength(3);
     // The import reads every line of the copies.
     const stats = importGedcom(
@@ -475,7 +476,8 @@ describe('exporting a GEDZIP', () => {
         place: 'Esimerkkilä 2'
       }
     ]);
-    // Read back into the Entry, not kept as the citation's own notes.
+    // The import reads them back into the Entry, not into the own notes of the
+    // citation.
     expect(
       registry.open('b').query('SELECT COUNT(*) AS n FROM notes').get()
     ).toEqual(db.query('SELECT COUNT(*) AS n FROM notes').get());
@@ -491,8 +493,8 @@ describe('exporting a GEDZIP', () => {
     expect(treeSnapshot(registry.open('b'))).toEqual(
       treeSnapshot(registry.open('a'))
     );
-    // The demo has an EVEN with an empty TYPE; GEDCOM 7 requires one, and
-    // the export doesn't make one up.
+    // The demo has an EVEN with an empty TYPE. GEDCOM 7 requires a TYPE, and
+    // the export does not make one up.
     expect(gedcom7Errors(gedcomOf(zip))).toEqual([
       'VAL002 Missing required tag TYPE in EVEN'
     ]);

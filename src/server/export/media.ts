@@ -1,9 +1,13 @@
-// A dataset's media in GEDCOM 7: an OBJE record holding the FILEs of each
-// OBJE a person, family, event or citation has, and a link to it carrying
-// the CROP and TITL; and an OBJE record nothing points at for each Photo
-// linked to no one. A Tag is a person's OBJE whose record notes it was
-// added in the app (ADR-0017). Each file is packed into the GEDZIP under the path it
-// was imported from, when that's a safe one, so names stay readable.
+// The media of a dataset in GEDCOM 7:
+//
+// - Each OBJE of a person, family, event or citation becomes an OBJE record
+//   with its FILEs, and a link to the record with the CROP and TITL.
+// - Each Photo with no link becomes an OBJE record with no pointer to it.
+// - A Tag is an OBJE of a person, and its record has a note that the app added
+//   it (ADR-0017).
+//
+// The GEDZIP keeps each file under its import path, when that path is safe. So
+// the names stay readable.
 
 import { extname } from 'node:path';
 
@@ -23,8 +27,8 @@ function plainPath(path: string) {
   }
 }
 
-// A path the archive can hold as is: relative, staying inside it, and not
-// the dataset's own entry.
+// True for a path that the archive can keep as it is: relative, inside the
+// archive, and not the entry of the dataset.
 function isSafe(path: string) {
   return (
     path !== '' &&
@@ -83,7 +87,7 @@ export function mediaExport(
   notes: (ownerType: string, ownerId: number) => OutLine[]
 ) {
   const records: OutLine[] = [];
-  // The archive's entries, by the stored file they hold.
+  // The entries of the archive, by their stored file.
   const entries = new Map<string, string>();
   const used = new Set<string>();
   let counter = 0;
@@ -113,7 +117,7 @@ export function mediaExport(
     return line('FILE', fileUrl(entryOf(row)), [line('FORM', formOf(row))]);
   }
 
-  // One OBJE line per OBJE the holder had, in order; the notes went with
+  // One OBJE line for each OBJE of the holder, in order. The notes went with
   // its first stored file.
   function linksOf(scopeType: string, scopeId: number) {
     const groups = new Map<number, MediaLinkRow[]>();
@@ -137,8 +141,7 @@ export function mediaExport(
     });
   }
 
-  // The records of the Photos linked to no one, once every link is
-  // written.
+  // The records of the Photos with no link, after all links are written.
   function unlinked(): OutLine[] {
     return rows.unlinkedMedia.map((row) => ({
       tag: 'OBJE',

@@ -16,9 +16,10 @@ const SIGNAL = new AbortController().signal;
 
 const DEMO = resolve(import.meta.dir, '../../../resources/demo/bourbon.gdz');
 
-// Made-up people in a chain: Matti (1) and Liisa (2) with Juho (3), who
-// married Anna (4) and had Kalle (5). Matti and Kalle cite sources of
-// their own, Matti's with a shared note, and both cite one they share.
+// Made-up people in a chain. Matti (1) and Liisa (2) have Juho (3). Juho
+// married Anna (4), and they had Kalle (5). Matti and Kalle each cite their own
+// source, and the source of Matti has a shared note. Both also cite one shared
+// source.
 const GEDCOM = [
   '0 HEAD',
   '1 GEDC',
@@ -128,9 +129,10 @@ describe('copying people as a new dataset', () => {
       familyCount: 1
     });
     expect(names('nuoret')).toEqual(['Anna', 'Juho', 'Kalle']);
-    // Matti's own source stays behind; the one he shared with Kalle comes.
+    // The own source of Matti stays behind. The source that Matti shares with
+    // Kalle comes with the copy.
     expect(titles('nuoret')).toEqual(['Kallen kastekirja', 'Rippikirja']);
-    // So does the shared note only his source held.
+    // The shared note of the own source of Matti also stays behind.
     expect(
       registry.open('suku').query('SELECT text FROM shared_notes').all()
     ).toEqual([{ text: 'Vain Matin lähteessä' }]);
@@ -150,7 +152,7 @@ describe('copying people as a new dataset', () => {
     const before = treeSnapshot(registry.open('suku'));
     await copyYoung();
     expect(treeSnapshot(registry.open('suku'))).toEqual(before);
-    // Its scratch copy is gone.
+    // The scratch copy is gone.
     expect((await readdir(root)).sort()).toEqual(['nuoret', 'suku']);
   });
 
@@ -166,7 +168,7 @@ describe('copying people as a new dataset', () => {
       slug: 'ilman',
       displayName: 'Ilman Liisaa'
     });
-    // Matti and Juho still share F1, so it stays, its marriage too.
+    // Matti and Juho still share F1, so F1 and its marriage stay.
     const marriages = registry
       .open('ilman')
       .query('SELECT * FROM facts WHERE tag = ?')
@@ -202,14 +204,15 @@ describe('what can be copied', () => {
     expect(copyRefused(tree, [3, 4, 5])).toBeNull();
     expect(copyRefused(tree, [])).toBe('No one to copy.');
     expect(copyRefused(tree, [3, 99])).toBe('No such person.');
-    // Matti and Kalle have only Juho between them.
+    // Only Juho connects Matti and Kalle.
     expect(copyRefused(tree, [1, 5])).toBe(
       "They aren't one tree: someone would be cut off from the rest."
     );
   });
 });
 
-// Why the app refused, in its words; null when it didn't.
+// The reason for the refusal of the app, in its words. The result is null when
+// the app did not refuse.
 async function refusal(answer: unknown) {
   try {
     await Promise.resolve(answer);

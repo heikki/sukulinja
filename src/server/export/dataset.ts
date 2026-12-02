@@ -1,5 +1,5 @@
-// A dataset as a GEDZIP: its GEDCOM 7 and every media file it links,
-// the mirror of importing one (ADR-0013).
+// Exports a dataset as a GEDZIP: its GEDCOM 7 and every media file that it
+// links. This is the reverse of an import (ADR-0013).
 
 import type { Database } from 'bun:sqlite';
 import { existsSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { packGedzip } from '../gedcom/gedzip';
 import { exportGedcom } from './gedcom';
 
-// A dataset's database and its media folder, under its slug.
+// The database and the media folder of a dataset, under its slug.
 interface Exported {
   slug: string;
   db: Database;
@@ -27,11 +27,12 @@ export async function packDataset(db: Database, mediaDir: string) {
   return packGedzip(text, media);
 }
 
-// Where an export is saved unless told otherwise: the app runs in a web
-// view that can't hand a download to the user, so it saves the file itself.
+// The default folder for an export. The app runs in a web view that cannot give
+// a download to the user, so the app saves the file itself.
 const DOWNLOADS = join(homedir(), 'Downloads');
 
-// A name in `dir` no file has yet: `ylonen.gdz`, then `ylonen-2.gdz`, …
+// A name in `dir` that no file has: `ylonen.gdz`, then `ylonen-2.gdz`, and so
+// on.
 function freePath(dir: string, name: string, ext: string) {
   for (let n = 1; ; n += 1) {
     const path = join(dir, n === 1 ? `${name}${ext}` : `${name}-${n}${ext}`);
@@ -39,7 +40,7 @@ function freePath(dir: string, name: string, ext: string) {
   }
 }
 
-// Exports the dataset's GEDZIP into `dir`, and says where.
+// Exports the GEDZIP of the dataset into `dir` and gives the path.
 export async function saveExport(
   { slug, db, mediaDir }: Exported,
   { dir = DOWNLOADS }: { dir?: string } = {}

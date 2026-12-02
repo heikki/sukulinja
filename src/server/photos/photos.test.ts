@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { openDb } from '../datasets/db';
 import { createPhotos } from './photos';
 
-// Three people; a group photo of 1 and 2, a portrait of 1, and a PDF.
+// Three people, a group photo of 1 and 2, a portrait of 1, and a PDF.
 function dataset() {
   const db = openDb(':memory:');
   db.run(

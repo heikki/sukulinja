@@ -1,6 +1,7 @@
-// A dataset's operations, built once for its Database: what the routes
-// answer requests with, and what the assistant reads through. Every one
-// that changes the dataset writes its Change into the dataset's Changes.
+// The operations of a dataset, built one time for its Database. The routes
+// answer requests with them, and the assistant reads through them. Each
+// operation that changes the dataset writes its Change into the Changes of the
+// dataset.
 
 import type { Database } from 'bun:sqlite';
 
@@ -31,7 +32,7 @@ export function openServices(
   const photos = createPhotos(db);
   return {
     changes,
-    // The dataset's Citations, and the Astia Links of its references.
+    // The Citations of the dataset, and the Astia Links of its references.
     scans,
     tree: createTree(db),
     personDetails: createPersonDetails(db, scans),
@@ -45,7 +46,7 @@ export function openServices(
     unlinking: createUnlink(db, changed),
     deletion: createDeletion(db, changed),
     moving: createMove(db, changed),
-    // A copy of the database as it is now: where it was put.
+    // Makes a copy of the current database and gives its path.
     backUp: () => backUp(db)
   };
 }
