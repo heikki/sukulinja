@@ -31,7 +31,7 @@ import type { PageRun } from './runs';
 import { skipping } from './unnumbered';
 
 export { pageClash, SAME_PAGE_IMAGES } from './runs';
-export { joiningSkips, runOf, skippedRuns, splitSkips } from './unnumbered';
+export { runOf, skippedRuns, splitSkips } from './unnumbered';
 export type { SkippedRun } from './unnumbered';
 
 // The data of a Page pin for the count. `pages` holds one page number for a

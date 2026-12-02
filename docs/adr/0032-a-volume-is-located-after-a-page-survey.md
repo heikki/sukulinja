@@ -69,7 +69,7 @@ Amended 2026-11-24. Heikki: a long run of leaves without page numbers needed a m
 - A page set in a run splits it. The Images on each side stay skipped.
 - The app does not save the page of the vision model in a run skipped by hand, because a hand skip on an Image has priority over it.
 - To set a lone empty leaf after another skip, the person first sets a page between them.
-- A one-time migration, by hand, with the app closed, changed the pins saved before (`scripts/join-skips.ts`). Heikki chose a script over a migration in the app at read time.
+- A one-time migration, by hand, with the app closed, changed the pins saved before (`scripts/join-skips.ts`, removed after it ran). Heikki chose a script over a migration in the app at read time.
   - For each run of skipped Images that a numbered pin separates from any other skip, the script kept the pins at its two ends.
   - It kept each other skip as `alone`, which skips only its own Image.
   - So each Volume skips just what it skipped before.

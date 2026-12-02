@@ -26,7 +26,7 @@ import type { OffloadFolder } from '@/common/types';
 import { readSettings, saveSetting } from './install-settings';
 
 const KEY = 'offloadFolder';
-export const FACTS = 'facts.json';
+const FACTS = 'facts.json';
 
 export class FolderAwayError extends Error {
   override name = 'FolderAwayError';

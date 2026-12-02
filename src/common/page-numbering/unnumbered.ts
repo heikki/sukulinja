@@ -4,9 +4,7 @@
 //
 // Two such pins with no other pin between them also skip every Image between
 // them. Thus a person marks a long run of leaves without numbers at its two
-// ends (Heikki, 2026-11-24). A pin with `alone` skips only its own Image. Pins
-// saved before that date work in this way. A one-time migration by hand kept
-// them so (joiningSkips, run by scripts/join-skips.ts).
+// ends (Heikki, 2026-11-24). A pin with `alone` skips only its own Image.
 //
 // The page count leaves these Images out, as if they were not filmed. The count
 // works on the other Images, numbered from 1. Then the module changes the
@@ -99,60 +97,4 @@ export function splitSkips(pins: NumberedPin[], image: number) {
   return [image - 1, image + 1].filter(
     (i) => i >= run.from && i <= run.to && !pins.some((p) => p.image === i)
   );
-}
-
-// Migrates the pins of a Volume from before 2026-11-24, when two skips started
-// to join. The migrated pins skip the same Images as before.
-//
-// The function counts only the pins that `isCurrent` gives, which are on the
-// shown filming. A run of skipped Images keeps only its two ends when two
-// conditions are true. A numbered pin separates it from each other skip, and it
-// has no numbered pin inside. Each other skip becomes `alone` on each Image of
-// its run. A pin of another filming stays as it was, and a skip there becomes
-// `alone`.
-export function joiningSkips<P extends NumberedPin>(
-  pins: P[],
-  isCurrent: (pin: P) => boolean = () => true
-): P[] {
-  function alone(p: P) {
-    return p.pages.length === 0 ? { ...p, alone: true } : p;
-  }
-  const current = pins.filter(isCurrent).map(alone);
-  const stale = pins.filter((p) => !isCurrent(p)).map(alone);
-  return [...keptJoining(current), ...stale].toSorted(
-    (a, b) => a.image - b.image
-  );
-}
-
-// The current pins, with every skip `alone`. A run that is separate from all
-// other skips keeps only its two ends, which join.
-function keptJoining<P extends NumberedPin>(old: P[]): P[] {
-  const runs = skippedRuns(old);
-  const numbered = old.filter((p) => p.pages.length > 0).map((p) => p.image);
-  function numberedIn(a: number, b: number) {
-    return numbered.some((m) => m >= a && m <= b);
-  }
-  const ends = new Set(
-    runs.filter((r, i) => {
-      const before = runs[i - 1];
-      const after = runs[i + 1];
-      return (
-        r.to > r.from &&
-        !numberedIn(r.from, r.to) &&
-        (before === undefined || numberedIn(before.to + 1, r.from - 1)) &&
-        (after === undefined || numberedIn(r.to + 1, after.from - 1))
-      );
-    })
-  );
-  const out: P[] = [];
-  for (const p of old) {
-    const run = runs.find((r) => r.from <= p.image && p.image <= r.to);
-    if (p.pages.length > 0 || run === undefined || !ends.has(run)) {
-      out.push(p);
-    } else if (p.image === run.from || p.image === run.to) {
-      const { alone: _, ...joined } = p as P & { alone?: boolean };
-      out.push(joined as P);
-    }
-  }
-  return out;
 }
