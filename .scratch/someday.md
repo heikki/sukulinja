@@ -10,10 +10,6 @@ A name at birth, a married name, a farm name. The `names` table can hold several
 
 The duplicate check stops new copies, but two people already in the tree cannot be made one. The AI assistant's duplicate finding waits on this operation.
 
-## Bring the people this tree lacks from another dataset
-
-Read the MyHeritage export again into a new dataset, then bring in the people made in the old dataset that MyHeritage doesn't have. A simple import is enough: names, Facts and relationships, no sources. The AI assistant could do it: it reads the other dataset, lists who is extra, and proposes each person with the operations a user adds people with. Each proposal can be accepted or left out. People from the export carry MyHeritage's `uid` in both datasets, so the new people can find their relatives by it. Each person is an ordinary Change, so ADR-0021's rule against imports into a dataset holds.
-
 ## A Photo's title
 
 Give a Photo a title or a description, with or without tagging.
