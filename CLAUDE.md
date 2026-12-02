@@ -16,12 +16,13 @@ Multi-context layout: `GLOSSARY-MAP.md` at the repo root points at each context'
 
 ## Writing comments and commit messages
 
-Code comments and commit messages must be clear at a glance.
+Write code comments and commit messages in the style of ASD-STE100 Simplified Technical English. Follow its writing rules. Do not try to follow its approved dictionary.
 
-- Write plain, complete sentences. One idea per sentence.
-- Don't leave out the noun or verb for the reader to fill in. Write "the same card a modal uses", not "the card a modal's is"; "where the open header has it", not "where the open header's is".
-- Don't chain clauses with commas and colons. Split them into sentences.
-- Prefer everyday words over compressed or clever phrasing.
+- Give one idea in each sentence. Keep a sentence to 20 words or fewer.
+- Use the active voice. Say who or what does the action.
+- Write complete sentences. Keep the articles, nouns and verbs. Write "the same card a modal uses", not "the card a modal's is".
+- Give each word one meaning and one part of speech. "Read" is a verb, not a noun.
+- Use the terms in the GLOSSARY.md files as technical names.
 
 Commit messages: a short, plain, imperative subject, like "Ask before clearing the scan cache". Body only if the why isn't obvious, in 1–2 sentences.
 
