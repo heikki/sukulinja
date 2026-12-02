@@ -1,6 +1,6 @@
-// What the person may choose for the assistant in Settings: the Claude
-// model that answers, how much it writes, and whether people who may be
-// living go to it. Each question carries all three.
+// The choices for the assistant in Settings: the Claude model, the length of
+// the answers, and whether people that can be alive go to the model. Each
+// question carries all three choices.
 
 export const CLAUDE_MODELS = [
   { id: 'claude-haiku-5-5', label: 'Haiku 5.5' },
@@ -22,7 +22,6 @@ export type AnswerStyle = (typeof ANSWER_STYLES)[number]['id'];
 
 export const DEFAULT_STYLE: AnswerStyle = 'terse';
 
-// Which Claude answers, how much it says, and whether the living go too.
 export interface AssistantChoice {
   model: ClaudeModel;
   style: AnswerStyle;

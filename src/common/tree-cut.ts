@@ -1,24 +1,25 @@
-// Whether taking a person out of a family, out of the tree, or moving them
-// to another family, would cut the tree in two: leave someone no longer
-// connected, through families, to those they were connected to. Judged on
-// the families as the change would leave them. A part already unconnected
-// before doesn't count, only what the change itself cuts off (add-people
-// spec, Decisions: Nothing cuts the tree in two). Worked out from the
-// families alone, so the card menu and the server work it out alike.
+// Checks whether a change cuts the tree in two. The changes are: a person
+// leaves a family, a person leaves the tree, or a person moves to another
+// family. A cut means that a person loses the connection, through families, to
+// the people that were connected before. The check uses the families as the
+// change would leave them. A part that had no connection before does not count.
+// Only the cut that the change itself makes counts (add-people spec, Decisions:
+// Nothing cuts the tree in two). The check uses only the families. Thus the
+// card menu and the server get the same result.
 
 import type { FamilyRow } from './types';
 
-// Where a person is moved: into a family there is, or a new one with
-// `personId` as its other parent.
+// The target of a move: a family that exists, or a new family with `personId`
+// as its other parent.
 export type MoveTarget = { familyId: number } | { personId: number };
 
-// Who is in the family: its parents, then its children.
+// The members of the family: its parents, then its children.
 export function membersOf(f: FamilyRow) {
   return [f.husband_id, f.wife_id, ...f.child_ids].filter((id) => id !== null);
 }
 
-// The families with the person out of the family `from`, or out of every
-// family when it's null.
+// The families without the person in the family `from`. When `from` is null,
+// the person leaves every family.
 function without(
   families: readonly FamilyRow[],
   personId: number,
@@ -35,7 +36,8 @@ function without(
   });
 }
 
-// Whether everyone in `ends` is reached from the first, through families.
+// True when the first person in `ends` reaches everyone in `ends` through
+// families.
 function joined(families: readonly FamilyRow[], ends: number[]) {
   const byPerson = new Map<number, FamilyRow[]>();
   for (const f of families) {
@@ -57,7 +59,7 @@ function joined(families: readonly FamilyRow[], ends: number[]) {
   return ends.every((id) => seen.has(id));
 }
 
-// The others in the family `from`, with the person gone from it.
+// The other members of the family `from`, without the person.
 function othersIn(
   families: readonly FamilyRow[],
   personId: number,
@@ -69,9 +71,9 @@ function othersIn(
     : membersOf(family).filter((id) => id !== personId);
 }
 
-// Whether taking the person out of the family would cut the tree in two:
-// they must stay connected to the others in it. A family they're alone in
-// goes, cutting no one off.
+// True when the removal of the person from the family cuts the tree in two. The
+// person must stay connected to the other members. When the person is the only
+// member, the family goes, and no one is cut off.
 export function unlinkCuts(
   families: readonly FamilyRow[],
   personId: number,
@@ -82,8 +84,8 @@ export function unlinkCuts(
   return !joined(without(families, personId, familyId), [personId, ...others]);
 }
 
-// Whether deleting the person would cut the tree in two: those they were
-// in a family with must stay connected to each other without them.
+// True when the delete of the person cuts the tree in two. The people in the
+// families of the person must stay connected to each other without the person.
 export function deleteCuts(families: readonly FamilyRow[], personId: number) {
   const ends = new Set<number>();
   for (const f of families) {
@@ -95,9 +97,9 @@ export function deleteCuts(families: readonly FamilyRow[], personId: number) {
   return !joined(without(families, personId, null), [...ends]);
 }
 
-// Whether moving the person out of the family `from` to `to`, as a child or
-// a parent there, would cut the tree in two: they, the others they leave
-// and those they join must stay connected.
+// True when a move of the person from the family `from` to `to` cuts the tree
+// in two. The person can be a child or a parent. The person, the members of
+// `from` and the members of `to` must stay connected.
 export function moveCuts(
   families: readonly FamilyRow[],
   personId: number,
@@ -110,7 +112,7 @@ export function moveCuts(
     'personId' in to
       ? [to.personId]
       : othersIn(families, personId, to.familyId);
-  // The new family joins them as if they were in it already.
+  // The new family connects them as if the person was in it already.
   const bridge: FamilyRow = {
     id: -1,
     husband_id: personId,
@@ -120,8 +122,8 @@ export function moveCuts(
   return !joined([...after, bridge], [personId, ...others, ...joining]);
 }
 
-// The person's descendants: their children, and theirs, through every
-// family they're a parent in.
+// The descendants of the person: the children and their descendants, through
+// every family where the person is a parent.
 export function descendantsOf(
   families: readonly FamilyRow[],
   personId: number
@@ -141,9 +143,9 @@ export function descendantsOf(
   return found;
 }
 
-// Whether the people, all of them, are one tree through the families among
-// them alone: what a dataset copied from them would be, no one in it cut
-// off from the rest.
+// True when all the people are one tree through the families among them only. A
+// dataset copied from these people would then have no person cut off from the
+// rest.
 export function together(families: readonly FamilyRow[], ids: number[]) {
   const within = new Set(ids);
   const among = families.map((f) => ({

@@ -27,10 +27,10 @@ test("a baptism's child stays; its parents change as an edit", () => {
     { personId: 1, role: 'FATH' }
   ];
   expect(changesLock(baptism, { ...baptism, people: swapped })).toBe(true);
-  // Taken out, the child is changed too.
+  // When the edit removes the child, the child also changes.
   const motherOnly = [{ personId: 2, role: 'MOTH' }];
   expect(changesLock(baptism, { ...baptism, people: motherOnly })).toBe(true);
-  // One with no child is given one as an edit.
+  // An Entry with no child can get one as an edit.
   const noChild = { event: 'CHR' as const, people: motherOnly };
   expect(changesLock(noChild, baptism)).toBe(false);
 });

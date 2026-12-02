@@ -1,7 +1,7 @@
-// The operations on a dataset's Citations: a person's Links, a Conversion or a
-// Discard on a reference, an Entry made, edited or deleted, what a
-// Citation says and the Facts it supports, and the Volumes and archives
-// they're in.
+// The operations on the Citations of a dataset. They cover the Links of a
+// person, a Conversion or a Discard on a reference, and the Entries. They also
+// cover the text of a Citation, the Facts that it supports, and the Volumes and
+// archives of the Citations.
 
 import { isClaudeModel } from '@/common/assistant-choices';
 import type { ClaudeModel } from '@/common/assistant-choices';
@@ -40,7 +40,7 @@ import {
   optionalString
 } from './read';
 
-// One page, or a spread's two following each other.
+// One page, or the two consecutive pages of a spread.
 function isPages(value: unknown): value is number[] {
   if (!Array.isArray(value) || !value.every(isId)) return false;
   return (
@@ -48,21 +48,20 @@ function isPages(value: unknown): value is number[] {
   );
 }
 
-// Where a Conversion says the record's entry is: its Box on an Image, in pixels
-// of the full-size Image. Confirming a Match gives the Match's Box.
+// The location of the record entry that a Conversion gives: its Box on an
+// Image, in pixels of the full-size Image. When a person confirms a Match, the
+// Box of the Match is the target.
 export interface ConversionTarget {
   volumeId: string;
   image: number;
   box: Box;
 }
 
-// Where a Box is: on an Image of a Volume.
 export interface BoxAt {
   volumeId: string;
   image: number;
 }
 
-// `{ volumeId, image, box }`.
 function conversionTargetOf(value: unknown): ConversionTarget | null {
   const fields = fieldsOf(value);
   if (fields === null || !isName(fields.volumeId)) return null;
@@ -80,15 +79,16 @@ function boxAtOf(value: unknown): BoxAt | null {
 }
 
 export const CITATION_OPERATIONS = {
-  // A person's church-book references, a line as each one's Links
-  // resolve.
+  // The church-book references of a person. The server sends one line when the
+  // Links of each reference resolve.
   personLinks: streams<{ personId: number }, CitationLinks>(
     'Links',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
-  // Saves a Conversion: the reference's Links, resolved again.
+  // Saves a Conversion. The answer is the Links of the reference, resolved
+  // again.
   convert: answers<{ citationId: number; at: ConversionTarget }, CitationLinks>(
     'Placing the entry',
     '{ citationId, at: { volumeId, image, box } }',
@@ -100,8 +100,8 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Takes back the reference's Box at `at`, a Conversion's or a Match's: its
-  // Links, resolved again.
+  // Removes the Box of the reference at `at`. The Box is from a Conversion or a
+  // Match. The answer is the Links of the reference, resolved again.
   discard: answers<{ citationId: number; at: BoxAt }, CitationLinks>(
     'Discard',
     '{ citationId, at: { volumeId, image } }',
@@ -113,9 +113,9 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Makes an Entry with a Citation of it for each person named (ADR-0026),
-  // in place of the one it's `replacing` (ADR-0037): them as the Volume's
-  // citations list them, in the order named.
+  // Makes an Entry with one Citation for each named person (ADR-0026). The new
+  // Entry replaces the Entry in `replacing` (ADR-0037). The answer gives the
+  // new Citations as `volumeCitations` lists them, in the order of the names.
   citeEntry: answers<{ at: EntryTarget; people: InEntry[] }, VolumeCitation[]>(
     'Citing',
     '{ at: { volumeId, image, fileId, box, event, text?, fields?, ticked?, replacing? }, people: [{ personId, role? }] }',
@@ -126,15 +126,16 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // What an Entry would do to the tree, as its Entry pane lists it (ADR-0033).
+  // The changes that an Entry would make to the tree, as the Entry pane lists
+  // them (ADR-0033).
   entryOffers: answers<EntryAsked, EntryLines>(
     'the lines',
     '{ volumeId, event, people: [{ personId, role? }], fields }',
     entryAskedOf
   ),
 
-  // Changes an Entry as a whole, or refuses all of it (ADR-0026): its
-  // Citations as the Volume's citations list them.
+  // Changes an Entry as a whole, or refuses all of the edit (ADR-0026). The
+  // answer gives its Citations as `volumeCitations` lists them.
   editEntry: answers<{ entryId: number; edit: EntryEdit }, VolumeCitation[]>(
     'Saving',
     '{ entryId, edit: { at?, event?, text?, people?, fields?, ticked? } }',
@@ -144,8 +145,9 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Puts what a Citation says: its Entry's, for everyone citing it, else
-  // its own.
+  // Sets the text of a Citation. When the Citation has an Entry, the text goes
+  // on the Entry, for everyone that cites it. Otherwise the text goes on the
+  // Citation.
   retext: answers<{ citationId: number; text: string | null }, undefined>(
     'Saving',
     '{ citationId, text }',
@@ -171,8 +173,8 @@ export const CITATION_OPERATIONS = {
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
 
-  // Makes a Citation support one of its person's Facts, or no longer
-  // (`on` false): the Citation as it then is.
+  // Makes a Citation support a Fact of its person, or stops the support (`on`
+  // false). The answer is the changed Citation.
   support: answers<
     { citationId: number; factId: number; on: boolean },
     CitationRow
@@ -182,9 +184,9 @@ export const CITATION_OPERATIONS = {
       : null
   ),
 
-  // Looks for the citations' references on one Image at once, in one
-  // question to the vision model `model`, and saves the Matches it
-  // confirms (ADR-0029).
+  // Looks for the references of the Citations on one Image, in one question to
+  // the vision model `model` (ADR-0029). It saves the Matches that the model
+  // confirms.
   findAllOnImage: answers<
     { citationIds: number[]; at: BoxAt; model: ClaudeModel },
     VisionPageTry
@@ -204,10 +206,10 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Reads how the Volume, `volume` by its label, numbers its pages, with
-  // the vision model `model`, and saves the Page numbers read as Page
-  // pins (ADR-0032); `fresh`, reading every Image again and replacing the
-  // Volume's vision Page pins.
+  // Reads the page numbers of the Volume with the vision model `model`
+  // (ADR-0032). `volume` is the label of the Volume. The operation saves the
+  // page numbers as Page pins. With `fresh`, it reads every Image again and
+  // replaces the vision Page pins of the Volume.
   surveyPages: answers<
     { volumeId: string; volume: string; model: ClaudeModel; fresh: boolean },
     VisionSurvey
@@ -223,10 +225,11 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // Locates every estimate in the Volume, `volume` by its label, with the
-  // vision model `model` (ADR-0032): its page survey first where none of
-  // its pages are known, then each Image's estimates in one question each,
-  // saving the Matches confirmed. Says how it goes, a line a step.
+  // Locates every estimate in the Volume with the vision model `model`
+  // (ADR-0032). `volume` is the label of the Volume. When no page is known, it
+  // first does a page survey. Then it asks one question for the estimates of
+  // each Image, and saves the confirmed Matches. It sends one line for each
+  // step.
   locateVolume: streams<
     { volumeId: string; volume: string; model: ClaudeModel },
     VolumeLocating
@@ -239,24 +242,25 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // The Volumes a reference can be put in.
+  // The Volumes that can hold the reference.
   volumeChoices: answers<{ citationId: number }, VolumeChoices>(
     'the Volumes',
     '{ citationId }',
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
 
-  // The dataset's people citing a Volume, wherever its Links put them.
+  // The people of the dataset that cite a Volume, at the locations that their
+  // Links give.
   volumeCitations: answers<{ volumeId: string }, VolumeCitation[]>(
     "the Volume's citations",
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),
 
-  // The pages the Volume's Page pins put on each of its Images, as its
-  // estimates count them (ADR-0032); without pins, as its books are
-  // numbered, by `volume`, its label; and what's known of its numbering.
-  // Page pins are the data folder's, for every dataset.
+  // The pages on each Image of the Volume, as the estimates count them from the
+  // Page pins (ADR-0032). Without pins, the count uses the usual numbering of
+  // the Book, from `volume`, the label. The answer also tells what is known of
+  // the numbering. The data folder holds the Page pins for all datasets.
   volumePages: answers<{ volumeId: string; volume: string }, VolumePages>(
     "the Volume's pages",
     '{ volumeId, volume }',
@@ -264,10 +268,10 @@ export const CITATION_OPERATIONS = {
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
   ),
 
-  // Sets the pages on the Image of the Volume, `volume` by its label, by
-  // hand: a hand Page pin of `pages` there, a spread's two following each
-  // other or one, as typed, or with null that pin taken away. Its pages
-  // then.
+  // Sets the pages on an Image of the Volume by hand. `volume` is the label of
+  // the Volume. The operation saves a hand Page pin of `pages`: one page, or
+  // the two consecutive pages of a spread. Null removes that pin. The answer is
+  // the pages after the change.
   setImagePage: answers<
     {
       volumeId: string;
@@ -288,8 +292,9 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // Takes every Page pin of the Volume away, hand or the vision model's,
-  // so its pages are counted as its book is numbered: its pages then.
+  // Removes every Page pin of the Volume, from a person or from the vision
+  // model. Then the count uses the usual numbering of the Book. The answer is
+  // the pages after the change.
   clearVolumePages: answers<{ volumeId: string; volume: string }, VolumePages>(
     "the Volume's pages",
     '{ volumeId, volume }',
@@ -297,9 +302,9 @@ export const CITATION_OPERATIONS = {
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
   ),
 
-  // Marks the Volume's page numbers checked, or as none, locking them, or
-  // with null takes the mark away: what's then known of them. Asks
-  // nothing of Astia.
+  // Marks the page numbers of the Volume as checked, or as none. The mark locks
+  // them. Null removes the mark. The answer tells what is known of the
+  // numbering after the change. The operation does not ask Astia.
   markPages: answers<
     { volumeId: string; volume: string; as: PageMark | null },
     PageNumbering
@@ -314,27 +319,28 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // The archives the dataset's church books are in, most cited first.
+  // The archives that hold the church books of the dataset. The most cited
+  // archive is first.
   archives: asksNothing<ChurchBookArchive[]>('the church books'),
 
-  // How many of the dataset's Citations link into each of a parish
-  // archive's Volumes, by Volume id; one with none is left out.
+  // The number of Citations of the dataset that link into each Volume of a
+  // parish archive, by Volume id. A Volume with no Citations is not in the
+  // answer.
   archiveCitations: answers<{ archiveId: string }, Record<string, number>>(
     "the parish's citations",
     '{ archiveId }',
     ({ archiveId }) => (isName(archiveId) ? { archiveId } : null)
   ),
 
-  // What Astia says of a Volume, in one answer: its Images and its
-  // archive.
+  // The Astia data about a Volume in one answer: its Images and its archive.
   volume: answers<{ volumeId: string }, VolumeContents>(
     'the Volume',
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),
 
-  // Switches the Volume, `volume` by its label, to Astia's new filming:
-  // its Images' viewer URLs.
+  // Switches the Volume to the new Astia filming. `volume` is the label of the
+  // Volume. The answer is the viewer URLs of its Images.
   switchFilming: answers<{ volumeId: string; volume: string }, string[]>(
     'Switching',
     '{ volumeId, volume }',

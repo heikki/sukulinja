@@ -1,9 +1,9 @@
-// A MyHeritage record's transcription as an Entry's text, as converting
-// its reference saves it (ADR-0026).
+// The transcription of a MyHeritage record as the text of an Entry. A
+// Conversion of its reference saves this text (ADR-0026).
 
 import type { RecordView } from './types';
 
-// Whom it's about, its fields, then its household's rows, as plain lines.
+// The name, the fields, then the rows of the household, as plain lines.
 export function plainRecord({ name, fields, household }: RecordView) {
   const rows = household.map((m) =>
     [m.relation, m.name, m.born].filter((x) => x !== null).join('; ')

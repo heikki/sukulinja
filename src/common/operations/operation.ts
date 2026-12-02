@@ -1,32 +1,31 @@
-// An operation, defined once for both sides of the seam: its name is its
-// route (POST /d/<slug>/api/<name> for a dataset's, POST /api/<name> for
-// one shared by them all, app.ts), `read` takes its request apart, and
-// its answer's type rides along. The client's HTTP adapters
-// (client/dataset-api) ask by it; the server (server/operations.ts)
-// answers by it. Every request is a JSON object; one taking nothing sends
-// `{}`.
+// An operation, defined one time for the client and the server. Its name is its
+// route: POST /d/<slug>/api/<name> on a dataset, or POST /api/<name> for all
+// datasets (app.ts). `read` reads the request. The type of the answer goes with
+// the operation. The HTTP adapters of the client (client/dataset-api) ask with
+// it. The server (server/operations.ts) answers with it. Every request is a
+// JSON object. An operation with no input sends `{}`.
 
-// What a request's body must be: its input, or null for anything else,
-// which the server answers 400 with `expects`.
+// Reads the body of a request into the input. Any other value gives null, and
+// the server then answers 400 with `expects`.
 type Reader<In> = (body: Record<string, unknown>) => In | null;
 
-// Answered as one JSON value ('json'; none answers 204), or as NDJSON,
-// one Out a line, as it's found ('lines').
+// The form of the answer. 'json' is one JSON value, or 204 for no value.
+// 'lines' is NDJSON, with one Out on each line, sent when it is ready.
 export type AnswerKind = 'json' | 'lines';
 
 export interface Operation<In, Out, Kind extends AnswerKind = AnswerKind> {
   answer: Kind;
-  // What the operation does, in the person's words. A refusal that has no
-  // words of its own says that this failed.
+  // The action of the operation, in the words of the person. A refusal without
+  // its own words says that this action failed.
   doing: string;
-  // The body expected, for the person reading why a request was refused.
+  // The expected body. It tells the reader of a refusal the correct form.
   expects: string;
   read: Reader<In>;
-  // Only the type: what it answers (each line, for 'lines').
+  // Only the type of the answer, or of each line for 'lines'.
   out?: Out;
 }
 
-// Answers one JSON value, or none for `void`.
+// An operation that answers one JSON value, or no value for `void`.
 export function answers<In, Out>(
   doing: string,
   expects: string,
@@ -35,7 +34,7 @@ export function answers<In, Out>(
   return { answer: 'json', doing, expects, read };
 }
 
-// Answers a line at a time, as it's found.
+// An operation that answers one line at a time, when each line is ready.
 export function streams<In, Line>(
   doing: string,
   expects: string,
@@ -44,7 +43,7 @@ export function streams<In, Line>(
   return { answer: 'lines', doing, expects, read };
 }
 
-// One taking nothing.
+// An operation with no input.
 export function asksNothing<Out>(
   doing: string
 ): Operation<Nothing, Out, 'json'> {
@@ -53,7 +52,7 @@ export function asksNothing<Out>(
 
 export type Nothing = Record<string, never>;
 
-// Any operation, as tables hold them.
+// Any operation, as the tables hold them.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- only read through InputOf and OutputOf
 export type AnyOperation = Operation<any, any>;
 

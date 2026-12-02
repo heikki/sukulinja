@@ -1,5 +1,5 @@
-// What a new Entry likely records (ADR-0033): the Entry before it in the
-// Volume, else its Book.
+// Tests the probable Event of a new Entry (ADR-0033). It comes from the
+// previous Entry in the Volume, or else from the Book.
 
 import { expect, test } from 'bun:test';
 
@@ -9,7 +9,8 @@ import type { VolumeCitation } from '@/common/types';
 
 const BAPTISMS = 'I C:3 Syntyneiden ja kastettujen luettelot (1790-1810)';
 
-// A Citation of an Entry of the Event, at the Box's top on the Image.
+// A Citation of an Entry of the Event. `top` is the top of the Box on the
+// Image.
 function entry(
   event: EntryEvent | null,
   image: number,
@@ -68,7 +69,8 @@ test('the Entry before it in the Volume guesses first: above it, else on an earl
     entry('MARR', 3, 100),
     entry('BURI', 4, 50),
     entry('RESI', 4, 10),
-    // Below it, or on a later Image: not before it.
+    // These Entries are below it or on a later Image, so they are not before
+    // it.
     entry('RESI', 5, 400),
     entry('RESI', 6, 10)
   ];
@@ -76,6 +78,6 @@ test('the Entry before it in the Volume guesses first: above it, else on an earl
   expect(firstGuess(BAPTISMS, [...rows, entry('MARR', 5, 200)], AT)).toBe(
     'MARR'
   );
-  // One whose Event isn't known says nothing.
+  // An Entry with no known Event does not give a guess.
   expect(firstGuess(BAPTISMS, [entry(null, 5, 200)], AT)).toBe('CHR');
 });

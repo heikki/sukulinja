@@ -1,7 +1,7 @@
-// An Entry (ADR-0026, ADR-0033) as the operations on it carry it: where
-// it is, the Event it records, its people, what it says, its dates and
-// place, and the lines of what it would do to the tree ticked; each read
-// from a request's body.
+// The Entry (ADR-0026, ADR-0033) in the form that the operations carry. It
+// gives the location, the Event, the people, the text, the dates and the place.
+// It also gives the ticked lines of the changes to the tree. The functions here
+// read each part from the body of a request.
 
 import { isEntryEvent, NO_FIELDS } from '@/common/entry-events';
 import type { EntryEvent, EntryFields } from '@/common/entry-events';
@@ -19,8 +19,8 @@ import {
 import type { Fields } from './read';
 import { personNameOf } from './tree';
 
-// Where an entry is, as the Scan viewer gives it: its Box on an Image of a
-// Volume, by the Image's file id.
+// The location of an entry, as the Scan viewer gives it: its Box on an Image of
+// a Volume. `fileId` is the file id of the Image.
 export interface EntryAt {
   volumeId: string;
   image: number;
@@ -28,20 +28,22 @@ export interface EntryAt {
   box: Box;
 }
 
-// Someone the Entry names who isn't in the tree yet (ADR-0033), made with
-// it from their name: `personId`, below zero, stands for them where it
-// names them (InEntry) until they're made.
+// A person that the Entry names and that is not in the tree yet (ADR-0033). The
+// save makes the person from the name. Until then, `personId` is below zero and
+// stands for the person in InEntry.
 export interface Newcomer {
   personId: number;
   name: PersonName;
 }
 
-// An entry made in the app, with the Event it records, chosen in its Entry pane
-// (null for none chosen, which is refused), what it says, if said, its
-// dates and place (ADR-0033), the lines of what it would do to the tree
-// that were ticked, and those it makes. `replacing` an Entry whose kind
-// or owner it changes (ADR-0037): that one is removed with it. `seen`,
-// the lines' `seen`, refuses it if the tree changed since.
+// An entry made in the app (ADR-0033). `event` is the Event that the person
+// chose in the Entry pane. The server refuses null, which means no choice. The
+// target also gives the text, the dates, the place, the ticked lines and the
+// newcomers.
+//
+// `replacing` is an Entry with another kind or owner (ADR-0037). The save
+// removes it. `seen` comes from the lines. The server refuses the save if the
+// tree changed after `seen`.
 export interface EntryTarget extends EntryAt {
   event: EntryEvent | null;
   text: string | null;
@@ -52,24 +54,26 @@ export interface EntryTarget extends EntryAt {
   seen?: number;
 }
 
-// An Entry pane's lines (common/entry-offers), and the last Change when
-// they were worked out, which a save sends back as `seen` (ADR-0037).
+// The lines of an Entry pane (common/entry-offers), and the last Change at the
+// time of the calculation. A save sends this Change back as `seen` (ADR-0037).
 export interface EntryLines {
   offers: Offer[];
   seen: number;
 }
 
-// Someone named in an entry, and who they are in it: one of its Event's
-// Roles, or none. A `personId` below zero is a Newcomer's.
+// A person that an entry names, and the Role of the person in it. The Role is
+// one of the Roles of its Event, or none. A `personId` below zero is a
+// Newcomer.
 export interface InEntry {
   personId: number;
   role: string | null;
 }
 
-// An Entry as it should be after an edit; a part left out stays.
-// The lines ticked are done whatever else changes. `ticked` given is all
-// of them: a Fact the Entry supports whose line isn't in it, it no longer
-// does; left out, its support stays as it is. `seen` as a new Entry's.
+// An Entry as it must be after an edit. A part that the edit leaves out stays
+// as it is. The server does the ticked lines, whatever else changes. When
+// `ticked` is given, it holds all ticked lines. Then the Entry stops to support
+// each Fact that has no line in it. When `ticked` is left out, the support
+// stays as it is. `seen` works as for a new Entry.
 export interface EntryEdit {
   at?: EntryAt;
   event?: EntryEvent;
@@ -81,10 +85,10 @@ export interface EntryEdit {
   seen?: number;
 }
 
-// What an Entry of the Event in the Volume, naming the people, with the
-// fields, would do to the tree: its Entry pane's list (common/entry-offers).
-// An Entry being edited gives its id (`entryId`), so the Facts it
-// supports are known as its own.
+// A question for the changes that an Entry would make to the tree, as the list
+// of its Entry pane (common/entry-offers). The Entry has the Event, the Volume,
+// the named people and the fields. An edited Entry gives its id (`entryId`).
+// Then the server knows the Facts that it supports.
 export interface EntryAsked {
   volumeId: string;
   entryId?: number;
@@ -103,14 +107,14 @@ export function entryAtOf(value: unknown): EntryAt | null {
   return box === null ? null : { volumeId, image, fileId, box };
 }
 
-// An Event, or null for none chosen; undefined for anything else.
+// An Event, or null for no choice. Any other value gives undefined.
 function eventOf(value: unknown): EntryEvent | null | undefined {
   if (value === undefined || value === null) return null;
   return isEntryEvent(value) ? value : undefined;
 }
 
-// A page number: a whole number above 0, or null; undefined for anything
-// else.
+// A page number: a whole number above 0, or null. Any other value gives
+// undefined.
 function pageOf(value: unknown) {
   if (value === undefined || value === null) return null;
   return Number.isSafeInteger(value) && (value as number) > 0
@@ -118,8 +122,8 @@ function pageOf(value: unknown) {
     : undefined;
 }
 
-// Each of the fields a string or null, the page a number or null; none
-// left out reads as none said.
+// Each field is a string or null, and the page is a number or null. When the
+// value is left out, the result has no fields.
 export function entryFieldsOf(value: unknown): EntryFields | null {
   if (value === undefined) return NO_FIELDS;
   const fields = fieldsOf(value);
@@ -153,17 +157,18 @@ function newcomerOf(value: unknown): Newcomer | null {
   return { personId, name };
 }
 
-// Those an Entry makes; none left out.
+// The Newcomers of an Entry. A value that is left out gives none.
 function newcomersOf(value: unknown) {
   return value === undefined ? [] : listOf(value, newcomerOf);
 }
 
-// The lines ticked; none left out.
+// The ticked lines. A value that is left out gives none.
 export function tickedListOf(value: unknown) {
   return value === undefined ? [] : listOf(value, tickedOf);
 }
 
-// What a new Entry says beside where it is; null if a part can't be read.
+// All parts of a new Entry except its location. The result is null when a part
+// is not valid.
 function targetSaysOf(fields: Fields): Omit<EntryTarget, keyof EntryAt> | null {
   const text = optionalString(fields.text);
   const event = eventOf(fields.event);
@@ -186,7 +191,7 @@ function targetSaysOf(fields: Fields): Omit<EntryTarget, keyof EntryAt> | null {
   };
 }
 
-// An id, if given; null for anything else.
+// An id, or undefined when it is left out. Any other value gives null.
 function optionalId(value: unknown): number | undefined | null {
   if (value === undefined) return undefined;
   return isInteger(value) ? value : null;
@@ -207,7 +212,7 @@ export function inEntryOf(value: unknown): InEntry | null {
   return role === undefined ? null : { personId, role };
 }
 
-// A part left out stays; one that's there must be read.
+// A part that is left out stays as it is. A part that is there must be valid.
 export function entryEditOf(value: unknown): EntryEdit | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -234,7 +239,7 @@ export function entryEditOf(value: unknown): EntryEdit | null {
   return said(fields, edit);
 }
 
-// An edit with its fields, ticks and newcomers read onto it.
+// Adds the fields, the ticked lines and the Newcomers to the edit.
 function said(fields: Fields, edit: EntryEdit): EntryEdit | null {
   const read =
     fields.fields === undefined ? undefined : entryFieldsOf(fields.fields);

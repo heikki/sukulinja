@@ -1,9 +1,9 @@
-// The operations outside any dataset, shared by them all (operation.ts),
-// served at POST /api/<name>: the install's parishes, a parish's church
-// books and their downloads, Storage, and the assistant's key.
-// Astia's Images and a Volume's re-scan keep their own routes
-// (/astia/volumes/…), and the datasets as a whole theirs (/datasets,
-// /import).
+// The operations outside a dataset, which all datasets share (operation.ts).
+// The server serves them at POST /api/<name>. They cover the parishes of the
+// install, the church books of a parish and their downloads, Storage, and the
+// key of the assistant. Astia Images and the re-scan of a Volume have their own
+// routes (/astia/volumes/…). The datasets as a whole also have their own routes
+// (/datasets, /import).
 
 import type {
   AssistantKeyStatus,
@@ -19,7 +19,7 @@ import { isInteger, isName, isString } from './read';
 
 const ARCHIVE_ID = /^\d+$/u;
 
-// An Astia archive's or Volume's id: digits.
+// The id of an Astia archive or Volume: digits.
 function isAstiaId(value: unknown): value is string {
   return typeof value === 'string' && ARCHIVE_ID.test(value);
 }
@@ -35,34 +35,34 @@ function volumeOf(body: Record<string, unknown>) {
 }
 
 export const APP_OPERATIONS = {
-  // Every parish, by its archive's title in Astia (its id when Astia
-  // can't say).
+  // Every parish, with the Astia title of its archive. When Astia does not give
+  // the title, the id replaces it.
   parishes: asksNothing<ChurchBookArchive[]>('the parishes'),
 
-  // The parish archives whose titles start most like `name`, best first.
+  // The parish archives with the titles that start most like `name`. The best
+  // match is first.
   findParishArchives: answers<{ name: string }, ChurchBookArchive[]>(
     'Finding',
     '{ name }',
     ({ name }) => (isString(name) ? { name } : null)
   ),
 
-  // The archive joins the install's parishes, with no spelling.
+  // Adds the archive to the parishes of the install, with no spelling.
   addParish: answers<{ archiveId: string }, undefined>(
     'Adding the parish',
     '{ archiveId }',
     archiveOf
   ),
 
-  // The archive leaves the install's parishes; refused while a spelling
-  // links into it.
+  // Removes the archive from the parishes of the install. The server refuses
+  // while a spelling links into it.
   removeParish: answers<{ archiveId: string }, undefined>(
     'Removing the parish',
     '{ archiveId }',
     archiveOf
   ),
 
-  // Every reference giving the spelling links into the archive from now
-  // on.
+  // From now on, every reference with the spelling links into the archive.
   linkSpelling: answers<{ spelling: string; archiveId: string }, undefined>(
     'Linking',
     '{ spelling, archiveId }',
@@ -76,15 +76,16 @@ export const APP_OPERATIONS = {
     }
   ),
 
-  // The parish archive's Volumes, with what of each is on disk.
+  // The Volumes of the parish archive, with the part of each Volume that is on
+  // disk.
   churchBooks: answers<{ archiveId: string }, ChurchBookVolume[]>(
     'the church books',
     '{ archiveId }',
     archiveOf
   ),
 
-  // Each download this run; starting or carrying on with a Volume's, and
-  // stopping it, answer with them too.
+  // Each download in this run. The operations that start, continue or stop a
+  // download also answer with this list.
   downloads: asksNothing<DownloadStatus[]>('the downloads'),
   startDownload: answers<{ volumeId: string }, DownloadStatus[]>(
     'Downloading',
@@ -97,38 +98,38 @@ export const APP_OPERATIONS = {
     volumeOf
   ),
 
-  // A Volume off the disk and out of the offload folder, its download
-  // stopped.
+  // Removes a Volume from the disk and from the Offload folder, and stops its
+  // download.
   removeVolume: answers<{ volumeId: string }, undefined>(
     'Removing',
     '{ volumeId }',
     volumeOf
   ),
-  // Every Image of the Volume but those any dataset's Citations link off
-  // the disk, its download stopped, and no other fetched until it's
-  // brought back.
+  // Removes from the disk every Image of the Volume that no Citation of a
+  // dataset links to. It also stops the download. The app gets no other Image
+  // until a person brings the Volume back.
   offload: answers<{ volumeId: string }, undefined>(
     'Offloading',
     '{ volumeId }',
     volumeOf
   ),
 
-  // Whether the Volume is offloaded: then only its cited Images load.
+  // True when the Volume is Offloaded. Then only its cited Images load.
   isOffloaded: answers<{ volumeId: string }, boolean>(
     'whether it is offloaded',
     '{ volumeId }',
     volumeOf
   ),
-  // The bytes offloading the Volume would free, keeping its cited Images;
-  // null when that can't be known.
+  // The bytes that an offload of the Volume would free. The offload keeps the
+  // cited Images. The answer is null when the server cannot know the bytes.
   offloadFrees: answers<{ volumeId: string }, number | null>(
     'what offloading frees',
     '{ volumeId }',
     volumeOf
   ),
 
-  // Storage: what it holds against its cap. Setting the cap, one of
-  // its choices, and clearing it answer with it as it then stands.
+  // The fill of Storage and its cap. The operations that set the cap to one of
+  // the choices, or clear Storage, also answer with the new state.
   storage: asksNothing<StorageStatus>('Storage'),
   setStorageCap: answers<{ cap: number }, StorageStatus>(
     'Setting the cap',
@@ -137,19 +138,19 @@ export const APP_OPERATIONS = {
   ),
   clearStorage: asksNothing<StorageStatus>('Clearing Storage'),
 
-  // The offload folder an offload moves Images into, and whether it's
-  // attached; null for none, when an offload drops them. Choosing one asks
-  // with the app's own folder picker, refused outside the app; each
-  // answers with it as it then stands.
+  // The Offload folder, which gets the Images of an offload, and whether it is
+  // attached. Null means no folder, and then an offload deletes the Images. The
+  // choice uses the folder picker of the app. The server refuses the choice
+  // outside the app. Each operation answers with the new state.
   offloadFolder: asksNothing<OffloadFolder | null>('the offload folder'),
   chooseOffloadFolder: asksNothing<OffloadFolder | null>('Choosing a folder'),
   clearOffloadFolder: asksNothing<OffloadFolder | null>(
     'Clearing the offload folder'
   ),
 
-  // Where the assistant's credentials come from. Keeping a key, or
-  // removing the one kept, answer with it as it then stands; the key is
-  // never sent back.
+  // The source of the credentials of the assistant. The operations that save or
+  // remove a key also answer with the new state. The server never sends the key
+  // back.
   assistantKey: asksNothing<AssistantKeyStatus>('the key'),
   setAssistantKey: answers<{ key: string }, AssistantKeyStatus>(
     'Saving the key',

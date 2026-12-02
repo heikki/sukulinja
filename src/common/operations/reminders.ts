@@ -1,5 +1,5 @@
-// The operations on a dataset's Reminders: listing them, writing one,
-// changing or deleting one.
+// The operations on the Reminders of a dataset: list them, write one, change
+// one or delete one.
 
 import type { Reminder, ReminderChange, ReminderTarget } from '@/common/types';
 
@@ -14,8 +14,8 @@ function imageOf(on: Fields) {
   return { volumeId, volume, image, fileId };
 }
 
-// `{ volumeId, volume, image, fileId }`, with `personId` too for one about
-// someone; or `{ personId }`. Undefined when it's neither.
+// Reads `{ volumeId, volume, image, fileId }`, also with `personId` for a
+// person, or `{ personId }`. Any other value gives undefined.
 function targetOf(value: unknown): ReminderTarget | undefined {
   const on = fieldsOf(value);
   if (on === null) return undefined;
@@ -29,7 +29,6 @@ function targetOf(value: unknown): ReminderTarget | undefined {
   return isId(personId) ? { personId } : undefined;
 }
 
-// `{ text?, done? }`.
 function changeOf(value: unknown): ReminderChange | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -47,11 +46,11 @@ function changeOf(value: unknown): ReminderChange | null {
 }
 
 export const REMINDER_OPERATIONS = {
-  // Every Reminder, newest first, open or done.
+  // Every Reminder, open or done, newest first.
   reminders: asksNothing<Reminder[]>('Reminders'),
 
-  // Writes a Reminder on the target, or with `on` null, on nothing: it as
-  // stored.
+  // Writes a Reminder on the target. With `on` null, the Reminder has no
+  // target. The answer is the stored Reminder.
   remind: answers<{ text: string; on: ReminderTarget | null }, Reminder>(
     'Saving the Reminder',
     '{ text, on }',
@@ -63,8 +62,8 @@ export const REMINDER_OPERATIONS = {
     }
   ),
 
-  // Changes a Reminder's text, or marks it done or open again: it as
-  // stored.
+  // Changes the text of a Reminder, or marks it done or open again. The answer
+  // is the stored Reminder.
   changeReminder: answers<{ id: number; change: ReminderChange }, Reminder>(
     'Saving the Reminder',
     '{ id, change: { text?, done? } }',

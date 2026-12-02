@@ -9,7 +9,7 @@ function pin(image: number, ...pages: number[]): NumberedPin {
   return { image, pages };
 }
 
-// Where the page is placed, by pins or numbering alike.
+// The Images of the page, from the pins or from the numbering.
 function placed(n: ReturnType<typeof pageNumbering>, page: number) {
   const p = n.place(page);
   return p.from === 'numbering'
@@ -19,8 +19,8 @@ function placed(n: ReturnType<typeof pageNumbering>, page: number) {
     : p.places.map((x) => x.image);
 }
 
-// Every page placed is shown on the Image it's placed on, unless a pin
-// there says what's written.
+// Checks that the Image of each placed page shows that page. An Image with a
+// pin shows the pages of the pin instead.
 function expectShownWherePlaced(
   pins: NumberedPin[],
   images: number,
@@ -43,7 +43,7 @@ function expectShownWherePlaced(
 }
 
 test('a page counted between two pins is shown on the Image it is placed on', () => {
-  // Twenty pages over ten Images: page 15 on Image 12, with page 14.
+  // Twenty pages over ten Images put page 15 on Image 12, with page 14.
   const n = pageNumbering([pin(10, 10), pin(20, 30)], 40, 'rippi');
   expect(placed(n, 15)).toEqual([12]);
   expect(n.pages().find((p) => p.image === 12)).toEqual({
@@ -55,10 +55,11 @@ test('a page counted between two pins is shown on the Image it is placed on', ()
 
 test('every page placed is shown where it is placed', () => {
   const pages = Array.from({ length: 200 }, (_, i) => i + 1);
-  // One run at one a spread, pages missing, leaves inserted.
+  // One run at one number on each spread, with missing pages and inserted
+  // leaves.
   expectShownWherePlaced([pin(10, 10), pin(20, 30)], 60, 'rippi', pages);
   expectShownWherePlaced([pin(5, 3), pin(30, 15)], 60, 'rippi', pages);
-  // By page, two runs, an aside and an Image set to have no page.
+  // One number on each page, two runs, an aside and an Image without a page.
   expectShownWherePlaced(
     [pin(4, 6, 7), pin(30, 58, 59), pin(40, 1, 2), pin(70, 61, 62)],
     90,
@@ -82,7 +83,8 @@ test('every Image of the Volume shows its pages', () => {
   expect(shown.map((p) => p.image)).toEqual(
     Array.from({ length: 40 }, (_, i) => i + 1)
   );
-  // More Images than pages between two pins: one shows the page before.
+  // There are more Images than pages between two pins. One Image shows the page
+  // before it.
   expect(shown.find((p) => p.image === 11)).toEqual({
     image: 11,
     pages: [10],

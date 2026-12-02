@@ -1,8 +1,9 @@
-// What an Entry would do to the tree (ADR-0033): for each of its dates,
-// against the Fact of that kind of its owner (a baptism's child), a line
-// in its Entry pane with its own box. Never required: adding and supporting
-// start ticked, changing unticked. Worked out anew from the Entry and the
-// tree as they are, so nothing of it is kept.
+// The changes that an Entry would make to the tree (ADR-0033). Each date of the
+// Entry is compared with the Fact of that kind of its owner, for example the
+// child of a baptism. Each date gives one line in the Entry pane, with its own
+// box. No line is required. Lines that add or support start ticked, and lines
+// that change start unticked. The module calculates the lines again from the
+// Entry and the tree each time, so it stores nothing.
 
 import { dateSpan, gedcomDate } from './dates';
 import { eventDates } from './entry-events';
@@ -10,8 +11,8 @@ import type { EntryEvent, EntryFields } from './entry-events';
 import { factKindLabel, factShown, placeShown, samePlace } from './facts';
 import type { Years } from './types';
 
-// A Fact as the Entry is held to it; `supported` when the Entry being
-// edited is one of its sources already.
+// A Fact that the module compares with the Entry. `supported` is true when the
+// edited Entry is already a source of the Fact.
 export interface OwnFact {
   id: number;
   tag: string;
@@ -20,22 +21,23 @@ export interface OwnFact {
   supported?: boolean;
 }
 
-// What a Fact says, its date and place.
 export interface FactSays {
   date: string | null;
   place: string | null;
 }
 
-// One line of the Entry pane's list:
-// - 'add': there's no such Fact; one is added, as the Entry says;
-// - 'support': the Fact (`was`) agrees; the Entry's Citation supports it.
-//   `kept` when the Entry being edited supports it already, agreeing or
-//   not: left ticked it still does, unticked it no longer does;
-// - 'change': the Fact says less, or differs; it's made to say what the
-//   Entry does (`now`), and supported;
-// - 'two': there are two or more, none the Entry supports or agrees
-//   with; no box. Of two or more, each it supports is kept and each that
-//   agrees offered support, by its `factId`.
+// One line of the list in the Entry pane:
+//
+// - 'add': no such Fact exists. The line adds one with the values of the Entry.
+// - 'support': the Fact (`was`) agrees. The Citation of the Entry supports it.
+//   `kept` is true when the edited Entry already supports the Fact, also when
+//   they do not agree. When the line stays ticked, the support stays. When a
+//   person unticks it, the support stops.
+// - 'change': the Fact gives less, or it is different. The line changes the
+//   Fact to the values of the Entry (`now`) and supports it.
+// - 'two': two or more Facts exist, and the Entry supports or agrees with none.
+//   The line has no box. When the Entry supports or agrees with some of the
+//   Facts, each of those Facts gets its own line by its `factId`.
 export type Offer =
   | { tag: string; action: 'add'; now: FactSays }
   | {
@@ -54,16 +56,15 @@ export type Offer =
     }
   | { tag: string; action: 'two' };
 
-// A line ticked to be done, as the Entry pane sends it: by its Fact too, where
-// it has one, as two of a kind may each have a line. One without
-// `factId` is any line of its tag and action.
+// A ticked line, as the Entry pane sends it. It also gives the Fact, when the
+// line has one, because two Facts of a kind can each have a line. A ticked line
+// without `factId` matches any line with its tag and action.
 export interface Ticked {
   tag: string;
   action: 'add' | 'support' | 'change';
   factId?: number;
 }
 
-// The line as it's ticked.
 export function tickedLine(offer: Exclude<Offer, { action: 'two' }>): Ticked {
   const { tag, action } = offer;
   return 'factId' in offer
@@ -71,7 +72,6 @@ export function tickedLine(offer: Exclude<Offer, { action: 'two' }>): Ticked {
     : { tag, action };
 }
 
-// Whether the line ticked is this one.
 export function isLine(offer: Offer, t: Ticked) {
   if (offer.tag !== t.tag || offer.action !== t.action) return false;
   return (
@@ -79,13 +79,14 @@ export function isLine(offer: Offer, t: Ticked) {
   );
 }
 
-// Whether a line starts ticked: adding and supporting do, changing doesn't.
+// Lines that add or support start ticked. Lines that change start unticked.
 export function tickedFirst(offer: Offer) {
   return offer.action === 'add' || offer.action === 'support';
 }
 
-// How the Entry's date stands to the Fact's: the same, within it (the
-// Fact says less: 1761 for 3.3.1761), not given by the Fact, or another.
+// Compares the date of the Entry with the date of the Fact. The result is
+// 'same', 'within', 'none' or 'other'. 'within' means that the Fact gives less,
+// for example 1761 for 3.3.1761. 'none' means that the Fact gives no date.
 function dateTo(entry: string, fact: string | null) {
   if (fact === null) return 'none';
   if (fact === entry) return 'same';
@@ -95,14 +96,16 @@ function dateTo(entry: string, fact: string | null) {
   return e[0] >= f[0] && e[1] <= f[1] ? 'within' : 'other';
 }
 
-// How the Entry's place stands to the Fact's: the same (or the Entry has
-// none), not given by the Fact, or another.
+// Compares the place of the Entry with the place of the Fact. The result is
+// 'same' also when the Entry has no place. 'none' means that the Fact gives no
+// place.
 function placeTo(entry: string | null, fact: string | null) {
   if (entry === null || samePlace(entry, fact)) return 'same';
   return fact === null ? 'none' : 'other';
 }
 
-// Supporting the Fact: kept where the Entry being edited supports it.
+// A 'support' line for the Fact. It is `kept` when the edited Entry already
+// supports the Fact.
 function supportOf(tag: string, fact: OwnFact): Offer {
   const was = { date: fact.date, place: fact.place };
   return fact.supported === true
@@ -110,8 +113,8 @@ function supportOf(tag: string, fact: OwnFact): Offer {
     : { tag, action: 'support', factId: fact.id, was };
 }
 
-// Whether the Fact may say what the Entry does: neither its date nor its
-// place another.
+// True when the Fact can agree with the Entry. Neither its date nor its place
+// is different.
 function agrees(now: { date: string; place: string | null }, fact: OwnFact) {
   return (
     dateTo(now.date, fact.date) !== 'other' &&
@@ -119,10 +122,14 @@ function agrees(now: { date: string; place: string | null }, fact: OwnFact) {
   );
 }
 
-// The lines for one of the Entry's dates against the Facts of its kind:
-// none, add; one, or of two or more the one it supports already with no
-// other agreeing, `oneFact`'s; else each it supports kept, each other
-// that agrees supported, and none to tick when there's neither.
+// The lines for one date of the Entry, compared with the Facts of its kind.
+//
+// - No Fact: an 'add' line.
+// - One Fact: the lines of `oneFact`. The same applies to two or more Facts
+//   when the Entry supports exactly one and no other agrees.
+// - Otherwise: a kept line for each supported Fact, and a 'support' line for
+//   each other Fact that agrees. When there is neither, a 'two' line with no
+//   box.
 function offersFor(
   tag: string,
   now: { date: string; place: string | null },
@@ -141,9 +148,10 @@ function offersFor(
   return lines.length === 0 ? [{ tag, action: 'two' }] : lines;
 }
 
-// The lines for one of the Entry's dates against the one Fact of its kind
-// it's held to: one that differs, change, kept as a source too if it is
-// one; one that agrees, support, and change too where it says less.
+// The lines for one date of the Entry, compared with one Fact. A different Fact
+// gets a 'change' line, and also a kept line when the Entry is already its
+// source. An agreeing Fact gets a 'support' line. It also gets a 'change' line
+// when the Fact gives less.
 function oneFact(
   tag: string,
   now: { date: string; place: string | null },
@@ -166,10 +174,11 @@ function oneFact(
   return date === 'same' && place === 'same' ? [support] : [support, change];
 }
 
-// What the Entry of the Event would do to its owner's Facts: a line for
-// each date of its `fields`, at its place as a Fact's (null for none); a
-// household line's Residence over its Volume's `years`; and kept, each
-// the Entry being edited supports that none of those name.
+// The changes that the Entry of the Event would make to the Facts of its owner.
+// Each date in `fields` gives lines, with `place` in the form of a Fact place
+// (null for no place). A household line gives a Residence over the `years` of
+// the Volume. The edited Entry also keeps a line for each Fact that it supports
+// and that no other line names.
 export function entryOffers(
   event: EntryEvent | null,
   {
@@ -189,8 +198,9 @@ export function entryOffers(
   return [...offers, ...keptBesides(offers, facts)];
 }
 
-// Those the Entry being edited supports that no line names, as when its
-// date was emptied or its kind changed: kept, to untick.
+// Kept lines for the Facts that the edited Entry supports and that no line
+// names. This happens when a person emptied a date or changed the kind. The
+// person can untick these lines.
 function keptBesides(offers: Offer[], facts: OwnFact[]): Offer[] {
   const named = new Set(
     offers.flatMap((o) => ('factId' in o ? [o.factId] : []))
@@ -200,7 +210,7 @@ function keptBesides(offers: Offer[], facts: OwnFact[]): Offer[] {
     .map((f) => supportOf(f.tag, f));
 }
 
-// Whether a Fact's date may fall in the years: one it doesn't give may.
+// True when the date of a Fact can fall in the years. A Fact with no date can.
 function overlaps(date: string | null, years: Years) {
   if (date === null) return true;
   const span = dateSpan(date);
@@ -208,13 +218,17 @@ function overlaps(date: string | null, years: Years) {
   return span[0] <= years.to * 10000 + 1231 && span[1] >= years.from * 10000;
 }
 
-// A household line's Residence. One the Entry being edited supports
-// already, whatever its years, is kept as its source, and offered its
-// place back where it was moved in the tree, unless another at the place
-// in the years agrees: that one is offered support instead. With none
-// of its own, one at the same place in the years is supported, else one
-// is added, from the Volume's first year to its last. None without a
-// place or years.
+// The Residence lines of a household line. There are none without a place or
+// years.
+//
+// - When the edited Entry already supports a Residence, the line keeps it as a
+//   source, whatever its years. If a person moved its place in the tree, the
+//   line offers to change the place back. But if another Residence at the place
+//   and in the years agrees, the line offers support to that Residence instead.
+// - When the Entry supports no Residence, the line supports one at the same
+//   place and in the years.
+// - Otherwise the line adds a Residence from the first year of the Volume to
+//   its last year.
 function residenceOffers(
   place: string | null,
   years: Years | null,
@@ -245,12 +259,12 @@ function residenceOffers(
   return [{ tag: 'RESI', action: 'add', now: { date: span, place } }];
 }
 
-// The Entry's place written the way a Fact's place is (ADR-0024): the
-// place as the book writes it, then the parish, then Finland, as in
-// "Esimerkkilä 2, Juva, Suomi". A place that ends in Suomi is already
-// complete and is kept as typed. One that ends in Finland gets Suomi in
-// its stead. One that ends in the parish only gets the country. Null
-// when there is no place.
+// Writes the place of the Entry in the form of a Fact place (ADR-0024). The
+// form is the place as the book writes it, then the parish, then the country:
+// "Esimerkkilä 2, Juva, Suomi". A place that ends in "Suomi" is complete, and
+// the function keeps it as typed. In a place that ends in "Finland", "Suomi"
+// replaces "Finland". A place that ends in the parish gets only the country.
+// The result is null when there is no place.
 export function entryPlace(fields: EntryFields, parish: string | null) {
   const { place } = fields;
   if (place === null) return null;
@@ -267,11 +281,12 @@ export function entryPlace(fields: EntryFields, parish: string | null) {
     .join(', ');
 }
 
-// The Fact's kind, then the Fact as the person panel's Facts list shows it.
+// The kind of the Fact, then the Fact as the Facts list of the person panel
+// shows it.
 function shownFact(kind: string, says: FactSays) {
   const said = factShown({ ...says, address: null, value: null });
   if (said === null) return kind;
-  // Without a date the place would read as part of the kind.
+  // Without a date, the place would look like a part of the kind.
   return says.date === null ? `${kind} · ${said}` : `${kind} ${said}`;
 }
 
@@ -279,7 +294,7 @@ function dateWords(date: string | null) {
   return date === null ? 'no date' : gedcomDate(date);
 }
 
-// What changes of the Fact: its date and its place, each where it does.
+// The words for the changed parts of the Fact: its date, its place, or both.
 function changeWords(was: FactSays, now: FactSays) {
   const parts = [];
   if (was.date !== now.date) {
@@ -295,12 +310,12 @@ function changeWords(was: FactSays, now: FactSays) {
   return parts.join(', ');
 }
 
-// A line as its Entry pane writes it. A Fact added or supported is said as
-// the person panel's Facts list says it: "Add fact: Birth 3.3.1761 ·
-// Esimerkkilä 2, Juva", "Source for: Christening 5.3.1761". A Fact the
-// Entry supports already reads the same, as its box shows that it does. A
-// change says what changes: "Change fact: Birth 1761 → 3.3.1761". Two of
-// a kind say "Two Births: none matches".
+// The words of a line in the Entry pane. An 'add' or 'support' line writes the
+// Fact as the Facts list of the person panel does: "Add fact: Birth 3.3.1761 ·
+// Esimerkkilä 2, Juva", "Source for: Christening 5.3.1761". A kept line has the
+// same words, and its box shows the support. A 'change' line tells the change:
+// "Change fact: Birth 1761 → 3.3.1761". A 'two' line says "Two Births: none
+// matches".
 export function offerWords(offer: Offer) {
   const kind = factKindLabel(offer.tag);
   switch (offer.action) {

@@ -1,26 +1,27 @@
-// Where an Entry's people and the tree differ (ADR-0037): the rule the
-// Entry pane says so by, and the tree-quality check "An Entry names the
-// people the tree gives it" will, so the two can't drift apart. The Entry
-// says whom the book names, the tree what's concluded; neither is put
-// right by the app, as it can't tell which was taken wrongly.
+// Finds the differences between the people of an Entry and the tree (ADR-0037).
+// The Entry pane uses this rule. The tree-quality check "An Entry names the
+// people the tree gives it" will also use it. Thus the two cannot become
+// different. The Entry tells the people that the book names. The tree tells the
+// conclusions. The app corrects neither, because it cannot know which one is
+// wrong.
 
 import type { Named } from './entry-lock';
 
-// The tree as the rule reads it.
+// The part of the tree that the rule reads.
 export interface TreeOf {
-  // Whether the two are a family's spouses.
+  // True when the two people are the spouses of a family.
   couple: (a: number, b: number) => boolean;
-  // The person's father and mother in the tree, null for none.
+  // The father and the mother of the person in the tree, or null.
   parents: (child: number) => { FATH: number | null; MOTH: number | null };
 }
 
 type ParentRole = 'FATH' | 'MOTH';
 
-// - 'not-couple': a marriage's groom and bride aren't a family;
-// - 'other-parent': a baptism's father or mother isn't the child's in the
-//   tree, which gives them `theirs`, or none;
-// - 'unnamed-parent': the tree gives the child a parent the baptism names
-//   in no Role of theirs.
+// - 'not-couple': the groom and the bride of a marriage are not a family.
+// - 'other-parent': the father or the mother of a baptism is not the parent of
+//   the child in the tree. `theirs` is the parent in the tree, or null.
+// - 'unnamed-parent': the tree gives the child a parent, and the baptism does
+//   not name that parent in that Role.
 export type Difference =
   | { kind: 'not-couple'; groom: number; bride: number }
   | {
@@ -33,7 +34,8 @@ export type Difference =
 
 function inRole(named: Named, role: string) {
   const id = named.people.find((p) => p.role === role)?.personId;
-  // Someone new isn't in the tree yet: they're made as the Entry says.
+  // A new person is not in the tree yet. The save makes the person as the Entry
+  // says.
   return id === undefined || id < 0 ? undefined : id;
 }
 
@@ -56,8 +58,8 @@ function baptismDifferences(named: Named, tree: TreeOf): Difference[] {
   });
 }
 
-// Each way the Entry's people and the tree differ; none for an Entry
-// that agrees, or whose kind has no relations to differ in.
+// Each difference between the people of the Entry and the tree. There are none
+// when the Entry agrees, or when its kind has no relations.
 export function treeDifferences(named: Named, tree: TreeOf): Difference[] {
   if (named.event === 'CHR') return baptismDifferences(named, tree);
   if (named.event !== 'MARR') return [];
@@ -71,8 +73,8 @@ export function treeDifferences(named: Named, tree: TreeOf): Difference[] {
 
 const PARENT = { FATH: 'father', MOTH: 'mother' } as const;
 
-// A difference as the Entry pane says it: "Matti and Kaisa aren't a
-// couple in the tree", "The tree gives Juho another father".
+// The words of a difference in the Entry pane: "Matti and Kaisa aren't a couple
+// in the tree", "The tree gives Juho another father".
 export function differenceWords(
   d: Difference,
   nameOf: (personId: number) => string

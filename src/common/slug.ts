@@ -1,16 +1,18 @@
-// A GEDCOM's or GEDZIP's file name without its extension.
+// The file name of a GEDCOM or a GEDZIP without its extension.
 export function withoutExtension(name: string) {
   return name.replace(/\.(?:ged(?:com)?|gdz)$/iu, '');
 }
 
-// Derive a dataset slug from a filename or a user-typed name. Shared by the
-// import pipeline (server) and the import dialog (client) so the name the user
-// sees previewed is exactly the slug the server will store under.
+// Makes a dataset slug from a file name or a typed name. The import on the
+// server and the import dialog on the client share this function. Thus the
+// preview shows the same slug that the server stores.
 export function slugFromFilename(name: string): string {
   return (
     withoutExtension(name)
-      .normalize('NFD') // split accented letters into base + combining mark
-      .replace(/\p{Diacritic}/gu, '') // ä -> a, ö -> o, å -> a, é -> e, …
+      // Split each accented letter into its base letter and a combining mark.
+      .normalize('NFD')
+      // Remove the marks: ä -> a, ö -> o, å -> a, é -> e.
+      .replace(/\p{Diacritic}/gu, '')
       .toLowerCase()
       .replace(/[^a-z0-9_-]+/gu, '-')
       // A slug starts with a letter or a digit.

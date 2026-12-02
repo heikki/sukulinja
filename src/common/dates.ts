@@ -1,13 +1,13 @@
 const MONTHS = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
 
-// A day, month and year the Finnish way, as precise as it's given:
+// A day, a month and a year in the Finnish form, with the given precision:
 // "3.3.1761", "3/1761", "1761".
 function dayMonthYear(day: number | null, month: number | null, year: string) {
   if (month === null) return year;
   return day === null ? `${month}/${year}` : `${day}.${month}.${year}`;
 }
 
-// "1761-03-03", or its month or year alone.
+// Changes "1761-03-03", or only the month or the year, to the Finnish form.
 export function isoDate(date: string) {
   const [year = '', month, day] = date.split('-');
   return dayMonthYear(
@@ -17,8 +17,8 @@ export function isoDate(date: string) {
   );
 }
 
-// A GEDCOM date: "[day] [month] year", e.g. "3 MAR 1761". Null when it isn't
-// one, such as another calendar's.
+// Reads a GEDCOM date: "[day] [month] year", for example "3 MAR 1761". The
+// result is null for other text, for example a date of another calendar.
 function gedcomDay(text: string) {
   const m =
     /^(?:(?:(?<day>\d{1,2}) )?(?<name>[A-Z]{3}) )?(?<year>\d{3,4})$/.exec(text);
@@ -42,9 +42,9 @@ const QUALIFIED: Array<[RegExp, (a: string, b: string) => string]> = [
   [/^AFT (?<a>.+)$/, (a) => `${a} jälkeen`]
 ];
 
-// A fact's GEDCOM date the Finnish way: "12 MAR 1850" as "12.3.1850",
-// "BET 1867 AND 1879" as "1867–1879", "ABT 1850" as "n. 1850". One it can't
-// read stays as recorded.
+// Writes the GEDCOM date of a fact in the Finnish form: "12 MAR 1850" becomes
+// "12.3.1850". "BET 1867 AND 1879" becomes "1867–1879", and "ABT 1850" becomes
+// "n. 1850". A date that the function cannot read stays as recorded.
 export function gedcomDate(text: string) {
   const date = text.trim().toUpperCase();
   for (const [re, write] of QUALIFIED) {
@@ -57,9 +57,9 @@ export function gedcomDate(text: string) {
   return gedcomDay(date) ?? text;
 }
 
-// A day, month and year typed the Finnish way, as GEDCOM writes it: "3.3.1761"
-// as "3 MAR 1761", "3/1761" as "MAR 1761". Null when it isn't one, or isn't
-// a day of the calendar.
+// Writes a typed Finnish day, month and year in the GEDCOM form. "3.3.1761"
+// becomes "3 MAR 1761", and "3/1761" becomes "MAR 1761". The result is null for
+// other text, or for a day that is not in the calendar.
 function typedDay(text: string) {
   const m =
     /^(?:(?:(?<day>\d{1,2})\.)?(?<month>\d{1,2})[./])?(?<year>\d{3,4})$/.exec(
@@ -85,10 +85,11 @@ const TYPED: Array<[RegExp, (a: string, b: string) => string]> = [
   [/^(?<a>.+?)\s+jälkeen$/i, (a) => `AFT ${a}`]
 ];
 
-// A date typed the way the panel shows one, as GEDCOM 7 stores it:
-// "3.3.1761", "3/1761", "1761", "n. 1761", "ennen 1761", "1761 jälkeen",
-// "1870–1879" (or with a hyphen), "1870–" and "–1879". Null when it's none
-// of these. A span reads back as a range ("BET … AND …"), the more common.
+// Writes a typed date in the GEDCOM 7 form. The typed date has the form that
+// the panel shows: "3.3.1761", "3/1761", "1761", "n. 1761", "ennen 1761", "1761
+// jälkeen", "1870–1879" (also with a hyphen), "1870–" and "–1879". The result
+// is null for other text. A span becomes a range ("BET … AND …"), because that
+// form is more common.
 export function typedDate(text: string) {
   const date = text.trim().replaceAll(/\s+/g, ' ');
   for (const [re, write] of TYPED) {
@@ -101,13 +102,14 @@ export function typedDate(text: string) {
   return typedDay(date);
 }
 
-// The forms typedDate reads, for saying so when it can't.
+// The forms that typedDate reads. An error message shows them when typedDate
+// cannot read a date.
 export const TYPED_DATE_FORMS =
   '3.3.1761, 3/1761, 1761, n. 1761, ennen 1761, 1761 jälkeen, 1870–1879';
 
-// A GEDCOM date as a number that sorts by when it was: the first day it
-// names, "BET 1867 AND 1879" as 1867, a missing month or day as before
-// any. Null when it names no year.
+// Changes a GEDCOM date to a number that sorts by time. The number is the first
+// day of the date: "BET 1867 AND 1879" gives 1867. A missing month or day sorts
+// before all others. The result is null when the date has no year.
 export function dateOrder(text: string) {
   const m =
     /(?:^|\s)(?:(?<day>\d{1,2}) )?(?:(?<name>[A-Z]{3}) )?(?<year>\d{3,4})(?:\s|$)/.exec(
@@ -119,17 +121,21 @@ export function dateOrder(text: string) {
   return Number(year) * 10000 + month * 100 + Number(day);
 }
 
-// The first and last day a GEDCOM date can be, as dateOrder numbers them:
-// "1761" all of 1761, "MAR 1761" its March, "3 MAR 1761" that day, "ABT
-// 1761" (CAL, EST) as 1761, "BET 1760 AND 1762" (FROM … TO) from the
-// first to the last, "BEF 1761" (TO) any day up to it, "AFT 1761" (FROM)
-// any day after. Null when it can't be read.
+// The first and the last possible day of a GEDCOM date, as dateOrder numbers.
+//
+// - "1761" is all of 1761. "MAR 1761" is March. "3 MAR 1761" is that day.
+// - "ABT 1761" (also CAL, EST) is 1761.
+// - "BET 1760 AND 1762" (also FROM … TO) is from the first to the last.
+// - "BEF 1761" (also TO) is any day up to 1761. "AFT 1761" (also FROM) is any
+//   day after it.
+//
+// The result is null when the function cannot read the date.
 export function dateSpan(text: string): [number, number] | null {
   const date = text.trim().toUpperCase();
   return spanOfTwo(date) ?? spanOfOne(date);
 }
 
-// A span between two dates; undefined for any other date.
+// The span between two dates. Any other date gives undefined.
 function spanOfTwo(date: string): [number, number] | null | undefined {
   const two = /^(?:BET (?<a>.+) AND|FROM (?<c>.+) TO) (?<b>.+)$/.exec(date);
   if (two?.groups === undefined) return undefined;
@@ -138,7 +144,7 @@ function spanOfTwo(date: string): [number, number] | null | undefined {
   return a === null || b === null ? null : [a[0], b[1]];
 }
 
-// A date alone, or with a word before it.
+// The span of one date, alone or with a word before it.
 function spanOfOne(date: string): [number, number] | null {
   const one = /^(?<q>ABT|CAL|EST|BEF|TO|AFT|FROM) (?<a>.+)$/.exec(date);
   if (one?.groups === undefined) return daySpan(date);
@@ -150,7 +156,7 @@ function spanOfOne(date: string): [number, number] | null {
   return a;
 }
 
-// A day, month or year's first and last day.
+// The first and the last day of a day, a month or a year.
 function daySpan(text: string): [number, number] | null {
   const m =
     /^(?:(?:(?<day>\d{1,2}) )?(?<name>[A-Z]{3}) )?(?<year>\d{3,4})$/.exec(text);
@@ -181,9 +187,10 @@ const FINNISH_MONTHS = [
   'joulu'
 ];
 
-// "29. Marras 1829" → "1829-11-29", "Marras 1829" → "1829-11", "1829" →
-// "1829": Finnish month names, as MyHeritage writes them, sometimes with
-// the "-kuu" ending. Null with no year.
+// Reads a date with a Finnish month name, as MyHeritage writes it. The name
+// sometimes has the "-kuu" ending. "29. Marras 1829" becomes "1829-11-29",
+// "Marras 1829" becomes "1829-11", and "1829" stays "1829". The result is null
+// when there is no year.
 export function transcribedDate(text: string) {
   const m =
     /(?:(?<day>\d{1,2})\.\s*)?(?:(?<month>\p{L}+)\s+)?(?<year>1[5-9]\d\d)/u.exec(

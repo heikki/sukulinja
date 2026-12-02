@@ -1,5 +1,5 @@
-// Who can be named in an Entry: the rule the server and the Entry pane
-// share.
+// Tests the rule for the people that an Entry can name. The server and the
+// Entry pane share this rule.
 
 import { expect, test } from 'bun:test';
 
@@ -93,7 +93,7 @@ test('an entry names someone, each once, in a Role of its Event', () => {
   expect(namingRefusal('CHR', [child, { ...child, role: 'FATH' }])).toBe(
     'Someone is named twice.'
   );
-  // A household's line has no Roles.
+  // A household line has no Roles.
   expect(namingRefusal('RESI', [{ personId: 1, role: 'CHIL' }])).toBe(
     "That isn't a Role in this kind of entry."
   );
@@ -114,7 +114,7 @@ test('a burial or a household line names one person', () => {
   expect(namingRefusal('BURI', two)).toBe(
     'This kind of entry names one person.'
   );
-  // One made before naming more keeps them, but takes no one else.
+  // An Entry from before the rule keeps its people, but takes no new people.
   expect(namingRefusal('RESI', two, [1, 2])).toBeNull();
   expect(namingRefusal('RESI', two, [1])).toBe(
     'This kind of entry names one person.'

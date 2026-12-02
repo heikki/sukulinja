@@ -1,13 +1,13 @@
-// The Event an Entry records (ADR-0033), chosen in its Entry pane: a baptism, a
-// marriage, a burial or a household line. It gives the Roles the Entry
-// names its people in. A Volume may hold several Registers and its label
-// doesn't say so, so the Book only gives the first guess, after the Entry
-// before it in the Volume.
+// The Event that an Entry records (ADR-0033): a baptism, a marriage, a burial
+// or a household line. A person chooses it in the Entry pane. The Event gives
+// the Roles of the people in the Entry. A Volume can hold several Registers,
+// and its label does not tell this. Thus the first guess comes from the
+// previous Entry in the Volume, and only after that from the Book.
 
 import { bookKind } from './books';
 import type { BookKind, Box, VolumeCitation } from './types';
 
-// GEDCOM's citation EVEN of an Entry.
+// The GEDCOM citation EVEN of an Entry.
 export type EntryEvent = 'CHR' | 'MARR' | 'BURI' | 'RESI';
 
 export interface EntryRole {
@@ -15,11 +15,12 @@ export interface EntryRole {
   label: string;
 }
 
-// What an Entry says as its book writes it (ADR-0033): the date of its
-// Event, and of the birth or death it follows (a baptism's Born, a
-// burial's Died), as GEDCOM dates, and its place as it writes it
-// ("Pyhäjärvi 2"), and the page number it writes there (ADR-0039). Null
-// for what it doesn't say.
+// The values of an Entry, as its book writes them (ADR-0033). `date` is the
+// date of the Event. `lifeDate` is the date of the birth or the death before
+// it, for example Born for a baptism or Died for a burial. Both are GEDCOM
+// dates. `place` is the place as the book writes it ("Pyhäjärvi 2"). `page` is
+// the page number that the book writes there (ADR-0039). Null means that the
+// Entry does not give the value.
 export interface EntryFields {
   date: string | null;
   lifeDate: string | null;
@@ -34,19 +35,21 @@ export const NO_FIELDS: EntryFields = {
   page: null
 };
 
-// One of an Entry's dates in its Entry pane, and the Fact it gives: "Born", of
-// a Birth.
+// A date of an Entry in its Entry pane, and the Fact that it gives. For
+// example, "Born" gives a Birth.
 export interface EntryDate {
   key: 'date' | 'lifeDate';
   tag: string;
   label: string;
 }
 
-// A burial or a household line names one person, in no Role: isäntä or
-// piika is who they are in the household, which its Transcription says.
-// Each Event as the Entry pane names it, with its Roles, GEDCOM's citation ROLE,
-// and its dates, in the order the book writes them. A household line's
-// date is its Volume's years.
+// Each Event with its name in the Entry pane, its Roles and its dates. A Role
+// is a GEDCOM citation ROLE. The dates are in the order of the book. The date
+// of a household line is the years of its Volume.
+//
+// A burial or a household line names one person, with no Role. The
+// Transcription tells the place of the person in the household, for example
+// isäntä or piika.
 export const ENTRY_EVENTS: ReadonlyArray<{
   event: EntryEvent;
   label: string;
@@ -91,22 +94,22 @@ export function isEntryEvent(value: unknown): value is EntryEvent {
   return ENTRY_EVENTS.some((e) => e.event === value);
 }
 
-// The Event as the Entry pane names it: "Baptism".
+// The name of the Event in the Entry pane: "Baptism".
 export function eventLabel(event: EntryEvent) {
   return ENTRY_EVENTS.find((e) => e.event === event)!.label;
 }
 
-// The Roles an Entry of the Event names its people in; none with no Event.
+// The Roles of the people in an Entry of the Event. No Event gives no Roles.
 export function eventRoles(event: EntryEvent | null): readonly EntryRole[] {
   return ENTRY_EVENTS.find((e) => e.event === event)?.roles ?? [];
 }
 
-// The dates an Entry of the Event gives; none with no Event.
+// The dates of an Entry of the Event. No Event gives no dates.
 export function eventDates(event: EntryEvent | null): readonly EntryDate[] {
   return ENTRY_EVENTS.find((e) => e.event === event)?.dates ?? [];
 }
 
-// The Role's label, of whichever Event has it: "Father".
+// The label of the Role, from the Event that has it: "Father".
 export function roleLabel(role: string) {
   const all = ENTRY_EVENTS.flatMap((e) => e.roles);
   return all.find((r) => r.role === role)?.label ?? null;
@@ -120,16 +123,17 @@ const BOOK_EVENTS: Record<BookKind, EntryEvent> = {
   lasten: 'RESI'
 };
 
-// The Event an entry in the Volume of the label likely records, by its
-// Book; null when the label names none.
+// The probable Event of an entry in the Volume with this label, from its Book.
+// The result is null when the label names no Book.
 export function bookEvent(volume: string): EntryEvent | null {
   const kind = bookKind(volume);
   return kind === null ? null : BOOK_EVENTS[kind];
 }
 
-// What a new Entry at the Box on the Image likely records: what the
-// nearest Entry before it in the Volume does, above it on the Image, else
-// on an earlier Image; else what its Book gives; else null.
+// The probable Event of a new Entry at the Box on the Image. First, the
+// function uses the nearest Entry before it in the Volume: above it on the
+// Image, or on an earlier Image. Next, it uses the Book. Else the result is
+// null.
 export function firstGuess(
   volume: string,
   rows: VolumeCitation[],

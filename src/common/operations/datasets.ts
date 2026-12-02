@@ -1,5 +1,4 @@
-// The operations making a new dataset from this one: its people, some of
-// them, copied as a dataset of their own.
+// The operations that make a new dataset from some people of this dataset.
 
 import type { DatasetInfo } from '@/common/types';
 
@@ -7,9 +6,10 @@ import { answers } from './operation';
 import { isId, isString } from './read';
 
 export const DATASET_OPERATIONS = {
-  // Copies the people, with all they hold, as a new dataset under the
-  // name, this one left as it was: the new dataset as listed. They must be
-  // one tree through the families among them.
+  // Copies the people, with all their data, into a new dataset with the name.
+  // This dataset does not change. The people must be one tree through the
+  // families among them. The answer is the new dataset, as the registry lists
+  // it.
   copyToNewDataset: answers<{ name: string; personIds: number[] }, DatasetInfo>(
     'Making the new dataset',
     '{ name, personIds: [id] }',

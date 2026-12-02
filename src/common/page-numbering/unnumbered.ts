@@ -1,17 +1,20 @@
-// Images a Page pin with no pages says carry no page number: a cover, a
-// blank or inserted leaf, set so by hand in the Scan viewer (ADR-0032).
-// Two such pins with no other pin between them skip every Image between
-// too, so a long run of leaves without numbers is set at its two ends
-// (Heikki, 2026-11-24); one kept `alone` skips only its own Image, as a
-// Volume's pins saved before did (migrated once by hand: joiningSkips,
-// run by scripts/join-skips.ts).
-// Counting a Volume's pages leaves them out, as if they weren't filmed:
-// the counting is done over the other Images, numbered on from 1, and
-// what it gives is turned back into the Volume's own Image numbers.
+// Images without a page number. A Page pin with no pages marks such an Image,
+// for example a cover, or a blank or inserted leaf. A person sets these pins by
+// hand in the Scan viewer (ADR-0032).
+//
+// Two such pins with no other pin between them also skip every Image between
+// them. Thus a person marks a long run of leaves without numbers at its two
+// ends (Heikki, 2026-11-24). A pin with `alone` skips only its own Image. Pins
+// saved before that date work in this way. A one-time migration by hand kept
+// them so (joiningSkips, run by scripts/join-skips.ts).
+//
+// The page count leaves these Images out, as if they were not filmed. The count
+// works on the other Images, numbered from 1. Then the module changes the
+// result back to the Image numbers of the Volume.
 
 import type { NumberedPin } from './index';
 
-// Images skipped together, both ends included: a lone skip is one long.
+// A run of skipped Images, with both ends. A lone skip is a run of one Image.
 export interface SkippedRun {
   from: number;
   to: number;
@@ -19,21 +22,22 @@ export interface SkippedRun {
 
 type Mark = 'skip' | 'alone' | 'page';
 
-// What an Image's pins say of it, `was` what those before said: a skip
-// wins over a page, and joins unless every skip there is alone.
+// The mark of an Image from its pins. `was` is the mark from the earlier pins.
+// A skip wins over a page. A skip joins the next skip, unless every skip on the
+// Image is `alone`.
 function markOf(was: Mark | undefined, pin: NumberedPin): Mark {
   if (pin.pages.length > 0) return was ?? 'page';
   if (pin.alone === true) return was === 'skip' ? 'skip' : 'alone';
   return 'skip';
 }
 
-// The Images the pins skip, as runs in Image order, those touching joined.
-// An Image with a skipping pin is skipped whatever else is pinned there.
+// The Images that the pins skip, as runs in Image order. Runs that touch become
+// one run. An Image with a skip pin is skipped, whatever other pins it has.
 export function skippedRuns(pins: NumberedPin[]): SkippedRun[] {
   const marks = new Map<number, Mark>();
   for (const p of pins) marks.set(p.image, markOf(marks.get(p.image), p));
   const runs: SkippedRun[] = [];
-  // Whether the last mark is a skip the next one joins.
+  // True when the last mark is a skip that the next skip joins.
   let joins = false;
   for (const [image, mark] of [...marks].toSorted(([a], [b]) => a - b)) {
     const last = runs.at(-1);
@@ -53,7 +57,7 @@ export function skippedRuns(pins: NumberedPin[]): SkippedRun[] {
   return runs;
 }
 
-// The run of two or more Images the Image is skipped in, if any.
+// The run of two or more skipped Images that holds the Image, or null.
 export function runOf(pins: NumberedPin[], image: number) {
   return (
     skippedRuns(pins).find(
@@ -74,12 +78,13 @@ export function skipping<P extends NumberedPin>(pins: P[], images: number) {
   return {
     skipped,
     runs,
-    // The numbered pins, at their Images among the counted ones.
+    // The numbered pins, with Image numbers among the counted Images.
     pins: pins
       .filter((p) => p.pages.length > 0 && !isSkipped.has(p.image))
       .map((p) => ({ ...p, image: counted(p.image) })),
     images: images - skipped.length,
-    // The Volume's Image of a counted one.
+    // Changes the number of a counted Image back to the Image number of the
+    // Volume.
     image(at: number) {
       let image = at;
       for (const s of skipped) if (s <= image) image += 1;
@@ -88,9 +93,10 @@ export function skipping<P extends NumberedPin>(pins: P[], images: number) {
   };
 }
 
-// Where a page set on the Image splits the run it's skipped in, the
-// Images that need a pin of no pages for the rest to stay skipped: those
-// either side of it, within the run, with no pin of their own.
+// A person can set a page on an Image in a skipped run. This splits the run.
+// The function gives the Images that need a pin with no pages, so that the rest
+// of the run stays skipped. These are the Images on each side of it, in the
+// run, that have no pin of their own.
 export function splitSkips(pins: NumberedPin[], image: number) {
   const run = runOf(pins, image);
   if (run === null) return [];
@@ -99,12 +105,15 @@ export function splitSkips(pins: NumberedPin[], image: number) {
   );
 }
 
-// A Volume's pins saved before two skips joined (2026-11-24), kept
-// skipping just what they did: of the pins `isCurrent` says are made on
-// the filming shown, as only those are counted, a run of skipped Images
-// apart from any other skip by a numbered pin, with none inside it, is
-// kept at its two ends, and any other skip is kept `alone`, every Image of
-// its run; a pin of another filming is kept as it was, a skip `alone`.
+// Migrates the pins of a Volume from before 2026-11-24, when two skips started
+// to join. The migrated pins skip the same Images as before.
+//
+// The function counts only the pins that `isCurrent` gives, which are on the
+// shown filming. A run of skipped Images keeps only its two ends when two
+// conditions are true. A numbered pin separates it from each other skip, and it
+// has no numbered pin inside. Each other skip becomes `alone` on each Image of
+// its run. A pin of another filming stays as it was, and a skip there becomes
+// `alone`.
 export function joiningSkips<P extends NumberedPin>(
   pins: P[],
   isCurrent: (pin: P) => boolean = () => true
@@ -119,12 +128,12 @@ export function joiningSkips<P extends NumberedPin>(
   );
 }
 
-// The current pins, every skip alone, with each run apart from any other
-// skip kept at its two ends, joining.
+// The current pins, with every skip `alone`. A run that is separate from all
+// other skips keeps only its two ends, which join.
 function keptJoining<P extends NumberedPin>(old: P[]): P[] {
   const runs = skippedRuns(old);
   const numbered = old.filter((p) => p.pages.length > 0).map((p) => p.image);
-  // Whether a numbered pin is on an Image from `a` to `b`.
+  // True when a numbered pin is on an Image from `a` to `b`.
   function numberedIn(a: number, b: number) {
     return numbered.some((m) => m >= a && m <= b);
   }

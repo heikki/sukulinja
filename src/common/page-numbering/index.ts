@@ -1,20 +1,22 @@
-// A Volume's page numbering (ADR-0031, ADR-0032): from its Page pins and
-// the kind of its book, where a page is and which pages are on an Image,
-// both counted one way, so the page shown on an Image is where the
-// estimates put that page.
+// The page numbering of a Volume (ADR-0031, ADR-0032). The module uses the Page
+// pins and the kind of the Book. It finds the Image of a page, and the pages on
+// an Image. Both use the same count. Thus the page that an Image shows is the
+// page that the estimates put there.
 //
-// With Page pins, a page is counted within each Page run the pins reach
-// (runs.ts), Images set to have no page left out (unnumbered.ts): between
-// two pins proportionally, which spreads unnumbered or inserted leaves
-// over the gap, elsewhere from the nearest pin at its pace. The pages on
-// an Image are those placed on it; an Image no page is placed on (more
-// Images than pages between two pins) shows the pages before it.
+// With Page pins, the module counts a page in each Page run that reaches it
+// (runs.ts). It leaves out the Images without a page (unnumbered.ts). Between
+// two pins, it places pages in proportion. This spreads unnumbered or inserted
+// leaves over the gap. Outside two pins, it counts from the nearest pin at the
+// pace of that pin. The pages on an Image are the pages that the count places
+// on it. Sometimes there are more Images than pages between two pins. Then an
+// Image with no page shows the pages before it.
 //
-// Without any, a book is counted from its first Image: rippikirjat one
-// number a spread, lastenkirjat two, and a cited rippikirja page that
-// wouldn't fit the Volume by spread two as well. That last is a guess for
-// one cited page past the end, not how the Volume is numbered, so the
-// pages shown on its Images stay one a spread.
+// Without Page pins, the module counts from the first Image of the Book. A
+// rippikirja has one number on each spread. A lastenkirja has two. A cited
+// rippikirja page that does not fit the Volume at one number on each spread is
+// counted at two. This is only a guess for one cited page past the end. It does
+// not change the numbering of the Volume. Thus the Images of a rippikirja still
+// show one page on each spread.
 
 import type {
   BookKind,
@@ -32,10 +34,11 @@ export { pageClash, SAME_PAGE_IMAGES } from './runs';
 export { joiningSkips, runOf, skippedRuns, splitSkips } from './unnumbered';
 export type { SkippedRun } from './unnumbered';
 
-// What a Page pin tells the counting: a Page number on an Image, one a
-// spread or a page's two, or none for an Image without one, which with
-// the next such pin skips the Images between unless one is `alone`
-// (unnumbered.ts). A missing `by` is by hand.
+// The data of a Page pin for the count. `pages` holds one page number for a
+// spread, or two numbers for two pages. An empty `pages` marks an Image without
+// a page. Two such pins skip the Images between them, unless one of them is
+// `alone` (unnumbered.ts). A missing `by` means that a person set the pin by
+// hand.
 export interface NumberedPin {
   image: number;
   pages: number[];
@@ -43,29 +46,28 @@ export interface NumberedPin {
   alone?: boolean;
 }
 
-// Where a Page run puts a page.
 export interface PagePlace {
   image: number;
 }
 
 export type Placing =
-  // Counted from the Page pins: one place for each run reaching the page,
-  // none when no run does.
+  // The count from the Page pins. Each run that reaches the page gives one
+  // place. When no run reaches it, `places` is empty.
   | { from: 'pins'; places: PagePlace[] }
-  // Counted from the Volume's first Image, without Page pins; null past
-  // its end.
+  // The count from the first Image of the Volume, without Page pins. `image` is
+  // null after the end of the Volume.
   | { from: 'numbering'; image: number | null };
 
 export interface PageNumbering {
-  // Where the page is.
   place: (page: number) => Placing;
-  // The pages on each Image, as `place` counts them: a pin's own where
-  // one is (by who set it), else counted (by null); [] on an Image set to
-  // have no page, or skipped between two such (by null), with the run.
+  // The pages on each Image, with the same count as `place`. An Image with a
+  // pin shows the pages of the pin, with `by` of the pin. Other Images show
+  // counted pages, with `by` null. An Image without a page, or an Image that
+  // two such pins skip, has no pages and gives its run.
   pages: () => ImagePages[];
-  // The pages a new Page pin of `page` gives an Image: the page and the
-  // next where the Volume numbers pages, as its pins do or, without any,
-  // a lastenkirja.
+  // The pages that a new Page pin of `page` gives an Image. When the Volume has
+  // one number on each page, the result is the page and the next page. The pins
+  // tell this. Without pins, only a lastenkirja has one number on each page.
   pinPages: (page: number) => number[];
 }
 
@@ -82,8 +84,9 @@ function imageFor(n: Pace, page: number) {
   return n.image + Math.floor((page - n.first) / n.pagesPerImage);
 }
 
-// Counted from the book's first Image: by spread, unless it's a
-// lastenkirja or the page wouldn't fit the Volume that way.
+// Counts from the first Image of the Book. The count uses one number on each
+// spread. A lastenkirja uses two, and so does a page that does not fit the
+// Volume at one number.
 function numberedImage(kind: BookKind | null, page: number, images: number) {
   const spread = imageFor(BY_SPREAD, page);
   return kind === 'lasten' || spread > images
@@ -91,8 +94,8 @@ function numberedImage(kind: BookKind | null, page: number, images: number) {
     : spread;
 }
 
-// The pages a Volume without Page pins shows on the Image: a
-// lastenkirja's two, any other book's one.
+// The pages on an Image of a Volume without Page pins: two for a lastenkirja,
+// one for other Books.
 function numberedPages(kind: BookKind | null, image: number) {
   return kind === 'lasten'
     ? [2 * image - 2, 2 * image - 1].filter((p) => p > 0)
@@ -110,9 +113,9 @@ function paces(pins: NumberedPin[]): Pace[] {
     .sort((a, b) => a.first - b.first);
 }
 
-// Between two Page pins a page is placed proportionally; elsewhere it's
-// counted from the nearest one. Page pins out of image order (a misread
-// page) are only counted from.
+// Between two Page pins, the function places a page in proportion. Outside
+// them, it counts from the nearest pin. Page pins out of Image order are only a
+// start for a count. Such a pin is usually a misread page.
 function countedImage(numbered: Pace[], page: number) {
   const lo = numbered.filter((n) => n.first <= page).at(-1);
   const hi = numbered.find((n) => n.first > page);
@@ -128,9 +131,9 @@ function countedImage(numbered: Pace[], page: number) {
   return imageFor(page - lo.first <= hi.first - page ? lo : hi, page);
 }
 
-// One run, counted: where it puts a page, if it reaches it (an aside
-// giving the page as cited places it), and the pages it puts on each of
-// its Images.
+// Counts one run. The result gives the Image of a page, if the run reaches the
+// page. An aside that gives the page as cited also places it. The result also
+// gives the pages on each Image of the run.
 function countedRun(run: PageRun) {
   const numbered = paces(run.pins);
   function place(page: number) {
@@ -171,7 +174,7 @@ function countedRun(run: PageRun) {
         shown.push({ image, pages: shown.at(-1)!.pages, by: null });
       }
     }
-    // Images before the first page placed show the first.
+    // Images before the first placed page show the first page.
     const head = shown[0];
     if (head === undefined) return shown;
     const before = Array.from({ length: head.image - run.from }, (_, i) => ({
@@ -184,8 +187,8 @@ function countedRun(run: PageRun) {
   return { place, pages };
 }
 
-// The numbering of a Volume of `images` Images, its Page pins `pins` (of
-// the filming shown) and its book `kind`.
+// The numbering of a Volume. `images` is the number of Images. `pins` are the
+// Page pins of the shown filming. `kind` is the kind of the Book.
 export function pageNumbering(
   pins: NumberedPin[],
   images: number,
@@ -193,8 +196,8 @@ export function pageNumbering(
 ): PageNumbering {
   const s = skipping(pins, images);
   const runs = runsOf(s.pins, s.images).map(countedRun);
-  // An Image skipped between the two ends of a run is counted so, not
-  // set there.
+  // An Image between the two ends of a skipped run has no pin of its own. The
+  // count marks it as skipped.
   const skipped: ImagePages[] = s.runs.flatMap((run) =>
     Array.from({ length: run.to - run.from + 1 }, (_, i) => {
       const image = run.from + i;
@@ -235,7 +238,8 @@ export function pageNumbering(
             by: null
           }))
         : runs.flatMap((run) => run.pages());
-    // Runs overlap between their pins: an Image there shows the earlier.
+    // Runs can overlap between their pins. An Image in the overlap shows the
+    // earlier run.
     const seen = new Set<number>();
     const shown = counted.filter((p) => {
       if (seen.has(p.image)) return false;
@@ -260,8 +264,8 @@ export function pageNumbering(
   return { place, pages, pinPages };
 }
 
-// How many of a Volume's Images have their pages read or set, and how
-// many of those were set by hand, which a page survey takes away.
+// Counts the Images of a Volume with read or set pages. It also counts the
+// Images that a person set by hand. A page survey removes those.
 export function pageCounts(images: ImagePages[]) {
   return {
     pinned: images.filter((p) => p.by !== null).length,
@@ -269,8 +273,8 @@ export function pageCounts(images: ImagePages[]) {
   };
 }
 
-// What's known of a Volume's page numbers: its mark, else whether any of
-// its pages are read or set.
+// The known state of the page numbers of a Volume. A mark wins. Otherwise the
+// state tells whether some pages are read or set.
 export function numberingOf(
   mark: PageMark | undefined,
   pinned: boolean
@@ -279,20 +283,21 @@ export function numberingOf(
   return pinned ? 'read' : 'counted';
 }
 
-// Whether the Volume's page numbers are locked: marked checked, or as
-// having none. Nothing changes them then until they're unmarked.
+// True when the page numbers of the Volume are locked. They are locked when a
+// person marked them checked or none. Nothing changes them until a person
+// removes the mark.
 export function isLocked(numbering: Known) {
   return numbering === 'checked' || numbering === 'none';
 }
 
-// Why a change to locked page numbers is refused, by their mark.
+// The reason for a refused change to locked page numbers, by mark.
 export const LOCKED: Record<PageMark, string> = {
   checked:
     'The page numbers of this Volume are marked checked. Unmark them to change them.',
   none: 'This Volume is marked as having no page numbers. Unmark it to change them.'
 };
 
-// The Images of a Volume marked as having no page numbers: none on any.
+// The Images of a Volume with the mark 'none'. No Image has a page.
 export function unnumbered(images: number): ImagePages[] {
   return Array.from({ length: images }, (_, i) => ({
     image: i + 1,

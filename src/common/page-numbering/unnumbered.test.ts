@@ -70,8 +70,8 @@ test('a page set in a run splits it, the rest either side still skipped', () => 
   expect(splitSkips(pins, 10)).toEqual([]);
 });
 
-// What a Volume's pins skipped before two skips joined: each its own
-// Image.
+// The Images that the pins of a Volume skipped before two skips joined. Each
+// skip skipped only its own Image.
 function skippedBefore(pins: NumberedPin[]) {
   return [
     ...new Set(pins.filter((p) => p.pages.length === 0).map((p) => p.image))
@@ -90,8 +90,9 @@ test('pins saved before skips joined skip what they did, a long run kept at its 
   ];
   const now = joiningSkips(old);
   expect(skipping(now, 200).skipped).toEqual(skippedBefore(old));
-  // The skips at 1 and 5 alone, as joined they'd skip 2 to 4; the long
-  // run and 151–152, past any other skip, at their ends.
+  // The skips at 1 and 5 become `alone`, because two joined skips would skip 2
+  // to 4. The long run and 151–152 are apart from other skips, so they keep
+  // their ends.
   expect(now.filter((p) => p.pages.length === 0)).toEqual([
     { image: 1, pages: [], alone: true },
     { image: 5, pages: [], alone: true },

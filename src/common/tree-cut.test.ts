@@ -12,8 +12,8 @@ function fam(
   return { id, husband_id: husband, wife_id: wife, child_ids: children };
 }
 
-// Matti (1) and Liisa (2) with Juho (3) and Anna (4); Juho married to
-// Maria (5) with Kalle (6); Liisa alone in a family of her own (3).
+// Matti (1) and Liisa (2) have the children Juho (3) and Anna (4). Juho and
+// Maria (5) have Kalle (6). Liisa is also alone in her own family (3).
 const TREE = [fam(1, 1, 2, [3, 4]), fam(2, 3, 5, [6]), fam(3, null, 2)];
 
 test('an unlinking that would cut someone off is caught', () => {
@@ -24,7 +24,8 @@ test('an unlinking that would cut someone off is caught', () => {
 
 test('one from a family they are alone in, or with another way round, goes through', () => {
   expect(unlinkCuts(TREE, 2, 3)).toBe(false);
-  // Juho's son Kalle married his cousin's family: a second way round.
+  // Kalle, the son of Juho, married into the family of his cousin. This gives a
+  // second path.
   const looped = [...TREE, fam(4, 6, 7), fam(5, 4, null, [7])];
   expect(unlinkCuts(looped, 3, 1)).toBe(false);
 });
@@ -44,14 +45,16 @@ test('a part already unconnected doesn’t stop it', () => {
 });
 
 test('a move judged on its result: to parents in the tree it keeps it whole', () => {
-  // Kalle (6) moved from Juho and Maria's family to Matti and Liisa's.
+  // Kalle (6) moves from the family of Juho and Maria to the family of Matti
+  // and Liisa.
   expect(moveCuts(TREE, 6, 2, { familyId: 1 })).toBe(false);
-  // Juho moved to Liisa's own family: Matti stays joined through Anna.
+  // Juho moves to the own family of Liisa. Matti stays connected through Anna.
   expect(moveCuts(TREE, 3, 1, { familyId: 3 })).toBe(false);
-  // Maria away from Juho, into a new family with someone unconnected.
+  // Maria moves away from Juho, into a new family with a person that has no
+  // connection.
   const apart = [...TREE, fam(9, 10, 11)];
   expect(moveCuts(apart, 5, 2, { personId: 10 })).toBe(true);
-  // Anna (no one else hangs on her) to the unconnected part.
+  // Anna moves to the part with no connection. No other person depends on her.
   expect(moveCuts(apart, 4, 1, { familyId: 9 })).toBe(true);
 });
 

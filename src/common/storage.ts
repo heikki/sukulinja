@@ -1,9 +1,9 @@
-// What both sides read alike of what Storage has of a Volume.
+// Rules about the Storage of a Volume that the client and the server share.
 
 import type { VolumeOnDisk } from './types';
 
-// Whether every Image of Astia's list of the Volume is here, on disk or in
-// the Offload folder: none to download.
+// True when every Image in the Astia list of the Volume is here, on disk or in
+// the Offload folder. Then there is nothing to download.
 export function isWhole(d: VolumeOnDisk) {
   return d.images !== null && d.images > 0 && d.cached === d.images;
 }

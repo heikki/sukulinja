@@ -1,4 +1,4 @@
-// Every operation on a dataset (operation.ts), by its name.
+// Every operation on a dataset (operation.ts), by name.
 
 import { ASSISTANT_OPERATIONS } from './assistant';
 import { BOOK_OPERATIONS } from './books';

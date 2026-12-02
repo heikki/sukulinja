@@ -1,30 +1,33 @@
-// What the wire says of a Volume's page numbers.
+// The types that the server and the client use for the page numbers of a
+// Volume.
 
 import type { Provenance } from '@/common/types';
 
-// The page numbers on an Image of a Volume, as its estimates count them
-// from its Page pins (ADR-0032): `by` whom they were read on that very
-// Image, null where counted from the pins around it.
+// The page numbers on an Image of a Volume, as the estimates count them from
+// the Page pins (ADR-0032). `by` tells who read them on this Image. It is null
+// when the count comes from the pins around the Image.
 export interface ImagePages {
   image: number;
   pages: number[];
   by: Provenance | null;
-  // On an Image without a page, the run of Images skipped with it, both
-  // ends included, where it's more than the one.
+  // For an Image without a page: the run of Images that are skipped with it,
+  // with both ends. The field is set only when the run has more than one Image.
   skipped?: { from: number; to: number };
 }
 
-// A Volume's pages as the Scan viewer and the Volumes tab show them: on
-// each of its Images, and what's known of its page numbers.
+// The pages of a Volume, as the Scan viewer and the Volumes tab show them. They
+// give the pages on each Image and the known state of the numbering.
 export interface VolumePages {
   images: ImagePages[];
   numbering: PageNumbering;
 }
 
-// What's known of a Volume's page numbers: none read or set (`counted` as
-// its book is numbered), some read or set, all marked checked by hand, or
-// marked by hand as having none (`none`). Either mark locks them.
+// The known state of the page numbers of a Volume. 'counted': no page is read
+// or set, and the count uses the usual numbering of the Book. 'read': some
+// pages are read or set. 'checked': a person marked all pages as checked.
+// 'none': a person marked the Volume as having no page numbers. Both marks lock
+// the numbers.
 export type PageNumbering = 'counted' | 'read' | 'checked' | 'none';
 
-// A hand's mark on a Volume's page numbers, or null for none.
+// A mark that a person puts on the page numbers of a Volume.
 export type PageMark = 'checked' | 'none';

@@ -1,5 +1,5 @@
-// What an Entry would do to the tree (ADR-0033), each line to tick or not.
-// Examples are invented.
+// Tests the changes that an Entry would make to the tree (ADR-0033). The
+// examples are invented.
 
 import { expect, test } from 'bun:test';
 
@@ -49,7 +49,7 @@ test('a Fact that agrees is supported', () => {
     action: 'support',
     factId: 1
   });
-  // The Entry with no place agrees with any.
+  // An Entry with no place agrees with any place.
   expect(
     entryOffers('CHR', { fields: BAPTISM, place: null }, [
       birth('3 MAR 1761', 'Juva')
@@ -76,7 +76,7 @@ test('a Fact that agrees but says less is supported, and its change offered unti
     });
     expect(tickedFirst(change!)).toBe(false);
   }
-  // A place filled.
+  // An Entry with a place.
   expect(
     entryOffers('CHR', { fields: BAPTISM, place: PLACE }, [
       birth('3 MAR 1761', null)
@@ -129,7 +129,7 @@ test('of two Facts of a kind, one the Entry supports is kept and another that ag
     { action: 'support', factId: 1, kept: true },
     { action: 'support', factId: 2 }
   ]);
-  // Each its own line, by its Fact.
+  // Each Fact has its own line.
   expect(
     isLine(offers[0]!, { tag: 'BIRT', action: 'support', factId: 2 })
   ).toBe(false);
@@ -141,19 +141,19 @@ test('of two Facts of a kind, one the Entry supports is kept and another that ag
 test('the place is as the book writes it, in its parish, in Finland', () => {
   expect(entryPlace(BAPTISM, 'Juva')).toBe(PLACE);
   expect(entryPlace(BAPTISM, null)).toBe('Esimerkkilä 2, Suomi');
-  // A farm and village get the parish and Suomi, as MyHeritage writes them.
+  // A farm and a village get the parish and "Suomi", as MyHeritage writes them.
   expect(
     entryPlace({ ...BAPTISM, place: 'Tuorila, Wäisälä' }, 'Pieksämäki')
   ).toBe('Tuorila, Wäisälä, Pieksämäki, Suomi');
-  // Stray commas and spaces are left out.
+  // The function removes extra commas and spaces.
   expect(entryPlace({ ...BAPTISM, place: 'Tuorila , ' }, 'Juva')).toBe(
     'Tuorila, Juva, Suomi'
   );
-  // One that names the parish last gets Suomi only.
+  // A place that names the parish last gets only "Suomi".
   expect(entryPlace({ ...BAPTISM, place: 'Malliranta, Juva' }, 'Juva')).toBe(
     'Malliranta, Juva, Suomi'
   );
-  // One that ends in Suomi says where it is itself. Finland becomes Suomi.
+  // A place that ends in "Suomi" stays as it is. "Finland" becomes "Suomi".
   expect(
     entryPlace(
       { ...BAPTISM, place: 'Esimerkkilä 2, Malliranta, Suomi' },
@@ -294,8 +294,8 @@ test('a Fact the Entry supports already, agreeing or not, is kept as its source'
 test('a Residence the line supports already is found whatever its years, and another at the place supported rather than it changed into a twin', () => {
   const years = { from: 1790, to: 1796 };
   const said = { fields: NO_FIELDS, place: PLACE, years };
-  // Its years and place both changed in the tree: kept, its place offered
-  // back, its date as it is now; none added.
+  // The years and the place changed in the tree. The Residence is kept, and its
+  // place is offered back. Its date stays as it is now. No Residence is added.
   const moved = { ...resi('1800', 'Kylämaa 4, Juva'), supported: true };
   expect(entryOffers('RESI', said, [moved])).toEqual([
     {
@@ -313,13 +313,14 @@ test('a Residence the line supports already is found whatever its years, and ano
       now: { date: '1800', place: PLACE }
     }
   ]);
-  // With no date, its place offered back gives it none.
+  // A Residence with no date gets no date when its place is offered back.
   const undated = { ...resi(null, 'Kylämaa 4, Juva'), supported: true };
   expect(entryOffers('RESI', said, [undated])[1]).toMatchObject({
     action: 'change',
     now: { date: null, place: PLACE }
   });
-  // Another at the place in the years: that one supported, its own kept.
+  // Another Residence is at the place in the years. That Residence gets
+  // support, and the own Residence is kept.
   const there = { ...resi('BET 1790 AND 1796', PLACE), id: 6 };
   expect(entryOffers('RESI', said, [moved, there])).toMatchObject([
     { action: 'support', factId: 5, kept: true },

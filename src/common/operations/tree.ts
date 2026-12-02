@@ -1,6 +1,6 @@
-// The operations on a dataset's tree: its people and families as the
-// chart reads them, one person as the panel shows them, and adding,
-// renaming, unlinking, moving and deleting people.
+// The operations on the tree of a dataset. They give the people and families
+// for the chart, and one person for the panel. They also add, rename, unlink,
+// move and delete people.
 
 import type { MoveTarget } from '@/common/tree-cut';
 import type {
@@ -25,8 +25,8 @@ const RELATIONS = new Set<string>([
   'sibling'
 ]);
 
-// `{ given, surname, sex }`, each a string. A sex GEDCOM doesn't have is
-// the operation's to refuse, in words.
+// Reads `{ given, surname, sex }`, each a string. The operation refuses a sex
+// that GEDCOM does not have, with a message.
 export function personNameOf(value: unknown): PersonName | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -35,7 +35,7 @@ export function personNameOf(value: unknown): PersonName | null {
   return { given, surname, sex: sex as Sex };
 }
 
-// A name, or `{ personId }` for someone in the tree.
+// Reads a name, or `{ personId }` for a person in the tree.
 function whoOf(value: unknown): RelativeWho | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -44,7 +44,6 @@ function whoOf(value: unknown): RelativeWho | null {
     : personNameOf(value);
 }
 
-// `{ relation, who, familyId }`.
 function relativeOf(value: unknown): NewRelative | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -55,7 +54,6 @@ function relativeOf(value: unknown): NewRelative | null {
   return { relation: relation as Relation, who, familyId };
 }
 
-// `{ familyId } | { personId }`.
 function moveTargetOf(value: unknown): MoveTarget | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -69,15 +67,15 @@ export const TREE_OPERATIONS = {
 
   families: asksNothing<FamilyRow[]>('families'),
 
-  // A person as the panel shows them.
+  // A person as the panel shows the person.
   person: answers<{ personId: number }, PersonDetails>(
     'person',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
-  // Adds a new person to the tree as the person's relative, or puts
-  // someone in the tree in place as one: their id.
+  // Adds a new person to the tree as a relative of the person, or puts a person
+  // of the tree in place as one. The answer is the id of the relative.
   addRelative: answers<{ personId: number; relative: NewRelative }, number>(
     'Adding the person',
     '{ personId, relative: { relation, who, familyId } }',
@@ -89,7 +87,6 @@ export const TREE_OPERATIONS = {
     }
   ),
 
-  // Changes the person's name and sex.
   editPerson: answers<{ personId: number; name: PersonName }, undefined>(
     'Changing the name',
     '{ personId, name: { given, surname, sex } }',
@@ -99,7 +96,7 @@ export const TREE_OPERATIONS = {
     }
   ),
 
-  // Takes the person out of the family, as a child or a parent.
+  // Removes the person from the family, as a child or a parent.
   unlink: answers<{ personId: number; familyId: number }, undefined>(
     'Removing from the family',
     '{ personId, familyId }',
@@ -107,7 +104,6 @@ export const TREE_OPERATIONS = {
       isId(personId) && isId(familyId) ? { personId, familyId } : null
   ),
 
-  // Moves the person from the family to another, as a child or a parent.
   move: answers<{ personId: number; from: number; to: MoveTarget }, undefined>(
     'Moving the person',
     '{ personId, from, to: { familyId } | { personId } }',
@@ -119,7 +115,7 @@ export const TREE_OPERATIONS = {
     }
   ),
 
-  // Deletes the person, with all they held.
+  // Deletes the person, with all data of the person.
   deletePerson: answers<{ personId: number }, undefined>(
     'Deleting the person',
     '{ personId }',

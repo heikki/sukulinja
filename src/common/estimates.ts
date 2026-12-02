@@ -1,10 +1,11 @@
-// A Volume's estimates as Vision Match looks for them (ADR-0029, ADR-0032):
-// the rows whose Link is an estimate at an Image, one per record, as a
-// Match saved for one is saved for everyone citing it.
+// The estimates of a Volume for Vision Match (ADR-0029, ADR-0032). These are
+// the rows with a Link that is an estimate at an Image. There is one row for
+// each record, because a Match for one Citation applies to everyone that cites
+// the record.
 
 import type { VolumeCitation } from './types';
 
-// Those on the Image.
+// The estimates on the Image.
 export function estimatesOn(rows: VolumeCitation[], image: number) {
   const byRecord = new Map<string, VolumeCitation>();
   for (const row of rows) {
@@ -17,8 +18,8 @@ export function estimatesOn(rows: VolumeCitation[], image: number) {
   return [...byRecord.values()];
 }
 
-// Those in the Volume by the Image they're on, in Image order, a record
-// on one Image only.
+// The estimates in the Volume, by Image, in Image order. Each record is on one
+// Image only.
 export function estimatesByImage(rows: VolumeCitation[]) {
   const images = new Set<number>();
   for (const { link } of rows) {

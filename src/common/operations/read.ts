@@ -1,18 +1,18 @@
-// Taking a request's body apart: each reader gives the value, or null for
-// anything else. Shared by the operations' `read`s.
+// Readers for the body of a request. Each reader gives the value, or null for a
+// value that is not valid. The `read` functions of the operations share them.
 
 import type { Box } from '@/common/types';
 
 export type Fields = Record<string, unknown>;
 
-// An object's fields, or null for anything else.
+// The fields of an object, or null for any other value.
 export function fieldsOf(value: unknown): Fields | null {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
     ? (value as Fields)
     : null;
 }
 
-// A row's id: a whole number above 0.
+// The id of a row: a whole number above 0.
 export function isId(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value > 0;
 }
@@ -25,24 +25,24 @@ export function isString(value: unknown): value is string {
   return typeof value === 'string';
 }
 
-// A string with something in it: an id of Astia's, a label.
+// A string that is not empty, for example an Astia id or a label.
 export function isName(value: unknown): value is string {
   return typeof value === 'string' && value !== '';
 }
 
-// An id, or null for none.
+// An integer, or null for no id.
 export function isIdOrNull(value: unknown): value is number | null {
   return value === null || isInteger(value);
 }
 
-// A string that may be left out: the string, null when it's left out or
-// null, undefined when it's anything else.
+// An optional string. The result is the string, or null when the value is left
+// out or null. Any other value gives undefined.
 export function optionalString(value: unknown): string | null | undefined {
   if (value === undefined || value === null) return null;
   return typeof value === 'string' ? value : undefined;
 }
 
-// A Box's four numbers, or null for one that isn't.
+// The four numbers of a Box, or null for any other value.
 export function boxOf(value: unknown): Box | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -52,7 +52,8 @@ export function boxOf(value: unknown): Box | null {
   return { left, top, width, height };
 }
 
-// Each of a list, read: null if it isn't a list, or any of it isn't read.
+// Reads each item of a list. The result is null when the value is not a list,
+// or when an item is not valid.
 export function listOf<T>(value: unknown, read: (v: unknown) => T | null) {
   if (!Array.isArray(value)) return null;
   const items = value.map(read);

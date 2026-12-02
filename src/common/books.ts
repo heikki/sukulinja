@@ -1,6 +1,6 @@
 import type { BookKind, CitationRow, Years } from './types';
 
-// Each kind of church book by its Astia series name.
+// The Astia series name of each kind of church book.
 export const BOOK_NAMES: Record<BookKind, string> = {
   rippi: 'Pää- ja rippikirjat',
   lasten: 'Lastenkirjat',
@@ -9,8 +9,8 @@ export const BOOK_NAMES: Record<BookKind, string> = {
   haudatut: 'Kuolleiden ja haudattujen luettelot'
 };
 
-// The kind of church book a name gives, a Volume's label or a reference's
-// "Kirja"; null for any other.
+// The kind of church book in a name. The name is the label of a Volume or the
+// "Kirja" of a reference. The result is null for other names.
 export function bookKind(name: string): BookKind | null {
   if (/lasten/i.test(name)) return 'lasten';
   if (/ripp|pääkirj|kirkonkirj|historiakirj/i.test(name)) return 'rippi';
@@ -20,9 +20,10 @@ export function bookKind(name: string): BookKind | null {
   return null;
 }
 
-// A cited church book by its series name and years, then the page:
-// "Pää- ja rippikirjat 1790–1796 · p. 18". What the reference doesn't give
-// is left out; null when it gives none of them.
+// A cited church book with its series name, its years and the page: "Pää- ja
+// rippikirjat 1790–1796 · p. 18". The label leaves out the parts that the
+// reference does not give. The result is null when the reference gives none of
+// them.
 export function bookLabel(
   book: { kind: BookKind | null; years: Years | null },
   page: number | null
@@ -38,8 +39,9 @@ export function bookLabel(
   return named.length === 0 ? null : named.join('\u00a0· ');
 }
 
-// A Church-book reference as the lists name it: by its Book and page when
-// they could be read, else as it was written.
+// The name of a Church-book reference in the lists. The name uses the Book and
+// the page when the app can read them. Otherwise it is the reference as
+// written.
 export function referenceName(
   citation: Pick<CitationRow, 'cited' | 'citedPage' | 'reference' | 'entry'>
 ) {

@@ -2,8 +2,8 @@ import type { AssistantChoice } from './assistant-choices';
 import type { EntryEvent, EntryFields } from './entry-events';
 import type { PageNumbering } from './page-numbering/types';
 
-// A face rectangle marked in the source photo, in the original image's pixel
-// space. Used to crop the avatar to the marked area instead of the whole image.
+// A face rectangle in the source photo, in pixels of the original image. The
+// avatar shows only this area, not the whole image.
 export interface PhotoCrop {
   top: number;
   left: number;
@@ -19,10 +19,12 @@ export interface PersonRow {
   sex: string | null;
   birth_year: number | null;
   death_year: number | null;
-  // BIRT and DEAT dates as recorded, e.g. "BET 1867 AND 1879".
+  // The BIRT and DEAT dates as the file records them, for example "BET 1867 AND
+  // 1879".
   birth_date: string | null;
   death_date: string | null;
-  // A death, burial or cremation is recorded, dated or not ("DEAT Y").
+  // True when the file records a death, burial or cremation, with or without a
+  // date ("DEAT Y").
   died: boolean;
   photo_path: string | null;
   crop: PhotoCrop | null;
@@ -35,41 +37,42 @@ export interface FamilyRow {
   child_ids: number[];
 }
 
-// A dataset as the registry lists it.
+// The registry lists a dataset with these values.
 export interface DatasetInfo {
   slug: string;
   displayName: string;
   personCount: number;
   familyCount: number;
   importedAt: string | null;
-  // The file it was last imported from.
+  // The name of the file of the last import.
   sourceFilename: string | null;
-  // Built by an older version of the app than migrations reach, or by a
-  // newer one, so it won't open (ADR-0018); null when it opens. An older
-  // one can only be deleted; a newer one opens again in that version.
+  // Set when the dataset does not open (ADR-0018). An older version of the app
+  // built it, and the migrations do not reach that version, or a newer version
+  // built it. The value is null when the dataset opens. You can only delete an
+  // older dataset. A newer dataset opens again in its version.
   outdated: 'older' | 'newer' | null;
 }
 
-// What an import says as it goes, one event per line: its steps, then
-// whether it was saved.
+// The import sends one event on each line. First it tells its steps, then it
+// tells whether it saved the dataset.
 export type ImportEvent =
   | { type: 'log'; message: string }
   | { type: 'error'; message: string }
   | { type: 'done'; info: DatasetInfo };
 
-// Where a dataset's GEDZIP was saved.
 export interface ExportSaved {
   path: string;
 }
 
-// What the `person` operation answers: what the person panel shows.
+// The `person` operation answers with these details. The person panel shows
+// them.
 export interface PersonDetails {
   id: number;
   name: string | null;
   sex: string | null;
   facts: FactRow[];
-  // The families they're a spouse in, with the spouse named: where a
-  // marriage's Facts go.
+  // The families in which the person is a spouse, with the name of the spouse.
+  // The Facts of a marriage go to these families.
   marriages: Marriage[];
   citations: CitationRow[];
   photos: PhotoRow[];
@@ -80,10 +83,10 @@ export interface Marriage {
   spouse: string | null;
 }
 
-// A Photo of the person's: one picture in the dataset, by its stored path,
-// and the people it's linked to, in the order linked. A person's Box is
-// where their Tag puts them on it (ADR-0020); null when they're linked
-// with none.
+// A Photo of the person: one picture in the dataset, with its stored path.
+// `people` lists the people that the Photo links to, in the order of linking.
+// The Box of a person is the location that the Tag of the person gives on the
+// Photo (ADR-0020). The Box is null when the link has no Tag.
 export interface PhotoRow {
   id: number;
   path: string;
@@ -95,70 +98,73 @@ export interface PhotoPerson {
   box: Box | null;
 }
 
-// A picture added from disk: the Photo, and whether the dataset had it
-// already, the same file added before.
+// A picture added from disk. `already` is true when the dataset had the same
+// file before.
 export interface AddedPhoto {
   photo: PhotoRow;
   already: boolean;
 }
 
-// A person's own fact, or a fact of a marriage they're in (with the spouse).
+// A fact of the person, or a fact of a marriage of the person. A marriage fact
+// also gives the spouse.
 export interface FactRow {
   id: number;
-  // The family whose fact it is, for a marriage's; null for the person's own.
+  // The family of a marriage fact. The value is null for a fact of the person.
   familyId: number | null;
   tag: string;
-  // An EVEN's or FACT's kind, in words ("Muutto").
+  // The kind of an EVEN or a FACT, in words ("Muutto").
   type: string | null;
-  // As stored, a GEDCOM date.
+  // A GEDCOM date, as the dataset stores it.
   date: string | null;
   place: string | null;
-  // GEDCOM's ADDR: a mailing address (ADR-0023).
+  // The GEDCOM ADDR: a mailing address (ADR-0023).
   address: string | null;
   value: string | null;
   spouse: string | null;
 }
 
-// What a Fact says, as typed in the panel: its date the Finnish way
-// (typedDate), its place, an attribute's value and an Event's type. Empty
-// for none.
+// The values of a Fact, as the person types them in the panel. The date has the
+// Finnish form (typedDate). `value` is the value of an attribute, and `type` is
+// the type of an Event. An empty string means no value.
 export interface FactFields {
   date: string;
   place: string;
-  // A mailing address (GEDCOM's ADDR, ADR-0023).
+  // A mailing address (the GEDCOM ADDR, ADR-0023).
   address: string;
   value: string;
   type: string;
 }
 
-// A Fact to add to a person, of a kind the app offers (ADDABLE_FACTS); a
-// family's, a marriage's, to one of their families.
+// A Fact to add to a person, of a kind that the app offers (ADDABLE_FACTS). A
+// family fact, such as a marriage fact, goes to one of the families of the
+// person.
 export interface NewFact extends FactFields {
   tag: string;
   familyId: number | null;
 }
 
-// How a new person is related to the one they're added for.
+// The relation of a new person to the person that gets the new relative.
 export type Relation = 'father' | 'mother' | 'spouse' | 'child' | 'sibling';
 
-// A person's sex as GEDCOM 7 has it: male, female, other, unknown.
+// The sex of a person, as GEDCOM 7 gives it: male, female, other, unknown.
 export type Sex = 'M' | 'F' | 'X' | 'U';
 
-// Who's put in place as someone's relative: a new person, by their name,
-// empty for none, and sex; or someone already in the tree.
+// The person to put in place as a relative. This is a new person with a name
+// and a sex, or a person that is already in the tree.
 export type RelativeWho = PersonName | { personId: number };
 
-// A person's name, given names and surname, empty for none, and sex, as
-// typed.
+// The given names, the surname and the sex of a person, as typed. An empty
+// string means no name.
 export interface PersonName {
   given: string;
   surname: string;
   sex: Sex;
 }
 
-// A relative put in place for someone. A child goes into `familyId`, one
-// of the person's families as a spouse, when they have more than one; null
-// otherwise, or 'new' for a new family of only the person.
+// A relative to put in place for a person. A child goes into the family
+// `familyId`. This is one of the families where the person is a spouse, when
+// the person has more than one. Otherwise the value is null. The value 'new'
+// makes a new family with only the person.
 export interface NewRelative {
   relation: Relation;
   who: RelativeWho;
@@ -167,52 +173,56 @@ export interface NewRelative {
 
 export interface CitationRow {
   id: number;
-  // Title of the cited source record, e.g. a MyHeritage collection.
+  // The title of the cited source record, for example a MyHeritage collection.
   source: string | null;
-  // A Church-book reference in brief, which names the source better than
-  // its collection: "Haukivuori · Pää- ja rippikirjat 1821–1837 · p. 2".
+  // A short form of a Church-book reference. It names the source better than
+  // the collection does: "Haukivuori · Pää- ja rippikirjat 1821–1837 · p. 2".
   reference: string | null;
-  // Where in its Volume a Church-book reference points: its page, "p. 135",
-  // or failing one the date of its entry, "3.3.1761". A Citation of an
-  // Astia Image gives the Image, "Image 13".
+  // The location in the Volume that a Church-book reference points to. This is
+  // the page, "p. 135", or else the date of the entry, "3.3.1761". A Citation
+  // of an Astia Image gives the Image, "Image 13".
   entry: string | null;
-  // As `entry`, but the reference's even once converted (ADR-0016), and
-  // null for a Citation made on an Image or another source.
+  // The same as `entry`, but from the reference, also after a Conversion
+  // (ADR-0016). The value is null for a Citation made on an Image or on another
+  // source.
   referenceEntry: string | null;
-  // PAGE as recorded.
+  // The PAGE value, as the file records it.
   page: string | null;
-  // A MyHeritage record citation read into its fields; null for others,
-  // which show `text` as recorded.
+  // The fields of a MyHeritage record citation. The value is null for other
+  // Citations, which show `text` as recorded.
   record: RecordView | null;
   text: string | null;
-  // Cites a Finnish church book, so it may get a Link.
+  // True when the Citation cites a Finnish church book. Only such a Citation
+  // can get a Link.
   churchBook: boolean;
-  // Citations with the same recordKey share one Conversion and its Box: those
-  // of one record. A Citation with no Church-book reference has its own.
+  // Citations with the same recordKey are the Citations of one record. They
+  // share one Conversion and its Box. A Citation with no Church-book reference
+  // has its own recordKey.
   recordKey: string;
-  // The church-book page cited, which a Conversion places.
+  // The cited church-book page. A Conversion places this page.
   citedPage: number | null;
-  // What a Church-book reference cites, as far as it can be read; null for
-  // other sources.
+  // The Book that a Church-book reference cites, as far as the app can read it.
+  // The value is null for other sources.
   cited: CitedBook | null;
-  // The Facts it supports, by id: its person's and their marriages'
-  // (ADR-0022).
+  // The ids of the Facts that the Citation supports (ADR-0022). These are Facts
+  // of its person and of the marriages of that person.
   supports: number[];
-  // The Entry it cites, which everyone in the entry cites (ADR-0026);
-  // null for one that cites none.
+  // The Entry that the Citation cites (ADR-0026). Everyone in the entry cites
+  // this Entry. The value is null when the Citation cites no Entry.
   entryId: number | null;
-  // The Event that Entry records (ADR-0033); null when it isn't known,
-  // and with no Entry.
+  // The Event that the Entry records (ADR-0033). The value is null when the
+  // Event is not known, or when there is no Entry.
   event: EntryEvent | null;
-  // What that Entry says, its dates and place (ADR-0033); null with no
-  // Entry.
+  // The dates and the place that the Entry gives (ADR-0033). The value is null
+  // when there is no Entry.
   fields: EntryFields | null;
-  // Who its person is in that Entry, one of its Event's Roles; null for
-  // none, and with no Entry.
+  // The Role of the person in the Entry. This is one of the Roles of its Event.
+  // The value is null for no Role, or when there is no Entry.
   role: string | null;
 }
 
-// The parish, kind of Book and years a Church-book reference cites.
+// The parish, the kind of Book and the years that a Church-book reference
+// cites.
 export interface CitedBook {
   parish: string | null;
   kind: BookKind | null;
@@ -220,7 +230,7 @@ export interface CitedBook {
 }
 
 export interface RecordView {
-  // Whom (or which couple) the record is about.
+  // The person or the couple of the record.
   name: string;
   fields: RecordField[];
   household: HouseholdMember[];
@@ -237,20 +247,22 @@ export interface HouseholdMember {
   born: string | null;
 }
 
-// Who says where a Link points: a person (a Conversion), the vision model (a
-// suggestion), or a count.
+// The source of the location of a Link. A person sets it with a Conversion
+// ('hand'). The vision model suggests it ('match'). Or a count estimates it
+// ('estimated').
 export type Certainty = 'hand' | 'match' | 'estimated';
 
-// What an estimate is counted from: the Volume's Page pins, or the Book's
-// usual numbering.
+// The basis of an estimate: the Page pins of the Volume, or the usual numbering
+// of the Book.
 export type EstimateBasis = 'pins' | 'numbering';
 
-// Who saved a pin: by hand, or the vision model.
+// The source of a pin: a person saved it by hand, or the vision model saved it.
 export type Provenance = 'hand' | 'vision';
 
-// Where an entry is on an Image, in whole pixels of the full-size Image, as
-// GEDCOM's CROP holds it (ADR-0013). The Scan viewer has the Image open to
-// scale it by; a vision reading gives fractions, scaled the same way.
+// The location of an entry on an Image, in whole pixels of the full-size Image.
+// GEDCOM CROP holds it in this form (ADR-0013). The Scan viewer scales it with
+// the open Image. A vision reading gives fractions, and the app scales them in
+// the same way.
 export interface Box {
   left: number;
   top: number;
@@ -258,20 +270,21 @@ export interface Box {
   height: number;
 }
 
-// Where a Church-book reference points in Astia, and who says so. A Box is
-// there exactly when the Link points at the entry; one pointing only at the
-// Volume has no Image, and its `url` opens the Volume's first. A Split
-// reference has one per candidate Volume.
+// The location in Astia that a Church-book reference points to, and the source
+// of that location. A Link has a Box only when it points at the entry. A Link
+// to the Volume only has no Image, and its `url` opens the first Image of the
+// Volume. A Split reference has one Link for each candidate Volume.
 export type Link = {
   volumeId: string;
   volume: string;
   url: string;
-  // The archive the Volume is in, by its title in Astia: "Pieksämäen
-  // seurakunnan arkisto". Unset when Astia can't say.
+  // The title in Astia of the archive that holds the Volume: "Pieksämäen
+  // seurakunnan arkisto". It is unset when Astia does not give it.
   archive?: string;
 } & LinkTarget;
 
-// How far down a Link points, and who says so: the pairs that occur.
+// The precision of a Link and the source of its location. The union lists only
+// the pairs that occur.
 export type LinkTarget =
   | {
       precision: 'entry';
@@ -283,17 +296,17 @@ export type LinkTarget =
       precision: 'image';
       image: number;
       certainty: 'hand' | 'estimated';
-      // Set on an estimate: what it's counted from.
+      // The basis of an estimate. Only an estimate sets it.
       from?: EstimateBasis;
     }
   | { precision: 'volume'; certainty: 'hand' | 'estimated' };
 
-// Why a Church-book reference has no Link. Most are facts about the books;
-// `astia-error` passes.
+// The reason why a Church-book reference has no Link. Most reasons are facts
+// about the books. Only `astia-error` can go away.
 export type Unlinked =
-  // The reference can't be read as parish, book and years.
+  // The app cannot read the reference as a parish, a book and years.
   | 'unparsed'
-  // The parish's archive in Astia isn't known.
+  // The app does not know the archive of the parish in Astia.
   | 'no-archive'
   // No Volume fits the years.
   | 'no-volume'
@@ -302,9 +315,9 @@ export type Unlinked =
   // A request to Astia failed.
   | 'astia-error';
 
-// No Link, and why. `archive` names the parish's archive, as a Link's does,
-// when the parish's books were looked through: its Volumes can be browsed
-// for the entry.
+// No Link, and the reason. `archive` names the archive of the parish, as in a
+// Link, when the app looked through the books of the parish. Then you can
+// browse its Volumes for the entry.
 export interface UnlinkedResolution {
   unlinked: Unlinked;
   archive?: string;
@@ -312,8 +325,8 @@ export interface UnlinkedResolution {
 
 export type LinkResolution = { links: Link[] } | UnlinkedResolution;
 
-// A line of the `personLinks` operation, streamed as each citation
-// resolves.
+// One line of the `personLinks` operation. The server streams one line when
+// each Citation resolves.
 export type CitationLinks = { citationId: number } & LinkResolution;
 
 export type {
@@ -324,8 +337,8 @@ export type {
   VolumeLocating
 } from './vision';
 
-// The kind of church book: rippikirja (communion book), lastenkirja
-// (children's book), baptisms or marriages.
+// The kind of church book: rippikirja (communion book), lastenkirja (children's
+// book), baptisms, marriages or burials.
 export type BookKind = 'rippi' | 'lasten' | 'kastetut' | 'vihityt' | 'haudatut';
 
 export interface Years {
@@ -333,32 +346,33 @@ export interface Years {
   to: number;
 }
 
-// What in a person's life an Expected entry is of: their baptism, their
-// childhood in the lastenkirjat, their life in the rippikirjat, a marriage
-// or their burial.
+// The part of a life that an Expected entry records: the baptism, the childhood
+// in the lastenkirjat, the life in the rippikirjat, a marriage or the burial.
 export type LifeStage = 'birth' | 'childhood' | 'life' | 'marriage' | 'death';
 
-// An Entry a person's Facts say a kind of Book should hold of them, in
-// some years, in the parishes their places name.
+// An Entry that a kind of Book should hold, as the Facts of a person tell. The
+// Entry is in some years, in the parishes that the places of the Facts name.
 export interface ExpectedEntry {
   kind: BookKind;
   of: LifeStage;
   years: Years;
-  // Its years aren't all a Fact's own: a life with no death runs to the
-  // last year a Fact gives.
+  // True when a Fact does not give all the years. For example, a life with no
+  // death runs to the last year that a Fact gives.
   estimated: boolean;
-  // The places of the Facts it's from, as written, its own Fact's first.
+  // The places of the source Facts, as written. The place of its own Fact is
+  // first.
   places: string[];
 }
 
-// A parish an Expected entry is looked for in: its archive, and its name
-// as the parishes first spell it ("Pieksämäki"), else the archive's title.
+// A parish where the app looks for an Expected entry. `parish` is the name in
+// the first spelling of the parishes ("Pieksämäki"). If there is no such name,
+// it is the title of the archive.
 export interface LookedParish extends ChurchBookArchive {
   parish: string;
 }
 
-// A Volume an Expected entry may be in, with the archive holding it and
-// its parish's name.
+// A Volume that can hold an Expected entry, with its archive and the name of
+// its parish.
 export interface SuggestedVolume {
   id: string;
   label: string;
@@ -366,22 +380,22 @@ export interface SuggestedVolume {
   archiveId: string;
   archive: string;
   parish: string;
-  // In a parish its own Facts' places name, rather than one of the
-  // person's other places or sources.
+  // True when the places of its own Facts name the parish. False when another
+  // place or source of the person names it.
   near: boolean;
 }
 
-// The `personBooks` operation: one of a person's Expected entries, the
-// parishes it was looked for in, and the Volumes it fits, nearest first,
-// then by years. None where no Volume covers its years, or no parish is
-// known for the person's places.
+// One row of the `personBooks` operation: an Expected entry of a person, the
+// parishes of the search, and the Volumes that fit. The nearest Volumes come
+// first, then the others by years. `volumes` is empty when no Volume covers the
+// years, or when the app knows no parish for the places.
 export interface BookSuggestion {
   expected: ExpectedEntry;
   parishes: LookedParish[];
   volumes: SuggestedVolume[];
 }
 
-// A Volume a Church-book reference can be put in, by its Astia label.
+// A Volume that can hold a Church-book reference, with its Astia label.
 export interface VolumeChoice {
   id: string;
   label: string;
@@ -395,37 +409,38 @@ export type {
   VolumePages
 } from './page-numbering/types';
 
-// The `volumeChoices` operation: the parish's Volumes of the Book a
-// reference cites, those its years or Record range give first, then the
-// others by years.
+// The answer of the `volumeChoices` operation: the Volumes of the parish, of
+// the Book that a reference cites. `fits` holds the Volumes that the years or
+// the Record range give. `others` holds the rest, by years.
 export interface VolumeChoices {
   fits: VolumeChoice[];
   others: VolumeChoice[];
 }
 
-// The `volume` operation: what Astia says of a Volume, which
-// doesn't change as the app is used, in one answer: its viewer URL for
-// each Image, in order, and the title of the dataset's archive holding it,
-// null when none does or Astia can't say. The people citing it, which
-// can, are asked for apart (`volumeCitations`).
+// The answer of the `volume` operation: the data from Astia about a Volume.
+// This data does not change while the app runs. `images` has the viewer URL of
+// each Image, in order. `archive` is the title of the archive of the dataset
+// that holds the Volume. It is null when no archive holds it, or when Astia
+// does not give it. The people that cite the Volume can change, so the
+// `volumeCitations` operation gives them.
 export interface VolumeContents {
   images: string[];
   archive: string | null;
 }
 
-// A row of the `volumeCitations` operation: one person's church-book citation
-// that resolves into the Volume.
+// One row of the `volumeCitations` operation: a church-book Citation of one
+// person that resolves into the Volume.
 export interface VolumeCitation {
   personId: number;
   citation: CitationRow;
-  // The citation's Link into this Volume, as the person panel resolves it.
+  // The Link of the Citation into this Volume, as the person panel resolves it.
   link: Link;
 }
 
-// The `storage` operation: how much space Astia's Images may take (`cap`)
-// and take now (`used`), in bytes, of which `kept` is what Offloaded
-// Volumes keep, which neither a clear nor the cap drops; and the caps to
-// choose from.
+// The answer of the `storage` operation, in bytes. `cap` is the maximum space
+// for Astia Images, and `used` is the space that they use now. `kept` is the
+// part of `used` that Offloaded Volumes keep. A clear does not remove it, and
+// the cap does not remove it. `caps` lists the caps that you can choose.
 export interface StorageStatus {
   cap: number;
   used: number;
@@ -433,69 +448,73 @@ export interface StorageStatus {
   caps: number[];
 }
 
-// What of a Volume Storage has on disk: its full-size Images of
-// Astia's list (`images`, null until the list has been asked for), and
-// the space its files take, in bytes.
+// The part of a Volume that Storage has on disk. `images` is the number of
+// full-size Images in the Astia list. It is null until the app gets the list.
+// `bytes` is the space of the files.
 export interface VolumeOnDisk {
   images: number | null;
   cached: number;
   bytes: number;
 }
 
-// A Volume's download this run: waiting its turn, on its way, or stopped
-// short, by hand or by why: Astia couldn't be reached, kept giving no image
-// for a file it still lists, or re-scanned the Volume under it. One that
-// finished is no longer listed; what's on disk says the rest.
+// The download of a Volume in this run: in the queue, in progress, or stopped.
+// A person can stop it, or an error can stop it. The errors are: the app cannot
+// reach Astia, Astia gives no image for a file that it lists, or Astia scanned
+// the Volume again. The list does not show a finished download. The disk tells
+// the result.
 export type DownloadState = 'queued' | 'downloading' | 'stopped';
 export type DownloadError = 'unreachable' | 'no-image' | 'rescanned';
 
-// The `downloads` operation: each download this run.
+// One row of the `downloads` operation: one download in this run.
 export interface DownloadStatus {
   volumeId: string;
   state: DownloadState;
   error: DownloadError | null;
 }
 
-// The `archives` operation: an archive the dataset's church books are
-// in, by its title in Astia ("Juvan seurakunnan arkisto"), as a Link's
-// `archive` names it; its id when Astia can't say.
+// One row of the `archives` operation: an archive that holds church books of
+// the dataset. `title` is the title in Astia ("Juvan seurakunnan arkisto"), the
+// same as `archive` in a Link. When Astia does not give the title, `title` is
+// the id.
 export interface ChurchBookArchive {
   archiveId: string;
   title: string;
 }
 
-// The `churchBooks` operation: one of a parish's Volumes in Astia's
-// order, what of it is on disk, and its download if it has one.
+// One row of the `churchBooks` operation: a Volume of the parish, in the Astia
+// order. The row tells what is on disk and gives the download, if there is one.
 export interface ChurchBookVolume {
   id: string;
   label: string;
-  // The kind of Book and the years its label gives, null where it doesn't.
+  // The kind of Book and the years that the label gives. Each is null when the
+  // label does not give it.
   kind: BookKind | null;
   years: Years | null;
   digitized: boolean;
   onDisk: VolumeOnDisk;
   download: DownloadStatus | null;
-  // What it offloaded, its full-size Images and their bytes, when it's
-  // Offloaded: only its cited Images kept, no other fetched; else null.
+  // The full-size Images and bytes that an Offloaded Volume moved away. An
+  // Offloaded Volume keeps only its cited Images and gets no other Images. The
+  // value is null for other Volumes.
   offloaded: { images: number; bytes: number } | null;
   next: StorageSteps;
 }
 
-// What Storage would do next with a Volume, as its row's buttons offer
-// it: its download started, its Images brought back from the Offload
-// folder and the rest downloaded, its download stopped, or it offloaded;
-// and the trash button's, all its Images removed, from disk and from the
-// Offload folder. Null for none, as for one the Offload folder being away
-// would refuse.
+// The next step of Storage for a Volume, as the buttons of its row offer it.
+// `move` starts the download, brings the Images back from the Offload folder
+// and downloads the rest, stops the download, or offloads. `trash` removes all
+// Images from disk and from the Offload folder. Null means no step, for example
+// when the Offload folder is away.
 export interface StorageSteps {
   move: 'start' | 'bringBack' | 'stop' | 'offload' | null;
   trash: 'remove' | null;
 }
 
-// The `bookList` operation: a Volume on the dataset's Book list, with the
-// archive holding it, by its id and title, how many of the dataset's
-// Citations link into it, and whether it was added to the list by hand.
-// One no Citation links into is on it only as added, and can be taken off.
+// One row of the `bookList` operation: a Volume on the Book list of the
+// dataset. The row gives the id and the title of its archive. `cited` is the
+// number of Citations of the dataset that link into it. `added` is true when a
+// person added it to the list by hand. A Volume with no linked Citations is on
+// the list only when a person added it. A person can remove it.
 export interface ListedBook extends ChurchBookVolume {
   archiveId: string;
   archive: string;
@@ -503,15 +522,18 @@ export interface ListedBook extends ChurchBookVolume {
   added: boolean;
 }
 
-// A row of the Volumes view: a Volume on the dataset's Book list, or one
-// on another dataset's or with something on this computer (`onList`
-// false); the archive holding it, by its id and title, null for one in
-// none of the install's parishes; how many of the dataset's Citations
-// link into it, and of every dataset's (`citedAll`), and whether it was
-// added to the list by hand; its page
-// numbers; and its buttons' steps: Storage's download step, and the trash
-// button's, Storage's or, with nothing of it here, taking one added by
-// hand and cited nowhere off the list.
+// One row of the Volumes view. The Volume is on the Book list of the dataset.
+// Or it is on the list of another dataset, or this computer has files of it
+// (`onList` false).
+//
+// `archiveId` and `archive` give the archive. They are null when the Volume is
+// in no parish of the install. `cited` counts the Citations of this dataset
+// that link into the Volume. `citedAll` counts them in all datasets. `added` is
+// true when a person added the Volume by hand.
+//
+// `steps.move` is the download step of Storage. `steps.trash` is the step of
+// Storage, or 'unlist'. 'unlist' removes a Volume from the list when a person
+// added it, no Citation cites it, and no file of it is here.
 export interface VolumesRow extends Omit<ChurchBookVolume, 'next'> {
   archiveId: string | null;
   archive: string | null;
@@ -526,27 +548,27 @@ export interface VolumesRow extends Omit<ChurchBookVolume, 'next'> {
   };
 }
 
-// The `volumesView` operation: the Volumes view's rows, the Book list's
-// first, by archive, then every other dataset's and every other one on
-// this computer; whether the Book list could be told (not while Astia
-// can't be reached), and Storage's fill.
+// The answer of the `volumesView` operation. `rows` gives the Book list first,
+// by archive. Then it gives the Volumes of the other datasets and the other
+// Volumes on this computer. `listed` is false when the app cannot make the Book
+// list, for example when it cannot reach Astia. `storage` tells how full
+// Storage is.
 export interface VolumesView {
   rows: VolumesRow[];
   listed: boolean;
   storage: StorageStatus;
 }
 
-// The offload folder set for the install, and whether its drive is
-// attached.
+// The Offload folder of the install, and whether its drive is attached.
 export interface OffloadFolder {
   path: string;
   attached: boolean;
 }
 
-// A pin made on a filming of its Volume that Astia has since replaced,
-// which switching to the new filming leaves out: saved in the data folder
-// or a dataset's Conversions, on the Image it gives. A Page pin gives its
-// pages, a Record pin its record, a Reference pin the URL of its
+// A pin on an old filming of its Volume, after Astia replaced the filming. A
+// switch to the new filming leaves this pin out. The data folder or the
+// Conversions of a dataset hold the pin, on its Image. A Page pin gives its
+// pages. A Record pin gives its record. A Reference pin gives the URL of its
 // reference.
 export interface StalePin {
   kind: 'page' | 'record' | 'reference';
@@ -555,23 +577,26 @@ export interface StalePin {
   pages?: number[];
   record?: number;
   url?: string;
-  // A Record or Reference pin's: the recordKey of the Citations it pins.
+  // Only for a Record pin or a Reference pin: the recordKey of the pinned
+  // Citations.
   recordKey?: string;
 }
 
-// GET /astia/volumes/:id/rescan: Astia's re-scan of the Volume not yet
-// switched to, with the Image counts of the filming shown and the new one;
-// `rescan` is null when the Volume's list is as cached.
+// The answer of GET /astia/volumes/:id/rescan: a new Astia scan of the Volume
+// that the app has not switched to. `cached` is the Image count of the shown
+// filming. `images` is the Image count of the new filming. The endpoint answers
+// null when the list of the Volume is the same as the cache.
 export interface Rescan {
   cached: number;
   images: number;
   stale: StalePin[];
 }
 
-// What something the app keeps beside the tree is on, such as a Reminder,
-// described: a person, one of their Citations (by its source and where it
-// points), or an Image of a Volume, by the file it had when it was put
-// there. `stale` when the Volume's filming has changed since.
+// The target of an item that the app keeps beside the tree, such as a Reminder.
+// The target is a person, a Citation of a person, or an Image of a Volume. A
+// Citation has its source and its reference. An Image has the file that it had
+// when the item was made. `stale` is true when the filming of the Volume
+// changed after that.
 export type On =
   | { kind: 'person'; personId: number }
   | {
@@ -588,13 +613,13 @@ export type On =
       image: number;
       fileId: string;
       stale: boolean;
-      // Whom it's about too, if anyone: it was written with them selected.
+      // The person that was selected when the item was written, or null.
       personId: number | null;
     };
 
-// Something to come back to, written in the app: on something, or with
-// `on` null, on nothing. `done` is when it was marked done, null while
-// it's open; both times are ISO 8601.
+// A note to come back to, written in the app. `on` is its target, or null for
+// no target. `done` is the time when a person marked it done. It is null while
+// the Reminder is open. Both times are ISO 8601.
 export interface Reminder {
   id: number;
   text: string;
@@ -603,13 +628,14 @@ export interface Reminder {
   done: string | null;
 }
 
-// What a Reminder is on: a person, or an Image, maybe about a person too.
+// The target of a Reminder: a person, or an Image. An Image can also have a
+// person.
 export type ReminderOn = Exclude<On, { kind: 'citation' }>;
 
-// What a new Reminder is put on; null puts it on nothing.
+// The target of a new Reminder. Null gives it no target.
 export type ReminderTarget = Exclude<OnTarget, { citationId: number }>;
 
-// What a new one is put on.
+// The target of a new item.
 export type OnTarget =
   | { personId: number }
   | { citationId: number }
@@ -621,14 +647,19 @@ export type OnTarget =
       personId?: number;
     };
 
-// What a Change did, as it was said when it was done: a Conversion, at the
-// entry (at the Image or only the Volume in older ones, from before ADR-0040;
-// `confirmed` when it confirmed a Match there; `moved` for a Citation of an
-// Image moved to another entry, as written before an Entry's Box moved as a
-// `move`; `pagePin` the cited page it pinned); a Discard; a Citation made in
-// the Scan viewer, or deleted (with what it cited); an import, which made the
-// dataset; or a Volume switched to Astia's new filming, with the Image counts
-// and how many pins it left out.
+// The action of a Change, as the app recorded it at that time.
+//
+// - 'convert': a Conversion at the entry. Changes from before ADR-0040 can be
+//   at the Image or only at the Volume. `confirmed` is true when the Conversion
+//   confirmed a Match. `moved` is true when a Citation of an Image moved to
+//   another entry. Newer Changes record that as 'move'. `pagePin` is the cited
+//   page that it pinned.
+// - 'discard': a Discard.
+// - 'cite' and 'uncite': a Citation made in the Scan viewer, or deleted.
+//   'uncite' gives what the Citation cited.
+// - 'import': the import that made the dataset.
+// - 'switch-filming': a Volume switched to the new Astia filming. It gives the
+//   Image counts and the number of pins that it left out.
 export type ChangeWhat =
   | {
       kind: 'convert';
@@ -643,12 +674,13 @@ export type ChangeWhat =
   | { kind: 'discard'; volume: string; image: number }
   | { kind: 'cite'; volume: string; image: number }
   | { kind: 'uncite'; cited: string | null }
-  // What an Entry says changed, by where it's written, as it reads now.
+  // The text of an Entry changed. The Change gives the location of the Entry
+  // and the new text.
   | { kind: 'transcribe'; volume: string; image: number; text: string | null }
-  // An Entry's Box moved, by where it's written now.
+  // The Box of an Entry moved. The Change gives the new location.
   | { kind: 'move'; volume: string; image: number }
-  // A person's Role in an Entry changed, from and to: GEDCOM's citation
-  // ROLE, null for none.
+  // The Role of a person in an Entry changed. `from` and `to` are GEDCOM
+  // citation ROLE values, or null for no Role.
   | {
       kind: 'role';
       volume: string;
@@ -656,7 +688,7 @@ export type ChangeWhat =
       from: string | null;
       to: string | null;
     }
-  // The Event an Entry records changed, from and to, null for none.
+  // The Event that an Entry records changed. Null means no Event.
   | {
       kind: 'event';
       volume: string;
@@ -664,20 +696,21 @@ export type ChangeWhat =
       from: EntryEvent | null;
       to: EntryEvent;
     }
-  // What a Citation of no Entry says changed, by what it cites, as it
-  // reads now.
+  // The text of a Citation with no Entry changed. The Change gives what the
+  // Citation cites and the new text.
   | { kind: 'retext'; cited: string | null; text: string | null }
-  // A Tag made, its Box moved, or taken back, in the Photo named.
+  // A Tag was made or its Box moved ('tag'), or a Tag was removed ('untag'), in
+  // the named Photo.
   | { kind: 'tag'; photo: string; moved: boolean }
   | { kind: 'untag'; photo: string }
-  // The Photo named chosen as the person's portrait.
+  // A person chose the named Photo as the portrait of the person.
   | { kind: 'portrait'; photo: string }
-  // A Photo added from disk, or deleted with how many people were on it,
-  // by its file name.
+  // A Photo was added from disk, or deleted. The Change names the file. A
+  // delete also gives the number of people on the Photo.
   | { kind: 'photo'; did: 'add'; photo: string }
   | { kind: 'photo'; did: 'delete'; photo: string; people: number }
-  // A Fact added, changed or deleted, by its tag, as it read before and
-  // after (factWords), null for none.
+  // A Fact was added, changed or deleted. The Change gives its tag and its
+  // words before and after (factWords). Null means no Fact.
   | {
       kind: 'fact';
       did: 'add' | 'edit' | 'delete';
@@ -685,39 +718,44 @@ export type ChangeWhat =
       was: string | null;
       now: string | null;
     }
-  // A Citation made, or no longer, to support a Fact of its person's, by
-  // the Fact's tag and words as they read then (factWords).
+  // A Citation started or stopped to support a Fact of its person. The Change
+  // gives the tag and the words of the Fact at that time (factWords).
   | {
       kind: 'support';
       did: 'add' | 'remove';
       tag: string;
       fact: string | null;
     }
-  // A person added to the tree, or someone already in it linked, as the
-  // relation of the person named, as they were named then; or taken out
-  // of a family as a child, or as a parent ('spouse'), of those named, if
-  // anyone; or moved to another family, as a child or a parent, of those
-  // named there.
+  // A change to the relatives of a person. `of` names the other people with
+  // their names at that time.
+  //
+  // - 'add': a new person was added as a relative. 'link': a person already in
+  //   the tree was linked.
+  // - 'unlink': a person was removed from a family as a child, or as a parent
+  //   ('spouse').
+  // - 'move': a person moved to another family, as a child or a parent.
   | {
       kind: 'person';
       did: 'add' | 'link' | 'unlink' | 'move';
       relation: Relation;
       of: string;
     }
-  // A person's name and sex changed, as they read before and after:
-  // "Matti Virtanen, male".
+  // The name and the sex of a person changed. The Change gives the words before
+  // and after: "Matti Virtanen, male".
   | { kind: 'person'; did: 'edit'; was: string; now: string }
-  // A person deleted; the Change's `who` names them as they were.
+  // A person was deleted. `who` on the Change gives the name of the person.
   | { kind: 'person'; did: 'delete' }
   | { kind: 'import'; file: string }
-  // A dataset started with its first person, on them; or copied from
-  // another's people, on no one.
+  // A new dataset. It started with its first person, and the Change is on that
+  // person. Or it copied the people of another dataset, and the Change is on no
+  // person.
   | { kind: 'new-dataset'; copied?: { from: string; people: number } }
-  // The Facts whose address stood alone, as MyHeritage wrote residences,
-  // given it as their place, by a script since removed (ADR-0023).
+  // A script moved the address of some Facts into their place (ADR-0023).
+  // MyHeritage wrote residences with only an address. The script is now
+  // removed.
   | { kind: 'addresses-to-places'; facts: number }
-  // The Facts whose place was written another way, as in Finland without
-  // Suomi or with its province, by a script since removed (ADR-0024).
+  // A script wrote the places of some Facts in one form (ADR-0024). For
+  // example, it removed "Suomi" or the province. The script is now removed.
   | { kind: 'places-tidied'; facts: number }
   | {
       kind: 'switch-filming';
@@ -727,15 +765,15 @@ export type ChangeWhat =
       stale: number;
     };
 
-// What a Change is on: what a Reminder can be, a Citation, or a Photo,
-// with the person tagged or untagged in it.
+// The target of a Change: a target of a Reminder, a Citation, or a Photo. A
+// Photo also gives the tagged or untagged person.
 export type ChangeOn =
   On | { kind: 'photo'; personId: number; photoId: number };
 
-// Something done in the app that changed the dataset, when (ISO 8601).
-// `on` is null when it was on nothing, or what it was on is gone; `who`
-// names the person it was on as they were named then; `via` says it was
-// made through the assistant, null by hand.
+// An action in the app that changed the dataset. `at` is the time (ISO 8601).
+// `on` is null when the Change had no target, or the target is gone. `who`
+// gives the name that its person had then. `via` is 'assistant' for a Change
+// through the assistant, and null for a Change by hand.
 export interface Change {
   id: number;
   at: string;
@@ -745,24 +783,26 @@ export interface Change {
   via: ChangeVia | null;
 }
 
-// How a Change was made other than by hand: through the assistant, by a
-// Proposal applied.
+// How a Change was made, when not by hand. 'assistant' means that a person
+// applied a Proposal of the assistant.
 export type ChangeVia = 'assistant';
 
-// A change to a Reminder: its text, or whether it's done.
+// A change to a Reminder: its text, or its done state.
 export interface ReminderChange {
   text?: string;
   done?: boolean;
 }
 
-// Where the assistant's Anthropic credentials come from: a key kept in the
-// system's credential store, the environment, or nowhere yet.
+// The source of the Anthropic credentials of the assistant. 'saved' is a key in
+// the credential store of the system. 'environment' is the environment. Null
+// means no source yet.
 export interface AssistantKeyStatus {
   source: 'saved' | 'environment' | null;
 }
 
-// What requests to Claude spent: how many, their tokens, and dollars (null
-// when the model's price isn't known).
+// The cost of the requests to Claude: the number of requests, the tokens and
+// the dollars. `dollars` is null when the app does not know the price of the
+// model.
 export interface Spend {
   calls: number;
   inputTokens: number;
@@ -770,15 +810,17 @@ export interface Spend {
   dollars: number | null;
 }
 
-// Why an assistant's turn ended: answered, declined, cut short by length,
-// or by asking more than a turn may.
+// The reason why a turn of the assistant ended. 'too-long' means that the
+// answer reached the length limit. 'too-many-steps' means that the turn asked
+// for more steps than the limit.
 export type AssistantTurnEnd =
   'answered' | 'declined' | 'too-long' | 'too-many-steps';
 
-// What the assistant tells of a turn as it runs: the conversation it's in,
-// each piece of its answer as written, what it's reading, what it
-// proposes or takes back, where it moves the view, and how it ended, with
-// what the conversation has spent so far; or why it failed.
+// The events that the assistant sends while a turn runs. They give the
+// conversation, each piece of the answer, the data that it reads, and what it
+// proposes or withdraws. They also give where it moves the view, and how the
+// turn ended with the cost so far. An 'error' event gives the reason for a
+// failure.
 export type AssistantEvent =
   | { type: 'conversation'; id: string }
   | { type: 'text'; text: string }
@@ -789,33 +831,35 @@ export type AssistantEvent =
   | { type: 'done'; spend: Spend; ended: AssistantTurnEnd }
   | { type: 'error'; message: string };
 
-// Where the assistant moves the view: a person selected, or one of their
-// Citations opened in the Scan viewer.
+// The target when the assistant moves the view: a person to select, or a
+// Citation of a person to open in the Scan viewer.
 export type ShowOn = Extract<On, { kind: 'person' | 'citation' }>;
 
-// One change the assistant proposes, for the person to tick and apply:
-// what it would do, in words, and why; or a batch of changes, with a few
-// of them named. Its id is its place in the conversation's Proposal, from
-// 1.
+// One change that the assistant proposes. The person ticks it and applies it.
+// `label` tells the change in words, and `reason` tells why. One item can also
+// be a batch of changes. The id is the position of the item in the Proposal of
+// the conversation, from 1.
 export interface ProposalItem {
   id: number;
   label: string;
   reason: string;
-  // A batch's first few changes in words (none for one); a new dataset's, to open.
+  // The first changes of a batch, in words. A single change has no examples.
   examples: string[];
+  // A new dataset that the item makes, to open after the apply.
   opens?: { slug: string; name: string };
 }
 
-// What applying the ticked items did: each one done, or refused with why;
-// and the copy of the dataset taken first, for a large Proposal.
+// The result of applying the ticked items. Each outcome is done, or refused
+// with a reason. `backup` is the copy of the dataset that the app makes first
+// for a large Proposal.
 export interface Applied {
   outcomes: Array<{ id: number; refused: string | null }>;
   backup: string | null;
 }
 
-// A question to the assistant: in the conversation by id, or a new one
-// for null; with the person on screen, or null, and everyone the chart
-// draws; answered as chosen in Settings.
+// A question to the assistant. `conversation` is the id of the conversation, or
+// null for a new one. `personId` is the person on screen, or null. `onChart`
+// lists everyone that the chart draws. The answer uses the choices in Settings.
 export interface AssistantQuestion extends AssistantChoice {
   conversation: string | null;
   text: string;
