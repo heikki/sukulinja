@@ -1,15 +1,17 @@
 # Coding standards
 
-Read at review (`/code-review`), not while implementing. These are the judgement calls no linter, typecheck or test makes; what `bun run verify` enforces stays there.
+Read this file at review (`/code-review`). Do not read it while you implement. It lists the judgement calls that no linter, typecheck or test makes. `bun run verify` enforces the other rules, and those rules stay there.
 
 ## Architecture
 
-- A feature lands where it belongs: in the module that owns the concept, behind that module's interface, with client, `common` operations and server each doing only their own part. A change that only fits by threading a special case through unrelated code is a **bolt-on**: flag it, and name the refactor that would give the feature a natural home.
-- A concept is defined once. A second copy of a rule, a type or a mapping (such as the client recomputing what the server already decides) is a finding, even when both copies agree today.
+- Put a feature in the module that owns its concept, behind the interface of that module. The client, the `common` operations and the server each do only their own part.
+- Sometimes a change fits only when it threads a special case through unrelated code. Such a change is a **bolt-on**. Flag it, and name the refactor that gives the feature a natural home.
+- Define a concept once. A second copy of a rule, a type or a mapping is a finding, even when the two copies agree today. For example, the client must not compute again what the server already decides.
 
 ## Cost of list views
 
-- What a list or table asks for per row stays cheap: its cost grows with the rows shown, never with rows × references, images or datasets. Work that has to walk a volume's references or images is fetched for one row on demand (hover, focus, open), or computed once for the whole list.
-- The same holds for anything a panel loads on open or on a tab switch: a person waits for it every time.
+- Keep the work for each row of a list or table cheap. The cost must grow with the number of rows that the list shows. It must not grow with rows × references, images or datasets.
+- Some work must walk the references or images of a volume. Fetch the result of that work for one row on demand (hover, focus, open), or compute it once for the whole list.
+- The same rule applies to all data that a panel loads when it opens or when the tab changes. A person waits for that load each time.
 
-**Why:** the All trees tab once took about 10 s to open, because every row resolved its volume's cited images to show what offloading would free (fixed in d043ef3).
+**Why:** The All trees tab once took about 10 s to open. Each row resolved the cited images of its volume, to show what offloading would free. Commit d043ef3 fixed this.
