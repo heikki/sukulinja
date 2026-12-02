@@ -16,14 +16,16 @@ Heikki, 2026-11-15: rather than a feature per kind of fix, the app should know w
 
 ## Principles
 
-From the Genealogical Proof Standard and citation practice (`.scratch/citation-practices/idea.md`), as far as the app can check them. Examples are invented.
+From the Genealogical Proof Standard (GPS) and citation practice, as far as the app can check them. Examples are invented.
+
+The GPS asks five things of a conclusion: a reasonably exhaustive search, complete and accurate citations, analysis of the sources, resolution of conflicts, and a written conclusion. Practice (_Evidence Explained_) grades a source as original or derived, and its information as first-hand or second-hand. A citation lets anyone find the same spot again and judge how far to trust it.
 
 ### Sources
 
 1. **A Fact has a source.** A Fact no Citation supports. The commonest gap in a tree from MyHeritage, which keeps sources on the person, not on the Fact. Fix: support it with one of the person's Citations, or a Reminder to look for one. One left so when the Entry supporting it was replaced (its kind or owner changed, ADR-0037) may have been taken from that Entry wrongly: deleting it is a fix too (Heikki, 2026-11-26: the Entry pane offers no deletion until this check says so).
 2. **A source supports something.** A Citation supporting no Fact. Often the source says something the tree hasn't got (a residence in a communion book). Fix: support an existing Fact, or add the Fact with its source (`add_fact` with `citationIds`).
 3. **A source is found on its page.** A church-book Citation whose Link is an estimate or a Match, not Marked. Only the person can fix this, in the Scan viewer (the assistant can't see scans); the list helps them get through it.
-4. **A source and its Fact agree.** A Citation supporting a Fact whose date or place its Entry or transcription contradicts ("born 3.3.1761" against a Fact of 1762). Fix: a Reminder, or editing the Fact when the source is clearly right.
+4. **A source and its Fact agree.** A Citation supporting a Fact whose date or place its Entry or transcription contradicts ("born 3.3.1761" against a Fact of 1762). Fix: a Reminder, or editing the Fact when the source is clearly right. The GPS also wants the conflict's resolution written down; GEDCOM keeps it as the Fact's NOTE. A place for it is still to be decided.
 
 ### Dates and people
 
@@ -43,9 +45,13 @@ From the Genealogical Proof Standard and citation practice (`.scratch/citation-p
 12. **A Fact of a kind once.** Two Births, Christenings, Deaths or Burials of one person, or two Marriages of one family: only an import brings them, as the app adds no second. The Entry pane offers neither support then. Fix: edit or delete one in _Facts_. From ADR-0037.
 13. **A person is cited once at a spot.** Two of one person's Citations whose Boxes overlap on the same Image: something has gone wrong, as two mentions of a person on a page each have a place of their own. The Boxes needn't be the same; two Boxes apart on one page are normal and aren't a gap. A transcription alike isn't the rule, as a short one ("Elsa 23. Maalis 1908") matches by chance. Found 2026-11-26: a MyHeritage reference left beside the Entry Citation made of its record, showing the person twice in People here (Heikki chose this list over a mark in People here). Fix: delete the one that's extra, usually the reference with the MyHeritage link.
 
+### Source quality
+
+14. **A Fact rests on more than an Index reference.** A person or Fact whose only sources are Index references, with no Citation of an Image. An index is a derived source, copied from the register, so it can hold copying errors. Fix: find the entry in the Volume and cite its Image; the list shows where to look first. A HisKi reference, if one ever comes in, counts the same.
+
 ### Not checked
 
-- **A reasonably exhaustive search** (GPS 1) and **a written conclusion** (GPS 5) are the researcher's, not the data's. Searches done and found nothing would be a feature of their own (`idea.md` #5).
+- **A reasonably exhaustive search** (GPS 1) and **a written conclusion** (GPS 5) are the researcher's, not the data's. Searches done and found nothing would be a feature of their own (`.scratch/someday.md`).
 - **Living people** are left out of checks the assistant reads, as of everything else (ADR-0025), unless the Living people setting is on.
 
 ## Fixes belong here, not in the import
@@ -76,4 +82,4 @@ Heikki, 2026-11-15:
 3. Checks 10 and 9: both come from the MyHeritage legacy and suit batches.
 4. Checks 5 and 6, with dismissed gaps.
 5. The list in the app.
-6. Checks 3, 4 and 8; then 7, once people can be merged.
+6. Checks 3, 4, 8 and 14; then 7, once people can be merged.
