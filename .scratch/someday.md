@@ -18,10 +18,6 @@ Read the MyHeritage export again into a new dataset, then bring in the people ma
 
 Give a Photo a title or a description, with or without tagging.
 
-## Download every Volume of a Book at once
-
-Offline download takes one Volume at a time. The Settings list could take "Download every Volume of this Book", or a whole parish.
-
 ## A Places list with rename
 
 Villages and farms are written in old and new spellings (e.g. "Wiikari" and "Viikari"), and the app cannot rename a place. The AI assistant would then get it as one more operation. Spellings only: saying two houses are one is a research conclusion, never a rename (ADR-0024).
