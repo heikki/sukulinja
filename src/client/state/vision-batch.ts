@@ -76,6 +76,22 @@ interface Shown {
   citations: Readable<VolumeCitation[] | null | 'failed'>;
 }
 
+// The search of the Scan viewer with the vision model (ADR-0029). The Volume
+// search does its page survey first (ADR-0032).
+export interface VisionSearch {
+  estimates: Readable<VolumeCitation[]>;
+  // One for each record, by Image.
+  estimatesInVolume: Readable<Array<{ image: number; rows: VolumeCitation[] }>>;
+  // It stays for its Image or Volume while that shows, until a forget.
+  batch: Readable<VisionBatch | null>;
+  findAll: (model: ClaudeModel) => Promise<void>;
+  findAllInVolume: (model: ClaudeModel) => Promise<void>;
+  surveyPages: (model: ClaudeModel) => Promise<void>;
+  // It removes every Match of the last search.
+  undo: () => Promise<void>;
+  forget: () => void;
+}
+
 // Runs Vision Match over the estimates on the shown Image, or in its Volume,
 // and gives its progress. `settled` gets a call at the end and after the survey
 // of a Volume, so the citations reload. The state keeps the result for its
@@ -84,7 +100,7 @@ export function visionBatching(
   { volume, image, citations }: Shown,
   { findAllOnImage, surveyPages, locateVolume, discard }: BatchAsks,
   settled: () => Promise<void>
-) {
+): VisionSearch {
   const shown = computed(() => {
     const v = volume.get();
     return v === null ? null : { volumeId: v.id, image: image.get() };
@@ -260,17 +276,14 @@ export function visionBatching(
   }
 
   return {
-    status: status as Readable<VisionBatch | null>,
-    estimates: estimates as Readable<VolumeCitation[]>,
-    inVolume: inVolume as Readable<
-      Array<{ image: number; rows: VolumeCitation[] }>
-    >,
-    run,
-    runVolume,
-    runSurvey,
+    batch: status,
+    estimates,
+    estimatesInVolume: inVolume,
+    findAll: run,
+    findAllInVolume: runVolume,
+    surveyPages: runSurvey,
     undo,
-    forget,
-    searching
+    forget
   };
 }
 

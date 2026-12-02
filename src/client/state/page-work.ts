@@ -16,7 +16,7 @@ export type PageWork = ReturnType<typeof pageWork>;
 
 export function pageWork(
   api: Pick<DatasetApi, 'volumePages' | 'markPages'>,
-  viewer: Pick<Viewer, 'volume' | 'openImage' | 'pages' | 'surveyPagesByVision'>
+  viewer: Pick<Viewer, 'volume' | 'openImage' | 'pages' | 'vision'>
 ) {
   function shown(book: VolumesRow) {
     return viewer.volume.get()?.id === book.id;
@@ -38,7 +38,7 @@ export function pageWork(
       if (shown(book)) await viewer.pages.load(book.id);
     },
     async survey(book: VolumesRow, model: ClaudeModel) {
-      if (show(book)) await viewer.surveyPagesByVision(model);
+      if (show(book)) await viewer.vision.surveyPages(model);
     },
     async clear(book: VolumesRow) {
       if (show(book)) await viewer.pages.clearVolume();

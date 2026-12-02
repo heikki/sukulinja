@@ -140,7 +140,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
   private renderClose() {
     return html`<button
       @click=${() => {
-        this.state.viewer.forgetVisionBatch();
+        this.state.viewer.vision.forget();
       }}
     >
       Close
@@ -151,7 +151,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     return html`<button
       title="Takes back every Match it found"
       @click=${async () => {
-        await this.state.viewer.undoVisionBatch();
+        await this.state.viewer.vision.undo();
       }}
     >
       Undo all
@@ -197,7 +197,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
 
   // The references that it did not find stay under Estimate next to the scan.
   override render() {
-    const batch = this.state.viewer.visionBatch.get();
+    const batch = this.state.viewer.vision.batch.get();
     this.tick(batch !== null && 'searching' in batch);
     if (batch === null) return nothing;
     if ('searching' in batch) {

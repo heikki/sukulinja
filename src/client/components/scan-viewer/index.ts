@@ -55,7 +55,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
       this.stage.placeView(change);
     },
     failed: () => {
-      void this.viewer.imageFailed();
+      void this.viewer.filming.imageFailed();
       void this.askOffloaded();
     }
   });
@@ -285,7 +285,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     const boxes = entryBoxes(shown, this.image, {
       current: source?.citation.id ?? null,
       discarding: this.viewer.discarding.get(),
-      shown: foundKeys(this.viewer.visionBatch.get())
+      shown: foundKeys(this.viewer.vision.batch.get())
     });
     return html`
       <sl-stage-boxes

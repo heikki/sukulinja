@@ -71,7 +71,7 @@ export function stageNote(
   shown: { loading: Loading; over: boolean; away: Away | null },
   retry: () => void
 ) {
-  const old = viewer.oldFilming.get();
+  const old = viewer.filming.old.get();
   const loading = loadingNote(
     shown.loading,
     shown.over,
@@ -79,6 +79,6 @@ export function stageNote(
     shown.away
   );
   const vision = html`<sl-scan-vision></sl-scan-vision>`;
-  if (viewer.rescan.get() === null) return html`${loading}${vision}`;
+  if (viewer.filming.rescan.get() === null) return html`${loading}${vision}`;
   return html`${loading}${rescanNote(retry)}${vision}`;
 }

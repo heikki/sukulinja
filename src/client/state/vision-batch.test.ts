@@ -90,9 +90,11 @@ async function viewing(visionPage?: VisionPageTry) {
 
 test('every estimate on the Image is looked for at once, one per record', async () => {
   const { viewer, api } = await viewing(PAGE);
-  expect(viewer.estimatesHere.get().map((r) => r.citation.id)).toEqual([7, 9]);
-  const searching = viewer.findAllByVision('claude-haiku-5-5');
-  expect(viewer.visionBatch.get()).toMatchObject({
+  expect(viewer.vision.estimates.get().map((r) => r.citation.id)).toEqual([
+    7, 9
+  ]);
+  const searching = viewer.vision.findAll('claude-haiku-5-5');
+  expect(viewer.vision.batch.get()).toMatchObject({
     searching: 'claude-haiku-5-5',
     of: 2
   });
@@ -100,7 +102,7 @@ test('every estimate on the Image is looked for at once, one per record', async 
   expect(api.inputsOf('findAllOnImage')).toMatchObject([
     { citationIds: [7, 9], at: { image: 18 }, model: 'claude-haiku-5-5' }
   ]);
-  expect(viewer.visionBatch.get()).toMatchObject({
+  expect(viewer.vision.batch.get()).toMatchObject({
     tries: [{ tried: { missed: null } }, { tried: { missed: 'no box' } }],
     took: { readings: 3, seconds: 9 },
     refused: null
@@ -111,18 +113,18 @@ test('every estimate on the Image is looked for at once, one per record', async 
 
 test('its Matches are undone together', async () => {
   const { viewer, api } = await viewing(PAGE);
-  await viewer.findAllByVision('claude-haiku-5-5');
-  await viewer.undoVisionBatch();
+  await viewer.vision.findAll('claude-haiku-5-5');
+  await viewer.vision.undo();
   expect(api.inputsOf('discard')).toMatchObject([
     { citationId: 7, at: { volumeId: '201', image: 21 } }
   ]);
-  expect(viewer.visionBatch.get()).toBeNull();
+  expect(viewer.vision.batch.get()).toBeNull();
 });
 
 test('a refusal is told in the app’s words', async () => {
   const { viewer } = await viewing();
-  await viewer.findAllByVision('claude-haiku-5-5');
-  expect(viewer.visionBatch.get()).toMatchObject({
+  await viewer.vision.findAll('claude-haiku-5-5');
+  expect(viewer.vision.batch.get()).toMatchObject({
     tries: [],
     refused: 'citation not found',
     took: null
@@ -159,11 +161,11 @@ test("a Volume's estimates are located as the server goes, then told by its cita
   const { viewer } = openAppState(api);
   viewer.open({ citation: CITATION, link: ESTIMATE });
   await Bun.sleep(0);
-  expect(viewer.estimatesInVolume.get().map((on) => on.image)).toEqual([
+  expect(viewer.vision.estimatesInVolume.get().map((on) => on.image)).toEqual([
     18, 25
   ]);
-  const searching = viewer.findAllInVolumeByVision('claude-haiku-5-5');
-  expect(viewer.visionBatch.get()).toMatchObject({
+  const searching = viewer.vision.findAllInVolume('claude-haiku-5-5');
+  expect(viewer.vision.batch.get()).toMatchObject({
     step: 'reading page numbers',
     of: 3
   });
@@ -180,7 +182,7 @@ test("a Volume's estimates are located as the server goes, then told by its cita
   expect(api.inputsOf('locateVolume')).toMatchObject([
     { volumeId: '201', model: 'claude-haiku-5-5' }
   ]);
-  expect(viewer.visionBatch.get()).toMatchObject({
+  expect(viewer.vision.batch.get()).toMatchObject({
     tries: [
       { row: { citation: { id: 7 } }, tried: { missed: null } },
       { row: { citation: { id: 9 } }, tried: { missed: 'no box' } },
@@ -194,7 +196,7 @@ test("a Volume's estimates are located as the server goes, then told by its cita
   });
   // The result shows on any Image of the Volume.
   viewer.show(25);
-  expect(viewer.visionBatch.get()).not.toBeNull();
+  expect(viewer.vision.batch.get()).not.toBeNull();
 });
 
 test("a Volume's locating stopped is told with why, and what it took", async () => {
@@ -209,8 +211,8 @@ test("a Volume's locating stopped is told with why, and what it took", async () 
   const { viewer } = openAppState(api);
   viewer.open({ citation: CITATION, link: ESTIMATE });
   await Bun.sleep(0);
-  await viewer.findAllInVolumeByVision('claude-haiku-5-5');
-  expect(viewer.visionBatch.get()).toMatchObject({
+  await viewer.vision.findAllInVolume('claude-haiku-5-5');
+  expect(viewer.vision.batch.get()).toMatchObject({
     tries: [],
     scope: 'volume',
     survey: null,
@@ -227,12 +229,12 @@ test("a Volume's page survey runs alone, to try it", async () => {
   const { viewer } = openAppState(api);
   viewer.open({ citation: CITATION, link: ESTIMATE });
   await Bun.sleep(0);
-  await viewer.surveyPagesByVision('claude-haiku-5-5');
+  await viewer.vision.surveyPages('claude-haiku-5-5');
   expect(api.inputsOf('findAllOnImage')).toEqual([]);
   expect(api.inputsOf('surveyPages')).toMatchObject([
     { volumeId: '201', model: 'claude-haiku-5-5', fresh: true }
   ]);
-  expect(viewer.visionBatch.get()).toMatchObject({
+  expect(viewer.vision.batch.get()).toMatchObject({
     scope: 'survey',
     survey: { pinned: 6, settled: true, readBefore: false },
     took: { readings: 7, seconds: 12 }

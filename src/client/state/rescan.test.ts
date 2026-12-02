@@ -117,12 +117,12 @@ function asked(api: MemoryDatasetApi, name: keyof DatasetApi) {
 
 test('showing a re-scanned Volume asks about it, once while shown', async () => {
   const { api, viewer } = await opened();
-  expect(viewer.rescan.get()).toEqual({
+  expect(viewer.filming.rescan.get()).toEqual({
     cached: 455,
     images: 434,
     stale: STALE
   });
-  await viewer.imageFailed();
+  await viewer.filming.imageFailed();
   expect(asked(api, 'volumeRescan')).toEqual(['301']);
 });
 
@@ -136,19 +136,19 @@ test('an Image failing asks again when showing the Volume got no answer', async 
   api.volumeRescan = () => Promise.reject(new ApiError('Astia is down'));
   state.viewer.open({ citation: C1, link: MARKED });
   await settle();
-  expect(state.viewer.rescan.get()).toBeNull();
+  expect(state.viewer.filming.rescan.get()).toBeNull();
   api.volumeRescan = answer;
-  await state.viewer.imageFailed();
-  expect(state.viewer.rescan.get()).not.toBeNull();
+  await state.viewer.filming.imageFailed();
+  expect(state.viewer.filming.rescan.get()).not.toBeNull();
 });
 
 test("showing a Volume Astia hasn't re-scanned asks nothing more", async () => {
   const given = data();
   delete given.volumes!['301']!.rescan;
   const { viewer } = await opened(given);
-  expect(viewer.rescan.get()).toBeNull();
-  await viewer.imageFailed();
-  expect(viewer.rescan.get()).toBeNull();
+  expect(viewer.filming.rescan.get()).toBeNull();
+  await viewer.filming.imageFailed();
+  expect(viewer.filming.rescan.get()).toBeNull();
 });
 
 test('switching takes the new filming, and follows the Link resolved anew', async () => {
@@ -158,10 +158,10 @@ test('switching takes the new filming, and follows the Link resolved anew', asyn
   given.links![1] = [
     { citationId: 1, links: [onImage('301', 232, 'estimated')] }
   ];
-  await viewer.switchFilming();
+  await viewer.filming.switchToNew();
   expect(asked(api, 'switchFilming')).toEqual(['301']);
-  expect(viewer.rescan.get()).toBeNull();
-  expect(viewer.oldFilming.get()).toBe(false);
+  expect(viewer.filming.rescan.get()).toBeNull();
+  expect(viewer.filming.old.get()).toBe(false);
   expect(viewer.count.get()).toBe(434);
   expect(asked(api, 'volumeCitations')).toHaveLength(2);
   expect(viewer.source.get()?.link?.certainty).toBe('estimated');
@@ -170,34 +170,34 @@ test('switching takes the new filming, and follows the Link resolved anew', asyn
 
 test('Not now keeps the filming shown, until the Volume is shown again', async () => {
   const { api, viewer } = await opened();
-  viewer.keepFilming();
-  expect(viewer.rescan.get()).toBeNull();
+  viewer.filming.keep();
+  expect(viewer.filming.rescan.get()).toBeNull();
   // Its Images that are not on disk still cannot load.
-  expect(viewer.oldFilming.get()).toBe(true);
-  await viewer.imageFailed();
-  expect(viewer.rescan.get()).toBeNull();
+  expect(viewer.filming.old.get()).toBe(true);
+  await viewer.filming.imageFailed();
+  expect(viewer.filming.rescan.get()).toBeNull();
   expect(asked(api, 'switchFilming')).toEqual([]);
   viewer.changeVolume({ id: '302', label: 'I Ab:302', years: null });
   viewer.changeVolume({ id: '301', label: 'I Ab:301', years: null });
   await settle();
-  expect(viewer.rescan.get()).not.toBeNull();
+  expect(viewer.filming.rescan.get()).not.toBeNull();
   expect(asked(api, 'volumeRescan')).toEqual(['301', '302', '301']);
 });
 
 test('the question comes back when asked, until switched', async () => {
   const { viewer } = await opened();
-  const asked = viewer.rescan.get();
-  viewer.keepFilming();
-  viewer.askAgain();
-  expect(viewer.rescan.get()).toEqual(asked);
-  await viewer.switchFilming();
-  viewer.askAgain();
-  expect(viewer.rescan.get()).toBeNull();
+  const asked = viewer.filming.rescan.get();
+  viewer.filming.keep();
+  viewer.filming.askAgain();
+  expect(viewer.filming.rescan.get()).toEqual(asked);
+  await viewer.filming.switchToNew();
+  viewer.filming.askAgain();
+  expect(viewer.filming.rescan.get()).toBeNull();
 });
 
 test('a Volume on its old filming is read-only', async () => {
   const { api, viewer } = await opened();
-  viewer.keepFilming();
+  viewer.filming.keep();
   viewer.setBox({ left: 0, top: 0.5, width: 0.5, height: 0.05 });
   expect(viewer.pending.get()).toBeNull();
   await viewer.confirm({ citation: C1, link: MARKED });

@@ -82,7 +82,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
 
   private readonly onSwitch = async () => {
     const switched = await this.asking.run(() =>
-      this.state.viewer.switchFilming()
+      this.state.viewer.filming.switchToNew()
     );
     if (switched) this.retry?.();
   };
@@ -117,7 +117,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
 
   override render() {
     const { viewer } = this.state;
-    const rescan = viewer.rescan.get();
+    const rescan = viewer.filming.rescan.get();
     if (rescan === null) return nothing;
     const rows = viewer.citations.get();
     const lines = staleLines(
@@ -141,7 +141,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
           <button
             ?disabled=${this.asking.busy}
             @click=${() => {
-              viewer.keepFilming();
+              viewer.filming.keep();
             }}
           >
             Not now

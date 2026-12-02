@@ -1,7 +1,6 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/dataset-api';
-import type { ClaudeModel } from '@/common/assistant-choices';
 import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/common/types';
 
 import { confirmingSource } from './confirming';
@@ -22,7 +21,7 @@ import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
 import type { Source } from './sources';
 import { visionBatching } from './vision-batch';
-import type { VisionBatch } from './vision-batch';
+import type { VisionSearch } from './vision-batch';
 import { volumePagesOf } from './volume-pages';
 import type { ShownPages } from './volume-pages';
 
@@ -98,19 +97,7 @@ export interface Viewer {
   confirming: Readable<Confirming | null>;
   pages: ShownPages;
   setImageWidth: (width: number | null) => void;
-  estimatesHere: Readable<VolumeCitation[]>;
-  // Searches for all of them with the vision model (ADR-0029), and removes
-  // every Match of that search.
-  findAllByVision: (model: ClaudeModel) => Promise<void>;
-  undoVisionBatch: () => Promise<void>;
-  // The estimates in the shown Volume, by Image, one for each record, and the
-  // search for all of them, with its page survey first (ADR-0032).
-  estimatesInVolume: Readable<Array<{ image: number; rows: VolumeCitation[] }>>;
-  findAllInVolumeByVision: (model: ClaudeModel) => Promise<void>;
-  surveyPagesByVision: (model: ClaudeModel) => Promise<void>;
-  // It stays for its Image or Volume while that shows, until a forget.
-  visionBatch: Readable<VisionBatch | null>;
-  forgetVisionBatch: () => void;
+  vision: VisionSearch;
   close: () => void;
   pending: Readable<PendingChange | null>;
   leaving: Readable<boolean>;
@@ -159,18 +146,23 @@ export interface Viewer {
   // `stay` runs when the user continues the edit.
   leave: (go: () => void, stay?: () => void) => void;
   answer: (answer: LeaveAnswer) => void;
+  filming: ViewerFilming;
+}
+
+// A new scan of the shown Volume by Astia.
+export interface ViewerFilming {
   // The viewer asks about it when the Volume shows. It asks again when an Image
   // of it fails, if the first question got no answer.
   rescan: Readable<Rescan | null>;
   // Its Images that are not on disk cannot load, and it is read-only.
-  oldFilming: Readable<boolean>;
+  old: Readable<boolean>;
   askAgain: () => void;
   imageFailed: () => Promise<void>;
   // It throws ApiError for a failure. Its Images, citations and the Links
   // reload, and the viewer follows the Link of the source there.
-  switchFilming: () => Promise<void>;
+  switchToNew: () => Promise<void>;
   // The question comes again at the next show of the Volume.
-  keepFilming: () => void;
+  keep: () => void;
 }
 
 // `opening` gets a call at each open, so the Photo viewer can close.
@@ -592,14 +584,7 @@ export function openViewer(
     setImageWidth(width: number | null) {
       imageWidth.set(width);
     },
-    estimatesHere: batch.estimates,
-    findAllByVision: batch.run,
-    estimatesInVolume: batch.inVolume,
-    findAllInVolumeByVision: batch.runVolume,
-    surveyPagesByVision: batch.runSurvey,
-    undoVisionBatch: batch.undo,
-    visionBatch: batch.status,
-    forgetVisionBatch: batch.forget,
+    vision: batch,
     close,
     pending,
     leaving,
@@ -621,11 +606,13 @@ export function openViewer(
     save,
     leave,
     answer,
-    rescan: filming.rescan,
-    oldFilming,
-    askAgain: filming.askAgain,
-    imageFailed,
-    switchFilming,
-    keepFilming: filming.keep
+    filming: {
+      rescan: filming.rescan,
+      old: oldFilming,
+      askAgain: filming.askAgain,
+      imageFailed,
+      switchToNew: switchFilming,
+      keep: filming.keep
+    }
   };
 }

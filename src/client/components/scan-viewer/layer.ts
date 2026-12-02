@@ -87,7 +87,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   // source, which has its own menu. No menu opens over a Volume on a replaced
   // Astia filming, because it is read-only.
   openMenu(at: Point, onBox: boolean) {
-    if (this.viewer.oldFilming.get()) return;
+    if (this.viewer.filming.old.get()) return;
     if (onBox) {
       this.boxMenuAt = at;
       this.discardRefused = null;
@@ -111,7 +111,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
 
   // A Volume on a replaced Astia filming is read-only until the switch.
   private get editable() {
-    return this.canEdit && !this.viewer.oldFilming.get();
+    return this.canEdit && !this.viewer.filming.old.get();
   }
 
   private get viewer() {
@@ -228,10 +228,10 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       locate: {
         model: label,
         run: asking(() => {
-          void this.viewer.findAllByVision(model);
+          void this.viewer.vision.findAll(model);
         }),
         runVolume: asking(() => {
-          void this.viewer.findAllInVolumeByVision(model);
+          void this.viewer.vision.findAllInVolume(model);
         })
       }
     };

@@ -90,10 +90,10 @@ function peopleWords(n: number) {
 // estimate in the Volume (ADR-0032), while no search runs.
 function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
   if (find === undefined || viewer.pending.get() !== null) return [];
-  const batch = viewer.visionBatch.get();
+  const batch = viewer.vision.batch.get();
   if (batch !== null && 'searching' in batch) return [];
   const items: MenuItem[] = [];
-  const here = viewer.estimatesHere.get().length;
+  const here = viewer.vision.estimates.get().length;
   if (here > 0) {
     items.push({
       label: 'Locate estimates on this Image',
@@ -101,7 +101,7 @@ function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
       run: find.run
     });
   }
-  const inVolume = viewer.estimatesInVolume
+  const inVolume = viewer.vision.estimatesInVolume
     .get()
     .reduce((sum, on) => sum + on.rows.length, 0);
   if (inVolume > 0) {
@@ -147,7 +147,7 @@ function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
     }
     case 'match':
       return [
-        ...(viewer.oldFilming.get()
+        ...(viewer.filming.old.get()
           ? []
           : [{ label: 'Confirm', run: editBox }]),
         { label: 'Discard', run: viewer.discard }

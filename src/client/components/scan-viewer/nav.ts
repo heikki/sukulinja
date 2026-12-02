@@ -103,13 +103,13 @@ class ScanNavElement extends SignalWatcher(LitElement) {
   // A click asks about the switch again.
   private renderOldFilming() {
     const { viewer } = this.state;
-    if (!viewer.oldFilming.get() || viewer.rescan.get() !== null) {
+    if (!viewer.filming.old.get() || viewer.filming.rescan.get() !== null) {
       return nothing;
     }
     return html`<button
       class="old-filming"
       @click=${() => {
-        viewer.askAgain();
+        viewer.filming.askAgain();
       }}
     >
       ⓘ Old filming
