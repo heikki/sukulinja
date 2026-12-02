@@ -1,7 +1,7 @@
-// The seam where layout's slot-unit / generation-unit offsets resolve to
-// absolute pixels. LayoutOffset (see layout-node.ts) is in slot units on
-// both axes — sub-slot x (sibship packing), integer-generation y;
-// intra-family endpoints come in already in pixels.
+// The seam where the slot-unit and generation-unit offsets of the layout become
+// absolute pixels. LayoutOffset (see layout-node.ts) is in slot units on both
+// axes: a sub-slot x from sibship packing, and an integer-generation y.
+// Endpoints inside a family are already in pixels.
 
 import type { Extents, Point } from '@/client/pan-zoom';
 
@@ -16,30 +16,31 @@ export interface Dims {
   boxW: number;
   boxH: number;
   gapX: number;
-  // Gap between the two cards of a Couple; narrower than gapX so a Couple
-  // reads as one unit.
+  // The gap between the two cards of a Couple. It is narrower than gapX, so a
+  // Couple looks like one unit.
   coupleGap: number;
   gapY: number;
-  // How far above the cards' bottom edge a Tie runs.
+  // The distance of a Tie above the bottom edge of the cards.
   tieLift: number;
   tieOffset: number;
 }
 
 export interface Box {
-  // Stable per-instance id: the path of node ids from the root. Unique even
-  // under pedigree collapse, where one person is emitted as several boxes
-  // (same personId). Used for keyed render and to match a box across a relayout.
+  // A stable id for each instance: the path of node ids from the root. It is
+  // unique also under pedigree collapse, where one person becomes many boxes
+  // with the same personId. The keyed render uses it, and it matches a box
+  // across a relayout.
   key: string;
   personId: number;
   pos: Point;
 }
 
-// A Tie, or a sibship's whole connector — its Drop, Bar and Legs drawn as one
-// path so the outer turns can round (see connectors.ts).
+// A Tie, or the whole connector of a sibship. Its Drop, Bar and Legs draw as
+// one path, so the outer turns can be round (see connectors.ts).
 export type LineKind = 'tie' | 'sibship';
 
-// Family-local line before the walk anchors it: the bare key identifies the
-// line within its family; `key` on DrawnLine prefixes it with the family's path.
+// A family-local line before the walk anchors it. The bare key identifies the
+// line in its family. `key` on DrawnLine adds the path of the family before it.
 interface RawLine {
   key: string;
   kind: LineKind;
@@ -48,21 +49,22 @@ interface RawLine {
 }
 
 export interface DrawnLine {
-  // Path-prefixed, unique per instance (see Box.key); used as the render key.
+  // It starts with the path and is unique for each instance (see Box.key). The
+  // render uses it as the key.
   key: string;
-  // The bare family-local key, shared by both instances of a collapsed family;
-  // used to match an edge across a relayout that re-roots the chart.
+  // The bare family-local key. Both instances of a collapsed family share it.
+  // It matches an edge across a relayout that re-roots the chart.
   baseKey: string;
-  // Tagged for paint-side dispatch; emit itself doesn't read this.
+  // The tag for the paint dispatch. emit does not read it.
   kind: LineKind;
-  // The geometry the path is drawn from. A Tie: its two ends. A sibship: the
-  // Drop's top, a point on the Bar (its height), then each Leg's foot in kid
-  // order. The Transition slides a line by moving these points.
+  // The geometry of the path. A Tie has its two ends. A sibship has the top of
+  // the Drop, a point on the Bar (its height), then the foot of each Leg in kid
+  // order. The Transition slides a line through a move of these points.
   points: Point[];
-  // Keys of the boxes this line connects: a Tie's spouses; for a sibship's
-  // Drop, Bar and Legs — one connector — the parents it hangs from and every
-  // kid. The Transition slides a line only when all of these slide, so a
-  // connector fades out and back in with any part of it that does.
+  // The keys of the boxes of this line. For a Tie, they are its spouses. For
+  // the one connector of a sibship (Drop, Bar and Legs), they are its parents
+  // and every kid. The Transition slides a line only when all of these slide.
+  // So a connector fades out and in when any of its boxes does.
   attach: string[];
 }
 
@@ -72,17 +74,17 @@ export interface EmitOutput {
   extents: Extents;
 }
 
-// Where a FamilyNode sits in the walk: its own path, and the path and node of
-// the parent it hangs from.
+// The location of a FamilyNode in the walk: its own path, and the path and node
+// of its parent.
 interface FamilyPlace {
   nodePath: string;
   path: string;
   parent: LayoutNode | null;
 }
 
-// Box keys of a family's member slots. An owned slot's box is a child of the
-// family node; a slot without a node is the upstream PersonNode the family hangs
-// from (its parent). An unknown person has no box and no key.
+// The box keys of the member slots of a family. The box of an owned slot is a
+// child of the family node. A slot without a node is the upstream PersonNode
+// above the family (its parent). An unknown person has no box and no key.
 function slotKeys(slots: ReadonlyArray<PersonSlot | null>, place: FamilyPlace) {
   const keys: string[] = [];
   for (const slot of slots) {
@@ -99,7 +101,7 @@ function slotKeys(slots: ReadonlyArray<PersonSlot | null>, place: FamilyPlace) {
   return keys;
 }
 
-// Per-node discriminator for the unique path key (see Box.key).
+// The part of the unique path key for each node (see Box.key).
 function nodeKey(node: LayoutNode): string {
   if (node instanceof PersonNode) return `p${node.personId}`;
   if (node instanceof FamilyNode) return `f${node.famId}`;
@@ -130,8 +132,9 @@ export function emitLayout(
     path: string,
     parent: LayoutNode | null
   ) {
-    // Each owned PersonNode / FamilyNode has a unique parent and its siblings
-    // carry distinct ids, so this chain is a unique, relayout-stable path.
+    // Each owned PersonNode or FamilyNode has a unique parent, and its siblings
+    // have different ids. So this chain is a unique path that stays the same
+    // across a relayout.
     const nodePath = path === '' ? nodeKey(node) : `${path}/${nodeKey(node)}`;
     if (node instanceof PersonNode) {
       const px = abs.x * slotPitch;
@@ -173,18 +176,19 @@ export function emitLayout(
   }
 
   function familyLines(node: FamilyNode, place: FamilyPlace): RawLine[] {
-    // Endpoints are in family-local coords (slot units for x, pixels for y).
+    // The endpoints are in family-local coordinates (slot units for x, pixels
+    // for y).
     const out: RawLine[] = [];
     const { husband, wife } = node;
-    // A Tie joins two drawn boxes; a spouse known only by id has none.
+    // A Tie joins two drawn boxes. A spouse with only a known id has no box.
     if (
       husband !== null &&
       wife !== null &&
       slotKeys([husband, wife], place).length === 2
     ) {
-      // Husband-left convention can be violated by ancestor step-fams (the
-      // step-spouse may sit on Fa's "wrong" side to match chronological
-      // placement) — pick endpoints by X order, not by husband/wife roles.
+      // Ancestor step-fams can break the husband-left rule. The step-spouse can
+      // be on the "wrong" side of Fa for the chronological placement. So the
+      // endpoints come from the X order, not from the husband and wife roles.
       const leftX = Math.min(husband.localX, wife.localX);
       const rightX = Math.max(husband.localX, wife.localX);
       const ty =
@@ -211,16 +215,16 @@ export function emitLayout(
   function sibshipLine(node: FamilyNode, place: FamilyPlace): RawLine | null {
     const { famId, husband, wife, kids, childAnchor } = node;
     const busY = rowPitch / 2;
-    // Drop is always vertical (see GLOSSARY.md "Bloodline pyramid", ADR-0001).
-    // The Bar spans the union of childAnchor.x and the kid Xs — so a one-kid
-    // sibship where the Tie sits off the kid's column (depth ≥ 2) still
-    // connects via a horizontal run from the Drop to the kid's Leg.
+    // The Drop is always vertical (see GLOSSARY.md "Bloodline pyramid",
+    // ADR-0001). The Bar covers childAnchor.x and all kid Xs. So a one-kid
+    // sibship with the Tie away from the column of the kid (depth ≥ 2) still
+    // connects. A horizontal run goes from the Drop to the Leg of the kid.
     const anchorX = childAnchor.x;
     const parents = slotKeys([husband, wife], place);
-    // A Drop needs something drawn to hang from: the parent box at its column,
-    // or a Tie between two boxes. Without it (unknown parents, or the empty
-    // slot of an unknown spouse) its top sits on the Bar, leaving just Bar and
-    // Legs — and a lone kid, nothing to join, gets no connector at all.
+    // A Drop needs a drawn item above it: the parent box at its column, or a
+    // Tie between two boxes. Without one (unknown parents, or the empty slot of
+    // an unknown spouse), its top is on the Bar. Then only the Bar and Legs
+    // remain. A lone kid has nothing to join, so it gets no connector.
     const hangsFrom =
       childAnchor.kind === 'box-bottom'
         ? [husband, wife].filter((a) => a?.localX === childAnchor.x)
@@ -242,10 +246,11 @@ export function emitLayout(
         { x: anchorX, y: busY },
         ...kids.map((k) => ({ x: k.localX, y: dims.boxH / 2 + dims.gapY }))
       ],
-      // Drop, Bar and Legs are one connector between the couple and the kids
-      // (see DrawnLine.attach). Both parents, whichever the Drop hangs from:
-      // the anchor moves between a parent's box and the Tie as a marriage
-      // turns primary or not across a relayout, but the connector is the same.
+      // The Drop, Bar and Legs are one connector between the couple and the
+      // kids (see DrawnLine.attach). It attaches to both parents, for any
+      // anchor of the Drop. A relayout can make a marriage primary or not. Then
+      // the anchor moves between the box of a parent and the Tie, but the
+      // connector is the same.
       attach: [...parents, ...slotKeys(kids, place)]
     };
   }

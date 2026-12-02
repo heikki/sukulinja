@@ -1,12 +1,12 @@
-// Where an arrow key moves the Selected box, by the cards on screen alone:
-// ↑ and ↓ to the nearest card on the next row up or down, ←/→ along the
-// row. A move with nowhere to go is null.
+// The target of an arrow key for the Selected box, from only the cards on the
+// screen. ↑ and ↓ go to the nearest card on the next row up or down. ←/→ go
+// along the row. A move with no target is null.
 
 import type { Box } from './emit';
 
 export type Step = 'up' | 'down' | 'left' | 'right';
 
-// Two boxes this close in a coordinate are level in it.
+// Two boxes that are this close in a coordinate are level in it.
 const LEVEL_PX = 0.5;
 
 export function stepFrom(boxes: Box[], from: string, step: Step) {
@@ -26,8 +26,9 @@ export function stepFrom(boxes: Box[], from: string, step: Step) {
   );
 }
 
-// Horizontally nearest to `x`; a tie goes to the left box, so one centred
-// under a couple goes to the husband.
+// The box that is horizontally nearest to `x`. An equal distance goes to the
+// left box. So from a card in the centre under a couple, it goes to the
+// husband.
 function nearest(boxes: Box[], x: number) {
   let best: Box | null = null;
   for (const b of boxes) {
@@ -41,7 +42,8 @@ function nearest(boxes: Box[], x: number) {
   return best;
 }
 
-// The next box on `at`'s row, `dir` of it in drawn order; rows don't wrap.
+// The next box on the row of `at`, in the direction `dir`, in draw order. Rows
+// do not wrap.
 function alongRow(boxes: Box[], at: Box, dir: -1 | 1) {
   const row = boxes
     .filter((b) => Math.abs(b.pos.y - at.pos.y) <= LEVEL_PX)

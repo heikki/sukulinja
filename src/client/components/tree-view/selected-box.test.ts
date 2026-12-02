@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test';
 import type { Box, EmitOutput } from './emit';
 import { SelectedBox } from './selected-box';
 
-// Father 1 and mother 2 over their child 3; 3 is drawn a second time,
-// apart, as under pedigree collapse.
+// Father 1 and mother 2 over their child 3. Person 3 draws a second time at
+// another place, as under pedigree collapse.
 const BOXES: Box[] = [
   { key: 'r/p1', personId: 1, pos: { x: 0, y: -200 } },
   { key: 'r/p2', personId: 2, pos: { x: 100, y: -200 } },
@@ -43,7 +43,7 @@ test('keeps its box while the chart still draws it as the Selected person', () =
   ring.pick('r/x/p3');
   ring.drawn(CHART, 3, first);
   expect(ring.box?.key).toBe('r/x/p3');
-  // Someone else selected moves the ring to them.
+  // The selection of another person moves the ring to them.
   ring.drawn(CHART, 1, first);
   expect(ring.box?.key).toBe('r/p1');
 });
@@ -53,7 +53,7 @@ test('a step moves the ring at once and selects its person once the keys pause',
   ring.drawn(CHART, 3, first);
   expect(ring.step('up')?.key).toBe('r/p1');
   expect(ring.step('right')?.key).toBe('r/p2');
-  // Drawn again before the pause, the ring stays ahead of the selection.
+  // A draw before the pause keeps the ring ahead of the selection.
   ring.drawn(CHART, 3, first);
   expect(ring.box?.key).toBe('r/p2');
   expect(selected).toEqual([]);

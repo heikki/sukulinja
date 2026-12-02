@@ -71,38 +71,39 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ type: Number, reflect: true }) gen = preferredGenerations();
-  // The dataset's name, for the Settings popover's way back to the chooser.
+  // The name of the dataset, for the link of the Settings popover back to the
+  // chooser.
   @property({ attribute: false }) datasetName: string | null = null;
 
-  // Open or closed as it was last left, from its own header or rail.
+  // Open or closed, as at the last visit. Its header or rail changes it.
   @state() private details = detailsOpen();
   @state() private detailsWidth = detailsWidth();
   @state() private menu: CardMenu | null = null;
   private readonly viewerMemory = new ViewerMemory();
 
-  // Captured during render so the viewport port can resolve chart-local
-  // coords to canvas pixels using the same extents the SVG was sized to.
+  // The render records this. So the viewport port can change chart-local
+  // coordinates to canvas pixels with the same extents as the SVG.
   private chartExtents: Extents | null = null;
   private chartComfort: Comfort | null = null;
-  // Who the chart draws, so selecting anyone else rebuilds it around them,
-  // and which of their cards is ringed.
+  // The people of the chart, so the selection of another person builds the
+  // chart again around them. Also the card with the ring.
   private readonly ring = new SelectedBox({
     select: (id) => {
       this.state.chart.step(id);
     }
   });
-  // Root as last drawn, to tell a Relayout from the first chart.
+  // Root of the last draw, to separate a Relayout from the first chart.
   private drawnRoot: number | null = null;
   private detach: (() => void) | null = null;
 
-  // Sticky flag: once the user has expressed a zoom (URL-supplied or
-  // settled-after-gesture), the URL keeps emitting `zoom` even if it happens
-  // to equal the auto-fit value. Avoids equality-comparing floats against
-  // canvas-derived defaults.
+  // A sticky flag. After the user sets a zoom (from the URL or after a
+  // gesture), the URL keeps `zoom`, also when it equals the auto-fit value.
+  // This prevents an equality test of floats against defaults from the canvas.
   private hasUserZoom = false;
   private hasUserPan = false;
 
-  // Avatars crop in-browser off-render; repaint when each lands. See avatar-cache.
+  // The browser crops avatars outside the render. The chart repaints when each
+  // is ready. See avatar-cache.
   private avatarUnsub: (() => void) | null = null;
 
   private readonly viewport = new ViewportController(
@@ -137,7 +138,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     camera: () => this.viewport.takeNudgeShift()
   });
 
-  // What the chart store moves: the viewport and the URL.
+  // The items that the chart store moves: the viewport and the URL.
   private readonly chartView: ChartView = {
     draws: (id) => this.ring.copiesOf(id).length > 0,
     drawn: () => this.ring.people(),
@@ -145,12 +146,12 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       const copies = this.ring.copiesOf(id);
       const cards = at ?? copies.map((b) => b.pos);
       const shown = this.viewport.showCard(cards, cardHalf, 0, SLIDE_MS);
-      // A click has picked its box already.
+      // A click already picked its box.
       if (at === null) this.ring.pick(copies[shown ?? 0]?.key ?? null);
     },
     rerooting: (pin) => {
-      // No pin from a click puts the new Root at the canvas centre, so it
-      // doesn't land at the last one's stale offset.
+      // Without a pin from a click, the new Root goes to the canvas centre. So
+      // it does not go to the old offset of the last Root.
       this.viewport.beginReroot(pin ?? this.canvasCenter(), { nudge: true });
     },
     writeUrl: (push) => {
@@ -158,9 +159,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
         this.writeUrl();
         return;
       }
-      // Two-step: push carries root+zoom only. The pin lands in updated()
-      // and onSettle's writeUrl follows up with a replaceState that adds
-      // pan.
+      // Two steps. push has only root and zoom. The pin applies in updated().
+      // Then writeUrl of onSettle adds pan with a replaceState.
       history.pushState(
         null,
         '',
@@ -172,7 +172,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       );
       reportView();
     },
-    // Drawing reads the people afresh, and the ring learns who's drawn.
+    // The draw reads the people again, and the ring gets the drawn people.
     redrawn: async () => {
       await this.updateComplete;
     }
@@ -200,8 +200,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     this.detach = null;
   }
 
-  // Back or forward waits on a change pending in the Scan viewer; editing
-  // on puts the URL back.
+  // Back or forward waits for a pending change in the Scan viewer. A continued
+  // edit puts the URL back.
   private readonly onHashChange = () => {
     this.ring.cancel();
     const back =
@@ -212,17 +212,17 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     reportView();
   };
 
-  // The URL's view, its pan and zoom restored as the chart moves; with a
-  // stored pan, the deferred restore is authoritative.
+  // The view of the URL. Its pan and zoom come back as the chart moves. With a
+  // stored pan, the deferred restore has priority.
   private readonly followHash = () => {
     const parsed = parseHashView(location.hash, URL_BOUNDS);
     this.restoreViewportFromHash(parsed);
     return urlView(parsed);
   };
 
-  // The URL's view on arriving, its zoom and pan applied before the chart
-  // is first pinned, so chart (0,0) lands at canvas center using the
-  // URL-supplied zoom, not the default 1.
+  // The view of the URL at the arrival. Its zoom and pan apply before the first
+  // pin of the chart. So chart (0,0) goes to the canvas centre with the zoom of
+  // the URL, not with the default 1.
   private readonly arrive = () => {
     const parsed = parseHashView(location.hash, URL_BOUNDS);
     if (parsed.zoom !== null) {
@@ -236,11 +236,11 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     return urlView(parsed);
   };
 
-  // Defer the URL's pan/zoom to updated() (applyPendingViewport) rather than
-  // mutating the viewport now: the Transition captures its FLIP "First" through
-  // the live pan/scale in willUpdate, so an eager change would snapshot the new
-  // viewport and flatten the slide. The click path defers the same way via the
-  // pending pin, so a back/forward root change animates like a click.
+  // Defers the pan and zoom of the URL to updated() (applyPendingViewport), and
+  // does not change the viewport now. The Transition records its FLIP "First"
+  // through the live pan and scale in willUpdate. An early change would record
+  // the new viewport and remove the slide. A click also defers through the
+  // pending pin. So a back or forward change of Root animates as a click does.
   private restoreViewportFromHash(parsed: ParsedView) {
     const nextZoom =
       parsed.zoom !== null && parsed.zoom !== this.viewport.scale
@@ -251,12 +251,13 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     this.viewport.restoreViewportDeferred(parsed.pan, nextZoom);
   }
 
-  // The chart's keys, whenever nothing that keeps its own is open.
+  // The keys of the chart, when no element with its own keys is open.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (this.keysElsewhere()) return;
     const key = chartKeyFrom(e);
     if (key === null) return;
-    // Handled even where it goes nowhere, so WebKit doesn't beep.
+    // The chart handles the key also when it has no target, so WebKit does not
+    // beep.
     e.preventDefault();
     this.press(key);
   };
@@ -284,8 +285,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The ringed card glided clear of the dock opening, in step with its
-  // slide, as it would be off-screen under it.
+  // Glides the card with the ring away from the opening dock, together with its
+  // slide. Else the card would be under the dock, off the screen.
   private showRingedBeside() {
     const box = this.ring.box;
     if (box === undefined) return;
@@ -301,28 +302,28 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   override willUpdate(changed: PropertyValues) {
-    // Gen change rebuilds the chart with different extents, which would drift
-    // Root on screen since chart (0,0) is mapped through extents.min.
-    // Capture Root's current screen pixel so the post-rebuild pin keeps it
-    // put.
+    // A change of Generations builds the chart again with different extents.
+    // Root would move on the screen, because chart (0,0) maps through
+    // extents.min. So this records the current screen pixel of Root, and the
+    // pin after the build keeps it in place.
     if (
       changed.has('gen') &&
       this.viewport.panReady &&
       !this.viewport.hasPendingViewport
     ) {
-      // Silent: the Generations handler writes the URL itself once the change
-      // has landed.
+      // Silent. The Generations handler writes the URL itself after the change
+      // applies.
       this.viewport.beginReroot(this.viewport.chartToScreen({ x: 0, y: 0 }), {
         silent: true
       });
     }
-    // A Root or Generation Relayout snapshots the on-screen chart first, so
-    // the Transition can animate from it: a Generation limit change keeps
-    // the chart rooted (matched by unique key), any root change re-roots
-    // (matched by personId/baseKey). The very first root has no previous
-    // chart to move from. The DOM and viewport still reflect the old chart
-    // here (render commits in update(), the pin lands in updated()), so the
-    // capture maps through the old pan/extents.
+    // A Root or Generation Relayout first records the chart on the screen, so
+    // the Transition can animate from it. A change of the Generation limit
+    // keeps the same Root, and matches by unique key. A change of Root matches
+    // by personId or baseKey. The first Root has no earlier chart. Here the DOM
+    // and viewport still show the old chart, because the render commits in
+    // update() and the pin applies in updated(). So the capture maps through
+    // the old pan and extents.
     const root = this.rootId;
     const rerooted = root !== this.drawnRoot;
     const firstRoot = rerooted && this.drawnRoot === null;
@@ -337,11 +338,12 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     this.viewerMemory.chartDrawn(this.state);
     this.viewport.attachCanvas(this.queryCanvas());
     this.viewport.ensureInitialPan();
-    // A pending viewport mutation (the click pin, or a back/forward pan/zoom
-    // restore) shifts pan to land the new layout; playing the Move before it lands
-    // would offset every card by that delta. Applying it here schedules one more
-    // render, so defer the move to that next updated() (deferred === false) where
-    // the viewport is final. settle() no-ops when there is no captured move.
+    // A pending viewport change (the click pin, or a restore of pan and zoom by
+    // back or forward) moves the pan for the new layout. A Move before that
+    // change would offset every card by that delta. The change here starts one
+    // more render. So the Move waits for the next updated() (deferred ===
+    // false), where the viewport is final. settle() does nothing when there is
+    // no recorded move.
     const deferred = this.viewport.hasPendingViewport;
     this.viewport.applyPendingViewport();
     if (!deferred) this.transition.settle();
@@ -365,7 +367,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     return this.state.chart.root.get();
   }
 
-  // The persons and families the chart reads.
+  // The persons and families of the chart.
   private get indices() {
     return { ...this.state.chart.people.get(), levels: this.gen };
   }
@@ -389,9 +391,9 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // Search, the lists (Volumes, Photos, Reminders, Changes) and Settings,
-  // floating over the chart's top-right corner, and over the Scan viewer's
-  // row while it covers the chart.
+  // Search, the lists (Volumes, Photos, Reminders, Changes) and Settings. They
+  // float over the top-right corner of the chart, and over the row of the Scan
+  // viewer while it covers the chart.
   private renderCorner() {
     return html`
       <div class="corner">
@@ -407,8 +409,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
           .datasetName=${this.datasetName}
           @generations-change=${async (e: GenerationsChangeEvent) => {
             this.gen = e.detail;
-            // Wait for the silent gen-change pin to land in updated() before
-            // snapshotting pan into the URL.
+            // Waits for the silent pin of the Generations change in updated(),
+            // before it writes the pan into the URL.
             await this.updateComplete;
             this.writeUrl();
           }}
@@ -417,9 +419,9 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  // Whom the dock shows: the person whose details the panel has, so the
-  // header changes with the panel rather than before it; the Selected
-  // person until any arrive, or when theirs couldn't load.
+  // The person of the dock: the person of the details in the panel. So the
+  // header changes with the panel, not before it. Until details come, or after
+  // a failed load, it is the Selected person.
   private dockPerson() {
     const id = this.selectedId;
     const selected = id === null ? undefined : this.persons.get(id);
@@ -459,9 +461,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  // Over the chart while one shows a source, an Image or a Photo; both
-  // belong to the Selected person (ADR-0011), and only one is open at a
-  // time.
+  // The viewers over the chart, while one shows a source, an Image or a Photo.
+  // Both belong to the Selected person (ADR-0011). Only one is open at a time.
   private renderViewer() {
     if (this.state.viewer.opened.get() !== null) {
       return html`<sl-scan-viewer></sl-scan-viewer>`;
@@ -479,9 +480,10 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     const vbW = max.x - min.x + SVG_MARGIN_PX * 2;
     const vbH = max.y - min.y + SVG_MARGIN_PX * 2;
     const { pan, scale, panReady, dragging } = this.viewport;
-    // Hand the painted chart to the Transition so the next relayout can read
-    // each card's and edge's old spot before it is replaced. Which items fade in
-    // is the Transition's call, made once the relayout's pin has settled.
+    // Gives the painted chart to the Transition. So the next relayout can read
+    // the old position of each card and edge before the replacement. The
+    // Transition chooses the items that fade in, after the pin of the relayout
+    // settles.
     if (panReady) this.transition.retainChart(chart);
     const enteringKeys = this.transition.enteringBoxKeys;
     const movingKeys = this.transition.movingKeys;
@@ -539,7 +541,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
                         },
                         {
                           click: (e: MouseEvent) => {
-                            // A Ctrl-click is the Mac's right-click.
+                            // A Ctrl-click is the right-click of the Mac.
                             if (this.viewport.dragMoved || e.ctrlKey) return;
                             if (this.ring.isRinged(b)) return;
                             this.ring.pick(b.key);
@@ -560,9 +562,10 @@ class TreeViewElement extends SignalWatcher(LitElement) {
           .menu=${this.menu}
           .rootId=${this.rootId}
           @make-root=${(e: CustomEvent<CardMenu>) => {
-            // The card's person's pin is where their card is drawn, from
-            // layout coords: label widths vary by name length and would
-            // drift it across back-and-forth re-roots.
+            // The pin of the person of the card is the draw location of their
+            // card, from layout coordinates. Label widths change with the
+            // length of the name. They would move it across many re-roots back
+            // and forth.
             this.state.chart.makeRoot(
               e.detail.personId,
               this.viewport.chartToScreen(e.detail.pos)
@@ -577,8 +580,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    // The corner renders through the loading and empty states too, so the
-    // way back to the chooser (in Settings) is always there.
+    // The corner also renders during the loading and empty states. So the link
+    // back to the chooser (in Settings) is always there.
     return html`${this.renderBody()}${this.renderCorner()}`;
   }
 

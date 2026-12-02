@@ -28,8 +28,8 @@ import './copy-dataset';
 import type { Point } from './emit';
 import { formatName } from './renderer';
 
-// Whether the person can be deleted: not the last one, and not cutting
-// the tree in two (tree-cut.ts), which isn't offered at all.
+// True when a delete of the person is possible. The person must not be the last
+// person, and the delete must not cut the tree in two (tree-cut.ts).
 function deletable(
   personId: number,
   people: { persons: Map<number, unknown>; families: readonly FamilyRow[] }
@@ -37,16 +37,16 @@ function deletable(
   return people.persons.size > 1 && !deleteCuts(people.families, personId);
 }
 
-// A card's menu, opened by a right-click: where in the canvas, and for
-// whom, drawn at `pos` in the chart.
+// The menu of a card, after a right-click: its location in the canvas and its
+// person. It draws at `pos` in the chart.
 export interface CardMenu {
   at: Point;
   personId: number;
   pos: Point;
 }
 
-// The menu a right-click on `box`'s card opens, in the canvas it's in, in
-// place of WebKit's own.
+// The menu of a right-click on the card of `box`, in its canvas, in place of
+// the WebKit menu.
 export function cardMenuAt(
   e: MouseEvent,
   box: { personId: number; pos: Point }
@@ -59,14 +59,17 @@ export function cardMenuAt(
   return { at, personId: box.personId, pos: box.pos };
 }
 
-// What a card's menu offers, under its person's name: making them Root,
-// unless they are, which it asks the chart for with `make-root`; writing a
-// Reminder about them; adding a relative of theirs, as `addableRelations`
-// allows, whose form opens in a modal; and taking them out of a
-// family, as `unlinkings` allows; moving them to another, as `movings`
-// offers; copying everyone the chart draws as a new dataset, named first;
-// and deleting them, asked first. Asks to
-// `close` once done with.
+// The items of the menu of a card, under the name of its person:
+//
+// - Make Root, unless they are Root. It sends `make-root` to the chart.
+// - A Reminder about them.
+// - A new relative, as `addableRelations` allows. Its form opens in a modal.
+// - A removal from a family, as `unlinkings` allows.
+// - A move to another family, as `movings` allows.
+// - A copy of all people of the chart as a new dataset, with a name first.
+// - The delete of the person, with a question first.
+//
+// It sends `close` at the end.
 @customElement('sl-card-menu')
 class CardMenuElement extends SignalWatcher(LitElement) {
   static override styles = css`
@@ -80,16 +83,17 @@ class CardMenuElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) menu: CardMenu | null = null;
   @property({ attribute: false }) rootId: number | null = null;
 
-  // The relation a new person is being added as, once picked.
+  // The relation of the new person, after the pick.
   @state() private adding: Relation | null = null;
-  // Moving them out of a family, once picked: the form for where to.
+  // The move out of a family, after the pick: the form for the target.
   @state() private moving: Moving | null = null;
-  // Deleting them, once picked: the dialog asking first.
+  // The delete, after the pick: the dialog with the question.
   @state() private deleting = false;
-  // Copying the chart as a new dataset, once picked: the dialog naming it.
+  // The copy of the chart as a new dataset, after the pick: the dialog for its
+  // name.
   @state() private copying = false;
-  // Taking them out of a family, once picked; why it was refused, if it
-  // was, shown in the menu's place.
+  // The removal from a family, after the pick. A refusal shows its reason in
+  // place of the menu.
   @state() private unlinking: { refused: string | null } | null = null;
 
   override willUpdate(changed: Map<string, unknown>) {
@@ -137,7 +141,7 @@ class CardMenuElement extends SignalWatcher(LitElement) {
       {
         label: 'Add reminder…',
         run: () => {
-          // On the person alone, written in the Reminders list.
+          // A Reminder on only the person. The Reminders list holds its form.
           this.state.reminders.draft({
             person: { personId: menu.personId, header: name },
             image: null
@@ -232,8 +236,8 @@ class CardMenuElement extends SignalWatcher(LitElement) {
         .heading=${name}
         .at=${menu.at}
         @close=${() => {
-          // The menu closes before its choice runs: a relation picked
-          // opens its form instead.
+          // The menu closes before its choice runs. A picked relation opens its
+          // form instead.
           queueMicrotask(() => {
             if (
               this.adding === null &&

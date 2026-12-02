@@ -1,4 +1,4 @@
-// Where the chart should keep Root in view, from its boxes.
+// The area where the chart must keep Root visible, from its boxes.
 
 import type { FamilyRow } from '@/common/types';
 
@@ -22,10 +22,10 @@ function boundsOf(boxes: Box[]): Extents {
   };
 }
 
-// Comfort region: the Root row plus the Parent row (or Root's row alone), from
-// the chart's boxes. Its cores, most preferred first: Root and their spouses
-// with every descendant below, then Root and their spouses alone. Root sits
-// at chart y = 0.
+// The comfort region: the Root row and the Parent row (or only the row of
+// Root), from the boxes of the chart. Its cores, most preferred first: Root and
+// their spouses with every descendant below, then only Root and their spouses.
+// Root is at chart y = 0.
 export function comfortOf(
   boxes: Box[],
   coreIds: ReadonlySet<number>
@@ -40,7 +40,7 @@ export function comfortOf(
   return { region, cores: [boundsOf(family), boundsOf(couple)] };
 }
 
-// Root and every spouse they have, of their spouse Families.
+// Root and every spouse of their spouse Families.
 export function coreIds(rootId: number, spouseFams: FamilyRow[]) {
   const ids = new Set([rootId]);
   for (const fam of spouseFams) {

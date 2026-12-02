@@ -1,5 +1,6 @@
-// Parent row — chart-root parent FN and the depth-1 lateral ring (ADR-0002):
-// Aunts/Uncles, Step-fam fan, Half-siblings, BloodlineFootprint clearance.
+// The Parent row: the chart-root parent FN and the depth-1 lateral ring
+// (ADR-0002). This is the Aunts/Uncles, the Step-fam fan, the Half-siblings and
+// the BloodlineFootprint clearance.
 
 import type { FamilyRow } from '@/common/types';
 
@@ -31,9 +32,9 @@ export function buildParentRow(
   }
 
   const rootRow = packRootRow(parentFam, rootNode, siblingNodes, ix);
-  // Centre the parent Tie/Drop on the Root sibship's Bar, not over Root's
-  // column: Root stays pinned at chart 0 while the parents (and the ancestor
-  // pyramids stacked on them) shift to sit above the middle of the row.
+  // Puts the parent Tie and Drop at the centre of the Bar of the Root sibship,
+  // not over the column of Root. Root stays at chart 0. The parents, and the
+  // ancestor pyramids on them, move to the middle of the row.
   const sibCenter = rootRow.packed.barMid + rootRow.rootShift;
   const footprint = computeBloodlineFootprint(
     parentFam,
@@ -42,8 +43,9 @@ export function buildParentRow(
     ix
   );
 
-  // Each parent's ancestor pyramid collapses toward center when the other parent
-  // has no ancestry to counterweight it (the lopsided-ancestry case, ADR-0001).
+  // The ancestor pyramid of each parent collapses toward the centre when the
+  // other parent has no ancestry to balance it. This is the lopsided-ancestry
+  // case (ADR-0001).
   const fatherHasAnc = hasKnownAncestry(parentFam.husband_id, ix);
   const motherHasAnc = hasKnownAncestry(parentFam.wife_id, ix);
 
@@ -75,7 +77,7 @@ export function buildParentRow(
   });
 }
 
-// Birth-order packing, shifted so Root lands at family-local 0.
+// Birth-order packing, with a shift that puts Root at family-local 0.
 function packRootRow(
   parentFam: FamilyRow,
   rootNode: PersonNode,
@@ -105,9 +107,9 @@ function packRootRow(
 // Bloodline footprint
 // ─────────────────────────────────────────────────────────────────────────
 
-// Fa/Mo chart-X and the leftmost/rightmost reach of {root row sibship,
-// Fa box, Mo box}. Aunts/Uncles and Step-fam fans must clear the outer
-// edges. Root is pinned at chart X = 0.
+// The chart X of Fa and Mo, and the leftmost and rightmost reach of the root
+// row sibship, the Fa box and the Mo box. The Aunts/Uncles and the Step-fam
+// fans must clear the outer edges. Root stays at chart X = 0.
 class BloodlineFootprint {
   constructor(
     private readonly fatherChartX: number,
@@ -132,8 +134,8 @@ function computeBloodlineFootprint(
 ): BloodlineFootprint {
   const fatherPresent = isPersonKnown(parentFam.husband_id, ix);
   const motherPresent = isPersonKnown(parentFam.wife_id, ix);
-  // Parents are one couple-pitch apart when both present, sitting either side
-  // of the sibship midpoint; a lone parent lands on it.
+  // Two parents are one couple-pitch apart, one on each side of the sibship
+  // midpoint. A lone parent is on the midpoint.
   const sep = fatherPresent && motherPresent ? couplePitch(ix) : 0;
   const fatherChartX = sibCenter - sep / 2;
   const motherChartX = sibCenter + sep / 2;
@@ -194,8 +196,9 @@ function buildAncestorPersonAtParentRow(
   );
 }
 
-// Aunts/Uncles must clear the footprint outer edge (root row may reach past
-// the parent's box, esp. with descendants) plus the Step-fam fan reservation.
+// The Aunts/Uncles must clear the outer edge of the footprint and the space of
+// the Step-fam fan. The root row can reach past the box of the parent,
+// especially with descendants.
 function computeAuntShift(
   parentId: number,
   bloodlineFamId: number,
@@ -206,7 +209,8 @@ function computeAuntShift(
   const stepFams = measureStepFamsExtent(parentId, bloodlineFamId, ix);
   const parentChartX = footprint.parentChartX(side);
   const outerEdge = footprint.outerEdge(side);
-  // Parent's box edge on `side` is half a slot outside parentChartX.
+  // The edge of the box of the parent on `side` is half a slot outside
+  // parentChartX.
   const extentPastBox =
     side === 'left'
       ? Math.max(0, parentChartX - 0.5 - outerEdge)
@@ -214,9 +218,10 @@ function computeAuntShift(
   return extentPastBox + stepFams;
 }
 
-// Bloodline kid at the inward end; Aunts/Uncles fan outward in birth order,
-// past the step-fam reservation so step-spouses + Root's Half-siblings fit
-// between bloodline parent and Aunts/Uncles. See GLOSSARY.md.
+// The bloodline kid is at the inner end. The Aunts/Uncles fan outward in birth
+// order, past the space of the step-fams. So the step-spouses and the
+// Half-siblings of Root fit between the bloodline parent and the Aunts/Uncles.
+// See GLOSSARY.md.
 function buildChildhoodKids(
   bloodlineId: number,
   gpFam: FamilyRow,
@@ -235,7 +240,8 @@ function buildChildhoodKids(
 
   const auntNodes = auntIds.map((sid) => new PersonNode(sid, null, [], null));
   const fanLeft = side === 'left';
-  // `null` = bloodline slot — rendered upstream but still packed for width.
+  // `null` is the bloodline slot. It renders upstream, but the packing still
+  // counts its width.
   const ordered: Array<PersonNode | null> = fanLeft
     ? [...auntNodes, null]
     : [null, ...auntNodes];
@@ -299,8 +305,8 @@ function buildStepFamFan(
   return { marriages, bloodlineIdx };
 }
 
-// Bloodline marriage's chronological neighbours land closest to the parent;
-// progressively-distant marriages fan further out.
+// The chronological neighbours of the bloodline marriage are closest to the
+// parent. Marriages that are further away in time fan further out.
 function nonBloodlineFanOrder(n: number, bloodlineIdx: number): number[] {
   const out: number[] = [];
   for (let step = 1; step < n; step += 1) {
@@ -326,9 +332,9 @@ function buildSidedStepFam(
   );
   const halfSibExtents = stepFamSpouseExtents(kidNodes.length);
 
-  // xSpouse is in the parent PersonNode's local frame; chart-X of the
-  // step-spouse = parentChartX + xSpouse. No explicit gap: adjacent slot
-  // footprints share their half-gap padding.
+  // xSpouse is in the local frame of the parent PersonNode. The chart X of the
+  // step-spouse is parentChartX + xSpouse. There is no explicit gap, because
+  // adjacent slot footprints share their half-gap padding.
   const xSpouse =
     side === 'right'
       ? outerEdge - parentChartX + halfSibExtents.left
@@ -354,8 +360,8 @@ function buildSidedStepFam(
   return { familyNode, newOuter };
 }
 
-// Symmetric half-width in slot units: at least one box (= 1 slot), wider
-// if the half-sib row demands (each kid is a 1-slot footprint).
+// The symmetric half-width in slot units. It is at least one box (1 slot), and
+// wider when the half-sib row needs it. Each kid is a footprint of 1 slot.
 function stepFamSpouseExtents(kidCount: number): Extents {
   const half = Math.max(0.5, kidCount / 2);
   return { left: half, right: half };
@@ -372,8 +378,8 @@ function measureStepFamsExtent(
     if (fam.id === bloodlineFamId) continue;
     if (!isMeaningfulSpouseFam(fam, personId, ix)) continue;
     const extents = stepFamSpouseExtents(presentChildren(fam, ix).length);
-    // No +gap: each step-fam contributes a slot footprint whose padding
-    // is implicit; adjacent step-fams share their half-gap padding.
+    // There is no added gap. Each step-fam gives a slot footprint with implicit
+    // padding. Adjacent step-fams share their half-gap padding.
     total += extents.left + extents.right;
   }
   return total;

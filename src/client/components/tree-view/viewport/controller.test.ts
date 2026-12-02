@@ -79,7 +79,8 @@ const RECT: DOMRect = {
   toJSON: () => ({})
 };
 
-// Bun has no DOM by default; stub the minimum the controller touches.
+// Bun has no DOM by default. These stubs give the minimum that the controller
+// uses.
 
 let mockNow = 0;
 let rafCallbacks: FrameRequestCallback[] = [];
@@ -98,8 +99,8 @@ class FakeElement {
   }
 }
 
-// attachCanvas observes the canvas; the hold it drives is covered in
-// controller-hold.test.ts.
+// attachCanvas observes the canvas. controller-hold.test.ts tests the hold that
+// it drives.
 class FakeResizeObserver {
   observed = 0;
   observe() {
@@ -247,12 +248,12 @@ describe('momentum sample window', () => {
     controller.onMouseDown(mouse(0, 0));
     mockNow = 1010;
     controller.onMouseMove(mouse(10, 0));
-    // Slow middle samples — would dilute velocity if averaged in.
+    // Slow middle samples. They would reduce the velocity in an average.
     mockNow = 1110;
     controller.onMouseMove(mouse(11, 0));
     mockNow = 1210;
     controller.onMouseMove(mouse(12, 0));
-    // Fast final flick, short of the canvas's edge so it coasts freely.
+    // A fast final flick, before the edge of the canvas, so it coasts freely.
     mockNow = 1211;
     controller.onMouseMove(mouse(22, 0));
     const panBeforeMomentum = { ...controller.pan };
@@ -260,7 +261,8 @@ describe('momentum sample window', () => {
     expect(rafCallbacks.length).toBe(1);
     mockNow += 16;
     flushRaf();
-    // v = (22-12)/(1211-1210) = 10 px/ms; first 16ms tick = 160 px pre-decay.
+    // v = (22-12)/(1211-1210) = 10 px/ms. The first 16ms tick is 160 px before
+    // the decay.
     expect(controller.pan.x - panBeforeMomentum.x).toBeCloseTo(160, 0);
     expect(controller.pan.y - panBeforeMomentum.y).toBeCloseTo(0, 6);
   });
@@ -316,13 +318,13 @@ describe('beginReroot + applyPendingPin', () => {
 });
 
 describe('re-root nudge', () => {
-  // vbo = chart min - 24. Root row is chart y 0; the region is it plus the
-  // parent row above.
+  // vbo = chart min - 24. The Root row is at chart y 0. The region is the Root
+  // row and the parent row above.
   const REGION: Extents = {
     min: { x: -100, y: -140 },
     max: { x: 100, y: 70 }
   };
-  // Root alone: the core of a Root with no spouses.
+  // Only Root: the core of a Root with no spouses.
   const ROOT_BOX: Extents = {
     min: { x: -55, y: -70 },
     max: { x: 55, y: 70 }
@@ -340,10 +342,10 @@ describe('re-root nudge', () => {
     const { controller, measurements } = setup(TALL);
     measurements.comfortData = { region: REGION, cores: [ROOT_BOX] };
     controller.ensureInitialPan();
-    // Pin Root near the top edge: the parent row would clip.
+    // Pins Root near the top edge, where the parent row would clip.
     controller.beginReroot({ x: 400, y: 60 }, { nudge: true });
     controller.applyPendingViewport();
-    // 210 chart px tall in a 600 px canvas: centred leaves 195 px above.
+    // 210 chart px tall in a 600 px canvas. In the centre, it has 195 px above.
     expect(controller.chartToScreen(REGION.min)?.y).toBeCloseTo(195);
   });
 
@@ -353,7 +355,8 @@ describe('re-root nudge', () => {
     controller.ensureInitialPan();
     controller.beginReroot({ x: 400, y: 300 }, { nudge: true });
     controller.applyPendingViewport();
-    // Nothing below Root row: its bottom edge settles on the bottom margin.
+    // Nothing is below the Root row, so its bottom edge stops at the bottom
+    // margin.
     expect(controller.chartToScreen(ENDS_BELOW_ROOT.max)?.y).toBeCloseTo(576);
   });
 
@@ -370,8 +373,8 @@ describe('re-root nudge', () => {
   });
 
   test('keeps a spouse on screen when the Root row is far too wide', () => {
-    // A row thousands of px wide: centring Root alone would push a spouse 600
-    // px to its left off the 800 px canvas, though the pair fits.
+    // A row thousands of px wide. With only Root in the centre, a spouse 600 px
+    // to its left would be off the 800 px canvas, but the pair fits.
     const wide: Extents = {
       min: { x: -4000, y: -1000 },
       max: { x: 1000, y: 1000 }
@@ -406,7 +409,7 @@ describe('restoreViewportDeferred + applyPendingViewport', () => {
     const scaleBefore = controller.scale;
 
     controller.restoreViewportDeferred({ x: 123, y: -45 }, 1.5);
-    // Deferred: nothing moves yet, but the pending state gates the Move.
+    // Deferred. Nothing moves yet, but the pending state stops the Move.
     expect(controller.pan).toEqual(panBefore);
     expect(controller.scale).toBe(scaleBefore);
     expect(controller.hasPendingViewport).toBe(true);
@@ -435,8 +438,8 @@ describe('restoreViewportDeferred + applyPendingViewport', () => {
 
 describe('wheel zoom', () => {
   test('zooms toward cursor; pan/scale match zoomAt contract', () => {
-    // A chart larger than the canvas, so it fills it and zooming in turns
-    // about the cursor.
+    // A chart larger than the canvas. So it fills the canvas, and a zoom in
+    // turns about the cursor.
     const big: Extents = {
       min: { x: -500, y: -400 },
       max: { x: 500, y: 400 }
@@ -445,7 +448,8 @@ describe('wheel zoom', () => {
     controller.ensureInitialPan();
     controller.attachCanvas(fakeCanvas());
     const cursor = { x: 600, y: 400 };
-    // chart point currently under cursor — must remain under cursor after zoom.
+    // The chart point under the cursor must stay under the cursor after the
+    // zoom.
     const cursorChart = {
       x: (cursor.x - controller.pan.x) / controller.scale + big.min.x - 24,
       y: (cursor.y - controller.pan.y) / controller.scale + big.min.y - 24
@@ -528,7 +532,8 @@ describe('initial pan', () => {
       cores: [{ min: { x: -55, y: -70 }, max: { x: 55, y: 70 } }]
     };
     controller.ensureInitialPan();
-    // Nothing below Root row: its bottom edge settles on the bottom margin.
+    // Nothing is below the Root row, so its bottom edge stops at the bottom
+    // margin.
     expect(controller.chartToScreen(chart.max)?.y).toBeCloseTo(576);
   });
 
@@ -556,7 +561,8 @@ describe('interactions', () => {
     controller.onMouseMove(mouse(20, 0));
     expect(controller.dragging).toBe(true);
     controller.beginReroot({ x: 100, y: 100 });
-    // Mid-drag re-root should not abort the drag; only mouseup ends it.
+    // A re-root in the middle of a drag must not stop the drag. Only mouseup
+    // ends it.
     expect(controller.dragging).toBe(true);
     expect(controller.hasPendingPin).toBe(true);
   });

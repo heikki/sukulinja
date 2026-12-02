@@ -7,9 +7,9 @@ import { renderBox, renderEdge } from '../renderer';
 import type { TransitionController } from './controller';
 import type { Schedule } from './schedule';
 
-// Mirror the active Schedule's Enter/Leave timing into the CSS custom properties
-// the fade animations read (Move timing is applied JS-side). Set on .canvas so
-// it cascades into the svg's .node/.edge/.ghosts.
+// Copies the Enter and Leave timing of the active Schedule into the CSS custom
+// properties of the fade animations. The Move timing applies in JS. It is set
+// on .canvas, so it cascades into .node, .edge and .ghosts of the svg.
 export function scheduleVars(schedule: Schedule) {
   const { enter, leave } = schedule;
   return [
@@ -22,9 +22,9 @@ export function scheduleVars(schedule: Schedule) {
   ].join(';');
 }
 
-// Departing boxes/edges, drawn through the normal renderers so they look
-// identical to live cards, in a non-interactive overlay that holds each at its
-// last screen spot while it fades out.
+// Departing boxes and edges, drawn through the normal renderers, so they look
+// the same as live cards. They are in a non-interactive overlay that holds each
+// at its last screen position while it fades out.
 export function renderGhosts(
   leaving: TransitionController['leaving'],
   persons: Map<number, PersonRow>,
@@ -34,9 +34,9 @@ export function renderGhosts(
     return nothing;
   }
   const { x, y } = leaving.origin;
-  // A canvas-sized overlay under the chart: the ghosts sit at their last screen
-  // spot whatever the new chart's extents are. Chart 0,0 lands at the captured
-  // origin; the old scale keeps them at their old size.
+  // An overlay with the size of the canvas, under the chart. The ghosts stay at
+  // their last screen position for all extents of the new chart. Chart 0,0 goes
+  // to the recorded origin. The old scale keeps them at their old size.
   return svg`
     <svg class="ghost-layer">
       <g
@@ -58,13 +58,16 @@ export function renderGhosts(
   `;
 }
 
-// The order cards paint in. Entering cards render as a stable trailing block
-// the sort never reorders — reordering an SVG node restarts its CSS fade, so
-// a sorted entering card would flash each time a Move starts and ends. The
-// rest sort the sliders first (painted behind) so stationary cards stay on
-// top as movers pass under them; those carry no fade, and movers slide via
-// Web Animations, which survive a same-parent reorder. A stable sort keeps
-// each group's order otherwise.
+// The paint order of the cards.
+//
+// - Entering cards render as a stable block at the end, which the sort never
+//   changes. A new order of an SVG node starts its CSS fade again. So a sorted
+//   entering card would flash at each start and end of a Move.
+// - The other cards sort with the sliders first, painted behind. So stationary
+//   cards stay on top while movers go under them. These cards have no fade.
+//   Movers slide through Web Animations, which continue after a new order under
+//   the same parent.
+// - A stable sort keeps the order in each group.
 export function paintOrder<T extends { key: string }>(
   boxes: T[],
   moving: ReadonlySet<string>,

@@ -1,10 +1,10 @@
 import { css, svg } from 'lit';
 
 // The placeholder avatar for a person without a photo: a head-and-shoulders
-// bust drawn in a unit disc (radius 1 about the origin) and scaled to the
-// avatar. Each entry is one painted layer, back to front. Every path stays
-// inside the disc's bounding square, so the group's bounding box is the disc's
-// and clip-path: circle(50%) trims the shoulders to its edge.
+// bust in a unit disc (radius 1 about the origin), scaled to the avatar. Each
+// entry is one painted layer, back to front. Every path stays inside the
+// bounding square of the disc. So the bounding box of the group is the box of
+// the disc, and clip-path: circle(50%) cuts the shoulders at its edge.
 type Tone = 'skin' | 'shade' | 'clothing' | 'hair';
 type Layer = [Tone, string];
 
@@ -66,7 +66,7 @@ const MALE: Layer[] = [
   ]
 ];
 
-// Unknown sex is a flat outline: nothing about the person is drawn in.
+// Unknown sex is a flat outline, with no detail of the person.
 const UNKNOWN: Layer[] = [
   [
     'clothing',

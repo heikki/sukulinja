@@ -1,4 +1,4 @@
-// The re-root Nudge: the pan that keeps what matters of the chart on the
+// The re-root Nudge: the pan that keeps the important part of the chart on the
 // canvas. Pure geometry over the pan-zoom transform.
 
 import { chartToScreen } from '@/client/pan-zoom';
@@ -16,7 +16,7 @@ interface AxisSpan {
   anchor: number;
 }
 
-// The least extra shift that brings the span inside [margin, size - margin].
+// The smallest extra shift that moves the span inside [margin, size - margin].
 function pullInside(span: Span, shift: number, size: number, margin: number) {
   const low = span.low + shift;
   const high = span.high + shift;
@@ -25,10 +25,10 @@ function pullInside(span: Span, shift: number, size: number, margin: number) {
   return shift;
 }
 
-// Shift that keeps the region on screen. A region that clips is centred. One too
-// large to fit centres Root's anchor, then pulls the first core that fits back
-// inside the margins, so the clip falls on the rest of the row, not on the part
-// that matters most.
+// The shift that keeps the region on the screen. A region that clips goes to
+// the centre. For a region that is too large, the anchor of Root goes to the
+// centre. Then the first core that fits moves back inside the margins. So the
+// clip is on the rest of the row, not on the most important part.
 function regionShift(span: AxisSpan, size: number, margin: number) {
   const { region, cores, anchor } = span;
   const room = size - margin * 2;
@@ -41,8 +41,8 @@ function regionShift(span: AxisSpan, size: number, margin: number) {
   return size / 2 - (region.low + region.high) / 2;
 }
 
-// Pull the chart so its edge never leaves empty canvas on one side while the
-// other side is clipped.
+// Moves the chart, so its edge never leaves empty canvas on one side while the
+// other side clips.
 function coverShift(chart: Span, shift: number, size: number, margin: number) {
   const low = chart.low + shift;
   const high = chart.high + shift;
@@ -51,9 +51,10 @@ function coverShift(chart: Span, shift: number, size: number, margin: number) {
   return shift;
 }
 
-// One axis of the Nudge. A chart that fits inside [margin, size - margin] is
-// left alone unless an edge clips, then centred whole. A chart too large to fit
-// keeps its region on screen, then is covered so no empty canvas shows.
+// One axis of the Nudge. A chart that fits inside [margin, size - margin] does
+// not move, unless an edge clips. Then the whole chart goes to the centre. A
+// chart that is too large keeps its region on the screen, and then covers the
+// canvas, so no empty canvas shows.
 function nudgeAxis(pan: number, span: AxisSpan, size: number, margin: number) {
   const { chart } = span;
   if (chart.high - chart.low <= size - margin * 2) {
@@ -65,15 +66,17 @@ function nudgeAxis(pan: number, span: AxisSpan, size: number, margin: number) {
 }
 
 interface NudgeTarget {
-  // Chart-coord rectangle to keep on screen.
+  // The rectangle in chart coordinates to keep on the screen.
   region: Extents;
-  // The whole chart's extents, so the Nudge can avoid leaving the canvas empty
-  // on one side while the other side is clipped.
+  // The extents of the whole chart. So the Nudge does not leave the canvas
+  // empty on one side while the other side clips.
   chart: Extents;
-  // What to keep on screen first when the region is too large to fit an axis,
-  // most preferred first; the first that fits an axis is used.
+  // The areas to keep on the screen first, when the region is too large for an
+  // axis. The most preferred is first. The Nudge uses the first that fits an
+  // axis.
   cores: Extents[];
-  // Chart point kept centred on an axis the region is too large for.
+  // The chart point that stays in the centre on an axis where the region is too
+  // large.
   root: Point;
   viewBoxOrigin: Point;
   canvas: Viewport;
@@ -81,7 +84,7 @@ interface NudgeTarget {
 }
 
 // The pan that keeps the region, and as much of the chart as fits, on the
-// canvas, padded by marginPx. Scale is untouched.
+// canvas, with marginPx of padding. The scale does not change.
 export function nudgeIntoView(t: Transform, target: NudgeTarget): Point {
   const { region, chart, cores, root, viewBoxOrigin, canvas, marginPx } =
     target;

@@ -1,9 +1,10 @@
-// FamilyNode construction in two modes:
-//   buildCenteredFamily — both adults owned here, Tie at tieXLocal.
-//     Used for the chart-root parent FN and ancestor childhood Families.
-//   buildAnchoredFamily — one adult (anchorId) anchored at localX=0, spouse
-//     fans to placement.xSpouse. Used for Root's marriages, descendant
-//     marriages, and the parent-row Step-fam fan.
+// The construction of a FamilyNode, in two modes:
+//   buildCenteredFamily: this node owns both adults, with the Tie at
+//     tieXLocal. The chart-root parent FN and the childhood Families of
+//     ancestors use it.
+//   buildAnchoredFamily: one adult (anchorId) is at localX=0, and the
+//     spouse fans to placement.xSpouse. The marriages of Root, the
+//     descendant marriages and the parent-row Step-fam fan use it.
 
 import type { FamilyRow } from '@/common/types';
 
@@ -31,13 +32,14 @@ interface CenteredFamilyArgs {
   husband: PersonNode | null;
   wife: PersonNode | null;
   kids: readonly PersonSlot[];
-  // Family-local Tie X. Defaults to 0.
+  // The family-local X of the Tie. The default is 0.
   tieXLocal?: number;
-  // Distance between the two adults, in slot units (see couplePitch).
+  // The distance between the two adults, in slot units (see couplePitch).
   couplePitch: number;
-  // Family-local X for a lone parent's box and Drop. Defaults to 0 (the
-  // bloodline kid's column). The chart-root parent row passes the Root
-  // sibship midpoint so a single parent centres on the Bar like a Couple does.
+  // The family-local X for the box and Drop of a lone parent. The default is 0,
+  // the column of the bloodline kid. The chart-root parent row gives the
+  // midpoint of the Root sibship. So a single parent is at the centre of the
+  // Bar, as a Couple is.
   loneDropXLocal?: number;
 }
 
@@ -52,8 +54,9 @@ export function buildCenteredFamily(args: CenteredFamilyArgs) {
     wife = ownedSlot(args.wife!, tieXLocal + args.couplePitch / 2);
     childAnchor = { x: tieXLocal, kind: 'tie-midpoint' };
   } else {
-    // Lone parent: drop from the present adult's box bottom so the sibship
-    // Bar lines up vertically with their column (loneDropXLocal, default 0).
+    // A lone parent: the Drop starts at the bottom of the box of the present
+    // adult. So the sibship Bar aligns vertically with their column
+    // (loneDropXLocal, default 0).
     const dropX = args.loneDropXLocal ?? 0;
     husband = args.husband === null ? null : ownedSlot(args.husband, dropX);
     wife = args.wife === null ? null : ownedSlot(args.wife, dropX);
@@ -85,14 +88,16 @@ interface AnchoredFamilyArgs {
   kidNodes: readonly PersonNode[];
   placement: SpousePlacement;
   ix: LayoutIndices;
-  // Pre-packed sibship when the caller measured first to size the row.
+  // A packed sibship, when the caller measured it first for the size of the
+  // row.
   packed?: Sibship;
 }
 
 export function buildAnchoredFamily(args: AnchoredFamilyArgs) {
   const anchorIsHusband = args.fam.husband_id === args.anchorId;
   const otherId = otherSpouseOf(args.fam, args.anchorId);
-  // Anchor adult: PersonNode lives upstream — slot carries position only.
+  // The anchor adult. Its PersonNode is upstream, so the slot has only a
+  // position.
   const anchorAdult: PersonSlot = {
     node: null,
     personId: args.anchorId,
@@ -104,8 +109,8 @@ export function buildAnchoredFamily(args: AnchoredFamilyArgs) {
     args.ix
   );
   // A primary marriage with no spouse to draw is a lone parent (GLOSSARY.md
-  // "Child anchor"): the Drop leaves the anchor's own box and the kids centre
-  // under it, rather than hanging from the midpoint of a Tie that isn't there.
+  // "Child anchor"). The Drop starts at the box of the anchor, and the kids are
+  // centred under it. They do not hang from the midpoint of a missing Tie.
   const noSpouseBox = spouseAdult === null || spouseAdult.node === null;
   const childAnchor: ChildAnchor =
     noSpouseBox && args.placement.childAnchor.kind === 'tie-midpoint'
@@ -129,8 +134,8 @@ export function buildAnchoredFamily(args: AnchoredFamilyArgs) {
   });
 }
 
-// Spouse-side: no upstream PersonNode exists. Promote to a bare PersonNode
-// when known (so a box draws); otherwise keep position-only.
+// The spouse side. No upstream PersonNode exists. A known spouse becomes a bare
+// PersonNode, so a box draws. Else the slot keeps only a position.
 function resolveSpouseSlot(
   spouseId: number | null,
   localX: number,

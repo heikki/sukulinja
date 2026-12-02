@@ -4,9 +4,10 @@ import { styles as rendererStyles } from './renderer';
 
 export const treeViewStyles = css`
   :host {
-    /* Enter/Leave fade timing — defaults; the element overrides these per the
-       active Schedule on .canvas, and they cascade into the svg. Move timing is
-       JS-side (Web Animations), so it has no variables here. */
+    /* The default timing of the Enter and Leave fades. The element replaces
+       these on .canvas for the active Schedule, and they cascade into the
+       svg. The Move timing is in JS (Web Animations), so it has no variables
+       here. */
     --sl-enter-delay: 0ms;
     --sl-enter-duration: 200ms;
     --sl-enter-easing: ease-out;
@@ -19,8 +20,9 @@ export const treeViewStyles = css`
     height: 100vh;
   }
 
-  /* No bar above the chart: Search and Settings float in its top-right
-     corner, so the chart and the details panel take the window's height. */
+  /* There is no bar above the chart. Search and Settings float in its
+     top-right corner. So the chart and the details panel use the height of
+     the window. */
   .corner {
     position: absolute;
     top: 0.75rem;
@@ -30,14 +32,14 @@ export const treeViewStyles = css`
     gap: 0.75rem;
   }
 
-  /* The chart and, beside it, the selected person's details panel. */
+  /* The chart, and the details panel of the Selected person next to it. */
   .main {
     flex: 1;
     display: flex;
     min-height: 0;
   }
 
-  /* The chart, with the Scan viewer laid over it when open. */
+  /* The chart, with the Scan viewer over it when open. */
   .chart-area {
     position: relative;
     flex: 1;
@@ -63,22 +65,23 @@ export const treeViewStyles = css`
     position: absolute;
     top: 0;
     left: 0;
-    /* Scale around the SVG's top-left so the viewport-transform math
-       (screen = pan + scale * local) holds. */
+    /* The scale is around the top-left of the SVG, so the math of the
+       viewport transform (screen = pan + scale * local) is correct. */
     transform-origin: 0 0;
     will-change: transform;
   }
 
-  /* The viewBox/width snap to the new extents the instant a relayout commits,
-     but cards slide in from their old spots over the move. Don't clip them to
-     the (possibly smaller) new box mid-slide — .canvas still bounds the view. */
+  /* The viewBox and width change to the new extents at the commit of a
+     relayout. But cards slide in from their old positions during the move.
+     So there is no clip to the new box, which can be smaller, during the
+     slide. .canvas still limits the view. */
   .pan svg {
     overflow: visible;
   }
 
-  /* Departing items fade in a canvas-sized layer under the chart: the chart's SVG
-     snaps to the new, possibly much smaller, extents and WebKit clips what
-     overflows it. */
+  /* Departing items fade in a layer with the size of the canvas, under the
+     chart. The SVG of the chart changes to the new extents, which can be
+     much smaller. WebKit clips the overflow. */
   .ghost-layer {
     position: absolute;
     top: 0;

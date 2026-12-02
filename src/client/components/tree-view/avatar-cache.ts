@@ -1,18 +1,18 @@
 import type { PersonRow, PhotoCrop } from '@/common/types';
 
-// Avatars are derived in-browser from the original photo plus the marked crop,
-// so the crop stays adjustable (it's just metadata) while the rendered face is
-// sharp: createImageBitmap downscales with high-quality filtering, unlike the
-// live SVG crop which softens under the chart's zoom transform. Results are
-// memoised by (photo, crop) for the session.
+// The browser makes the avatars from the original photo and the marked crop. So
+// the crop stays adjustable, because it is only metadata, and the rendered face
+// is sharp. createImageBitmap scales down with high-quality filtering. A live
+// SVG crop becomes soft under the zoom transform of the chart. The cache keeps
+// the results by (photo, crop) for the session.
 
-// 2x the on-screen avatar at max zoom (28px radius -> 56px box, zoom 2, DPR 2)
-// keeps it crisp without holding oversized bitmaps.
+// Two times the screen avatar at maximum zoom (28px radius -> 56px box, zoom 2,
+// DPR 2). This keeps it sharp without very large bitmaps.
 const TARGET_PX = 256;
 
-// Cap retained object URLs so a long session browsing many people doesn't pin
-// unbounded blob memory. A rendered chart holds far fewer avatars than this, so
-// eviction never drops one that's currently on screen.
+// The limit of kept object URLs. So a long session with many people does not
+// hold unlimited blob memory. A rendered chart has far fewer avatars than this,
+// so an eviction never drops an avatar that is on the screen.
 const MAX_ENTRIES = 512;
 
 const ready = new Map<string, string>();
@@ -20,7 +20,8 @@ const failed = new Set<string>();
 const inflight = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 
-// Re-render hook: fires (coalesced to once per microtask) when avatars land.
+// The re-render hook. It runs when avatars are ready, at most one time in each
+// microtask.
 export function onAvatarReady(listener: () => void) {
   listeners.add(listener);
   return () => {
@@ -28,8 +29,8 @@ export function onAvatarReady(listener: () => void) {
   };
 }
 
-// Collapse a burst of completions into a single repaint, and run via microtask
-// (not rAF) so avatars still appear when the tab is hidden.
+// Makes one repaint from many completions. It runs in a microtask, not in rAF,
+// so avatars still appear when the tab is hidden.
 let notifyScheduled = false;
 function scheduleNotify() {
   if (notifyScheduled) return;
@@ -40,7 +41,7 @@ function scheduleNotify() {
   });
 }
 
-// LRU on access, so eviction drops the least-recently-used entry.
+// LRU on access, so an eviction drops the least recently used entry.
 function getReady(key: string) {
   const url = ready.get(key);
   if (url === undefined) return undefined;
@@ -58,9 +59,9 @@ function setReady(key: string, url: string) {
   }
 }
 
-// What a person's avatar draws: their marked face once it's cropped, the
-// whole photo when no face is marked, or null for the silhouette. A face
-// still being cropped is null, and so is one that failed (see faceHref).
+// The image of the avatar of a person: their marked face after its crop, or the
+// whole photo when no face is marked. Null gives the silhouette. A face during
+// its crop is null, and a failed face is also null (see faceHref).
 export function avatarHref(
   person: PersonRow,
   mediaUrl: (storedPath: string) => string
@@ -73,10 +74,10 @@ export function avatarHref(
   return typeof face === 'object' ? face.cropped : null;
 }
 
-// The face `crop` marks on `photo`: an object URL of it once cropped,
-// 'cropping' until then, and 'failed' for a photo that couldn't be. Those
-// that failed aren't retried (a reload clears them), so a broken photo
-// can't spin a fetch-and-repaint loop. onAvatarReady fires as each lands.
+// The face that `crop` marks on `photo`. It is an object URL after the crop,
+// 'cropping' before that, and 'failed' after a failure. The cache does not try
+// a failed photo again until a reload. So a broken photo cannot start a loop of
+// fetches and repaints. onAvatarReady runs as each face is ready.
 export type Face = { cropped: string } | 'cropping' | 'failed';
 
 export function faceHref(photo: string, crop: PhotoCrop): Face {
@@ -89,8 +90,8 @@ export function faceHref(photo: string, crop: PhotoCrop): Face {
   return 'cropping';
 }
 
-// A face that couldn't be cropped: the avatar keeps its silhouette, and a
-// Photo's tile in the person panel turns to the whole photo, so it's told.
+// True when the crop of a face failed. Then the avatar keeps its silhouette,
+// and the tile of the Photo in the person panel shows the whole photo.
 function fail(key: string) {
   failed.add(key);
   scheduleNotify();
@@ -98,7 +99,8 @@ function fail(key: string) {
 
 async function generate(photo: string, crop: PhotoCrop, key: string) {
   try {
-    // Cover the round avatar with a centred square of the crop's shorter side.
+    // Covers the round avatar with a centred square of the shorter side of the
+    // crop.
     const side = Math.min(crop.width, crop.height);
     const sx = crop.left + (crop.width - side) / 2;
     const sy = crop.top + (crop.height - side) / 2;
@@ -123,8 +125,8 @@ async function generate(photo: string, crop: PhotoCrop, key: string) {
     setReady(key, URL.createObjectURL(out));
     scheduleNotify();
   } catch {
-    // A broken or undecodable photo: recorded, so it isn't re-fetched on
-    // every repaint.
+    // A broken photo, or one that does not decode. The cache records it, so a
+    // repaint does not fetch it again.
     fail(key);
   } finally {
     inflight.delete(key);

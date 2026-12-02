@@ -1,7 +1,8 @@
-// The Schedule is the Transition's timing policy — the only place *when* lives.
-// The Move is an eased slide whose length scales with travel; Leave/Enter are CSS fades the element
-// drives from these values via custom properties. Separate from the Planner's
-// *what* (ADR-0006), so the choreography retunes here without touching geometry.
+// The Schedule is the timing policy of the Transition, and the only place of
+// *when*. The Move is an eased slide with a length that scales with the travel.
+// Leave and Enter are CSS fades, which the element drives from these values
+// through custom properties. It is separate from the *what* of the Planner
+// (ADR-0006). So a change of the choreography here does not touch the geometry.
 
 export interface PhaseTiming {
   delay: number; // ms before the phase starts
@@ -17,16 +18,17 @@ export interface Schedule {
 
 const FADE_IN_EASING = 'ease-out';
 const FADE_OUT_EASING = 'ease-in';
-// A snappy, decelerating slide with no overshoot.
+// A quick slide that slows down, with no overshoot.
 const MOVE_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 
 const LEAVE: PhaseTiming = { delay: 0, duration: 180, easing: FADE_OUT_EASING };
 const MOVE_DELAY = 120;
 const ENTER_DURATION = 220;
 
-// The slide's length grows with how far the farthest survivor travels (screen
-// px), so a long Move reads as a glide rather than a snap: a floor for short
-// hops, a linear ramp, then a cap so a cross-chart jump stays brisk.
+// The length of the slide grows with the travel of the farthest survivor
+// (screen px). So a long Move looks like a glide, not a snap. It has a minimum
+// for short moves, a linear ramp, then a maximum, so a jump across the chart
+// stays quick.
 const MOVE_MIN_MS = 320;
 const MOVE_MAX_MS = 600;
 const MOVE_BASE_MS = 200;
@@ -37,11 +39,11 @@ function moveDuration(travelPx: number) {
   return Math.min(MOVE_MAX_MS, Math.max(MOVE_MIN_MS, ms));
 }
 
-// Staggered "fade out → slide → fade in": ghosts leave, then survivors slide,
-// then newcomers arrive. The Enter fade waits out the whole Move (delay +
-// duration) before it starts — a plain CSS animation-delay — so newcomers appear
-// only once the slide has landed, however long it runs. The Move outlasts the
-// Leave fade, so the ghosts clear first too.
+// A staggered "fade out → slide → fade in". Ghosts leave, then survivors slide,
+// then new items come. The Enter fade waits for the whole Move (delay +
+// duration) before it starts, with a plain CSS animation-delay. So new items
+// appear only after the slide ends, for any slide length. The Move is longer
+// than the Leave fade, so the ghosts also go first.
 export function transitionSchedule(travelPx: number): Schedule {
   const move: PhaseTiming = {
     delay: MOVE_DELAY,

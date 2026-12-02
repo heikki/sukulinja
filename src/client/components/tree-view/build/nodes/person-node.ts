@@ -1,14 +1,14 @@
-// PersonNode — exactly one person. Recursion through the chart happens
-// here: `childhoodFamily` (the Family this person is a child in) is placed
-// above; each non-null entry in `marriages` (Families this person is a
-// spouse in) is placed below.
+// PersonNode: exactly one person. The recursion through the chart occurs here.
+// `childhoodFamily`, the Family where this person is a child, goes above. Each
+// entry in `marriages` that is not null, a Family where this person is a
+// spouse, goes below.
 //
-// Marriages are stored in chronological order. `activeMarriageIndex` marks
-// which one is rendered in "primary couple" style — the marriage adjacent
-// to this person in the chart. A `null` entry at the active slot means
-// the active marriage is owned by an outer FamilyNode (the bloodline-
-// ancestor case: Fa.marriages has a null at the bloodline slot because
-// the bloodline FamilyNode lives in the parent FamilyNode above). Roles:
+// The marriages are in chronological order. `activeMarriageIndex` marks the
+// marriage with the "primary couple" style: the marriage next to this person in
+// the chart. A `null` entry at the active slot means that an outer FamilyNode
+// owns the active marriage. This is the bloodline-ancestor case: Fa.marriages
+// has a null at the bloodline slot, because the bloodline FamilyNode is in the
+// parent FamilyNode above. The roles:
 //
 //   - root:     marriages = [...all, primary at the last slot], activeIdx = last
 //   - sibling:  marriages = [primary],                          activeIdx = 0
@@ -16,9 +16,10 @@
 //               activeIdx = bloodline position in spouseFams
 //   - bare:     marriages = [], activeIdx = null
 //
-// `childhoodFamily` is settable: built bottom-up (e.g. root-person builds
-// the root PersonNode without childhood so the parent-row builder can read
-// its downward extents, then plugs the parent FN in via the setter).
+// `childhoodFamily` has a setter, because the build goes from the bottom up.
+// For example, root-person builds the root PersonNode without its childhood.
+// Then the parent-row builder can read its downward extents, and sets the
+// parent FN through the setter.
 
 import type { FamilyNode } from './family-node';
 import { LayoutNode } from './layout-node';

@@ -4,7 +4,7 @@ import type { Point } from './emit';
 
 export interface ParsedView {
   rootId: number | null;
-  // The person the dock shows, when not Root.
+  // The person of the dock, when not Root.
   selectedId: number | null;
   pan: Point | null;
   zoom: number | null;
@@ -17,7 +17,7 @@ export interface Bounds {
 
 interface BuildView {
   rootId: number;
-  // Written only when it isn't Root.
+  // The URL has it only when it is not Root.
   selectedId?: number | null;
   pan: Point | null;
   zoom: number | null;
@@ -46,7 +46,7 @@ function parseZoom(
   return clamp(parseFloat(raw), minZoom, maxZoom);
 }
 
-// Two decimals, trailing zeros stripped: 1 → "1", 1.5 → "1.5", 0.875 → "0.88".
+// Two decimals, without trailing zeros: 1 → "1", 1.5 → "1.5", 0.875 → "0.88".
 function formatZoom(z: number): string {
   return z.toFixed(2).replace(/\.?0+$/u, '');
 }
@@ -81,9 +81,9 @@ export function parseHashView(hash: string, bounds: Bounds): ParsedView {
   };
 }
 
-// Manual string assembly (not URLSearchParams) so slice 03's `pan=x,y` keeps
-// its comma un-encoded; comma in a hash query is RFC-legal and far more
-// readable than `%2C`.
+// The string is built by hand (not with URLSearchParams), so the comma in
+// `pan=x,y` of slice 03 stays as a comma. A comma in a hash query is correct
+// for the RFC, and it is much easier to read than `%2C`.
 export function buildHash(view: BuildView): string {
   const parts: string[] = [];
   const sel = view.selectedId ?? view.rootId;
@@ -95,7 +95,7 @@ export function buildHash(view: BuildView): string {
     : `#/person/${view.rootId}?${parts.join('&')}`;
 }
 
-// Root and the Selected person as the URL gives them.
+// Root and the Selected person from the URL.
 export function urlView(parsed: ParsedView): UrlView {
   return {
     rootId: parsed.rootId,

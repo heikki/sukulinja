@@ -1,11 +1,16 @@
-// Owns the chart-to-chart Transition's three phases. Capture the FLIP "First"
-// before the relayout; once the Pin has settled, ask the Planner for one plan that
-// puts every box and edge in exactly one phase, then play it. Move: slide the
-// survivors, cancelling an in-flight Move a newer relayout supersedes. Enter: flag
-// the newcomers so they fade in. Leave: render the departures as ghosts and fade
-// them out. The pure Planner decides *what*; the Schedule decides *when*; this
-// drives the Move via apply.ts and Enter/Leave via CSS classes. It never owns the
-// Pin (ADR-0004): the element sequences applyPendingPin() then settle().
+// Owns the three phases of the Transition from one chart to the next. It
+// records the FLIP "First" before the relayout. After the Pin settles, it asks
+// the Planner for one plan that puts every box and edge in exactly one phase.
+// Then it plays the plan.
+//
+// - Move: slides the survivors. A newer relayout cancels a Move that runs.
+// - Enter: flags the new items, so they fade in.
+// - Leave: renders the departures as ghosts and fades them out.
+//
+// The pure Planner decides *what*. The Schedule decides *when*. This controller
+// drives the Move through apply.ts, and Enter and Leave through CSS classes. It
+// never owns the Pin (ADR-0004). The element calls applyPendingPin(), then
+// settle().
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
@@ -26,22 +31,23 @@ import { transitionSchedule } from './schedule';
 import type { Schedule } from './schedule';
 
 interface TransitionPort {
-  // chart→screen under the *current* viewport — the old viewport at capture, the
-  // new one at settle.
+  // chart→screen under the *current* viewport: the old viewport at the capture,
+  // the new viewport at the settle.
   toScreen: ToScreen;
   scale: () => number;
   root: () => ParentNode;
-  // False before the first pan lands; capture no-ops until then.
+  // False before the first pan applies. Until then, the capture does nothing.
   panReady: () => boolean;
-  // The screen shift a Nudge just gave every card, read once per settle.
+  // The screen shift of every card from the last Nudge, read one time in each
+  // settle.
   camera: () => Point;
 }
 
-// The Ghost layer: the relayout's departing boxes/edges at their old chart-local
-// geometry, plus the screen spot of the old chart origin and the old scale that
-// land a ghost back where it was last seen. The layer is drawn in its own
-// canvas-sized overlay, not inside the chart's SVG, so the new chart's (possibly
-// much smaller) extents can't clip it.
+// The Ghost layer: the departing boxes and edges of the relayout at their old
+// chart-local geometry. It also has the screen position of the old chart origin
+// and the old scale, which put a ghost at its last position. The layer draws in
+// its own overlay with the size of the canvas, not inside the SVG of the chart.
+// So the extents of the new chart, which can be much smaller, cannot clip it.
 interface LeaveLayer {
   boxes: Box[];
   edges: DrawnLine[];
@@ -53,10 +59,11 @@ function emptyLeaveLayer(): LeaveLayer {
   return { boxes: [], edges: [], origin: { x: 0, y: 0 }, scale: 1 };
 }
 
-// Capture reference: the chart origin, whose old screen spot anchors the Ghost layer.
+// The capture reference: the chart origin. Its old screen position anchors the
+// Ghost layer.
 const LEAVE_REF: Point = { x: 0, y: 0 };
 
-// A phase's full span: once delay + duration has elapsed, its fade is done.
+// The full span of a phase. After delay + duration, its fade is done.
 function fadeLifespan(timing: { delay: number; duration: number }) {
   return timing.delay + timing.duration;
 }
@@ -65,49 +72,51 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Captured before the new layout renders (through the *old* viewport) and consumed
-// once by settle(): the FLIP "First" positions (with the old chart), a reference
-// point for the Leave phase, and the Relayout kind. One unit, so the lifecycle is
-// a single null-check.
+// The capture before the render of the new layout, through the *old* viewport.
+// settle() uses it one time. It has the FLIP "First" positions (with the old
+// chart), a reference point for the Leave phase, and the Relayout kind. It is
+// one unit, so the lifecycle is a single null check.
 interface Pending {
   first: FirstScreen;
   captureRef: Point | null;
-  // The viewport scale at capture. A back/forward step can restore a different
-  // zoom, so the Move eases each card's size from this old scale to the new one.
+  // The viewport scale at the capture. A back or forward step can restore a
+  // different zoom. So the Move eases the size of each card from this old scale
+  // to the new scale.
   captureScale: number;
   kind: RelayoutKind;
 }
 
 export class TransitionController implements ReactiveController {
-  // The timing policy: Move reads it; the element mirrors Enter/Leave timings into
-  // CSS custom properties.
-  // Re-derived each settle from how far the survivors travel.
+  // The timing policy. The Move reads it. The element copies the Enter and
+  // Leave timings into CSS custom properties. Each settle calculates it again
+  // from the travel of the survivors.
   private _schedule: Schedule = transitionSchedule(0);
 
-  // The chart currently painted on screen, so the next relayout can read each
-  // card's old spot. The new chart commits between capture and settle.
+  // The chart that is painted on the screen now, so the next relayout can read
+  // the old position of each card. The new chart commits between the capture
+  // and the settle.
   private chart: EmitOutput | null = null;
-  // The capture snapshot, consumed by settle(); null when no relayout is in flight.
+  // The capture snapshot, for settle(). It is null when no relayout runs.
   private pending: Pending | null = null;
-  // The Move in flight, cancelled when a newer relayout supersedes it.
+  // The running Move. A newer relayout cancels it.
   private move: ApplyResult | null = null;
-  // Keys of the sliding cards. They render behind the stationary ones so movers
-  // pass under them.
+  // The keys of the sliding cards. They render behind the stationary cards, so
+  // movers go under them.
   private _movingKeys = new Set<string>();
-  // Guards the async clear against a superseding move.
+  // Protects the async clear from a newer move.
   private moveGen = 0;
 
-  // Enter phase. The instance keys of the items currently fading in, dropped by a
-  // timer once the fade is done; CSS owns the fade, its delay, and reduced-motion
-  // suppression.
+  // The Enter phase: the instance keys of the items that fade in now. A timer
+  // drops them after the fade. CSS owns the fade, its delay and its stop under
+  // reduced motion.
   private _enteringBoxKeys: ReadonlySet<string> = new Set();
   private _enteringEdgeKeys: ReadonlySet<string> = new Set();
   private enterClearTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // Leave phase. The Ghost layer the element renders, dropped by a timer once the
-  // fade is done. playLeave cancels that timer before installing a fresh layer, so
-  // no generation guard is needed (unlike the Move, whose finish Promise can't be
-  // cancelled).
+  // The Leave phase: the Ghost layer that the element renders. A timer drops it
+  // after the fade. playLeave cancels that timer before it installs a new
+  // layer. So no generation guard is necessary. The Move needs one, because its
+  // finish Promise cannot be cancelled.
   private _leaving: LeaveLayer = emptyLeaveLayer();
   private leaveClearTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -144,14 +153,14 @@ export class TransitionController implements ReactiveController {
     if (this.leaveClearTimer !== null) clearTimeout(this.leaveClearTimer);
   }
 
-  // Each painted render hands over the chart, so the next capture can read its
-  // on-screen geometry. The first one fades the whole chart in.
+  // Each painted render gives the chart, so the next capture can read its
+  // screen geometry. The first render fades in the whole chart.
   retainChart(chart: EmitOutput) {
     if (this.chart === null) this.setEntering(enterAll(chart));
     this.chart = chart;
   }
 
-  // Flag the items that fade in, and drop the flags once the fade has fully run so
+  // Flags the items that fade in, and drops the flags after the full fade. So
   // the next change starts clean.
   private setEntering(entering: EnterPlan) {
     this._enteringBoxKeys = entering.boxKeys;
@@ -167,9 +176,9 @@ export class TransitionController implements ReactiveController {
     }, fadeLifespan(this._schedule.enter));
   }
 
-  // FLIP "First": snapshot the on-screen positions through the old viewport before
-  // the new layout renders. No-ops with no chart, no pan yet, or reduced motion,
-  // leaving `pending` null so settle() does nothing.
+  // FLIP "First": records the screen positions through the old viewport before
+  // the render of the new layout. It does nothing with no chart, no pan yet, or
+  // reduced motion. Then `pending` stays null, and settle() does nothing.
   capture(kind: RelayoutKind) {
     if (
       this.chart === null ||
@@ -186,17 +195,17 @@ export class TransitionController implements ReactiveController {
     };
   }
 
-  // FLIP "Last" + "Play": with the pinned layout settled, slide each survivor from
-  // where it was to where it landed (edges follow their cards), fade the newcomers
-  // in and the departures out. Cancels any in-flight move so a rapid relayout
-  // doesn't stack.
+  // FLIP "Last" and "Play". After the pinned layout settles, it slides each
+  // survivor from its old position to its new position. Edges follow their
+  // cards. It fades in the new items and fades out the departures. It cancels a
+  // running move, so fast relayouts do not stack.
   settle() {
     const pending = this.pending;
     this.pending = null;
     if (pending === null || this.chart === null) return;
     this.move?.cancel();
-    // Overlap is judged at the larger of the two zooms, so a zoom-changing step
-    // never lets a slide graze a card.
+    // The overlap test uses the larger of the two zooms. So a step with a zoom
+    // change never lets a slide touch a card.
     const cardScale = Math.max(this.port.scale(), pending.captureScale);
     const plan = planTransition(pending.first, this.chart, {
       kind: pending.kind,
@@ -226,12 +235,12 @@ export class TransitionController implements ReactiveController {
     this.move = move;
     this._movingKeys = move.movingKeys;
     this.playLeave(plan.leave, pending);
-    // Re-render so the entering flags and the Ghost layer paint, and the sliders
-    // sort behind the stationary cards.
+    // Renders again, so the entering flags and the Ghost layer paint, and the
+    // sliders go behind the stationary cards.
     this.host.requestUpdate();
     const gen = ++this.moveGen;
     if (this._movingKeys.size === 0) return;
-    // Clear the sliders once the move ends (unless a newer one took over).
+    // Clears the sliders at the end of the move, unless a newer move started.
     void Promise.allSettled(move.anims.map((a) => a.finished)).then(() => {
       if (this.moveGen !== gen) return;
       this._movingKeys = new Set();
@@ -239,9 +248,10 @@ export class TransitionController implements ReactiveController {
     });
   }
 
-  // Render the dropped items as Ghosts at their last screen spot and schedule the
-  // layer to clear once the fade is done. Always installs a fresh layer (possibly
-  // empty) and cancels any prior timer, so a superseding relayout replaces cleanly.
+  // Renders the dropped items as Ghosts at their last screen position, and
+  // clears the layer after the fade. It always installs a new layer (which can
+  // be empty) and cancels an earlier timer. So a newer relayout replaces it
+  // cleanly.
   private playLeave({ boxes, edges }: LeavePlan, pending: Pending) {
     const { captureRef } = pending;
     this._leaving =
@@ -259,7 +269,8 @@ export class TransitionController implements ReactiveController {
   }
 }
 
-// How far the farthest-travelling surviving card slides, in screen px.
+// The slide distance of the surviving card with the longest travel, in screen
+// px.
 function farthestTravel({ boxes }: MovePlan) {
   return Math.max(
     0,
@@ -267,9 +278,9 @@ function farthestTravel({ boxes }: MovePlan) {
   );
 }
 
-// The relayout's newcomers, plus any survivor whose Enter fade from an earlier
-// relayout is still running (followed to its new key), so a rapid run of
-// relayouts doesn't snap a half-faded card to full opacity.
+// The new items of the relayout, and each survivor with a running Enter fade
+// from an earlier relayout (with its new key). So fast relayouts do not snap a
+// half-faded card to full opacity.
 function carryOver(
   entering: Set<string>,
   stillFading: ReadonlySet<string>,

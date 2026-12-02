@@ -1,7 +1,7 @@
-// The impure edge of the Transition: run a MovePlan against the live DOM, each
-// card and edge endpoint sliding from its old spot to its new over the Move's
-// duration/easing. Kept thin so the Planner stays pure — this
-// layer only queries elements and starts animations.
+// The impure edge of the Transition. It runs a MovePlan on the live DOM. Each
+// card and edge endpoint slides from its old position to its new position with
+// the duration and easing of the Move. This layer is thin, so the Planner stays
+// pure. It only queries elements and starts animations.
 
 import { edgePath } from '../connectors';
 import type { LineKind, Point } from '../emit';
@@ -9,22 +9,23 @@ import { card } from '../renderer';
 import type { MovePlan } from './planner';
 import type { PhaseTiming } from './schedule';
 
-// Below half a pixel a card/edge hasn't really moved — skip it so it neither
-// animates nor paints behind the stationary cards.
+// A card or edge that moved less than half a pixel did not really move. So it
+// does not animate, and does not paint behind the stationary cards.
 const MOVE_EPS = 0.5;
-// Below this the zoom is effectively unchanged, so the slide stays a pure
-// translate (and a card that only sits still is skipped entirely).
+// Below this value, the zoom did not change. So the slide stays a pure
+// translate, and a card that does not move is skipped.
 const SCALE_EPS = 1e-3;
 
 function moved(ox: number, oy: number) {
   return Math.hypot(ox, oy) >= MOVE_EPS;
 }
 
-// A back/forward step can restore a different zoom; ease each card's size from
-// the old scale to the new alongside its slide. The card's <g> origin is its
-// top-left, so scale about its centre (boxW/2, boxH/2) to keep the centre — which
-// the translate already lands — fixed. Edges are points, so their endpoint slide
-// already tracks the zoom; only boxes carry an extent that must scale.
+// A back or forward step can restore a different zoom. So the size of each card
+// eases from the old scale to the new scale during its slide. The origin of the
+// <g> of the card is its top-left. So the scale is about its centre (boxW/2,
+// boxH/2), which keeps the centre fixed. The translate already moves the
+// centre. Edges are points, so the slide of their endpoints already follows the
+// zoom. Only boxes have an extent that must scale.
 function scaleAboutCentre(k: number) {
   const cx = card.boxW / 2;
   const cy = card.boxH / 2;
@@ -32,9 +33,9 @@ function scaleAboutCentre(k: number) {
 }
 
 function cardKeyframes(ox: number, oy: number, k: number, scales: boolean) {
-  // Pure-pan steps keep the original translate-only keyframes. When the zoom
-  // changes, both ends carry the centre-pivot scale so WAAPI interpolates the
-  // transform components rather than falling back to matrix decomposition.
+  // Steps with only a pan keep the translate-only keyframes. When the zoom
+  // changes, both ends have the centre-pivot scale. So WAAPI interpolates the
+  // transform components, and does not use matrix decomposition.
   if (!scales) {
     return [
       { transform: `translate(${ox}px, ${oy}px)` },
@@ -47,10 +48,11 @@ function cardKeyframes(ox: number, oy: number, k: number, scales: boolean) {
   ];
 }
 
-// Index the live (non-ghost) elements by their key attribute in one DOM pass,
-// so each mover looks its target up in O(1) rather than querying per item. The
-// :not(.ghost) selector excludes a leaving card from a prior relayout that can
-// share a key with a live mover (e.g. gen 4→5→4) while its fade overlaps.
+// Indexes the live (non-ghost) elements by their key attribute in one DOM pass.
+// So each mover finds its target in O(1), without a query for each item. The
+// :not(.ghost) selector removes a leaving card from an earlier relayout. Such a
+// card can share a key with a live mover (for example, gen 4→5→4) while its
+// fade still runs.
 function liveElements(root: ParentNode, selector: string, attr: string) {
   const map = new Map<string, Element>();
   root.querySelectorAll(selector).forEach((el) => {
@@ -60,24 +62,26 @@ function liveElements(root: ParentNode, selector: string, attr: string) {
   return map;
 }
 
-// Everything the slide needs beyond the plan: the DOM root, the viewport scale,
-// and the Move's delay / duration / easing.
+// The data of the slide in addition to the plan: the DOM root, the viewport
+// scale, and the delay, duration and easing of the Move.
 interface MoveCtx {
   root: ParentNode;
-  // The new (settled) viewport scale; fromScale is the scale at capture. They
-  // differ only when a back/forward step restored a different zoom.
+  // The new (settled) viewport scale. fromScale is the scale at the capture.
+  // They are different only when a back or forward step restored a different
+  // zoom.
   scale: number;
   fromScale: number;
   timing: PhaseTiming;
 }
 
 export interface ApplyResult {
-  // The Move's animations, so the controller can watch them finish.
+  // The animations of the Move, so the controller can watch their end.
   anims: Animation[];
-  // Keys of the sliding cards, so the controller paints them behind the
-  // stationary ones for the move.
+  // The keys of the sliding cards. The controller paints them behind the
+  // stationary cards during the move.
   movingKeys: Set<string>;
-  // Stop the Move at once, cards and edges, so a newer relayout can take over.
+  // Stops the Move immediately, for cards and edges, so a newer relayout can
+  // start.
   cancel: () => void;
 }
 
@@ -94,9 +98,9 @@ export function applyMove(plan: MovePlan, ctx: MoveCtx): ApplyResult {
   };
 }
 
-// The <g> transform lives in SVG user space, so the screen delta is divided by
-// scale and the slide runs in user units, added on top of the card's base
-// translate (composite: 'add').
+// The <g> transform is in SVG user space. So the screen delta is divided by the
+// scale, and the slide runs in user units. It adds to the base translate of the
+// card (composite: 'add').
 function slideCards(plan: MovePlan, ctx: MoveCtx) {
   const { root, scale, fromScale, timing } = ctx;
   const elements = liveElements(
@@ -111,7 +115,7 @@ function slideCards(plan: MovePlan, ctx: MoveCtx) {
   for (const b of plan.boxes) {
     const ox = (b.from.x - b.to.x) / scale;
     const oy = (b.from.y - b.to.y) / scale;
-    // A zoom change animates every survivor even if its centre held still.
+    // A zoom change animates every survivor, also when its centre did not move.
     if (!moved(ox, oy) && !scales) continue;
     const el = elements.get(b.key);
     if (el === undefined) continue;
@@ -121,7 +125,8 @@ function slideCards(plan: MovePlan, ctx: MoveCtx) {
         delay: timing.delay,
         duration: timing.duration,
         easing: timing.easing,
-        // Hold the start through the delay, else the card snaps when it fires.
+        // Holds the start during the delay. Else the card snaps when the
+        // animation starts.
         fill: 'backwards',
         composite: 'add'
       })
@@ -135,7 +140,8 @@ interface EdgeTween {
   kind: LineKind;
   from: Point[];
   to: Point[];
-  // The path Lit rendered (the slide's end), and the last one written here.
+  // The path that Lit rendered (the end of the slide), and the last path
+  // written here.
   final: string;
   written: string;
 }
@@ -144,14 +150,15 @@ function lerp(a: Point, b: Point, t: number) {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
 
-// Each point slides from where it visually was (newLocal + (oldScreen −
-// newScreen) / scale) to its new local spot, so the line tracks the cards.
+// Each point slides from its old visual position (newLocal + (oldScreen −
+// newScreen) / scale) to its new local position. So the line follows the cards.
 //
-// The path is rebuilt from the interpolated points every frame rather than
-// animated: WebKit (the macOS app's WKWebView) can't animate `d`, and a
-// transform-stretched path smears there (ADR-0009); rebuilding also keeps rounded
-// corners round mid-slide. Progress comes from a target-less Web Animation on the
-// Move's own timing, so each frame's eased progress matches the cards'.
+// The path builds again from the interpolated points at each frame, and does
+// not animate. WebKit (the WKWebView of the macOS app) cannot animate `d`, and
+// a path stretched by a transform smears there (ADR-0009). The new build also
+// keeps the rounded corners round during the slide. The progress comes from a
+// Web Animation without a target, with the timing of the Move. So the eased
+// progress of each frame matches the progress of the cards.
 function slideEdges(plan: MovePlan, ctx: MoveCtx) {
   const { root, scale, timing } = ctx;
   const elements = liveElements(root, '.edge:not(.ghost)', 'data-edge-key');
@@ -163,7 +170,7 @@ function slideEdges(plan: MovePlan, ctx: MoveCtx) {
       x: p.x + (e.from[i]!.x - e.to[i]!.x) / scale,
       y: p.y + (e.from[i]!.y - e.to[i]!.y) / scale
     }));
-    // Skip the edge only when every point is at rest.
+    // Skips the edge only when every point is at rest.
     if (!from.some((p, i) => moved(p.x - e.local[i]!.x, p.y - e.local[i]!.y))) {
       continue;
     }
@@ -177,7 +184,7 @@ function slideEdges(plan: MovePlan, ctx: MoveCtx) {
       delay: timing.delay,
       duration: timing.duration,
       easing: timing.easing,
-      // Report 0 through the delay and 1 once done, never null.
+      // Gives 0 during the delay and 1 at the end, never null.
       fill: 'both'
     }),
     document.timeline
@@ -192,8 +199,8 @@ function slideEdges(plan: MovePlan, ctx: MoveCtx) {
       tw.el.setAttribute('d', tw.written);
     }
   }
-  // Put every line back on its rendered path — unless a newer render already
-  // replaced it, which Lit does only when the path changed.
+  // Puts every line back on its rendered path, unless a newer render already
+  // replaced it. Lit does that only when the path changed.
   function restore() {
     for (const tw of tweens) {
       if (tw.el.getAttribute('d') === tw.written) {

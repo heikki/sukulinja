@@ -1,5 +1,5 @@
-// Layout pipeline entry. Root sits at chart (0, 0); emit walks the
-// tree once and produces a flat EmitOutput.
+// The entry of the layout pipeline. Root is at chart (0, 0). emit walks the
+// tree one time and makes a flat EmitOutput.
 
 import { emitLayout } from '../emit';
 import type { Dims } from '../emit';
@@ -18,9 +18,9 @@ export function buildChart(rootId: number, ix: LayoutIndices, dims: Dims) {
   return emitLayout(root, { x: 0, y: 0 }, dims);
 }
 
-// A row counts only if the parent family has at least one known adult —
-// matches buildAncestorStack's render rule (a couple with both adults
-// unknown returns null and doesn't occupy a row).
+// A row counts only when the parent family has at least one known adult. This
+// is the same as the render rule of buildAncestorStack: a couple with two
+// unknown adults returns null and uses no row.
 function actualMaxAncestorDepth(
   personId: number,
   maxAllowed: number,

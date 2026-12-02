@@ -1,7 +1,7 @@
-// The Selected box: which of the Selected person's cards the chart rings,
-// and where the arrow keys step from. A step moves it at once; its person
-// is selected once the keys pause, so a held arrow doesn't load everyone
-// it passes.
+// The Selected box: the card of the Selected person with the ring, and the
+// start of the arrow key steps. A step moves it immediately. Its person becomes
+// selected after the keys pause. So a held arrow does not load every person on
+// its path.
 
 import type { Box, EmitOutput, Point } from './emit';
 import { stepFrom } from './steps';
@@ -12,13 +12,13 @@ const PAUSE_MS = 250;
 export class SelectedBox {
   private chart: EmitOutput | null = null;
   private key: string | null = null;
-  // A step whose person waits to be selected; until then the box is ahead
-  // of the Selected person.
+  // A step with a person that waits for the selection. Until then, the box is
+  // ahead of the Selected person.
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly on: {
-      // Selects the person stepped to.
+      // Selects the person of the step.
       select: (id: number) => void;
       pauseMs?: number;
     }
@@ -36,15 +36,15 @@ export class SelectedBox {
     return this.chart?.boxes.filter((b) => b.personId === id) ?? [];
   }
 
-  // Everyone drawn, each once, in the order they're drawn.
+  // Every drawn person, each one time, in the draw order.
   people() {
     return [...new Set(this.chart?.boxes.map((b) => b.personId) ?? [])];
   }
 
-  // The chart as drawn. The box stays while it's drawn as the Selected
-  // person or a step waits, as across a Generation Relayout; else it's
-  // whichever of the Selected person's copies `inView` picks of their
-  // centres, as on a reload, Back or Forward, or a Root Relayout.
+  // The drawn chart. The box stays while it still draws as the Selected person
+  // or while a step waits, as across a Generation Relayout. Else it is the copy
+  // of the Selected person that `inView` picks from their centres, as on a
+  // reload, Back or Forward, or a Root Relayout.
   drawn(
     chart: EmitOutput,
     selectedId: number | null,
@@ -62,14 +62,13 @@ export class SelectedBox {
     this.key = copies[inView(copies.map((b) => b.pos)) ?? 0]?.key ?? null;
   }
 
-  // A click on it, or a selection showing it; any step waiting is dropped.
+  // A click on it, or a selection that shows it. A waiting step is dropped.
   pick(key: string | null) {
     this.cancel();
     this.key = key;
   }
 
-  // An arrow key's step, to the box it lands on, or null where it goes
-  // nowhere.
+  // The step of an arrow key, to its target box, or null for no target.
   step(step: Step) {
     const { box, chart } = this;
     if (box === undefined || chart === null) return null;
@@ -83,7 +82,7 @@ export class SelectedBox {
     return next;
   }
 
-  // The step waiting, its person selected now.
+  // Selects the person of the waiting step now.
   flush() {
     if (this.timer === null) return;
     this.cancel();

@@ -15,15 +15,15 @@ export function formatName(p: PersonRow) {
   return joined.length > 0 ? joined : '—';
 }
 
-// A death without a year: a Latin cross, its text presentation selector
-// keeping macOS from drawing it as an emoji. Drawn a size up (`.cross`), as
-// at the dates' size it reads as a speck.
+// A death without a year: a Latin cross. Its text presentation selector stops
+// macOS from drawing it as an emoji. It draws one size larger (`.cross`),
+// because at the size of the dates it looks like a dot.
 export const CROSS = '\u271D\uFE0E';
 
-// Birth and death years: "1890 – 1943", and just "1990" for the living. A
-// death without a year is a cross, so "1890 –" isn't read as someone living,
-// as it often is elsewhere; an unknown birth is left out, "– 1943". With
-// neither year, "Deceased".
+// Birth and death years: "1890 – 1943", and only "1990" for the living. A death
+// without a year is a cross. So "1890 –" does not look like a living person, as
+// it often does in other apps. An unknown birth is not shown: "– 1943". With
+// neither year, it is "Deceased".
 export function formatDates(p: PersonRow) {
   const born = p.birth_year === null ? '' : String(p.birth_year);
   if (!p.died) return born;
@@ -31,15 +31,15 @@ export function formatDates(p: PersonRow) {
   return born === '' ? 'Deceased' : `${born} – ${CROSS}`;
 }
 
-// Dates as the card draws them, the cross they end with a size up.
+// Dates as the card draws them. The cross at the end is one size larger.
 function crossed(dates: string) {
   if (!dates.endsWith(CROSS)) return dates;
   return svg`${dates.slice(0, -CROSS.length)}<tspan class="cross">${CROSS}</tspan>`;
 }
 
-// Manual split so wrapping can use SVG <tspan>: foreignObject HTML
-// rasterizes at the SVG's pixel scale and looks blurry under viewport
-// fit-scale, while <text>/<tspan> stays vector through the pipeline.
+// A manual split, so the wrap can use SVG <tspan>. foreignObject HTML
+// rasterizes at the pixel scale of the SVG and looks blurry under the fit scale
+// of the viewport. <text> and <tspan> stay vector through the pipeline.
 function wrapName(name: string): string[] {
   if (name.length <= NAME_MAX_CHARS) return [name];
   const words = name.split(' ');
@@ -80,8 +80,8 @@ function photoAvatar(href: string, cx: number, cy: number, r: number) {
   `;
 }
 
-// An entering item fades in via .enter; the fade is delayed (per the Schedule's
-// enter delay) so newcomers arrive only once the Move has landed.
+// An entering item fades in through .enter. The fade waits for the enter delay
+// of the Schedule. So new items appear only after the Move ends.
 function enterClass(isNew: boolean) {
   return isNew ? 'enter' : '';
 }
@@ -94,25 +94,25 @@ export function renderEdge(line: DrawnLine, isNew: boolean, ghost = false) {
   />`;
 }
 
-// Lives with paint because dim choices are paint choices; emit receives
-// them as a parameter rather than reaching back here.
+// This is in paint, because the dimensions are paint choices. emit gets them as
+// a parameter, and does not import them from here.
 export const card = { boxW: 110, boxH: 140 };
 
-// The card's size and the chart's gaps and line offsets, in px.
+// The size of the card and the gaps and line offsets of the chart, in px.
 export const dims: Readonly<Dims> = {
   ...card,
-  // Between two cards side by side, and between a Couple's two cards.
+  // Between two cards side by side, and between the two cards of a Couple.
   gapX: 26,
   coupleGap: 16,
   // Between two rows of cards.
   gapY: 70,
-  // How far above the cards' bottom edge a Tie runs.
+  // The distance of a Tie above the bottom edge of the cards.
   tieLift: 28,
-  // How far a non-Primary spouse's Tie sits off the Primary one.
+  // The distance between the Tie of a non-Primary spouse and the Primary Tie.
   tieOffset: 6
 };
 
-// Half a card's size, either way from its centre.
+// Half the size of a card, in each direction from its centre.
 export const cardHalf = { x: card.boxW / 2, y: card.boxH / 2 };
 
 const avatarR = 28;
@@ -124,9 +124,9 @@ const DATES_BASELINE_OFFSET = 9;
 export function renderBox(
   box: Box,
   person: PersonRow,
-  // What the avatar cache gives to draw: a cropped face is made in-browser
-  // so it renders sharp and the crop stays adjustable, and until it's ready
-  // the silhouette shows rather than the whole, uncropped photo.
+  // The image from the avatar cache. The browser makes a cropped face, so it
+  // renders sharp and the crop stays adjustable. Until it is ready, the
+  // silhouette shows, not the whole uncropped photo.
   state: {
     photo: string | null;
     selected?: boolean;
@@ -195,7 +195,7 @@ export const styles = css`
     stroke: var(--card-border);
     stroke-width: 1.5;
   }
-  /* The Selected box; Root needs no mark, the layout places them. */
+  /* The Selected box. Root needs no mark, because the layout places Root. */
   .node.selected .box {
     stroke: var(--selected-card);
     stroke-width: 2;
@@ -229,10 +229,10 @@ export const styles = css`
     vector-effect: non-scaling-stroke;
   }
 
-  /* Root change snaps. Only nodes and edges that are newly on screen carry
-     the .enter class and fade in; cards that persist across the snap stay put
-     (the Pin keeps Root's card visually fixed). Existing cards must not
-     fade in or out — the fade is reserved for genuinely new ones. */
+  /* A change of Root snaps. Only nodes and edges that are new on the screen
+     get the .enter class and fade in. Cards that stay across the snap stay
+     in place (the Pin keeps the card of Root fixed). Existing cards must not
+     fade in or out. The fade is only for new cards. */
   .node.enter,
   .edge.enter {
     animation: sl-enter var(--sl-enter-duration) var(--sl-enter-easing)
@@ -247,8 +247,8 @@ export const styles = css`
     }
   }
 
-  /* The card-move slide and edge cross-fade are Web Animations that already
-     bail under reduced motion; drop the enter-fade here to match. */
+  /* The card slide and the edge cross-fade are Web Animations, which already
+     stop under reduced motion. So this also removes the enter fade. */
   @media (prefers-reduced-motion: reduce) {
     .node.enter,
     .edge.enter {
@@ -256,10 +256,10 @@ export const styles = css`
     }
   }
 
-  /* Departing boxes/edges are re-rendered as a non-interactive ghost layer
-     that holds them at their last screen spot and fades them out, so a relayout
-     that drops items doesn't snap them away. The controller skips the layer
-     entirely under reduced motion, so the items just vanish. */
+  /* Departing boxes and edges render again in a non-interactive ghost layer.
+     It holds them at their last screen position and fades them out. So a
+     relayout that drops items does not remove them suddenly. Under reduced
+     motion, the controller skips the layer, and the items disappear. */
   .ghosts {
     pointer-events: none;
     animation: sl-leave var(--sl-leave-duration) var(--sl-leave-easing)

@@ -1,4 +1,4 @@
-// Root's PersonNode, the top of the layout tree, and its downward subtree.
+// The PersonNode of Root, the top of the layout tree, and its downward subtree.
 
 import type { FamilyRow } from '@/common/types';
 
@@ -36,13 +36,13 @@ export function buildRootPerson(rootId: number, ix: LayoutIndices): PersonNode {
     .filter((id) => id !== rootId)
     .map((id) => buildSibling(id, ix));
 
-  // childhoodFamily is still null here, so root.extents reflects only the
-  // downward subtree — what parent-row wants for sibship packing.
+  // childhoodFamily is still null here. So root.extents gives only the downward
+  // subtree, which parent-row needs for the sibship packing.
   root.childhoodFamily = buildParentRow(root, siblings, ix);
   return root;
 }
 
-// First spouseFam only, no kids — per GLOSSARY.md "Spouse".
+// Only the first spouseFam, with no kids, as GLOSSARY.md "Spouse" says.
 function buildSibling(personId: number, ix: LayoutIndices): PersonNode {
   const fams = meaningfulSpouseFams(personId, ix);
   if (fams.length === 0) return new PersonNode(personId, null, [], null);
@@ -57,8 +57,8 @@ function buildSibling(personId: number, ix: LayoutIndices): PersonNode {
   return new PersonNode(personId, null, [familyNode], 0);
 }
 
-// Active (= most recent) marriage gets primary placement; earlier marriages
-// fan outward in fanDir using accumulated outerEdge.
+// The active marriage, the most recent, gets the primary placement. Earlier
+// marriages fan outward in fanDir, with the accumulated outerEdge.
 function buildOwnedMarriages(
   personId: number,
   depth: number,
@@ -135,7 +135,7 @@ function fanDirOfPerson(
 }
 
 function primaryPlacement(fanDir: 1 | -1, ix: LayoutIndices): SpousePlacement {
-  // Primary spouse sits one couple-pitch from anchor.
+  // The primary spouse is one couple-pitch from the anchor.
   const xSpouse = fanDir * couplePitch(ix);
   return {
     xSpouse,
@@ -152,9 +152,9 @@ function nonPrimaryPlacement(
   const sibInner =
     fanDir === 1 ? packed.barMid : packed.totalWidth - packed.barMid;
   const innerClear = Math.max(0.5, sibInner);
-  // No explicit gap: slot footprints include half-gap padding on each
-  // side, so outerEdge already sits half-a-gap past the previous box edge
-  // and innerClear includes the new spouse's half-gap on its inner side.
+  // There is no explicit gap. Slot footprints include half-gap padding on each
+  // side. So outerEdge is already half a gap past the edge of the previous box.
+  // innerClear includes the half-gap of the new spouse on its inner side.
   const xSpouse = fanDir * (outerEdge + innerClear);
   return {
     xSpouse,

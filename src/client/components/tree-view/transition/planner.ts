@@ -1,46 +1,48 @@
-// The pure core of the Transition: given the previous and next Hourglass chart and
-// the Relayout kind, decide for every box and edge whether it slides (Move), fades
-// in (Enter) or fades out as a Ghost (Leave), and where each slider goes from → to
-// in screen space. Knows *what* moves, never *when* (the Schedule) and never
-// touches the DOM (apply.ts).
+// The pure core of the Transition. It gets the previous and next Hourglass
+// chart and the Relayout kind. For every box and edge, it decides on a slide
+// (Move), a fade in (Enter) or a fade out as a Ghost (Leave). For each slider,
+// it gives the start and end in screen space. It knows *what* moves, but never
+// *when* (the Schedule). It never touches the DOM (apply.ts).
 //
-// FLIP runs in two moments with two viewports: captureFirst snapshots old screen
-// positions through the *old* viewport before the layout changes; planTransition
-// pairs them against the settled new layout through the *new* viewport.
+// FLIP runs at two moments with two viewports. captureFirst records the old
+// screen positions through the *old* viewport before the layout changes.
+// planTransition pairs them with the settled new layout through the *new*
+// viewport.
 //
-// Pairing is one-to-one between instances. Items carry a unique per-instance `key`
-// (the path); a *match key* groups the candidates: a Generation Relayout keeps the
-// tree rooted (the key itself), a Root Relayout re-roots, so it falls back to the
-// relayout-invariant personId / baseKey. A group can hold several instances on
-// either side (pedigree collapse, or one person drawn in two roles), so each
-// instance pairs with its nearest counterpart on screen; the rest enter or leave.
+// The pairs are one-to-one between instances. Each item has a unique `key` for
+// each instance (the path). A *match key* groups the candidates. A Generation
+// Relayout keeps the same Root, so the match key is the key itself. A Root
+// Relayout re-roots, so it uses personId or baseKey, which do not change across
+// a relayout. A group can hold many instances on each side (pedigree collapse,
+// or one person in two roles). So each instance pairs with its nearest match on
+// the screen. The others enter or leave.
 
 import type { Box, DrawnLine, EmitOutput, LineKind, Point } from '../emit';
 
-// Root = root change (re-roots, match by personId/baseKey); Generation = level
-// change (rooted, match by unique key).
+// Root is a change of Root (a re-root, with a match by personId or baseKey).
+// Generation is a change of levels (the same Root, with a match by unique key).
 export type RelayoutKind = 'root' | 'generation';
 
-// Maps a chart-local point to a screen pixel under the *current* viewport
-// (pan/extents/scale). Returns null before the viewport can resolve it.
+// Maps a chart-local point to a screen pixel under the *current* viewport (pan,
+// extents and scale). It returns null before the viewport can map it.
 export type ToScreen = (p: Point) => Point | null;
 
-// A card's on-screen footprint, in screen pixels.
+// The footprint of a card on the screen, in screen pixels.
 interface CardSize {
   width: number;
   height: number;
 }
 
-// Old screen positions captured before the relayout, keyed by instance key,
-// alongside the chart they were read from. An edge's are its points.
+// The old screen positions from before the relayout, by instance key, with
+// their chart. The positions of an edge are its points.
 export interface FirstScreen {
   chart: EmitOutput;
   boxes: Map<string, Point>;
   edges: Map<string, Point[]>;
 }
 
-// A surviving box: its new unique key (to find the element) plus where it slides
-// from (old screen) → to (new screen).
+// A surviving box: its new unique key (to find the element), and the start (old
+// screen) and end (new screen) of its slide.
 export interface BoxMove {
   key: string;
   from: Point;
@@ -48,7 +50,7 @@ export interface BoxMove {
 }
 
 // A surviving edge: its new unique key and kind, the new chart-local points
-// (the slide target), and each point's old → new screen position.
+// (the slide target), and the old → new screen position of each point.
 export interface EdgeMove {
   key: string;
   kind: LineKind;
@@ -62,32 +64,32 @@ export interface MovePlan {
   edges: EdgeMove[];
 }
 
-// Instance keys of the next chart's boxes/edges that fade in.
+// The instance keys of the boxes and edges of the next chart that fade in.
 export interface EnterPlan {
   boxKeys: Set<string>;
   edgeKeys: Set<string>;
 }
 
-// The previous chart's boxes/edges that fade out as Ghosts, with their old
-// chart-local geometry intact.
+// The boxes and edges of the previous chart that fade out as Ghosts, with their
+// old chart-local geometry.
 export interface LeavePlan {
   boxes: Box[];
   edges: DrawnLine[];
 }
 
-// Every item lands in exactly one phase: a next-chart item either moves (and has
-// an old → new pair) or enters; a prev-chart item either moves or leaves.
+// Every item is in exactly one phase. An item of the next chart moves (with an
+// old → new pair) or enters. An item of the previous chart moves or leaves.
 export interface TransitionPlan {
   move: MovePlan;
   enter: EnterPlan;
   leave: LeavePlan;
-  // Old key → new key of every sliding survivor, so state tied to an old
-  // instance (an Enter fade still running) can follow it across the relayout.
+  // The old key → new key of every sliding survivor. So the state of an old
+  // instance (a running Enter fade) can follow it across the relayout.
   pairs: { boxes: Map<string, string>; edges: Map<string, string> };
 }
 
-// FLIP "First": snapshot every on-screen card and edge endpoint in screen space,
-// read through the old viewport before the layout changes.
+// FLIP "First": records every card and edge endpoint on the screen, in screen
+// space, through the old viewport before the layout changes.
 export function captureFirst(
   prev: EmitOutput,
   toScreen: ToScreen
@@ -105,20 +107,20 @@ export function captureFirst(
   return { chart: prev, boxes, edges };
 }
 
-// How to read the new layout: the Relayout kind, the chart→screen mapping under
-// the settled (new) viewport, and the on-screen card size.
+// The data for the read of the new layout: the Relayout kind, the chart→screen
+// mapping under the settled (new) viewport, and the card size on the screen.
 interface PlanContext {
   kind: RelayoutKind;
   toScreen: ToScreen;
   card: CardSize;
-  // How far the viewport itself moved on screen (a Nudge), shared by every
-  // card. Travel is ranked without it, so the far traveller is judged in the
-  // chart's frame, as it was when the Pin held a card still.
+  // The move of the viewport itself on the screen (a Nudge), the same for every
+  // card. The travel rank does not include it. So the far traveller is measured
+  // in the frame of the chart, as when the Pin held a card in place.
   camera?: Point;
 }
 
-// FLIP "Last": pair the settled new layout against the captured old positions and
-// split every item into Move / Enter / Leave.
+// FLIP "Last": pairs the settled new layout with the recorded old positions,
+// and puts every item into Move, Enter or Leave.
 export function planTransition(
   first: FirstScreen,
   next: EmitOutput,
@@ -150,7 +152,7 @@ export function planTransition(
       if (!connected(o, n, boxPairs)) return null;
       const a = first.edges.get(o.key)!;
       const b = edgeTo.get(n.key)!;
-      // Points slide pairwise, so the shapes must match point for point.
+      // Points slide in pairs, so the shapes must match point for point.
       if (a.length !== b.length) return null;
       return a.reduce((sum, p, i) => sum + dist(p, b[i]!, camera), 0);
     }
@@ -190,7 +192,7 @@ export function planTransition(
   };
 }
 
-// Every item on a first paint fades in.
+// Every item of a first paint fades in.
 export function enterAll(chart: EmitOutput): EnterPlan {
   return {
     boxKeys: new Set(chart.boxes.map((b) => b.key)),
@@ -198,9 +200,9 @@ export function enterAll(chart: EmitOutput): EnterPlan {
   };
 }
 
-// An edge slides only with the boxes it touches: pairing its old and new instance
-// must carry each old attached box onto a new attached one, else the slide would
-// leave it dangling from a card that fades instead.
+// An edge slides only with its boxes. The pair of its old and new instance must
+// map each old attached box to a new attached box. Else the slide would leave
+// it hanging from a card that fades.
 function connected(
   o: DrawnLine,
   n: DrawnLine,
@@ -222,7 +224,7 @@ function pointsToScreen(points: Point[], toScreen: ToScreen) {
   return out;
 }
 
-// How far a → b slid, less the camera's own shift.
+// The slide distance of a → b, without the shift of the camera.
 function dist(a: Point, b: Point, camera: Point) {
   return Math.hypot(a.x - b.x + camera.x, a.y - b.y + camera.y);
 }
@@ -239,9 +241,9 @@ function screenMap<T extends { key: string }, S>(
   return out;
 }
 
-// One-to-one pairing within each match-key group, nearest first. `cost` returns
-// null for a pair that must not form. Almost every group is a single instance on
-// each side; the greedy sort only matters for the few that repeat.
+// One-to-one pairs in each match-key group, nearest first. `cost` returns null
+// for a forbidden pair. Almost every group has a single instance on each side.
+// The greedy sort matters only for the few groups that repeat.
 function pairNearest<T extends { key: string }>(
   olds: T[],
   news: T[],
@@ -280,13 +282,13 @@ function groupOf<T>(groups: Map<string, { olds: T[]; news: T[] }>, k: string) {
   return g;
 }
 
-// Survivors whose slide would pass through another survivor's card. All slides
-// share one easing, so two cards' separation moves along a straight line from
-// its old to its new value; they collide when that line enters the zone where
-// the cards overlap. Farthest travellers go first (measured against the camera):
-// each one that still collides with a remaining slider is dropped (its old key
-// returned), so the long jumps fade out and back in while the short, local
-// slides keep moving.
+// The survivors with a slide through the card of another survivor. All slides
+// share one easing. So the separation of two cards moves on a straight line
+// from its old value to its new value. They collide when that line enters the
+// zone where the cards overlap. The farthest travellers come first, measured
+// against the camera. Each one that still collides with a remaining slider is
+// dropped, and its old key returned. So the long jumps fade out and in, and the
+// short local slides continue.
 interface Motion {
   from: Map<string, Point>;
   to: Map<string, Point>;
@@ -301,7 +303,8 @@ function collisions(pairs: Map<string, string>, motion: Motion) {
     const b = to.get(n)!;
     return { key: o, from: a, delta: { x: b.x - a.x, y: b.y - a.y } };
   });
-  // Rank travel in the camera's frame: a Nudge shifts every card alike.
+  // Ranks the travel in the frame of the camera, because a Nudge shifts every
+  // card the same.
   function travel(s: { delta: Point }) {
     return Math.hypot(s.delta.x - camera.x, s.delta.y - camera.y);
   }
@@ -323,8 +326,8 @@ function collisions(pairs: Map<string, string>, motion: Motion) {
   return dropped;
 }
 
-// Does the separation `start + s·step` (s ∈ [0, 1]) enter the open overlap zone
-// |x| < width, |y| < height?
+// True when the separation `start + s·step` (s ∈ [0, 1]) enters the open
+// overlap zone |x| < width, |y| < height.
 function passesThrough(start: Point, step: Point, card: CardSize) {
   const x = overlapSpan(start.x, step.x, card.width);
   const y = overlapSpan(start.y, step.y, card.height);

@@ -4,14 +4,14 @@ import type { Box, DrawnLine, EmitOutput, Point } from '../emit';
 import { captureFirst, enterAll, planTransition } from './planner';
 import type { RelayoutKind, ToScreen, TransitionPlan } from './planner';
 
-// A fake chart→screen mapping: a pure offset, so an item's old screen (its prev
-// position) and new screen (its next position) stay distinct and easy to verify
-// whenever the position changed across the relayout.
+// A fake chart→screen mapping: a pure offset. So the old screen position of an
+// item (its prev position) and its new screen position (its next position) stay
+// different and easy to check, when the position changed across the relayout.
 function screen(p: Point) {
   return { x: p.x + 1000, y: p.y + 2000 };
 }
 
-// Cards smaller than the spacing the tests lay them out at.
+// Cards that are smaller than the spacing of the test layouts.
 const CARD = { width: 40, height: 40 };
 
 function box(key: string, personId: number, pos: Point): Box {
@@ -22,7 +22,7 @@ function tie(key: string, baseKey: string, from: Point, to: Point): DrawnLine {
   return { key, baseKey, kind: 'tie', points: [from, to], attach: [] };
 }
 
-// A line joined to the given boxes.
+// A line that joins the given boxes.
 function attached(line: DrawnLine, attach: string[]): DrawnLine {
   return { ...line, attach };
 }
@@ -35,8 +35,9 @@ function chart(boxes: Box[], lines: DrawnLine[] = []): EmitOutput {
   };
 }
 
-// Mirrors production: capture the old chart through the (old) mapping, then plan
-// against the new chart through the (new) mapping. One fake mapping plays both.
+// Does the same as production: records the old chart through the old mapping,
+// then plans against the new chart through the new mapping. One fake mapping is
+// both.
 function plan(
   prev: EmitOutput,
   next: EmitOutput,
@@ -53,7 +54,7 @@ function plan(
 
 describe('planTransition — boxes', () => {
   test('Root relayout pairs survivors by personId; from old → to new', () => {
-    // Re-rooting changes every key, so survivors must match by personId.
+    // A re-root changes every key, so survivors must match by personId.
     const prev = chart([
       box('a', 10, { x: 0, y: 0 }),
       box('b', 20, { x: 100, y: 0 })
@@ -93,8 +94,8 @@ describe('planTransition — boxes', () => {
   });
 
   test('Generation relayout keeps pedigree-collapse duplicates apart by key', () => {
-    // One person (personId 5) drawn as two boxes with distinct keys. A levels
-    // change is rooted, so each matches its own key and both slide.
+    // One person (personId 5) draws as two boxes with different keys. A levels
+    // change keeps Root, so each matches its own key and both slide.
     const prev = chart([
       box('root/p5', 5, { x: 0, y: 0 }),
       box('root/f/p5', 5, { x: 200, y: 0 })
@@ -113,8 +114,9 @@ describe('planTransition — boxes', () => {
   });
 
   test('Root relayout pairs a repeated person one-to-one, nearest first', () => {
-    // Person 5 is drawn twice before and once after. The nearer old instance
-    // slides; the other fades out instead of vanishing or sharing the slide.
+    // Person 5 draws two times before and one time after. The nearer old
+    // instance slides. The other fades out. It does not disappear or share the
+    // slide.
     const prev = chart([
       box('far', 5, { x: 0, y: 0 }),
       box('near', 5, { x: 500, y: 0 })
@@ -141,9 +143,10 @@ describe('planTransition — boxes', () => {
   });
 
   test('pairs a repeated person by the slide left after the camera moved', () => {
-    // The viewport moved 150 px right, so a copy that "slid" 100 px right really
-    // moved 50 px less than that shift; the copy 30 px left moved 180 px against
-    // it. Nearest in the chart's frame is the first copy, not the second.
+    // The viewport moved 150 px right. So a copy that "slid" 100 px right
+    // really moved 50 px less than that shift. The copy 30 px left moved 180 px
+    // against it. The nearest copy in the frame of the chart is the first copy,
+    // not the second.
     const prev = chart([box('old', 5, { x: 0, y: 0 })]);
     const next = chart([
       box('right', 5, { x: 100, y: 0 }),
@@ -159,9 +162,9 @@ describe('planTransition — boxes', () => {
   });
 
   test('a long slide that would cross another card fades instead', () => {
-    // Person 2 jumps from the right of person 1 to its left along the same row,
-    // passing through it. The far traveller leaves and re-enters; the short one
-    // still slides.
+    // Person 2 jumps from the right of person 1 to its left on the same row,
+    // through it. The far traveller leaves and enters again. The short
+    // traveller still slides.
     const prev = chart([
       box('a1', 1, { x: 0, y: 0 }),
       box('a2', 2, { x: 100, y: 0 })
@@ -180,8 +183,8 @@ describe('planTransition — boxes', () => {
 
   test('judges the far traveller in the camera frame, not on screen', () => {
     // The viewport also moved 200 px right (a Nudge), so every card slides at
-    // least that far on screen. Relative to the camera only a3 travels, 160 px
-    // left through a2: a3 is the one to fade, and a1 and a2 slide.
+    // least that far on the screen. Relative to the camera, only a3 travels,
+    // 160 px left through a2. So a3 fades, and a1 and a2 slide.
     const prev = chart([
       box('a1', 1, { x: 0, y: 0 }),
       box('a2', 2, { x: 100, y: 0 }),
@@ -266,9 +269,9 @@ describe('planTransition — edges', () => {
   });
 
   test('an edge slides only alongside the boxes it touches', () => {
-    // The tie joins persons 1 and 2. Before, it joined the instances that
-    // survive; after, it joins a new instance of person 2 that fades in — so the
-    // tie fades too rather than sliding with one end hanging free.
+    // The tie joins persons 1 and 2. Before, it joined the surviving instances.
+    // After, it joins a new instance of person 2 that fades in. So the tie also
+    // fades, and does not slide with one free end.
     const prev = chart(
       [box('a1', 1, { x: 0, y: 0 }), box('a2', 2, { x: 100, y: 0 })],
       [
@@ -299,9 +302,9 @@ describe('planTransition — edges', () => {
     expect(leave.edges.map((e) => e.key)).toEqual(['a/tie']);
   });
   test("a sibship's connector fades as one when any kid jumps", () => {
-    // Parent 1 over kids 2 and 3; the Drop, Bar and Legs all connect the same
-    // boxes. Kid 3 jumps to the far side of kid 2, so the whole connector fades
-    // out and back in with it — none of it slides toward an empty spot.
+    // Parent 1 over kids 2 and 3. The Drop, Bar and Legs all connect the same
+    // boxes. Kid 3 jumps to the far side of kid 2. So the whole connector fades
+    // out and in with it. No part of it slides toward an empty place.
     const parts = ['drop', 'bar', 'leg'];
     const prev = chart(
       [

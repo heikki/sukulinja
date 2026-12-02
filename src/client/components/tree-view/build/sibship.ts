@@ -1,17 +1,18 @@
-// Sibship row packing: extents -> left-to-right kid pivots in slot units.
-// Each slot's extent includes implicit half-gap padding; adjacent slots
-// share their padding, so the inter-kid gap appears automatically without
-// any explicit gap term here.
+// The packing of a sibship row: from extents to the kid pivots from left to
+// right, in slot units. The extent of each slot includes implicit half-gap
+// padding. Adjacent slots share their padding. So the gap between kids comes
+// automatically, without an explicit gap term here.
 
 import type { Extents } from './nodes/layout-node';
 
 export interface Sibship {
-  // Pivots in the packed frame: positions[0] = extents[0].left (not 0).
+  // The pivots in the packed frame: positions[0] = extents[0].left (not 0).
   readonly positions: readonly number[];
   readonly totalWidth: number;
-  // Midpoint between the first and last pivots — the natural Bar anchor.
+  // The midpoint between the first and last pivots: the natural anchor of the
+  // Bar.
   readonly barMid: number;
-  // Pivots shifted so the Bar midpoint lands at anchorX.
+  // The pivots, with a shift that puts the Bar midpoint at anchorX.
   kidXs(anchorX: number): number[];
 }
 

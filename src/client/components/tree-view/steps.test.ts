@@ -4,7 +4,7 @@ import type { Box } from './emit';
 import { stepFrom } from './steps';
 import type { Step } from './steps';
 
-// Three rows, 200 apart. A couple over a lone card centred under them, an
+// Three rows, 200 apart. A couple over a lone card in the centre under them, an
 // unrelated card far right on the middle row, and two cards below.
 const BOXES: Box[] = [
   { key: 'fa', personId: 1, pos: { x: -66, y: -200 } },

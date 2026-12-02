@@ -1,7 +1,7 @@
-// Measurements are read through the host-supplied port at call time, so
-// chartExtents returns the OLD extents during willUpdate (before render
-// writes the new value) and the NEW extents during updated() — which is
-// exactly what the pin-on-re-root mechanism depends on.
+// The controller reads measurements through the port of the host at call time.
+// So chartExtents returns the OLD extents during willUpdate, before the render
+// writes the new value. It returns the NEW extents during updated(). The pin on
+// re-root needs exactly this.
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
@@ -28,8 +28,8 @@ import { shiftIntoView } from './in-view';
 import { nudgeIntoView } from './nudge';
 
 const WHEEL_SETTLE_MS = 200;
-// A held pan reaches the URL once the canvas has stopped moving, not every frame
-// of a slide: WebKit throttles replaceState.
+// A held pan goes to the URL after the canvas stops, not at each frame of a
+// slide, because WebKit throttles replaceState.
 const HOLD_SETTLE_MS = 250;
 
 export interface Size {
@@ -37,9 +37,9 @@ export interface Size {
   height: number;
 }
 
-// What a re-root Nudge keeps on screen, in chart coords: the Comfort region, and
-// the cores that must stay visible even when the region is too large to fit,
-// most preferred first.
+// The areas that a re-root Nudge keeps on the screen, in chart coordinates: the
+// Comfort region, and the cores that must stay visible also when the region is
+// too large. The most preferred core is first.
 export interface Comfort {
   region: Extents;
   cores: Extents[];
@@ -49,14 +49,14 @@ export interface ViewportMeasurements {
   chartExtents: () => Extents | null;
   canvasSize: () => Size | null;
   canvasRect: () => DOMRect | null;
-  // The Comfort region of the current chart, in chart coords; a re-root Nudge
-  // keeps it on screen. Absent or null means no Nudge.
+  // The Comfort region of the current chart, in chart coordinates. A re-root
+  // Nudge keeps it on the screen. A missing or null value means no Nudge.
   comfort?: () => Comfort | null;
-  // Fires once when an interactive gesture has settled (dblclick fit lands,
-  // wheel-zoom burst finishes). Used by the host to commit view state to the
-  // URL; the viewport itself stays ignorant of URLs.
+  // Runs one time after an interactive gesture settles: after a dblclick fit,
+  // or at the end of a wheel zoom. The host uses it to write the view state to
+  // the URL. The viewport itself knows nothing about URLs.
   onSettle?: () => void;
-  // Fires once the canvas origin has stopped moving after a hold shifted pan.
+  // Runs after the canvas origin stops, after a hold shifted the pan.
   onHold?: () => void;
 }
 
@@ -74,31 +74,32 @@ export class ViewportController implements ReactiveController {
   private _scale = 1;
   private _panReady = false;
   private _dragging = false;
-  // dragMoved persists past mouseup; reset only on the next mousedown so
-  // the box click handler can suppress a root change that follows a drag.
+  // dragMoved stays after mouseup. Only the next mousedown resets it. So the
+  // box click handler can stop a root change after a drag.
   private _dragMoved = false;
   private _pendingPinScreen: Point | null = null;
-  // Silent pins skip the onSettle notification — used by gen-change reflow,
-  // which pins chart (0,0) on screen and whose caller writes the URL itself
-  // once the change has landed.
+  // Silent pins skip the onSettle call. The reflow after a Generations change
+  // uses them. It pins chart (0,0) on the screen, and its caller writes the URL
+  // itself after the change applies.
   private _pendingPinSilent = false;
-  // Set by a re-root: after the pin lands, nudge the pan so the Comfort
-  // region is on screen. Gen-change pins leave it off.
+  // A re-root sets this. After the pin applies, a Nudge moves the pan, so the
+  // Comfort region is on the screen. Pins of a Generations change leave it off.
   private _pendingNudge = false;
-  // How far the last pin's Nudge moved the pan, on screen. The Transition ranks
-  // travel without it (takeNudgeShift); cleared once read.
+  // The move of the pan by the Nudge of the last pin, on the screen. The
+  // Transition ranks the travel without it (takeNudgeShift). A read clears it.
   private _nudgeShift: Point = { x: 0, y: 0 };
-  // A back/forward viewport restore, held until updated() instead of mutating
-  // synchronously. The Transition captures its FLIP "First" through the live
-  // pan/scale in the host's willUpdate; changing them on hashchange would snapshot
-  // the new viewport and flatten the slide. Deferring mirrors the pin's lifecycle
-  // so a back/forward root change animates like a click.
+  // A restore of the viewport from back or forward. It waits until updated(),
+  // and does not change the viewport immediately. The Transition records its
+  // FLIP "First" through the live pan and scale in willUpdate of the host. A
+  // change on hashchange would record the new viewport and remove the slide.
+  // The wait follows the lifecycle of the pin. So a change of Root by back or
+  // forward animates as a click does.
   private _pendingPan: Point | null = null;
   private _pendingScale: number | null = null;
 
-  // Drags and flings, kept within bounds, and zooms.
+  // Drags and flings, within the bounds, and zooms.
   private readonly panning: Panning;
-  // A pinch is at rest, like a wheel burst, once it has eased to a stop.
+  // A pinch is at rest after its easing stops, as for a wheel burst.
   private readonly pinch = new Pinch({
     onZoom: (factor, at) => this.zoomBy(factor, at),
     onEnd: () => {
@@ -106,15 +107,15 @@ export class ViewportController implements ReactiveController {
     }
   });
   private canvas: HTMLElement | null = null;
-  // A column beside the canvas (the details dock) moves the canvas origin when it
-  // slides or resizes. Each canvas resize shifts pan by how far the left edge
-  // moved, holding the chart still on screen, then brings the view back
-  // within its bounds for the new size; the observer runs after layout and
-  // before paint, so no frame shows the jump.
+  // A column next to the canvas (the details dock) moves the canvas origin when
+  // it slides or resizes. Each canvas resize shifts the pan by the move of the
+  // left edge. So the chart stays in place on the screen. Then the view comes
+  // back within its bounds for the new size. The observer runs after the layout
+  // and before the paint, so no frame shows the jump.
   private resizeObserver: ResizeObserver | null = null;
   private canvasLeft: number | null = null;
   private holdSettleTimer: ReturnType<typeof setTimeout> | null = null;
-  // A pan bringing a selected card into view.
+  // A pan that moves a selected card into view.
   private glide: GlideHandle | null = null;
 
   constructor(
@@ -165,8 +166,9 @@ export class ViewportController implements ReactiveController {
   get hasPendingPin() {
     return this._pendingPinScreen !== null;
   }
-  // Any deferred viewport mutation — pin or URL restore — that updated() must land
-  // before the Move plays, and that suppresses the gen-reflow pin.
+  // True when a deferred viewport change waits: a pin or a URL restore.
+  // updated() must apply it before the Move plays. It also stops the reflow pin
+  // of a Generations change.
   get hasPendingViewport() {
     return (
       this._pendingPinScreen !== null ||
@@ -192,23 +194,26 @@ export class ViewportController implements ReactiveController {
     }
   }
 
-  // Lets the host restore scale from URL before ensureInitialPan computes the
-  // first pin, so chart (0,0) lands centered at the URL-supplied zoom.
+  // Lets the host restore the scale from the URL before ensureInitialPan
+  // calculates the first pin. So chart (0,0) goes to the centre at the zoom of
+  // the URL.
   setScale(s: number) {
     this._scale = s;
     this.host.requestUpdate();
   }
 
-  // Lets the host restore pan from URL; marks panReady so ensureInitialPan
-  // doesn't clobber the restored value with a fresh canvas-center pin.
+  // Lets the host restore the pan from the URL. It sets panReady, so
+  // ensureInitialPan does not replace the restored value with a new pin at the
+  // canvas centre.
   setPan(p: Point) {
     this._pan = { ...p };
     this._panReady = true;
     this.host.requestUpdate();
   }
 
-  // Back/forward restore: stash the URL's pan/zoom to land in applyPendingViewport
-  // after the FLIP capture, rather than setPan/setScale's synchronous mutation.
+  // The restore for back or forward. It keeps the pan and zoom of the URL for
+  // applyPendingViewport after the FLIP capture. It does not change them
+  // immediately, as setPan and setScale do.
   restoreViewportDeferred(pan: Point | null, scale: number | null) {
     if (pan === null && scale === null) return;
     if (pan !== null) {
@@ -249,7 +254,8 @@ export class ViewportController implements ReactiveController {
 
   private readonly onCanvasResize = () => {
     const held = this.holdOnOriginMove();
-    // A card gliding clear of the opening dock has the view meanwhile.
+    // A card that glides away from the opening dock controls the view during
+    // the glide.
     const kept =
       this._panReady && this.glide === null && this.panning.keepWithin();
     if (!held && !kept) return;
@@ -261,7 +267,8 @@ export class ViewportController implements ReactiveController {
     }, HOLD_SETTLE_MS);
   };
 
-  // Shifts pan by how far the canvas's left edge moved; whether it did.
+  // Shifts the pan by the move of the left edge of the canvas. The result is
+  // true when the edge moved.
   private holdOnOriginMove() {
     const before = this.canvasLeft;
     const after = this.measurements.canvasRect()?.left ?? null;
@@ -272,11 +279,12 @@ export class ViewportController implements ReactiveController {
     return true;
   }
 
-  // Glides the pan over `ms` just far enough to show a card whole: of the
-  // cards at `centers` (`half` their size, in chart units) the one needing
-  // the least, inside the fit margin and clear of the `cover` px a column
-  // opening beside the canvas is about to take from its left. Which one
-  // that is, by index, or null with no canvas to measure.
+  // Glides the pan over `ms`, just far enough to show a full card. From the
+  // cards at `centers` (`half` their size, in chart units), it uses the card
+  // that needs the smallest move. The card must be inside the fit margin and
+  // away from the `cover` px that an opening column next to the canvas will
+  // take from its left. The result is the index of that card, or null with no
+  // canvas to measure.
   showCard(centers: Point[], half: Point, cover: number, ms: number) {
     const best = this.leastShift(centers, half, cover);
     if (best === null) return null;
@@ -285,7 +293,7 @@ export class ViewportController implements ReactiveController {
     return best.index;
   }
 
-  // The card showCard would show, by index, without moving the pan.
+  // The index of the card that showCard would show, without a move of the pan.
   cardInView(centers: Point[], half: Point) {
     return this.leastShift(centers, half, 0)?.index ?? null;
   }
@@ -338,7 +346,8 @@ export class ViewportController implements ReactiveController {
     });
   }
 
-  // A Ctrl-click is the Mac's right-click: it opens a card's menu, not a pan.
+  // A Ctrl-click is the right-click of the Mac. It opens the menu of a card,
+  // not a pan.
   readonly onMouseDown = (e: MouseEvent) => {
     if (e.button !== 0 || e.ctrlKey) return;
     this.cancelMomentum();
@@ -347,8 +356,8 @@ export class ViewportController implements ReactiveController {
   };
 
   readonly onDblClick = (e: MouseEvent) => {
-    // Skip dblclick fit when the user clicked a person box — that interaction
-    // already selects them and shouldn't also reset the viewport.
+    // Skips the dblclick fit when the user clicked a person box. That click
+    // already selects the person, and must not also reset the viewport.
     const path = e.composedPath();
     if (
       path.some((n) => n instanceof Element && n.classList.contains('node'))
@@ -384,10 +393,10 @@ export class ViewportController implements ReactiveController {
     this.host.requestUpdate();
   }
 
-  // null leaves any prior pending pin in place (the caller couldn't compute
-  // a fresh one); only a non-null Point overwrites it. `silent` suppresses
-  // onSettle when the pin lands — used for reflow pins (gen change), whose
-  // caller writes the URL itself.
+  // null keeps an earlier pending pin, because the caller could not calculate a
+  // new pin. Only a Point that is not null replaces it. `silent` stops onSettle
+  // when the pin applies. Reflow pins (after a Generations change) use it,
+  // because their caller writes the URL itself.
   beginReroot(
     pinScreen: Point | null,
     opts?: { silent?: boolean; nudge?: boolean }
@@ -398,10 +407,11 @@ export class ViewportController implements ReactiveController {
     if (opts?.nudge === true) this._pendingNudge = true;
   }
 
-  // Land every deferred viewport mutation for this relayout: the URL restore
-  // first, then the pin (which recomputes pan from a screen point, so it must win
-  // if both are somehow pending). The host gates the Move on hasPendingViewport so
-  // it plays only once these have settled.
+  // Applies every deferred viewport change of this relayout. The URL restore
+  // comes first, then the pin. The pin calculates the pan again from a screen
+  // point, so it must have priority when both are pending. The host starts the
+  // Move only when hasPendingViewport is false. So the Move plays only after
+  // these settle.
   applyPendingViewport() {
     this.applyPendingRestore();
     this.applyPendingPin();
@@ -461,8 +471,8 @@ export class ViewportController implements ReactiveController {
     );
   }
 
-  // The screen shift the last pin's Nudge applied to every card, then forgotten:
-  // zero unless a Nudge just ran.
+  // The screen shift of every card from the Nudge of the last pin. The read
+  // forgets it. It is zero unless a Nudge just ran.
   takeNudgeShift(): Point {
     const shift = this._nudgeShift;
     this._nudgeShift = { x: 0, y: 0 };
@@ -483,21 +493,21 @@ export class ViewportController implements ReactiveController {
     this.host.requestUpdate();
   };
 
-  // A drag let go flings or springs back within bounds, and is at rest at
-  // once when neither moves.
+  // After the release, a drag flings or springs back within the bounds. When
+  // neither moves, it is at rest immediately.
   readonly onMouseUp = () => {
     this.panning.end();
     if (!this._dragging) return;
-    // Defer clearing `dragging` so the canvas's CSS class survives long
-    // enough for the click event on a box to know a drag just ended.
+    // The clear of `dragging` waits. So the CSS class of the canvas stays long
+    // enough for the click event on a box to know that a drag just ended.
     setTimeout(() => {
       this._dragging = false;
       this.host.requestUpdate();
     }, 0);
   };
 
-  // Attached via attachCanvas with passive:false so preventDefault can
-  // suppress page scroll.
+  // attachCanvas attaches this with passive:false, so preventDefault can stop
+  // the scroll of the page.
   readonly onWheel = (e: WheelEvent) => {
     if (this.canvas === null) return;
     e.preventDefault();
@@ -510,16 +520,17 @@ export class ViewportController implements ReactiveController {
     this.panning.wheel(Math.exp(-e.deltaY * this.options.wheelZoomK), at);
   };
 
-  // The scale bounds, out no further than a fit of the whole chart: smaller
-  // shows nothing more. The options' minScale holds until the chart is known.
+  // The scale bounds. The zoom out stops at a fit of the whole chart, because a
+  // smaller chart shows nothing more. Until the chart is known, minScale of the
+  // options applies.
   private scaleBounds(): ScaleBounds {
     const { scaleBounds } = this.options;
     const fit = this.fitView();
     return fit === null ? scaleBounds : { ...scaleBounds, minScale: fit.scale };
   }
 
-  // The canvas, which any card zoomed in on can be brought to the middle of:
-  // the chart's edges may come in as far as half of it.
+  // The canvas. Any card can move to its middle after a zoom in, so the edges
+  // of the chart can come in as far as half of it.
   private screen() {
     const size = this.measurements.canvasSize();
     if (size === null) return null;
@@ -527,7 +538,7 @@ export class ViewportController implements ReactiveController {
     return { ...size, reach: { min: half, max: half } };
   }
 
-  // The view of the whole chart, centred.
+  // The view of the whole chart, in the centre.
   private fitView() {
     const extents = this.measurements.chartExtents();
     const size = this.measurements.canvasSize();
@@ -536,9 +547,9 @@ export class ViewportController implements ReactiveController {
     return fitTo(extents, vbo, size, this.options.fitOptions);
   }
 
-  // The chart's extents on screen at `t`, relative to the canvas, with the
-  // fit's margin around them: a fitted chart just meets its bounds, and
-  // cards keep clear of the canvas's edges.
+  // The extents of the chart on the screen at `t`, relative to the canvas, with
+  // the margin of the fit around them. So a fitted chart just touches its
+  // bounds, and cards stay away from the edges of the canvas.
   private contentAt(t: Transform): Extents | null {
     const extents = this.measurements.chartExtents();
     const vbo = this.viewBoxOrigin();
@@ -552,8 +563,8 @@ export class ViewportController implements ReactiveController {
     };
   }
 
-  // Zoom at a point in client coordinates; false at a zoom limit. Stops a
-  // pan's glide, not a pinch's.
+  // Zooms at a point in client coordinates. The result is false at a zoom
+  // limit. It stops the glide of a pan, but not of a pinch.
   private zoomBy(factor: number, at: Point) {
     const on = this.toCanvas(at);
     if (on === null) return true;
@@ -573,7 +584,7 @@ export class ViewportController implements ReactiveController {
     this.glide = null;
   }
 
-  // Both glides: a new gesture or a re-root takes over from either.
+  // Both glides. A new gesture or a re-root stops either.
   private cancelMomentum() {
     this.cancelPan();
     this.pinch.cancel();

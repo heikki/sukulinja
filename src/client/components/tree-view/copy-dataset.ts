@@ -12,9 +12,9 @@ import type { AppState } from '@/client/state';
 
 import { nameField } from '../person-form/fields';
 
-// Copying everyone the chart draws as a new dataset: its name asked, what
-// goes said, and once made, the app goes to it. Cancel, Esc or a press
-// outside say `closed`.
+// The copy of all people of the chart as a new dataset. It asks for the name
+// and tells what goes. After the copy, the app goes to the dataset. Cancel, Esc
+// or a press outside send `closed`.
 @customElement('sl-copy-dataset')
 class CopyDatasetElement extends LitElement {
   static override styles = [
@@ -37,7 +37,7 @@ class CopyDatasetElement extends LitElement {
     markModal(this);
   }
 
-  // Everyone the chart draws, by id.
+  // All people of the chart, by id.
   @property({ attribute: false }) personIds: number[] = [];
 
   @state() private name = '';

@@ -1,7 +1,7 @@
-// LayoutIndices is the build pipeline's input: maps and counts derived from
-// the loaded persons + families that every builder reads from. The query
-// helpers below operate against that shape — used across the build/ files
-// to filter known persons, present children, and meaningful spouse fams.
+// LayoutIndices is the input of the build pipeline: maps and counts from the
+// loaded persons and families. Every builder reads from it. The query helpers
+// below use that shape. The build/ files use them to filter known persons,
+// present children and meaningful spouse fams.
 
 import type { FamilyRow, PersonRow } from '@/common/types';
 
@@ -10,11 +10,12 @@ export interface LayoutIndices {
   parentFamByPerson: Map<number, FamilyRow>;
   spouseFamsByPerson: Map<number, FamilyRow[]>;
   levels: number;
-  // Set by buildChart from actual ancestor depth; sizes the pyramid shift
-  // so it doesn't reserve space for ancestors that don't exist.
+  // buildChart sets this from the actual ancestor depth. It sets the size of
+  // the pyramid shift, so the shift keeps no space for missing ancestors.
   ancestorLevels?: number;
-  // Set by buildChart from Dims: centre-to-centre distance of a Couple's two
-  // cards, in slot units. Below 1 because a Couple's gap is narrower.
+  // buildChart sets this from Dims: the centre-to-centre distance of the two
+  // cards of a Couple, in slot units. It is below 1, because the gap of a
+  // Couple is narrower.
   couplePitch?: number;
 }
 
@@ -37,9 +38,9 @@ export function presentChildren(fam: FamilyRow, ix: LayoutIndices) {
   return fam.child_ids.filter((cid) => ix.persons.has(cid));
 }
 
-// A person has bloodline ancestry if their parent Family lists at least one
-// known adult — matches buildAncestorStack's render rule (a couple with both
-// adults unknown occupies no row).
+// A person has bloodline ancestry when their parent Family has at least one
+// known adult. This is the same as the render rule of buildAncestorStack: a
+// couple with two unknown adults uses no row.
 export function hasKnownAncestry(personId: number | null, ix: LayoutIndices) {
   if (!isPersonKnown(personId, ix)) return false;
   const fam = ix.parentFamByPerson.get(personId);

@@ -14,9 +14,9 @@ const OPTIONS: ViewportOptions = {
   svgMarginPx: 24
 };
 
-// The chart, 400 × 300 at scale 1 and 448 × 348 with the fit's margin:
-// centred on the 800 × 600 canvas, it spans 176..624 and has 176 px of room
-// each way before it leaves the canvas.
+// The chart is 400 × 300 at scale 1, and 448 × 348 with the margin of the fit.
+// In the centre of the 800 × 600 canvas, it covers 176..624. It has 176 px of
+// space in each direction before it leaves the canvas.
 const EXTENTS = { min: { x: -200, y: -150 }, max: { x: 200, y: 150 } };
 const MARGIN = 24;
 const WIDTH = 800;
@@ -54,14 +54,15 @@ class FakeResizeObserver {
   }
 }
 
-// Bun has no DOM: frames and timers run when the test says.
+// Bun has no DOM, so the test runs the frames and timers.
 let frames: FrameRequestCallback[] = [];
 let timers: Array<() => void> = [];
 let now = 0;
 let settles = 0;
 const real = { performance, setTimeout, clearTimeout };
 
-// Runs the frames due; how far the chart, with its margin, went each way.
+// Runs the due frames. The result is the travel of the chart, with its margin,
+// in each direction.
 function runFrames(controller: ViewportController) {
   let furthest = { left: Infinity, right: -Infinity };
   for (let i = 0; i < 500 && frames.length > 0; i++) {
@@ -82,7 +83,7 @@ function runTimers() {
   for (const fn of due) fn();
 }
 
-// The left and right edges on screen of the chart with its margin.
+// The left and right edges on the screen of the chart with its margin.
 function edges(controller: ViewportController) {
   return {
     left: controller.chartToScreen(EXTENTS.min)!.x - MARGIN,
@@ -177,7 +178,8 @@ function wheel(x: number, deltaY: number) {
 
 test("a wheel zoom past the canvas's edge goes on, and stays once it stops", () => {
   const controller = setup();
-  // In around the canvas's left edge, which pushes the chart off its right.
+  // A zoom in around the left edge of the canvas, which pushes the chart off
+  // its right side.
   for (let i = 0; i < 5; i++) controller.onWheel(wheel(0, -100));
   const { right } = edges(controller);
   expect(right).toBeGreaterThan(WIDTH);
@@ -189,7 +191,7 @@ test("a wheel zoom past the canvas's edge goes on, and stays once it stops", () 
 
 test('a drag let go with the chart left off the canvas by a zoom springs it back', () => {
   const controller = setup();
-  // Right edge 100 px off the canvas.
+  // The right edge is 100 px off the canvas.
   controller.setPan({ x: 452, y: 126 });
   controller.onMouseDown(mouse(0, 1000));
   controller.onMouseMove(mouse(-20, 2000));
@@ -215,7 +217,7 @@ test('a wheel zoom mid-drag leaves the drag to spring back once let go', () => {
 
 test('zooming out stops at a fit of the whole chart', () => {
   const controller = setup();
-  // The chart fits at scale 1, the fit's cap.
+  // The chart fits at scale 1, the maximum of the fit.
   for (let i = 0; i < 10; i++) controller.onWheel(wheel(MID, 100));
   expect(controller.scale).toBe(1);
   runTimers();

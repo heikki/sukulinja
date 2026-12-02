@@ -36,7 +36,8 @@ const canvas = {
   }
 } as unknown as HTMLElement;
 
-// Bun has no DOM; the fake hands each observer's callback to the test to fire.
+// Bun has no DOM. The fake gives the callback of each observer to the test,
+// which calls it.
 let onResize: (() => void) | null = null;
 
 beforeEach(() => {
@@ -61,8 +62,9 @@ function rectAt(left: number) {
   return rect as DOMRect;
 }
 
-// The dock beside the canvas takes its width from the canvas's left. The
-// chart is wider than the canvas, so held still it keeps filling it.
+// The dock next to the canvas takes its width from the left of the canvas. The
+// chart is wider than the canvas, so it still fills the canvas when it stays in
+// place.
 function setup(chart = { x: 1000, y: 150 }) {
   let left = 0;
   const measurements: ViewportMeasurements = {
@@ -93,11 +95,12 @@ test('a canvas origin move shifts pan back so the chart holds still', () => {
 });
 
 test('a resize leaving the chart out of bounds brings it back at once', () => {
-  // 448 wide with its margin, centred: 176..624 on the canvas.
+  // 448 wide with its margin, in the centre: 176..624 on the canvas.
   const { controller, moveCanvasTo } = setup({ x: 200, y: 150 });
-  // The dock takes 380: held still, the chart's left 204 px would be under
-  // it, its right at 244 on the 420 px canvas. It overflows the canvas by
-  // 28, so an edge may come in that far: its right comes back to 392.
+  // The dock takes 380. If the chart stayed in place, its left 204 px would be
+  // under the dock, and its right edge would be at 244 on the 420 px canvas.
+  // The chart is 28 px wider than the canvas, so an edge can come in that far.
+  // Its right edge comes back to 392.
   moveCanvasTo(380);
   const left = controller.chartToScreen({ x: -200, y: 0 })!.x - 24;
   const right = controller.chartToScreen({ x: 200, y: 0 })!.x + 24;
@@ -112,8 +115,8 @@ test('a resize that keeps the left edge leaves pan alone', () => {
   expect(controller.pan).toEqual(start);
 });
 
-// A card 100 px square whose top-left is at `x`, `y` in the canvas, at
-// scale 1: its centre in chart units.
+// The centre in chart units of a 100 px square card with its top-left at `x`,
+// `y` in the canvas, at scale 1.
 function cardAt(controller: ViewportController, x: number, y: number) {
   const origin = controller.chartToScreen({ x: 0, y: 0 })!;
   return { x: x + 50 - origin.x, y: y + 50 - origin.y };
@@ -133,7 +136,7 @@ test('a card past an edge comes just inside the margin', () => {
   const { controller } = setup();
   controller.setScale(1);
   const start = controller.pan;
-  // The canvas is 800 by 600 and the margin 24.
+  // The canvas is 800 by 600, and the margin is 24.
   controller.showCard([cardAt(controller, 750, -40)], HALF, 0, 0);
   expect(controller.pan).toEqual({ x: start.x - 74, y: start.y + 64 });
 });

@@ -17,7 +17,7 @@ describe('edgePath', () => {
   });
 
   test('rounds the Bar turning into its outermost Legs; the mid-Bar Drop and middle Leg stay square', () => {
-    // Drop at x = 100 over kids at 0, 50 and 200.
+    // A Drop at x = 100 over kids at 0, 50 and 200.
     const d = edgePath('sibship', [
       { x: 100, y: 0 },
       { x: 100, y: 100 },
@@ -33,7 +33,7 @@ describe('edgePath', () => {
   });
 
   test('rounds both turns of an ancestor L-bend, capped to half the short Bar run', () => {
-    // The Tie sits 30 units right of the one kid: Drop, a short Bar, then Leg.
+    // The Tie is 30 units right of the one kid: Drop, a short Bar, then Leg.
     const d = edgePath('sibship', [
       { x: 30, y: 0 },
       { x: 30, y: 100 },
@@ -56,7 +56,7 @@ describe('edgePath', () => {
   });
 
   test('Siblings with no parent get a Bar and Legs but no Drop', () => {
-    // The Drop's top sits on the Bar: nothing to hang from.
+    // The top of the Drop is on the Bar, so it has nothing to hang from.
     const d = edgePath('sibship', [
       { x: 50, y: 100 },
       { x: 50, y: 100 },
@@ -70,7 +70,8 @@ describe('edgePath', () => {
   });
 
   test('a Drop and a Leg meeting the same Bar end make a square T there', () => {
-    // Drop straight over the leftmost kid; the Bar turns only at its right end.
+    // The Drop is directly over the leftmost kid. The Bar turns only at its
+    // right end.
     const d = edgePath('sibship', [
       { x: 0, y: 70 },
       { x: 0, y: 100 },

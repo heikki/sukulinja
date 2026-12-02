@@ -27,8 +27,8 @@ const host: ReactiveControllerHost = {
   }
 };
 
-// Bun has no DOM: the canvas keeps its listeners so a test can fire WebKit's
-// gestures, and frames run when the test says.
+// Bun has no DOM. The canvas keeps its listeners, so a test can send WebKit
+// gestures. The test runs the frames.
 let listeners = new Map<string, (e: Event) => void>();
 let frames: FrameRequestCallback[] = [];
 let now = 0;
@@ -64,8 +64,8 @@ function runFrames() {
   }
 }
 
-// attachCanvas observes the canvas; the hold it drives is covered in
-// controller-hold.test.ts.
+// attachCanvas observes the canvas. controller-hold.test.ts tests the hold that
+// it drives.
 class FakeResizeObserver {
   observed = 0;
   observe() {
@@ -96,7 +96,7 @@ function setup() {
   return controller;
 }
 
-// A quick pinch: ×1.3 over 32ms.
+// A quick pinch: ×1.3 in 32ms.
 function pinch() {
   fire('gesturestart', 1, 1000);
   fire('gesturechange', 1.1, 1016);
@@ -148,11 +148,12 @@ test('a drag stops the glide without settling it', () => {
 
 test('a pinch ending out of bounds stays there, then settles', () => {
   const controller = setup();
-  // The chart, with the fit's 24 px margin, 100 px off the canvas's right.
+  // The chart, with the 24 px margin of the fit, is 100 px off the right of the
+  // canvas.
   controller.setPan({ x: 452, y: 126 });
   pinch();
   runFrames();
-  // In around the canvas's middle: further off its right.
+  // A zoom in around the middle of the canvas moves it further off the right.
   expect(controller.chartToScreen({ x: 200, y: 0 })!.x + 24).toBeGreaterThan(
     900
   );

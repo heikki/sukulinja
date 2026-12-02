@@ -1,7 +1,7 @@
-// Bloodline-only Ancestor stack — the recursive pyramid above Parent row.
-// Returns the parent FamilyNode of `kidId` with the kids slot supplied by
-// the caller (single Anchor at depth ≥ 2; full Aunts/Uncles sibship at
-// depth 1 from parent-row). Tie position follows ADR-0001.
+// The Ancestor stack, of the bloodline only: the recursive pyramid above the
+// Parent row. It returns the parent FamilyNode of `kidId`. The caller gives the
+// kids slot: a single Anchor at depth ≥ 2, or the full Aunts/Uncles sibship at
+// depth 1 from parent-row. The Tie position follows ADR-0001.
 
 import { buildCenteredFamily } from './family';
 import { couplePitch, hasKnownAncestry, isPersonKnown } from './indices';
@@ -15,9 +15,10 @@ export function buildAncestorStack(
   kidChartX: number,
   kids: readonly PersonSlot[],
   ix: LayoutIndices,
-  // True when kidId's spouse at this couple has no bloodline ancestry — the
-  // shift collapses (see ancestorShift) so a lone pyramid doesn't drift off
-  // Root's column with nothing on the other side to counterweight it.
+  // True when the spouse of kidId in this couple has no bloodline ancestry.
+  // Then the shift collapses (see ancestorShift). So a lone pyramid does not
+  // move away from the column of Root with nothing on the other side to balance
+  // it.
   siblingEmpty = false
 ): FamilyNode | null {
   if (kidDepth >= ix.levels) return null;
@@ -25,8 +26,8 @@ export function buildAncestorStack(
   if (fam === undefined) return null;
 
   const kidSex = ix.persons.get(kidId)?.sex;
-  // ancestorLevels (set by buildChart from actual depth) keeps the pyramid
-  // compact when ancestry is shallower than the slider.
+  // ancestorLevels keeps the pyramid compact when the ancestry is less deep
+  // than the slider. buildChart sets it from the actual depth.
   const effectiveLevels = ix.ancestorLevels ?? ix.levels;
   const tieXLocal = ancestorShift(
     kidSex,
@@ -38,8 +39,8 @@ export function buildAncestorStack(
   const husbandChartX = kidChartX + tieXLocal - pitch / 2;
   const wifeChartX = kidChartX + tieXLocal + pitch / 2;
 
-  // Each parent's own pyramid (built one level up) collapses when its spouse
-  // here has no ancestry — so hand each the OTHER's emptiness.
+  // The pyramid of each parent (one level up) collapses when its spouse here
+  // has no ancestry. So each parent gets the empty state of the OTHER parent.
   const husbandHasAnc = hasKnownAncestry(fam.husband_id, ix);
   const wifeHasAnc = hasKnownAncestry(fam.wife_id, ix);
 
@@ -69,7 +70,7 @@ export function buildAncestorStack(
   });
 }
 
-// No marriages: ADR-0002 hides step-fams above Parent row.
+// No marriages, because ADR-0002 hides step-fams above the Parent row.
 function buildAncestorPerson(
   personId: number | null,
   depth: number,
@@ -90,12 +91,13 @@ function buildAncestorPerson(
   return new PersonNode(personId, childhood, [], null);
 }
 
-// ADR-0001: signed slot offset — magnitude (2^remainingAbove − 1) / 2, sign by
-// kid sex (male → left/negative, female → right/positive). That magnitude sizes
-// the pyramid for a balanced subtree fanning the opposite way to counterweight
-// it; when the sibling ancestry is empty there's nothing to balance, so the lone
-// pyramid would hang far off Root's column. Collapse to the minimum half-slot
-// in that case, tucking it back over the bloodline child.
+// ADR-0001: a signed slot offset. Its magnitude is (2^remainingAbove − 1) / 2.
+// Its sign comes from the sex of the kid: male → left/negative, female →
+// right/positive. That magnitude gives space for a balanced subtree on the
+// opposite side. When the sibling ancestry is empty, there is nothing to
+// balance, and the lone pyramid would hang far from the column of Root. In that
+// case, the offset collapses to the minimum half-slot, back over the bloodline
+// child.
 function ancestorShift(
   kidSex: string | null | undefined,
   kidDepth: number,

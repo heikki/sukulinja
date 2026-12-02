@@ -1,9 +1,9 @@
-// FamilyNode — one Couple Tie and one sibship (drop + bar + legs). Member
-// boxes belong to PersonNodes, not this node; slots whose PersonNode lives
-// in an upstream node (or doesn't exist, e.g. unknown spouse) carry node=null
-// and contribute only their position to line geometry.
+// FamilyNode: one Couple Tie and one sibship (Drop, Bar and Legs). The member
+// boxes belong to PersonNodes, not to this node. A slot with its PersonNode in
+// an upstream node, or with no PersonNode (for example, an unknown spouse), has
+// node=null. It gives only its position to the line geometry.
 //
-// Pivot conventions, set by the builder, not the class:
+// The builder sets the pivot, not the class:
 //   - 2 owned adults: pivot at Tie midpoint
 //   - 1 anchor adult + 1 owned adult: pivot at the anchor adult
 //   - 1 owned adult (lone parent): pivot at that adult
@@ -11,28 +11,29 @@
 import { LayoutNode } from './layout-node';
 import type { PersonNode } from './person-node';
 
-// Position of a person in this family's frame. `node` is non-null when this
-// FamilyNode owns the PersonNode (and places it as a child during construction);
-// null when the PersonNode lives in an upstream node or doesn't exist. `personId`
-// is always populated for line keys and `node`-less lookups; when `node` is
-// non-null it must equal `node.personId`.
+// The position of a person in the frame of this family. `node` is not null when
+// this FamilyNode owns the PersonNode and places it as a child during the
+// construction. It is null when the PersonNode is in an upstream node or does
+// not exist. `personId` always has a value, for line keys and for lookups
+// without `node`. When `node` is not null, it must equal `node.personId`.
 export interface PersonSlot {
   node: PersonNode | null;
   personId: number;
   localX: number;
 }
 
-// Adult slot; null = no adult present (lone parent).
+// The adult slot. Null means no adult (a lone parent).
 export type AdultSlot = PersonSlot | null;
 
-// Semantic position of a FamilyNode's Couple Tie. Resolved to a y by emit.
+// The semantic position of the Couple Tie of a FamilyNode. emit changes it to a
+// y.
 //   centered          → primary marriages and the chart-root parent FN
 //   nonprimary-left   → non-primary marriage fanning to the left side
 //   nonprimary-right  → non-primary marriage fanning to the right side
 export type TieKind = 'centered' | 'nonprimary-left' | 'nonprimary-right';
 
-// Semantic position of the Child anchor (see GLOSSARY.md). y is determined by
-// kind; x is the local pivot to drop from.
+// The semantic position of the Child anchor (see GLOSSARY.md). The kind gives
+// y. x is the local pivot of the Drop.
 //   tie-midpoint  → Couple Tie midpoint (primary / centered marriages)
 //   box-bottom    → bottom edge of an adult's box (non-primary, lone parent)
 export interface ChildAnchor {
@@ -40,8 +41,8 @@ export interface ChildAnchor {
   kind: 'tie-midpoint' | 'box-bottom';
 }
 
-// Returns the owned PersonNode (after setting its offset) or null when the
-// slot is empty or its PersonNode lives upstream.
+// Returns the owned PersonNode, after it sets its offset. It returns null when
+// the slot is empty or its PersonNode is upstream.
 function placeOwned(slot: PersonSlot | null, y: number) {
   if (slot === null) return null;
   const { node, localX } = slot;
@@ -55,9 +56,9 @@ interface FamilyNodeArgs {
   husband: AdultSlot;
   wife: AdultSlot;
   kids: readonly PersonSlot[];
-  // Couple-Tie position (semantic). Resolved to a pixel y by emit.
+  // The semantic position of the Couple Tie. emit changes it to a pixel y.
   tieKind: TieKind;
-  // Sibship drop origin in the local frame.
+  // The start of the sibship Drop in the local frame.
   childAnchor: ChildAnchor;
 }
 

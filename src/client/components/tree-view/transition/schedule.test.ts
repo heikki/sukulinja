@@ -4,7 +4,7 @@ import { transitionSchedule } from './schedule';
 
 describe('transitionSchedule', () => {
   test('staggers Leave before the Move', () => {
-    // Leave fades before the slide starts.
+    // The Leave fade ends before the slide starts.
     expect(transitionSchedule(0).leave.delay).toBeLessThan(
       transitionSchedule(0).move.delay
     );
@@ -12,7 +12,7 @@ describe('transitionSchedule', () => {
 
   test('slides on an eased Move', () => {
     expect(transitionSchedule(0).move.duration).toBeGreaterThan(0);
-    // An easing curve, not a linear ramp — the slide decelerates into place.
+    // An easing curve, not a linear ramp. The slide slows down into place.
     expect(transitionSchedule(0).move.easing).not.toBe('linear');
   });
 

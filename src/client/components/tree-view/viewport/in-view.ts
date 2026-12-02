@@ -5,8 +5,8 @@ interface Rect {
   max: Point;
 }
 
-// The least shift that brings `rect` inside `view`, per axis; one too large
-// for the view is centred in it.
+// The smallest shift on each axis that moves `rect` inside `view`. A `rect`
+// that is too large for the view goes to its centre.
 export function shiftIntoView(rect: Rect, view: Rect): Point {
   return {
     x: axisShift(rect.min.x, rect.max.x, view.min.x, view.max.x),

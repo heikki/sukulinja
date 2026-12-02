@@ -1,36 +1,36 @@
-// LayoutNode is the abstract base for the layout tree. Concrete nodes are
-// PersonNode (one person box) and FamilyNode (one Couple Tie + sibship).
-// Each LayoutNode carries its own `offset` relative to its parent — set by
-// the parent during construction. Extents bubble up the tree via the
-// `extents` getter, which composes children's extents with `selfHalfWidth`.
-// The tree is consumed by the emit pass (see build/emit.ts), which walks
-// once and produces a flat ID-keyed EmitOutput for rendering.
+// LayoutNode is the abstract base of the layout tree. The concrete nodes are
+// PersonNode (one person box) and FamilyNode (one Couple Tie and sibship). Each
+// LayoutNode has its own `offset` relative to its parent. The parent sets it
+// during the construction. Extents go up the tree through the `extents` getter,
+// which combines the extents of the children with `selfHalfWidth`. The emit
+// pass (see build/emit.ts) uses the tree. It walks one time and makes a flat
+// EmitOutput by ID for the render.
 
-// Structural offset between layout-tree nodes, in slot units on both axes.
-// x is a float (sub-slot positions arise from sibship packing); y is an
-// integer count of generations. Pixel resolution happens at the emit seam.
+// The structural offset between nodes of the layout tree, in slot units on both
+// axes. x is a float, because sibship packing gives sub-slot positions. y is an
+// integer count of generations. The emit seam changes them to pixels.
 interface LayoutOffset {
   x: number;
   y: number;
 }
 
-// Horizontal reach of a layout subtree from its pivot, in slot units. Slot
-// footprints include implicit half-gap padding (see GLOSSARY.md).
+// The horizontal reach of a layout subtree from its pivot, in slot units. Slot
+// footprints include an implicit half-gap padding (see GLOSSARY.md).
 export interface Extents {
   left: number;
   right: number;
 }
 
 export abstract class LayoutNode {
-  // Position relative to this node's parent, in slot units on both axes
-  // (see LayoutOffset). FamilyNodes place owned PersonNodes at the slot's
-  // localX with y = 0 (adults) or y = 1 (kids). PersonNodes place their
-  // childhoodFamily at y = −1 and marriages at y = 0.
+  // The position relative to the parent of this node, in slot units on both
+  // axes (see LayoutOffset). FamilyNodes place owned PersonNodes at the localX
+  // of the slot, with y = 0 (adults) or y = 1 (kids). PersonNodes place their
+  // childhoodFamily at y = −1 and their marriages at y = 0.
   offset: LayoutOffset = { x: 0, y: 0 };
 
   abstract readonly children: readonly LayoutNode[];
 
-  // How far this node's own box reaches from its pivot.
+  // The reach of the own box of this node from its pivot.
   abstract readonly selfHalfWidth: number;
 
   private cachedExtents: Extents | null = null;
@@ -46,8 +46,8 @@ export abstract class LayoutNode {
     return this.cachedExtents;
   }
 
-  // Call when children change post-construction; the cached extents would
-  // otherwise reflect the old child set.
+  // Call this when the children change after the construction. Else the cached
+  // extents would show the old children.
   protected invalidateExtents() {
     this.cachedExtents = null;
   }
