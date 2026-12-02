@@ -1,5 +1,5 @@
-// Proposing a new dataset copied from this one: everyone on the chart, or
-// the people the assistant names.
+// Proposes a new dataset as a copy from this dataset: all people on the chart,
+// or the people that the assistant names.
 
 import { slugFromFilename } from '@/common/slug';
 
@@ -13,8 +13,8 @@ interface Copy {
   personIds: number[];
 }
 
-// Whom to copy: everyone on the chart, or those named, none of them left
-// out; or why not.
+// The people to copy: all people on the chart, or the named people, with none
+// of them left out. Else the result is the reason for a refusal.
 function whom(
   view: TreeView,
   everyoneOnChart: boolean,

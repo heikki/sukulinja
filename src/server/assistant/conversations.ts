@@ -1,6 +1,7 @@
-// The assistant's conversations, kept in memory only: never written to
-// disk, gone when the app closes or a conversation is forgotten. The
-// oldest go first past a few, so nothing grows without end.
+// The conversations of the assistant, kept only in memory. They are never
+// written to disk. They go when the app closes or when a person forgets a
+// conversation. Past a small number, the oldest go first, so the memory does
+// not grow without end.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -16,16 +17,17 @@ export interface Conversation {
   id: string;
   messages: Anthropic.Beta.BetaMessageParam[];
   spend: Spend;
-  // What it has proposed, and what of that was applied.
+  // Its proposed changes, and which of them the app applied.
   proposal: Proposal;
-  // Set while a turn runs, or its Proposal is applied: one at a time.
+  // True while a turn runs, or while the app applies its Proposal. Only one can
+  // run at a time.
   busy: boolean;
 }
 
 export function openConversations() {
   const kept = new Map<string, Conversation>();
 
-  // The conversation by id, or a new one for null or one forgotten.
+  // The conversation by id, or a new conversation for null or a forgotten id.
   function find(id: string | null): Conversation {
     const found = id === null ? undefined : kept.get(id);
     if (found !== undefined) {
@@ -49,28 +51,28 @@ export function openConversations() {
   }
 
   return {
-    // The conversation, held for a turn; null while a turn runs in it.
-    // One forgotten is a new one.
+    // The conversation, held for a turn. The result is null while a turn runs
+    // in it. A forgotten conversation becomes a new conversation.
     take(id: string | null): Conversation | null {
       const conversation = find(id);
       if (conversation.busy) return null;
       conversation.busy = true;
       return conversation;
     },
-    // The conversation kept by id, held while its Proposal is applied;
-    // null for none, or while it's busy.
+    // The kept conversation by id, held while the app applies its Proposal. The
+    // result is null when it does not exist or is busy.
     takeKept(id: string): Conversation | null {
       const conversation = kept.get(id);
       if (conversation === undefined || conversation.busy) return null;
       conversation.busy = true;
       return conversation;
     },
-    // What it has spent, after a turn.
+    // Adds the spend of a turn.
     spent(id: string, spend: Spend) {
       const conversation = kept.get(id);
       if (conversation !== undefined) conversation.spend = spend;
     },
-    // Lets the next turn in.
+    // Lets the next turn start.
     release(id: string) {
       const conversation = kept.get(id);
       if (conversation !== undefined) conversation.busy = false;

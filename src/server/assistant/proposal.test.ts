@@ -38,7 +38,7 @@ test('applies in order, telling each refused and going on', async () => {
     'The user applied items of the Proposal: #1 applied; #2 refused by the app: Not now.; #3 applied.'
   );
   expect(proposal.news()).toBeNull();
-  // One applied isn't applied again, nor taken back.
+  // An applied item cannot be applied again or withdrawn.
   expect(proposal.withdraw(1)).toBe(false);
   const again = await proposal.apply([1], async () => {
     await Promise.resolve();
@@ -74,7 +74,7 @@ test('proposes a batch as one item, applying what it can of it', async () => {
   expect(outcomes).toEqual([
     { id: 1, refused: '1 of 4 not applied: Not now.' }
   ]);
-  // Some of it went, so it isn't applied again.
+  // Some of it went, so it cannot be applied again.
   expect(proposal.withdraw(1)).toBe(false);
 });
 
@@ -119,7 +119,7 @@ test('runs each step on what the change answered, and keeps the change when a st
   expect(outcomes).toEqual([
     { id: 1, refused: '1 of 3 not applied: Not now.' }
   ]);
-  // The Reminder was written, so the item isn't applied again.
+  // The Reminder was written, so the item cannot be applied again.
   expect(proposal.withdraw(1)).toBe(false);
 });
 

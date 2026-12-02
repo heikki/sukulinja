@@ -26,9 +26,9 @@ const SCANS = openCitations(join(tmpdir(), 'assistant-unread'), {
   datasets: async () => await Promise.resolve([])
 });
 
-// Made-up people: Matti (1, 1801–1860) and Liisa (2, 1805–1870), married
-// in Kylä, with a child Juho (3, born 1990, no death: may be living);
-// Matti has a source.
+// Made-up people. Matti (1, 1801–1860) and Liisa (2, 1805–1870) married in
+// Kylä. Their child Juho (3, born 1990, no death) may be living. Matti has a
+// source.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -218,13 +218,13 @@ test('every operation is a tool with a closed input, strict but for batches', ()
   expect(tools.filter((t) => t.strict === true).length).toBeLessThanOrEqual(
     MAX_STRICT
   );
-  // Each write says why, for the person to read.
+  // Each write has a reason for the user.
   for (const t of tools.slice(11, -1)) {
     expect(t.input_schema.required).toContain('reason');
   }
 });
 
-// What the write proposes, with the person on screen as given.
+// The proposal of the write, with the given person on screen.
 function asks(name: string, input: unknown, onScreen: OnScreen) {
   const view = openTreeView(
     openServices(db, SCANS.forDataset(db), tmpdir()),
@@ -258,7 +258,7 @@ test('proposes a new dataset of the chart, the living on it included', () => {
     label: 'New dataset Esimerkit: copy everyone on the chart (3)',
     opens: { slug: 'esimerkit', name: 'Esimerkit' }
   });
-  // Named, though, the living are left out as anywhere.
+  // Also with names, the living are left out, as in all other places.
   const named = { name: 'Osa', everyoneOnChart: false, personIds: [1, 3] };
   expect(asks('copy_to_new_dataset', named, chart)).toEqual({
     rejected: `This is ${LEFT_OUT}.`
@@ -311,7 +311,7 @@ test('a fact edited keeps what is left null as it was', async () => {
   });
 });
 
-// Where the show moves the view, with no one on screen.
+// The new view of the show, with no one on screen.
 function shows(name: string, input: unknown) {
   const view = openTreeView(
     openServices(db, SCANS.forDataset(db), tmpdir()),

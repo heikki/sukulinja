@@ -1,7 +1,7 @@
-// Whether a tool input fits its JSON schema, for the tools Claude is given
-// without `strict` (catalogue.ts): what's wrong with it, or null. It knows
-// what the operations' schemas use: types (one, or a list with null),
-// enums, closed objects and arrays.
+// Checks that a tool input fits its JSON schema, for the tools without `strict`
+// (catalogue.ts). The result is the error, or null. It knows only the parts
+// that the operation schemas use: types (one, or a list with null), enums,
+// closed objects and arrays.
 
 type Schema = Record<string, unknown>;
 

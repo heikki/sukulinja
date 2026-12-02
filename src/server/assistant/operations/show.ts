@@ -1,18 +1,18 @@
-// Moving what the person sees, on their behalf: selecting someone, so the
-// chart is built around them, or opening one of their sources in the Scan
-// viewer. Neither changes data, so neither waits for the person.
+// Changes the view of the user for them. It selects a person, so the chart
+// centres on that person. Or it opens a source of a person in the Scan viewer.
+// Neither changes data, so neither waits for the user.
 
 import type { TreeView } from '../tree-view';
 import { showOperation } from './operation';
 
-// Why the person can't be shown: not in the tree, or left out; null when
-// they can.
+// The reason that the person cannot be shown: not in the tree, or left out. The
+// result is null when they can.
 function unshowable(view: TreeView, id: number) {
   if (!view.persons.has(id)) return 'No such person.';
   return view.hidden(id) ? view.unwritable(id) : null;
 }
 
-// The person by name and years, as names repeat in a family.
+// The person by name and years, because names repeat in a family.
 function named(view: TreeView, id: number) {
   const ref = view.ref(id);
   if (typeof ref === 'string') return ref;

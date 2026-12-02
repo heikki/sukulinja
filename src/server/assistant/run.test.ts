@@ -9,7 +9,7 @@ test('tells Claude the living are left out, unless they are included', () => {
   expect(systemFor('thorough', true)).toContain('Answer thoroughly');
 });
 
-// A view of people 1… with the chart drawing `onChart`; 3 may be living.
+// A view of people 1… with `onChart` on the chart. Person 3 may be living.
 function viewOf(onChart: number[]) {
   return {
     onScreen: { personId: 1, onChart },

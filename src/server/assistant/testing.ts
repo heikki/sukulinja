@@ -1,11 +1,11 @@
-// Test support: Claude's answers written out in the test, so the
-// assistant's turns run without a request going out.
+// Test support: the test writes the answers of Claude, so the turns of the
+// assistant run with no outgoing request.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
 import type { Model, ModelAnswer, ModelRequest } from './model';
 
-// Only the counts are read.
+// The tests read only the counts.
 const USAGE = JSON.parse(
   '{"input_tokens":1000,"output_tokens":100}'
 ) as Anthropic.Beta.BetaUsage;
@@ -22,13 +22,13 @@ export function answer(
   };
 }
 
-// A tool asked for in an answer.
+// A tool call in an answer.
 export function call(id: string, name: string, input: Record<string, unknown>) {
   return { type: 'tool_use', id, name, input };
 }
 
-// Answers in turn, writing each answer's text as it goes; keeps what it
-// was asked, as it stood then.
+// Gives the answers in turn and streams the text of each. It keeps each request
+// as it was at that time.
 export function scripted(answers: ModelAnswer[]) {
   const asked: ModelRequest[] = [];
   async function model(...[request, onText]: Parameters<Model>) {

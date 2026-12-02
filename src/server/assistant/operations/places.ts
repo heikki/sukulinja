@@ -1,10 +1,10 @@
-// The places the tree's Facts name, and the Facts at one.
+// The places in the Facts of the tree, and the Facts at one place.
 
 import { factKindLabel } from '@/common/facts';
 
 import { readOperation } from './operation';
 
-// How many places, or Facts at one, are given at most.
+// The maximum number of places, or of Facts at one place, in an answer.
 const MAX = 400;
 
 function folded(s: string) {

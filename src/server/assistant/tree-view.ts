@@ -1,7 +1,7 @@
-// The dataset as the assistant's read operations see it: everyone, by id,
-// with who may be living left out (ADR-0025), except
-// the person on screen, whom the question is about, unless the person
-// chose in Settings to include the living.
+// The dataset as the read operations of the assistant see it: all people by id.
+// The people that may be living are left out (ADR-0025). The exception is the
+// person on screen, because the question is about that person. When the user
+// chose in Settings to include the living, no one is left out.
 
 import type { FamilyRow, PersonRow } from '@/common/types';
 
@@ -16,16 +16,16 @@ export interface PersonRef {
   died: number | null;
 }
 
-// What's on screen when the question is asked: the person selected and
-// everyone the chart draws; and whether the living are to be included.
+// The screen at the time of the question: the selected person and all people on
+// the chart. It also tells if the living are included.
 export interface OnScreen {
   personId: number | null;
   onChart?: number[];
   living?: boolean;
 }
 
-// The assistant may read the install's other datasets too. `list` gives
-// their names. `open` gives one's services by slug, or null for none.
+// The assistant can also read the other datasets of the install. `list` gives
+// their names. `open` gives the services of one dataset by slug, or null.
 export interface OtherDatasets {
   list: () => Promise<Array<{ slug: string; name: string }>>;
   open: (slug: string) => DatasetServices | null;
@@ -36,7 +36,7 @@ export const NO_OTHERS: OtherDatasets = {
   open: () => null
 };
 
-// Where someone left out stood.
+// The text in the place of a person that is left out.
 export const LEFT_OUT = 'someone who may be living (left out)';
 
 export function nameOf(p: Pick<PersonRow, 'given' | 'surname'>) {
@@ -53,8 +53,8 @@ export function openTreeView(
   const persons = new Map(services.tree.persons().map((p) => [p.id, p]));
   const families = services.tree.families();
 
-  // Whether the person is left out: they may be living, aren't on
-  // screen, and the living aren't included.
+  // True when the person is left out. They may be living, they are not on
+  // screen, and the living are not included.
   function hidden(id: number) {
     const p = persons.get(id);
     if (p === undefined) return true;
@@ -73,22 +73,22 @@ export function openTreeView(
     };
   }
 
-  // Why a change on the person can't be proposed: they aren't in the
-  // tree, or they're left out, whom the assistant doesn't write about
-  // either; null when it can.
+  // The reason that a change on the person cannot be proposed. They are not in
+  // the tree, or they are left out, and the assistant also does not write about
+  // such people. The result is null when the change is possible.
   function unwritable(id: number) {
     if (!persons.has(id)) return 'No such person.';
     return hidden(id) ? `This is ${LEFT_OUT}.` : null;
   }
 
-  // The person's name, for the person using the app.
+  // The name of the person, for the user.
   function nameOfId(id: number) {
     const p = persons.get(id);
     return p === undefined ? `person ${id}` : nameOf(p);
   }
 
-  // This gives another dataset as the assistant sees it, or null. No one
-  // is on screen there. The living are left out there as here.
+  // Another dataset as the assistant sees it, or null. No one is on screen
+  // there. The living are left out there, as here.
   function elsewhere(slug: string): TreeView | null {
     const there = others.open(slug);
     if (there === null) return null;
@@ -118,7 +118,7 @@ export interface TreeView {
   onScreen: OnScreen;
   persons: Map<number, PersonRow>;
   families: FamilyRow[];
-  // The install's other datasets, and one of them as a TreeView.
+  // The other datasets of the install, and one of them as a TreeView.
   others: OtherDatasets['list'];
   elsewhere: (slug: string) => TreeView | null;
   hidden: (id: number) => boolean;

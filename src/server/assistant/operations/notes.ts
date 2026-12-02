@@ -1,12 +1,12 @@
-// What's been noted and done in the app: the Reminders and the Changes;
-// proposing a Reminder.
+// The notes and actions in the app: the Reminders and the Changes. There is
+// also a write that proposes a Reminder.
 
 import type { ChangeOn } from '@/common/types';
 
 import type { TreeView } from '../tree-view';
 import { readOperation, writeOperation } from './operation';
 
-// Whom something is on, unless they're left out.
+// The person of the target, unless the person is left out.
 function about(view: TreeView, on: ChangeOn | null) {
   if (on === null) return null;
   if (on.kind === 'image') {

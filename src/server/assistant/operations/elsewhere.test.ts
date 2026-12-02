@@ -21,8 +21,8 @@ const SCANS = openCitations(join(tmpdir(), 'assistant-elsewhere'), {
   datasets: async () => await Promise.resolve([])
 });
 
-// Made-up people. Both datasets hold Matti (1801–1860) and Liisa
-// (1805–1870) of one export, with the same UIDs.
+// Made-up people. Both datasets have Matti (1801–1860) and Liisa (1805–1870)
+// from one export, with the same UIDs.
 const COUPLE = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -43,7 +43,7 @@ const COUPLE = [
   '1 WIFE @I2@'
 ];
 
-// Here: Kaisa Malli (1781–1840) too, added by hand.
+// Here: also Kaisa Malli (1781–1840), added by hand.
 const HERE = [
   ...COUPLE,
   '0 @I3@ INDI',
@@ -56,8 +56,8 @@ const HERE = [
   ''
 ].join('\n');
 
-// There: Matti's father Antti (1770–1830), Kaisa (1780–1840) by hand, and
-// a child Juho (born 1990) who may be living.
+// There: Antti (1770–1830), the father of Matti, Kaisa (1780–1840) added by
+// hand, and a child Juho (born 1990) who may be living.
 const THERE = [
   ...COUPLE,
   '0 @I4@ INDI',
@@ -151,7 +151,7 @@ test('lists who this tree lacks, with their twins here by UID', async () => {
     { name: 'Matti Esimerkki', here: { id: idOf(here, 'Matti') } }
   ]);
   expect(antti.likelyHere).toEqual([]);
-  // Kaisa has no twin by UID, but someone here has her name and years.
+  // Kaisa has no twin by UID, but a person here has her name and years.
   const kaisa = people.find((p) => p.name === 'Kaisa Malli')!;
   expect(kaisa.likelyHere).toEqual([
     expect.objectContaining({ id: idOf(here, 'Kaisa'), born: 1781 })
@@ -183,7 +183,7 @@ test('reads a person of the other dataset, without sources', async () => {
   });
 });
 
-// What add_relative asks on the fields.
+// The request of add_relative for the fields.
 function asks(fields: Record<string, unknown>) {
   return writeNamed('add_relative')!.asks(view(), fields as never);
 }
@@ -207,7 +207,7 @@ const ANTTI = {
   ]
 };
 
-// The dataset's own operations, as the app applies a Proposal by them.
+// The operations of the dataset, as the app applies a Proposal with them.
 function runHere() {
   const services = servicesOf(here);
   const own = {
@@ -243,7 +243,7 @@ test('adds a line of new people, each on the one an item before adds', async () 
   const second = asks(grandfather);
   if ('rejected' in second) throw new Error(second.rejected);
   expect(proposal.propose(second, 'Vanhasta puusta')).toMatchObject({ id: 2 });
-  // The second can't go before the first.
+  // The second item cannot go before the first.
   expect(await proposal.apply([2], runHere())).toEqual([
     {
       id: 2,

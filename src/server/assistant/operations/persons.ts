@@ -1,5 +1,5 @@
-// Finding people, and one person with their family and sources; proposing
-// a person's name changed, or them moved to another family.
+// Finds people, and reads one person with their family and sources. It also
+// proposes a change of the name of a person, or a move to another family.
 
 import { gedcomDate } from '@/common/dates';
 import { factKindLabel, factWords } from '@/common/facts';
@@ -9,9 +9,9 @@ import { LEFT_OUT, nameOf } from '../tree-view';
 import type { TreeView } from '../tree-view';
 import { readOperation, writeOperation } from './operation';
 
-// How many people a search gives at most.
+// The maximum number of people in a search result.
 const MAX_FOUND = 50;
-// How much of a Citation's text is given.
+// The maximum length of the text of a Citation in an answer.
 const MAX_TEXT = 1500;
 
 interface Find {
@@ -69,9 +69,9 @@ export const findPersons = readOperation<Find>({
   }
 });
 
-// What a Fact says, as the app's form shows it and a write takes it: the
-// date the Finnish way, empty for none. A value of "Y" is GEDCOM's flag
-// that it happened, not text.
+// The fields of a Fact, as the form of the app shows them and a write takes
+// them. The date is in the Finnish form, or empty. A value of "Y" is the GEDCOM
+// flag for "it happened", not text.
 export function formFields(f: FactRow): FactFields {
   return {
     date: f.date === null ? '' : gedcomDate(f.date),
@@ -93,13 +93,13 @@ function sourceOf(c: CitationRow) {
     entry: c.entry ?? c.page,
     text: text === null ? null : text.slice(0, MAX_TEXT),
     supportsFacts: c.supports,
-    // Placed on its church-book page in the app, as an Entry.
+    // True when the app placed it on its church-book page, as an Entry.
     markedInApp: c.entryId !== null
   };
 }
 
-// The person's parents, spouses and children, each as `ref` names them,
-// and the families they're in, by id, as a child and as a spouse.
+// The parents, spouses and children of the person, each as `ref` names them.
+// Also the families of the person by id, as a child and as a spouse.
 export function relativesOf(
   view: TreeView,
   id: number,
@@ -204,7 +204,7 @@ interface Move {
   toFamilyId: number;
 }
 
-// A family, by its spouses' names.
+// A family, by the names of its spouses.
 function familyWords(view: TreeView, familyId: number) {
   const f = view.families.find((x) => x.id === familyId);
   if (f === undefined) return `family ${familyId}`;

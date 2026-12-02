@@ -1,6 +1,6 @@
-// The assistant's operations (common/operations/assistant): a question
-// asked in a conversation, told as it's answered, its Proposal applied
-// through the app's own operations, and a conversation forgotten.
+// The operations of the assistant (common/operations/assistant). A question in
+// a conversation streams its answer. A Proposal is applied through the
+// operations of the app. A conversation can be forgotten.
 
 import type { ASSISTANT_OPERATIONS } from '@/common/operations/assistant';
 import type { AssistantEvent, AssistantQuestion } from '@/common/types';
@@ -21,18 +21,19 @@ import type { OtherDatasets } from './tree-view';
 
 export interface AssistantDeps {
   keyStore: KeyStore;
-  // Claude with the key kept, or null for the environment's credentials.
+  // Claude with the kept key, or with null for the credentials of the
+  // environment.
   model: (apiKey: string | null) => Model;
-  // The install's other datasets, which the assistant may read; none by
-  // default.
+  // The other datasets of the install, which the assistant can read. By
+  // default, there are none.
   others?: OtherDatasets;
 }
 
 export const NO_KEY =
   'The assistant needs an Anthropic API key. Add one in Settings.';
 
-// What `run` tells, as it's told, until it's done. It runs to its end
-// whether or not anyone reads on.
+// Streams the values of `run` until it ends. It runs to its end, whether
+// someone reads or not.
 function told<T>(run: (tell: (value: T) => void) => Promise<void>) {
   return new ReadableStream<T>({
     start(controller) {
@@ -45,8 +46,8 @@ function told<T>(run: (tell: (value: T) => void) => Promise<void>) {
   });
 }
 
-// `run` runs one of the dataset's own operations, as its route would: a
-// Proposal is applied through it.
+// `run` runs one operation of the dataset, as its route does. The app applies a
+// Proposal through it.
 export function assistantOperations(
   services: DatasetServices,
   deps: AssistantDeps,
@@ -54,8 +55,8 @@ export function assistantOperations(
 ): Handlers<typeof ASSISTANT_OPERATIONS> {
   const conversations = openConversations();
 
-  // Runs the turn, telling it as it goes; the conversation is the
-  // caller's to hold for its length.
+  // Runs the turn and streams it. The caller holds the conversation during the
+  // turn.
   async function turn(
     conversation: Conversation,
     asked: AssistantQuestion,
@@ -90,8 +91,8 @@ export function assistantOperations(
   }
 
   return {
-    // The conversation's id first, then the turn as it runs; an error
-    // ends it, told as one.
+    // Gives the id of the conversation first, then the turn as it runs. An
+    // error ends it, and the stream gives the error.
     ask(asked, signal) {
       const conversation = conversations.take(asked.conversation);
       if (conversation === null) {
@@ -112,8 +113,8 @@ export function assistantOperations(
       });
     },
 
-    // The ticked items, each made via the assistant; a large Proposal's
-    // dataset copied first.
+    // Applies the ticked items, each made via the assistant. For a large
+    // Proposal, the app first makes a copy of the dataset.
     async applyProposal({ conversation: id, items }) {
       const conversation = conversations.takeKept(id);
       if (conversation === null) {

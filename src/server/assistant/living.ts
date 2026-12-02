@@ -1,6 +1,6 @@
-// Who the assistant leaves out: anyone who may be living. No death,
-// burial or cremation is recorded, and they were born within LIVING_YEARS,
-// or no birth year is known to say they weren't.
+// The people that the assistant leaves out: all people that may be living. Such
+// a person has no recorded death, burial or cremation. Their birth is within
+// LIVING_YEARS, or their birth year is not known.
 
 import type { PersonRow } from '@/common/types';
 

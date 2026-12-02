@@ -1,10 +1,9 @@
-// A conversation's Proposal: the changes the assistant proposed, in order,
-// each one of the app's own dataset operations with the request it takes
-// and the reason given (ADR-0025), or a batch of them proposed as one item
-// (ADR-0028). Nothing is written when one is proposed. Applying runs the
-// ticked ones, one by one, through `run`, the app's handlers; one refused
-// (the dataset changed, a rule says no) or failing is told, and the rest
-// go on.
+// The Proposal of a conversation: the proposed changes of the assistant, in
+// order. Each is a dataset operation of the app with its request and reason
+// (ADR-0025), or a batch of them as one item (ADR-0028). A proposal writes
+// nothing. An apply runs the ticked items one by one through `run`, the
+// handlers of the app. A refused item (the dataset changed, or a rule refuses)
+// or a failed item gets a report, and the others continue.
 
 import { OPERATIONS } from '@/common/operations';
 import type { OperationName } from '@/common/operations';
@@ -13,15 +12,15 @@ import type { Applied, ProposalItem } from '@/common/types';
 import { Refusal } from '../operations';
 import type { Asked, LaterStep } from './operations/operation';
 
-// Applying more changes than this at once copies the dataset first.
+// An apply of more changes than this first makes a copy of the dataset.
 export const LARGE = 10;
 
-// How many of a batch's changes its item names as examples.
+// The number of changes of a batch that its item names as examples.
 const EXAMPLES = 3;
 
-// One change of an item: an operation on its input, as its own `read`
-// gave it, then any steps needing its answer. With `onItem`, the input's
-// `personId` is the person that item added, put in when it's applied.
+// One change of an item: an operation on its input from its own `read`, then
+// the steps that need its answer. With `onItem`, the `personId` of the input is
+// the person that the item added. The app puts it in during the apply.
 interface Part {
   operation: OperationName;
   input: Record<string, unknown>;
@@ -34,20 +33,20 @@ interface Proposed {
   item: ProposalItem;
   parts: Part[];
   done: 'applied' | 'withdrawn' | null;
-  // The person the item added, once it's applied.
+  // The person that the item added, after the apply.
   person: number | null;
 }
 
-// Runs one of the app's operations on its input, as its route would: what
-// it answers.
+// Runs one operation of the app on its input, as its route does, and gives its
+// answer.
 export type RunOperation = (
   operation: OperationName,
   input: unknown
 ) => Promise<unknown>;
 
-// The request read as the operation's route reads one, or why it can't be.
-// A request on the person of an earlier item is read with that item's
-// number in their place.
+// Reads the request as the route of the operation does, or gives the reason for
+// a refusal. A request on the person of an earlier item uses the number of that
+// item in place of the person.
 function partOf(asked: Asked): Part | { rejected: string } {
   const op = OPERATIONS[asked.operation];
   const onItem = asked.onItem ?? null;
@@ -72,8 +71,8 @@ function refusalWords(e: unknown) {
     : `The app failed: ${e instanceof Error ? e.message : String(e)}`;
 }
 
-// The steps after a part, each on what the part answered: why each one
-// that failed didn't go.
+// Runs the steps after a part, each on the answer of the part. The result is
+// the reason for each failed step.
 async function runSteps(part: Part, answer: unknown, run: RunOperation) {
   const failed: string[] = [];
   for (const step of part.then) {
@@ -92,9 +91,9 @@ async function runSteps(part: Part, answer: unknown, run: RunOperation) {
   return failed;
 }
 
-// What applying an item said: null when all of it went. When its only
-// part failed, why; else how many of its changes didn't go, and why the
-// first didn't.
+// The outcome of an apply of an item. It is null when all of it went. When its
+// only part failed, it is the reason. Else it is the count of failed changes
+// and the reason for the first failure.
 function outcomeOf(
   failed: { words: string[]; changes: number },
   total: number,
@@ -107,8 +106,8 @@ function outcomeOf(
 
 export function openProposal() {
   const items: Proposed[] = [];
-  // What became of items since the assistant was last told, for it to know
-  // on the next question.
+  // The outcomes of items since the last report to the assistant. The assistant
+  // gets them with the next question.
   let untold: string[] = [];
 
   function open(id: number) {
@@ -116,8 +115,8 @@ export function openProposal() {
     return found?.done === null ? found : null;
   }
 
-  // Adds the changes as one item, labelled `label`, with a few of them
-  // named for a batch: the item, or why one can't be proposed.
+  // Adds the changes as one item with the label `label`. A batch names a few of
+  // them as examples. The result is the item, or the reason for a refusal.
   function proposeAll(
     asks: Asked[],
     label: string,
@@ -145,8 +144,9 @@ export function openProposal() {
     return item;
   }
 
-  // Why a change can't be on the person of item `id`: there's no such
-  // item, it was taken back, or it adds no one. Null when it can.
+  // The reason that a change cannot be on the person of item `id`. The item
+  // does not exist, was withdrawn, or adds no person. The result is null when
+  // the change is possible.
   function refusedOnItem(id: number | undefined) {
     if (id === undefined) return null;
     const on = items.find((p) => p.item.id === id);
@@ -157,7 +157,7 @@ export function openProposal() {
       : `Item #${id} adds no person.`;
   }
 
-  // The part's input, with the person of the item it's on put in.
+  // The input of the part, with the person of its item put in.
   function inputOf(part: Part) {
     if (part.onItem === null) return part.input;
     const on = items.find((p) => p.item.id === part.onItem);
@@ -173,7 +173,7 @@ export function openProposal() {
     return { ...part.input, personId: on.person };
   }
 
-  // Runs the part: what it answered, or why it didn't go.
+  // Runs the part and gives its answer, or the reason for a failure.
   async function tryPart(
     part: Part,
     run: RunOperation
@@ -185,8 +185,9 @@ export function openProposal() {
     }
   }
 
-  // Runs the item's parts in order, each part's steps after it. A step
-  // that fails leaves its part done. Says the person it added, if any.
+  // Runs the parts of the item in order, with the steps of each part after it.
+  // A failed step leaves its part done. The result tells the added person, if
+  // any.
   async function applyItem(p: Proposed, run: RunOperation) {
     const failed = { words: [] as string[], changes: 0 };
     let total = 0;
@@ -225,16 +226,15 @@ export function openProposal() {
   }
 
   return {
-    // Adds the item, its request read as the operation's route reads one:
-    // the item, or why it can't be proposed.
+    // Adds the item, with its request read as the route of the operation does.
+    // The result is the item, or the reason for a refusal.
     propose(asked: Asked, reason: string) {
       return proposeAll([asked], asked.label, reason);
     },
 
-    // Adds the changes as one item, as `propose` does each.
     proposeAll,
 
-    // Takes an item not yet applied out; whether there was one.
+    // Removes an unapplied item. The result is true when such an item existed.
     withdraw(id: number) {
       const found = open(id);
       if (found === null) return false;
@@ -242,8 +242,8 @@ export function openProposal() {
       return true;
     },
 
-    // Whether applying these takes a copy of the dataset first: they make
-    // more than LARGE changes.
+    // True when the apply of these items first makes a copy of the dataset,
+    // because they make more than LARGE changes.
     isLarge(ids: number[]) {
       const changes = ids
         .flatMap((id) => open(id)?.parts ?? [])
@@ -251,9 +251,9 @@ export function openProposal() {
       return changes > LARGE;
     },
 
-    // Runs the open items among `ids`, in the Proposal's order. An item of
-    // which any change went is applied; the rest of its changes say why
-    // they didn't.
+    // Runs the open items among `ids`, in the order of the Proposal. When one
+    // change of an item went, the item is applied. Its other changes give the
+    // reasons for their failures.
     async apply(
       ids: number[],
       run: RunOperation
@@ -273,7 +273,8 @@ export function openProposal() {
       return outcomes.sort((a, b) => a.id - b.id);
     },
 
-    // What became of items since last asked, once; null for nothing.
+    // The outcomes of items since the last call, one time. The result is null
+    // when there are none.
     news() {
       if (untold.length === 0) return null;
       const told = `The user applied items of the Proposal: ${untold.join('; ')}.`;

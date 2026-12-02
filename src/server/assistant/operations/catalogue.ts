@@ -1,5 +1,5 @@
-// Every operation the assistant may use, and the tools Claude is given
-// for them. Adding an operation to the assistant is one entry here.
+// Every operation that the assistant can use, and the tools that Claude gets
+// for them. To add an operation to the assistant, add one entry here.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -47,26 +47,27 @@ export const SHOW_OPERATIONS: readonly AnyShowOperation[] = [
   openSource
 ];
 
-// Taking back an item of the Proposal not yet applied: the conversation's
-// own, not the app's.
+// The tool that removes an unapplied item of the Proposal. It belongs to the
+// conversation, not to the app.
 export const WITHDRAW = 'withdraw_proposal_item';
 
-// A write's batch tool: its name for proposing many as one item.
+// The suffix of the batch tool of a write, which proposes many changes as one
+// item.
 const MANY = '_many';
 
-// The write whose batch tool this is, or null.
+// The write of this batch tool, or null.
 export function batchOf(name: string) {
   if (!name.endsWith(MANY)) return null;
   const op = writeNamed(name.slice(0, -MANY.length));
   return op?.many === undefined ? null : op;
 }
 
-// The API refuses more strict tools than this: their grammar grows too
-// large (tried 2026-12-02). A new tool past it is not strict.
+// The API refuses more strict tools than this, because their grammar becomes
+// too large (tested 2026-12-02). A new tool past this number is not strict.
 export const MAX_STRICT = 16;
 
-// Most changes one batch may hold, so one answer's tool input stays a
-// size Claude writes reliably.
+// The maximum number of changes in one batch. So the tool input of one answer
+// stays at a size that Claude writes reliably.
 export const MAX_BATCH = 200;
 
 export function operationNamed(name: string) {
@@ -81,7 +82,7 @@ export function showNamed(name: string) {
   return SHOW_OPERATIONS.find((op) => op.name === name) ?? null;
 }
 
-// A write's own fields, and the reason the user is shown with it.
+// The own fields of a write, and the reason that the user sees with it.
 export function withReason(input: InputSchema): InputSchema {
   return {
     ...input,
@@ -97,10 +98,10 @@ export function withReason(input: InputSchema): InputSchema {
   };
 }
 
-// The batch tool of a write that has one: many of its inputs, and one
-// reason for them all. Not strict: an array of a write's whole input makes
-// a grammar the API refuses as too large, so its input is checked when
-// it's run (fits.ts).
+// The batch tool of a write: many of its inputs, and one reason for all of
+// them. It is not strict, because an array of the whole input of a write makes
+// a grammar that the API refuses as too large. So the app checks its input when
+// it runs (fits.ts).
 function batchTool(op: AnyWriteOperation): Anthropic.Beta.BetaTool {
   return {
     name: `${op.name}${MANY}`,
@@ -109,7 +110,7 @@ function batchTool(op: AnyWriteOperation): Anthropic.Beta.BetaTool {
   };
 }
 
-// A batch tool's input: many of the write's, and one reason.
+// The input of a batch tool: many inputs of the write, and one reason.
 export function batchSchema(op: AnyWriteOperation) {
   return withReason({
     type: 'object',
@@ -134,9 +135,9 @@ const WITHDRAW_TOOL: Anthropic.Beta.BetaTool = {
   strict: true
 };
 
-// The tools, in a fixed order, so the request's prefix stays cacheable:
-// the reads, the shows, the writes and their batch tools, then taking one
-// back.
+// The tools in a fixed order, so the prefix of the request stays cacheable. The
+// order is: the reads, the shows, the writes and their batch tools, then the
+// withdraw tool.
 export function toolsOf(
   reads: readonly AnyReadOperation[],
   writes: readonly AnyWriteOperation[] = [],

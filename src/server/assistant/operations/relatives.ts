@@ -1,7 +1,7 @@
-// This write proposes a new person as someone's relative, with their own
-// Facts. It asks what the app's form asks. The someone is a person here,
-// or the person that an earlier item of the Proposal adds. Thus Claude
-// can propose a line of new people at once.
+// This write proposes a new person as a relative of a person, with their own
+// Facts. It asks for the same data as the form of the app. The other person is
+// a person here, or the person that an earlier item of the Proposal adds. So
+// Claude can propose a line of new people at once.
 
 import { ADDABLE_FACTS, onceOnly } from '@/common/facts';
 import { OPERATIONS } from '@/common/operations';
@@ -37,8 +37,8 @@ interface AddRelative {
   facts: NewFact[];
 }
 
-// This names the person whom the new person is a relative of. It says
-// why when there is no such person.
+// Names the person that the new person is a relative of. When there is no such
+// person, the result is the reason.
 function anchorOf(
   view: TreeView,
   { personId, personOfItem, familyId }: AddRelative
@@ -56,8 +56,8 @@ function anchorOf(
   return { words: `the person of item #${personOfItem}` };
 }
 
-// This says why the facts can't go to a new person, or gives null. The
-// app's addFact may not read a fact. Or two facts may be births.
+// The reason that the facts cannot go to a new person, or null. The addFact of
+// the app can refuse a fact. Or two facts can be births.
 function refusedFacts(facts: NewFact[]) {
   const seen = new Set<string>();
   for (const fact of facts) {
@@ -73,8 +73,8 @@ function refusedFacts(facts: NewFact[]) {
   return null;
 }
 
-// Each step adds one fact to the new person. The addRelative operation
-// answers that person's id.
+// Each step adds one fact to the new person. The addRelative operation answers
+// the id of that person.
 function factSteps(facts: NewFact[]): LaterStep[] {
   return facts.map((fact) => ({
     operation: 'addFact',

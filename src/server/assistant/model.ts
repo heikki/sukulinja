@@ -1,5 +1,5 @@
-// What the assistant asks Claude, behind a port, so the loop (run.ts) can
-// be tested with a scripted model.
+// The requests of the assistant to Claude, behind a port. So a test can run the
+// loop (run.ts) with a scripted model.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -7,8 +7,8 @@ import type { ClaudeModel } from '@/common/assistant-choices';
 
 import { connect, openRouterModel } from '../claude/client';
 
-// The models a declined request falls back from, on the Claude API: Haiku
-// has no server-side fallback.
+// The models that have a fallback for a declined request on the Claude API.
+// Haiku has no server-side fallback.
 const FALLS_BACK = new Set<ClaudeModel>([
   'claude-opus-5-5',
   'claude-sonnet-5-5'
@@ -21,8 +21,8 @@ export interface ModelRequest {
   messages: Anthropic.Beta.BetaMessageParam[];
 }
 
-// One answer: its blocks, passed back unchanged on the next request
-// (thinking blocks too), why it stopped, and what it cost.
+// One answer: its blocks, the reason that it stopped, and its cost. The next
+// request sends the blocks back unchanged, also the thinking blocks.
 export interface ModelAnswer {
   content: Anthropic.Beta.BetaContentBlock[];
   stopReason: Anthropic.Beta.BetaStopReason | null;
@@ -30,17 +30,17 @@ export interface ModelAnswer {
   model: string;
 }
 
-// Asks once, telling each piece of text as it's written.
+// Asks one time, and streams each piece of text when it comes.
 export type Model = (
   request: ModelRequest,
   onText: (text: string) => void,
   signal: AbortSignal
 ) => Promise<ModelAnswer>;
 
-// Claude, with the key given or the environment's credentials: the model
-// asked for, adaptive thinking at medium effort, streamed. On the Claude
-// API a declined request to Opus or Sonnet falls back to the model the API
-// picks for it; OpenRouter takes no such fallback.
+// Claude with the given key or the credentials of the environment. It uses the
+// requested model, adaptive thinking at medium effort, and streaming. On the
+// Claude API, a declined request to Opus or Sonnet falls back to a model that
+// the API picks. OpenRouter has no such fallback.
 export function claude(apiKey: string | null): Model {
   const { client, openRouter } = connect(apiKey);
   return async (request, onText, signal) => {

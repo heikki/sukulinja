@@ -47,13 +47,13 @@ function operationsWith(model: Model, key: string | null = 'sk-test') {
         return model;
       }
     },
-    // Proposals are applied over the app's own server (state/proposal.test).
+    // The app applies Proposals over its own server (state/proposal.test).
     async () => await Promise.reject(new Error('not applied here'))
   );
   return { ops, keys };
 }
 
-// Asks the body, as the route reads it: every event told.
+// Asks the body as the route reads it, and gives every event.
 async function ask(
   ops: ReturnType<typeof assistantOperations>,
   body: Record<string, unknown>
@@ -106,7 +106,7 @@ test('a question reads through the tools and is answered', async () => {
       }
     }
   ]);
-  // The question carries what's on screen; the tool's answer goes back.
+  // The question has the screen data, and the tool answer goes back.
   expect(asked[0]!.messages[0]).toEqual({
     role: 'user',
     content: [

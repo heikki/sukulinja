@@ -1,8 +1,8 @@
-// These operations read the install's other datasets. They list the
-// datasets, the people of one that this tree lacks, and one such person.
-// A person from one export carries the same UID in both datasets. So the
-// tools can say who each one is here. A person added in the app has no
-// such twin. For that person, Claude judges by name and years.
+// These operations read the other datasets of the install. They list the
+// datasets, the people of one dataset that this tree does not have, and one
+// such person. A person from one export has the same UID in both datasets. So
+// the tools can find the twin of each person here. A person added in the app
+// has no such twin. For that person, Claude decides by name and years.
 
 import { factKindLabel, factWords } from '@/common/facts';
 
@@ -11,11 +11,12 @@ import type { PersonRef, TreeView } from '../tree-view';
 import { readOperation } from './operation';
 import { folded, formFields, relativesOf } from './persons';
 
-// How many people one page of the missing gives.
+// The number of missing people on one page.
 const PAGE = 40;
-// How many people here a missing one may be, at most.
+// The maximum number of possible matches here for one missing person.
 const MAX_LIKELY = 3;
-// How many years apart two births may be for the people to be alike.
+// The maximum difference in years between two births of possibly the same
+// person.
 const NEAR_YEARS = 2;
 
 // The map gives the id here of each person there who has a twin here.

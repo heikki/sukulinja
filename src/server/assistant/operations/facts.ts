@@ -1,4 +1,4 @@
-// Proposing a Fact added to someone, or what one says changed.
+// Proposes a new Fact on a person, or a change to a Fact.
 
 import {
   ADDABLE_FACTS,
@@ -15,19 +15,19 @@ import { formFields } from './persons';
 const FIELDS =
   'The date is written as the app\'s form takes it: "3.3.1761", "3/1761", "1761", "n. 1761", "ennen 1761", "1761 jälkeen", "1870–1879". The place as the tree writes places ("farm, village, parish, Suomi"); `value` is what an attribute says (an occupation\'s title), and `type` an Event\'s kind ("Muutto").';
 
-// The person's Fact, or their marriage's, by id; null for none.
+// The Fact of the person or of their marriage, by id, or null.
 function factOf(view: TreeView, personId: number, factId: number) {
   const details = view.services.personDetails(personId);
   return details?.facts.find((f) => f.id === factId) ?? null;
 }
 
-// Whether the person has a Fact of the kind of their own.
+// True when the person has their own Fact of the kind.
 function hasOwn(view: TreeView, personId: number, tag: string) {
   const facts = view.services.personDetails(personId)?.facts ?? [];
   return facts.some((f) => f.familyId === null && f.tag === tag);
 }
 
-// The fact as the Proposal names it: its kind, and what it says.
+// The fact as the Proposal names it: its kind and its fields.
 function words(tag: string, type: string, fields: FactFields | null) {
   const kind = type === '' ? factKindLabel(tag) : type;
   if (fields === null) return kind;
@@ -49,8 +49,8 @@ interface Add extends FactFields {
   citationIds: number[];
 }
 
-// The sources by id among the person's, as the Proposal names them; null
-// when one isn't theirs.
+// The sources by id among the sources of the person, as the Proposal names
+// them. The result is null when a source is not of the person.
 function sourcesOf(view: TreeView, personId: number, ids: number[]) {
   const citations = view.services.personDetails(personId)?.citations ?? [];
   const found = ids.map((id) => citations.find((c) => c.id === id));
@@ -58,7 +58,7 @@ function sourcesOf(view: TreeView, personId: number, ids: number[]) {
   return found.map((c) => c!.reference ?? c!.source ?? 'a source');
 }
 
-// What adding the fact, and its sources supporting it, says.
+// The words for the new fact and the support by its sources.
 function addWords(name: string, said: string, sources: string[]) {
   const by = sources.length === 0 ? '' : `, supported by ${sources.join('; ')}`;
   return `Add to ${name}: ${said}${by}`;
@@ -117,7 +117,7 @@ export const addFact = writeOperation<Add>({
       operation: 'addFact',
       body: { personId, fact: { tag, familyId, ...fields } },
       label: addWords(view.nameOf(personId), said, sources),
-      // The Fact added answers its id.
+      // The add of the Fact answers its id.
       then: citationIds.map((citationId) => ({
         operation: 'support',
         bodyAfter: (factId) => ({ citationId, factId, on: true })
