@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 #
-# Put the installed app back in its first-launch state, to test the demo seed.
+# Puts the installed app back in its first-launch state, for a test of the demo
+# seed.
 #
-# By default, deletes what makes a launch a first one: the datasets, the
-# marker that the demo was offered (src/server/datasets/demo.ts), state.json (the
-# window's frame) and the webview's storage (the appearance cookie). It keeps
-# what's hard or slow to get back: the data folder's Page pins and Record
-# ranges, settings, and Astia's answers and Images. Marks and Matches live
-# in each dataset, so they go with it.
+# By default, it deletes the data that makes a launch a first launch: the
+# datasets, the marker of the demo offer (src/server/datasets/demo.ts),
+# state.json (the window frame) and the storage of the webview (the appearance
+# cookie). It keeps the data that is hard or slow to get back: the Page pins and
+# Record ranges of the data folder, the settings, and the Astia answers and
+# Images. Conversions and Matches are in each dataset, so they go with it.
 #
-# --all deletes the app's folder and the webview's storage outright, pins and
-# caches included, after asking.
+# --all deletes the folder of the app and the storage of the webview completely,
+# also the pins and caches, after a question.
 #
-# Electrobun's own com.sukulinja.app folder is left alone: it holds the
-# self-extractor's bookkeeping, not app state.
+# The com.sukulinja.app folder of Electrobun stays. It holds the bookkeeping of
+# the self-extractor, not app state.
 #
 # Usage: bun reset:install [--all]
 set -euo pipefail
@@ -46,8 +47,8 @@ case "${1:-}" in
     ;;
 esac
 
-# A dataset is a folder named as a slug holding its database; an import
-# killed midway leaves a .staging- folder.
+# A dataset is a folder with a slug as its name, which holds its database. An
+# import that stopped in the middle leaves a .staging- folder.
 for dir in "$DATA"/*/ "$DATA"/.staging-*/; do
   name=$(basename "$dir")
   if [[ "$name" == .staging-* ]] ||

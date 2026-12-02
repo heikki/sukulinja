@@ -1,28 +1,30 @@
 #!/usr/bin/env bash
 #
-# The `codesign` that build:app puts first on PATH, so a local install does not
-# get stuck when Apple's timestamp server can't be reached.
+# The `codesign` that build:app puts first on PATH. So a local install does not
+# stop when the timestamp server of Apple is not available.
 #
-# Hutch signs every binary with a hard-coded `codesign --timestamp`, which asks
-# Apple's server for a secure timestamp and fails the whole build when there is
-# no answer ("A timestamp was expected but was not found"). Hutch has no setting
-# for this, but it runs codesign by name, so this wrapper on PATH sees each call.
+# Hutch signs every binary with a hard-coded `codesign --timestamp`. It asks the
+# server of Apple for a secure timestamp. With no answer, the whole build fails
+# ("A timestamp was expected but was not found"). Hutch has no setting for this.
+# But it runs codesign by name, so this wrapper on PATH gets each call.
 #
-# A self-signed local build gets nothing from the timestamp, so dropping it is
-# safe here (notarization would need it, but install:app never notarizes):
-#   - by default the call runs as asked, and is retried once without the
-#     timestamp if codesign failed over it;
-#   - after one such failure the rest of the build skips the timestamp up
-#     front (for 15 minutes, via a marker file), so the server's timeout
-#     is waited out once, not once per file;
-#   - SIGN_TIMESTAMP=none drops it from the start, for when offline is known.
+# A self-signed local build gets nothing from the timestamp. So its removal is
+# safe here. Notarization would need it, but install:app never notarizes.
+#
+# - By default, the call runs as requested. When codesign fails because of the
+#   timestamp, the wrapper tries one time again without it.
+# - After one such failure, the rest of the build skips the timestamp from the
+#   start, for 15 minutes, through a marker file. So the build waits for the
+#   timeout of the server one time, not one time for each file.
+# - SIGN_TIMESTAMP=none removes it from the start, for a known offline state.
 set -uo pipefail
 
 REAL=/usr/bin/codesign
-# In TMPDIR, not build/: the build may clear its own folder mid-way.
+# In TMPDIR, not build/, because the build can clear its own folder in the
+# middle.
 MARKER="${TMPDIR:-/tmp}/sukulinja-no-sign-timestamp"
 
-# macOS ships bash 3.2, so no mapfile: the arguments are rebuilt in a loop.
+# macOS has bash 3.2, so there is no mapfile. A loop builds the arguments again.
 offline=()
 wants_timestamp=false
 for arg in "$@"; do

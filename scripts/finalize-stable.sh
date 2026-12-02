@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 #
-# Let the self-extractor's "Installation complete" panel close itself.
+# Lets the "Installation complete" panel of the self-extractor close itself.
 #
-# An --env=stable build is a SELF-EXTRACTOR: the real app bundle lives
-# compressed in Contents/Resources/<hash>.tar.zst and is unpacked over the
-# bundle on first launch. The extractor then shows a modeless "Installation
-# complete" panel and launches the app without waiting for it, so the panel is
-# left stranded behind the app window with a Close button nobody asked for.
-# ELECTROBUN_INSTALLER_UI_AUTOCLOSE dismisses it; LSEnvironment on the stub is
-# how a Finder launch gets to see the variable.
+# An --env=stable build is a SELF-EXTRACTOR. The real app bundle is compressed
+# in Contents/Resources/<hash>.tar.zst. The first launch unpacks it over the
+# bundle. Then the extractor shows a modeless "Installation complete" panel and
+# launches the app without a wait. So the panel stays behind the app window,
+# with a Close button that nobody asked for. ELECTROBUN_INSTALLER_UI_AUTOCLOSE
+# closes it. LSEnvironment on the stub gives the variable to a launch from
+# Finder.
 #
-# The outer stub's plist is the only one that needs it: it is the one in play on
-# the single launch that extracts, and extraction then replaces it with the
-# payload's copy — so the variable is gone by the time the app runs normally.
+# Only the plist of the outer stub needs it. That plist applies to the one
+# launch that extracts. The extraction then replaces it with the copy from the
+# payload. So the variable is not there when the app runs normally.
 #
-# Patching a sealed resource means the outer bundle has to be re-signed, or the
-# signature no longer matches and macOS refuses to launch it. That is also why
-# this runs before the copy to /Applications, not after.
+# A change to a sealed resource needs a new signature of the outer bundle. Else
+# the signature does not match, and macOS does not launch it. For this reason,
+# this script runs before the copy to /Applications, not after.
 #
-# Idempotent: safe to re-run.
+# Idempotent: a second run is safe.
 set -euo pipefail
 
 APP="build/stable-macos-arm64/Sukulinja.app"
@@ -39,10 +39,10 @@ fi
 
 codesign --force --sign "$IDENTITY" --entitlements "$ENT" --options runtime "$APP"
 
-# Verify the key survived and the signature is the one we meant to apply.
-# The signature is read into a variable rather than piped: `grep -q` exits on
-# the first match, and the SIGPIPE that gives codesign would fail the pipeline
-# under `set -o pipefail`.
+# Checks that the key is still there, and that the signature is the intended
+# signature. The script reads the signature into a variable, and does not use a
+# pipe. `grep -q` exits at the first match. The SIGPIPE to codesign would then
+# fail the pipeline under `set -o pipefail`.
 /usr/libexec/PlistBuddy -c "Print :LSEnvironment:ELECTROBUN_INSTALLER_UI_AUTOCLOSE" \
   "$APP/Contents/Info.plist" >/dev/null
 SIG="$(codesign -dvv "$APP" 2>&1)"
