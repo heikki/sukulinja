@@ -1,31 +1,30 @@
 # Select a person without rebuilding the chart
 
-Clicking a card used to make its person **Root**: a **Relayout** rebuilt the **Hourglass chart** around them, and the details dock followed. Going through a household — opening each sibling's sources to check a scan against the others — moved the chart on every click, so the household being compared slid away each time.
+Before, a click on a card made its person **Root**. A **Relayout** built the **Hourglass chart** again around that person, and the details dock followed. A person who went through a household opened the sources of each sibling to compare a scan with the others. Each click moved the chart, so the household under comparison slid away each time.
 
-Who the chart is built around and who the dock shows are now separate. The **Selected person** is the one the dock shows:
+Now the person that the chart is built around and the person that the dock shows are separate. The **Selected person** is the person that the dock shows.
 
-- **A click selects.** The card is ringed, the dock shows the person, and the chart stays as it is. (Selecting used to open the dock, and clicking the selected card showed or hid it; since ADR-0036 only the dock's own header and rail do.)
-- **The selected card is shown whole.** If it's cut off at an edge or off-screen, the chart glides just far enough to bring it inside the fit margin; when the dock opens over it, in step with the dock's slide (ADR-0036). A card already in view doesn't move, so the view being compared against stays put. Of a person drawn more than once, the card needing the least travel is shown; a click shows the card clicked.
-- **A card's right-click menu makes Root.** Its one item, Build tree from here, under the person's name, also selects them, so the dock and the chart agree again; Root's own card opens no menu. On a row of the dock's Family list, whose people may not be drawn at all, a double-click does the same.
-- **Search selects,** as a pick in the dock does: someone the chart draws is glided into view, keeping the chart being compared against; anyone else becomes Root. Build tree from here on their card rebuilds the chart around them.
-- **The dock's own picks select.** A click on a row in the Family list, or on a person in the Scan viewer's list, selects them.
-- **Selecting someone the chart doesn't draw makes them Root.** Otherwise nothing in the chart would mark them, and the chart has nothing about them to compare against, so rebuilding it loses little. Someone drawn but panned off-screen is selected and glided into view, not rebuilt around.
-- **The Scan viewer belongs to the selected person.** Selecting another closes it, unless it goes on with a citation of theirs: one picked in the viewer itself, or a Citation a list goes to, as a Change does. Going to one from a list, the viewer stays as it is until their Links are in, then turns to it, so stepping through Changes in one Volume only turns its Images.
-- **The URL keeps the selection** as `sel=` when it isn't Root (ADR-0004). Selecting replaces the current history entry; only a Root change pushes one, so Back steps through charts, not through every card looked at.
+- **A click selects.** The card gets a ring, the dock shows the person, and the chart stays as it is. Before, a selection opened the dock, and a click on the selected card showed or hid the dock. Since ADR-0036, only the header and the rail of the dock do that.
+- **The chart shows all of the selected card.** If the card is cut off at an edge or is off the screen, the chart moves just enough to bring it inside the fit margin. When the dock opens over the card, the chart moves together with the slide of the dock (ADR-0036). A card that is already in view does not move. So the view under comparison stays. When the chart draws a person more than one time, it shows the card with the shortest travel. A click shows the clicked card.
+- **The right-click menu of a card makes Root.** Its one item, Build tree from here, is below the name of the person. It also selects the person, so the dock and the chart agree again. The card of Root opens no menu. On a row of the Family list in the dock, a double-click does the same. The chart can fail to draw the people of that list.
+- **Search selects,** as a choice in the dock does. When the chart draws the person, it moves the person into view and keeps the chart under comparison. Any other person becomes Root. Build tree from here on the card of a person builds the chart again around that person.
+- **The choices of the dock select.** A click on a row in the Family list, or on a person in the list of the Scan viewer, selects that person.
+- **The selection of a person that the chart does not draw makes that person Root.** Otherwise nothing in the chart would mark the person. The chart also has nothing about the person to compare with, so a rebuild loses little. A person that the chart draws but that is panned off the screen gets the selection and moves into view. The chart does not build again around that person.
+- **The Scan viewer belongs to the Selected person.** The selection of another person closes it, unless it continues with a citation of that person. That is a citation chosen in the viewer itself, or a Citation that a list goes to, as a Change does. When a list goes to one, the viewer stays as it is until the Links of the person are in. Then it turns to the citation. So a walk through the Changes in one Volume only turns its Images.
+- **The URL keeps the selection** as `sel=` when the selection is not Root (ADR-0004). A selection replaces the current history entry. Only a change of Root pushes an entry. So Back goes through charts, not through each card that the person looked at.
 
 ## Considered options
 
-- **Select someone undrawn without moving the chart,** saying "Not in the chart" in the dock. Rejected: a dead end that Build tree from here must undo every time.
-- **A Center button in the dock** for a selected person who isn't Root. Rejected: a standing band of chrome over the panel, for what the card's menu already does.
-
-- **Keep click making Root; select only from the dock.** Rejected: browsing the chart and browsing the Family list would then work differently, and the chart would still move on every card click.
-- **Leave a selected card where it is,** even off-screen or cut off, so the chart never moves on a select. Rejected: a pick in the Family list then marks a card no one can see, and a card clicked at an edge stays half hidden while its details are read.
-- **A double-click on a card makes Root.** Rejected: its first click is a click like any other, so it selects first, opening the dock and gliding the card into view, and the Relayout then starts from partway through that glide. Undoing the glide on the second click still shows the select, and ruling it out means a delay on every click.
-- **Select on click after a double-click delay.** Rejected: every selection would lag by the double-click interval.
+- **Select a person that the chart does not draw, without a move of the chart,** and say "Not in the chart" in the dock. Rejected: it is a dead end, and the person must use Build tree from here each time.
+- **A Center button in the dock** for a Selected person who is not Root. Rejected: it is a permanent band of controls over the panel, for what the menu of the card already does.
+- **A click still makes Root, and only the dock selects.** Rejected: the chart and the Family list would then work differently. The chart would still move on each click on a card.
+- **Leave a selected card where it is,** also off the screen or cut off, so the chart never moves on a selection. Rejected: a choice in the Family list then marks a card that nobody can see. A card clicked at an edge stays half hidden while the person reads its details.
+- **A double-click on a card makes Root.** Rejected: its first click is a normal click, so it selects first. That opens the dock and moves the card into view. Then the Relayout starts from the middle of that move. If the second click undoes the move, the selection still shows. To prevent the selection, each click would need a delay.
+- **Select on a click after the double-click delay.** Rejected: each selection would come late by the double-click interval.
 
 ## Consequences
 
-- On the Family list, the click that starts a double-click selects first and writes that into the current history entry, so Back from the new chart returns to the old one with the double-clicked person selected.
-- A Ctrl-click, the Mac's right-click, opens a card's menu: it neither selects nor starts a pan.
-- Only the selected card is marked, with the ring the Root card used to have. Root needs no mark of its own: the layout places them, and every way of making someone Root selects them too. Two marks on different cards, or stacked on one, read as neither.
-- The ring has its own colour token, `--selected-card`; the old Root ring had shared `--focus-ring`, which keyboard focus rings redefine after Tab, and lost its outline then.
+- On the Family list, the click that starts a double-click selects first. It writes the selection into the current history entry. So Back from the new chart goes to the old chart, with the double-clicked person selected.
+- A Ctrl-click, which is the right-click on a Mac, opens the menu of a card. It does not select, and it does not start a pan.
+- Only the selected card has a mark. It is the ring that the Root card had before. Root needs no mark of its own. The layout places Root, and each way to make someone Root also selects that person. Two marks on different cards, or two marks on one card, are not clear.
+- The ring has its own colour token, `--selected-card`. The old Root ring shared `--focus-ring`. Keyboard focus rings define that token again after Tab, so the old ring lost its outline then.
