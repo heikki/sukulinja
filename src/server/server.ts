@@ -44,17 +44,19 @@ interface ApiHandlers {
 }
 
 interface DatasetHandlers {
-  // The dataset's services, which the assistant of another dataset reads.
+  // The services of the dataset. The assistant of another dataset reads them.
   services: DatasetServices;
-  // The dataset's Changes, which the rest of the app writes into.
+  // The Changes of the dataset. The rest of the app writes into them.
   changes: Changes;
-  // The dataset's routes under /d/<slug>; null for any other path.
+  // The routes of the dataset under /d/<slug>. The result is null for any other
+  // path.
   route: (req: Request, rest: string) => Promise<Response | null>;
 }
 
-// A file of the dataset's media folder, at `/media/<name>`, or its
-// thumbnail, at `/thumbs/<name>`; cached for good, as each is named by
-// its content, unless the thumbnail couldn't be made.
+// Serves a file of the media folder of the dataset at `/media/<name>`, or its
+// thumbnail at `/thumbs/<name>`. The browser keeps each file in its cache for
+// all time, because its content gives its name. The exception is a thumbnail
+// that the app could not make.
 async function serveMedia(mediaDir: string, rest: string, thumb: boolean) {
   const prefix = thumb ? '/thumbs/' : '/media/';
   const rel = decodeURIComponent(rest.slice(prefix.length));
@@ -66,7 +68,8 @@ async function serveMedia(mediaDir: string, rest: string, thumb: boolean) {
     return new Response('not found', { status: 404 });
   }
   const served = thumb ? await thumbnail(mediaDir, rel) : fullPath;
-  // A thumbnail that couldn't be made, served whole, may be made later.
+  // When the app could not make a thumbnail, it serves the whole file. The app
+  // can make the thumbnail later.
   const kept = !thumb || served !== fullPath;
   return new Response(Bun.file(served), {
     headers: { 'Cache-Control': kept ? FOREVER : 'no-cache' }
@@ -80,8 +83,8 @@ function createDatasetHandlers(
   copies: Handlers<typeof DATASET_OPERATIONS>
 ): DatasetHandlers {
   const { reminders, changes, facts, photoFiles, scans } = services;
-  // The dataset's own operations, which the assistant's Proposals are
-  // applied through too.
+  // The operations of the dataset. The app also applies the Proposals of the
+  // assistant through them.
   const own = {
     ...treeOperations(services),
     ...factOperations(facts),
@@ -120,25 +123,27 @@ function createDatasetHandlers(
 }
 
 export interface ApiOptions {
-  // Astia's answers; by default over HTTP, kept in the data folder.
+  // The Astia client. By default, it uses HTTP and keeps answers in the data
+  // folder.
   astia?: Astia;
-  // Where exports are saved; by default the user's Downloads.
+  // The folder for exports. By default, it is the Downloads folder of the user.
   exportDir?: string;
-  // Whether each dataset, once opened, asks Astia in the background for
-  // what its references resolve against, and makes its Photos'
-  // thumbnails that aren't made yet.
+  // When true, each opened dataset asks Astia in the background for the data
+  // that its references resolve against. It also makes the missing thumbnails
+  // of its Photos.
   warmUp?: boolean;
-  // Where the assistant's API key is kept; by default the system's
-  // credential store.
+  // The store of the API key of the assistant. By default, it is the credential
+  // store of the system.
   keyStore?: KeyStore;
-  // The assistant's model for a key; by default Claude.
+  // The model of the assistant for a key. By default, it is Claude.
   assistantModel?: AssistantDeps['model'];
-  // The Scan viewer's vision model; by default Claude, with the
-  // assistant's key.
+  // The vision model of the Scan viewer. By default, it is Claude with the key
+  // of the assistant.
   vision?: VisionReaders;
-  // How church book downloads pace Astia; by default gently.
+  // The pace of church book downloads from Astia. By default, the pace is slow.
   downloads?: DownloadOptions;
-  // The app's folder picker, for the offload folder; none in a browser.
+  // The folder picker of the app, for the offload folder. It is not set in a
+  // browser.
   chooseFolder?: () => Promise<string | null>;
 }
 
@@ -162,11 +167,11 @@ export function createApi(
           : { apiKey: await keyStore.get() }
       )
   });
-  // Kept by the Database they're bound to: the registry alone decides when
-  // a dataset's Database is closed and replaced (by an import or a delete),
-  // and the next request then opens the new one and gets new handlers.
+  // The map keeps the handlers by their Database. Only the registry closes and
+  // replaces the Database of a dataset (for an import or a delete). The next
+  // request then opens the new Database and gets new handlers.
   const handlersByDb = new WeakMap<Database, DatasetHandlers>();
-  // The operations shared by every dataset, at /api/<name>.
+  // The operations that all datasets share, at /api/<name>.
   const appOperations = serveOperations(APP_OPERATIONS, {
     ...scans.operations,
     ...keyOperations(keyStore)
@@ -176,19 +181,20 @@ export function createApi(
     changed: changedIn
   });
 
-  // Writes a Change into the dataset under the slug; not into one an older
-  // version built, as undoing its first import since then puts back.
+  // Writes a Change into the dataset of the slug. It does not write into a
+  // dataset that an older version built. An undo of the first import since then
+  // puts such a dataset back.
   function changedIn(slug: string, change: NewChange) {
     const db = tryOpen(slug);
     if (db !== null) changed(db, change);
   }
 
-  // Writes a Change into the dataset whose Database it is.
+  // Writes a Change into the dataset of the Database.
   function changed(db: Database, change: NewChange) {
     handlersOf(db).changes.add(change);
   }
 
-  // Every dataset that opens, outdated ones left out.
+  // Every dataset that opens, except outdated datasets.
   async function openDatasets() {
     return (await registry.list())
       .filter((d) => d.outdated === null)
@@ -206,8 +212,8 @@ export function createApi(
     }
   }
 
-  // The datasets besides the one under the slug, which its assistant may
-  // read. Outdated ones are left out.
+  // The datasets other than the dataset of the slug. Its assistant can read
+  // them. Outdated datasets are left out.
   function othersOf(slug: string): OtherDatasets {
     return {
       async list() {
@@ -293,8 +299,8 @@ export function createStaticFetch(
     let path = decodeURIComponent(url.pathname);
     const m = DATASET_RE.exec(path);
     if (m !== null) path = m.groups!.rest ?? '/';
-    // index.html links its assets relatively, so the page at /d/<slug> asks
-    // for them one level up, as /d/<asset>.
+    // index.html links its assets with relative paths. So the page at /d/<slug>
+    // asks for them one level up, as /d/<asset>.
     else if (path.startsWith('/d/')) path = path.slice('/d'.length);
     if (path === '/') path = '/index.html';
     for (const root of config.staticRoots) {

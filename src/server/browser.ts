@@ -4,15 +4,16 @@ import type { DatasetRegistry } from './datasets/registry';
 import { createApi, createStaticFetch } from './server';
 import type { ApiOptions } from './server';
 
-// The app served to a browser tab, as `bun dev` and the e2e tests open it:
-// the page bundled by Bun from src/client, the API on the registry's
-// datasets, on a free port of this machine.
+// Serves the app to a browser tab, for `bun dev` and the e2e tests. It serves
+// the page that Bun bundles from src/client and the API on the datasets of the
+// registry, on a free port of this computer.
 export function serveInBrowser(
   registry: DatasetRegistry,
   { hmr = false, ...options }: ApiOptions & { hmr?: boolean } = {}
 ) {
   const api = createApi(registry, options);
-  // A browser tab keeps its own URL, so the page's last view is dropped.
+  // A browser tab keeps its own URL, so the server drops the last view of the
+  // page.
   const fetch = lastViewRoute(
     () => undefined,
     createStaticFetch({ api, staticRoots: ['src/client'] })
@@ -20,9 +21,8 @@ export function serveInBrowser(
   return Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
-    // Imports stream progress across slow photo downloads; keep the
-    // connection alive through quiet stretches (default idleTimeout is only
-    // 10s).
+    // Imports stream progress during slow photo downloads. This keeps the
+    // connection open during quiet times. The default idleTimeout is only 10s.
     idleTimeout: 255,
     routes: {
       '/': indexHtml,

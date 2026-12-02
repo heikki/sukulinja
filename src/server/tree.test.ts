@@ -81,9 +81,9 @@ test('has died with any death, burial or cremation, dated or not', () => {
       .map((p) => [p.given, p.died])
   );
   expect(died.get('Matti')).toBe(true);
-  // Buried, with no death.
+  // A burial with no death.
   expect(died.get('Anna')).toBe(true);
-  // "DEAT Y": died, no date.
+  // "DEAT Y": a death with no date.
   expect(died.get('Juho')).toBe(true);
   expect(died.get('Liisa')).toBe(false);
 });
@@ -94,7 +94,7 @@ test('takes the photo marked primary, else the first, with its crop', () => {
     photo_path: 'primary.jpg',
     crop: { top: 1, left: 2, width: 3, height: 4 }
   });
-  // A crop without all four sides is none.
+  // A crop without all four sides counts as no crop.
   expect(people.find((p) => p.given === 'Anna')).toMatchObject({
     photo_path: 'half-cropped.jpg',
     crop: null

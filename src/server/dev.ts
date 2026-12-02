@@ -4,14 +4,15 @@ import { serveInBrowser } from './browser';
 import { seedDemo } from './datasets/demo';
 import { DatasetRegistry } from './datasets/registry';
 
-// The checkout's data/, unless SUKULINJA_DATA names another folder (e.g. a
-// copy of the installed app's ~/Library/Application Support/Sukulinja/data,
-// which drifts from this one).
+// The data/ folder of the checkout, unless SUKULINJA_DATA names another folder.
+// An example is a copy of ~/Library/Application Support/Sukulinja/data of the
+// installed app, which is different from this folder.
 const registry = new DatasetRegistry(
   resolve(process.env.SUKULINJA_DATA ?? 'data')
 );
 await seedDemo(registry, resolve('resources/demo/bourbon.gdz'));
-void registry.sweepStaging(); // clear staging dirs left by interrupted imports
+// Removes the staging folders of interrupted imports.
+void registry.sweepStaging();
 const server = serveInBrowser(registry, { warmUp: true, hmr: true });
 
 console.log(`sukulinja dev → ${server.url.toString()}`);

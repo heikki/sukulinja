@@ -1,6 +1,6 @@
-// The assistant's key, outside any dataset (common/operations/app.ts):
-// whether it has one, and keeping or removing the one kept in the
-// credential store. The key itself is never sent back.
+// The key of the assistant, outside a dataset (common/operations/app.ts). The
+// operations tell if a key exists, and keep or remove the key in the credential
+// store. They never send the key back.
 
 import type { AppOperations } from '@/common/operations';
 import type { AssistantKeyStatus } from '@/common/types';
@@ -9,14 +9,14 @@ import { Refusal } from '../operations';
 import type { Handlers } from '../operations';
 import type { KeyStore } from './key';
 
-// The environment's variables that give credentials when none is kept.
+// The environment variables that give credentials when no key is kept.
 export const ENVIRONMENT_KEYS = [
   'ANTHROPIC_API_KEY',
   'ANTHROPIC_AUTH_TOKEN',
   'OPENROUTER_API_KEY'
 ] as const;
 
-// Whether a key is kept, or else whether the environment gives credentials.
+// Tells if a key is kept. Else it tells if the environment gives credentials.
 export async function keyStatus(store: KeyStore): Promise<AssistantKeyStatus> {
   if ((await store.get()) !== null) return { source: 'saved' };
   const fromEnv = ENVIRONMENT_KEYS.some((n) => process.env[n] !== undefined);
@@ -28,7 +28,7 @@ export type KeyOperations = Pick<
   'assistantKey' | 'setAssistantKey' | 'removeAssistantKey'
 >;
 
-// Each answers with the status as it then stands.
+// Each operation answers with the new status.
 export function keyOperations(store: KeyStore): Handlers<KeyOperations> {
   return {
     assistantKey: async () => await keyStatus(store),

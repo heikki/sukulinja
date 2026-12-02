@@ -1,8 +1,8 @@
-// A dataset's Changes: what was done in the app that changed it, each with
-// what it was on (on.ts), or the Photo a Tag was in, with its person. Only
-// the app keeps them, and no export writes them. They can be cleared, all
-// at once. One like the newest,
-// on the same thing, takes its place (combine.ts).
+// The Changes of a dataset: the actions in the app that changed it. Each Change
+// has its target (on.ts), or the Photo of a Tag with its person. Only the app
+// keeps them, and no export writes them. A person can clear all of them at
+// once. A Change of the same kind as the newest one, on the same target,
+// replaces it (combine.ts).
 
 import type { Database } from 'bun:sqlite';
 
@@ -28,10 +28,10 @@ interface ChangeRow extends OnRow {
   via: ChangeVia | null;
 }
 
-// What a new Change is put on.
+// The target of a new Change.
 export type ChangeTarget = OnTarget | { personId: number; photoId: number };
 
-// A Change as it's written: what it did, and what it was on, if anything.
+// A Change as the app writes it: its action, and its target, if any.
 export interface NewChange {
   on: ChangeTarget | null;
   what: ChangeWhat;
@@ -48,8 +48,8 @@ const COLUMNS = [
   'via'
 ] as const;
 
-// The newest Change's id, 0 for none: what the tree was as of then
-// (ADR-0037).
+// The id of the newest Change, or 0 for none. It marks the state of the tree at
+// that time (ADR-0037).
 export function lastChange(db: Database) {
   return (
     db
@@ -76,7 +76,7 @@ export function openChanges(db: Database, sources: OnSources) {
     'UPDATE changes SET at = ?, what = ?, who = ?, via = ? WHERE id = ?'
   );
   const removeAll = db.prepare('DELETE FROM changes');
-  // A person's first name as it's sorted.
+  // The first name of a person, in its sorted form.
   const nameOf = db.prepare<{ full_text: string }, [number]>(
     'SELECT full_text FROM names WHERE person_id = ? ORDER BY sort_order LIMIT 1'
   );
@@ -84,9 +84,9 @@ export function openChanges(db: Database, sources: OnSources) {
     'SELECT id FROM media WHERE id = ?'
   );
 
-  // The columns a new Change on the target fills: what on.ts fills, null
-  // when its person or Citation is gone, and a Tag's Photo, null when
-  // that's gone.
+  // The columns that a new Change on the target fills. These are the on.ts
+  // columns, which are null when the person or Citation is gone. They also
+  // include the Photo of a Tag, which is null when the Photo is gone.
   function columnsOf(target: ChangeTarget | null) {
     if (target === null) return { on: null, mediaId: null };
     if (!('photoId' in target)) {
@@ -97,8 +97,8 @@ export function openChanges(db: Database, sources: OnSources) {
     return { on, mediaId: photo?.id ?? null };
   }
 
-  // On its Photo while both it and its person are there; else as on.ts
-  // describes it.
+  // The target is the Photo while the Photo and its person exist. Else on.ts
+  // describes the target.
   async function onOf(row: ChangeRow): Promise<ChangeOn | null> {
     const on = await ons.describe(row);
     if (on?.kind !== 'person' || row.media_id === null) return on;
@@ -122,9 +122,10 @@ export function openChanges(db: Database, sources: OnSources) {
       return await Promise.all(all.all().map(changeOf));
     },
 
-    // Writes a Change, made as viaNow says. One whose person or Citation isn't in the dataset is
-    // written on nothing; one whose Photo isn't, on its person. One that
-    // goes with the newest Change, on the same thing, takes its place.
+    // Writes a Change, made as viaNow says. When its person or Citation is not
+    // in the dataset, the Change has no target. When its Photo is not in the
+    // dataset, the target is its person. A Change that combines with the newest
+    // Change, on the same target, replaces it.
     add(change: NewChange) {
       const { on, mediaId } = columnsOf(change.on);
       const personId = on?.person_id ?? null;
@@ -154,14 +155,14 @@ export function openChanges(db: Database, sources: OnSources) {
       insert.run(...values);
     },
 
-    // Forgets every Change. What they did stays done.
+    // Removes every Change. Their actions stay done.
     clear() {
       removeAll.run();
     }
   };
 }
 
-// Whether the row is on what the columns say.
+// True when the row has the target of the columns.
 function sameOn(row: ChangeRow, on: Binding[], mediaId: number | null) {
   return (
     ON_COLUMNS.every((c, i) => row[c] === on[i]) && row.media_id === mediaId

@@ -1,16 +1,16 @@
-// What something the app keeps beside the tree is on: a person, one of
-// their Citations, or an Image of a Volume (Reminders, and the Changes).
-// A table of such rows holds ON_COLUMNS; this checks a new row's target,
-// fills those columns and describes them back.
+// The target of a row that the app keeps next to the tree, such as a Reminder
+// or a Change. The target is a person, a Citation of a person, or an Image of a
+// Volume. A table of such rows has ON_COLUMNS. This module checks the target of
+// a new row, fills those columns, and describes them.
 
 import type { Database } from 'bun:sqlite';
 
 import { referenceName } from '@/common/books';
 import type { CitationRow, On, OnTarget } from '@/common/types';
 
-// The columns that say what a row is on, in this order. A person's row
-// fills person_id; a Citation's both person_id and citation_id; an
-// Image's the other four, and person_id too when it's about someone.
+// The target columns of a row, in this order. A row on a person fills
+// person_id. A row on a Citation fills person_id and citation_id. A row on an
+// Image fills the other four, and also person_id when it is about a person.
 export const ON_COLUMNS = [
   'person_id',
   'citation_id',
@@ -30,11 +30,11 @@ export interface OnRow {
 }
 
 export interface OnSources {
-  // One of a person's Citations, with whose it is; null for none.
+  // One Citation of a person, with its person, or null.
   citationOf: (
     id: number
   ) => { personId: number; citation: CitationRow } | null;
-  // Whether a Re-scan replaced the Image's file.
+  // True when a Re-scan replaced the file of the Image.
   replaced: (at: {
     volumeId: string;
     image: number;
@@ -57,8 +57,9 @@ export function openOn(db: Database, sources: OnSources) {
   );
 
   return {
-    // The columns a new row on the target fills. Null when its person or
-    // Citation isn't in the dataset. Never null for an Image.
+    // The columns that a new row on the target fills. The result is null when
+    // its person or Citation is not in the dataset. It is never null for an
+    // Image.
     columnsOf(target: OnTarget): OnRow | null {
       if ('volumeId' in target) {
         const { volumeId, volume, image, fileId, personId } = target;
@@ -87,8 +88,8 @@ export function openOn(db: Database, sources: OnSources) {
       return { ...NOTHING, person_id: target.personId };
     },
 
-    // What a row is on, described; null when it's on nothing. A Citation's
-    // that's gone is its person's.
+    // Describes the target of a row. The result is null for no target. When the
+    // Citation is gone, the target is its person.
     async describe(row: OnRow): Promise<On | null> {
       const { volume_id: volumeId, volume, image, file_id: fileId } = row;
       if (volumeId !== null) {

@@ -18,8 +18,8 @@ function isFrame(value: unknown): value is WindowFrame {
   );
 }
 
-// An empty state covers both a first launch and a state.json that can't be
-// read: either way the window opens at its default frame, on the chooser.
+// An empty state is for a first launch and for a state.json that the app cannot
+// read. In both cases, the window opens with its default frame on the chooser.
 function load(dir: string) {
   try {
     const state: unknown = JSON.parse(
@@ -49,8 +49,8 @@ export function saveWindowFrame(dir: string, frame: WindowFrame) {
   save(dir, 'window', { x, y, width, height });
 }
 
-// The page the window was last on, as a path with its hash; null when none
-// is saved.
+// The last page of the window, as a path with its hash. The result is null when
+// no page is saved.
 export function loadLastView(dir: string) {
   const view = load(dir).view;
   return typeof view === 'string' ? view : null;

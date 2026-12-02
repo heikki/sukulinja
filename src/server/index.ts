@@ -32,29 +32,31 @@ try {
   // ignore
 }
 
-// A dev build's .app lives inside <projectRoot>/build/dev-<arch>/..., so it
-// walks back up and shares the checkout's data folder with `bun dev`. An
-// installed app has no checkout to find and keeps its datasets in its own
-// Application Support directory — named for the app, not Utils.paths.userData,
-// which is <bundle id>/<channel> and shared with Electrobun's own files.
+// The .app of a dev build is inside <projectRoot>/build/dev-<arch>/.... So it
+// goes back up and shares the data folder of the checkout with `bun dev`. An
+// installed app has no checkout. It keeps its datasets in its own Application
+// Support folder, which has the name of the app. It does not use
+// Utils.paths.userData, which is <bundle id>/<channel> and which Electrobun
+// also uses for its files.
 const supportDir = join(Utils.paths.appData, 'Sukulinja');
 const dataDir = isDev
   ? join(resolve(resourcesDir, '..', '..', '..', '..', '..'), 'data')
   : join(supportDir, 'data');
-// state.json sits beside the installed app's data folder. A dev build keeps
-// its own inside the checkout's data folder, which is gitignored and where the
-// registry only looks at directories.
+// state.json is next to the data folder of the installed app. A dev build keeps
+// its state.json in the data folder of the checkout. Git ignores that folder,
+// and the registry reads only the folders in it.
 const stateDir = isDev ? dataDir : supportDir;
 
-// A first launch gets the bundled demo, so it has something to show.
+// A first launch gets the bundled demo, so the app has data to show.
 const registry = new DatasetRegistry(dataDir);
 await seedDemo(registry, join(resourcesDir, 'app', 'demo', 'bourbon.gdz'));
-void registry.sweepStaging(); // clear staging dirs left by interrupted imports
-// Each dataset opened has Astia's lists in hand by the time they're needed.
+// Removes the staging folders of interrupted imports.
+void registry.sweepStaging();
+// Each opened dataset gets the Astia lists before it needs them.
 const api = createApi(registry, { warmUp: true, chooseFolder });
 
-// The macOS folder picker, for the offload folder: the folder chosen, or
-// null when it's cancelled.
+// The macOS folder picker for the offload folder. It gives the chosen folder,
+// or null after a cancel.
 async function chooseFolder() {
   const chosen = await Utils.openFileDialog({
     startingFolder: '/Volumes',
@@ -65,7 +67,7 @@ async function chooseFolder() {
   });
   return chosen.find((path) => path !== '') ?? null;
 }
-// Only the app's window gets in; see windowOnly.
+// Only the window of the app gets access. See windowOnly.
 const windowKey = newWindowKey();
 const fetch = windowOnly(
   windowKey,
@@ -76,24 +78,26 @@ const fetch = windowOnly(
     createStaticFetch({ api, staticRoots: [viewsDir] })
   )
 );
-// A GEDCOM import streams progress while photos download; bump the idle timeout
-// to its max so a quiet stretch between downloads doesn't drop the connection.
+// A GEDCOM import streams progress while photos download. The idle timeout is
+// at its maximum, so a quiet time between downloads does not close the
+// connection.
 const server = Bun.serve({
   hostname: '127.0.0.1',
   port: 0,
   idleTimeout: 255,
   fetch,
-  // Electrobun runs this file in a Worker, and an error thrown out of `fetch`
-  // ends the Worker: the window stays up with no server behind it, and the
-  // next event the webview sends it brings the whole app down. A bug answers
-  // its one request instead.
+  // Electrobun runs this file in a Worker. An error thrown out of `fetch` ends
+  // the Worker. Then the window stays open with no server, and the next event
+  // from the webview stops the whole app. So a bug only answers its one request
+  // with an error.
   error(err) {
     console.error(err);
     return new Response('Internal Server Error', { status: 500 });
   }
 });
 
-// Hiding the app is macOS's; elsewhere the app's menu has only Quit.
+// Only macOS can hide the app. On other systems, the menu of the app has only
+// Quit.
 const hideItems =
   process.platform === 'darwin'
     ? ([
@@ -116,11 +120,12 @@ ApplicationMenu.setApplicationMenu([
       }
     ]
   },
-  // Not decoration. On macOS the text-editing shortcuts are key equivalents
-  // dispatched through the application menu, so without these items Cmd+A,
-  // Cmd+C and friends never reach the webview's field editor at all. The
-  // roles map to NSResponder selectors and act on the first responder.
-  // Electrobun assigns no default accelerators, hence each one spelled out.
+  // These items are necessary. On macOS, the text-editing shortcuts are key
+  // equivalents that go through the application menu. Without these items,
+  // Cmd+A, Cmd+C and the other shortcuts never reach the field editor of the
+  // webview. The roles map to NSResponder selectors and act on the first
+  // responder. Electrobun sets no default accelerators, so each item gives its
+  // accelerator.
   {
     label: 'Edit',
     submenu: [
@@ -147,14 +152,14 @@ interface ElectrobunEvent {
   data?: { action?: string; detail?: string | { url?: string } };
 }
 
-// Electrobun delivers the action under `event.data`, not the standard
-// CustomEvent `event.detail` shape.
+// Electrobun gives the action in `event.data`, not in the standard CustomEvent
+// `event.detail`.
 ApplicationMenu.on('application-menu-clicked', (event: unknown) => {
   const action = (event as ElectrobunEvent).data?.action ?? '';
   if (action === 'quit') process.exit(0);
 });
 
-// The window reopens on the page it was left on; see reopenAt.
+// The window opens again on its last page. See reopenAt.
 const reopen = reopenAt(
   loadLastView(stateDir),
   (slug) => registry.info(slug)?.outdated === null
@@ -168,21 +173,22 @@ const win = new BrowserWindow({
   frame: savedFrame ?? { x: 100, y: 100, width: 1200, height: 800 }
 });
 // The constructor reads `frame` as the content area and adds the title bar on
-// top, while getFrame — what gets saved — reports the whole window. setFrame
-// takes the whole window too, so without this the window would come back a
-// title bar taller on every launch.
+// top. But getFrame, which gives the saved value, gives the whole window.
+// setFrame also takes the whole window. Without this call, the window would
+// grow by one title bar on every launch.
 if (savedFrame !== null) {
   win.setFrame(savedFrame.x, savedFrame.y, savedFrame.width, savedFrame.height);
 }
-// Once the page is there; earlier, the window turns the webview down.
+// The call waits for the page, because the window refuses the webview before
+// that.
 win.webview.on('dom-ready', () => {
   focusWebview(win);
 });
 
-// A target=_blank link (a source's record or scan) opens in the default
-// browser; the webview has no windows of its own to open. Electrobun also
-// sends a ⌘-click on any link here, and one on the app's own page stays in
-// the window rather than opening the local server in the browser.
+// A target=_blank link (a source record or a scan) opens in the default
+// browser, because the webview cannot open its own windows. Electrobun also
+// sends a ⌘-click on any link here. A ⌘-click on a page of the app stays in the
+// window, so the local server does not open in the browser.
 Electrobun.events.on('new-window-open', (event: unknown) => {
   const detail = (event as ElectrobunEvent).data?.detail;
   const url = typeof detail === 'string' ? detail : detail?.url;
@@ -191,8 +197,8 @@ Electrobun.events.on('new-window-open', (event: unknown) => {
   else Utils.openExternal(url);
 });
 
-// The window's title names the dataset shown, or the app on the chooser.
-// Moving between them is a full page load, so each move lands here.
+// The window title names the current dataset, or the app on the chooser. Each
+// move between them loads a full page, so each move comes here.
 function windowTitle(url: string) {
   const slug = DATASET_PATH_RE.exec(new URL(url).pathname)?.groups?.slug;
   if (slug === undefined) return 'Sukulinja';

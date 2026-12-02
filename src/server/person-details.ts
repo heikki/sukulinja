@@ -1,4 +1,4 @@
-// What the person panel shows for one person: their facts, the facts of their
+// The data of the person panel for one person: their Facts, the Facts of their
 // marriages, their Citations and their Photos.
 
 import type { Database } from 'bun:sqlite';
@@ -7,7 +7,7 @@ import type { CitationRow, FactRow, PersonDetails } from '@/common/types';
 
 import { createPhotos } from './photos';
 
-// Where the person's Citations come from.
+// The source of the Citations of the person.
 interface CitationsOf {
   ofPerson: (personId: number) => CitationRow[];
 }
@@ -17,9 +17,10 @@ function yearOf(date: string | null) {
   return m === null ? Infinity : Number(m[0]);
 }
 
-// Birth opens a life, christening or baptism after it, and death closes
-// it, burial after; the rest run between them by date, whatever their
-// dates say (a household's residence may begin before the birth).
+// Birth starts a life, and christening or baptism comes after it. Death ends a
+// life, and burial comes after it. The other Facts are between them by date,
+// whatever their dates are. For example, the residence of a household can start
+// before the birth.
 const LIFE_ORDER: Record<string, number> = {
   BIRT: 0,
   CHR: 1,
@@ -86,8 +87,8 @@ export function createPersonDetails(db: Database, citations: CitationsOf) {
     return parts.length === 0 ? null : parts.join(' ');
   }
 
-  // Facts run from birth to death, those between in date order. Undated
-  // ones keep their recorded order after the dated.
+  // The Facts go from birth to death, with the Facts between them in date
+  // order. Facts with no date keep their recorded order after the dated Facts.
   return (id: number): PersonDetails | null => {
     const p = person.get(id);
     if (p === null) return null;

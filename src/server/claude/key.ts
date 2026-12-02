@@ -1,6 +1,6 @@
-// The assistant's Anthropic API key, kept in the system's credential store
-// (Bun.secrets: the Keychain on macOS), never in a file. Set and removed
-// in Settings.
+// The Anthropic API key of the assistant. The credential store of the system
+// keeps it (Bun.secrets: the Keychain on macOS), never a file. A person sets
+// and removes it in Settings.
 
 import { secrets } from 'bun';
 
@@ -12,8 +12,8 @@ export interface KeyStore {
   remove: () => Promise<void>;
 }
 
-// The system's credential store. One that can't be reached (no keyring on
-// a Linux server) reads as holding no key.
+// The credential store of the system. When the app cannot reach it (no keyring
+// on a Linux server), it reads as a store with no key.
 export function systemKeyStore(): KeyStore {
   return {
     async get() {
@@ -30,7 +30,7 @@ export function systemKeyStore(): KeyStore {
       try {
         await secrets.delete(ENTRY);
       } catch {
-        // Nothing kept, or nowhere to keep it: either way no key is left.
+        // No key was kept, or there is no store. In both cases, no key is left.
       }
     }
   };

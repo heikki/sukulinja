@@ -30,7 +30,7 @@ const CITATION: CitationRow = {
   role: null
 };
 
-// A dataset with Matti, named twice, and his citation 11.
+// A dataset with Matti, who has two names, and citation 11 of Matti.
 async function dataset() {
   const dir = await mkdtemp(join(tmpdir(), 'changes-'));
   const db = openDb(join(dir, 'db.sqlite'));
@@ -160,7 +160,8 @@ test('stays apart from one of another kind, on something else, or with one betwe
   const birth = { kind: 'fact', did: 'edit', tag: 'BIRT' } as const;
   changes.add({ on: { personId: 1, photoId: 10 }, what: tag });
   changes.add({ on: { personId: 1 }, what: { ...birth, was: 'a', now: 'b' } });
-  // Another Fact of the same tag: it didn't read as the last one left it.
+  // Another Fact of the same tag. Its old value is not the new value of the
+  // last Change.
   changes.add({ on: { personId: 1 }, what: { ...birth, was: 'x', now: 'y' } });
   changes.add({ on: { personId: 1, photoId: 10 }, what: tag });
   changes.add({ on: { citationId: 11 }, what: DISCARD });

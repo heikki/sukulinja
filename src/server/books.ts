@@ -1,7 +1,7 @@
-// The operations on a dataset's church books as a whole (common/
-// operations/books): its Book list, from the Citations, and the Volumes a
-// person should be in, their Facts and Citations from the tree against
-// the parishes' Volumes.
+// The operations on all church books of a dataset (common/operations/books).
+// They give its Book list from the Citations. They also give the Volumes that
+// should hold a person, from their Facts and Citations in the tree and the
+// Volumes of the parishes.
 
 import type { BOOK_OPERATIONS } from '@/common/operations/books';
 

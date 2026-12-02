@@ -13,7 +13,7 @@ import { importGedcom } from './import/gedcom';
 import { createApi, createStaticFetch } from './server';
 
 let root = '';
-// Astia as the app sees it; nothing goes out over HTTP.
+// Astia as the app sees it. No request goes out over HTTP.
 let astia: MemoryAstia = juvaAstia();
 let fetch = createStaticFetch({
   api: createApi(new DatasetRegistry('/'), { astia }),
@@ -24,7 +24,8 @@ async function get(path: string) {
   return await fetch(new Request(`http://localhost${path}`));
 }
 
-// Asks the operation `name` shared by every dataset (common/operations/app.ts).
+// Calls the operation `name` that all datasets share
+// (common/operations/app.ts).
 async function appOp(name: string, body: unknown = {}) {
   const res = await fetch(
     new Request(`http://localhost/api/${name}`, {
@@ -38,7 +39,7 @@ async function appOp(name: string, body: unknown = {}) {
   };
 }
 
-// Asks the dataset's operation `name` (common/operations).
+// Calls the operation `name` of the dataset (common/operations).
 async function op(slug: string, name: string, body: unknown = {}) {
   return await fetch(
     new Request(`http://localhost/d/${slug}/api/${name}`, {
@@ -75,7 +76,8 @@ describe('createStaticFetch', () => {
   });
 });
 
-// Serves with this Astia instead, which downloads from without a pause.
+// Serves with this Astia in place of the current one. Downloads from it have no
+// pause.
 function serveWith(other: MemoryAstia) {
   astia = other;
   fetch = createStaticFetch({
@@ -92,7 +94,7 @@ async function until(done: () => Promise<boolean>) {
   while (!(await done())) await Bun.sleep(5);
 }
 
-// What the request failed with; it must fail.
+// The error of the request. The request must fail.
 async function failure(request: Promise<unknown>) {
   return await request
     .then(() => 'succeeded')
@@ -129,12 +131,12 @@ describe('Astia Images', () => {
     );
     expect(again.status).toBe(304);
     volume.rescan('201', 2);
-    // The cached list still names the old file, which is on disk.
+    // The cached list still names the old file, and the old file is on disk.
     expect((await get('/astia/volumes/201/images/2')).headers.get('ETag')).toBe(
       etag
     );
-    // Image 1 isn't: Astia no longer has it, and the app waits to be told
-    // to switch to the new filming.
+    // Image 1 is not on disk. Astia does not have it now, and the app waits for
+    // a switch to the new filming.
     const gone = await get('/astia/volumes/201/images/1');
     expect(gone.status).toBe(410);
     expect(await gone.text()).toBe('Astia no longer has this Image.');
@@ -142,7 +144,8 @@ describe('Astia Images', () => {
       rescan: { cached: number; images: number } | null;
     };
     expect(asked.rescan).toMatchObject({ cached: 2, images: 2 });
-    // Switched from a dataset's Scan viewer, which says so in its Changes.
+    // The Scan viewer of a dataset starts the switch and records it in its
+    // Changes.
     const staging = await new DatasetRegistry(join(root, 'data')).createStaging(
       'tree'
     );
@@ -181,7 +184,8 @@ describe('Astia Images', () => {
     expect(await urls.text()).toBe(
       "Astia couldn't be reached or gave no answer."
     );
-    // Asking for a Volume the Astia wasn't given is a mistake, not an outage.
+    // A request for a Volume that Astia does not have is an error, not an
+    // outage.
     serveWith(memoryAstia(VOLUME_201));
     expect(await failure(get('/astia/volumes/202/images'))).toBe(
       'Error: no volume 202 in this Astia'
@@ -214,7 +218,7 @@ describe('Storage setting', () => {
     );
     const saved = await readFile(join(root, 'data', 'settings.local.json'));
     expect(JSON.parse(saved.toString())).toEqual({ scanCacheBytes: 10 * GB });
-    // As after a restart: the cap is read back from the data folder.
+    // As after a restart, the app reads the cap again from the data folder.
     fetch = createStaticFetch({
       api: createApi(new DatasetRegistry(join(root, 'data')), { astia }),
       staticRoots: [root]
@@ -284,7 +288,7 @@ describe('Church books', () => {
           ...JUVA_BOOKS[JUVA_ARCHIVE],
           title: 'Juvan seurakunnan arkisto'
         },
-        // An archive the install has no parish of.
+        // An archive with no parish in the install.
         '555': { volumes: [{ id: '999', label: 'I Aa:9', images: 1 }] }
       })
     );
@@ -313,7 +317,7 @@ describe('Church books', () => {
         steps: { move: null, trash: 'remove' }
       }
     ]);
-    // One of no parish the install has is known by its id alone.
+    // A Volume with no parish in the install has only its id as its name.
     await Bun.write(join(root, 'data', '.astia-images', '999', 'f.jpg'), 'x');
     expect((await view()).rows).toMatchObject([
       { id: '302' },
@@ -325,7 +329,7 @@ describe('Church books', () => {
       }
     ]);
     await appOp('removeVolume', { volumeId: '999' });
-    // Its page numbers marked checked, for every dataset.
+    // Its page numbers are marked as checked, for every dataset.
     const marked = await op('tree', 'markPages', {
       volumeId: '302',
       volume: 'I C:1',
@@ -335,17 +339,17 @@ describe('Church books', () => {
     expect((await view()).rows).toMatchObject([
       { id: '302', pages: 'checked' }
     ]);
-    // One not fully downloaded isn't offloaded.
+    // A Volume that is not fully downloaded cannot be offloaded.
     expect((await appOp('offload', { volumeId: '999' })).status).toBe(409);
-    // Offloaded, with nothing cited in it: no full Image of it stays, only
-    // the thumbnails.
+    // An offloaded Volume with no Citations keeps no full Image, only the
+    // thumbnails.
     await appOp('offload', { volumeId: '302' });
     expect((await view()).rows).toMatchObject([
       { id: '302', offloaded: { images: 3 }, onDisk: { images: 3, cached: 0 } }
     ]);
-    // Offloaded already, it may be offloaded again, whole or not.
+    // An Offloaded Volume can be offloaded again, whole or not.
     expect((await appOp('offload', { volumeId: '302' })).status).toBe(204);
-    // Downloaded again, it's brought back first.
+    // A new download brings it back first.
     expect((await appOp('startDownload', { volumeId: '302' })).status).toBe(
       200
     );
@@ -357,8 +361,8 @@ describe('Church books', () => {
 });
 
 describe('A dataset replaced while open', () => {
-  // Imports a one-person dataset as `tree` the way /import does: staged,
-  // then committed over any earlier one.
+  // Imports a one-person dataset as `tree`, as /import does. It stages the
+  // dataset, then commits it over any earlier one.
   async function importAs(registry: DatasetRegistry, given: string) {
     const staging = await registry.createStaging('tree');
     importGedcom(
@@ -384,7 +388,7 @@ describe('A dataset replaced while open', () => {
     });
     await importAs(registry, 'Matti');
     expect(await persons()).toEqual(['Matti']);
-    // Committed without /import, so only the registry knows.
+    // The commit does not use /import, so only the registry knows about it.
     await importAs(registry, 'Liisa');
     expect(await persons()).toEqual(['Liisa']);
   });

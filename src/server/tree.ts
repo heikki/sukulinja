@@ -1,12 +1,12 @@
-// A dataset's family tree as the chart draws it: every person, with their
-// years and portrait, and every family, with its children. What the panel
-// shows of one person is person-details.ts.
+// The family tree of a dataset as the chart draws it. It has every person with
+// their years and portrait, and every family with its children.
+// person-details.ts gives the panel data of one person.
 
 import type { Database } from 'bun:sqlite';
 
 import type { FamilyRow, PersonRow } from '@/common/types';
 
-// The year of a date as written ("ABT 1757", "12 MAR 1820").
+// The year of a written date ("ABT 1757", "12 MAR 1820").
 function yearOf(date: string | null) {
   if (date === null) return null;
   const m = /(?<year>\d{4})/u.exec(date);
@@ -24,7 +24,7 @@ type PersonDbRow = Omit<
   crop_height: number | null;
 };
 
-// A crop is all four sides or none.
+// A crop has all four sides or none.
 function cropOf(r: PersonDbRow) {
   const { crop_top: top, crop_left: left } = r;
   const { crop_width: width, crop_height: height } = r;
@@ -34,10 +34,10 @@ function cropOf(r: PersonDbRow) {
 }
 
 export function createTree(db: Database) {
-  // Each person's first name, and their portrait: the first linked (the
-  // import puts the one marked primary first; choosing one puts it
-  // first), cropped to their Tag's Box on it (ADR-0020).
-  // Sorted by surname, then given name.
+  // The first name of each person, and their portrait, sorted by surname and
+  // then given name. The portrait is the first linked Photo. The import puts
+  // the primary Photo first, and a choice of portrait also puts it first. The
+  // query crops it to the Box of their Tag on it (ADR-0020).
   const listPersons = db.prepare<PersonDbRow, []>(`
     SELECT
       p.id,
@@ -97,13 +97,13 @@ export function createTree(db: Database) {
       }));
     },
 
-    // Each person's UID, by id. The same person carries the same UID in
-    // every dataset made from one export.
+    // The UID of each person, by id. The same person has the same UID in every
+    // dataset from one export.
     uids() {
       return new Map(listUids.all().map((r) => [r.id, r.uid]));
     },
 
-    // Each family with its children in the order the GEDCOM lists them.
+    // Each family with its children, in the GEDCOM order.
     families() {
       const childrenByFamily = new Map<number, number[]>();
       for (const k of listFamilyChildren.all()) {

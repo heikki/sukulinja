@@ -1,9 +1,10 @@
-// Asking Claude: the client and its credentials, and what a request costs.
-// Shared by the scan Reader (vision/) and the assistant.
-// Credentials come from the key given, else the environment or an
-// `ant auth login` profile, never from the repo; with only
-// OPENROUTER_API_KEY set, requests go through OpenRouter's
-// Anthropic-shaped endpoint instead.
+// The Claude client, its credentials, and the cost of a request. The scan
+// Reader (vision/) and the assistant both use it.
+//
+// The credentials come from the given key, else from the environment or an `ant
+// auth login` profile. They never come from the repo. When only
+// OPENROUTER_API_KEY is set, requests go through the Anthropic-shaped endpoint
+// of OpenRouter.
 
 import Anthropic from '@anthropic-ai/sdk';
 
@@ -27,7 +28,7 @@ export interface Usage {
   cache_read_input_tokens?: number | null;
 }
 
-// `spend` with one more call to `model` added.
+// Adds one more call to `model` to `spend`.
 export function addSpend(spend: Spend, model: string, usage: Usage): Spend {
   const input =
     usage.input_tokens +
@@ -48,9 +49,9 @@ export function addSpend(spend: Spend, model: string, usage: Usage): Spend {
 
 const OPENROUTER = 'https://openrouter.ai/api';
 
-// Where requests go: the Claude API with `apiKey`, or with the
-// environment's credentials; or OpenRouter when its key is the only one
-// there is.
+// The target of requests. This is the Claude API with `apiKey` or with the
+// credentials of the environment. It is OpenRouter when the OpenRouter key is
+// the only key.
 export function connect(apiKey: string | null = null) {
   if (apiKey !== null) {
     return { client: new Anthropic({ apiKey }), openRouter: false };
@@ -75,7 +76,7 @@ export function openRouterModel(model: string) {
   return `anthropic/${model.replace(/-(?<major>\d+)-(?<minor>\d+)$/, '-$<major>.$<minor>')}`;
 }
 
-// The model's own name, as OpenRouter or the API served it.
+// The own name of the model, from the name that OpenRouter or the API served.
 export function claudeModel(served: string) {
   return served.replace(/^anthropic\//, '').replace(/\./g, '-');
 }

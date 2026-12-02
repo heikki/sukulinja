@@ -1,4 +1,4 @@
-// The operations on a dataset's Changes (common/operations/changes).
+// The operations on the Changes of a dataset (common/operations/changes).
 
 import type { CHANGE_OPERATIONS } from '@/common/operations/changes';
 
