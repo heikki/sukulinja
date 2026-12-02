@@ -32,7 +32,7 @@ export default [
     }
   },
   {
-    // The Citations are reached through their index.ts, and by tests
+    // Other code uses the Citations through their index.ts. Tests use them
     // through testing.ts.
     files: ['src/**/*.ts'],
     ignores: ['src/server/citations/**'],
@@ -52,8 +52,8 @@ export default [
     }
   },
   {
-    // Inside the Citations, MyHeritage's references are reached through
-    // myheritage/index.ts, so the folder can go once they're converted.
+    // Inside the Citations, code uses the MyHeritage references through
+    // myheritage/index.ts. So the folder can go after their conversion.
     files: ['src/server/citations/**/*.ts'],
     ignores: [
       'src/server/citations/myheritage/**',

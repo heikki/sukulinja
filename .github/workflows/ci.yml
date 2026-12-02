@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    # The desktop build targets macOS only, so check on what it ships for.
+    # The desktop build is only for macOS, so the check runs on macOS.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5

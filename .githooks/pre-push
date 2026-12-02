@@ -1,7 +1,8 @@
 #!/bin/sh
-# Runs CI's checks before a push, since CI only says so after master broke.
-# Without Electrobun's SDK (.hutch/devkit, from the postinstall), the few
-# files using it can't be checked, so only errors elsewhere stop the push.
+# Runs the checks of CI before a push, because CI reports only after master
+# broke. Without the SDK of Electrobun (.hutch/devkit, from the postinstall),
+# the check of the few files that use it is not possible. Then only errors in
+# other files stop the push.
 set -e
 cd "$(git rev-parse --show-toplevel)"
 if [ -d .hutch/devkit ]; then
