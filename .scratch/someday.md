@@ -16,7 +16,7 @@ Heikki, 2026-12-02: read the MyHeritage export again into a new dataset, then br
 
 ## A Photo's title and date
 
-From the photos spec (2026-11-11): after tagging, give a Photo a title or a date.
+From the photos spec (2026-11-11): give a Photo a title or a date. Heikki, 2026-12-02: a title or a description alone may be enough, and it should not wait on tagging.
 
 ## Add a Photo from a person's panel
 
