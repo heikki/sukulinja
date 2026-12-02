@@ -14,13 +14,13 @@ const IMAGE_BYTES = 1000;
 const GB = 1024 ** 3;
 
 let dir = '';
-// File ids in the order Astia was asked for them.
+// The file ids in the order of the requests to Astia.
 let fetched: string[] = [];
-// While set, Astia holds every image until it resolves.
+// While this is set, Astia holds every image until it resolves.
 let hold: PromiseWithResolvers<void> | null = null;
 
-// Volumes 101–106 and 109, of ten Images each, whose files Astia gives
-// IMAGE_BYTES long once let go.
+// The Volumes 101–106 and 109, with ten Images each. Astia gives each file with
+// IMAGE_BYTES bytes after the hold ends.
 const listed = memoryAstia({
   '1': {
     volumes: ['101', '102', '103', '104', '105', '106', '109'].map((id) => ({
@@ -39,7 +39,7 @@ const astia: Astia = {
   }
 };
 
-// Opened afresh on each test's folder.
+// Each test opens a new cache on its folder.
 let cache: Cache = openCache({ astia, root: dir });
 
 function open(
@@ -63,7 +63,7 @@ async function until(done: () => boolean) {
   while (!done()) await Bun.sleep(1);
 }
 
-// Settles to 'left' when the request was given up.
+// Settles to 'left' when the caller stopped the request.
 async function outcome(request: Promise<string | null>) {
   return await request.catch(() => 'left');
 }
@@ -110,7 +110,8 @@ test('fetches the latest request first', async () => {
   hold = Promise.withResolvers();
   const first = open('103', 1);
   await until(() => fetched.length === 2);
-  // Each first looks in the cache on disk; let 5 reach the queue before 6.
+  // Each request first looks in the cache on disk. Image 5 must reach the queue
+  // before Image 6.
   const five = open('103', 5);
   await Bun.sleep(50);
   const six = open('103', 6);
@@ -179,7 +180,7 @@ test('drops the least recently viewed Images past the cap', async () => {
   expect(cached.sort()).toEqual(['106-f1.jpg', '106-f3.jpg']);
 });
 
-// The space the cached Images take.
+// The space of the cached Images.
 async function used() {
   return (await cache.status()).used;
 }
@@ -216,7 +217,7 @@ test('shrinks to a lowered cap at once, and clears', async () => {
 
 test('offers the caps its disk has room for, the largest of them', () => {
   expect(capChoices(30 * GB, 5 * GB)).toEqual([5 * GB, 10 * GB, 20 * GB]);
-  // Little room: the smallest still, and the one set.
+  // With little room, the list has the smallest cap and the cap that is set.
   expect(capChoices(1 * GB, 20 * GB)).toEqual([5 * GB, 20 * GB]);
   expect(capChoices(1000 * GB, 5 * GB)).toEqual(
     [5, 40, 80, 160, 320, 640].map((n) => n * GB)
@@ -241,7 +242,7 @@ test('reads the cap saved for the install before anything else', async () => {
     kept: 0,
     caps: [5 * GB, 10 * GB, 20 * GB]
   });
-  // A cap no longer offered falls back to the default.
+  // A cap that the app no longer offers changes to the default.
   await writeSettings(root, { scanCacheBytes: 1 * GB });
   expect((await openCache({ astia, root }).status()).cap).toBe(5 * GB);
 });
@@ -265,7 +266,8 @@ test('caches on two data folders share neither files nor a queue', async () => {
   hold = Promise.withResolvers();
   const held = open('101', 1);
   await until(() => fetched.length === 2);
-  // Not queued behind the held Image: the other cache fetches its own.
+  // The other cache does not wait behind the held Image. It fetches its own
+  // Image.
   const elsewhere = other.image(
     { volumeId: '101', image: 9 },
     'full',
@@ -281,7 +283,7 @@ test('caches on two data folders share neither files nor a queue', async () => {
 });
 
 describe('a re-scanned Volume', () => {
-  // Volume 301 of ten Images, which Astia films anew with eight.
+  // Volume 301 has ten Images. Astia films it again with eight.
   function rescanned() {
     const astia = memoryAstia({
       '3': { volumes: [{ id: '301', label: 'Volume 301', images: IMAGES }] }
@@ -339,7 +341,8 @@ describe('a re-scanned Volume', () => {
     await scans.refresh('301');
     await scans.image(at(3), 'full', signal);
     await rename(`${away}-off`, away);
-    // And a copy left cut off, but not one on its way in.
+    // The function also removes a stopped copy, but not a copy that is on its
+    // way in.
     const cutOff = join(away, '301', '301-2-f4.jpg.1.part');
     await Bun.write(cutOff, 'x');
     const old = new Date(Date.now() - 120_000);
@@ -362,7 +365,7 @@ describe('a re-scanned Volume', () => {
       .catch((err: unknown) => err);
     expect(failed).toBeInstanceOf(NoImageError);
     expect(astia.asked).not.toContain('bytes 301-t5');
-    // One on disk still shows.
+    // An Image on disk still shows.
     expect(await scans.image(at(2), 'full', signal)).toBe(
       join(dir, '.astia-images', '301', '301-f2.jpg')
     );

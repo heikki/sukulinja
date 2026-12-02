@@ -1,6 +1,6 @@
-// MyHeritage record citations: the transcription MyHeritage keeps in a
-// citation's DATA/TEXT, read back into its fields for display, and into the
-// church-book reference it points to, for mapping to a scan.
+// Reads MyHeritage record citations. MyHeritage keeps a transcription in
+// DATA/TEXT of the citation. The module reads it into fields for display. It
+// also reads the church-book reference, which the app maps to a scan.
 
 import { transcribedDate } from '@/common/dates';
 import type { HouseholdMember, RecordField, RecordView } from '@/common/types';
@@ -31,24 +31,26 @@ export interface ChurchBookRef {
   kind: BookKind | null;
   years: Years | null;
   page: number | null;
-  // Village and farm names, used to pick among volumes split by village.
+  // The names of villages and farms. They help to choose among Volumes that are
+  // split by village.
   places: string[];
-  // MyHeritage's record number in the collection, which names the film.
+  // The MyHeritage record number in the collection. It identifies the film.
   recordId: number | null;
-  // Whom the record is about: the rippikirja record's principal, or the
-  // person (or couple) an index entry names.
+  // The person of the record: the principal of a rippikirja record, or the
+  // person or couple of an index entry.
   name: string | null;
-  // An index reference's event date, as precise as the text gives it:
-  // YYYY-MM-DD, YYYY-MM or YYYY. Null for rippikirja references.
+  // The event date of an index reference, with the precision of the text:
+  // YYYY-MM-DD, YYYY-MM or YYYY. It is null for rippikirja references.
   date: string | null;
-  // The principal as the record's household table lists them, to tell them
-  // from namesakes on the scan: many are named by first name alone. Where
-  // the table gives no birth date, or there's no table, the record's own;
-  // null where it has neither, and for index references.
+  // The principal, as the household table of the record lists the principal. It
+  // helps to tell the principal from namesakes on the scan, because many
+  // entries give only a first name. When the table gives no birth date, or
+  // there is no table, the birth date of the record is used. The value is null
+  // when there is neither, and for index references.
   household: Household | null;
-  // The others an index entry names, by their part in it: for a baptism,
-  // the child and the parents. The person cited may be any of them. Empty
-  // for rippikirja references.
+  // The other people of an index entry, by their part in it. For a baptism,
+  // these are the child and the parents. The cited person can be any of them.
+  // The list is empty for rippikirja references.
   named: EntryName[];
 }
 
@@ -59,19 +61,19 @@ export interface EntryName {
 
 export interface Household {
   born: string | null;
-  // Relation to the household head, as MyHeritage writes it ("Tytär").
+  // The relation to the household head, as MyHeritage writes it ("Tytär").
   relation: string | null;
-  // The household head, or failing one someone listed in full beside them.
+  // The household head. When there is no head, a person near the principal with
+  // a full name.
   with: string | null;
-  // The whole table, in the book's order, the principal among them: whom to
-  // look for on the scan around them.
+  // The whole table in the order of the book, with the principal. These are the
+  // people to look for on the scan near the principal.
   members: HouseholdMember[];
 }
 
-// The Role a baptism index entry's person has in it, by the suffix
-// MyHeritage gives each person's address of the entry ("-", "-F", "-M"),
-// which its export writes under ROLE ("30233:548464-F:"); null for any
-// other.
+// The Role of the person in a baptism index entry. MyHeritage gives each person
+// a suffix in the address of the entry ("-", "-F", "-M"). The export writes it
+// under ROLE ("30233:548464-F:"). The result is null for other values.
 export function indexRoleOf(role: string | null) {
   const suffix = new RegExp(`^${BAPTISM_COLLECTION}:\\d+-(?<s>[A-Z]*):`).exec(
     role ?? ''
@@ -100,12 +102,14 @@ const LABELS = [
   'Katso'
 ];
 
-// Double-escaped citations lose the colons: "Sivu47 HallintoaluePieksämäki".
-// "Maa" (always first) is left out of the labels, as it would match inside
-// "Maaseurakunta". A value also ends at its own label repeated, so an empty
-// "Kirja: " header doesn't swallow the "…FinlandKirjaRippikirja" after it;
-// it takes one character first, so a name starting with its label
-// ("Kylä:Kyläniemi") stays whole.
+// Reads the value of a label. Double-escaped citations lose the colons: "Sivu47
+// HallintoaluePieksämäki".
+//
+// The labels do not include "Maa", which is always first, because it would
+// match inside "Maaseurakunta". A value also stops at a repeat of its own
+// label. Thus an empty "Kirja: " header does not take the
+// "…FinlandKirjaRippikirja" after it. The value takes one character before this
+// check. Thus a name that starts with its label ("Kylä:Kyläniemi") stays whole.
 function field(text: string, label: string) {
   const re = new RegExp(
     `${label}:?[ \\t]*(?<v>[^\\n\\t]+?)(?=(?:${LABELS.join('|')})|\\n|\\t|$)`,
@@ -119,9 +123,10 @@ function field(text: string, label: string) {
   return value;
 }
 
-// "Asuinpaikka: päivämäärien 1867 ja 1879 välissä - Pekola No. 11, Wehmais,
-// Mikkeli Maaseurakunta, Mikkeli (St. Michel), Finland": the names before
-// the parish are farm and village.
+// Reads the farm and the village from a residence. In "Asuinpaikka:
+// päivämäärien 1867 ja 1879 välissä - Pekola No. 11, Wehmais, Mikkeli
+// Maaseurakunta, Mikkeli (St. Michel), Finland", the names before the parish
+// are the farm and the village.
 function residencePlaces(text: string, parish: string | null) {
   const place = /Asuinpaikka:[^\n]*?\s-\s(?<p>[^\n]+)/.exec(text)?.groups?.p;
   if (place === undefined) return [];
@@ -130,9 +135,10 @@ function residencePlaces(text: string, parish: string | null) {
   return end > 0 ? parts.slice(0, end) : [];
 }
 
-// The principal's row in the household table, and who heads it. A table
-// without a head ("Perheenpää") is part of a household, such as a married
-// son's family; its first member named in full stands in.
+// The row of the principal in the household table, and the head of the
+// household. A table without a head ("Perheenpää") is a part of a household,
+// for example the family of a married son. Then the first member with a full
+// name replaces the head.
 function householdOf(raw: string, name: string | null): Household | null {
   const members = readHousehold(decodeFully(raw));
   const self = members.find((m) => m.name === name);
@@ -150,9 +156,9 @@ function householdOf(raw: string, name: string | null): Household | null {
   };
 }
 
-// Where the household table gives no birth date for the principal, or
-// there's no table, the record's own still tells them from a namesake on
-// the scan.
+// Adds the birth date of the record when the household table gives none, or
+// when there is no table. The date helps to tell the principal from a namesake
+// on the scan.
 function withBorn(household: Household | null, text: string) {
   if (household?.born !== null && household?.born !== undefined) {
     return household;
@@ -192,7 +198,8 @@ function parseRippiRef(url: string, text: string, raw: string): ChurchBookRef {
   };
 }
 
-// FamilySearch-derived indexes: "Ristiäiset: 29. Marras 1829 - Mikkeli, …"
+// Reads a reference of an index from FamilySearch: "Ristiäiset: 29. Marras 1829
+// - Mikkeli, …"
 function parseIndexRef(
   url: string,
   collection: string,
@@ -210,7 +217,8 @@ function parseIndexRef(
     years: event === undefined ? null : yearRange(event.date!),
     page: null,
     places: [],
-    // Numbered in another collection; the films are known by rippi records.
+    // Another collection gives the numbers. The app knows the films only from
+    // rippi records.
     recordId: null,
     name: recordName(text),
     date: event === undefined ? null : transcribedDate(event.date!),
@@ -219,9 +227,10 @@ function parseIndexRef(
   };
 }
 
-// MyHeritage labels an entry's people from the cited person's side, and
-// loosely: on a parent's citation of a baptism, the child's father and
-// mother can read "Puolison isä" and "Puolison äiti".
+// MyHeritage labels the people of an entry from the side of the cited person,
+// and not exactly. On the citation of a parent for a baptism, the father and
+// the mother of the child can have the labels "Puolison isä" and "Puolison
+// äiti".
 const ENTRY_RELATIONS: Record<string, EntryName['relation']> = {
   'Lapsi': 'child',
   'Tytär': 'child',
@@ -250,8 +259,9 @@ function recordName(text: string) {
   return name === '' ? null : name;
 }
 
-// The date of the event an index's record is of, its baptism or marriage,
-// as transcribedDate reads it; null for a birth's alone, or none.
+// The date of the event of an index record, a baptism or a marriage, as
+// transcribedDate reads it. The result is null when there is only a birth date,
+// or no date.
 export function indexEventDateOf(text: string) {
   const date =
     /(?:Ristiäiset|Kaste|Avioliitto)\s*:\s*(?<date>[^\n]*?)\s+-\s+[^,\n]+/.exec(
@@ -272,10 +282,11 @@ export function parseChurchBookRef(url: string, raw: string) {
     : parseIndexRef(url, collection, text);
 }
 
-// The page a Citation's reference is read from: its page, or, where
-// MyHeritage's export left that out, the record its ROLE names
-// ("10509:25272880-:…": the collection and the record's itemId, the same
-// as its page's), as a link to it. Null for neither.
+// The page that holds the reference of a Citation. This is the page of the
+// Citation. When the MyHeritage export left the page out, the function makes a
+// link to the record that ROLE names. ROLE gives the collection and the itemId
+// of the record, the same as on its page ("10509:25272880-:…"). The result is
+// null when there is neither.
 export function referencePageOf(page: string | null, role: string | null) {
   if (page !== null && collectionOf(page) !== null) return page;
   const named = /^(?<c>\d+):(?<item>\d+-[A-Z]*):/.exec(role ?? '')?.groups;
@@ -287,9 +298,9 @@ export function referencePageOf(page: string | null, role: string | null) {
   return `https://www.myheritage.com/research/collection-${named.c}/?itemId=${item}&action=showRecord`;
 }
 
-// The Church-book reference a Citation makes, if it makes one: its page,
-// or the record its ROLE names, is a link into a church-book collection.
-// The one rule the app tells church books by.
+// The Church-book reference of a Citation, or null. A Citation has one when its
+// page, or the record that its ROLE names, links into a church-book collection.
+// This is the only rule that the app uses to find church books.
 export function churchBookRefOf(
   given: string | null,
   text: string | null,
@@ -303,8 +314,9 @@ export function churchBookRefOf(
     : null;
 }
 
-// What a Conversion of the reference is written for: every citation of its
-// record, for one with a Record number, else every citation of its URL.
+// The key of the citations that get a Conversion of the reference. With a
+// Record number, these are all citations of the record. Otherwise, these are
+// all citations of the URL.
 export function recordKey(ref: { url: string; recordId: number | null }) {
   return ref.recordId === null ? `url ${ref.url}` : recordIdKey(ref.recordId);
 }
@@ -314,9 +326,9 @@ export function recordIdKey(recordId: number) {
   return `record ${recordId}`;
 }
 
-// The reference a citation's page makes, as far as a Conversion needs it: its
-// URL and Record number, without reading the citation's text. Null as for
-// churchBookRefOf.
+// The parts of the reference that a Conversion needs: the URL and the Record
+// number. The function does not read the text of the citation. The result is
+// null in the same cases as churchBookRefOf.
 export function linkedRefOf(given: string | null, role: string | null = null) {
   const page = referencePageOf(given, role);
   if (page === null || !/^https?:/.test(page)) return null;
@@ -328,9 +340,10 @@ export function linkedRefOf(given: string | null, role: string | null = null) {
 
 // ---------------------------------------------------------------- display
 
-// The labels MyHeritage writes before a value ("Syntymäpäivä: 1757"), often
-// glued to the value before them ("1757Asuinpaikka: …"). A colon must
-// follow, so a label inside a longer word or a name doesn't match.
+// The labels that MyHeritage writes before a value ("Syntymäpäivä: 1757"). A
+// label often follows the previous value with no space ("1757Asuinpaikka: …").
+// A colon must follow the label. Thus a label inside a longer word or a name
+// does not match.
 const FIELD_LABELS = [
   'Syntymäpäivä',
   'Syntymäaika',
@@ -392,7 +405,8 @@ const FIELD_LABELS = [
   'Viitenumero'
 ];
 
-// Where the record sits rather than what it says.
+// The labels that tell the location of the record, not its content. The display
+// hides them.
 const HIDDEN_LABELS = new Set([
   'Maa',
   'Piirikunta',
@@ -408,8 +422,8 @@ const FIELD_RE = new RegExp(
   'gu'
 );
 
-// The household table follows the fields; "Katso talouden jäseniä" ("see
-// the household's members") links to it.
+// The household table comes after the fields. "Katso talouden jäseniä" ("see
+// the members of the household") links to it.
 const HOUSEHOLD_HEAD =
   /Suhde perheenpäähän; Nimi; Syntymä(?<alt>; Ehdotetut vaihtoehdot)?/;
 
@@ -433,9 +447,10 @@ function readFields(text: string) {
   return { name, fields: withBookFields(fields, body) };
 }
 
-// A double-escaped citation's book block has no colons left, so it reads as
-// one "Kirja" value ("MaaFinlandKirjaRippikirja, 1770 - 1775 Piirikunta…");
-// split it with the colon-tolerant reader the scan mapping uses.
+// The book block of a double-escaped citation has no colons, so it reads as one
+// "Kirja" value ("MaaFinlandKirjaRippikirja, 1770 - 1775 Piirikunta…"). This
+// function splits it with the reader of the scan mapping, which accepts missing
+// colons.
 function withBookFields(fields: RecordField[], body: string) {
   const glued = fields.some(
     (f) => f.label === 'Kirja' && /Hallintoalue|Piirikunta/.test(f.value)
@@ -460,7 +475,7 @@ function member(relation: string, name: string, born: string) {
   };
 }
 
-// "Relation; Name; Birth" rows. HTML citations break rows with <br>.
+// Reads "Relation; Name; Birth" rows. HTML citations break the rows with <br>.
 function readRows(body: string) {
   const rows: HouseholdMember[] = [];
   for (const line of body.split(/<br\s*\/?>/i)) {
@@ -474,10 +489,11 @@ function readRows(body: string) {
   return rows;
 }
 
-// Plain citations run the rows together ("…; 1749Vaimo; …"), so a row's
-// birth date is cut off the front of the next row's relation. With the
-// suggestions column, a row's last cell carries the suggestion and the next
-// row's relation instead; only the relation is kept.
+// Plain citations put the rows together with no break ("…; 1749Vaimo; …"). Thus
+// the function cuts the birth date of a row from the start of the relation of
+// the next row. With the suggestions column, the last cell of a row holds the
+// suggestion and the relation of the next row. The function keeps only the
+// relation.
 function readGluedRows(body: string, alt: boolean) {
   const rows: HouseholdMember[] = [];
   const cells = stripTags(body).replace(/\n/g, '').split(';');

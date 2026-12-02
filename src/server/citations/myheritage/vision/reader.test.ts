@@ -7,7 +7,7 @@ import { cachedReader } from './reader';
 import type { Reader } from './reader';
 
 let dir = '';
-// Questions the fake Reader was asked, in order.
+// The questions to the fake Reader, in order.
 let asked: string[] = [];
 
 beforeEach(async () => {
@@ -18,7 +18,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// A Volume whose Image n carries page n + 2, with Liisa Malli on Image 4.
+// A Volume where Image n has page n + 2. Liisa Malli is on Image 4.
 function fakeReader(model: string): Reader {
   return {
     models: { pages: model, entry: model },

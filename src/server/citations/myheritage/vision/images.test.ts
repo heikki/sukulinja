@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { readPng, writePng } from './crop';
 import { fitted } from './images';
 
-// A made-up scan, 4000 × 3000: dark, with its top right corner white.
+// An invented scan, 4000 × 3000. It is dark, and its top right corner is white.
 function scan() {
   const width = 4000;
   const height = 3000;
@@ -14,7 +14,7 @@ function scan() {
   return writePng({ width, height, colorType: 2, channels: 3, pixels });
 }
 
-// The mean of the first channel of every pixel, 0 to 255.
+// The mean of the first channel of all pixels, from 0 to 255.
 async function brightness(bytes: Uint8Array) {
   const png = await new Bun.Image(bytes).png({ compressionLevel: 0 }).bytes();
   const { pixels, channels } = readPng(png);
@@ -38,10 +38,10 @@ test('a scan is scaled to what the models take', async () => {
 test('a region of it is cut out and enlarged to what the models take', async () => {
   const corner = { left: 0.6, top: 0, width: 0.4, height: 0.25 };
   const sent = await fitted(scan(), corner);
-  // 1600 × 750 in the scan.
+  // The region is 1600 × 750 in the scan.
   expect(sent).toMatchObject({ width: 2576, height: 1208 });
-  // All of it from the white corner; the whole scan mostly dark.
+  // All of the region comes from the white corner. Most of the scan is dark.
   expect(await brightness(sent.bytes)).toBeGreaterThan(250);
   expect(await brightness((await fitted(scan(), null)).bytes)).toBeLessThan(40);
-  // Three 12-megapixel scans encoded, slow on CI's runners.
+  // The test encodes three 12-megapixel scans, which is slow on the CI runners.
 }, 20_000);

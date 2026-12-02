@@ -1,10 +1,11 @@
-// MyHeritage's Church-book references: read from a Citation's page and
-// text, resolved to Astia's scans with the pins, and saved where one is (a
-// Conversion, a Match or a Discard). The rest of the Citations reach them only
-// through here. It stays, as a MyHeritage export stays a way in (ADR-0030);
-// a reference converted still converts (ADR-0016). The Volume
-// facts it reads and saves Page pins into are every Volume's
-// (volume-facts/).
+// The MyHeritage Church-book references. The module reads them from the page
+// and the text of a Citation. It resolves them to Astia scans with the pins. It
+// saves the location of a reference as a Conversion, a Match or a Discard. The
+// rest of the Citations code reaches the references only through this module.
+//
+// The module stays, because a MyHeritage export stays a way in (ADR-0030). A
+// converted reference still converts (ADR-0016). The module reads and saves
+// Page pins in the Volume facts, which all Volumes share (volume-facts/).
 
 export { routeRescan, switchFilming } from './pins/rescans';
 export type { KeptPins } from './pins/rescans';

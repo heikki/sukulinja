@@ -10,9 +10,9 @@ import {
 const URL =
   'https://www.myheritage.fi/research/collection-10509/x?itemId=1&action=showRecord';
 
-// The shapes MyHeritage writes, with made-up people. Plain: fields glued to
-// the value before them, a raw line break inside, household rows run
-// together.
+// The shapes that MyHeritage writes, with invented people. In the plain shape,
+// a field follows the previous value with no space, a raw line break is inside,
+// and the household rows have no breaks.
 const PLAIN = [
   'Matti EsimerkkiSyntymäpäivä: 1757Asuinpaikka: päivämäärien 1794 ja 1808 välissä - No. 3, Kylämaa, Pitäjä, Lääni, FinlandKirja: ',
   'Maa:FinlandKirja:Rippikirja, 1794 - 1808',
@@ -22,7 +22,8 @@ const PLAIN = [
   'Katso talouden jäseniä<a id="household"></a>TalousSuhde perheenpäähän; Nimi; SyntymäPerheenpää; Matti Esimerkki; 1757Vaimo; Liisa Malli; Touko 1760Tytär; Anna; 22. Heinä 1784'
 ].join('\n');
 
-// HTML: rows broken with <br>, a suggestions column, entities escaped twice.
+// In the HTML shape, <br> breaks the rows, there is a suggestions column, and
+// the entities are escaped two times.
 const HTML = [
   'Anna Malli&amp;lt;br&amp;gt;Syntymäpäivä: 13. Maalis 1798&amp;lt;br&amp;gt;',
   'Kirja: Lastenkirja, 1799 - 1822&amp;lt;br&amp;gt;',
@@ -192,7 +193,7 @@ test("a baptism index entry's Role is read from its person's suffix", () => {
   expect(indexRoleOf('30233:548464-:')).toBe('CHIL');
   expect(indexRoleOf('30233:548464-F:')).toBe('FATH');
   expect(indexRoleOf('30233:4641184-M:')).toBe('MOTH');
-  // Another collection's, or none.
+  // A ROLE of another collection, or no ROLE.
   expect(indexRoleOf('10509:6877741-:d2c425')).toBeNull();
   expect(indexRoleOf('30200:140231-S:')).toBeNull();
   expect(indexRoleOf(null)).toBeNull();
@@ -208,14 +209,15 @@ test('a reference whose page the export left out is read from the record its ROL
     kind: 'lasten',
     page: 371
   });
-  // A Conversion moved its page aside for the Astia Image's.
+  // A Conversion moved its page aside and put the page of the Astia Image
+  // there.
   const marked = churchBookRefOf(
     'https://astia.narc.fi/x',
     text,
     '10509:1234567-:a1b2c3'
   );
   expect(marked?.recordId).toBe(1234567);
-  // A baptism's names the entry, not the person.
+  // The ROLE of a baptism names the entry, not the person.
   expect(
     churchBookRefOf(
       null,
@@ -223,7 +225,8 @@ test('a reference whose page the export left out is read from the record its ROL
       '30233:548464-F:'
     )?.url
   ).toContain('itemId=548464&');
-  // A page of its own wins; another collection, or none, makes none.
+  // The own page of the citation wins. A ROLE of another collection, or no
+  // ROLE, gives no reference.
   expect(churchBookRefOf(URL, text, '10509:99-:x')?.recordId).toBe(1);
   expect(churchBookRefOf(null, text, '10180:113797316-:x')).toBeNull();
   expect(churchBookRefOf(null, text, null)).toBeNull();

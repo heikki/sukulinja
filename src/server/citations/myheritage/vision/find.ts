@@ -1,8 +1,9 @@
-// The estimates on an Image matched on request, as the Scan viewer asks
-// (ADR-0029): all of them in one question about that Image, those not
-// found then about each Image around it, each answer checked (`confirms`,
-// reader.ts), and the Match saved where it confirms one. The person still confirms or discards it in the Scan
-// viewer; nothing is Marked.
+// Matches the estimates on an Image when the Scan viewer asks (ADR-0029). One
+// question asks for all estimates on that Image. Then the search asks about
+// each Image around it for the estimates that it did not find. It checks each
+// answer (`confirms`, reader.ts) and saves a Match when the answer confirms
+// one. The person still confirms or discards the Match in the Scan viewer. The
+// search makes no Conversion.
 
 import type { LinkResolution } from '@/common/types';
 
@@ -14,17 +15,20 @@ import type { MissReason } from './matcher';
 import { confirms } from './reader';
 import type { EntryReading, Person, Reader } from './reader';
 
-// What the search did: the reference's Links as they then resolve, and
-// null when a Match was saved, else why none was.
+// The result of the search. `links` gives the Links of the reference after the
+// search. `missed` is null when the search saved a Match. Otherwise it gives
+// the reason.
 export interface Found {
   resolution: LinkResolution;
   missed: string | null;
 }
 
-// Every reference estimated on the Image `at`, looked for there in one
-// question (ADR-0029), then those not found on the Images around it, one
-// question for each Image, nearest first, as far as `around` looks: each one's Links as they then resolve, and null
-// where a Match was saved, else why none was.
+// Looks for every reference with an estimate on the Image `at`, with one
+// question (ADR-0029). Then it looks for the references that it did not find on
+// the Images around it. It asks one question for each Image, nearest first, as
+// far as `around` looks. The result gives the Links of each reference after the
+// search. It also gives null for a saved Match, or else the reason for no
+// Match.
 export async function findAllOnImage(
   scans: Scans,
   at: ImageRef,
@@ -36,7 +40,8 @@ export async function findAllOnImage(
   const asking = await Promise.all(
     refs.map(async (ref) => await askingOf(scans, at, ref))
   );
-  // Why each found none so far; none yet for one not read at all.
+  // The reason for each reference with no Match so far. A reference that the
+  // search did not read yet has null.
   const missed = new Map<Asking, string | null>(
     asking.flatMap((a) => (a.missed === null ? [] : [[a, a.missed]]))
   );
@@ -75,8 +80,8 @@ export async function findAllOnImage(
   );
 }
 
-// A reference's person, its Volume's label and count of Images, or why it
-// isn't asked about.
+// The person of a reference, the label of its Volume and its count of Images.
+// Or the reason why the search does not ask about it.
 interface Searched {
   ref: ChurchBookRef;
   missed: null;
@@ -99,8 +104,9 @@ async function askingOf(
   return { ref, missed: null, person, volume: c.volume, images: c.images };
 }
 
-// Saves the Match a reading on `at` confirms: null when it did, else why
-// not; undefined where the person isn't found there, to look further.
+// Saves the Match that a reading on `at` confirms. The result is null for a
+// saved Match, or else the reason. It is undefined when the reading did not
+// find the person, so the search continues.
 async function saved(
   scans: Scans,
   at: ImageRef,
@@ -115,7 +121,7 @@ async function saved(
   return refused === null ? null : refused.rejected;
 }
 
-// The reader, counting the questions asked of it.
+// Wraps the reader and counts its questions.
 export function counting(reader: Reader) {
   let asked = 0;
   function counted<A extends unknown[], T>(ask: (...a: A) => Promise<T>) {

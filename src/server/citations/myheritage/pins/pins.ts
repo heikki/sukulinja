@@ -1,16 +1,17 @@
-// A dataset's pins: the data folder's Volume facts, with the dataset's
-// Conversions and Matches read over them, and the saving of them.
+// The pins of a dataset, and the code that saves them. The pins are the Volume
+// facts of the data folder, with the Conversions and Matches of the dataset on
+// top.
 //
-// A dataset's Conversions and Matches are in its citations (record-links.ts,
-// ADR-0013). Resolution (locate.ts) reads each as a Reference pin of every
-// reference citing its record, and, on an Image, as a Record pin, which
-// extends its Volume's Record range for that dataset only. A Conversion on an
-// Image of a Volume the reference links also saves its cited page there
-// as a Page pin, one of the Volume facts.
+// The citations of a dataset hold its Conversions and Matches (record-links.ts,
+// ADR-0013). Resolution (locate.ts) reads each one as a Reference pin for every
+// reference that cites its record. On an Image, it is also a Record pin. A
+// Record pin extends the Record range of its Volume, for that dataset only. A
+// Conversion on an Image of a Volume that the reference links also saves its
+// cited page there as a Page pin. Page pins are Volume facts.
 //
-// A Conversion always wins: a Match never replaces one, and a Conversion
-// replaces a Match. A Discard takes a Box back; a Match taken back is only
-// undone, and nothing of it is kept.
+// A Conversion always wins. A Match never replaces a Conversion, and a
+// Conversion replaces a Match. A Discard removes a Box. A removed Match is only
+// undone, and the app keeps nothing of it.
 
 import type { Box } from '@/common/types';
 
@@ -51,7 +52,8 @@ function referencePinOf(link: CitationLink): ReferencePin {
   return { volumeId: link.volumeId, volume: link.volume, ...pinFields(link) };
 }
 
-// The Record pins the Conversions on Images give, by Volume: one per record.
+// The Record pins from the Conversions on Images, by Volume. There is one pin
+// for each record.
 function recordPinsOf(linked: ReturnType<RecordLinks['linked']>) {
   const seen = new Set<number>();
   const out: Array<{ volumeId: string; title: string; pin: RecordPin }> = [];
@@ -70,9 +72,9 @@ function recordPinsOf(linked: ReturnType<RecordLinks['linked']>) {
   return out;
 }
 
-// The Volumes' facts with the Conversions read over them: each one on an
-// Image a Record pin extending its Volume's Record range, and every linked
-// citation's reference a Reference pin.
+// The Volume facts with the Conversions on top. Each Conversion on an Image
+// becomes a Record pin, which extends the Record range of its Volume. The
+// reference of each linked citation becomes a Reference pin.
 function withRecordLinks(volumes: Pins['volumes'], links: RecordLinks): Pins {
   const linked = links.linked();
   const out = { ...volumes };
@@ -99,7 +101,7 @@ function withRecordLinks(volumes: Pins['volumes'], links: RecordLinks): Pins {
 
 export type { BoxAt, DiscardDone, ConversionDone, ConversionTarget };
 
-// A Match as saved: its Box in pixels of the full-size Image.
+// A saved Match. The Box is in pixels of the full-size Image.
 interface PixelMatch {
   volumeId: string;
   volume: string;
@@ -107,19 +109,19 @@ interface PixelMatch {
   box: Box;
 }
 
-// A dataset's pins: the data folder's facts about Volumes, and the
-// dataset's Conversions.
+// Opens the pins of a dataset: the Volume facts of the data folder, and the
+// Conversions of the dataset.
 export function openPins(facts: VolumeFacts, links: RecordLinks) {
-  // Changes whenever the local file or the Conversions do.
+  // The stamp changes when the local file or the Conversions change.
   async function stamp() {
     return `${await facts.stamp()}/${links.stamp()}`;
   }
-  // The last snapshot, read again only once the stamp has changed.
+  // The last snapshot. The module reads it again only after the stamp changes.
   let last: { stamp: string; pins: Promise<Pins> } | null = null;
 
   return {
-    // What resolution reads: the facts about Volumes with the Conversions read
-    // over them. Callers share it, so none may change it.
+    // The data that resolution reads: the Volume facts with the Conversions on
+    // top. The callers share it, so no caller can change it.
     async snapshot(): Promise<Pins> {
       const now = await stamp();
       if (last?.stamp !== now) {
@@ -130,7 +132,7 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
             .then((volumes) => withRecordLinks(volumes, links))
         };
         last = entry;
-        // A failure isn't kept.
+        // The module does not keep a failure.
         entry.pins.catch(() => {
           if (last === entry) last = null;
         });
@@ -140,8 +142,9 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
 
     stamp,
 
-    // The dataset's Conversions as the pins they are kept as: Record pins,
-    // Reference pins for references with no Record number.
+    // The Conversions of the dataset in the form of their pins. A reference
+    // with a Record number gives a Record pin. A reference with no Record
+    // number gives a Reference pin.
     linkedPins(): LocalPins {
       const linked = links.linked();
       const volumes: Pins['volumes'] = {};
@@ -160,11 +163,12 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
       return { volumes, references };
     },
 
-    // A Conversion: the reference's record's entry is at the Box on the Image.
-    // `volume` is the Volume's label; `linked`, whether the reference links
-    // that Volume by the Book it cites. A cited page found in a Volume the
-    // reference already links is also a Page pin, which moves the Volume's
-    // other references near it too. Says what it did.
+    // Saves a Conversion: the entry of the record of the reference is at the
+    // Box on the Image. `volume` is the label of the Volume. `linked` is true
+    // when the reference links that Volume by its cited Book. A cited page in a
+    // Volume that the reference already links also becomes a Page pin. That pin
+    // also moves the other references of the Volume near it. The result tells
+    // what the function did.
     async recordConversion(
       ref: ChurchBookRef,
       target: ConversionTarget,
@@ -207,7 +211,8 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
       };
     },
 
-    // A match the vision model confirmed. A Conversion is never replaced.
+    // Saves a Match that the vision model confirmed. A Match never replaces a
+    // Conversion.
     async recordMatch(ref: ChurchBookRef, match: PixelMatch) {
       const key = recordKey(ref);
       const { volumeId, volume, image, box } = match;
@@ -228,10 +233,11 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
       });
     },
 
-    // Takes back the Box the reference's Link shows at `at`, a Conversion's or
-    // a Match's. Page pins and Record ranges stay, as facts about the Volume. A
-    // Match taken back is only undone. What it did, or null when there was no
-    // Box there to take back.
+    // Removes the Box that the Link of the reference shows at `at`. The Box is
+    // from a Conversion or a Match. Page pins and Record ranges stay, because
+    // they are facts about the Volume. A removed Match is only undone. The
+    // result tells what the function did, or is null when there was no Box at
+    // `at`.
     async recordDiscard(
       ref: ChurchBookRef,
       at: BoxAt

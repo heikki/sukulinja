@@ -1,23 +1,24 @@
-// Church-book reference → Astia volume → image.
+// Finds the Astia Volume and the Image of a Church-book reference.
 //
-// Astia knows only image order, so a cited page is turned into an image via
-// Page pins: what's written on one image, as a Conversion or the vision model
-// read it in the app (nothing is shipped: an estimate starts from the
-// reference alone). One number means the book numbers spreads
-// (`pages: [77]`); two mean it numbers pages (`pages: [40, 41]`). Where
-// MyHeritage's indexer misread the page number, a Page pin gives the number
-// as cited and a `note` says what's written. Without one, a book is
-// counted from its first Image: rippikirjat one number a spread,
-// lastenkirjat two, and a rippikirja whose cited page wouldn't fit that way
-// two as well.
+// Astia knows only the order of the Images. Thus the module changes a cited
+// page to an Image with Page pins. A Page pin tells the number on one Image, as
+// a Conversion or the vision model read it in the app. The app ships no pins,
+// so an estimate starts from the reference only. One number means that the book
+// numbers spreads (`pages: [77]`). Two numbers mean that it numbers pages
+// (`pages: [40, 41]`). Sometimes the MyHeritage indexer misread the page
+// number. Then a Page pin gives the number as cited, and a `note` gives the
+// written number. Without pins, the count starts from the first Image of the
+// book. A rippikirja has one number on each spread, and a lastenkirja has two.
+// A rippikirja page that does not fit at one number on each spread is also
+// counted at two.
 //
-// Which volume a reference is in comes from its book's years, then the villages
-// in Astia's labels and page numbers. Where it's known, a volume lists the
-// Record ranges on its film, grown from the Conversions and Matches: MyHeritage
-// numbers each film's records in one block, in image order, and blocks don't
-// overlap, so a record pinned on a film places every record numbered around it
-// there too. A Record pin puts its record on a known image; so does a Reference
-// pin its reference.
+// The years of the book give the Volume of a reference. Then the villages in
+// the Astia labels and the page numbers narrow the choice. Some Volumes list
+// the Record ranges on their film. The Conversions and Matches extend these
+// ranges. MyHeritage numbers the records of each film in one block, in Image
+// order, and the blocks do not overlap. Thus a pinned record on a film also
+// places every record with a number near it on that film. A Record pin puts its
+// record on a known Image. A Reference pin does the same for its reference.
 
 import { pageNumbering } from '@/common/page-numbering';
 import type {
@@ -41,9 +42,9 @@ import type {
 } from '../../volume-facts';
 import type { ChurchBookRef } from '../record';
 
-// Where a Record or Reference pin points, and who says so: as far down as it
-// goes, with the entry's Box. The vision model only pins an entry, so a
-// vision pin without a Box points nowhere.
+// The target of a Record pin or a Reference pin, and the source of the pin. The
+// target is as precise as the pin, with the Box of the entry. The vision model
+// only pins an entry. Thus a vision pin without a Box has no target.
 function pinnedTarget(pin: {
   image?: number;
   box?: Box;
@@ -69,10 +70,10 @@ function partsOverlap(v: Volume, years: Years) {
   return v.parts.reduce((sum, p) => sum + overlap(p, years), 0);
 }
 
-// Exact year range first (MyHeritage cites a volume's whole span), then
-// volumes with a part containing the cited range, then the best partial
-// overlap (MyHeritage and Astia sometimes disagree by a year). Parts leave
-// out a span's gaps.
+// The order of the candidates: first the exact year range, because MyHeritage
+// cites the whole span of a Volume. Then the Volumes with a part that contains
+// the cited range. Then the best partial overlap, because MyHeritage and Astia
+// sometimes differ by a year. Parts leave out the gaps of a span.
 function candidateVolumes(volumes: Volume[], kind: BookKind, years: Years) {
   const sameKind = volumes.filter((v) => v.kind === kind && v.years !== null);
   const exact = sameKind.filter(
@@ -89,7 +90,8 @@ function candidateVolumes(volumes: Volume[], kind: BookKind, years: Years) {
     : sameKind.filter((v) => partsOverlap(v, years) === best);
 }
 
-// The volume whose film holds the record, whatever book the reference names.
+// The Volume with the film that holds the record, whatever book the reference
+// names.
 function filmedIn(volumes: Volume[], recordId: number | null, pins: Pins) {
   if (recordId === null) return [];
   return volumes.filter((v) =>
@@ -99,14 +101,16 @@ function filmedIn(volumes: Volume[], recordId: number | null, pins: Pins) {
   );
 }
 
-// Old spellings use W for V ("Wehmais", "Wäätämönsalmi").
+// Old spellings use W for V ("Wehmais", "Wäätämönsalmi"). The key ignores this
+// difference.
 function placeKey(s: string) {
   return s.toLowerCase().replace(/w/g, 'v').trim();
 }
 
-// "I Aa:21 Pää- ja rippikirjat, I Haapakoski - Längelmäki (1859-1868)" →
-// the village range it covers. Books for the landless ("tilattomat A - Ö")
-// are arranged by person, not village, so they have no range.
+// Reads the village range from a label: "I Aa:21 Pää- ja rippikirjat, I
+// Haapakoski - Längelmäki (1859-1868)". Books for the landless ("tilattomat A -
+// Ö") have the order of the persons, not of the villages. Thus they have no
+// range.
 function villageRange(label: string) {
   if (/tilattom/i.test(label)) return null;
   const m =
@@ -127,9 +131,10 @@ function inRange(place: string, range: { from: string; to: string }) {
   );
 }
 
-// Among volumes split by village, keep those known to hold one of the
-// reference's place names, else those whose range covers one; if none does,
-// the split can't be decided here.
+// Narrows the Volumes that are split by village. First, it keeps the Volumes
+// that hold a place name of the reference. Else it keeps the Volumes with a
+// range that covers a place name. If no Volume is left, this function cannot
+// decide.
 function narrowByVillage(volumes: Volume[], places: string[], pins: Pins) {
   if (volumes.length < 2) return volumes;
   const keys = places.map(placeKey);
@@ -148,9 +153,9 @@ function narrowByVillage(volumes: Volume[], places: string[], pins: Pins) {
 
 // ---------------------------------------------------------------- pages
 
-// The Images the Volume's Record pins leave the record: after those of
-// lower Record numbers, before those of higher, as MyHeritage numbers a
-// film's records in Image order.
+// The range of Images for the record, from the Record pins of the Volume. The
+// record is after the pins with lower Record numbers, and before the pins with
+// higher numbers. MyHeritage numbers the records of a film in Image order.
 function recordBounds(records: RecordPin[], recordId: number | null) {
   if (recordId === null) return { from: 1, to: Infinity };
   const below = records.filter((r) => r.record < recordId);
@@ -161,10 +166,11 @@ function recordBounds(records: RecordPin[], recordId: number | null) {
   };
 }
 
-// Where the cited page is, by the Volume's numbering: an Image, null
-// past the Volume, or 'overran' when no run of its Page pins reaches it.
-// Of a Volume numbering its pages over again, the run the Record pins
-// leave the record in, else the first: a Doubled volume's first copy.
+// The Image of the cited page, from the numbering of the Volume. The result is
+// null after the end of the Volume, or 'overran' when no run of its Page pins
+// reaches the page. A Volume can start its numbering again. Then the function
+// uses the run that the Record pins give, or else the first run. For a Doubled
+// volume, that is the first copy.
 function countedImage(
   pins: PagePin[],
   images: number,
@@ -186,7 +192,8 @@ interface Located {
   volume: Volume;
   files: string[];
   target: LinkTarget;
-  // Counted from the volume's Page pins, the cited page fell outside it.
+  // True when the count from the Page pins put the cited page outside the
+  // Volume.
   overran?: boolean;
 }
 
@@ -207,7 +214,7 @@ async function locate(
   const pin = own.records.find((r) => r.record === ref.recordId);
   const pinned = pin === undefined ? null : pinnedTarget(pin);
   if (pinned !== null) return { volume: v, files, target: pinned };
-  // A Volume with no page numbers has no place for a cited page.
+  // A Volume with no page numbers has no location for a cited page.
   if (ref.page === null || pins.volumes[v.id]?.mark === 'none') {
     return { volume: v, files, target: ESTIMATED_VOLUME };
   }
@@ -226,9 +233,9 @@ async function locate(
   };
 }
 
-// Pick the volumes to link. A volume whose Page pins don't reach the cited
-// page isn't the one cited: split volumes often continue one page sequence
-// (I: 1–600, II: 601–1200), and that beats the village guess.
+// Picks the Volumes to link. A Volume with Page pins that do not reach the
+// cited page is not the cited Volume. Split Volumes often continue one page
+// sequence (I: 1–600, II: 601–1200). This rule wins over the village guess.
 function pickVolumes(located: Located[], places: string[], pins: Pins) {
   const reachable = located.filter((l) => l.overran !== true);
   const pool = reachable.length > 0 ? reachable : located;
@@ -242,7 +249,8 @@ function pickVolumes(located: Located[], places: string[], pins: Pins) {
   return pool.filter((l) => byVillage.has(l.volume));
 }
 
-// A Link opens its Image, or the Volume's first when it has none.
+// A Link opens its Image. A Link with no Image opens the first Image of the
+// Volume.
 function linkTo(
   volumeId: string,
   volume: string,
@@ -262,7 +270,7 @@ function toLink(l: Located) {
   return linkTo(l.volume.id, l.volume.label, l.files, l.target);
 }
 
-// The pin's Link; null when it was made on another filming.
+// The Link of the pin. The result is null when the pin is on another filming.
 async function referenceLink(
   astia: Astia,
   p: ReferencePin,
@@ -286,17 +294,18 @@ async function volumesFor(
     : candidateVolumes(volumes, ref.kind!, ref.years!);
 }
 
-// Unlinked after looking through the parish's books: no Volume fits, or
-// the one that does can't be shown.
+// The Unlinked reasons that come after a search through the books of the
+// parish: no Volume fits, or the app cannot show the Volume that fits.
 const LOOKED: ReadonlySet<Unlinked> = new Set([
   'no-volume',
   'not-digitized',
   'no-images'
 ]);
 
-// Where the reference links, in `archiveId`, its parish's archive (null
-// when that isn't known). Each Link says whose archive its Volume is in;
-// so does an Unlinked reference whose parish's books were looked through.
+// Resolves the Link of the reference in `archiveId`, the archive of its parish.
+// `archiveId` is null when the archive is not known. Each Link gives the
+// archive of its Volume. An Unlinked reference also gives the archive when the
+// app searched the books of the parish.
 export async function resolveChurchBookRef(
   astia: Astia,
   ref: ChurchBookRef,
@@ -312,8 +321,8 @@ export async function resolveChurchBookRef(
   return { links: resolved.links.map((l) => ({ ...l, archive })) };
 }
 
-// The reference's own pin decides its Link, at whatever Precision; null
-// when it has none that points anywhere now.
+// The own pin of the reference decides its Link, at any Precision. The result
+// is null when the reference has no pin with a target now.
 async function pinnedLink(astia: Astia, ref: ChurchBookRef, pins: Pins) {
   const pin = pins.references[ref.url];
   const pinned = pin === undefined ? null : pinnedTarget(pin);

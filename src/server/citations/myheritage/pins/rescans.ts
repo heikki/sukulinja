@@ -1,6 +1,6 @@
-// Astia re-scanning a pinned Volume: the pins made on the filming it
-// replaced, which switching to the new one leaves out. The Scan viewer asks
-// about the Volume it shows, and switches when the person says so.
+// Handles a new Astia scan of a pinned Volume. The pins on the replaced filming
+// are stale, and a switch to the new filming leaves them out. The Scan viewer
+// asks about the Volume that it shows. It switches when the person tells it to.
 
 import type { Rescan, StalePin } from '@/common/types';
 
@@ -11,11 +11,11 @@ import { split } from '../../volume-facts';
 import type { Filming, LocalPins, Pins } from '../../volume-facts';
 import { recordIdKey, recordKey } from '../record';
 
-// The pins as kept: the data folder's, in its file and in each dataset's
-// Conversions.
+// The kept pins: the pins of the data folder in its file, and the pins in the
+// Conversions of each dataset.
 export type KeptPins = LocalPins[];
 
-// One pin on an Image of a Volume, and how it's reported when stale.
+// One pin on an Image of a Volume, and its report when it is stale.
 interface Entry {
   volumeId: string;
   title: string | null;
@@ -87,12 +87,11 @@ function localEntries(local: LocalPins): Entry[] {
   return [...volumeEntries(local.volumes), ...references];
 }
 
-// Every pin on an Image.
 function entriesOf(pins: KeptPins) {
   return pins.flatMap(localEntries);
 }
 
-// The Volume's pins of `entries` that `filming` leaves out.
+// The pins of the Volume in `entries` that `filming` leaves out.
 function staleIn(entries: Entry[], filming: Filming) {
   return split(filming, entries).stale.map((e): StalePin => ({
     ...e.about,
@@ -102,8 +101,8 @@ function staleIn(entries: Entry[], filming: Filming) {
 
 // ---------------------------------------------------------------- the app
 
-// Astia's re-scan of the Volume the cached list is of, not yet switched
-// to: null when Astia lists the Volume as cached.
+// The new Astia scan of the Volume of the cached list, before the switch. The
+// result is null when the Astia list is the same as the cache.
 async function rescanOf(
   astia: Astia,
   kept: () => Promise<KeptPins>,
@@ -130,8 +129,9 @@ interface RescanReads {
   kept: () => Promise<KeptPins>;
 }
 
-// Switches the Volume to Astia's new filming: its Images' viewer URLs, and
-// the re-scan it switched to, null when there was none.
+// Switches the Volume to the new Astia filming. The result gives the viewer
+// URLs of its Images, and the new scan. The scan is null when there was no new
+// scan.
 export async function switchFilming(
   { astia, images, kept }: RescanReads,
   volumeId: string
@@ -141,8 +141,8 @@ export async function switchFilming(
   return { urls: await viewerUrls(astia, volumeId), rescan };
 }
 
-// GET the Volume's re-scan not yet switched to, `{ rescan }`. Switching is
-// a dataset's, which says so in its Changes.
+// GET the new scan of the Volume before the switch, as `{ rescan }`. The switch
+// is an operation of a dataset, because the dataset records it in its Changes.
 export async function routeRescan(
   { astia, kept }: RescanReads,
   req: Request,

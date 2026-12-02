@@ -1,11 +1,12 @@
-// Full-size Images for the vision model, through Storage: one at a
-// time, with a gap between the ones fetched from Astia, so a bulk run
-// doesn't hammer the archive. Images already cached are read
-// straight away, and the ones fetched stay for the Scan viewer.
+// Gets full-size Images for the vision model through Storage. It gets one Image
+// at a time, with a gap between the fetches from Astia. Thus a large run does
+// not overload the archive. It reads cached Images at once. The fetched Images
+// stay for the Scan viewer.
 //
-// A scan is some 6700 × 5200 px and up to 8 MB, past what the API accepts;
-// the models read at most 2576 px on the long edge and 3.75 MP. So each is
-// scaled to fit before it's sent, with Bun's own Bun.Image, on any system.
+// A scan is about 6700 × 5200 px and up to 8 MB, which is more than the API
+// accepts. The models read at most 2576 px on the long edge and 3.75 MP. Thus
+// the module scales each scan to fit before it sends it. It uses Bun.Image,
+// which works on all systems.
 
 import type { ImageRef } from '../../astia/astia';
 import type { StorageImages } from '../../storage';
@@ -16,9 +17,9 @@ const MAX_EDGE = 2576;
 const MAX_PIXELS = 3.75e6;
 const JPEG_QUALITY = 85;
 
-// The longest edge that keeps the scan within the models' limits; a
-// region of one is enlarged up to them too, as the models read small
-// handwriting better so.
+// The longest edge that keeps the scan within the limits of the models. The
+// function also enlarges a region of a scan up to these limits, because the
+// models read small handwriting better then.
 function fittedEdge(width: number, height: number, enlarge: boolean) {
   const area = Math.sqrt(MAX_PIXELS / (width * height));
   const most = Math.min(MAX_EDGE / Math.max(width, height), area);
@@ -26,8 +27,8 @@ function fittedEdge(width: number, height: number, enlarge: boolean) {
   return Math.floor(Math.max(width, height) * scale);
 }
 
-// A part of a scan, in fractions of its width and height from its top
-// left.
+// A part of a scan, in fractions of its width and height from its top left
+// corner.
 export interface Region {
   left: number;
   top: number;
@@ -37,12 +38,12 @@ export interface Region {
 
 export interface Scan {
   bytes: Uint8Array;
-  // The size it was scaled to, which the model's coordinates refer to.
+  // The scaled size. The coordinates of the model refer to this size.
   width: number;
   height: number;
 }
 
-// The image `input`, or its `region`, scaled to send.
+// Scales the image `input`, or its `region`, for the request.
 export async function fitted(
   input: Uint8Array | string,
   region: Region | null
@@ -73,10 +74,11 @@ export async function fitted(
   return { bytes, ...scaled };
 }
 
-// Loads Images through Storage, one at a time: whole, or a region of one.
+// Loads Images through Storage, one at a time. It loads a whole Image or a
+// region of an Image.
 export function pacedImages(images: Pick<StorageImages, 'image' | 'isCached'>) {
   let queue: Promise<unknown> = Promise.resolve();
-  // Resolves when the next fetch from Astia may start.
+  // Resolves when the next fetch from Astia can start.
   let gap: Promise<void> = Promise.resolve();
 
   async function load(at: ImageRef, region: Region | null) {

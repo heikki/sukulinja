@@ -1,12 +1,12 @@
-// The real Reader: Claude reads one Astia Image per request and answers in a
-// fixed JSON shape (structured outputs). The client and its credentials
-// are the app's (`@/server/claude/client`).
+// The real Reader. Claude reads one Astia Image in each request and answers in
+// a fixed JSON shape (structured outputs). The client and its credentials come
+// from the app (`@/server/claude/client`).
 //
-// A refusal reads as unreadable, so one declined Image doesn't stop a run;
-// so does an answer that doesn't fit its shape. Haiku has no server-side
-// fallback, so its requests carry none; on the Claude API other models fall
-// back on a decline to the model the API picks for it. OpenRouter takes no
-// such fallback, so there a decline stays unreadable.
+// A refusal reads as unreadable, so one declined Image does not stop a run. An
+// answer that does not fit its shape also reads as unreadable. Haiku has no
+// server-side fallback, so its requests carry none. On the Claude API, other
+// models fall back after a decline to the model that the API chooses.
+// OpenRouter has no such fallback, so there a decline stays unreadable.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -31,9 +31,10 @@ import type {
 
 type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
-// Changed with what a question asks, so readings made before are asked
-// again: find-entry gained the birth year and the entry's box, then the
-// household table, then the date written for the entry.
+// The version of each question. A change to a question changes its version, so
+// the reader asks again for the earlier readings. find-entry got the birth year
+// and the box of the entry, then the household table, then the written date of
+// the entry.
 const VERSIONS: Partial<Record<Question, string>> = {
   pages: '8',
   entry: '4'
@@ -55,15 +56,16 @@ const SYSTEM = `You read scans of Finnish parish church books from the 1700s and
 
 Answer only from what is written on the image you are shown. When you can't make out what you are asked for, say it is unreadable rather than guess: an unreadable answer is useful, a wrong one is not.`;
 
-// A spread's page number is at its top left: a book numbering spreads
-// writes it there, and one numbering pages its left page's, the right
-// page's following it (the survey tells the two apart by their pace). That
-// corner alone is sent, enlarged, tight enough to leave out a printed
-// form's entry numbers and column headings, which drew the model off the
-// handwritten number; read digit by digit, fewer digits are lost.
+// The page number of a spread is at its top left. A book that numbers spreads
+// writes the number there. A book that numbers pages writes the number of the
+// left page there, and the right page has the next number. The survey tells the
+// two apart by their pace. The reader sends only that corner, enlarged. The
+// corner is small enough to leave out the entry numbers and the column headings
+// of a printed form, which took the attention of the model from the handwritten
+// number. When the model reads digit by digit, it loses fewer digits.
 const PAGE_CORNER: Region = { left: 0, top: 0, width: 0.2, height: 0.12 };
-// Where there is none in that corner, the top of the left page is asked:
-// some books write it there in the middle, as "Pagina 12".
+// When the corner has no number, the reader asks about the top of the left
+// page. Some books write the number there in the middle, as "Pagina 12".
 const PAGE_TOP: Region = { left: 0, top: 0, width: 0.5, height: 0.15 };
 
 const PAGES_PROMPT = `This is the top left corner of a spread in a church book. Its page number is handwritten in ink at the very top left: a large number, often with a flourish under or through it. Ignore printed numbers, column headings and entry numbers. Read the page number one digit at a time, from left to right, counting every digit, then give the whole number. If there is none, answer readable: false.`;
@@ -82,9 +84,9 @@ function householdLines(person: Person) {
   ];
 }
 
-// The household as the record lists it, the person marked: the household
-// is found by its head and members, and the person by their place in it.
-// Nothing where the person is listed alone.
+// The household as the record lists it, with the person marked. The model finds
+// the household by its head and members, and the person by the position in it.
+// The result is empty when the record lists the person alone.
 export function householdTable(person: Person) {
   const members = person.household?.members ?? [];
   if (members.length < 2) return '';
@@ -107,9 +109,9 @@ const RELATIONS = {
   spouse: 'Spouse'
 };
 
-// The others an index entry names, and that the person cited may be any of
-// them: on a parent's citation of a baptism, the child's entry is the one
-// to find. Nothing for a person asked about alone.
+// The other people of an index entry, with a note that the cited person can be
+// any of them. On the citation of a parent for a baptism, the model must find
+// the entry of the child. The result is empty for a person with no other names.
 export function entryNames(person: Person) {
   const named = person.named ?? [];
   if (named.length === 0) return '';
@@ -152,8 +154,8 @@ If you find the person, also give:
 If the writing is too faint or damaged to tell, answer readable: false.`;
 }
 
-// One of several people asked about at once: what's known of them, as
-// find-entry gives it, under their number.
+// One person in a question about several people. The block gives the known
+// data, as find-entry gives it, under the number of the person.
 function personBlock(person: Person, n: number) {
   const known = [
     `Name: ${person.name}`,
@@ -166,7 +168,7 @@ ${known.join('\n')}
 ${householdTable(person)}${entryNames(person)}`;
 }
 
-// Every person at once: the find-entry question, asked of each.
+// The find-entry question for every person in one prompt.
 export function entriesPrompt(people: Person[]) {
   const asked = entryPrompt({ name: '…' })
     .split('\n')
@@ -182,7 +184,8 @@ ${asked.trim()}
 Give each person's answer under their number. The readable at the top is for the whole image: false only if none of it can be read.`;
 }
 
-// Each answer as structured output; `readable` false means unreadable.
+// The structured output schema of each answer. `readable` false means
+// unreadable.
 const SCHEMAS: Record<Question, Record<string, unknown>> = {
   pages: {
     type: 'object',
@@ -226,7 +229,7 @@ const SCHEMAS: Record<Question, Record<string, unknown>> = {
   }
 };
 
-// Every person's find-entry answer, by number.
+// The find-entry answer of every person, by number.
 const ENTRIES_SCHEMA = {
   type: 'object',
   properties: {
@@ -250,7 +253,8 @@ const ENTRIES_SCHEMA = {
 
 const UNREADABLE = { unreadable: true } as const;
 
-// The answer a response carries, or null for a refusal or one out of shape.
+// The answer in a response, or null for a refusal or an answer with the wrong
+// shape.
 function parsed(response: Anthropic.Beta.BetaMessage): unknown {
   if (response.stop_reason !== 'end_turn') return null;
   const text = response.content.find((b) => b.type === 'text')?.text;
@@ -263,8 +267,8 @@ function parsed(response: Anthropic.Beta.BetaMessage): unknown {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-// The page number read in the top left corner; its digits, read one by
-// one before it, are the model's working.
+// The page number in the top left corner. The model first reads the digits one
+// by one. Those digits are only its working.
 export function toPages(
   json: { readable: boolean; digits: number[]; number: number } | null
 ): PagesReading {
@@ -288,8 +292,9 @@ function clamp01(n: number) {
   return Math.min(1, Math.max(0, n));
 }
 
-// The entry's box in pixels of the scan as sent, as fractions of it; none
-// where it's empty or the person wasn't found.
+// Changes the box of the entry from pixels of the sent scan to fractions. The
+// result is null when the box is empty, or when the model did not find the
+// person.
 function toBox(json: EntryJson, scan: Scan): Fractions | null {
   const { x, y, width, height } = json.box;
   if (!json.found || width <= 0 || height <= 0) return null;
@@ -318,8 +323,8 @@ interface EntriesJson {
   people: Array<EntryJson & { person: number }>;
 }
 
-// Each person's answer in their order; one left out wasn't found, and the
-// whole Image unreadable leaves each unreadable.
+// The answer of each person, in their order. A person with no answer is not
+// found. When the whole Image is unreadable, each answer is unreadable.
 export function toEntries(
   json: EntriesJson | null,
   of: number,
@@ -341,10 +346,11 @@ function mediaType(bytes: Uint8Array) {
 
 interface ClaudeReaderOptions {
   models?: Partial<Record<Question, string>>;
-  // The key to ask with; by default the environment's credentials.
+  // The key for the requests. The default is the credentials of the
+  // environment.
   apiKey?: string | null;
   effort?: Partial<Record<Question, Effort>>;
-  // The Image, scaled to send: pacedImages(cache), through the Scan
+  // Gets the scaled Image for the request: pacedImages(cache), through the Scan
   // cache.
   image: (at: ImageRef, region?: Region | null) => Promise<Scan>;
   client?: Anthropic;
@@ -368,9 +374,9 @@ export function claudeReader(options: ClaudeReaderOptions): ClaudeReader {
     spent.set(model, addSpend(spent.get(model) ?? NO_SPEND, model, usage));
   }
 
-  // The parsed answer, or null for a refusal or an answer out of shape, and
-  // the size of the Image the model saw: the whole Image, or the `regions`
-  // of it, in turn.
+  // Gives the parsed answer, or null for a refusal or an answer with the wrong
+  // shape. It also gives the size of the Image that the model saw. The model
+  // sees the whole Image, or each of the `regions` in turn.
   async function ask(
     question: Question,
     at: ImageRef,

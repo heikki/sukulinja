@@ -19,7 +19,7 @@ import { churchBookRefOf, parseChurchBookRef, recordKey } from './record';
 import { BOX, citing, convertAt, scansOf } from './test-pins';
 
 let dir = '';
-// The dataset citing every reference a test reads (refOf).
+// The dataset that cites every reference that a test reads (refOf).
 let db: Database = citing([]);
 
 beforeEach(async () => {
@@ -31,13 +31,13 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// References resolved with the pins saved so far; Juva's archive as the
-// test-parish gives it, unless another Astia is given.
+// Resolves references with the saved pins. The default Astia is the Juva
+// archive of the test parish.
 function scans(astia: Astia = juvaAstia()) {
   return scansOf(dir, db, { astia });
 }
 
-// Juva's archive holding just these Volumes.
+// The Juva archive with only these Volumes.
 function juvaWith(volumes: MemoryVolume[]) {
   return memoryAstia({ [JUVA]: { volumes } });
 }
@@ -46,7 +46,7 @@ async function writeLocal(volumes: unknown) {
   await Bun.write(join(dir, 'pins.local.json'), JSON.stringify({ volumes }));
 }
 
-// The citation's reference, the dataset citing it.
+// The reference of the citation, in the dataset that cites it.
 function refOf(c: { page: string; text: string }) {
   const cited = db.query('SELECT 1 FROM citations WHERE page = ?').get(c.page);
   if (cited === null) {
@@ -58,8 +58,8 @@ function refOf(c: { page: string; text: string }) {
   return churchBookRefOf(c.page, c.text)!;
 }
 
-// The dataset's citations of `c` hold the link, as a Conversion or Match
-// saved them.
+// The citations of `c` in the dataset hold the link, as a Conversion or a Match
+// saved it.
 function linkedAs(c: { page: string; text: string }, link: CitationLink) {
   openRecordLinks(db).write(recordKey(refOf(c)), link);
 }
@@ -131,7 +131,7 @@ test('a hand marking extends the Record range, routing records in between', asyn
   const placed = citation(2500, '1790 - 1796', 40);
   await convertAt(scans(), refOf(placed), { volumeId: 'juva-1', image: 9 });
 
-  // Record 2200 cites the later Book, but its number puts it in juva-1 now.
+  // Record 2200 cites the later Book, but now its number puts it in juva-1.
   const between = citation(2200, '1797 - 1803', 30);
   expect(await linksOf(between)).toEqual([
     expect.objectContaining({ volumeId: 'juva-1' })
@@ -277,7 +277,7 @@ test('confirming a Match by hand keeps its box', async () => {
 
 test('a vision Reference pin confirmed by hand keeps its box', async () => {
   const box = BOX;
-  // Vision Reference pins are of references with no Record number.
+  // Vision Reference pins are for references with no Record number.
   const cited = citation(5000, '1790 - 1796', null);
   const placed = { ...cited, page: cited.page.replace('itemId=5000&', '') };
   linkedAs(placed, {
@@ -358,7 +358,7 @@ test("a Volume's Parts leave out the years in its gaps", async () => {
 });
 
 test("a page past a Volume's Page pins goes to the Volume continuing it", async () => {
-  // Pages 1–20 in the first Volume, 21–40 in the second.
+  // Pages 1–20 are in the first Volume, and 21–40 in the second.
   const astia = juvaWith([
     {
       id: 'juva-a',
@@ -403,7 +403,7 @@ test("Volumes split by villages link the one holding the reference's village", a
   expect(
     await volumesOf({ ...cited, text: `${cited.text}\nKylä:Kaipola` }, astia)
   ).toEqual(['juva-h']);
-  // No village given: the split stands.
+  // The reference gives no village, so both Volumes stay.
   expect(await volumesOf(cited, astia)).toEqual(['juva-h', 'juva-p']);
 });
 
@@ -452,7 +452,7 @@ test('Astia failing is a reason for now; any other error is thrown on', async ()
   const down = memoryAstia({}, { down: true });
   expect(await linksOf(cited, down)).toEqual({ unlinked: 'astia-error' });
   expect(down.asked).toEqual([`volumes ${JUVA}`]);
-  // An Astia without Juva's archive is a mistake, not an outage.
+  // An Astia without the Juva archive is a mistake, not an outage.
   const failed = await scans(memoryAstia({}))
     .resolveRef(refOf(cited))
     .then(() => 'resolved')

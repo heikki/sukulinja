@@ -1,7 +1,7 @@
-// How much more Storage may take before it has to be listed again,
-// so that a fetch needn't list all of it to see that it still fits. What's
-// removed isn't counted: that only makes the next listing come early. What
-// arrives other than by a fetch has to `forget` what was measured.
+// The remaining room in Storage before the next listing. With it, a fetch does
+// not need to list all of Storage to know that the cache still fits. The room
+// does not count removed files. This only makes the next listing come early. A
+// file that arrives other than by a fetch must call `forget`.
 
 export function openCacheRoom() {
   let room: number | null = null;
@@ -19,8 +19,9 @@ export function openCacheRoom() {
       room = null;
       forgotten += 1;
     },
-    // To call before listing; what it returns takes the room found. What's
-    // written during the listing counts against it, even if listed too.
+    // Call this before a listing. Give the found room to the function that it
+    // returns. A write during the listing counts against the room, also if the
+    // listing includes it.
     measuring() {
       const at = written;
       const since = forgotten;

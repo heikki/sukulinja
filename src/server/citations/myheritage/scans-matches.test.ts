@@ -1,5 +1,5 @@
-// Matches, saved through a dataset's Scans: what resolution then
-// reads, and what the dataset's citations hold.
+// Tests Matches through the Scans of a dataset. The tests check what resolution
+// then reads, and what the citations of the dataset hold.
 
 import type { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -26,7 +26,7 @@ import {
 } from './test-pins';
 
 let dir = '';
-// The dataset citing CITED, and the parish its Scans read.
+// The dataset that cites CITED, and the parish that its Scans read.
 let cited: Database = citing([]);
 let parish = pinsParish();
 
@@ -98,7 +98,7 @@ test("a Match's Box is cut at its Image's edges, and refused off it", async () =
   expect(
     await scans.saveMatch(ref(150), { ...match('a', 11), box: past })
   ).toBeNull();
-  // Rounded within the Image's edges, a Box past them is cut short.
+  // The save rounds the Box and cuts it at the edges of the Image.
   expect((await scans.snapshot()).volumes.a!.records![0]!.box).toEqual({
     left: 900,
     top: 400,
@@ -130,7 +130,8 @@ test('a Match never replaces a hand pin', async () => {
   const scans = open();
   await convertAt(scans, ref(150, 21), at('a', 11));
   await scans.saveMatch(ref(150, 21), match('a', 12));
-  // Nor a Page pin saved without a `by`, which counts as by hand.
+  // A Match also does not replace a Page pin with no `by`, because that pin
+  // counts as a hand pin.
   await scans.saveMatch(ref(160, 20), match('a', 10));
   const index = ref(null);
   await convertAt(scans, index, at('b', 5));
@@ -223,14 +224,16 @@ test('a Record pin extends the nearest Record range of its Volume', async () => 
   await scans.saveMatch(ref(250), match('a', 4));
   await scans.saveMatch(ref(150), match('a', 3));
   await scans.saveMatch(ref(650), match('a', 40));
-  // Records 401–499 lie between b's range and a's: a's grows down to them.
+  // Records 401–499 are between the ranges of b and a. The range of a grows
+  // down to them.
   await scans.saveMatch(ref(450), match('a', 30));
-  // c's nearest range is past a's 450–650: it can't grow over it.
+  // The nearest range of c is after the range 450–650 of a. It cannot grow over
+  // that range.
   await scans.saveMatch(ref(50), match('c', 2));
   await scans.saveMatch(ref(800), match('d', 2));
 
   const { volumes } = await scans.snapshot();
-  // The extended ranges stand in for the ones they grew from.
+  // The extended ranges replace the ranges that they grew from.
   expect(volumes.a!.ranges).toEqual([
     { from: 100, to: 250 },
     { from: 450, to: 650 }

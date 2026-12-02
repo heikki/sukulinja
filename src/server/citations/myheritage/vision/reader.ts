@@ -1,10 +1,10 @@
-// The Reader: a vision model behind two questions about one Image of a
-// Volume. The search depends only on this interface; the real Reader is
-// claude-reader.ts. The Scan viewer runs it when asked (ADR-0029).
+// The Reader: a vision model that answers two questions about one Image of a
+// Volume. The search depends only on this interface. The real Reader is in
+// claude-reader.ts. The Scan viewer runs it when a person asks (ADR-0029).
 //
-// "Unreadable" and "not found" are answers, not errors: a smudged page
-// number is skipped rather than guessed, and a model's refusal reads as
-// unreadable.
+// "Unreadable" and "not found" are answers, not errors. The survey skips an
+// unclear page number and does not guess it. A refusal of the model is also
+// "unreadable".
 
 import { createHash } from 'node:crypto';
 import { rename } from 'node:fs/promises';
@@ -13,9 +13,9 @@ import { join } from 'node:path';
 import type { ImageRef } from '../../astia/astia';
 import type { EntryName, Household } from '../record';
 
-// Where an entry is on an Image, in fractions of its width and height:
-// what a reading gives, whatever size the model read the Image at. A Box
-// saved is in pixels of the full-size Image (see Box).
+// The location of an entry on an Image, in fractions of its width and height. A
+// reading gives this, whatever the size of the Image that the model read. A
+// saved Box is in pixels of the full-size Image (see Box).
 export interface Fractions {
   left: number;
   top: number;
@@ -23,9 +23,9 @@ export interface Fractions {
   height: number;
 }
 
-// Who to look for: the name as the tree or the citation has it, with the
-// event date (YYYY-MM-DD, or a shorter prefix), village, household, and the
-// others an index entry names, where known.
+// The person to look for. It has the name from the tree or the citation. When
+// known, it also has the event date (YYYY-MM-DD, or a shorter prefix), the
+// village, the household, and the other people of an index entry.
 export interface Person {
   name: string;
   date?: string | null;
@@ -38,14 +38,14 @@ export interface Unreadable {
   unreadable: true;
 }
 
-// The Page numbers written on the Image: one for a book numbering spreads,
-// two for one numbering pages.
+// The Page numbers on the Image: one for a book that numbers spreads, two for a
+// book that numbers pages.
 export type PagesReading = { pages: number[] } | Unreadable;
 
-// Whether the person is written on the Image, and how sure the model is,
-// from 0 to 1; where found, the birth year written beside them and the
-// date of the baptism or marriage the entry records (YYYY-MM-DD; null when
-// none is written), and where their entry is.
+// Tells whether the Image has the person, and the confidence of the model from
+// 0 to 1. When the model finds the person, the reading also gives the birth
+// year beside the name, the date of the baptism or marriage (YYYY-MM-DD, or
+// null when no date is written), and the location of the entry.
 export type EntryReading =
   | {
       found: boolean;
@@ -59,15 +59,16 @@ export type EntryReading =
 export type Question = 'pages' | 'entry';
 
 export interface Reader {
-  // The model answering each question; a reading is cached per model.
+  // The model for each question. The cache keeps the readings for each model.
   models: Record<Question, string>;
-  // A question's version, changed when what it asks changes, so readings
-  // made before are asked again.
+  // The version of a question. A change to a question changes its version, so
+  // the reader asks again for the earlier readings.
   versions?: Partial<Record<Question, string>>;
   pageNumbers: (at: ImageRef) => Promise<PagesReading>;
   findEntry: (at: ImageRef, person: Person) => Promise<EntryReading>;
-  // Each of `people` on the Image, asked in one question, in their order:
-  // every estimate on it at once, with the find-entry model (ADR-0029).
+  // Finds each of `people` on the Image with one question, in their order. This
+  // asks for every estimate on the Image at the same time, with the find-entry
+  // model (ADR-0029).
   findEntries?: (at: ImageRef, people: Person[]) => Promise<EntryReading[]>;
 }
 
@@ -80,15 +81,15 @@ function yearOf(text: string | null | undefined) {
   return year === undefined ? null : Number(year);
 }
 
-// Books written years apart can disagree on a birth year by one.
+// Books written years apart can give birth years that are different by one.
 const BIRTH_YEAR_SLACK = 1;
-// How far an entry's date may stray from the cited one, in days: a day
-// misread, or a month.
+// The maximum difference in days between the date of an entry and the cited
+// date. This allows a misread day, or a month.
 const DATE_SLACK_DAYS = 31;
 
-// A date's day count, near enough for comparing within weeks: months of
-// 31 days. A date given to the year or month runs from its first day to its
-// last.
+// The day count of a date, with months of 31 days. This is accurate enough to
+// compare dates within weeks. A date with only a year or a month runs from its
+// first day to its last day.
 function dayCount(date: string, end: boolean) {
   const [y, m, d] = date.split('-').map(Number);
   const month = m ?? (end ? 12 : 1);
@@ -96,8 +97,8 @@ function dayCount(date: string, end: boolean) {
   return (y! * 12 + month) * 31 + day;
 }
 
-// Whether the date written for the entry falls within slack of the cited
-// one, which may be given only to the month or year.
+// True when the written date of the entry is within the slack of the cited
+// date. The cited date can have only a month or a year.
 function sameEvent(cited: string, written: string) {
   const day = dayCount(written, false);
   return (
@@ -108,8 +109,8 @@ function sameEvent(cited: string, written: string) {
 
 type Found = Exclude<EntryReading, Unreadable>;
 
-// Where the reference cites the event's date, whether the entry is written
-// with it. With no date read for the entry, it isn't: a name alone has
+// When the reference cites the date of the event, the entry must have the same
+// date. An entry with no read date does not agree, because a name alone has
 // matched another entry months away.
 function datesAgree(person: Person, reading: Found) {
   const cited = person.date ?? null;
@@ -118,8 +119,8 @@ function datesAgree(person: Person, reading: Found) {
   return written !== null && sameEvent(cited, written);
 }
 
-// Where both the record and the scan give a birth year, whether it's the
-// same one.
+// When the record and the scan both give a birth year, the two years must
+// agree.
 function bornAgree(person: Person, reading: Found) {
   const known = yearOf(person.household?.born);
   const read = reading.bornYear ?? null;
@@ -130,10 +131,10 @@ function bornAgree(person: Person, reading: Found) {
   );
 }
 
-// Whether a reading confirms the person: found, written with the cited
-// date, and born the year the record says. Two people of one name are told
-// apart by when they were born, and two entries of one family by when they
-// were written, whatever the model concluded.
+// True when a reading confirms the person. The model found the person, the
+// entry has the cited date, and the birth year agrees with the record. The
+// birth year tells apart two people with one name. The date tells apart two
+// entries of one family. These checks apply whatever the model concluded.
 export function confirms(person: Person, reading: EntryReading) {
   if (isUnreadable(reading) || !reading.found) return false;
   return datesAgree(person, reading) && bornAgree(person, reading);
@@ -141,13 +142,13 @@ export function confirms(person: Person, reading: EntryReading) {
 
 // ---------------------------------------------------------------- cache
 
-// The version of the question asking for several people at once.
+// The version of the question for several people at the same time.
 const ENTRIES_VERSION = '1';
 
-// Every reading on disk, one file per Volume, Image, question (with the
-// person asked about) and model: a re-run asks nothing twice, and a changed
-// model reads again. `fresh` reads everything again, keeping the new
-// readings.
+// Keeps every reading on disk. There is one file for each Volume, Image,
+// question (with its person) and model. Thus a new run asks nothing two times,
+// and a changed model reads again. `fresh` reads everything again and keeps the
+// new readings.
 export function cachedReader(
   reader: Reader,
   dir: string,
@@ -176,7 +177,8 @@ export function cachedReader(
       return ((await file.json()) as { answer: T }).answer;
     }
     const answer = await read();
-    // Written aside and moved in, so a cut-off run never leaves half a file.
+    // The reader writes a temporary file and then moves it in. Thus a stopped
+    // run never leaves half a file.
     const body = { ...at, question, model, person, answer };
     await Bun.write(`${path}.part`, `${JSON.stringify(body)}\n`);
     await rename(`${path}.part`, path);

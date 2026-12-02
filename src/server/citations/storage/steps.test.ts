@@ -7,7 +7,7 @@ import type { FolderState } from './steps';
 
 const PART = { images: 180, cached: 42, bytes: 42_000 };
 const WHOLE = { images: 4, cached: 4, bytes: 4000 };
-// Its Images only in the Offload folder.
+// A Volume with its Images only in the Offload folder.
 const IN_FOLDER = { images: 4, cached: 4, bytes: 0 };
 const NONE = { images: 4, cached: 0, bytes: 0 };
 const OFFLOADED = { images: 3, bytes: 3000 };
@@ -69,7 +69,7 @@ describe('the download', () => {
       'bringBack'
     );
     expect(steps(PART, 'away', { offloaded: OFFLOADED }).move).toBeNull();
-    // The folder since cleared, the rest is fetched from Astia.
+    // After the folder is cleared, the rest comes from Astia.
     expect(steps(PART, 'none', { offloaded: OFFLOADED }).move).toBe('start');
   });
 });
@@ -94,7 +94,7 @@ describe('the trash step', () => {
       'remove'
     );
     expect(steps(IN_FOLDER, 'attached').trash).toBe('remove');
-    // With the folder since cleared, what it kept is removed from disk.
+    // After the folder is cleared, the trash removes the kept files from disk.
     expect(steps(PART, 'none', { offloaded: OFFLOADED }).trash).toBe('remove');
   });
 

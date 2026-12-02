@@ -9,7 +9,7 @@ import { citing, scansOf } from '../test-pins';
 import { counting, findAllOnImage } from './find';
 import type { Reader } from './reader';
 
-// juva-1 numbers each spread with its Image number; Matti is on Image 12.
+// juva-1 gives each spread its Image number. Matti is on Image 12.
 function reader(on: Record<number, string>): Reader {
   return {
     models: { pages: 'fake', entry: 'fake' },
@@ -70,7 +70,7 @@ test('looks for everyone on the Image in one question, then around it', async ()
     [REF, LIISA_REF],
     counted.reader
   );
-  // Liisa, not found there, is looked for on the Images around it.
+  // The search did not find Liisa there, so it looks on the Images around it.
   expect(asked).toEqual([
     ['Matti Esimerkki', 'Liisa Esimerkki'],
     ...[13, 11, 14, 10, 15, 9].map(() => ['Liisa Esimerkki'])

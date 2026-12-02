@@ -1,5 +1,5 @@
-// Where a reference's page is estimated, with no pins but what the data
-// folder has saved: none ship with the app (ADR-0031).
+// Tests the estimated page of a reference. The only pins are the pins that the
+// data folder saved. The app ships no pins (ADR-0031).
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -15,7 +15,7 @@ import { citing, scansOf } from './test-pins';
 import type { Reader } from './vision/reader';
 import { surveyVolume } from './vision/survey';
 
-// A page survey of juva-1 by `reader`, saved into its Volume facts.
+// A page survey of juva-1 by `reader`, saved in its Volume facts.
 async function surveyed(
   facts: VolumeFacts,
   reader: Pick<Reader, 'pageNumbers'>,
@@ -39,9 +39,8 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// The Images record 5000's cited page links in juva-1, a Volume of 20
-// Images, with the Record pins `marked` gives (record → Image) in the
-// dataset.
+// The Images in juva-1 that the cited page of record 5000 links to. juva-1 has
+// 20 Images. `marked` gives the Record pins of the dataset (record → Image).
 async function imagesAt(page: number, marked: Record<number, number> = {}) {
   const cited = rippiCitation(5000, '1790 - 1796', page);
   const others = Object.entries(marked).map(([record, image]) => ({
@@ -79,7 +78,7 @@ test("a page whose spreads wouldn't fit the Volume is counted by page", async ()
   expect(await imagesAt(30)).toEqual([16]);
 });
 
-// juva-1 numbering pages 1–9 twice, on Images 1–9 and 11–19.
+// juva-1 numbers pages 1–9 two times, on Images 1–9 and 11–19.
 async function numberedTwice() {
   const pages = [1, 9, 11, 19].map((image) => ({
     image,
@@ -116,7 +115,7 @@ test('the Record pins around a record say which run its page is in', async () =>
 
 test('a page survey saves what it read as Page pins, which the estimates count from', async () => {
   const folder = openVolumeFacts(dir, { astia: juvaAstia() });
-  // Two covers, then one number a spread.
+  // Two covers, then one number on each spread.
   const reader = {
     pageNumbers: async ({ image }: { image: number }) =>
       await Promise.resolve(
@@ -141,7 +140,7 @@ test('a page survey replacing the last puts its Page pins in their place, hand o
     };
   }
   await surveyed(folder, offBy(2));
-  // A page set by hand goes too: the Scan viewer warns of it first.
+  // A page set by hand also goes. The Scan viewer gives a warning first.
   const at = { volumeId: 'juva-1', volume: 'I Aa:1', image: 5 };
   await folder.setImagePage(at, [12]);
   expect(await imagesAt(12)).toEqual([5]);
@@ -152,7 +151,7 @@ test('a page survey replacing the last puts its Page pins in their place, hand o
 });
 
 test("each Image's pages are those its Page pin gives, or counted from the pins around it", async () => {
-  // A leaf missing after page 5: page 10 is on Image 9.
+  // A leaf is missing after page 5, so page 10 is on Image 9.
   const pages = [
     { image: 3, pages: [3], by: 'vision' },
     { image: 9, pages: [10] }
@@ -175,8 +174,9 @@ test("each Image's pages are those its Page pin gives, or counted from the pins 
       pages: [10],
       by: 'hand'
     });
-    // Before the first pin and after the last, at its pace; between them,
-    // spread over the gap as an estimate is.
+    // Before the first pin and after the last pin, the count uses the pace of
+    // the pin. Between them, it spreads the pages over the gap, as an estimate
+    // does.
     expect(shown.find((p) => p.image === 1)).toMatchObject({ pages: [1] });
     expect(shown.find((p) => p.image === 6)).toMatchObject({
       pages: [7],
@@ -208,7 +208,7 @@ test('without Page pins, each Image has the page its book is numbered with', asy
 });
 
 test('a page set by hand on an Image keeps the same page on another', async () => {
-  // A page filmed twice: page 12 on Images 12 and 13.
+  // A page filmed two times: page 12 is on Images 12 and 13.
   const folder = openVolumeFacts(dir, { astia: juvaAstia() });
   const at = { volumeId: 'juva-1', volume: 'I Aa:1', image: 12 };
   await folder.setImagePage(at, [12]);
@@ -228,7 +228,8 @@ test('a page set by hand on an Image keeps the same page on another', async () =
 test('an Image set to have no page is left out of the counting', async () => {
   const folder = openVolumeFacts(dir, { astia: juvaAstia() });
   const at = { volumeId: 'juva-1', volume: 'I Aa:1', image: 3 };
-  // Counted from the book's first Image, then from a page set by hand.
+  // The count starts from the first Image of the book, then from a page set by
+  // hand.
   await folder.setImagePage(at, []);
   expect(await imagesAt(12)).toEqual([13]);
   await folder.setImagePage({ ...at, image: 5 }, [40]);
@@ -260,7 +261,7 @@ test("a Volume's page numbers cleared count it as its book is numbered", async (
 });
 
 test('a page the vision model read can be taken away, leaving the Image counted', async () => {
-  // Image 5 misread as page 40: the pages after it count from there.
+  // Image 5 is misread as page 40. The pages after it count from there.
   await Bun.write(
     join(dir, 'pins.local.json'),
     JSON.stringify({
@@ -284,7 +285,7 @@ test('a page set on an Image by hand counts the Volume from it, and taken away n
   expect(await imagesAt(45)).toEqual([10]);
   expect(await folder.setImagePage(at, null)).toBeNull();
   expect(await imagesAt(12)).toEqual([12]);
-  // A spread's two pages: two an Image from there.
+  // The two pages of a spread. From there, each Image has two pages.
   expect(await folder.setImagePage(at, [40, 41])).toBeNull();
   expect(await imagesAt(44)).toEqual([7]);
   expect(await folder.setImagePage({ ...at, image: 99 }, [40])).toEqual({
@@ -323,13 +324,13 @@ test('a Volume marked as having no page numbers places no cited page, until unma
   const at = { volumeId: 'juva-1', volume: 'I Aa:1', image: 5 };
   await folder.mark('juva-1', 'none');
   expect(await folder.numbering('juva-1')).toBe('none');
-  // Linked to the Volume alone, with no page on any Image.
+  // The reference links only to the Volume, because no Image has a page.
   expect(await imagesAt(12)).toEqual([null]);
   const pages = await folder.pagesOn('juva-1', 'I Aa:1');
   expect(pages.every((p) => p.pages.length === 0 && p.by === null)).toBe(true);
   const refused = await folder.setImagePage(at, [12]);
   expect(refused !== null && 'rejected' in refused).toBe(true);
-  // Marked checked instead, the one mark goes.
+  // A 'checked' mark replaces the other mark.
   await folder.mark('juva-1', 'checked');
   expect(await folder.numbering('juva-1')).toBe('checked');
   await folder.mark('juva-1', null);
@@ -341,10 +342,11 @@ test("a Volume's facts are stamped when they change, and taken whole from elsewh
   await folder.mark('juva-1', 'checked');
   const stamped = (await folder.kept()).volumes['juva-1']!;
   expect(typeof stamped.saved).toBe('string');
-  // Marked again, nothing changed, nor its stamp.
+  // A second mark changes nothing, also not the stamp.
   await folder.mark('juva-1', 'checked');
   expect((await folder.kept()).volumes['juva-1']).toEqual(stamped);
-  // Kept elsewhere earlier, it isn't taken; later, it is, stamp and all.
+  // An older mark from another place is not taken. A newer mark is taken with
+  // its stamp.
   const earlier = { pages: [], saved: '2000-01-01T00:00:00.000Z' };
   await folder.adopt({ 'juva-1': earlier });
   expect((await folder.kept()).volumes['juva-1']).toEqual(stamped);

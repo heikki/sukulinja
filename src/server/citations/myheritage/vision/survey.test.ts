@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test';
 import type { PagesReading } from './reader';
 import { MAX_SURVEY_READS, surveyVolume } from './survey';
 
-// A reader of one Volume whose Images read as `pages` says, counting the
-// questions.
+// A reader of one Volume with the page readings that `pages` gives. It counts
+// the questions.
 function reading(pages: (image: number) => PagesReading) {
   const asked: number[] = [];
   return {
@@ -21,7 +21,7 @@ function reading(pages: (image: number) => PagesReading) {
 const UNREADABLE = { unreadable: true as const };
 
 test('a Volume numbered evenly is settled by its first readings, 20 Images apart', async () => {
-  // Two covers, then one number a spread.
+  // Two covers, then one number on each spread.
   const { reader, asked } = reading((n) =>
     n <= 2 ? UNREADABLE : { pages: [n - 2] }
   );
@@ -36,7 +36,7 @@ test('a Volume numbered evenly is settled by its first readings, 20 Images apart
 });
 
 test('closes in on one leaf left out, to the Image', async () => {
-  // Page 61 is missing: Image 61 holds page 62.
+  // Page 61 is missing, so Image 61 holds page 62.
   const { reader } = reading((n) => ({ pages: [n <= 60 ? n : n + 1] }));
   const survey = await surveyVolume(reader, { volumeId: 'v', images: 200 });
   expect(survey.settled).toBe(true);
@@ -58,7 +58,7 @@ test('closes in on leaves inserted between two readings', async () => {
 });
 
 test('finds where the numbering starts over', async () => {
-  // Parts of one book: pages 1–100 on Images 1–100, then again.
+  // Two parts of one book: pages 1–100 on Images 1–100, then again from 1.
   const { reader } = reading((n) => ({ pages: [n <= 100 ? n : n - 100] }));
   const survey = await surveyVolume(reader, { volumeId: 'v', images: 200 });
   expect(survey.settled).toBe(true);
@@ -89,7 +89,7 @@ test('reads beside an unreadable Image, and gives up after its reads', async () 
 });
 
 test('closes in first where a cited page could be, the rest after', async () => {
-  // A leaf left out after Image 30 and after Image 150; page 40 is cited.
+  // A leaf is missing after Image 30 and after Image 150. Page 40 is cited.
   const asked: number[] = [];
   const reader = {
     pageNumbers: async ({ image }: { image: number }) => {
@@ -123,8 +123,9 @@ test('reads four Images at a time', async () => {
 });
 
 test("takes the book's numbers where an Image carries another numbering too", async () => {
-  // Handwritten, one number a spread after six front leaves; printed form
-  // numbers in the other corner, slower. Read both, either, or misread.
+  // Handwritten numbers, one on each spread after six front leaves. The printed
+  // numbers of the form are in the other corner and go slower. The reader reads
+  // both, one of them, or a wrong number.
   const { reader } = reading((n) => {
     const hand = n - 6;
     const printed = Math.round(0.7 * n);
@@ -151,7 +152,7 @@ test("a page-numbered book read at the top left alone is told by its pace, each 
 });
 
 test('a digit misread where the survey ends, agreeing with no neighbour, is not pinned', async () => {
-  // Image 190 reads 1153 for 1145: no Image is left to read past it.
+  // Image 190 reads 1153 for 1145, and no Image is left after it.
   const { reader } = reading((n) => ({ pages: [n === 190 ? 1153 : n + 955] }));
   const survey = await surveyVolume(reader, { volumeId: 'v', images: 200 });
   expect(survey.readings.some((r) => r.image === 190)).toBe(false);
@@ -183,7 +184,8 @@ test('puts back a leading digit read too high in a run of readings', async () =>
 });
 
 test('two readings misread alike pull none of the readings around them to their line', async () => {
-  // Images 60 and 118 read 4 and 42 for 54 and 112: alike, six too few.
+  // Images 60 and 118 read 4 and 42 for 54 and 112. Both readings are six too
+  // low.
   const { reader } = reading((n) => {
     if (n === 60) return { pages: [4] };
     if (n === 118) return { pages: [42] };
@@ -207,8 +209,8 @@ test('puts back the leading digit two readings misread alike, among more read ri
 });
 
 test('puts back digits misread among more read right, and keeps a leaf missing', async () => {
-  // Page 160 missing: Image 162 holds 161. Images 160 and 161 read with an
-  // 8 for their tens' 5, Image 246 with its 4 twice.
+  // Page 160 is missing, so Image 162 holds 161. Images 160 and 161 read an 8
+  // for the 5 in the tens. Image 246 reads its 4 two times.
   function truth(n: number) {
     return n < 162 ? n - 2 : n - 1;
   }

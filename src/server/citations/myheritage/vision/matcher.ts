@@ -1,18 +1,19 @@
-// What a Vision Match search (find.ts) is given and gives back: the
-// Volumes to search, the entry it confirmed or why none was, and whom it
-// looks for. A find-entry "found" near the estimated Image confirms.
+// The input and the output of a Vision Match search (find.ts). The input is the
+// Volumes to search and the person to look for. The output is the confirmed
+// entry, or the reason for no Match. A find-entry "found" near the estimated
+// Image confirms the entry.
 
 import type { Years } from '@/common/types';
 
 import type { ChurchBookRef } from '../record';
 import type { Fractions, Person } from './reader';
 
-// How far from the estimated Image a search looks.
+// The maximum distance from the estimated Image for a search.
 const WINDOW = 3;
 
-// A Volume the existing resolution offers for the reference, with its
-// number of Images, the years its label gives, and the Image it links when
-// it knows one.
+// A Volume that the resolution offers for the reference. It has its number of
+// Images, the years from its label, and its linked Image when the resolution
+// knows one.
 export interface Candidate {
   volumeId: string;
   volume: string;
@@ -21,17 +22,17 @@ export interface Candidate {
   start: number | null;
 }
 
-// Where the vision model confirmed the entry.
+// The location where the vision model confirmed the entry.
 export interface Match {
   confirmed: true;
   volumeId: string;
   volume: string;
   image: number;
-  // Where on the Image the entry is: a Match saves only with one.
+  // The location of the entry on the Image. A Match saves only with a Box.
   box: Fractions;
 }
 
-// Why a search confirmed no Match.
+// The reason why a search confirmed no Match.
 export type MissReason =
   | 'name not found'
   | 'unreadable'
@@ -39,8 +40,7 @@ export type MissReason =
   | 'no name'
   | 'no box';
 
-// The Image and those around it, nearest first, as far as a search
-// looks.
+// The Image and the Images around it, nearest first, as far as a search looks.
 export function around(image: number, images: number) {
   const out = [image];
   for (let d = 1; d <= WINDOW; d++) {
@@ -49,9 +49,10 @@ export function around(image: number, images: number) {
   return out.filter((n) => n >= 1 && n <= images);
 }
 
-// Whom the Reader looks for: the person a reference names, with what else
-// it knows of them. `named` only where there are any, so a rippikirja
-// reference asks as before, and its cached readings hold.
+// The person that the Reader looks for: the person of a reference, with the
+// other known data. `named` is set only when it is not empty. Thus a rippikirja
+// reference asks the same question as before, and its cached readings stay
+// valid.
 export function personOf(ref: ChurchBookRef, name: string): Person {
   return {
     name,

@@ -16,14 +16,14 @@ const IMAGE_BYTES = 1000;
 
 let dir = '';
 let listed: MemoryAstia = fresh();
-// File ids in the order Astia was asked for them.
+// The file ids in the order of the requests to Astia.
 let fetched: string[] = [];
-// While set, Astia holds every full-size Image until it resolves.
+// While this is set, Astia holds every full-size Image until it resolves.
 let hold: PromiseWithResolvers<void> | null = null;
-// How many more requests for an Image fail as if Astia were down.
+// The number of next requests for an Image that fail as if Astia was down.
 let failing = 0;
-// How many more requests for an Image get Astia's "no preview" placeholder,
-// and whether every thumbnail does.
+// The number of next requests for an Image that get the Astia "no preview"
+// placeholder. A flag also gives the placeholder for every thumbnail.
 let placeholders = 0;
 let noThumbs = false;
 let cache: Cache = openCache({
@@ -71,8 +71,8 @@ async function until(done: () => boolean | Promise<boolean>) {
   while (!(await done())) await Bun.sleep(1);
 }
 
-// The Volume's download this run, with what of it is on disk: `done` when
-// it has none, as when it finished.
+// The download of the Volume in this run, with the part on disk. The state is
+// `done` when there is no download, for example after it finished.
 async function statusOf(volumeId: string) {
   const download = downloads.of(volumeId);
   return {
@@ -182,7 +182,7 @@ test('stopped, keeps what it fetched; started again, fetches only the rest', asy
   downloads.stop('201');
   hold.resolve();
   await downloads.idle();
-  // The Image on its way when stopped still lands in the cache.
+  // The Image that was on its way at the stop still goes into the cache.
   await until(async () => (await cache.onDisk('201')).cached === 1);
   expect(await statusOf('201')).toMatchObject({
     state: 'stopped',

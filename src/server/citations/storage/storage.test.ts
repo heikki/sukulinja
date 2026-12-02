@@ -8,20 +8,21 @@ import type { Storage } from '.';
 import type { Astia } from '../astia/astia';
 import { memoryAstia } from '../astia/memory-astia';
 
-// Storage through its two faces: Offloaded Volumes, the Offload folder,
-// and the steps between.
+// Tests Storage through its two interfaces: Offloaded Volumes, the Offload
+// folder, and the steps between them.
 
 const IMAGES = 10;
 const IMAGE_BYTES = 1000;
 
 let dir = '';
-// File ids in the order Astia was asked for them.
+// The file ids in the order of the requests to Astia.
 let fetched: string[] = [];
-// The Images each Volume's Citations link, as the datasets would say.
+// The Images that the Citations of each Volume link, as the datasets would give
+// them.
 let cited: Record<string, number[]> = {};
 
-// Volumes 101–106 of ten Images each, whose files Astia gives IMAGE_BYTES
-// long.
+// The Volumes 101–106, with ten Images each. Astia gives each file with
+// IMAGE_BYTES bytes.
 const listed = memoryAstia({
   '1': {
     volumes: ['101', '102', '103', '104', '105', '106'].map((id) => ({
@@ -50,7 +51,7 @@ function opened(root: string) {
   });
 }
 
-// Opened afresh on each test's folder.
+// Each test opens a new Storage on its folder.
 let storage: Storage = opened(dir);
 
 function open(volumeId: string, image: number) {
@@ -78,7 +79,7 @@ async function offload(volumeId: string, images: number[]) {
   await storage.volumes.offload(volumeId);
 }
 
-// The Offload folder, set and attached.
+// Sets an attached Offload folder.
 async function attachFolder() {
   const away = join(dir, 'ssd');
   await mkdir(away, { recursive: true });
@@ -86,8 +87,8 @@ async function attachFolder() {
   return away;
 }
 
-// Lists what the Offload folder has of the Volume once its copies, made
-// aside, are in.
+// Lists the files of the Volume in the Offload folder after its background
+// copies are in.
 async function kept(away: string, volumeId: string, count: number) {
   async function names() {
     const all = await readdir(join(away, volumeId)).catch(() => []);
@@ -102,8 +103,8 @@ async function kept(away: string, volumeId: string, count: number) {
   return (await names()).toSorted();
 }
 
-// Waits out the copies each fetch makes into the Offload folder aside, so
-// none lands after the folder is taken away or emptied.
+// Waits for the background copies of each fetch into the Offload folder. Thus
+// no copy arrives after the folder is removed or emptied.
 async function copiesSettled(away: string, volumeId: string) {
   let quiet = 0;
   while (quiet < 3) {
@@ -210,7 +211,8 @@ test('an offload moves the rest into the Offload folder, read from there', async
   expect(await readdir(join(away, '103'))).toContain('103-f2.jpg');
   expect(await open('103', 2)).toBe(join(away, '103', '103-f2.jpg'));
   expect(fetched).toEqual([]);
-  // Its drive away, it's unavailable, and nothing more is offloaded.
+  // When its drive is away, the folder is unavailable, and nothing more is
+  // offloaded.
   await rm(away, { recursive: true });
   expect(await storage.volumes.folder()).toEqual({
     path: away,
@@ -229,7 +231,7 @@ test('downloading an offloaded Volume brings it back from the Offload folder fir
   await Promise.all([1, 2, 3].map(async (n) => await open('103', n)));
   await offload('103', [1]);
   await copiesSettled(away, '103');
-  // Its drive away, nothing is brought back, nor downloaded.
+  // When its drive is away, nothing comes back, and nothing downloads.
   await rename(away, `${away}-off`);
   const refused = await storage.volumes
     .download('103')
@@ -241,13 +243,13 @@ test('downloading an offloaded Volume brings it back from the Offload folder fir
   fetched = [];
   await storage.volumes.download('103');
   expect(await offloaded('103')).toBe(false);
-  // The folder keeps them, beside the rest as they're downloaded.
+  // The folder keeps them, and the downloaded rest goes beside them.
   const inFolder = await kept(away, '103', 3);
   for (const n of [1, 2, 3]) expect(inFolder).toContain(`103-f${n}.jpg`);
   expect(await open('103', 2)).toBe(
     join(dir, '.astia-images', '103', '103-f2.jpg')
   );
-  // Removed, the download is dropped first; only the rest was fetched.
+  // The remove drops the download first. The download fetched only the rest.
   await storage.volumes.remove('103');
   expect(fetched).not.toContain('103-f2');
   expect(storage.volumes.downloads()).toEqual([]);
@@ -259,7 +261,8 @@ test('a Volume removed leaves the Offload folder, only while attached', async ()
   await offload('103', []);
   await copiesSettled(away, '103');
   await rename(away, `${away}-off`);
-  // Nor is it removed from disk, losing what it keeps.
+  // The Volume is also not removed from disk, because that would lose the kept
+  // files.
   const refused = await storage.volumes
     .remove('103')
     .catch((err: unknown) => err);
@@ -288,7 +291,8 @@ test('every Image fetched with the Offload folder attached is kept there too', a
   await open('103', 1);
   await thumb('103', 1);
   expect(await kept(away, '103', 2)).toEqual(['103-f1.jpg', '103-t1.jpg']);
-  // Pruned off the disk, it's read from there, not fetched again.
+  // After a prune removes the file from disk, Storage reads it from the folder
+  // and does not fetch it again.
   await rm(join(dir, '.astia-images', '103', '103-f1.jpg'));
   fetched = [];
   expect(await open('103', 1)).toBe(join(away, '103', '103-f1.jpg'));
@@ -301,7 +305,7 @@ test('what was fetched before the Offload folder was set is copied in', async ()
   await offload('104', [1]);
   const away = await attachFolder();
   expect(await kept(away, '104', 2)).toEqual(['104-f1.jpg', '104-t1.jpg']);
-  // Copied in once: set again, nothing changes.
+  // The files are copied in one time. A second set changes nothing.
   await storage.volumes.setFolder(away);
   await Bun.sleep(10);
   expect(await readdir(join(away, '104'))).toHaveLength(2);
@@ -311,7 +315,7 @@ test('what the Offload folder has counts as here, and a cut-off copy is made who
   await Promise.all([1, 2].map(async (n) => await open('105', n)));
   const away = join(dir, 'ssd');
   await mkdir(join(away, '105'), { recursive: true });
-  // One cut off on its way in, and one only there.
+  // One stopped copy, and one file that is only in the folder.
   await Bun.write(join(away, '105', '105-f1.jpg'), 'x');
   await Bun.write(join(away, '105', '105-f3.jpg'), 'y'.repeat(IMAGE_BYTES));
   await storage.volumes.setFolder(away);
@@ -337,7 +341,7 @@ test('what the Offload folder has counts as here, and a cut-off copy is made who
 test("a Volume's next steps wait for the Offload folder while it's away", async () => {
   const away = await attachFolder();
   await Promise.all([1, 2].map(async (n) => await open('103', n)));
-  // Not whole yet, it's downloaded on, or removed.
+  // The Volume is not whole yet, so the steps are a download or a remove.
   expect((await storage.volumes.of('103')).next).toEqual({
     move: 'start',
     trash: 'remove'

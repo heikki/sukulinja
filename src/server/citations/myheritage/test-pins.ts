@@ -1,5 +1,5 @@
-// Test support for the pins: references, Matches, and an Astia
-// listing whatever file ids a test gives.
+// Test support for the pins: references, Matches, and an Astia that lists the
+// file ids that a test gives.
 
 import { join } from 'node:path';
 
@@ -23,7 +23,7 @@ import type { Match } from './vision/matcher';
 // In pixels of the full-size Image.
 export const BOX = { left: 100, top: 400, width: 500, height: 50 };
 
-// Every Image's size where a test tells one.
+// The size of every Image, when a test needs a size.
 export const SIZE = { width: 1000, height: 1000 };
 
 // The Box in fractions of an Image of SIZE.
@@ -36,7 +36,7 @@ function fractionsOf(box: Box) {
   };
 }
 
-// A rippikirja reference to the record, on the page when given.
+// A rippikirja reference to the record, on the page if given.
 export function ref(recordId: number | null, page: number | null = null) {
   const item = recordId ?? 'none';
   const book: ChurchBookRef = {
@@ -56,8 +56,8 @@ export function ref(recordId: number | null, page: number | null = null) {
   return book;
 }
 
-// A dataset's database with a citation of each page given, each by a
-// person of its own.
+// The database of a dataset with one citation of each given page. Each citation
+// has its own person.
 export function citing(
   pages: Array<string | { page: string; text?: string | null }>,
   path = ':memory:'
@@ -74,15 +74,15 @@ export function citing(
   return db;
 }
 
-// A data folder's Astia and parishes (the starting ones unless given),
-// and its Images' sizes.
+// The Astia, the parishes and the Image sizes of a data folder. The default
+// parishes are the starting parishes.
 interface FolderOptions {
   astia: Astia;
   parishes?: Parishes;
   sizeOf?: ImageSizeOf;
 }
 
-// The scans of a data folder, over its Volume facts.
+// The scans of a data folder, on its Volume facts.
 export function scanFolder(
   folder: string,
   { astia, parishes = memoryParishes(), sizeOf }: FolderOptions
@@ -94,7 +94,7 @@ export function scanFolder(
   });
 }
 
-// A dataset's Scans over a data folder.
+// The Scans of a dataset on a data folder.
 export function scansOf(
   folder: string,
   db: ReturnType<typeof openDb>,
@@ -103,7 +103,8 @@ export function scansOf(
   return scanFolder(folder, options).scans(db);
 }
 
-// A dataset's references, as the rest of the Citations reach them.
+// The references of a dataset, in the form that the rest of the Citations code
+// uses.
 export function referencesFor(
   folder: string,
   db: ReturnType<typeof openDb>,
@@ -123,8 +124,8 @@ export function match(volumeId: string, image: number): Match {
   };
 }
 
-// An Astia listing each Volume's file ids as `lists` gives them now: none
-// for a Volume it leaves out, so pins there save no file id.
+// An Astia that lists the file ids of each Volume from `lists`. A Volume that
+// `lists` leaves out has no file ids, so pins there save no file id.
 export function listedAstia(lists: () => Record<string, string[]>): Astia {
   return {
     ...memoryAstia({}),
@@ -133,10 +134,10 @@ export function listedAstia(lists: () => Record<string, string[]>): Astia {
   };
 }
 
-// Volumes a–y of Juva's archive, of 50 Images each: a is the Book the
-// rippikirja references (ref) cite, and holds a Page pin and a Record
-// range in BASE, the data folder's pins most tests start with; b is
-// another Book.
+// The Volumes a–y of the Juva archive, with 50 Images each. Volume a is the
+// Book that the rippikirja references (ref) cite. It has a Page pin and a
+// Record range in BASE. BASE is the set of pins of the data folder at the start
+// of most tests. Volume b is another Book.
 export const LABELS = {
   a: 'I Aa:1 Pää- ja rippikirjat (1790-1796)',
   b: 'I Aa:2 Pää- ja rippikirjat (1797-1803)',
@@ -158,7 +159,7 @@ export function pinsParish() {
   });
 }
 
-// The records the tests save, each cited once, and a reference with no
+// The records that the tests save, each cited one time, and a reference with no
 // Record number.
 export const CITED = [150, 160, 12, 50, 250, 450, 650, 800, 5000, null].map(
   (r) => ref(r).url
@@ -172,15 +173,15 @@ export const BASE: Pins['volumes'] = {
   }
 };
 
-// The data folder's pins file holding `volumes`: BASE unless given.
+// Writes the pins file of the data folder with `volumes`. The default is BASE.
 export async function writeBase(folder: string, volumes = BASE) {
   const pins: Pins = { volumes, references: {} };
   await Bun.write(join(folder, 'pins.local.json'), JSON.stringify(pins));
 }
 
-// Saves a Conversion through the Scans at `target`, at BOX unless it gives a
-// Box, as the Citations do once they've checked it citable: in the
-// Volume as LABELS or Juva's test parish names it.
+// Saves a Conversion through the Scans at `target`, as the Citations do after
+// the check that it is citable. The Box is BOX, unless `target` gives one. The
+// Volume has the label from LABELS or from the Juva test parish.
 export async function convertAt(
   scans: Scans,
   book: ChurchBookRef,

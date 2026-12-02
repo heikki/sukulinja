@@ -1,7 +1,8 @@
-// MyHeritage's Church-book references as the References port gives them
-// to the rest of the Citations (../references.ts): read from a citation's
-// page and text, resolved and saved through the dataset's Scans. A
-// Citation made in the app is never one, whatever its pages (ADR-0016).
+// The MyHeritage Church-book references, as the References port gives them to
+// the rest of the Citations code (../references.ts). The module reads them from
+// the page and the text of a citation. It resolves and saves them through the
+// Scans of the dataset. A Citation made in the app is never a reference,
+// whatever its pages (ADR-0016).
 
 import type { Database } from 'bun:sqlite';
 
@@ -24,7 +25,8 @@ import type { ChurchBookRef } from './record';
 import type { Scans } from './scans';
 import { findAllOnImage } from './vision/find';
 
-// A MyHeritage record's page: its text is the record's transcription.
+// True for the page of a MyHeritage record. The text of such a citation is the
+// transcription of the record.
 function isRecordPage(page: string | null) {
   return page !== null && /^https?:/.test(page) && page.includes('myheritage.');
 }
@@ -35,8 +37,9 @@ interface TextRow {
   role: string | null;
 }
 
-// The date of its Event an index reference gives, as a GEDCOM date: its
-// baptism's or marriage's, not a birth's (ADR-0039). Null for a rippikirja's.
+// The date of the Event of an index reference, as a GEDCOM date. This is the
+// date of the baptism or the marriage, not of the birth (ADR-0039). The result
+// is null for a rippikirja reference.
 function entryDateOf(ref: ChurchBookRef, plain: string) {
   if (ref.date === null) return null;
   const date = indexEventDateOf(plain);

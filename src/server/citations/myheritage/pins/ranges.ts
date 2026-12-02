@@ -8,11 +8,12 @@ export function contains(outer: RecordRange, inner: RecordRange) {
   return outer.from <= inner.from && inner.to <= outer.to;
 }
 
-// The Record range a Record pin extends its volume's to, or null: none
-// when a range of the volume already holds it, or when the extension would
-// reach into another volume's range. A volume with no range starts one.
-// Each volume's records form one unbroken block on its film, so the records
-// numbered in between are on the volume too.
+// The new Record range of the Volume after a Record pin extends it. The result
+// is null when a range of the Volume already holds the record. It is also null
+// when the extension would reach into the range of another Volume. A Volume
+// with no range starts one. The records of each Volume make one block with no
+// gaps on its film. Thus the records with numbers between them are also in the
+// Volume.
 export function extendedRange(
   volumes: Pins['volumes'],
   volumeId: string,

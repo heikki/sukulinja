@@ -1,11 +1,11 @@
-// Cuts a region out of an image with nothing but Bun: Bun.Image decodes,
-// scales and encodes, but has no crop, so the image goes through a PNG of
-// its raw pixels, whose rows are cut here and written back as a PNG.
+// Cuts a region from an image with only Bun. Bun.Image decodes, scales and
+// encodes, but it cannot crop. Thus the module makes a PNG of the raw pixels.
+// It cuts the rows of that PNG and writes the result back as a PNG.
 
 import { unzlibSync, zlibSync } from 'fflate';
 
 const SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
-// Bytes a pixel takes, by PNG colour type: grey, RGB, grey+alpha, RGBA.
+// The bytes of one pixel, by PNG colour type: grey, RGB, grey+alpha, RGBA.
 const CHANNELS: Partial<Record<number, number>> = { 0: 1, 2: 3, 4: 2, 6: 4 };
 
 interface Raw {
@@ -13,7 +13,7 @@ interface Raw {
   height: number;
   colorType: number;
   channels: number;
-  // Unfiltered rows, one after another.
+  // The unfiltered rows, one after the other.
   pixels: Uint8Array;
 }
 
@@ -26,7 +26,7 @@ function paeth(a: number, b: number, c: number) {
   return pb <= pc ? b : c;
 }
 
-// Takes each row's filter off, in place into `out`.
+// Removes the filter of each row and writes the result into `out`.
 function unfilter(data: Uint8Array, raw: Omit<Raw, 'pixels'>) {
   const stride = raw.width * raw.channels;
   const out = new Uint8Array(stride * raw.height);
@@ -134,7 +134,8 @@ export interface PixelBox {
   height: number;
 }
 
-// The image `input` (any format Bun.Image reads) cut to `box`, as a PNG.
+// Cuts the image `input` to `box` and gives a PNG. `input` can be any format
+// that Bun.Image reads.
 export async function cropImage(input: Uint8Array | string, box: PixelBox) {
   const png = await new Bun.Image(input).png({ compressionLevel: 0 }).bytes();
   const raw = readPng(png);

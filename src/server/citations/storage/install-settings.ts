@@ -1,7 +1,8 @@
-// The install's settings, in `settings.local.json` of the data folder:
-// Storage's cap and its offload folder.
+// The settings of the install, in `settings.local.json` of the data folder: the
+// cap of Storage and the Offload folder.
 
-// The settings; none when the file is missing or unreadable.
+// Reads the settings. The result is empty when the file is missing or not
+// readable.
 export async function readSettings(file: string) {
   const none: Record<string, unknown> = {};
   const settings = Bun.file(file);
@@ -10,7 +11,7 @@ export async function readSettings(file: string) {
   return read ?? none;
 }
 
-// Saves one setting, keeping the others.
+// Saves one setting and keeps the others.
 export async function saveSetting(file: string, key: string, value: unknown) {
   const saved = { ...(await readSettings(file)), [key]: value };
   await Bun.write(file, `${JSON.stringify(saved, null, 2)}\n`);

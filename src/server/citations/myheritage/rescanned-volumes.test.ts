@@ -1,5 +1,5 @@
-// Resolution after Astia re-scans a Volume: pins made on the filming it
-// replaced are left out.
+// Tests the resolution after a new Astia scan of a Volume. The resolution
+// leaves out the pins on the replaced filming.
 
 import type { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -28,7 +28,7 @@ function scans(astia: MemoryAstia) {
   return scansOf(dir, db, { astia });
 }
 
-// The citation's reference, the dataset citing it.
+// The reference of the citation, in the dataset that cites it.
 function refOf(c: { page: string; text: string }) {
   const cited = db.query('SELECT 1 FROM citations WHERE page = ?').get(c.page);
   if (cited === null) {
@@ -45,8 +45,8 @@ async function linksOf(c: { page: string; text: string }, astia: MemoryAstia) {
   return 'links' in resolved ? resolved.links : resolved;
 }
 
-// Astia's Juva archive, with juva-1 and juva-2 filmed anew and their
-// lists already fetched again.
+// The Juva archive of Astia. juva-1 and juva-2 have a new filming, and the app
+// has their new lists.
 async function rescanned(astia: MemoryAstia) {
   for (const id of ['juva-1', 'juva-2']) {
     astia.rescan(id, 20);
@@ -63,12 +63,12 @@ test('pins made on a filming Astia has replaced are left out', async () => {
     volumeId: 'juva-1',
     image: 7
   });
-  // Counted from the Page pin the Conversion saved.
+  // The count starts from the Page pin of the Conversion.
   expect(await linksOf(neighbour, astia)).toEqual([
     expect.objectContaining({ image: 10, certainty: 'estimated' })
   ]);
   await rescanned(astia);
-  // Both counted from the Book's usual numbering again.
+  // Both count from the usual numbering of the Book again.
   expect(await linksOf(placed, astia)).toEqual([
     expect.objectContaining({
       volumeId: 'juva-1',
@@ -105,7 +105,7 @@ test('a Discard on a Volume found re-scanned is refused until switched', async (
   const app = scans(astia);
   await convertAt(app, refOf(placed), { volumeId: 'juva-1', image: 7 });
   astia.rescan('juva-1', 20);
-  // Not known yet: a change still goes through.
+  // The new scan is not known yet, so a change still goes through.
   expect(
     await convertAt(app, refOf(placed), { volumeId: 'juva-1', image: 8 })
   ).toHaveProperty('resolution.links');
@@ -114,7 +114,7 @@ test('a Discard on a Volume found re-scanned is refused until switched', async (
     rejected:
       'Astia has re-scanned this Volume. It can be changed once switched to the new filming.'
   };
-  // A Conversion is refused where it's checked citable (images.ts).
+  // The citable check refuses the Conversion (images.ts).
   expect(
     await app.discardRef(refOf(placed), { volumeId: 'juva-1', image: 8 })
   ).toEqual(refused);

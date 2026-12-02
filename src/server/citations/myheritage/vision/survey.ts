@@ -1,42 +1,47 @@
-// A page survey of a Volume: how its Page numbers go, read by the vision
-// model on as few Images as it takes (ADR-0032). It reads Images spread
-// over the Volume, no more than OPENING_GAP apart, then, between any two
-// readings that don't agree exactly with the book's pace (one number an
-// Image a spread, two a page), the Image halfway, until every two
-// neighbouring readings agree or have no Image left to read between them:
-// a leaf missing or inserted, or the numbering starting over, is closed in
-// on to the Image. Each reading is then a Page pin, by the vision model,
-// which never replaces a hand one; it counts every estimate in the Volume.
+// A page survey of a Volume (ADR-0032). The vision model reads the Page numbers
+// on as few Images as possible.
 //
-// It surveys the whole Volume; given the pages its references cite, it
-// closes in first on the disagreements that could move one of them, so
-// that where it runs out of readings, it's where none is cited. Up to
-// READ_AT_ONCE Images are read at a time.
+// First, the survey reads Images across the Volume, at most OPENING_GAP apart.
+// Then it looks at each two neighbouring readings. If they do not agree with
+// the pace of the book, it reads the Image halfway between them. The pace is
+// one number on each Image for a spread, or two for pages. The survey continues
+// until every two neighbouring readings agree, or no Image is left between
+// them. Thus it finds the exact Image of a missing or inserted leaf, or of a
+// new start of the numbering. Each reading then becomes a Page pin from the
+// vision model. Such a pin never replaces a hand pin. The pins count every
+// estimate in the Volume.
 //
-// Each Image is read at its top left corner: one number, the spread's or
-// its left page's; how the readings step tells which (paceOf).
+// The survey covers the whole Volume. When it gets the cited pages of the
+// references, it first closes in on the differences that could move a cited
+// page. Thus, if it runs out of readings, the open differences are where no
+// page is cited. It reads up to READ_AT_ONCE Images at a time.
 //
-// An Image may carry another numbering beside the book's, such as a
-// printed form's own numbers in the other corner, and the model may give
-// either or both: of the numbers read on an Image, the survey takes those
-// that agree with its neighbours. A reading agreeing with neither, where
-// they agree with each other across it, is a misreading, left out; and
-// none is pinned that agrees with no neighbour, as a digit misread where
-// no Image is left to read beside it.
+// The survey reads each Image at its top left corner. There it finds one
+// number: the number of the spread, or of the left page. The steps between the
+// readings tell which one it is (paceOf).
 //
-// Readings are cached as any other (reader.ts), so a survey run again, or
-// one reaching an Image a search already read, asks nothing new.
+// An Image can have another numbering, for example the printed numbers of a
+// form in the other corner. The model can give either number or both. The
+// survey takes the numbers that agree with the neighbours. A reading that
+// agrees with neither neighbour, when the neighbours agree with each other, is
+// a misreading. The survey leaves it out. The survey also pins no reading that
+// agrees with no neighbour, for example a misread digit with no Image left
+// beside it.
+//
+// The reader caches the readings (reader.ts). Thus a second survey, or a survey
+// that reaches an Image that a search read, asks no new questions.
 
 import type { PagesReading, Reader } from './reader';
 
-// Readings a survey may make in one Volume.
+// The maximum number of readings of a survey in one Volume.
 export const MAX_SURVEY_READS = 50;
-// Where the first readings go: from 5% into the Volume to 95%, past its
-// covers and front matter, at most this many Images apart.
+// The maximum gap in Images between the first readings. The first readings go
+// from 5% to 95% of the Volume, after its covers and front matter.
 const OPENING_GAP = 20;
-// Images read at a time.
+// The number of Images to read at the same time.
 const READ_AT_ONCE = 4;
-// Images tried beside an unreadable one before leaving the place.
+// The offsets of the Images to try beside an unreadable Image, before the
+// survey gives up at that location.
 const BESIDE = [1, -1, 2, -2];
 
 export interface PageReading {
@@ -45,12 +50,11 @@ export interface PageReading {
 }
 
 export interface Survey {
-  // What was read, by Image.
   readings: PageReading[];
-  // Questions asked, including the unreadable ones.
+  // The number of questions, also the unreadable ones.
   reads: number;
-  // Whether every two neighbouring readings agree: false when the survey
-  // ran out of reads first, or read nothing.
+  // True when every two neighbouring readings agree. It is false when the
+  // survey used all its reads first, or read nothing.
   settled: boolean;
 }
 
@@ -58,14 +62,15 @@ function first(r: PageReading) {
   return Math.min(...r.pages);
 }
 
-// Whether `b` is numbered just where `a`'s pace puts it.
+// True when `b` has the number that the pace of `a` gives it.
 function agree(a: PageReading, b: PageReading) {
   const perImage = Math.max(a.pages.length, b.pages.length);
   return first(b) === first(a) + (b.image - a.image) * perImage;
 }
 
-// What an Image's numbers could be of the book's numbering: all of them,
-// each alone, or two following each other (a page-numbered spread).
+// The possible readings of the numbers on an Image as the numbering of the
+// book. A choice is all numbers, each number alone, or two consecutive numbers
+// (a spread with numbered pages).
 function choices(r: PageReading): PageReading[] {
   const sorted = r.pages.toSorted((a, b) => a - b);
   const pairs = sorted.flatMap((p, i) =>
@@ -81,21 +86,22 @@ function choices(r: PageReading): PageReading[] {
   });
 }
 
-// Where a choice puts the numbering: its pace, and the number it would
-// give Image 0. Readings of one numbering share it, until a leaf goes
-// missing or the numbering starts over; another numbering's drift.
+// The line of a choice: its pace, and the number that it would give Image 0.
+// The readings of one numbering share a line, until a leaf is missing or the
+// numbering starts again. The readings of another numbering drift away from it.
 function lineOf(c: PageReading) {
   const pace = c.pages.length;
   return `${pace} ${first(c) - c.image * pace}`;
 }
 
-// Readings either side of the one weighed, for its choice.
+// The number of readings on each side of a reading that help to choose its
+// line.
 const NEAR = 4;
 
-// How many numbers the book gives an Image: 1 numbering spreads, 2
-// numbering pages. Read from the top left corner alone, an Image gives
-// its left page's number, so the pace is told by how two readings near
-// each other step: the one more of them follow.
+// The number of page numbers on each Image: 1 when the book numbers spreads, 2
+// when it numbers pages. The top left corner gives only the number of the left
+// page. Thus the steps between near readings tell the pace. The function takes
+// the pace that most readings follow.
 function paceOf(readings: PageReading[]) {
   const sorted = readings.toSorted((a, b) => a.image - b.image);
   let votes = 0;
@@ -109,8 +115,8 @@ function paceOf(readings: PageReading[]) {
   return votes > 0 ? 2 : 1;
 }
 
-// The readings at the book's pace: a page-numbered book's left page read
-// alone, with its right page following.
+// The readings at the pace of the book. In a book with numbered pages, the
+// function adds the right page after the left page.
 function atPace(readings: PageReading[]) {
   if (paceOf(readings) === 1) return readings;
   return readings.map((r) =>
@@ -118,20 +124,21 @@ function atPace(readings: PageReading[]) {
   );
 }
 
-// The number a reading's pace puts on `image`.
+// The number that the pace of a reading gives `image`.
 function onImage(r: PageReading, image: number) {
   return first(r) + (image - r.image) * r.pages.length;
 }
 
-// Whether `read` is `p` with a digit misread: its leading digits lost, as
-// 127 for 1127; one digit other than the last read wrong, as 915 for 215;
-// or one read twice, as 2446 for 246. Misread alike in a run, they agree
-// with each other, and would be taken for the numbering starting over.
-// The last digit read wrong is a leaf missing or inserted as much as a
-// misreading, and is left to the survey to close in on. Lost ones are
-// only taken so of four-digit numbers: a part of a book ending at page 100
-// or 200 and the next starting at 1 reads just like a lost digit, one
-// ending at page 1000 or 2000 hardly.
+// True when `read` is `p` with a misread digit. The cases are: lost leading
+// digits, as 127 for 1127; a wrong digit that is not the last, as 915 for 215;
+// or a digit read two times, as 2446 for 246.
+//
+// The same misreading in a run of Images agrees with itself. Without this
+// check, it would look like a new start of the numbering. A wrong last digit
+// can be a missing or inserted leaf, so the survey closes in on it instead. The
+// check accepts lost digits only for four-digit numbers. A part of a book can
+// end at page 100 or 200, and the next part can start at 1. This looks the same
+// as a lost digit. At page 1000 or 2000 this almost never occurs.
 const LONG_NUMBER = 1000;
 
 function digitMisread(read: number, p: number) {
@@ -152,11 +159,12 @@ function digitMisread(read: number, p: number) {
   );
 }
 
-// Each reading, in Image order, with its digits put back where they were
-// misread of the number a reading near it puts on its Image,
-// and more of the readings near it are on that one's line than on its
-// own: two misread alike agree with each other, and would otherwise pull
-// the readings around them to their line.
+// Each reading in Image order, with misread digits put back. The function
+// corrects a reading when two conditions are true. The reading is a misreading
+// of the number that a near reading gives its Image. And more near readings are
+// on the line of that near reading than on its own line. Two readings with the
+// same misreading agree with each other. Without this correction, they would
+// pull the readings around them to their line.
 function withLeadingDigits(sorted: PageReading[]) {
   const lines = sorted.map(lineOf);
   return sorted.map((r, i) => {
@@ -178,9 +186,9 @@ function withLeadingDigits(sorted: PageReading[]) {
   });
 }
 
-// Each reading, in Image order, as the choice of its numbers most of the
-// readings near it share the line of (all it read, where none does), less
-// the misreadings.
+// Each reading in Image order, as the choice that shares its line with most
+// near readings. When no choice does, the reading keeps all its numbers. The
+// result leaves out the misreadings.
 function settle(readings: PageReading[]) {
   const sorted = withLeadingDigits(
     atPace(readings).toSorted((a, b) => a.image - b.image)
@@ -203,9 +211,9 @@ function settle(readings: PageReading[]) {
   });
 }
 
-// The readings a neighbour agrees with: one agreeing with neither is
-// a misreading, or a run of one Image, too short to pin. A reading alone
-// stands.
+// The readings that a neighbour agrees with. A reading that agrees with neither
+// neighbour is a misreading, or a run of one Image, which is too short to pin.
+// A reading with no neighbours stays.
 function confirmed(readings: PageReading[]) {
   if (readings.length === 1) return readings;
   return readings.filter((r, i) => {
@@ -218,7 +226,7 @@ function confirmed(readings: PageReading[]) {
   });
 }
 
-// The Images first read: evenly from 5% into the Volume to 95%, at most
+// The first Images to read: evenly from 5% to 95% of the Volume, at most
 // OPENING_GAP apart.
 function openingImages(images: number) {
   const from = Math.max(1, Math.round(0.05 * images));
@@ -233,7 +241,7 @@ function openingImages(images: number) {
   ];
 }
 
-// The untried Image nearest halfway between `a` and `b`, if any.
+// The untried Image nearest to halfway between `a` and `b`, or none.
 function between(a: PageReading, b: PageReading, tried: Set<number>) {
   const mid = (a.image + b.image) / 2;
   const inner = Array.from(
@@ -243,17 +251,17 @@ function between(a: PageReading, b: PageReading, tried: Set<number>) {
   return inner.toSorted((x, y) => Math.abs(x - mid) - Math.abs(y - mid))[0];
 }
 
-// Whether a cited page could lie between the two readings: any, with no
-// pages given, or where the numbering goes back between them.
+// True when a cited page can be between the two readings. Without cited pages,
+// any page can. It is also true when the numbering goes back between them.
 function holdsCited(a: PageReading, b: PageReading, cited: number[] | null) {
   if (cited === null || first(b) < first(a)) return true;
   const last = Math.max(...b.pages);
   return cited.some((p) => p >= first(a) && p <= last);
 }
 
-// An Image to read between each two neighbouring readings that don't
-// agree, while one is left untried there: first where a cited page could
-// be.
+// One Image to read between each two neighbouring readings that do not agree,
+// while an untried Image is left there. The gaps where a cited page can be come
+// first.
 function gaps(
   readings: PageReading[],
   tried: Set<number>,
@@ -271,7 +279,7 @@ function gaps(
   ].map((g) => g.next);
 }
 
-// Runs `task` over `items`, `limit` at a time.
+// Runs `task` on `items`, with at most `limit` tasks at the same time.
 async function inTurns<T>(
   items: T[],
   limit: number,
@@ -287,8 +295,8 @@ async function inTurns<T>(
   await Promise.all(Array.from({ length: limit }, worker));
 }
 
-// Surveys the Volume; `cited`, the pages its references cite, to close in
-// on first, or null.
+// Surveys the Volume. `cited` gives the pages that its references cite, which
+// the survey closes in on first. It can be null.
 export async function surveyVolume(
   reader: Pick<Reader, 'pageNumbers'>,
   volume: { volumeId: string; images: number },
@@ -299,7 +307,8 @@ export async function surveyVolume(
   const tried = new Set<number>();
   let reads = 0;
 
-  // Reads the Image, or one beside it where it's unreadable.
+  // Reads the Image. If it is unreadable, the function reads an Image beside
+  // it.
   async function readNear(image: number) {
     for (const d of [0, ...BESIDE]) {
       const at = image + d;
@@ -313,7 +322,7 @@ export async function surveyVolume(
         image: at
       });
       if (!('unreadable' in reading) && reading.pages.length > 0) {
-        // A spread's number written on both pages counts once.
+        // A number of a spread that is written on both pages counts one time.
         const pages = [...new Set(reading.pages)];
         readings.push({ image: at, pages });
         return;

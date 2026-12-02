@@ -1,6 +1,6 @@
-// What Storage would do next with a Volume, from what it has of it and
-// whether the Offload folder is set and attached. Nothing the folder being
-// away would refuse is offered.
+// The next steps of Storage for a Volume. They come from the data about the
+// Volume and from the state of the Offload folder. The app does not offer a
+// step that needs an absent folder.
 
 import { isWhole } from '@/common/storage';
 import type {
@@ -9,28 +9,30 @@ import type {
   VolumeOnDisk
 } from '@/common/types';
 
-// The Offload folder: none set, set and attached, or set and away.
+// The state of the Offload folder: not set, set and attached, or set and away.
 export type FolderState = 'none' | 'attached' | 'away';
 
 interface Has {
-  // Whether Astia has scans of it; true unless it says otherwise.
+  // True when Astia has scans of the Volume. The value is true unless Astia
+  // says otherwise.
   digitized: boolean;
   onDisk: VolumeOnDisk;
   download: DownloadStatus | null;
   offloaded: { images: number; bytes: number } | null;
 }
 
-// An Offloaded Volume's download brings it back from the Offload folder
-// first, which waits for the folder; with none set since, it's only
-// downloaded.
+// The download of an Offloaded Volume first brings it back from the Offload
+// folder, so it waits for the folder. When no folder is set any more, the step
+// is a plain download.
 function bringingBack(folder: FolderState): StorageSteps['move'] {
   if (folder === 'away') return null;
   return folder === 'attached' ? 'bringBack' : 'start';
 }
 
-// Stopped while it's on its way; none for one with no scans; an
-// Offloaded one brought back first; else downloaded until it's whole, unless
-// Astia has re-scanned it, when only switching to the new filming goes on.
+// The download step. A download in progress can stop. A Volume with no scans
+// has no step. An Offloaded Volume comes back first. Other Volumes download
+// until they are whole. But when Astia scanned the Volume again, the only next
+// step is a switch to the new filming.
 function downloadStep(
   { digitized, onDisk, download, offloaded }: Has,
   folder: FolderState
@@ -44,9 +46,9 @@ function downloadStep(
   return 'start';
 }
 
-// The download's step; with none, a whole Volume on disk is offloaded into
-// the Offload folder, attached. Downloading, bringing back and offloading
-// never go together, so they're one button.
+// The `move` step. It is the download step. When there is none, a whole Volume
+// on disk can go into the attached Offload folder. Download, bring back and
+// offload never occur together, so one button holds them.
 function moveStep(has: Has, folder: FolderState): StorageSteps['move'] {
   const download = downloadStep(has, folder);
   if (download !== null) return download;
@@ -59,9 +61,9 @@ function moveStep(has: Has, folder: FolderState): StorageSteps['move'] {
   return offloads ? 'offload' : null;
 }
 
-// All of it removed, from disk and from the Offload folder, whether it's
-// Offloaded or not; nothing while the folder's away, as what it keeps there
-// can't go.
+// The `trash` step. It removes all of the Volume from disk and from the Offload
+// folder, Offloaded or not. There is no step while the folder is away, because
+// the files there cannot go.
 function trashStep(
   { onDisk }: Has,
   folder: FolderState

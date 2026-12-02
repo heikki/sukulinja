@@ -1,5 +1,5 @@
-// Conversions and Discards, saved through a dataset's Scans: what resolution
-// then reads, and what the dataset's citations hold.
+// Tests Conversions and Discards through the Scans of a dataset. The tests
+// check what resolution then reads, and what the citations of the dataset hold.
 
 import type { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -25,7 +25,7 @@ import {
 } from './test-pins';
 
 let dir = '';
-// The dataset citing CITED, and the parish its Scans read.
+// The dataset that cites CITED, and the parish that its Scans read.
 let cited: Database = citing([]);
 let parish = pinsParish();
 
@@ -128,7 +128,8 @@ test('a Conversion is written into every citation of the record, which then cite
       'SELECT page, link_image, link_box_left, link_by FROM citations ORDER BY id'
     )
     .all();
-  // Each keeps its own page, the reference's (ADR-0039).
+  // Each citation keeps its own page, which is the page of the reference
+  // (ADR-0039).
   const byHand = { link_image: 11, link_box_left: 100, link_by: 'hand' };
   expect(rows).toEqual([
     { page: ref(150).url, ...byHand },
@@ -141,7 +142,7 @@ test('a Conversion is written into every citation of the record, which then cite
       link_by: null
     }
   ]);
-  // Every reference citing the record has the Link.
+  // Every reference that cites the record has the Link.
   const { references } = await scans.snapshot();
   expect(Object.keys(references).sort()).toEqual(
     [ref(150).url, `${ref(150).url}&lang=fi`].sort()
@@ -190,7 +191,7 @@ test('a Match keeps its page, and a Conversion too', async () => {
 test('a Conversion of a page in a linked Volume saves a hand Page pin and Record pin', async () => {
   const scans = open();
   await convertAt(scans, ref(150, 21), at('a', 11));
-  // Marking page 21 again moves it rather than adding a second claim.
+  // A second mark of page 21 moves the page. It does not add a second pin.
   await convertAt(scans, ref(150, 21), at('a', 12));
 
   const a = (await scans.snapshot()).volumes.a!;
@@ -351,7 +352,7 @@ test('a Discard finds no Box elsewhere', async () => {
 test('a Citation converted from a reference is no pin, and no Conversion writes to it', async () => {
   const two = citing([ref(150).url, ref(160).url], join(dir, 'two.sqlite'));
   await convertAt(open(two), ref(150, 21), { ...at('a', 11), box: BOX });
-  // Converted (ADR-0016): it cites an Entry.
+  // The reference is converted (ADR-0016), so it cites an Entry.
   two.run(
     `INSERT INTO entries (id, volume_id, volume, image, file_id, box_left,
        box_top, box_width, box_height)

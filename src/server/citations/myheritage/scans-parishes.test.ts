@@ -1,5 +1,5 @@
-// A reference resolved in the archive its parish's spelling links into,
-// once the app is told which that is.
+// Tests that a reference resolves in the archive that the spelling of its
+// parish links to, after a person gives that archive.
 
 import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
