@@ -67,6 +67,8 @@ function opened(here: TreeView, slug: string) {
 
 export const otherDatasets = readOperation<Record<string, never>>({
   name: 'other_datasets',
+  // The API takes no more strict tools (MAX_STRICT).
+  strict: false,
   description:
     "Lists the app's other datasets (trees), by slug and name, for reading people from one with missing_people and other_person.",
   input: {
@@ -86,6 +88,8 @@ interface Missing {
 
 export const missingPeople = readOperation<Missing>({
   name: 'missing_people',
+  // The API takes no more strict tools (MAX_STRICT).
+  strict: false,
   description: `The people of another dataset that this tree lacks, ${PAGE} at a time from \`offset\`, with how many in all. A person with the same UID in both (both datasets made from one export that gives UIDs, as MyHeritage's does) isn't listed; each relative listed says who they are here (\`here\`), or null for no twin. A person added by hand has no twin by UID, so each listed one comes with \`likelyHere\`: people here with the same name and births at most ${NEAR_YEARS} years apart. Judge from those, and from other_person and person, whether they are here already. People who may be living are left out and only counted.`,
   input: {
     type: 'object',
@@ -135,6 +139,8 @@ interface Other {
 
 export const otherPerson = readOperation<Other>({
   name: 'other_person',
+  // The API takes no more strict tools (MAX_STRICT).
+  strict: false,
   description:
     "One person of another dataset by their id there: their sex, their own facts and their marriages' (with each one's kind, tag, and its date, place, address, value and type as the app's form takes them), and their parents, spouses and children, each with who they are here by UID (`here`, null for no twin). Sources aren't given.",
   input: {

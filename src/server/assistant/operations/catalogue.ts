@@ -61,6 +61,10 @@ export function batchOf(name: string) {
   return op?.many === undefined ? null : op;
 }
 
+// The API refuses more strict tools than this: their grammar grows too
+// large (tried 2026-12-02). A new tool past it is not strict.
+export const MAX_STRICT = 16;
+
 // Most changes one batch may hold, so one answer's tool input stays a
 // size Claude writes reliably.
 export const MAX_BATCH = 200;
@@ -139,11 +143,17 @@ export function toolsOf(
   shows: readonly AnyShowOperation[] = []
 ): Anthropic.Beta.BetaTool[] {
   return [
-    ...[...reads, ...shows].map((op) => ({
+    ...reads.map((op) => ({
       name: op.name,
       description: op.description,
       input_schema: op.input,
-      strict: true
+      ...(op.strict === false ? {} : { strict: true as const })
+    })),
+    ...shows.map((op) => ({
+      name: op.name,
+      description: op.description,
+      input_schema: op.input,
+      strict: true as const
     })),
     ...writes.map((op) => ({
       name: op.name,

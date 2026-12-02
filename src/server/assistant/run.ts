@@ -228,6 +228,8 @@ async function answerTool(
       return propose({ view, proposal }, write, call, tell);
     }
     if (op === null) return result(call, `No tool named ${call.name}.`, true);
+    const wrong = op.strict === false ? misfit(op.input, call.input) : null;
+    if (wrong !== null) return result(call, `Not run: ${wrong}.`, true);
     const input = call.input as never;
     tell({ type: 'reading', label: op.label(input) });
     return result(call, JSON.stringify(await op.run(view, input)));

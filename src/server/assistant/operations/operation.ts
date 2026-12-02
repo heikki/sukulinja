@@ -29,6 +29,8 @@ export interface ReadOperation<Input = Record<string, unknown>> {
   label: (input: Input) => string;
   // Its answer, as JSON for Claude.
   run: (view: TreeView, input: Input) => unknown;
+  // False makes its tool not strict, as for a write.
+  strict?: false;
 }
 
 // What a write operation proposes: one of the app's dataset operations, by

@@ -11,6 +11,7 @@ import { importGedcom } from '../../import/gedcom';
 import { LEFT_OUT, openTreeView } from '../tree-view';
 import type { OnScreen } from '../tree-view';
 import {
+  MAX_STRICT,
   operationNamed,
   READ_OPERATIONS,
   SHOW_OPERATIONS,
@@ -180,7 +181,7 @@ test('reads Reminders and Changes', async () => {
   expect(await run('changes', { limit: 5 })).toEqual([]);
 });
 
-test('every operation is a tool with a closed input, strict but for batches and add_relative', () => {
+test('every operation is a tool with a closed input, strict but for batches', () => {
   const tools = toolsOf(READ_OPERATIONS, WRITE_OPERATIONS, SHOW_OPERATIONS);
   expect(tools.map((t) => t.name)).toEqual([
     'find_persons',
@@ -209,10 +210,14 @@ test('every operation is a tool with a closed input, strict but for batches and 
     'withdraw_proposal_item'
   ]);
   for (const t of tools) {
-    const loose = t.name.endsWith('_many') || t.name === 'add_relative';
-    expect(t.strict).toBe(loose ? undefined : true);
+    expect([true, undefined]).toContain(t.strict);
+    if (t.name.endsWith('_many')) expect(t.strict).toBeUndefined();
     expect(t.input_schema.additionalProperties).toBe(false);
   }
+  // The API refuses more strict tools than MAX_STRICT.
+  expect(tools.filter((t) => t.strict === true).length).toBeLessThanOrEqual(
+    MAX_STRICT
+  );
   // Each write says why, for the person to read.
   for (const t of tools.slice(11, -1)) {
     expect(t.input_schema.required).toContain('reason');
