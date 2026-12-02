@@ -1,17 +1,17 @@
 # Triage Labels
 
-The skills speak in terms of five canonical triage roles. This file maps those roles to the actual label strings used in this repo's issue tracker.
+The skills use five canonical triage roles. This file maps those roles to the label strings of the issue tracker of this repo.
 
-| Label in mattpocock/skills | Label in our tracker | Meaning                                  |
-| -------------------------- | -------------------- | ---------------------------------------- |
-| `needs-triage`             | `needs-triage`       | Maintainer needs to evaluate this issue  |
-| `needs-info`               | `needs-info`         | Waiting on reporter for more information |
-| `ready-for-agent`          | `ready-for-agent`    | Fully specified, ready for an AFK agent  |
-| `ready-for-human`          | `ready-for-human`    | Requires human implementation            |
-| `wontfix`                  | `wontfix`            | Will not be actioned                     |
+| Label in mattpocock/skills | Label in our tracker | Meaning                                       |
+| -------------------------- | -------------------- | --------------------------------------------- |
+| `needs-triage`             | `needs-triage`       | The maintainer must evaluate this issue       |
+| `needs-info`               | `needs-info`         | The issue waits for more data from the author |
+| `ready-for-agent`          | `ready-for-agent`    | Fully specified, and ready for an AFK agent   |
+| `ready-for-human`          | `ready-for-human`    | A human must do the work                      |
+| `wontfix`                  | `wontfix`            | Nobody will do this                           |
 
-When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
+When a skill names a role (for example, "apply the AFK-ready triage label"), use the label string for it from this table.
 
-For the local-markdown tracker, "apply a label" means: set the `Status:` line near the top of the issue file to the label string from the right-hand column.
+In the local-markdown tracker, "apply a label" means: set the `Status:` line near the top of the issue file to the label string from the right column.
 
-Edit the right-hand column to match whatever vocabulary you actually use.
+Change the right column to match the words that you really use.

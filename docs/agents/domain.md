@@ -1,14 +1,14 @@
 # Domain Docs
 
-How the engineering skills should consume this repo's domain documentation when exploring the codebase.
+This file tells the engineering skills how to use the domain documentation of this repo when they explore the codebase.
 
-## Before exploring, read these
+## Read these before you explore
 
 - **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`GLOSSARY-MAP.md`** at the repo root, if it exists. It points to one `GLOSSARY.md` for each context. Read each one that is relevant to the topic.
+- **`docs/adr/`**: read the ADRs about the area of your work. In multi-context repos, also look in `src/<context>/docs/adr/` for decisions of one context.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If one of these files does not exist, **continue without a message**. Do not report that it is missing, and do not suggest that you make it first. The `/domain-modeling` skill (through `/grill-with-docs` and `/improve-codebase-architecture`) makes them when a term or a decision becomes clear.
 
 ## File structure
 
@@ -23,7 +23,7 @@ Single-context repo (most repos):
 └── src/
 ```
 
-Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
+Multi-context repo (with `GLOSSARY-MAP.md` at the root):
 
 ```
 /
@@ -38,16 +38,16 @@ Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
         └── docs/adr/
 ```
 
-This repo is **multi-context**: `GLOSSARY-MAP.md` at the root points at each context's `GLOSSARY.md` (Chart in `src/client/components/tree-view/`, Citations in `src/server/citations/`). All ADRs stay in `docs/adr/` at the root.
+This repo is **multi-context**. `GLOSSARY-MAP.md` at the root points to the `GLOSSARY.md` of each context. All ADRs stay in `docs/adr/` at the root.
 
-## Use the glossary's vocabulary
+## Use the terms of the glossary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis or a test name), use the term as `GLOSSARY.md` defines it. Do not use a synonym that the glossary tells you to avoid.
 
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+When the concept that you need is not in the glossary yet, this is a signal. Either you invent words that the project does not use (think again), or there is a real gap (record it for `/domain-modeling`).
 
-## Flag ADR conflicts
+## Report ADR conflicts
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+When your output contradicts an existing ADR, say so clearly. Do not override it silently:
 
 > _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
