@@ -2,41 +2,44 @@ Status: accepted (2026-11-14)
 
 # An Entry is one Box, cited by everyone it names
 
-_Amended by ADR-0030: the `rejections` table is gone (schema 10)._
+_ADR-0030 amends this ADR: the `rejections` table is gone (schema 10)._
 
-_Amended by ADR-0033: an Entry keeps its own dates and place, its kind chosen in its Entry pane, not told by its Book._
+_ADR-0033 amends this ADR: an Entry keeps its own dates and place. The person chooses its kind in its Entry pane. Its Book does not set it._
 
-_Amended by ADR-0037: the owner's Role and the Entry's kind stay as saved; changing them saves a new Entry._
+_ADR-0037 amends this ADR: the Role of the owner and the kind of the Entry stay as saved. A change to them saves a new Entry._
 
-A baptism names the child, the parents and the godparents, but the app keeps no **Entry** of its own: each person's Citation holds the Image, the Box and the text. A Mark writes the same Box into every citation of the record, and the Scan viewer's _New citation for…_ makes each person draw the entry again, with its Role picked from a row of buttons in the foot bar. Heikki (2026-11-13) found both wrong: one entry should be one Box. This is the plan of `.scratch/citation-practices/entries.md`, taken now for the app's own Citations only, with the GEDCOM findings of `.scratch/citation-practices/citation-reuse.md`.
+A baptism names the child, the parents and the godparents. But the app keeps no **Entry** of its own. The Citation of each person holds the Image, the Box and the text. A Mark writes the same Box into each citation of the record. _New citation for…_ in the Scan viewer makes each person draw the entry again, and choose its Role from a row of buttons in the bottom bar. Heikki (2026-11-13) found both wrong: one entry should be one Box. This is the plan of `.scratch/citation-practices/entries.md`, now only for the Citations of the app, with the GEDCOM findings of `.scratch/citation-practices/citation-reuse.md`.
 
-- **An Entry has a row of its own**, `entries`: the Volume's source, the Volume, the Image and its file id, the **Box**, the **Event** its Book records, and its **Transcription**. One row, however many cite it.
-- **A Citation of an Entry is a person's reference to it:** `citations.entry_id`, with what is the person's own: their **Role**, quality, date, notes, the original page and the sort order. Its `source_id`, `page`, `event`, `text` and `link_*` are left empty; reading it fills them from the Entry, so a `CitationRow` reads as it does now.
-- **Only the app's Citations of an Image cite an Entry:** those made in the Scan viewer and those converted from a reference (ADR-0016). A Church-book reference, Marked at the Image or the Volume, Matched or estimated, keeps its `link_*` columns as now, until `citations/myheritage/` goes. So nothing the folder writes changes; its Conversion makes one Entry for every citation of the record, and its Record pins read converted Citations through the Entry.
-- **The Entry is changed once for all of them:** moving its Box, retyping its Transcription or switching it to a new filming. Removing a person removes their Citation, with its support; removing the last removes the Entry. _Delete entry_ removes all of them.
-- **An Entry is edited as a whole, all or nothing:** its Box, its Transcription and who it names in which Role, in one go. It's checked as it would be after: its Book's Roles, no one named twice, no one it names with another Citation linking its Image, and its Box citable there. One part refused refuses all of it, and one naming no one is refused; _Delete entry_ is the way to remove it. Retyping its Transcription from _Sources_, naming someone from its Box's menu and deleting a person's Citation of it from _Sources_ are edits of the Entry too.
-- **Moving an Entry's Box isn't a Mark:** a Mark places a Church-book reference, and none cites an Entry.
-- **A Role changed keeps the person's Citation**, with its quality, notes and support; the support the new Role plainly gives is added, and none is taken back.
-- **Support stays the Citation's** (ADR-0022): a baptism supports the child's Christening, else Birth, never the parents'. `entryFact` reads the Event from the Entry and the Role from the Citation.
-- **Making an Entry names everyone in it at once:** the Box is drawn once, and beside it the people are picked by Role, the child's parents offered from the tree. A person is added to an Entry later from its Box's menu.
-- **Each Citation made, removed or moved is a Change** on it, as now; a Box moved or a Transcription retyped is one on each of its Citations, and a Role changed one on that person's.
-- **GEDCOM stays as it is** (lumping): the Volume is the source, and each Citation of an Entry is written whole under its person, with `PAGE`, `DATA`/`TEXT`, `EVEN`, `ROLE`, `OBJE` + `CROP`. The import makes one Entry of the app's Citations with the same source, Image file, `CROP`, `EVEN` and text. Other programs read ordinary GEDCOM, and the round trip (ADR-0013) gives the same Entries back.
-- **The migration** makes one Entry of the app's Citations of an Image with the same source, Image file and Event whose Boxes mostly overlap (60 %): Marked by hand or converted, never a Match nobody confirmed, whose Box is the vision pass's. The first keeps its Box and words; a Citation whose words differ keeps its own, as a converted reference's name its person (schema 7). No action merges Entries later: one is deleted and its person added to the other.
+- **An Entry has its own row**, `entries`. The row holds the source of the Volume, the Volume, the Image and its file id, the **Box**, the **Event** that its Book records, and its **Transcription**. There is one row, however many Citations cite it.
+- **A Citation of an Entry is the reference of a person to it:** `citations.entry_id`. It holds what belongs to the person: the **Role**, quality, date, notes, the original page and the sort order. Its `source_id`, `page`, `event`, `text` and `link_*` stay empty. When the app reads it, it fills them from the Entry. So a `CitationRow` reads as it does now.
+- **Only the Citations of an Image that the app made cite an Entry.** These are the Citations made in the Scan viewer and those converted from a reference (ADR-0016). A Church-book reference keeps its `link_*` columns as now, until `citations/myheritage/` goes. This applies when it has a Mark at the Image or the Volume, a Match or an estimate. So nothing that the folder writes changes. Its Conversion makes one Entry for each citation of the record. Its Record pins read converted Citations through the Entry.
+- **One change to the Entry applies to all of them.** This is a move of its Box, a new Transcription, or a switch to a new filming. When the person removes a person, the app removes the Citation of that person, with its support. When the person removes the last person, the app removes the Entry. _Delete entry_ removes all of them.
+- **The person edits an Entry as a whole, all or nothing.** The edit covers its Box, its Transcription, and each named person with a Role, in one step.
+  - The app checks the Entry as it would be after the edit. The Roles must fit its Book. Nobody can be named two times. No named person can have another Citation that links its Image. Its Box must be citable there.
+  - If the app refuses one part, it refuses all of it. It also refuses an Entry that names nobody. _Delete entry_ is the way to remove one.
+  - These are also edits of the Entry: a new Transcription from _Sources_, a new named person from the menu of its Box, and the deletion of the Citation of a person from _Sources_.
+- **A move of the Box of an Entry is not a Mark.** A Mark places a Church-book reference, and no reference cites an Entry.
+- **A changed Role keeps the Citation of the person**, with its quality, notes and support. The app adds the support that the new Role clearly gives, and removes no support.
+- **Support stays on the Citation** (ADR-0022). A baptism supports the Christening of the child, or else the Birth, and never Facts of the parents. `entryFact` reads the Event from the Entry and the Role from the Citation.
+- **The creation of an Entry names each person in it at one time.** The person draws the Box one time. Next to it, the person chooses the people by Role. The app offers the parents of the child from the tree. The menu of its Box adds a person to an Entry later.
+- **Each Citation made, removed or moved is a Change** on it, as now. A moved Box or a new Transcription is one Change on each of its Citations. A changed Role is one Change on the Citation of that person.
+- **GEDCOM stays as it is** (lumping). The Volume is the source. The app writes each Citation of an Entry in full under its person, with `PAGE`, `DATA`/`TEXT`, `EVEN`, `ROLE`, `OBJE` + `CROP`. The import makes one Entry from the Citations of the app with the same source, Image file, `CROP`, `EVEN` and text. Other programs read normal GEDCOM, and the round trip (ADR-0013) gives back the same Entries.
+- **The migration** makes one Entry from the Citations of the app of an Image with the same source, Image file and Event, when their Boxes mostly overlap (60 %). It takes those with a Mark by hand or a conversion. It never takes a Match that nobody confirmed, because the vision pass made its Box. The first Citation keeps its Box and words. A Citation with different words keeps its own words, because a converted reference names its person in them (schema 7). No action merges Entries later. Instead, the person deletes one and adds its person to the other.
 
 ## Considered options
 
-- **Wait until `citations/myheritage/` goes**, as `entries.md` recommended. Rejected: Citations made now, while the references are being Marked, would each be drawn again. Leaving the references out of Entries keeps the folder as it is.
-- **Every reference in an Entry, now.** Rejected: Mark, Match, Discard and the vision pass would be rewritten onto Entries in code that is going.
-- **Each Entry its own GEDCOM `SOUR` record** (splitting), its Transcription the source's `TEXT`, Citations mere pointers. Not now: thousands of sources in other programs' lists, and GEDCOM 7.1 may bring a citation record (FamilySearch/GEDCOM #348). The export can switch later without changing the model.
-- **Merge only identical Boxes and words** (schema 6). Dropped: converted references name their person in their words, so a baptism's Citations stayed apart. Two entries side by side overlap far less than 60 %.
-- **Clearer Role buttons only.** Rejected: the Box would still be drawn once per person.
-- **Edit an Entry part by part:** a Mark of one of its Citations to move the Box, then its words, then each person named or taken out, a request each. Rejected: one refused part leaves the Entry half edited.
-- **A Role changed as its Citation removed and one made anew.** Rejected: the person's quality, notes and support would go with it.
+- **Wait until `citations/myheritage/` goes**, as `entries.md` recommended. Rejected: the person would draw each Citation made now again, while the references get their Marks. When the references stay out of Entries, the folder stays as it is.
+- **Each reference in an Entry, now.** Rejected: Mark, Match, Discard and the vision pass would move onto Entries, in code that will go.
+- **Each Entry as a separate GEDCOM `SOUR` record** (splitting), with its Transcription as the `TEXT` of the source, and Citations only as pointers. Not now: other programs would list thousands of sources, and GEDCOM 7.1 can bring a citation record (FamilySearch/GEDCOM #348). The export can change later without a change to the model.
+- **Merge only identical Boxes and words** (schema 6). Dropped: converted references name their person in their words, so the Citations of a baptism stayed apart. Two adjacent entries overlap much less than 60 %.
+- **Only clearer Role buttons.** Rejected: the person would still draw the Box one time for each person.
+- **Edit an Entry part by part:** a Mark of one of its Citations to move the Box, then its words, then each person named or removed, each with a request. Rejected: when the app refuses one part, the Entry stays half edited.
+- **A changed Role as the removal of its Citation and a new Citation.** Rejected: the quality, notes and support of the person would go with it.
 
 ## Consequences
 
-- A schema change; datasets migrate as they open (ADR-0018).
-- `annotations.ts` stays the one place that knows where an Annotation is stored; it reads a Citation of an Entry through the join.
-- One `citations/entries/` module makes, edits and removes an Entry with its Citations, each in one transaction, and writes their Changes; the Scan viewer saves an edited Entry in one request, by its Entry id.
-- The Scan viewer shows one Box per Entry, and its foot bar holds only the paging and, while a Box is pending, Cancel and Save.
-- When `citations/myheritage/` goes, the `link_*` columns, `link_by = 'vision'` and `rejections` go in one schema change, as ADR-0016 says, leaving the Entry the only place a Box is kept.
+- A schema change: datasets migrate when they open (ADR-0018).
+- `annotations.ts` stays the only place that knows where the app stores an Annotation. It reads a Citation of an Entry through the join.
+- One `citations/entries/` module makes, edits and removes an Entry with its Citations, each in one transaction, and writes their Changes. The Scan viewer saves an edited Entry in one request, by its Entry id.
+- The Scan viewer shows one Box for each Entry. Its bottom bar holds only the paging, and Cancel and Save while a Box is pending.
+- When `citations/myheritage/` goes, the `link_*` columns, `link_by = 'vision'` and `rejections` go in one schema change, as ADR-0016 says. Then the Entry is the only place that keeps a Box.
