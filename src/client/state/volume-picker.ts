@@ -11,7 +11,8 @@ import type {
 
 import type { Readable } from './selected';
 
-// The state of one open of the Volume picker. The picker makes it at each open.
+// The state of the Volume picker. The element makes a new state each time it
+// opens.
 //
 // - `own` holds the parishes of the dataset. `others` holds the other parishes
 //   of the install.
@@ -19,7 +20,7 @@ import type { Readable } from './selected';
 // - `fits` holds the Expected entries of one person with the Volumes that fit
 //   them. `referenceFits` holds the Volumes that the reference of a source fits.
 //
-// An add, a parish add and a parish removal throw ApiError for a refusal.
+// `list`, `addParish` and `removeParish` throw ApiError for a refusal.
 export interface VolumePicker {
   // It is null until known, and 'failed' when not known.
   own: Readable<ChurchBookArchive[] | 'failed' | null>;
@@ -46,13 +47,14 @@ export interface VolumePickerDeps {
     'archives' | 'bookList' | 'listBook' | 'personBooks' | 'volumeChoices'
   >;
   app: Pick<AppApi, 'parishes' | 'churchBooks' | 'addParish' | 'removeParish'>;
-  // It gets a call after an add changes the Book list.
+  // It gets a call after `list` changes the Book list.
   listed?: () => void;
 }
 
 export interface PickerOpen {
-  // The title of the parish that opens first.
-  archive: string | null;
+  // It gives the title of the parish that opens first. The state reads it after
+  // the parishes come.
+  archive: () => string | null;
   // The Citation whose reference gives the fits.
   citationId: number | null;
 }
@@ -100,7 +102,8 @@ export function openVolumePicker(
     );
     others.set(all.filter((a) => !ids.has(a.archiveId)));
     const parishes = [...(ownGot === 'failed' ? [] : ownGot), ...others.get()];
-    const shownIn = parishes.find((p) => p.title === archive) ?? null;
+    const title = archive();
+    const shownIn = parishes.find((p) => p.title === title) ?? null;
     pick(open ?? parish.get() ?? shownIn ?? parishes[0] ?? null);
   }
 

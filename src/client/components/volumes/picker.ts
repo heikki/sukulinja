@@ -1,4 +1,4 @@
-import { SignalWatcher } from '@lit-labs/signals';
+import { computed, SignalWatcher } from '@lit-labs/signals';
 import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
@@ -35,8 +35,8 @@ export interface VolumeOpen {
 // - On top are the Volumes that fit the Selected person: each of their Expected
 //   entries with the Volumes that it fits.
 // - Then come the Volumes of the parish by series, one series under the other.
-// - An add puts a Volume on the Book list, and the Volumes tab asks for its
-//   view again. Any Volume can open (`open-volume`).
+// - A button puts a Volume on the Book list. Then the picker tells the Volumes
+//   state to load its view again. Any Volume can open (`open-volume`).
 // - A pick of a parish scrolls its Volumes to the top.
 // - Esc, the close button or a press outside send `close`.
 // - From the Scan viewer (`shown`), it opens on the parish and series of the
@@ -65,8 +65,14 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The picker makes it again at each open.
+  // The element makes this state when it first connects.
   private picker!: VolumePicker;
+  private made = false;
+
+  // The lines change only when new fits come.
+  private readonly fitLines = computed(() =>
+    fitLines(this.picker.fits.get()?.found ?? [])
+  );
 
   @state() private finding = false;
 
@@ -79,6 +85,9 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
+    // A connect after a move in the DOM keeps the shown parish.
+    if (this.made) return;
+    this.made = true;
     const { api, app, volumes } = this.state;
     this.picker = openVolumePicker(
       {
@@ -88,7 +97,11 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
           void volumes.load();
         }
       },
-      { archive: this.shown?.archive ?? null, citationId: this.citationId }
+      {
+        // The Scan viewer can give the archive after the element opens.
+        archive: () => this.shown?.archive ?? null,
+        citationId: this.citationId
+      }
     );
   }
 
@@ -102,10 +115,14 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     this.parishSection?.scrollIntoView({ block: 'start' });
   }
 
+  // The update reads the Selected person. The write of the fits waits for a
+  // microtask, because a signal write during the update renders again.
   override willUpdate() {
-    if (this.citationId === null) {
-      this.picker.fitsOf(this.state.selected.id.get());
-    }
+    if (this.citationId !== null) return;
+    const id = this.state.selected.id.get();
+    queueMicrotask(() => {
+      this.picker.fitsOf(id);
+    });
   }
 
   private async addFound(archive: ChurchBookArchive) {
@@ -233,7 +250,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     const fits = this.picker.fits.get();
     if (fits === null) return nothing;
     // Until the fits come, the section says that nothing fits.
-    const lines = fitLines(fits.found ?? []);
+    const lines = this.fitLines.get();
     const name =
       this.state.selected.details.get()?.name ?? 'the Selected person';
     return html`<section class="fits" aria-label="Fits ${name}">

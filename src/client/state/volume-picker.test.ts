@@ -93,7 +93,7 @@ function picker(given: Given = {}, open: Partial<PickerOpen> = {}) {
         listedCalls.push('listed');
       }
     },
-    { archive: null, citationId: null, ...open }
+    { archive: () => null, citationId: null, ...open }
   );
   return { state, app, listedCalls, asked };
 }
@@ -113,7 +113,7 @@ test('the first parish opens with its Volumes', async () => {
 });
 
 test('the parish of the shown Volume opens first', async () => {
-  const { state } = picker({}, { archive: puumala.title });
+  const { state } = picker({}, { archive: () => puumala.title });
   await settle();
   expect(state.parish.get()).toEqual(puumala);
 });
