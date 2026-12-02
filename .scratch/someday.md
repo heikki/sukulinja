@@ -29,3 +29,7 @@ Write the date a Citation was made into the export, as "viitattu 11.11.2026" in 
 ## Hide living people in the export
 
 An export choice that leaves out people who may be living, or writes them as "Living". It matters when a tree goes to MyHeritage or to someone else. The assistant's Living people rule gives the limit. From the citation-practices note, Heikki, 2026-11-11.
+
+## The state of the dataset chooser in a store
+
+Move the list, import, export and confirmed actions of `client/components/app/index.ts` into a store under `client/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
