@@ -13,7 +13,6 @@ import {
   groupByArchive,
   listSummary,
   matches,
-  othersOf,
   volumeCode,
   yearsText
 } from './helpers';
@@ -79,12 +78,6 @@ describe('diskLine', () => {
     expect(diskLine(offloaded(19, 3 * MB))).toBe('Offloaded: 19 Images, 3 MB');
     expect(diskLine(offloaded(0, 0))).toBe('Offloaded');
   });
-});
-
-test("the install's other parishes leave out the dataset's own", () => {
-  const juva = { archiveId: '1', title: 'Juvan seurakunnan arkisto' };
-  const puumala = { archiveId: '2', title: 'Puumalan seurakunnan arkisto' };
-  expect(othersOf([juva], [juva, puumala])).toEqual([puumala]);
 });
 
 function listed(

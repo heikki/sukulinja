@@ -17,7 +17,7 @@ import type { DownloadAction } from './helpers';
 import { renderLeaveDialog } from './leave-dialog';
 import { clearAsk, renderPagesMenu, surveyAsk } from './pages-menu';
 import type { PagesActions, PagesMenu } from './pages-menu';
-import type { BookListEvent, VolumeOpen } from './picker';
+import type { VolumeOpen } from './picker';
 import { renderActs } from './row-acts';
 import type { RowActions } from './row-acts';
 import {
@@ -275,11 +275,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     await this.state.volumes.remove(book.id);
   }
 
-  // The picker changed the Book list, so the tab asks for the view again.
-  private readonly onListed = (_: BookListEvent) => {
-    void this.state.volumes.load();
-  };
-
   private open(volumeId: string, label: string) {
     this.dispatchEvent(
       new CustomEvent('open-volume', { detail: { volumeId, label } })
@@ -440,7 +435,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
   private renderPicker() {
     if (!this.picking) return nothing;
     return html`<sl-volume-picker
-      @book-listed=${this.onListed}
       @open-volume=${(e: CustomEvent<VolumeOpen>) => {
         this.picking = false;
         this.open(e.detail.volumeId, e.detail.label);

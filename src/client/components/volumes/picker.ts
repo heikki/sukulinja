@@ -8,31 +8,20 @@ import { focusRingStyles } from '@/client/focus-ring';
 import { markModal } from '@/client/modals';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { openVolumePicker } from '@/client/state/volume-picker';
+import type { VolumePicker } from '@/client/state/volume-picker';
 import type {
   BookKind,
-  BookSuggestion,
   ChurchBookArchive,
   ChurchBookVolume,
-  ListedBook,
-  SuggestedVolume,
-  VolumeChoice
+  SuggestedVolume
 } from '@/common/types';
 
 import { fitLines } from './fits';
-import type { FitLine } from './fits';
-import {
-  bySeries,
-  othersOf,
-  SERIES,
-  seriesName,
-  volumeCode,
-  yearsText
-} from './helpers';
+import { bySeries, SERIES, seriesName, volumeCode, yearsText } from './helpers';
 import { volumePickerStyles } from './picker-styles';
 
 import '../archive-search';
-
-export type BookListEvent = CustomEvent<ListedBook[]>;
 
 export interface VolumeOpen {
   volumeId: string;
@@ -46,8 +35,8 @@ export interface VolumeOpen {
 // - On top are the Volumes that fit the Selected person: each of their Expected
 //   entries with the Volumes that it fits.
 // - Then come the Volumes of the parish by series, one series under the other.
-// - An add puts a Volume on the Book list, and sends the new list
-//   (`book-listed`). Any Volume can open (`open-volume`).
+// - An add puts a Volume on the Book list, and the Volumes tab asks for its
+//   view again. Any Volume can open (`open-volume`).
 // - A pick of a parish scrolls its Volumes to the top.
 // - Esc, the close button or a press outside send `close`.
 // - From the Scan viewer (`shown`), it opens on the parish and series of the
@@ -67,11 +56,6 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   } | null = null;
   @property({ attribute: false }) citationId: number | null = null;
 
-  @state() private listed = new Set<string>();
-
-  // It is null until known, or without a reference.
-  @state() private referenceFits: VolumeChoice[] | null = null;
-
   @query('dialog') private readonly dialog!: HTMLDialogElement;
   @query('section.parish') private readonly parishSection!: HTMLElement | null;
 
@@ -81,14 +65,10 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  @state() private own: ChurchBookArchive[] | 'failed' | null = null;
-  @state() private others: ChurchBookArchive[] = [];
-  @state() private parish: ChurchBookArchive | null = null;
-  @state() private volumes: ChurchBookVolume[] | 'failed' | null = null;
-  @state() private finding = false;
+  // The picker makes it again at each open.
+  private picker!: VolumePicker;
 
-  // It is null until known, and after a failure.
-  @state() private fits: { personId: number; lines: FitLine[] } | null = null;
+  @state() private finding = false;
 
   private readonly adding = new Asking(this);
 
@@ -99,21 +79,17 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    void this.loadParishes();
-    void this.loadListed();
-    if (this.citationId !== null) void this.loadReferenceFits(this.citationId);
-  }
-
-  private async loadListed() {
-    const books = await this.state.api.bookList().catch(() => []);
-    this.listed = new Set(books.map((b) => b.id));
-  }
-
-  private async loadReferenceFits(citationId: number) {
-    const choices = await this.state.api
-      .volumeChoices({ citationId })
-      .catch(() => null);
-    this.referenceFits = choices?.fits ?? [];
+    const { api, app, volumes } = this.state;
+    this.picker = openVolumePicker(
+      {
+        api,
+        app,
+        listed: () => {
+          void volumes.load();
+        }
+      },
+      { archive: this.shown?.archive ?? null, citationId: this.citationId }
+    );
   }
 
   override firstUpdated() {
@@ -121,81 +97,33 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   }
 
   override updated() {
-    if (!this.scrollToParish || this.volumes === null) return;
+    if (!this.scrollToParish || this.picker.volumes.get() === null) return;
     this.scrollToParish = false;
     this.parishSection?.scrollIntoView({ block: 'start' });
   }
 
   override willUpdate() {
-    if (this.citationId !== null) return;
-    const id = this.state.selected.id.get();
-    if (id !== null && this.fits?.personId !== id) void this.loadFits(id);
-    if (id === null && this.fits !== null) this.fits = null;
-  }
-
-  private async loadFits(personId: number) {
-    this.fits = { personId, lines: [] };
-    const found: BookSuggestion[] = await this.state.api
-      .personBooks({ personId })
-      .catch(() => []);
-    if (this.fits.personId === personId) {
-      this.fits = { personId, lines: fitLines(found) };
+    if (this.citationId === null) {
+      this.picker.fitsOf(this.state.selected.id.get());
     }
-  }
-
-  // The archives of the dataset, then the other archives of the install. The
-  // first opens.
-  private async loadParishes(open: ChurchBookArchive | null = null) {
-    const [own, all] = await Promise.all([
-      this.state.api.archives().catch(() => 'failed' as const),
-      this.state.app.parishes().catch(() => [])
-    ]);
-    this.own = own;
-    this.others = own === 'failed' ? all : othersOf(own, all);
-    const parishes = [...(own === 'failed' ? [] : own), ...this.others];
-    const shownIn =
-      parishes.find((p) => p.title === this.shown?.archive) ?? null;
-    this.pick(open ?? this.parish ?? shownIn ?? parishes[0] ?? null);
-  }
-
-  private pick(parish: ChurchBookArchive | null) {
-    if (parish?.archiveId === this.parish?.archiveId && this.volumes !== null) {
-      return;
-    }
-    this.parish = parish;
-    this.volumes = null;
-    if (parish !== null) void this.loadVolumes(parish);
-  }
-
-  private async loadVolumes(parish: ChurchBookArchive) {
-    const volumes = await this.state.app
-      .churchBooks({ archiveId: parish.archiveId })
-      .catch(() => 'failed' as const);
-    if (this.parish !== parish) return;
-    this.volumes = volumes;
   }
 
   private async addFound(archive: ChurchBookArchive) {
     await this.adding.run(async () => {
-      await this.state.app.addParish({ archiveId: archive.archiveId });
+      await this.picker.addParish(archive);
       this.finding = false;
-      await this.loadParishes(archive);
     });
   }
 
   private async removeParish(parish: ChurchBookArchive) {
     await this.adding.run(async () => {
-      await this.state.app.removeParish({ archiveId: parish.archiveId });
-      this.parish = null;
-      await this.loadParishes();
+      await this.picker.removeParish(parish);
     });
   }
 
   private async list(volumeId: string, archiveId: string) {
     await this.adding.run(async () => {
-      const books = await this.state.api.listBook({ volumeId, archiveId });
-      this.listed = new Set(books.map((b) => b.id));
-      this.dispatchEvent(new CustomEvent('book-listed', { detail: books }));
+      await this.picker.list(volumeId, archiveId);
     });
   }
 
@@ -226,7 +154,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   private renderAdd(volumeId: string, archiveId: string, label: string) {
     // The removal from the list is in the Volumes tab, which shows the
     // Citations of the Volume.
-    if (this.listed.has(volumeId)) {
+    if (this.picker.listed.get().has(volumeId)) {
       return html`<button
         class="ghost act"
         disabled
@@ -261,7 +189,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   }
 
   private renderReferenceFits() {
-    const fits = this.referenceFits;
+    const fits = this.picker.referenceFits.get();
     return html`<section class="fits" aria-label="Fits the reference">
       <h3>Fits the reference</h3>
       ${
@@ -302,16 +230,18 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private renderFits() {
     if (this.citationId !== null) return this.renderReferenceFits();
-    const { fits } = this;
+    const fits = this.picker.fits.get();
     if (fits === null) return nothing;
+    // Until the fits come, the section says that nothing fits.
+    const lines = fitLines(fits.found ?? []);
     const name =
       this.state.selected.details.get()?.name ?? 'the Selected person';
     return html`<section class="fits" aria-label="Fits ${name}">
       <h3>Fits ${name}</h3>
       ${
-        fits.lines.length === 0
+        lines.length === 0
           ? html`<span class="muted">Nothing their Facts date.</span>`
-          : fits.lines.map(
+          : lines.map(
               (line) =>
                 html`<div class="fit">
                   <span class="why">${line.why}</span>
@@ -336,10 +266,10 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   private renderParishButton(p: ChurchBookArchive) {
     return html`<button
       class="parish"
-      aria-current=${p.archiveId === this.parish?.archiveId ? 'true' : 'false'}
+      aria-current=${p.archiveId === this.picker.parish.get()?.archiveId ? 'true' : 'false'}
       @click=${() => {
         this.scrollToParish = true;
-        this.pick(p);
+        this.picker.pick(p);
         this.requestUpdate();
       }}
     >
@@ -348,19 +278,20 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   }
 
   private renderParishes() {
-    const own = Array.isArray(this.own) ? this.own : [];
+    const own = this.picker.own.get();
+    const others = this.picker.others.get();
     return html`<aside aria-label="Parishes">
       ${
-        own.length === 0
+        !Array.isArray(own) || own.length === 0
           ? nothing
           : html`<h3>This tree's</h3>
               ${own.map((p) => this.renderParishButton(p))}`
       }
       ${
-        this.others.length === 0
+        others.length === 0
           ? nothing
           : html`<h3>Other parishes</h3>
-              ${this.others.map((p) => this.renderParishButton(p))}`
+              ${others.map((p) => this.renderParishButton(p))}`
       }
       ${
         this.finding
@@ -391,8 +322,10 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   // Only for another parish of the install, because the sources of this tree
   // cite the parishes of this tree.
   private renderRemove() {
-    const { parish } = this;
-    if (!this.others.some((p) => p.archiveId === parish?.archiveId)) {
+    const parish = this.picker.parish.get();
+    if (
+      !this.picker.others.get().some((p) => p.archiveId === parish?.archiveId)
+    ) {
       return nothing;
     }
     return html`<button
@@ -408,7 +341,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
 
   private renderHead() {
     return html`<div class="head">
-      <span class="title">${this.parish?.title}</span>
+      <span class="title">${this.picker.parish.get()?.title}</span>
       ${this.renderRemove()}
     </div>`;
   }
@@ -429,7 +362,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   }
 
   private renderVolumes() {
-    const { volumes, parish } = this;
+    const volumes = this.picker.volumes.get();
+    const parish = this.picker.parish.get();
     if (parish === null) {
       return html`<p class="muted">Find a parish in Astia to begin.</p>`;
     }
@@ -497,7 +431,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
             }
             <section
               class="parish"
-              aria-label=${this.parish?.title ?? 'Parish'}
+              aria-label=${this.picker.parish.get()?.title ?? 'Parish'}
             >
               ${this.renderHead()} ${this.renderVolumes()}
             </section>

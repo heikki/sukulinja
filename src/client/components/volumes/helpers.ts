@@ -1,7 +1,6 @@
 import { isWhole } from '@/common/storage';
 import type {
   BookKind,
-  ChurchBookArchive,
   ChurchBookVolume,
   DownloadError,
   DownloadStatus,
@@ -67,13 +66,6 @@ function volumeLine(volume: Shown) {
   if (download !== null) return `${downloadLine(download, onDisk)}${size}`;
   if (onDisk.cached === 0) return 'Not on disk';
   return `${ofImages(onDisk)} Images on disk${size}`;
-}
-
-// The parishes of the install that are not in the archives of the dataset, in
-// the order of their add.
-export function othersOf(own: ChurchBookArchive[], all: ChurchBookArchive[]) {
-  const ids = new Set(own.map((a) => a.archiveId));
-  return all.filter((a) => !ids.has(a.archiveId));
 }
 
 // Each church-book series by its short name, in the list order of the books of
