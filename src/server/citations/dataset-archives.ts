@@ -1,15 +1,16 @@
-// The parish archives a dataset's church books are in (ADR-0016): those of
-// the parishes its Church-book references give, most cited first, then
-// those holding the Volumes its Citations of Images cite, which are found
-// among every parish's archive. A Link names its archive from them, and a
-// Volume is cited only from one of them.
+// The parish archives of the church books of a dataset (ADR-0016). First come
+// the archives of the parishes of its Church-book references, the most cited
+// first. Then come the archives that hold the Volumes of its Citations of
+// Images. The module finds those among the archives of every parish. A Link
+// names its archive from this list. A Volume can be cited only from an archive
+// in this list.
 
 import { archiveAmong } from './astia/archives';
 import { AstiaError } from './astia/astia';
 import type { Astia } from './astia/astia';
 import type { Parishes } from './astia/parishes';
 
-// What a dataset's Citations say of the church books they're in.
+// The church-book data of the Citations of a dataset.
 export interface CitedBooks {
   // The parish of each Church-book reference, as read.
   parishes: Array<string | null>;
@@ -18,8 +19,8 @@ export interface CitedBooks {
 }
 
 export function openDatasetArchives(astia: Astia, parishes: Parishes) {
-  // The archive holding a Volume, once found among the parishes as they
-  // were then; a failure isn't kept.
+  // The archive that holds a Volume, from the parishes at the time of the
+  // search. The module does not keep a failure.
   const holders = new Map<string, Promise<string | null>>();
   let holdersAt = parishes.stamp();
 
@@ -37,8 +38,8 @@ export function openDatasetArchives(astia: Astia, parishes: Parishes) {
     return hit;
   }
 
-  // A Volume's archive, if the ranked ones don't hold it: null when they
-  // do, or when no archive can be found for it now.
+  // The archive of a Volume, when the ranked archives do not hold it. The
+  // result is null when they hold it, or when no archive is found for it now.
   async function otherHolder(volumeId: string, ranked: string[]) {
     try {
       if ((await archiveAmong(astia, volumeId, ranked)) !== null) return null;

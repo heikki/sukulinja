@@ -1,7 +1,8 @@
-// Vision Match and the page survey as the Scan viewer asks for them: every
-// estimate on an Image looked for in one question (ADR-0029), a Volume's
-// page survey, and every estimate in a Volume located, its survey first
-// where none of its pages are known (ADR-0032). Each says what it took.
+// Vision Match and the page survey for the Scan viewer. One question looks for
+// every estimate on an Image (ADR-0029). The page survey reads the page numbers
+// of a Volume. A locate finds every estimate in a Volume (ADR-0032). When no
+// page of the Volume is known, the survey comes first. Each step gives its
+// cost.
 
 import { estimatesByImage } from '@/common/estimates';
 import type { BoxAt } from '@/common/operations';
@@ -26,8 +27,8 @@ import {
 import type { ClaudeReader, Region, Scan } from './myheritage';
 import type { VolumeFacts } from './volume-facts';
 
-// The vision model `model`, reading the Images `image` gives, with what it
-// has spent; it throws a Refusal when it can't be asked.
+// The vision model `model`, which reads the Images from `image` and tells its
+// spend. It throws a Refusal when the app cannot use it.
 export type VisionReaders = (
   model: string,
   image: (at: ImageRef, region?: Region | null) => Promise<Scan>
@@ -41,8 +42,8 @@ export type SpendingReader = Pick<
 const NO_VISION = 'Vision Match is not set up.';
 const NO_KEY = 'Vision Match needs an Anthropic API key. Add one in Settings.';
 
-// Claude reading the scans with the key `key` gives, or the environment's
-// credentials when it gives null for the key; refused when it gives null.
+// Claude reads the scans with the key from `key`. When `key` gives null, Claude
+// uses the credentials of the environment. Without those, the app refuses.
 export function claudeVision(
   key: () => Promise<{ apiKey: string | null } | null>
 ): VisionReaders {
@@ -54,15 +55,15 @@ export function claudeVision(
   };
 }
 
-// A model or a scan failing is refused, in its own words, for the Scan
-// viewer to show; Astia failing is refused as everywhere else.
+// A failure of a model or a scan gives a refusal in its own words, for the Scan
+// viewer. An Astia failure gives the usual refusal.
 function failedWith(err: unknown): never {
   if (err instanceof AstiaError || err instanceof Refusal) throw err;
   const words = err instanceof Error ? err.message : String(err);
   throw new Refusal(502, `Vision Match failed: ${words}`);
 }
 
-// The search's spend, over every model it asked.
+// The spend of the search, over every model that it asked.
 function dollarsOf(spend: Record<string, Spend>) {
   return Object.values(spend).reduce<number | null>(
     (sum, s) => (sum === null || s.dollars === null ? null : sum + s.dollars),
@@ -70,7 +71,7 @@ function dollarsOf(spend: Record<string, Spend>) {
   );
 }
 
-// Two searches' costs as one.
+// Adds the costs of two searches.
 function plus(a: VisionTook | null, b: VisionTook): VisionTook {
   if (a === null) return b;
   return {
@@ -87,7 +88,8 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionTook) {
   return { model, readings, cached, dollars, seconds };
 }
 
-// Why a step stopped, in the app's words; anything else thrown is a bug.
+// The reason that a step stopped, in the words of the app. Any other error is a
+// bug.
 function refusalOf(err: unknown) {
   if (err instanceof Refusal) return err.message;
   if (err instanceof AstiaError) return ASTIA_FAILED;
@@ -96,19 +98,20 @@ function refusalOf(err: unknown) {
 }
 
 interface Options {
-  // The vision model; none, and it's refused.
+  // The vision model. Without it, the app refuses.
   readers: VisionReaders | undefined;
-  // The Images it reads, queued so searches don't hammer Astia together.
+  // The Images that it reads. A queue stops the searches from overloading Astia
+  // together.
   image: (at: ImageRef, region?: Region | null) => Promise<Scan>;
-  // Where readings are kept, so none is asked twice.
+  // The folder of the kept readings, so the app asks no question twice.
   readings: string;
-  // The data folder's Volume facts, whose Page pins a survey saves.
+  // The Volume facts of the data folder. A survey saves Page pins in them.
   facts: Pick<VolumeFacts, 'survey' | 'pagesOn'>;
 }
 
 export function openVision({ readers, image, readings, facts }: Options) {
-  // The model's reader, counting the readings asked and those it made: one
-  // may take it two calls.
+  // The reader of the model. It counts the asked readings and the readings that
+  // it made, because one reading can need two calls.
   async function readerFor(model: string, fresh = false) {
     const reader = await readers!(model, image);
     const made = counting(reader);
@@ -129,8 +132,8 @@ export function openVision({ readers, image, readings, facts }: Options) {
     };
   }
 
-  // Looks for the citations' references on the Image `at` in one
-  // question (ADR-0029), with what it took.
+  // Looks for the references of the citations on the Image `at` in one question
+  // (ADR-0029), and gives the cost.
   async function findAllOnImage(
     citations: Citations,
     asked: { citationIds: number[]; at: BoxAt },
@@ -150,10 +153,10 @@ export function openVision({ readers, image, readings, facts }: Options) {
     };
   }
 
-  // Surveys how the Volume numbers its pages (ADR-0032), first where the
-  // dataset's estimates there cite, with what it took. Its Page pins are
-  // the data folder's, for every dataset. A `fresh` one reads every Image
-  // again and replaces the Volume's vision Page pins, to try it.
+  // Surveys the page numbering of the Volume (ADR-0032), and gives the cost. It
+  // starts where the estimates of the dataset cite. Its Page pins belong to the
+  // data folder, for every dataset. A `fresh` survey reads every Image again
+  // and replaces the vision Page pins of the Volume, as a test.
   async function surveyPages(
     citations: Citations,
     asked: { volumeId: string; volume: string; fresh: boolean },
@@ -181,11 +184,11 @@ export function openVision({ readers, image, readings, facts }: Options) {
     return { pinned: surveyed.pinned, settled: surveyed.settled, ...took() };
   }
 
-  // Locates every estimate in the Volume, `volume` by its label: its page
-  // survey first where none of its pages are read or set (Heikki,
-  // 2026-11-16), its estimates then counted anew from it, then each
-  // Image's estimates looked for in turn. Says how it goes, and stops
-  // where a step is refused.
+  // Locates every estimate in the Volume. `volume` is its label. When no page
+  // is read or set, the page survey comes first (Heikki, 2026-11-16). Then the
+  // estimates are counted again from the survey. Then the search looks for the
+  // estimates of each Image in turn. It reports its progress, and stops at a
+  // refused step.
   async function* locateVolume(
     citations: Citations,
     asked: { volumeId: string; volume: string },

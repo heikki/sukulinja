@@ -1,6 +1,6 @@
-// A Citation supporting its person's Facts (ADR-0022): adding and taking
-// back support with its Change, none made of itself by a new one, and
-// support going with a spouse who leaves the family.
+// Tests a Citation that supports the Facts of its person (ADR-0022). The tests
+// add and remove support with its Change. A new Citation makes no support by
+// itself. Support goes away when a spouse leaves the family.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -20,7 +20,8 @@ import { createCitations } from './citations';
 import { openImages } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
-// What the Citation supports once set; null when it couldn't be.
+// The supported Facts of the Citation after the set, or null when the set
+// failed.
 function supportsOf(c: { supports: number[] } | { rejected: string } | null) {
   return c === null || 'rejected' in c ? null : c.supports;
 }
@@ -33,9 +34,10 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// Matti (1) and Liisa (2), married in family 1; Juho (3) in no family.
-// Matti has a Birth (1) and a Christening (2), the marriage is Fact 3,
-// Juho's Birth Fact 4. Each has a Citation of their own, by their id.
+// Matti (1) and Liisa (2) are married in family 1. Juho (3) is in no family.
+// Matti has a Birth (1) and a Christening (2). The marriage is Fact 3. The
+// Birth of Juho is Fact 4. Each person has a Citation with the same id as the
+// person.
 function dataset() {
   const db = openDb(join(dir, 'db.sqlite'));
   db.run(`INSERT INTO persons (id, xref) VALUES (1, '@I1@'), (2, '@I2@'),
@@ -69,7 +71,7 @@ test('a Citation supports Facts of its person, with a Change for each', () => {
   const { citations, changes } = dataset();
   expect(supportsOf(citations.support(1, 1, true))).toEqual([1]);
   expect(supportsOf(citations.support(1, 2, true))).toEqual([1, 2]);
-  // Again changes nothing, and writes no Change.
+  // The same set again changes nothing and writes no Change.
   expect(supportsOf(citations.support(1, 2, true))).toEqual([1, 2]);
   expect(supportsOf(citations.support(1, 1, false))).toEqual([2]);
   expect(citations.ofPerson(1).map((c) => c.supports)).toEqual([[2]]);

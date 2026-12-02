@@ -57,7 +57,7 @@ test("expects a life's entries in its order, from its Facts", () => {
       of: 'life',
       years: { from: 1796, to: 1850 },
       estimated: false,
-      // Where they lived first.
+      // The first places of residence.
       places: [
         'Koikkala, Sääminki, Suomi',
         'Juva, Suomi',

@@ -7,23 +7,24 @@ import type { EntryEdit } from './entries';
 import { plainText } from './text';
 
 interface RetextDeps {
-  // Edits an Entry, for everyone citing it.
+  // Edits an Entry for all its Citations.
   editEntry: (
     entryId: number,
     edit: EntryEdit
   ) => Promise<object | { rejected: string } | null>;
-  // One of a person's Citations, with whose it is.
+  // One Citation of a person, with its person.
   ofId: (
     citationId: number
   ) => { personId: number; citation: CitationRow } | null;
-  // What the Citation cites, in words.
+  // The cited data of the Citation, in words.
   citedText: (c: CitationRow) => string | null;
   changed: (change: NewChange) => void;
 }
 
-// Puts what a person's Citation says, its text: the Entry's when it cites
-// one, as an edit of it (ADR-0026), else its own, with a Change. What it
-// says now; null when there's no such Citation of a person.
+// Writes the text of the Citation of a person. For a Citation of an Entry, it
+// edits the Entry (ADR-0026). Else it writes the text of the Citation, with a
+// Change. The result is the new text, or null when no person has such a
+// Citation.
 export function createRetext(db: Database, deps: RetextDeps) {
   const entryOf = db.prepare<{ entryId: number | null }, [number]>(
     `SELECT entry_id AS entryId FROM citations

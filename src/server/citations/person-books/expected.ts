@@ -1,11 +1,12 @@
-// A person's Expected entries: which kinds of church book should hold
-// them, in which years, by what their Facts say. Read from the Facts
-// alone; where the Books are is `fits.ts`'s.
+// The Expected entries of a person: the kinds of church book that should hold
+// them, and the years. The module reads only the Facts. `fits.ts` finds the
+// Books.
 
 import { dateSpan } from '@/common/dates';
 import type { ExpectedEntry, FactRow, Years } from '@/common/types';
 
-// How long a child is in the lastenkirjat: until confirmation, around 15.
+// The years that a child is in the lastenkirjat: until confirmation, at about
+// 15.
 const CHILDHOOD_YEARS = 15;
 
 const BIRTH = ['BIRT'];
@@ -13,13 +14,13 @@ const BAPTISM = ['CHR', 'BAPM'];
 const DEATH = ['DEAT'];
 const BURIAL = ['BURI', 'CREM'];
 
-// The year of a day as dateSpan numbers it; null for an open end.
+// The year of a day number from dateSpan. The result is null for an open end.
 function yearOfDay(day: number) {
   return Number.isFinite(day) ? Math.floor(day / 10000) : null;
 }
 
-// The years a GEDCOM date can be in; one side's year for a date only
-// bounded on one side ("BEF 1761"); null when it can't be read.
+// The possible years of a GEDCOM date. A date with one bound ("BEF 1761") gives
+// the year of that bound. The result is null when the date cannot be read.
 export function yearsOf(date: string | null): Years | null {
   const span = date === null ? null : dateSpan(date);
   if (span === null) return null;
@@ -51,7 +52,7 @@ function firstOf(all: Dated[], ...tags: string[][]) {
   return null;
 }
 
-// The places, once each, as written, those of `first` first.
+// The places as written, each one time. The places of `first` come first.
 function placesOf(first: FactRow[], rest: FactRow[] = []) {
   const all = [...first, ...rest].flatMap((f) =>
     f.place === null || f.place.trim() === '' ? [] : [f.place.trim()]
@@ -63,7 +64,7 @@ function overlaps(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 
-// Where the person lived in the years: their residences then.
+// The places where the person lived in the years: the residences in that time.
 function residencesIn(all: Dated[], years: Years) {
   return all
     .filter((d) => d.fact.tag === 'RESI' && overlaps(d.years, years))
@@ -102,9 +103,10 @@ function childhood(all: Dated[], birth: Dated | null): ExpectedEntry[] {
   ];
 }
 
-// From birth to death; failing either, from or to the furthest year any
-// Fact gives. Looked for broadly rather than missed: from birth, not
-// confirmation, and with no death at least through childhood.
+// The years from birth to death. When one is missing, the span goes to the
+// furthest year of any Fact. The span is wide so that no book is missed. It
+// starts at birth, not at confirmation. With no death, it goes at least through
+// childhood.
 function life(
   all: Dated[],
   birth: Dated | null,
@@ -160,9 +162,9 @@ function burial(all: Dated[]): ExpectedEntry[] {
   ];
 }
 
-// The person's Expected entries, in the order of their life: baptism,
-// childhood, life, each marriage, burial. Facts with no date that can be
-// read say nothing of when.
+// The Expected entries of the person, in the order of their life: baptism,
+// childhood, life, each marriage, burial. A Fact with no readable date gives no
+// years.
 export function expectedEntries(facts: FactRow[]): ExpectedEntry[] {
   const all = dated(facts);
   const birth = firstOf(all, BIRTH, BAPTISM);

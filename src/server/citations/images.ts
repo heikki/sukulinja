@@ -1,7 +1,7 @@
-// What citing an Image of a Volume needs, whatever the Citation: whether
-// the Volume is in the tree's church books, whether Astia has re-scanned
-// it, the Image's file, whether a Box lies on the Image, and whether this
-// computer keeps the Image of an offloaded Volume.
+// The checks for every Citation of an Image of a Volume. Is the Volume in the
+// church books of the tree? Did Astia scan it again? Which file does the Image
+// have? Is the Box on the Image? Does this computer keep the Image of an
+// offloaded Volume?
 
 import type { Box, Years } from '@/common/types';
 
@@ -12,15 +12,15 @@ import type { Viewport } from './astia/jpeg';
 import type { Parishes } from './astia/parishes';
 import { openDatasetArchives } from './dataset-archives';
 
-// The full-size Image's size in pixels, or null when it can't be told.
+// The size of the full-size Image in pixels, or null when it is not known.
 export type ImageSizeOf = (at: ImageRef) => Promise<Viewport | null>;
 
 export function unknownSize() {
   return Promise.resolve(null);
 }
 
-// A Box in whole pixels, with some width and height, within the Image when
-// its size is known.
+// Gives a Box in whole pixels with a width and height above zero. When the size
+// of the Image is known, the Box stays inside it.
 export function onImage(box: Box, size: Viewport | null) {
   const { left, top, width, height } = box;
   return (
@@ -40,8 +40,8 @@ export const OFF_IMAGE =
 export const OFFLOADED =
   'The volume is offloaded: only its cited images can be cited.';
 
-// Whether this computer keeps the Image: every one of a Volume not
-// offloaded, and those an offloaded one keeps.
+// True when this computer keeps the Image. It keeps every Image of a Volume
+// that is not offloaded, and the kept Images of an offloaded Volume.
 export type ImageKept = (at: ImageRef) => Promise<boolean>;
 
 function everyKept() {
@@ -51,17 +51,17 @@ function everyKept() {
 export const OLD_FILMING =
   'Astia has re-scanned this Volume. It can be changed once switched to the new filming.';
 
-// Whether the Volume's cached list is of a filming Astia has replaced, as
-// a peek found this run or kept from an earlier one: it's read-only until switched, as what's saved on it
-// would be left out then. A re-scan changes every file id, so its first
-// tells.
+// True when the cached list of the Volume is of a filming that Astia replaced.
+// A peek in this run, or a kept result from an earlier run, tells this. The
+// Volume is read-only until the switch, because the switch would leave out new
+// data on it. A new scan changes every file id, so the first file id tells.
 export async function onOldFilming(astia: Astia, volumeId: string) {
   const first = (await astia.volumeImages(volumeId))[0];
   return first !== undefined && (await astia.isGone(volumeId, first));
 }
 
-// The file of the Image `at` names among the Volume's `files`, of the
-// filming its `fileId` is of if given; or why there's none.
+// The file of the Image `at` among the `files` of the Volume. When `fileId` is
+// given, the file is of its filming. Else the result is the reason for no file.
 function fileOf(
   files: string[],
   at: { image: number; fileId?: string }
@@ -77,9 +77,9 @@ function fileOf(
   return { fileId };
 }
 
-// The Images of the Astia given, in the parishes' archives. `sizeOf` tells
-// a Box past its Image's edges, and `kept` an Image an offloaded Volume
-// doesn't keep; without them, none is.
+// The Images of the given Astia, in the archives of the parishes. `sizeOf`
+// finds a Box past the edges of its Image. `kept` finds an Image that an
+// offloaded Volume does not keep. Without them, these checks always pass.
 export function openImages({
   astia,
   parishes,
@@ -92,22 +92,23 @@ export function openImages({
   kept?: ImageKept;
 }) {
   return {
-    // The parish archives a dataset's church books are in, in order.
+    // The parish archives of the church books of a dataset, in order.
     archivesOf: openDatasetArchives(astia, parishes),
 
-    // Every parish's archive, cited or not: where an entry can be cited
-    // from.
+    // The archive of every parish, cited or not. An entry can be cited from
+    // these.
     parishArchives: () => parishes.archives(),
 
-    // Astia's viewer URL for each of the Volume's Images, in order.
+    // The Astia viewer URL for each Image of the Volume, in order.
     async urlsOf(volumeId: string) {
       return await viewerUrls(astia, volumeId);
     },
 
-    // Asks Astia for the archives' titles and Volumes, an archive at a
-    // time, so the app's own requests wait behind one of these at most; a
-    // Volume's Images are asked for once needed. Each answer is kept on
-    // disk. Ends quietly at the first that fails: asked again in use.
+    // Asks Astia for the titles and Volumes of the archives, one archive at a
+    // time. So a request of the app waits behind one of these at most. The app
+    // asks for the Images of a Volume when it needs them. The module keeps each
+    // answer on disk. It stops with no error at the first failure, and the app
+    // asks again in use.
     async warmUp(archiveIds: string[]) {
       try {
         for (const archiveId of archiveIds) {
@@ -118,21 +119,20 @@ export function openImages({
           ]);
         }
       } catch {
-        // Not the app's to answer.
+        // The app does not need to answer this failure.
       }
     },
 
-    // The full-size Image's size in pixels, or null when it can't be told.
     sizeOf,
 
-    // The archive's title in Astia; null when Astia can't say.
+    // The Astia title of the archive, or null when Astia does not give it.
     async titleOf(archiveId: string) {
       return await astia.archiveTitle(archiveId);
     },
 
-    // The title of the archive holding the Volume, as a Link names it,
-    // looked for among the `archives`; null when none holds it or Astia
-    // can't say.
+    // The title of the archive that holds the Volume, as a Link names it. The
+    // function looks among the `archives`. The result is null when none holds
+    // it, or when Astia does not answer.
     async archiveTitleOf(volumeId: string, archives: string[]) {
       try {
         const archive = await archiveAmong(astia, volumeId, archives);
@@ -143,10 +143,11 @@ export function openImages({
       }
     },
 
-    // Where and when the Volume is: the parish of the archive holding it,
-    // by the name the parishes first know it by ("Juva"), and the years
-    // its label gives, looked for among the `archives`; each null when
-    // none holds it, it doesn't say, or Astia can't say.
+    // The place and the years of the Volume. The place is the parish of the
+    // archive that holds it, by the first name of the parish ("Juva"). The
+    // years come from its label. The function looks among the `archives`. Each
+    // value is null when no archive holds it, the label has no years, or Astia
+    // does not answer.
     async volumeWhere(
       volumeId: string,
       archives: string[]
@@ -168,11 +169,11 @@ export function openImages({
       }
     },
 
-    // The label of the Volume an entry is cited in, by its Box on an Image
-    // of the filming `fileId` is of (the one listed now if not given), and
-    // the Image's file id; or why it can't be. The Volume must be in one of
-    // the `archives`, and the Image kept here if the Volume is offloaded.
-    // Every Citation of an Image is checked here, made in the app or
+    // Gives the label of the Volume of a cited entry and the file id of the
+    // Image, or the reason for a refusal. The entry is a Box on an Image of the
+    // filming of `fileId`, or of the current filming. The Volume must be in one
+    // of the `archives`. For an offloaded Volume, this computer must keep the
+    // Image. Every Citation of an Image passes this check, from the app or
     // converted.
     async imageToCite(
       at: { volumeId: string; image: number; fileId?: string; box: Box },
@@ -204,9 +205,9 @@ export function openImages({
       return { volume: volume.label, fileId };
     },
 
-    // Whether the Image's file was replaced by a Re-scan: the Volume's list
-    // kept now gives the Image another file. Asks Astia nothing, so a
-    // Volume whose list isn't kept says no.
+    // True when a Re-scan replaced the file of the Image. Then the kept list of
+    // the Volume gives the Image another file. The function asks Astia nothing,
+    // so the result is false for a Volume with no kept list.
     async replaced(at: { volumeId: string; image: number; fileId: string }) {
       const files = await astia.cachedImages(at.volumeId);
       return files !== null && files[at.image - 1] !== at.fileId;

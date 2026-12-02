@@ -1,8 +1,8 @@
-// A dataset's Book list: the church books it works in, at a glance. Every
-// Volume its Citations link into is on it, and those added by hand
-// (`listed_books`), each with the archive holding it. What of a Volume is
-// on disk, its download and its page numbers are the install's, shared by
-// every dataset; only which Volumes are listed is the dataset's.
+// The Book list of a dataset: the church books of the dataset, in one view. It
+// has every Volume that its Citations link into, and the Volumes that a person
+// added by hand (`listed_books`). Each Volume has its archive. The disk files,
+// the download and the page numbers of a Volume belong to the install, and all
+// datasets share them. Only the list of Volumes belongs to the dataset.
 
 import type { Database } from 'bun:sqlite';
 
@@ -15,22 +15,24 @@ import type {
 import { Refusal } from '../operations';
 
 interface Sources {
-  // The parish archive's Volumes in Astia's order, with what of each is on
-  // disk; with `keep`, only those it keeps.
+  // The Volumes of the parish archive in the Astia order, with the part of each
+  // on disk. With `keep`, only the Volumes that `keep` accepts.
   books: (
     archiveId: string,
     keep?: (volumeId: string) => boolean
   ) => Promise<ChurchBookVolume[]>;
-  // The archive's title in Astia; null when Astia can't say.
+  // The Astia title of the archive, or null when Astia does not give it.
   titleOf: (archiveId: string) => Promise<string | null>;
-  // The archives the dataset's church books are in, most cited first.
+  // The archives with church books of the dataset. The most cited archive is
+  // first.
   archives: () => Promise<ChurchBookArchive[]>;
-  // How many of the dataset's Citations link into each of the archive's
-  // Volumes, by Volume id; one with none left out.
+  // The number of Citations of the dataset that link into each Volume of the
+  // archive, by Volume id. A Volume with no Citations is not in the result.
   countInArchive: (archiveId: string) => Promise<Record<string, number>>;
-  // Changes with the dataset or what its references resolve to.
+  // The stamp changes with the dataset or with the resolution of its
+  // references.
   stamp: () => Promise<string>;
-  // The Volume with what Storage has of it now.
+  // The Volume with the current data of Storage.
   storedNow: (volume: ChurchBookVolume) => Promise<ChurchBookVolume>;
 }
 
@@ -48,8 +50,9 @@ export function openBookList(db: Database, sources: Sources) {
     'DELETE FROM listed_books WHERE volume_id = ?'
   );
 
-  // The archives the list's Volumes are in: the dataset's own, most cited
-  // first, then those only added Volumes are in, as Astia titles them.
+  // The archives of the Volumes on the list. The archives of the dataset come
+  // first, the most cited first. Then come the archives of the added Volumes
+  // only, with their Astia titles.
   async function archivesOfList(added: Array<{ archiveId: string }>) {
     const own = await sources.archives();
     const ids = new Set(own.map((a) => a.archiveId));
@@ -91,20 +94,20 @@ export function openBookList(db: Database, sources: Sources) {
     return lists.flat();
   }
 
-  // The list as last made, made again only once the dataset or what its
-  // references resolve to has changed; what Storage has of each Volume is
-  // read anew each time.
+  // The last list. The module makes it again only after the dataset or the
+  // resolution of its references changes. It reads the Storage data of each
+  // Volume again each time.
   let kept: { stamp: string; list: Promise<ListedBook[]> } | null = null;
 
   const list = {
-    // The Book list: its archives in order, each one's Volumes in Astia's
-    // order. Throws AstiaError when Astia can't say.
+    // The Book list: its archives in order, and the Volumes of each in the
+    // Astia order. The function throws AstiaError when Astia does not answer.
     async all(): Promise<ListedBook[]> {
       const stamp = await sources.stamp();
       if (kept?.stamp !== stamp) {
         const entry = { stamp, list: listAnew() };
         kept = entry;
-        // A failure isn't kept: Astia comes back.
+        // The module does not keep a failure, because Astia comes back.
         entry.list.catch(() => {
           if (kept === entry) kept = null;
         });
@@ -115,8 +118,8 @@ export function openBookList(db: Database, sources: Sources) {
       );
     },
 
-    // Adds the archive's Volume to the list; refused (400) when the archive
-    // holds no such Volume.
+    // Adds a Volume of the archive to the list. The answer is 400 when the
+    // archive has no such Volume.
     async add(volumeId: string, archiveId: string) {
       const volumes = await sources.books(archiveId);
       if (!volumes.some((v) => v.id === volumeId)) {
@@ -128,8 +131,9 @@ export function openBookList(db: Database, sources: Sources) {
       insert.run(volumeId, archiveId);
     },
 
-    // Takes an added Volume off the list; refused for one the dataset's
-    // Citations link into (409), which stays, and for one not added (404).
+    // Removes an added Volume from the list. The answer is 409 for a Volume
+    // that Citations of the dataset link into, and that Volume stays. The
+    // answer is 404 for a Volume that a person did not add.
     async remove(volumeId: string) {
       const row = addedOne.get(volumeId);
       if (row === null) {

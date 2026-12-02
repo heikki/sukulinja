@@ -1,9 +1,12 @@
-// The operations outside any dataset that the Citations answer
-// (common/operations/app.ts): the install's parishes, finding a parish's
-// archive in Astia and choosing one, for a spelling references give or
-// for none; a parish's church books and their downloads, every one with
-// something on this computer, removed from it or offloaded to their cited
-// Images; and Storage, which keeps them.
+// The operations outside a dataset that the Citations answer
+// (common/operations/app.ts):
+//
+// - The parishes of the install. The operations find the Astia archive of a
+//   parish and choose one, for a spelling from references or for no spelling.
+// - The church books of a parish and their downloads, and every Volume with
+//   data on this computer. A Volume can be removed or offloaded to its cited
+//   Images.
+// - Storage, which keeps the Volumes.
 
 import type { AppOperations } from '@/common/operations';
 import { isWhole } from '@/common/storage';
@@ -23,10 +26,11 @@ interface Sources {
   astia: Astia;
   parishes: Parishes;
   storage: StorageVolumes;
-  // The app's folder picker: the folder chosen, or null; none outside the
-  // app.
+  // The folder picker of the app. It gives the chosen folder, or null. It is
+  // not set outside the app.
   chooseFolder?: () => Promise<string | null>;
-  // Told once an offload folder is set, to fill it.
+  // Gets a call after a person sets an offload folder, so that it fills the
+  // folder.
   folderSet?: () => void;
 }
 
@@ -53,8 +57,8 @@ export type SharedOperations = Pick<
   | 'clearOffloadFolder'
 >;
 
-// The offload folder away, or no folder, is refused; anything else thrown
-// is thrown on.
+// A missing offload folder, or no folder, is refused. The function throws any
+// other error again.
 function folderAway(err: unknown): never {
   if (err instanceof FolderAwayError) {
     throw new Refusal(409, "The offload folder's drive isn't attached.");
@@ -70,7 +74,7 @@ export function sharedOperations({
   chooseFolder,
   folderSet
 }: Sources): Handlers<SharedOperations> {
-  // The archive, if it's a parish's in Astia.
+  // The archive, when it is the archive of a parish in Astia.
   async function parishArchive(archiveId: string) {
     const title = await astia.archiveTitle(archiveId);
     if (title === null) {
@@ -102,7 +106,7 @@ export function sharedOperations({
         throw new Refusal(409, 'References in a tree link into this parish.');
       }
     },
-    // Every reference giving the spelling then resolves there.
+    // Then every reference with the spelling resolves in that archive.
     async linkSpelling({ spelling, archiveId }) {
       await parishArchive(archiveId);
       await parishes.link(spelling, archiveId);
@@ -121,9 +125,9 @@ export function sharedOperations({
     async removeVolume({ volumeId }) {
       await storage.remove(volumeId).catch(folderAway);
     },
-    // Only a whole Volume: one partly here is removed instead. With the
-    // folder's drive away, that's why it's refused; one Offloaded already
-    // is offloaded again, as an offload can be re-run.
+    // Offloads only a whole Volume. A Volume that is partly here is removed
+    // instead. When the drive of the folder is missing, the refusal tells that.
+    // An Offloaded Volume is offloaded again, because an offload can run again.
     async offload({ volumeId }) {
       if ((await storage.folder())?.attached === false) {
         folderAway(new FolderAwayError('offload folder away'));
@@ -136,8 +140,8 @@ export function sharedOperations({
     },
     isOffloaded: async ({ volumeId }) =>
       (await storage.of(volumeId)).offloaded !== null,
-    // Asked of one Volume at a time, as what's cited is slow to know; null
-    // when it can't be, as Astia isn't reached.
+    // The app asks for one Volume at a time, because the cited data is slow to
+    // find. The result is null when Astia does not answer.
     offloadFrees: async ({ volumeId }) => await storage.offloadFrees(volumeId),
     storage: async () => await storage.status(),
     async setStorageCap({ cap }) {

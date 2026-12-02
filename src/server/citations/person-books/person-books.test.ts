@@ -8,8 +8,8 @@ import { openPersonBooks } from './index';
 
 const SAAMINKI = '1231967062';
 
-// Juva's two rippikirjat (1790-1796, 1797-1803) and baptisms (1790-1810),
-// and Sääminki's rippikirja and baptisms, one not digitized.
+// The two Juva rippikirjat (1790-1796, 1797-1803) and baptisms (1790-1810).
+// Also the Sääminki rippikirja and baptisms, one of them not digitized.
 const astia = juvaAstia(
   'Juvan seurakunnan arkisto',
   undefined,
@@ -78,7 +78,8 @@ test("finds the Volumes a person's Facts fit, in the parishes their places name"
       near: true
     }
   ]);
-  // A life is looked for wherever they lived, their residences' first.
+  // The search for a life looks in all places of residence. The first
+  // residences come first.
   expect(life?.volumes.map((v) => [v.id, v.near])).toEqual([
     ['saa-1', true],
     ['juva-1', true],

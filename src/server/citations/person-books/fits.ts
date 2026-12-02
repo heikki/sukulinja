@@ -1,13 +1,14 @@
-// Which Volumes an Expected entry may be in: of its kind of Book, in the
-// parishes its places name or, failing those, the person's other ones,
-// covering its years.
+// The Volumes that can hold an Expected entry. They are of its kind of Book and
+// cover its years. They are in the parishes of its places, else in the other
+// parishes of the person.
 
 import type { ExpectedEntry, SuggestedVolume, Years } from '@/common/types';
 
 import type { Volume } from '../astia/astia';
 
-// The parish archives an Expected entry is looked for in: those its own
-// Facts' places name (`near`), then the person's others.
+// The parish archives to search for an Expected entry. First come the archives
+// of the places of its own Facts (`near`), then the other archives of the
+// person.
 export interface WhereToLook {
   near: string[];
   others: string[];
@@ -17,16 +18,16 @@ function overlaps(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 
-// Whether the Volume holds any of the years: by the ranges it holds when
-// its span has gaps.
+// True when the Volume holds one of the years. When its span has gaps, the
+// function uses its ranges.
 export function covers(volume: Volume, years: Years) {
   if (volume.years === null) return false;
   const ranges = volume.parts.length > 0 ? volume.parts : [volume.years];
   return ranges.some((r) => overlaps(r, years));
 }
 
-// The archives to look in: the near ones; failing those, the person's
-// others. A life and a childhood are looked for in both, as people moved.
+// The archives to search: the near archives, else the other archives of the
+// person. A search for a life or a childhood uses both, because people moved.
 export function archivesFor(expected: ExpectedEntry, where: WhereToLook) {
   const others = where.others.filter((a) => !where.near.includes(a));
   const roams = expected.of === 'life' || expected.of === 'childhood';
@@ -36,8 +37,8 @@ export function archivesFor(expected: ExpectedEntry, where: WhereToLook) {
   return roams ? [...near, ...far] : near;
 }
 
-// The archive's digitized Volumes of the Expected entry's kind covering
-// its years, by years.
+// The digitized Volumes of the archive that are of the kind of the Expected
+// entry and cover its years, in the order of years.
 export function fitting(
   expected: ExpectedEntry,
   volumes: Volume[],

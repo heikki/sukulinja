@@ -1,5 +1,5 @@
-// The Citations context, as the rest of the app reaches it: nothing
-// outside this folder imports any other file in it (tests use testing.ts).
+// The entry point of the Citations context for the rest of the app. No file
+// outside this folder imports another file in it. Tests use testing.ts.
 
 import type { Database } from 'bun:sqlite';
 import { join } from 'node:path';
@@ -51,28 +51,30 @@ export { astiaRefused };
 export type { PersonLife } from './person-books';
 
 interface Options {
-  // Astia's answers; by default over HTTP, kept in the data folder.
+  // The Astia client. By default, it uses HTTP and keeps answers in the data
+  // folder.
   astia?: Astia;
-  // The parishes whose church books are found; by default the data
-  // folder's.
+  // The parishes with known church books. By default, these are the parishes of
+  // the data folder.
   parishes?: Parishes;
-  // The datasets whose Conversions a re-scan of a Volume has to keep.
+  // The datasets with Conversions that a new scan of a Volume must keep.
   datasets: () => Promise<Database[]>;
-  // Told of each change made to a dataset through its Citations.
+  // Gets each change that the Citations make to a dataset.
   changed?: (db: Database, change: NewChange) => void;
-  // Whether each dataset, once opened, asks Astia in the background for
-  // what its references resolve against (the app's; not tests').
+  // When true, each opened dataset asks Astia in the background for the data
+  // that its references resolve against. The app sets it, and tests do not.
   warmUp?: boolean;
-  // The vision model the Scan viewer's Vision Match asks; none, and it's
-  // refused.
+  // The vision model for the Vision Match of the Scan viewer. Without it, the
+  // app refuses a Vision Match.
   vision?: VisionReaders;
-  // How church book downloads pace Astia; by default gently.
+  // The pace of church book downloads from Astia. By default, the pace is slow.
   downloads?: DownloadOptions;
-  // The app's folder picker, for the offload folder; none outside the app.
+  // The folder picker of the app, for the offload folder. It is not set outside
+  // the app.
   chooseFolder?: () => Promise<string | null>;
 }
 
-// The Citations of the data folder at `root`, for every dataset in it.
+// Opens the Citations of the data folder at `root`, for every dataset in it.
 export function openCitations(root: string, options: Options) {
   const astia = options.astia ?? openAstia(join(root, '.astia-cache'));
   const storage = openStorage({
@@ -81,7 +83,7 @@ export function openCitations(root: string, options: Options) {
     citedImages,
     downloads: options.downloads
   });
-  // The Scan viewer has just shown the Image a Box is drawn on.
+  // The Scan viewer showed the Image of the Box just before this call.
   async function sizeOf(at: ImageRef) {
     return await storage.images.sizeOf(at);
   }
@@ -93,7 +95,7 @@ export function openCitations(root: string, options: Options) {
     kept: async (at) => await storage.images.citable(at)
   });
   const personBooks = openPersonBooks({ astia, parishes });
-  // The Volumes' facts, kept in the offload folder too.
+  // The Volume facts. The offload folder also keeps them.
   const facts = openVolumeFacts(root, {
     astia,
     offload: storage.folderFacts,
@@ -101,9 +103,10 @@ export function openCitations(root: string, options: Options) {
   });
   void facts.syncFolder().catch(() => undefined);
   const folder = openScanFolder(facts, { astia, parishes, images });
-  // One queue for every search, so they don't hammer Astia together.
+  // One queue for every search, so the searches do not overload Astia together.
   const visionImage = pacedImages(storage.images);
-  // Readings are kept on disk, so the same question isn't asked twice.
+  // The module keeps readings on disk, so it does not ask the same question
+  // twice.
   const readings = join(root, '.vision-readings');
 
   const vision = openVision({
@@ -113,14 +116,15 @@ export function openCitations(root: string, options: Options) {
     facts
   });
 
-  // The pins on Astia's Images: the data folder's, and every dataset's
-  // Conversions, which a switch to a new filming leaves out alike.
+  // The pins on the Astia Images: the pins of the data folder and the
+  // Conversions of every dataset. A switch to a new filming leaves out all of
+  // them.
   async function kept() {
     return await folder.kept(await options.datasets());
   }
 
-  // Each dataset's Citations, made once for its Database: by its
-  // operations, or first by a question about every dataset.
+  // The Citations of each dataset, made once for its Database. Its operations
+  // make them, or a question about every dataset makes them first.
   const made = new WeakMap<Database, Citations>();
   function citationsOf(db: Database) {
     let citations = made.get(db);
@@ -136,8 +140,8 @@ export function openCitations(root: string, options: Options) {
     return citations;
   }
 
-  // The Images of the Volume any dataset's Citations link, by number.
-  // Throws when Astia can't be reached.
+  // The Images of the Volume that Citations of any dataset link, by number. The
+  // function throws when Astia does not answer.
   async function citedImages(volumeId: string) {
     const rows = await Promise.all(
       (await options.datasets()).map(
@@ -150,7 +154,7 @@ export function openCitations(root: string, options: Options) {
     return [...new Set(cited)];
   }
 
-  // Each dataset's Book list, made once for its Database.
+  // The Book list of each dataset, made once for its Database.
   const lists = new WeakMap<Database, BookList>();
   function bookListOf(db: Database) {
     let list = lists.get(db);
@@ -176,8 +180,8 @@ export function openCitations(root: string, options: Options) {
     return list;
   }
 
-  // Every dataset's Book list but the one of `db`; one Astia can't say is
-  // left out.
+  // The Book list of every dataset except `db`. The function leaves out a list
+  // when Astia does not answer for it.
   async function listsBesides(db: Database) {
     const others = (await options.datasets()).filter((d) => d !== db);
     const all = await Promise.all(
@@ -194,8 +198,8 @@ export function openCitations(root: string, options: Options) {
   }
 
   return {
-    // The parishes, the church books and their downloads, and Storage,
-    // shared by every dataset.
+    // The parishes, the church books, their downloads and Storage. Every
+    // dataset shares them.
     operations: sharedOperations({
       astia,
       parishes,
@@ -206,13 +210,13 @@ export function openCitations(root: string, options: Options) {
       }
     }),
 
-    // Astia's Images and a Volume's re-scan, shared by every dataset. Null
-    // for any other path.
+    // The Astia Images and the new scan of a Volume. Every dataset shares them.
+    // The result is null for any other path.
     route: async (req: Request, pathname: string) =>
       await routeShared({ astia, images: storage.images, kept }, req, pathname),
 
-    // One dataset's Citations, resolved against the scans. Opened once for
-    // each Database.
+    // The Citations of one dataset, resolved against the scans. The module
+    // opens them once for each Database.
     forDataset(db: Database) {
       function changed(change: NewChange) {
         options.changed?.(db, change);
@@ -220,8 +224,9 @@ export function openCitations(root: string, options: Options) {
       const citations = citationsOf(db);
       const bookList = bookListOf(db);
       if (options.warmUp === true) void citations.warmUp();
-      // Switches the Volume, `volume` by its label, to Astia's new filming,
-      // which every dataset then sees, and says so in this one's Changes.
+      // Switches the Volume to the new Astia filming. `volume` is its label.
+      // Every dataset then sees the new filming, and this dataset records a
+      // Change.
       async function switchTo(volumeId: string, volume: string) {
         const { urls, rescan } = await switchFilming(
           { astia, images: storage.images, kept },
@@ -240,7 +245,7 @@ export function openCitations(root: string, options: Options) {
         return urls;
       }
       return {
-        // The operations on the dataset's Citations.
+        // The operations on the Citations of the dataset.
         operations: citationOperations(citations, {
           switchFilming: switchTo,
           findAllOnImage: async (citationIds, at, model) =>
@@ -255,10 +260,11 @@ export function openCitations(root: string, options: Options) {
             vision.locateVolume(citations, { volumeId, volume }, model),
           pages: facts
         }),
-        // The dataset's Book list, and adding and taking off Volumes.
+        // The Book list of the dataset. It also adds and removes Volumes.
         bookList,
-        // The Volumes view: the Book list, then every other dataset's and
-        // every other Volume on this computer, with Storage's fill.
+        // The Volumes view: the Book list, then the lists of the other
+        // datasets, then the other Volumes on this computer. Each has its fill
+        // from Storage.
         volumesView: async () =>
           await volumesView({
             listed: async () => await bookList.all(),
@@ -271,17 +277,18 @@ export function openCitations(root: string, options: Options) {
             pagesOf: async (volumeId) => await facts.numbering(volumeId),
             storage: async () => await storage.volumes.status()
           }),
-        // The church books a person's Facts say they should be in, each
-        // Expected entry with the Volumes it fits.
+        // The church books that the Facts of a person point to. Each Expected
+        // entry has the Volumes that it fits.
         booksFor: async (life: PersonLife) => await personBooks.booksFor(life),
-        // The person's Citations, as the panel lists them.
+        // The Citations of the person, as the panel lists them.
         ofPerson: (personId: number) => citations.ofPerson(personId),
-        // A person's Citation by its id, with whose it is.
+        // A Citation by its id, with its person.
         citationOf: (citationId: number) => citations.ofId(citationId),
-        // Why the Citation can't support a Fact of the scope (ADR-0037).
+        // The reason that the Citation cannot support a Fact of the scope
+        // (ADR-0037).
         supportRefusal: (citationId: number, of: FactScope) =>
           citations.supportRefusal(citationId, of),
-        // Whether a Re-scan replaced the Image's file.
+        // True when a Re-scan replaced the file of the Image.
         replaced: async (at: {
           volumeId: string;
           image: number;

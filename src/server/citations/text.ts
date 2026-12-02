@@ -34,7 +34,7 @@ export function stripParens(s: string) {
   return s.replace(/\s*\(.*?\)\s*/g, ' ').trim();
 }
 
-// Some citations are HTML, some escaped once more on top of that.
+// Some citations are HTML, and some have a second escape on top of that.
 export function decodeFully(raw: string) {
   let text = raw;
   for (let prev = ''; prev !== text;) {
@@ -52,8 +52,8 @@ export function citationText(raw: string) {
   return stripTags(decodeFully(raw));
 }
 
-// The text with its lines tidied: spaces collapsed, blank lines dropped;
-// null for none.
+// Tidies the lines of the text. It collapses spaces and drops blank lines. The
+// result is null for no text.
 export function plainText(text: string | null) {
   const lines = (text ?? '')
     .split('\n')

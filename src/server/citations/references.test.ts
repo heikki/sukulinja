@@ -1,5 +1,5 @@
-// The Citations with no References port behind them: a dataset whose
-// Citations are all Citations of Images, as once no reference is left.
+// Tests the Citations with no References port. All Citations of the dataset are
+// Citations of Images, as when no reference is left.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -51,7 +51,7 @@ test('with no references, a Citation of an Image is listed and linked by its sto
       role: null,
       quality: null,
       dataDate: null,
-      // MyHeritage's page in the text reads as text, not as a record.
+      // A MyHeritage page in the text reads as text, not as a record.
       text: 'https://www.myheritage.fi/research/collection-10509/x?itemId=5'
     },
     {

@@ -14,13 +14,13 @@ const ASTIA = memoryAstia({
   11: { title: 'Puumalan kunnan arkisto', volumes: [] }
 });
 
-// A data folder for Storage, which these don't fill.
+// A data folder for Storage. These tests do not fill it.
 const root = mkdtempSync(join(tmpdir(), 'shared-operations-'));
 afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// The operations over the parishes.
+// The operations on the parishes.
 function parishOperations(parishes: ReturnType<typeof memoryParishes>) {
   const storage = openStorage({
     astia: ASTIA,

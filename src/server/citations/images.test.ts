@@ -1,5 +1,5 @@
-// Where an entry can be cited: the one check every Citation of an Image
-// passes, made in the app or converted from a reference.
+// Tests the location where an entry can be cited. Every Citation of an Image
+// passes this one check, from the app or from a converted reference.
 
 import { expect, test } from 'bun:test';
 
@@ -10,8 +10,8 @@ import { OFF_IMAGE, OFFLOADED, OLD_FILMING, openImages } from './images';
 const BOX = { left: 100, top: 400, width: 500, height: 50 };
 const AT = { volumeId: 'juva-1', image: 7, box: BOX };
 
-// Juva's Images, 1000 by 800 pixels, of which this computer keeps all but
-// Image 9 of juva-1, as an offloaded Volume that didn't cite it.
+// The Juva Images, 1000 by 800 pixels. This computer keeps all of them except
+// Image 9 of juva-1, as for an offloaded Volume with no Citation of it.
 function images(astia = juvaAstia()) {
   return openImages({
     astia,

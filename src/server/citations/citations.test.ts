@@ -33,7 +33,7 @@ interface Cited {
   text: string;
 }
 
-// The dataset's citations, numbered from 1 in the order given.
+// The citations of the dataset, numbered from 1 in the given order.
 function datasetOf(cited: Cited[]) {
   const db = openDb(join(dir, 'db.sqlite'));
   const insert = db.prepare(
@@ -65,8 +65,8 @@ async function writeLocal(volumes: unknown) {
 
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
-// A Match of the record on Image 9 of juva-1, saved as the vision
-// pass saves it, from another process: the app isn't told.
+// Saves a Match of the record on Image 9 of juva-1, as the vision pass does,
+// from another process. The app gets no message.
 function visionSaved(record: number, fileId?: string) {
   const other = openDb(join(dir, 'db.sqlite'));
   openRecordLinks(other).write(`record ${record}`, {
@@ -201,7 +201,7 @@ test('every Citation served as a church book gets one scan line, and no other', 
     cite(1, baptismCitation(9001, '29. Marras 1795', 'Juho Esimerkki')),
     // A church-book collection, but not a link.
     cite(1, { page: rippi.page.replace('https://', ''), text: rippi.text }),
-    // A MyHeritage record in another collection.
+    // A MyHeritage record of another collection.
     cite(1, {
       page: 'https://www.myheritage.fi/research/collection-1/x?itemId=7',
       text: 'Matti Esimerkki'
@@ -235,7 +235,8 @@ test("a warm-up asks Astia for the references' archives, not their Volumes' Imag
     cite(2, { page: null, text: 'Family bible' })
   ]);
   await citations.warmUp();
-  // Astia's own keeps each answer on disk for a person selected later.
+  // The Astia client keeps each answer on disk for a person that a user selects
+  // later.
   expect(new Set(astia.asked)).toEqual(
     new Set(['title 1212295491', 'volumes 1212295491'])
   );
@@ -248,7 +249,7 @@ test('a warm-up ends quietly once the Database is closed', async () => {
     references: referencesFor(dir, db, { astia })
   });
   db.close();
-  // Ends without throwing.
+  // The warm-up ends with no error.
   await citations.warmUp();
 });
 
@@ -313,7 +314,7 @@ function boxOf(r: VolumeCitation) {
   return r.link.precision === 'entry' ? r.link.box : null;
 }
 
-// Where each person's row is, in the order listed.
+// The location of the row of each person, in the order of the list.
 function placesOf(rows: VolumeCitation[] | null) {
   return rows!.map((r) => ({
     personId: r.personId,
@@ -433,7 +434,7 @@ test("a Volume switched to Astia's new filming resolves anew", async () => {
   ]);
   astia.rescan('juva-1', 20);
   await astia.refreshImages('juva-1');
-  // The Match was made on the filming replaced.
+  // The Match is on the replaced filming.
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
     { personId: 1, image: 12, at: 'estimated image' }
   ]);
@@ -452,7 +453,7 @@ test("another parish's citations are never resolved", async () => {
 
   const rows = await citations.inVolume('juva-1');
   expect(rows.map((r) => r.personId)).toEqual([1, 2]);
-  // Haukivuori's archive was never asked for.
+  // The test never asked for the Haukivuori archive.
   expect(astia.asked).not.toContain('volumes 1202439501');
 });
 

@@ -1,8 +1,8 @@
-// The Volumes view as one answer: the dataset's Book list, then every
-// other dataset's, then every other Volume with something on this
-// computer, each with how many of the dataset's Citations and of every
-// dataset's link into it, its page numbers and the steps its buttons
-// offer, and Storage's fill.
+// The Volumes view as one answer. First comes the Book list of the dataset,
+// then the lists of the other datasets. Then come the other Volumes with data
+// on this computer. Each Volume has its counts of linked Citations in this
+// dataset and in all datasets. It also has its page numbers and the steps of
+// its buttons. The answer also has the fill of Storage.
 
 import type {
   ChurchBookVolume,
@@ -17,21 +17,24 @@ import { AstiaError } from './astia/astia';
 import type { HereBook } from './astia/church-books';
 
 interface Sources {
-  // The dataset's Book list; throws AstiaError when Astia can't say.
+  // The Book list of the dataset. It throws AstiaError when Astia does not
+  // answer.
   listed: () => Promise<ListedBook[]>;
-  // Every other dataset's Book list; one Astia can't say is left out, and
-  // all of them when Astia can't say this one's.
+  // The Book list of every other dataset. A list is left out when Astia does
+  // not answer for it. All are left out when Astia does not answer for this
+  // dataset.
   elsewhere: () => Promise<ListedBook[][]>;
-  // Every Volume with something on this computer.
+  // Every Volume with data on this computer.
   here: () => Promise<HereBook[]>;
-  // What's known of a Volume's page numbers.
+  // The known data of the page numbers of a Volume.
   pagesOf: (volumeId: string) => Promise<PageNumbering>;
   storage: () => Promise<StorageStatus>;
 }
 
-// Its buttons' steps: Storage's, and with Storage's trash step none and
-// nothing of it here, one added by hand that nothing cites taken off the
-// Book list.
+// The steps of the buttons of a Volume. These are the Storage steps. Sometimes
+// Storage has no trash step and no data of the Volume is here. Then a Volume
+// that a person added and that nothing cites gets a step that removes it from
+// the Book list.
 function stepsOf(
   { next, onDisk }: ChurchBookVolume,
   { onList, added, cited }: Of
@@ -59,7 +62,7 @@ async function rowOf(
   };
 }
 
-// The Book list, or null when Astia can't say what's on it.
+// The Book list, or null when Astia does not answer.
 async function listedOrNot(listed: Sources['listed']) {
   try {
     return await listed();
@@ -69,7 +72,8 @@ async function listedOrNot(listed: Sources['listed']) {
   }
 }
 
-// How many of every dataset's Citations link into each Volume, by its id.
+// The number of Citations of all datasets that link into each Volume, by Volume
+// id.
 function countsOf(lists: ListedBook[][]) {
   const counts = new Map<string, number>();
   for (const b of lists.flat()) {
@@ -92,14 +96,15 @@ export async function volumesView({
     storage()
   ]);
   const own = list ?? [];
-  // With this one's list not told, the others' would count it short.
+  // Without the list of this dataset, the other lists would give too low a
+  // count.
   const lists = list === null ? [] : theirs;
   const counts = countsOf([own, ...lists]);
   function citedAll(id: string) {
     return counts.get(id) ?? 0;
   }
   const seen = new Set(own.map((b) => b.id));
-  // Each Volume once: on another Book list, or only on this computer.
+  // Each Volume one time: on another Book list, or only on this computer.
   const listedThere: HereBook[] = lists
     .flat()
     .map(({ cited: _, added: __, ...b }) => b);

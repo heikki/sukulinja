@@ -1,11 +1,13 @@
-// A dataset's Citations: each person's, as the panel shows them, and for the
-// Church-book references among them their Links, their Conversions, and the
-// Volume's citations the Scan viewer lists. Which Citations are references
-// is the References port's to say, once per row, so a row the panel marks
-// as a church book always gets a line of Links, and no other row does. A
-// Citation citing an Astia Image counts as one too, such as one made in the
-// app: it has no reference to resolve, and its Link is the Conversion stored on
-// it.
+// The Citations of a dataset. The module gives the Citations of each person as
+// the panel shows them. For the Church-book references among them, it gives
+// their Links, their Conversions, and the Volume citations that the Scan viewer
+// lists.
+//
+// The References port tells which Citations are references, once for each row.
+// So a row that the panel marks as a church book always gets a line of Links,
+// and no other row gets one. A Citation of an Astia Image also counts as a
+// church book, for example a Citation made in the app. It has no reference to
+// resolve, and its Link is the Conversion stored on it.
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
@@ -49,19 +51,20 @@ interface CitationDbRow {
   source: string | null;
   page: string | null;
   text: string | null;
-  // The Fact ids it supports, comma separated; null for none.
+  // The ids of the Facts that it supports, separated by commas. The value is
+  // null when it supports none.
   supports: string | null;
-  // The Entry it cites (ADR-0026), or null.
+  // The Entry that it cites (ADR-0026), or null.
   entryId: number | null;
   entryRole: string | null;
-  // The Event the Entry records, as stored, and its dates and place.
+  // The stored Event of the Entry, with its dates and place.
   entryEvent: string | null;
   entryDate: string | null;
   entryLifeDate: string | null;
   entryPlace: string | null;
-  // The page number the book writes on the Entry, where known.
+  // The page number that the book writes on the Entry, when known.
   entryBookPage: number | null;
-  // As imported.
+  // The Role as imported.
   role: string | null;
   annotation: Annotation;
 }
@@ -74,8 +77,8 @@ function idsOf(list: string | null) {
     .sort((a, b) => a - b);
 }
 
-// A Citation as the panel and the Scan viewer read it: its Church-book
-// reference, or for one citing an Astia Image, the Link stored on it.
+// A Citation as the panel and the Scan viewer read it. It has its Church-book
+// reference, or the stored Link for a Citation of an Astia Image.
 interface Cited<R extends BookRef = BookRef> {
   row: CitationDbRow;
   book: R | null;
@@ -87,8 +90,8 @@ type EntryLink = Link & { precision: 'entry' };
 export type { EntryAt, EntryEdit, InEntry } from './entries';
 export { describeRef, entryOf } from './cited-text';
 
-// The Link of a Citation with no Church-book reference: the Conversion at the
-// entry stored on it. Null for any other.
+// The Link of a Citation with no Church-book reference: the stored Conversion
+// at the entry. The result is null for other Citations.
 function storedLink(
   row: CitationDbRow,
   book: BookRef | null
@@ -104,12 +107,13 @@ function storedLink(
   return { volumeId, volume, url, precision: 'entry', image, box, certainty };
 }
 
-// The Event its Entry records, one the Entry pane offers; null for none.
+// The Event of its Entry, when the Entry pane offers that Event. Else the
+// result is null.
 function eventOf(row: CitationDbRow) {
   return isEntryEvent(row.entryEvent) ? row.entryEvent : null;
 }
 
-// What its Entry says; null for none.
+// The fields of its Entry, or null when it has no Entry.
 function fieldsOf(row: CitationDbRow): EntryFields | null {
   if (row.entryId === null) return null;
   return {
@@ -120,8 +124,8 @@ function fieldsOf(row: CitationDbRow): EntryFields | null {
   };
 }
 
-// A Citation as the panel and the Scan viewer show it: a record the port
-// reads into its fields, or its text.
+// A Citation as the panel and the Scan viewer show it. It is a record that the
+// port reads into fields, or its text.
 function citationOf<R extends BookRef>(references: References<R>) {
   return function toCitation({ row, book, stored }: Cited<R>) {
     const record = references.recordOf(row);
@@ -137,7 +141,7 @@ function citationOf<R extends BookRef>(references: References<R>) {
           ? null
           : citationText(row.text).trim(),
       churchBook: book !== null || stored !== null,
-      // Those citing one Entry share its Box.
+      // All Citations of one Entry share its Box.
       recordKey:
         row.entryId === null
           ? book === null
@@ -159,8 +163,8 @@ function citationOf<R extends BookRef>(references: References<R>) {
   };
 }
 
-// Church books by their first year, a Citation of an Astia Image by its
-// Volume's, then the others in recorded order.
+// The order: church books by their first year, a Citation of an Astia Image by
+// the first year of its Volume, then the others in the recorded order.
 function isChurchBook(c: Cited) {
   return c.book !== null || c.stored !== null;
 }
@@ -176,9 +180,8 @@ function churchBooksFirst(a: Cited, b: Cited) {
   return yearOf(a) - yearOf(b);
 }
 
-// A one-line text, or null for none.
-// One row per person and record: a person citing the same record twice is
-// listed once.
+// Keeps one row for each person and record. A person that cites the same record
+// twice is in the list once.
 function onePerRecord<T extends { row: CitationDbRow }>(cited: T[]) {
   const seen = new Set<string>();
   return cited.filter(({ row }) => {
@@ -191,18 +194,16 @@ function onePerRecord<T extends { row: CitationDbRow }>(cited: T[]) {
 
 type DbRow = Omit<CitationDbRow, 'annotation'>;
 
-// A dataset's Citations, with the Images they can cite and the MyHeritage
-// references they make.
-// What the dataset's Citations read, and `changed`, told of each change
-// they make to the dataset.
+// The data that the Citations of a dataset read. The module tells `changed`
+// about each change that it makes to the dataset.
 interface CitationDeps<R extends BookRef> {
   images: Images;
   references: References<R>;
   changed?: (change: NewChange) => void;
 }
 
-// What a Citation cites, in words: its source and entry, for one the app
-// made, or its reference.
+// The cited data of a Citation, in words. For a Citation from the app, this is
+// its source and entry. Else it is its reference.
 function citedText(c: CitationRow) {
   const entry = c.reference ?? c.entry;
   if (c.source === null) return entry;
@@ -256,7 +257,7 @@ export function createCitations<R extends BookRef>(
   );
   const support = createSupport(db, changed);
 
-  // The Volume a citation is in doesn't change under a module.
+  // The Volume of a citation does not change while the module exists.
   const books = new Map<number, R | null>();
   function bookOf(row: CitationDbRow) {
     let book = books.get(row.id);
@@ -267,10 +268,9 @@ export function createCitations<R extends BookRef>(
     return book;
   }
 
-  // Turns the citations a Conversion put at the entry into Citations of
-  // their Image (ADR-0016), which are then no references.
-  // The Volume each converted is in, by its label. Each cites its Volume's
-  // source, named by its archive (ADR-0019).
+  // Changes the citations that a Conversion put at the entry into Citations of
+  // their Image (ADR-0016). They are then not references. Each cites the source
+  // of its Volume, which its archive names (ADR-0019).
   async function convert(book: R) {
     const rows = references.converts(book);
     if (rows.length === 0) return [];
@@ -294,8 +294,8 @@ export function createCitations<R extends BookRef>(
     });
   }
 
-  // Every person's Citations, read again only once the dataset has
-  // changed. Callers share them, so none may change them.
+  // The Citations of every person. The module reads them again only after the
+  // dataset changes. Callers share them, so no caller can change them.
   let everyRead: { version: string; rows: Array<Cited<R>> } | null = null;
   function everyCited() {
     const version = datasetVersion(db);
@@ -305,7 +305,8 @@ export function createCitations<R extends BookRef>(
     return everyRead.rows;
   }
 
-  // Kept per Volume until a Conversion or a vision save changes the pins.
+  // The module keeps these for each Volume until a Conversion or a vision save
+  // changes the pins.
   const kept = new Map<
     string,
     { stamp: string; rows: Promise<VolumeCitation[] | null> }
@@ -355,19 +356,19 @@ export function createCitations<R extends BookRef>(
     if (hit?.stamp !== stamp) {
       const entry = { stamp, rows: resolveVolume(volumeId) };
       kept.set(volumeId, entry);
-      // A failure isn't kept: Astia comes back.
+      // The module does not keep a failure, because Astia comes back.
       entry.rows.catch(() => kept.delete(volumeId));
       hit = entry;
     }
-    // A Volume none of the references reach, opened from the Church
-    // books, has no one in it yet: not a mistake.
+    // A person can open a Volume from the Church books that no reference
+    // reaches. It has no one in it yet, and that is not an error.
     const church = (await hit.rows) ?? [];
     return [...church, ...(await storedIn(volumeId))];
   }
 
-  // How many of the dataset's Citations link into each of the parish
-  // archive's Volumes, by its id: a Split reference counts in each of its
-  // candidates, and a Citation of an Image in its Volume.
+  // The number of Citations of the dataset that link into each Volume of the
+  // parish archive, by Volume id. A Split reference counts in each of its
+  // candidates. A Citation of an Image counts in its Volume.
   async function countAnew(archiveId: string) {
     const all = everyCited();
     const church = all.filter(
@@ -387,13 +388,14 @@ export function createCitations<R extends BookRef>(
     return counts;
   }
 
-  // Changes with the dataset or what its references resolve to.
+  // The stamp changes with the dataset or with the resolution of its
+  // references.
   async function stamp() {
     return `${datasetVersion(db)}/${await references.stamp()}`;
   }
 
-  // Each archive's counts, counted again only once the dataset or what its
-  // references resolve to has changed.
+  // The counts of each archive. The module counts again only after the dataset
+  // or the resolution of its references changes.
   const counted = new Map<
     string,
     { stamp: string; counts: Promise<Record<string, number>> }
@@ -404,7 +406,7 @@ export function createCitations<R extends BookRef>(
     if (hit?.stamp !== now) {
       const entry = { stamp: now, counts: countAnew(archiveId) };
       counted.set(archiveId, entry);
-      // A failure isn't kept: Astia comes back.
+      // The module does not keep a failure, because Astia comes back.
       entry.counts.catch(() => {
         if (counted.get(archiveId) === entry) counted.delete(archiveId);
       });
@@ -413,8 +415,8 @@ export function createCitations<R extends BookRef>(
     return await hit.counts;
   }
 
-  // One of a person's Citations, as the panel shows it, with whose it is;
-  // null when there's no such Citation of a person.
+  // One Citation of a person as the panel shows it, with its person. The result
+  // is null when no person has such a Citation.
   function ofId(citationId: number) {
     const row = personCitation.get(citationId);
     if (row === null) return null;
@@ -433,7 +435,7 @@ export function createCitations<R extends BookRef>(
     };
   }
 
-  // Deletes a Citation, with its Change on its person.
+  // Deletes a Citation and writes the Change on its person.
   function removeCitation(citationId: number) {
     const was = ofId(citationId);
     if (!made.remove(citationId)) return null;
@@ -467,22 +469,21 @@ export function createCitations<R extends BookRef>(
   });
 
   return {
-    // Every one of the person's Citations: church books first, by year,
-    // then the others in recorded order.
+    // Every Citation of the person. Church books come first by year, then the
+    // others in the recorded order.
     ofPerson(personId: number) {
       return cited(ofPersonQuery.all(personId))
         .sort(churchBooksFirst)
         .map(toCitation);
     },
 
-    // One of a person's Citations, as the panel shows it, with whose it
-    // is; null when there's no such Citation of a person.
     ofId,
 
-    // Makes the person's Citation support one of their Facts or their
-    // marriages', or no longer, as a Change on it: the Citation as it then
-    // is. Null when it isn't a person's Citation, or the Fact theirs;
-    // refused when it's an Entry's and the Fact not its owner's (ADR-0037).
+    // Makes the Citation of the person support a Fact of the person or of their
+    // marriages, or stops the support. It writes a Change and gives the new
+    // Citation. The result is null when the Citation or the Fact is not of the
+    // person. The function refuses when the Citation is of an Entry and the
+    // Fact is not of its owner (ADR-0037).
     support(citationId: number, factId: number, on: boolean) {
       const done = support.set(citationId, factId, on);
       if (done === false) return null;
@@ -490,13 +491,14 @@ export function createCitations<R extends BookRef>(
       return ofId(citationId)?.citation ?? null;
     },
 
-    // Why the Citation can't support a Fact of the scope once it's added
-    // (ADR-0037); null when it can.
+    // The reason that the Citation cannot support a Fact of the scope after a
+    // person adds it (ADR-0037). The result is null when it can.
     supportRefusal: (citationId: number, of: FactScope) =>
       support.refusal(citationId, of),
 
-    // A line for each of the person's Church-book references, as each
-    // resolves: Astia is slow, so the first needn't wait for the last.
+    // Gives a line for each Church-book reference of the person when the
+    // reference resolves. Astia is slow, so the first line does not wait for
+    // the last.
     async *linksOf(personId: number) {
       function lineOf({ row, book, stored }: Cited<R>) {
         if (stored !== null) {
@@ -526,10 +528,11 @@ export function createCitations<R extends BookRef>(
       }
     },
 
-    // Saves a Conversion: the reference's Links as they now resolve, and what
-    // it did. Null when there's no such Citation, or it isn't a Church-book
-    // reference; rejected for a Citation of an Entry, whose Box moves for
-    // everyone in it as the Entry is edited (ADR-0026).
+    // Saves a Conversion and gives the new Links of the reference and the
+    // result. The result is null when the Citation does not exist or is not a
+    // Church-book reference. The function refuses a Citation of an Entry. The
+    // Box of an Entry moves for all its Citations when a person edits the Entry
+    // (ADR-0026).
     async convert(citationId: number, target: ConversionTarget) {
       const row = byId.get(citationId);
       if (row === null) return null;
@@ -556,9 +559,9 @@ export function createCitations<R extends BookRef>(
       return result;
     },
 
-    // Takes back the reference's Box; null as for `convert`. A Match taken
-    // back only undoes the Vision Match that saved it, which wrote no
-    // Change, so it writes none either (ADR-0029).
+    // Removes the Box of the reference. The result is null as for `convert`. A
+    // Discard of a Match only undoes the Vision Match that saved it. That save
+    // wrote no Change, so the Discard writes none (ADR-0029).
     async discard(citationId: number, at: BoxAt) {
       const book = churchBookOf(citationId);
       if (book === null) return null;
@@ -574,11 +577,11 @@ export function createCitations<R extends BookRef>(
       return result;
     },
 
-    // Looks for the citations' references on the Image `at` at once, and
-    // on the Images around it, with the vision model, saving the Matches
-    // it confirms (ADR-0029): each reference's citation id, its Links as
-    // they then resolve, and null where a Match was saved, else why none
-    // was. A citation that's no reference, or of an Entry, is left out.
+    // Looks for the references of the citations on the Image `at` and on the
+    // Images around it, with the vision model. It saves the Matches that it
+    // confirms (ADR-0029). For each reference, it gives the citation id, the
+    // new Links, and null for a saved Match or the reason for no Match. It
+    // skips a citation that is not a reference or that is of an Entry.
     async findAllOnImage(citationIds: number[], at: BoxAt, reader: Reader) {
       const asked = citationIds.flatMap((citationId) => {
         const row = byId.get(citationId);
@@ -593,38 +596,39 @@ export function createCitations<R extends BookRef>(
       return asked.map(({ citationId }, i) => ({ citationId, ...found[i]! }));
     },
 
-    // The Volumes the reference can be put in; null as for `convert`.
+    // The Volumes that can hold the reference. The result is null as for
+    // `convert`.
     async volumeChoices(citationId: number) {
       const book = churchBookOf(citationId);
       return book === null ? null : await references.volumeChoices(book);
     },
 
-    // The Church-book references resolving into the Volume, one per person
-    // and record, then the Citations of its Images; none for a Volume no
-    // one is linked into yet. Throws when Astia can't be reached.
+    // The Church-book references that resolve into the Volume, one for each
+    // person and record. Then come the Citations of its Images. A Volume with
+    // no links gives none. The function throws when Astia does not answer.
     inVolume,
 
-    // How many Citations link into each of the parish archive's Volumes.
-    // Throws when Astia can't be reached.
+    // The number of Citations that link into each Volume of the parish archive.
+    // The function throws when Astia does not answer.
     countInArchive,
 
-    // Changes with the dataset or what its references resolve to.
     stamp,
 
-    // The archives the dataset's church books are in, most cited first.
+    // The archives with church books of the dataset. The most cited archive is
+    // first.
     churchBookArchives,
 
-    // The title of the dataset's archive holding the Volume, or null.
+    // The title of the archive of the dataset that holds the Volume, or null.
     volumeArchive,
 
-    // Asks Astia, in the background, for the archives the references are
-    // in (Images.warmUp).
+    // Asks Astia in the background for the archives of the references
+    // (Images.warmUp).
     async warmUp() {
       await images.warmUp(await archives().catch(() => []));
     },
 
-    // What Astia says of the Volume: its Images and its archive, asked
-    // together. Throws when Astia can't be reached.
+    // The Astia data of the Volume: its Images and its archive, in one request.
+    // The function throws when Astia does not answer.
     async contentsOf(volumeId: string): Promise<VolumeContents> {
       const [urls, archive] = await Promise.all([
         images.urlsOf(volumeId),
@@ -633,16 +637,18 @@ export function createCitations<R extends BookRef>(
       return { images: urls, archive };
     },
 
-    // Makes, edits, unnames someone in and removes an Entry (ADR-0026).
+    // Makes, edits and removes an Entry, and unnames a person in it (ADR-0026).
     entries,
 
-    // Deletes a Citation, and gives it as it was, with whose it was; null
-    // when there's no such Citation. One of an Entry is unnamed from it.
+    // Deletes a Citation and gives it as it was, with its person. The result is
+    // null when the Citation does not exist. For a Citation of an Entry, the
+    // function unnames the person in the Entry.
     uncite(citationId: number) {
       return entries.unname(citationId) ?? removeCitation(citationId);
     },
 
-    // Puts what a person's Citation says: its Entry's, else its own.
+    // Writes the text of the Citation of a person: the text of its Entry, else
+    // its own text.
     retext: createRetext(db, {
       editEntry: async (entryId, edit) => await entries.edit(entryId, edit),
       ofId,

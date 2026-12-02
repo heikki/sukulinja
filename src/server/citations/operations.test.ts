@@ -1,5 +1,5 @@
-// The operations on a dataset's Citations, over HTTP as the app serves
-// them: what each answers, and what it refuses with which status.
+// Tests the operations on the Citations of a dataset over HTTP, as the app
+// serves them. The tests check each answer and the status of each refusal.
 
 import type { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
@@ -17,7 +17,7 @@ import type { MemoryAstia } from './testing';
 
 let root = '';
 
-// A vision model that finds no one, for nothing.
+// A vision model that finds no one and costs nothing.
 const visionAsked: string[] = [];
 async function vision(
   ...[model]: Parameters<VisionReaders>
@@ -49,7 +49,7 @@ async function vision(
   });
 }
 
-// The app's routes over the data folder in `root`, with this Astia.
+// The routes of the app over the data folder in `root`, with this Astia.
 function servedWith(astia: MemoryAstia) {
   return createStaticFetch({
     api: createApi(new DatasetRegistry(join(root, 'data')), { astia, vision }),
@@ -59,7 +59,7 @@ function servedWith(astia: MemoryAstia) {
 
 let fetch = servedWith(juvaAstia());
 
-// Serves with this Astia instead.
+// Serves with this Astia in place of the current one.
 function serveWith(astia: MemoryAstia) {
   fetch = servedWith(astia);
 }
@@ -73,7 +73,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// Asks the dataset's operation `name` (common/operations).
+// Calls the operation `name` of the dataset (common/operations).
 async function op(slug: string, name: string, body: unknown = {}) {
   return await fetch(
     new Request(`http://localhost/d/${slug}/api/${name}`, {
@@ -124,7 +124,7 @@ describe("A dataset's Citations", () => {
       await convert(1, { volumeId: 'juva-1', image: 7, box: { left: 1 } })
     ).toBe(400);
     expect(await convert(1, { volumeId: 'juva-1', box })).toBe(400);
-    // Every Conversion is at the entry, with its Box.
+    // Every Conversion is at the entry and has a Box.
     expect(await convert(1, { volumeId: 'juva-1', image: 7 })).toBe(400);
     expect(await convert(1, { volumeId: 'juva-1', image: 7, box: null })).toBe(
       400
@@ -140,15 +140,15 @@ describe("A dataset's Citations", () => {
       404
     );
 
-    // A Conversion converts the reference to a Citation of its Image
-    // (ADR-0016): it can't go in another Volume.
+    // A Conversion changes the reference to a Citation of its Image (ADR-0016).
+    // So it cannot go in another Volume.
     expect(await convert(1, { volumeId: 'juva-1', image: 7, box })).toBe(200);
     expect((await op('juva', 'volumeChoices', { citationId: 1 })).status).toBe(
       404
     );
 
-    // The Conversions saved are one Change on their Citation, the last one
-    // (combine.ts); one refused is none.
+    // The saved Conversions make one Change on their Citation, with the last
+    // Conversion (combine.ts). A refused Conversion makes no Change.
     const changes = (await (await op('juva', 'changes')).json()) as Array<{
       what: { kind: string; at: string };
       on: { kind: string; citationId: number } | null;
@@ -171,11 +171,11 @@ describe("A dataset's Citations", () => {
   test("lists the archives the dataset's church books are in", async () => {
     await seedDataset();
     const archives = await op('juva', 'archives');
-    // Astia gives no title here, so each goes by its id.
+    // Astia gives no title here, so each archive has its id as its name.
     expect(await archives.json()).toEqual([
       { archiveId: '1212295491', title: '1212295491' }
     ]);
-    // Nor names the archive a Volume is in.
+    // Astia also does not name the archive of a Volume.
     const volume = await op('juva', 'volume', { volumeId: 'juva-1' });
     expect(await volume.json()).toMatchObject({ archive: null });
   });
@@ -201,7 +201,7 @@ describe("A dataset's Citations", () => {
       return (await res.json()) as unknown;
     }
     expect(await counted()).toEqual({ 'juva-1': 1 });
-    // Written from another connection, as another process would.
+    // Another connection writes this, as another process would.
     const rippi = rippiCitation(5002, '1790 - 1796', 13);
     new DatasetRegistry(join(root, 'data'))
       .open('juva')
@@ -239,7 +239,7 @@ describe("A dataset's Citations", () => {
       archiveId: '1200716382'
     });
     expect(elsewhere.status).toBe(400);
-    // A book cited stays, added or not.
+    // A cited book stays on the list, added or not.
     const cited = await op('juva', 'unlistBook', { volumeId: 'juva-1' });
     expect(cited.status).toBe(404);
     await listed('listBook', { volumeId: 'juva-1', archiveId: JUVA });
@@ -264,7 +264,8 @@ describe("A dataset's Citations", () => {
     expect((await op('juva', 'personBooks', { personId: 9 })).status).toBe(404);
   });
 
-  // An entry on Image 13, and people 2 and 3 beside the seeded dataset's.
+  // An entry on Image 13, and people 2 and 3 in addition to the people of the
+  // seeded dataset.
   const at = {
     volumeId: 'juva-1',
     image: 13,
@@ -319,7 +320,7 @@ describe("A dataset's Citations", () => {
       { personId: 2, ...now },
       { personId: 3, ...now }
     ]);
-    // Refused whole: someone named twice.
+    // The whole request is refused, because it names one person twice.
     expect(
       (
         await op('juva', 'editEntry', {
@@ -361,7 +362,7 @@ describe("A dataset's Citations", () => {
         link: { image: 13, precision: 'entry', certainty: 'hand' }
       }
     ]);
-    // Person 1's reference is Estimated on Image 12.
+    // The reference of person 1 has an Estimate on Image 12.
     const linked = { ...entry, image: 12, fileId: 'juva-1-f12' };
     expect((await op('juva', 'citeEntry', naming(1, linked))).status).toBe(400);
     expect((await op('juva', 'citeEntry', naming(9))).status).toBe(404);
@@ -377,7 +378,8 @@ describe("A dataset's Citations", () => {
     expect((await op('juva', 'uncite', { citationId: 3 })).status).toBe(204);
     expect((await op('juva', 'uncite', { citationId: 3 })).status).toBe(404);
 
-    // Made, then deleted: the deleted one's Change falls back on its person.
+    // The Citation is made and then deleted. The Change of the deleted Citation
+    // goes back to its person.
     const changes = (await (await op('juva', 'changes')).json()) as Array<{
       what: { kind: string; cited?: string };
       on: { kind: string; personId: number } | null;
@@ -419,7 +421,7 @@ describe("A dataset's Citations", () => {
     });
     const { readings } = first.body as { readings: number };
     expect(readings).toBeGreaterThan(0);
-    // Asked again, the readings kept answer it.
+    // The kept readings answer the same question again.
     const before = visionAsked.length;
     expect((await find(asked)).body).toMatchObject({
       readings,

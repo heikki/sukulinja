@@ -20,7 +20,8 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// Finds anyone on Image 12, whose spreads are numbered as the Images.
+// Finds any person on Image 12. Its spreads have the same numbers as the
+// Images.
 const READER: Reader = {
   models: { pages: 'fake', entry: 'fake' },
   pageNumbers: async ({ image }) => await Promise.resolve({ pages: [image] }),
@@ -71,7 +72,7 @@ test('a Match taken back is only undone, and writes no Change', async () => {
     resolution: { links: [{ certainty: 'estimated' }] }
   });
   expect(changes).toEqual([]);
-  // Found again, as nothing of it was kept.
+  // The search finds it again, because the app kept nothing of it.
   expect(await citations.findAllOnImage([1], at, READER)).toMatchObject([
     {
       missed: null,

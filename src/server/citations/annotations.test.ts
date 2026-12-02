@@ -48,7 +48,7 @@ function cite(page: string | null, annotation?: Annotation) {
   return annotations.insert(values(page), annotation);
 }
 
-// A citation as stored: its page and its Annotation.
+// A stored citation: its page and its Annotation.
 function stored(id: number) {
   const row = db
     .query<{ page: string | null }, [number]>(
@@ -73,7 +73,7 @@ test('inserts a Citation with an Annotation as given, and reads it back', () => 
   const annotation = { link: { ...ON_IMAGE, by: 'vision' as const } };
   const id = cite(MYHERITAGE, annotation);
   expect(stored(id)).toEqual({ page: MYHERITAGE, annotation });
-  // The row holds no Annotation columns besides.
+  // The row has no other Annotation columns.
   const row = annotated(db.query('SELECT * FROM citations').get()!);
   expect(Object.keys(row).filter((k) => k.startsWith('link_'))).toEqual([]);
 });

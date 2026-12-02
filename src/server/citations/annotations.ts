@@ -1,10 +1,11 @@
-// A Citation's Annotation: what the app adds to it (ADR-0013). Its Conversion
-// or Match, the page an older Conversion on an Image moved aside (its original
-// page), and whether the app made the Citation. Only this module knows the
-// columns an Annotation is stored in, and `entries/` which of them an Entry
-// holds for its Citations (ADR-0026), read as their own through CITATIONS_READ;
-// it works on single Citation rows, and the import, the export and the
-// Conversions go through it.
+// The Annotation of a Citation: the data that the app adds to it (ADR-0013).
+// This is its Conversion or Match, the page that an older Conversion on an
+// Image moved aside (its original page), and whether the app made the Citation.
+//
+// Only this module knows the columns of an Annotation. Only `entries/` knows
+// which of them an Entry holds for its Citations (ADR-0026). The Citations read
+// those through CITATIONS_READ as their own columns. This module works on
+// single Citation rows. The import, the export and the Conversions use it.
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
@@ -12,10 +13,10 @@ import type { Box, Provenance } from '@/common/types';
 
 import { CITATIONS_READ } from './entries';
 
-// Where a Conversion or Match says a record is: on an Image of a Volume,
-// with the entry's Box in pixels of the full-size Image, or only in the
-// Volume. `volume` is the Volume's label. The Image's file id tells the
-// filming it was made on.
+// The location of a record from a Conversion or a Match. This is an Image of a
+// Volume, with the Box of the entry in pixels of the full-size Image, or only
+// the Volume. `volume` is the label of the Volume. The file id of the Image
+// tells its filming.
 export interface CitationLink {
   volumeId: string;
   volume: string;
@@ -31,7 +32,7 @@ export interface Annotation {
 
 export const NO_ANNOTATION: Annotation = { link: null };
 
-// Where a Citation is, and what it says besides its Annotation.
+// The location and the values of a Citation, except its Annotation.
 export interface CitationValues {
   scopeType: string;
   scopeId: number;
@@ -43,8 +44,8 @@ export interface CitationValues {
   quality: number | null;
   dataDate: string | null;
   text: string | null;
-  // The Entry it cites, which holds its source, page, Event, text and
-  // link; those are then given as null.
+  // The Entry that it cites. The Entry holds the source, page, Event, text and
+  // link, so those values are then null.
   entryId?: number | null;
 }
 
@@ -63,8 +64,8 @@ const COLUMNS = [
 type Column = (typeof COLUMNS)[number];
 type Row = Partial<Record<string, SQLQueryBindings | undefined>>;
 
-// The columns an Annotation is read from, for a query to select beside its
-// own and give to annotationOf.
+// The columns of an Annotation. A query selects them with its own columns and
+// gives them to annotationOf.
 export function annotationColumnsSql(alias?: string) {
   const at = alias === undefined ? '' : `${alias}.`;
   return COLUMNS.map((c) => `${at}${c}`).join(', ');
@@ -102,13 +103,13 @@ function linkOf(row: Row): CitationLink | null {
   return link;
 }
 
-// The Annotation a citations row read whole holds. A column an older
-// schema lacked reads as empty.
+// The Annotation in a whole citations row. A column that an older schema did
+// not have reads as empty.
 export function annotationOf(row: Row): Annotation {
   return { link: linkOf(row) };
 }
 
-// A citations row read whole, its Annotation's columns read into one.
+// A whole citations row, with its Annotation columns read into one Annotation.
 export function annotated<T extends object>(row: T) {
   const rest: Partial<T> = { ...row };
   for (const column of COLUMNS) Reflect.deleteProperty(rest, column);
@@ -185,7 +186,7 @@ export function openAnnotations(db: Database) {
   );
 
   return {
-    // A new Citation row, stored as given; its id.
+    // Stores a new Citation row as given and gives its id.
     insert(values: CitationValues, annotation = NO_ANNOTATION) {
       const res = insertRow.run({
         $scopeType: values.scopeType,
@@ -204,19 +205,19 @@ export function openAnnotations(db: Database) {
       return Number(res.lastInsertRowid);
     },
 
-    // Writes a Conversion or Match into the Citations, or clears it for a
-    // Discard. Their page stays the reference's (ADR-0039).
+    // Writes a Conversion or a Match into the Citations, or clears it for a
+    // Discard. Their page stays the page of the reference (ADR-0039).
     swap(ids: number[], link: CitationLink | null) {
       swapRows.run({ ...linkParams(link), $ids: JSON.stringify(ids) });
     },
 
-    // The link the first linked of the Citations holds, if any.
+    // The link of the first linked Citation, or null.
     firstLink(ids: number[]) {
       const row = firstLinkQuery.get(JSON.stringify(ids));
       return row === null ? null : linkOf(row);
     },
 
-    // Every Citation with a link, in stored order.
+    // Every Citation with a link, in the stored order.
     linked() {
       return linkedQuery
         .all()

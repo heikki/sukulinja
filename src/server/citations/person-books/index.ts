@@ -1,7 +1,7 @@
-// The church books a person should be in: their Expected entries, each
-// with the Volumes of the install's parishes it fits. What the Church
-// books view offers first for the Selected person, and where a search
-// for an Entry the tree lacks would look.
+// The church books that should hold a person: their Expected entries, each with
+// the fitting Volumes of the parishes of the install. The Church books view
+// offers these first for the Selected person. A search for an Entry that the
+// tree does not have would look here.
 
 import type {
   BookSuggestion,
@@ -18,15 +18,15 @@ import type { WhereToLook } from './fits';
 
 export { expectedEntries } from './expected';
 
-// What of a person the books are found by: their Facts, and the parishes
+// The data of a person that finds the books: their Facts, and the parishes that
 // their sources cite.
 export interface PersonLife {
   facts: FactRow[];
   citations: Array<Pick<CitationRow, 'cited'>>;
 }
 
-// Each part of a place ("Laukola, Haukivuori, Suomi") as a parish might be
-// spelled, the whole place first.
+// Each part of a place ("Laukola, Haukivuori, Suomi") as a possible parish
+// spelling. The whole place comes first.
 function spellingsOf(place: string) {
   return [place, ...place.split(',').map((p) => p.trim())];
 }
@@ -38,7 +38,7 @@ export function openPersonBooks({
   astia: Astia;
   parishes: Parishes;
 }) {
-  // The archives the places name, once each, in their order.
+  // The archives that the places name, each one time, in their order.
   function archivesOfPlaces(places: string[]) {
     const found = places
       .flatMap(spellingsOf)
@@ -47,7 +47,7 @@ export function openPersonBooks({
     return [...new Set(found)];
   }
 
-  // The parish's name as the parishes first spell it; null for one with
+  // The first spelling of the parish name. The result is null for a parish with
   // no spelling.
   function parishName(archiveId: string) {
     return (
@@ -56,8 +56,8 @@ export function openPersonBooks({
     );
   }
 
-  // The person's parishes, most named first: by their Facts' places and
-  // their sources' parishes.
+  // The parishes of the person, from the places of their Facts and the parishes
+  // of their sources. The most named parish comes first.
   function personArchives({ facts, citations }: PersonLife) {
     return parishes.ranked([
       ...facts.flatMap((f) => (f.place === null ? [] : spellingsOf(f.place))),
@@ -95,8 +95,9 @@ export function openPersonBooks({
   }
 
   return {
-    // The person's Expected entries in the order of their life, each with
-    // the Volumes it fits. Throws AstiaError when Astia can't say.
+    // The Expected entries of the person in the order of their life, each with
+    // the Volumes that it fits. The function throws AstiaError when Astia does
+    // not answer.
     async booksFor(life: PersonLife): Promise<BookSuggestion[]> {
       const others = personArchives(life);
       return await Promise.all(

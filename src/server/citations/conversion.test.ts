@@ -1,6 +1,6 @@
-// A reference converted becomes a Citation of its Image
-// (ADR-0016): through a dataset's Citations, as the Scan viewer saves a
-// Conversion, and what the dataset then holds.
+// Tests that a converted reference becomes a Citation of its Image (ADR-0016).
+// The test saves a Conversion through the Citations of a dataset, as the Scan
+// viewer does, and reads the dataset.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -27,8 +27,8 @@ afterEach(async () => {
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 const MOVED = { left: 50, top: 60, width: 400, height: 40 };
 
-// Persons 1–3, the first two citing record 5001 under MyHeritage's source,
-// the third record 5002; Images 1000×800 pixels.
+// Persons 1–3. The first two cite record 5001 under the MyHeritage source, and
+// the third cites record 5002. The Images are 1000×800 pixels.
 function dataset() {
   const db = openDb(join(dir, 'db.sqlite'));
   db.run(
@@ -80,7 +80,7 @@ function rows(db: ReturnType<typeof openDb>) {
 
 test('a Conversion converts every citation of the record', async () => {
   const { db, citations } = dataset();
-  // MyHeritage's own EVEN and ROLE, which aren't GEDCOM's.
+  // The MyHeritage EVEN and ROLE, which are not GEDCOM values.
   db.run("UPDATE citations SET event = 'Record', role = '10509:5001-:ab'");
   await citations.convert(1, { volumeId: 'juva-1', image: 13, box: BOX });
 
@@ -92,7 +92,7 @@ test('a Conversion converts every citation of the record', async () => {
     link_image: 13,
     in_entry: 1
   };
-  // Both cite one Entry, which holds the Box (ADR-0026).
+  // Both cite one Entry, and the Entry holds the Box (ADR-0026).
   expect(
     db.query('SELECT DISTINCT entry_id FROM citations WHERE id IN (1, 2)').all()
   ).toEqual([{ entry_id: 1 }]);
@@ -109,7 +109,7 @@ test('a Conversion converts every citation of the record', async () => {
     link_image: null,
     in_entry: 0
   });
-  // A rippikirja's entry records a household: RESI, with no Role.
+  // The entry of a rippikirja records a household: RESI, with no Role.
   expect(
     db.query(`SELECT event, role FROM ${CITATIONS_READ} ORDER BY id`).all()
   ).toEqual([
@@ -117,7 +117,8 @@ test('a Conversion converts every citation of the record', async () => {
     { event: 'RESI', role: null },
     { event: 'Record', role: '10509:5001-:ab' }
   ]);
-  // No longer a reference: a Citation of its Image, which keeps its Box.
+  // It is not a reference now. It is a Citation of its Image, and it keeps its
+  // Box.
   expect(citations.ofPerson(1)).toMatchObject([
     {
       reference: null,
@@ -127,8 +128,8 @@ test('a Conversion converts every citation of the record', async () => {
     }
   ]);
   expect(await citations.volumeChoices(1)).toBeNull();
-  // Its Entry moves, for everyone citing it (ADR-0026), as it's edited:
-  // not by a Conversion.
+  // An edit moves its Entry for all its Citations (ADR-0026). A Conversion does
+  // not move it.
   expect(
     await citations.convert(1, { volumeId: 'juva-1', image: 14, box: MOVED })
   ).toEqual({ rejected: 'An entry is moved by editing it.' });
@@ -137,7 +138,7 @@ test('a Conversion converts every citation of the record', async () => {
     await citations.entries.edit(1, { at: { ...at, box: MOVED } })
   ).toHaveLength(2);
   expect(rows(db).map((r) => r.link_image)).toEqual([14, 14, null]);
-  // Nothing brings it back now (ADR-0021), so it can be deleted.
+  // No import brings it back now (ADR-0021), so a person can delete it.
   expect(citations.uncite(1)).toMatchObject({ citation: { id: 1 } });
 });
 

@@ -1,10 +1,12 @@
-// The Church-book references a source program's citations make, as the
-// rest of the Citations reach them (ADR-0016). citations.ts knows two kinds
-// of Citation: a Citation of an Image, whose Link is stored on it, and a
-// reference, which a References port reads and resolves. Today's one port
-// is MyHeritage's (myheritage/), kept as a way in (ADR-0030); noReferences
-// stands in where there is none. A Volume's Page pins aren't about
-// references, and are read beside the port, not through it.
+// The Church-book references in the citations of a source program, as the rest
+// of the Citations use them (ADR-0016).
+//
+// citations.ts knows two kinds of Citation. A Citation of an Image has its Link
+// stored on it. A References port reads and resolves a reference. The only port
+// now is the MyHeritage port (myheritage/), which stays as a way in (ADR-0030).
+// noReferences replaces it when there is no port. The Page pins of a Volume are
+// not about references, so the Citations read them next to the port, not
+// through it.
 
 import type { BoxAt, ConversionTarget } from '@/common/operations';
 import type {
@@ -18,22 +20,23 @@ import type { Annotation } from './annotations';
 import type { Reader } from './myheritage';
 import type { BookKind, Years } from './text';
 
-// What a Church-book reference says of the church books, whoever reads it.
+// The church-book data of a Church-book reference, for every port.
 export interface BookRef {
   parish: string | null;
   kind: BookKind | null;
   years: Years | null;
   page: number | null;
-  // The event's date, as precise as the source gives it, for a reference
-  // to an index entry; null otherwise.
+  // The date of the event, as precise as the source gives it, for a reference
+  // to an index entry. Else the value is null.
   date: string | null;
 }
 
 export type { BoxAt, ConversionTarget };
 
-// What a Conversion did: in which Volume it put the record's entry, whether it
-// confirmed a Match on that Image, how many citations of the record it was
-// written into, and the cited page it saved as a Page pin, if any.
+// The result of a Conversion. It tells the Volume of the entry of the record,
+// and if it confirmed a Match on that Image. It also tells the number of
+// citations of the record that it changed, and the cited page that it saved as
+// a Page pin, if any.
 export interface ConversionDone {
   volume: string;
   confirmed: boolean;
@@ -41,21 +44,22 @@ export interface ConversionDone {
   pagePin: number | null;
 }
 
-// What a Discard did: in which Volume, and whether it took back a Match,
-// which only undoes the Vision Match that saved it.
+// The result of a Discard: the Volume, and if it removed a Match. The removal
+// of a Match only undoes the Vision Match that saved it.
 export interface DiscardDone {
   volume: string;
   match: boolean;
 }
 
-// A citation row as a port reads it: the page its reference is read from
-// (its original page, or its page), its text, its role as imported (a
-// port may read the source's record from it) and its Annotation.
+// A citation row as a port reads it. It has the page of its reference (its
+// original page, or its page), its text, and its Annotation. It also has its
+// imported role, because a port can read the source record from it.
 export interface ReferenceRow {
   page: string | null;
   text: string | null;
   role: string | null;
-  // The Entry it cites: the app's own, and so no reference (ADR-0016).
+  // The Entry that it cites. An Entry belongs to the app, so such a row is not
+  // a reference (ADR-0016).
   entryId: number | null;
   annotation: Annotation;
 }
@@ -65,30 +69,30 @@ interface Refused {
 }
 
 export interface References<R extends BookRef = BookRef> {
-  // The reference the row makes, or null for a Citation that isn't one.
+  // The reference of the row, or null for a Citation that is not a reference.
   refOf: (row: ReferenceRow) => R | null;
-  // What a Conversion of the reference is written for: every citation with the
-  // same key shares it.
+  // The key of a Conversion of the reference. Every citation with the same key
+  // shares the Conversion.
   recordKey: (ref: R) => string;
-  // The source's record the row's text transcribes, read into its fields
-  // for display; null to show the text as it is.
+  // The source record that the text of the row transcribes, read into fields
+  // for display. Null shows the text as it is.
   recordOf: (row: ReferenceRow) => RecordView | null;
-  // Where the reference links, with what's saved so far.
+  // The link target of the reference, with the saved data.
   resolve: (ref: R) => Promise<LinkResolution>;
-  // Each reference's Link in the Volume, or null for one resolving
-  // elsewhere; null for them all when the Volume is in none of their
-  // parishes.
+  // The Link of each reference in the Volume, or null for a reference that
+  // resolves in another Volume. The whole result is null when the Volume is in
+  // none of their parishes.
   volumeLinks: (
     volumeId: string,
     refs: R[]
   ) => Promise<Array<Link | null> | null>;
-  // The Volumes each reference links in the parish archive, by id; none
-  // for one in another parish.
+  // The Volumes that each reference links in the parish archive, by id. A
+  // reference in another parish gives none.
   archiveLinks: (archiveId: string, refs: R[]) => Promise<string[][]>;
-  // Changes whenever what references resolve to may have.
+  // The stamp changes when the resolution of references can change.
   stamp: () => Promise<string>;
-  // Saves a Conversion at a target already checked citable, `volume` being its
-  // Volume's label.
+  // Saves a Conversion at a target that passed the citable check. `volume` is
+  // the label of its Volume.
   convert: (
     ref: R,
     target: ConversionTarget,
@@ -98,27 +102,28 @@ export interface References<R extends BookRef = BookRef> {
     ref: R,
     at: BoxAt
   ) => Promise<{ resolution: LinkResolution; done: DiscardDone } | Refused>;
-  // The Volumes the reference can be put in.
+  // The Volumes that can hold the reference.
   volumeChoices: (ref: R) => Promise<VolumeChoices>;
-  // Looks for every reference of `refs` on the Image `at` at once, saving
-  // the Matches it confirms (ADR-0029): each one's Links as they then
-  // resolve, and why it saved none, in their order.
+  // Looks for every reference of `refs` on the Image `at` in one search. It
+  // saves the Matches that it confirms (ADR-0029). For each reference in order,
+  // it gives the new Links and the reason for no Match.
   findAllOnImage: (
     refs: R[],
     at: BoxAt,
     reader: Reader
   ) => Promise<Array<{ resolution: LinkResolution; missed: string | null }>>;
-  // The citations the reference's Conversion is written into that it puts at
-  // the entry by hand, each with its text as plain lines: what a
-  // Conversion makes Citations of their Image. None for a Match not yet
-  // confirmed, or a hand link older ones left at the Image or Volume.
+  // The citations with a Conversion of the reference at the entry, each with
+  // its text as plain lines. A Conversion makes these Citations of their Image.
+  // The result is empty for a Match that is not confirmed. It is also empty for
+  // an old hand link at the Image or Volume.
   converts: (ref: R) => Converting[];
 }
 
-// A citation a Conversion makes a Citation of its Image: its text as plain
-// lines, the person's Role in the entry, where the reference says it, and
-// where in the book it says the entry is (ADR-0039): the page number the
-// book writes there, or its Event's date as a GEDCOM date.
+// A citation that a Conversion makes a Citation of its Image. It has its text
+// as plain lines and the Role of the person in the entry, as the reference
+// gives it. It also has the location of the entry in the book from the
+// reference (ADR-0039). This is the page number in the book, or the date of its
+// Event as a GEDCOM date.
 export interface Converting {
   id: number;
   text: string | null;
@@ -130,7 +135,7 @@ export interface Converting {
 const NONE = Promise.resolve(null);
 const NO_REFERENCE = 'There is no Church-book reference to change.';
 
-// A dataset with no references: every Citation is what it says it is.
+// A dataset with no references. Every Citation is only what it says.
 export const noReferences: References<never> = {
   refOf: () => null,
   recordKey: () => '',

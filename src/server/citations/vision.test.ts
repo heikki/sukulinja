@@ -25,9 +25,9 @@ afterEach(async () => {
 
 const BOX = { left: 0.1, top: 0.5, width: 0.4, height: 0.05 };
 
-// A Volume numbered five pages ahead of its Images, its book counted from
-// the first: page 12, estimated on Image 12, is on Image 7, where the
-// person is found.
+// A Volume with page numbers five ahead of its Images. The book counts from the
+// first page. Page 12 has an Estimate on Image 12, but it is on Image 7, and
+// the reader finds the person there.
 async function reader(model: string): Promise<SpendingReader> {
   function found(image: number) {
     return { found: image === 7, confidence: 0.9, box: BOX };

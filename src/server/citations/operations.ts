@@ -1,5 +1,5 @@
-// The operations on a dataset's Citations (common/operations/citations),
-// answered by its Citations.
+// The operations on the Citations of a dataset (common/operations/citations).
+// Its Citations answer them.
 
 import type { BoxAt } from '@/common/operations';
 import type { CITATION_OPERATIONS } from '@/common/operations/citations';
@@ -16,39 +16,40 @@ import type { Citations } from './citations';
 import type { VolumeFacts } from './volume-facts';
 
 interface Doers {
-  // Switches a Volume, `volume` by its label, to Astia's new filming: its
-  // Images' viewer URLs.
+  // Switches a Volume to the new Astia filming and gives the viewer URLs of its
+  // Images. `volume` is its label.
   switchFilming: (volumeId: string, volume: string) => Promise<string[]>;
-  // Looks for the citations' references on the Image `at` at once.
+  // Looks for the references of the citations on the Image `at`, all in one
+  // search.
   findAllOnImage: (
     citationIds: number[],
     at: BoxAt,
     model: string
   ) => Promise<VisionPageTry | { rejected: string }>;
-  // Surveys how the Volume numbers its pages (ADR-0032); `fresh`, reading
-  // it all again.
+  // Surveys the page numbering of the Volume (ADR-0032). With `fresh`, the
+  // survey reads all of it again.
   surveyPages: (
     volumeId: string,
     volume: string,
     model: string,
     fresh: boolean
   ) => Promise<VisionSurvey | { rejected: string }>;
-  // Locates every estimate in the Volume, its page survey first where
-  // none of its pages are known (ADR-0032).
+  // Locates every estimate in the Volume (ADR-0032). When no page of the Volume
+  // is known, the page survey comes first.
   locateVolume: (
     volumeId: string,
     volume: string,
     model: string
   ) => AsyncIterable<VolumeLocating>;
-  // The data folder's Volume facts: its Volumes' page numbers.
+  // The Volume facts of the data folder: the page numbers of its Volumes.
   pages: Pick<
     VolumeFacts,
     'pagesOn' | 'numbering' | 'setImagePage' | 'clearPages' | 'mark'
   >;
 }
 
-// A request to Astia that fails is refused (502), in words the Scan viewer
-// can show. Anything else that is thrown is a bug, and is thrown on.
+// A failed request to Astia answers 502, with words that the Scan viewer can
+// show. Any other error is a bug, and the function throws it again.
 function refusedForAstia(err: unknown): never {
   if (err instanceof AstiaError) throw new Refusal(502, ASTIA_FAILED);
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- the error is thrown on as it was caught
@@ -63,9 +64,8 @@ function isLines(answer: unknown): answer is AsyncIterable<unknown> {
   );
 }
 
-// The lines, once the first has come. A failure of Astia before the first
-// line is refused (502). After that, the lines have begun and nothing can
-// be refused.
+// Gives the lines after the first line comes. An Astia failure before the first
+// line answers 502. After that, the lines started, so no refusal is possible.
 async function firstLineRefused(lines: AsyncIterable<unknown>) {
   const each = lines[Symbol.asyncIterator]();
   const first = await each.next().catch(refusedForAstia);
@@ -77,14 +77,14 @@ async function firstLineRefused(lines: AsyncIterable<unknown>) {
   return all();
 }
 
-// The answer, with a failure of Astia refused (502).
+// Gives the answer. An Astia failure answers 502.
 async function answerRefused(answer: unknown) {
   const out = await Promise.resolve(answer).catch(refusedForAstia);
   return isLines(out) ? await firstLineRefused(out) : out;
 }
 
-// Each handler of the table is refused (502) when Astia fails while it
-// answers. A handler that streams is refused only before its first line.
+// Each handler of the table answers 502 when Astia fails during the answer. A
+// streaming handler answers 502 only before its first line.
 export function astiaRefused<T>(handlers: Handlers<T>): Handlers<T> {
   const each = handlers as Record<string, (...args: unknown[]) => unknown>;
   const wrapped = Object.fromEntries(
@@ -102,8 +102,7 @@ export function astiaRefused<T>(handlers: Handlers<T>): Handlers<T> {
   return wrapped as Handlers<T>;
 }
 
-// A refusal to change a Volume's page numbers is refused (409) in its
-// words.
+// A refusal to change the page numbers of a Volume answers 409, with its words.
 function refused(result: { rejected: string } | null) {
   if (result !== null) throw new Refusal(409, result.rejected);
 }
@@ -112,7 +111,7 @@ export function citationOperations(
   citations: Citations,
   { switchFilming, findAllOnImage, surveyPages, locateVolume, pages }: Doers
 ): Handlers<typeof CITATION_OPERATIONS> {
-  // The Volume's pages, and what's known of its numbering.
+  // The pages of the Volume, and the known data of its numbering.
   async function volumePagesOf(volumeId: string, volume: string) {
     const [images, numbering] = await Promise.all([
       pages.pagesOn(volumeId, volume),
@@ -122,8 +121,8 @@ export function citationOperations(
   }
 
   return astiaRefused<typeof CITATION_OPERATIONS>({
-    // Astia is slow and throttled, so a person's citations share one
-    // streamed request rather than holding a connection each.
+    // Astia is slow and limits its rate. So the citations of a person share one
+    // streamed request, and do not each hold a connection.
     personLinks: ({ personId }) => citations.linksOf(personId),
 
     async convert({ citationId, at }) {

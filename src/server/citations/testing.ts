@@ -1,6 +1,6 @@
-// What tests outside the Citations use of it: an Astia answering from
-// memory, Juva's parish to fill one with, and the writers that put Conversions
-// and Citations made in the app into a dataset.
+// The parts of the Citations for tests outside it. There is an Astia that
+// answers from memory, and the Juva parish to fill it with. There are also
+// writers that put Conversions and Citations from the app into a dataset.
 
 export { openAppCitations } from './app-citations';
 export { openRecordLinks } from './myheritage/pins/record-links';

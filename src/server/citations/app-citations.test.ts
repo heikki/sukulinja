@@ -1,5 +1,6 @@
-// Citations made in the app, through the dataset's Citations: making one
-// on an Astia Image, deleting it, and reading it back where Citations show.
+// Tests Citations made in the app, through the Citations of the dataset. The
+// tests make a Citation on an Astia Image, delete it, and read it back where
+// the app shows Citations.
 
 import type { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -53,7 +54,7 @@ async function linesOf(lines: AsyncIterable<CitationLinks>) {
 
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
-// Where each person's row is, in the order listed.
+// The location of the row of each person, in the order of the list.
 function placesOf(rows: VolumeCitation[] | null) {
   return rows!.map((r) => ({
     personId: r.personId,
@@ -62,9 +63,9 @@ function placesOf(rows: VolumeCitation[] | null) {
   }));
 }
 
-// A dataset of the citations given, numbered from 1 in order, with a
-// person for each id up to `people`, and Images 1000×800 pixels, each
-// kept here unless `kept` says.
+// A dataset with the given citations, numbered from 1 in order. It has a person
+// for each id up to `people`. The Images are 1000×800 pixels. This computer
+// keeps each Image, unless `kept` says otherwise.
 function withPeople(cited: Cited[], people = 3, kept?: ImageKept) {
   const db = openDb(join(dir, 'db.sqlite'));
   for (let id = 1; id <= people; id += 1) {
@@ -107,8 +108,8 @@ function entry(image: number, text: string | null = null) {
 
 type Citations = ReturnType<typeof createCitations>;
 
-// The person's Citation of a new Entry at `e`, as the Scan viewer lists
-// it, or why not.
+// The Citation of the person for a new Entry at `e`, as the Scan viewer lists
+// it, or the reason for a refusal.
 async function citeFor(
   citations: Citations,
   personId: number,
@@ -156,7 +157,8 @@ test('a Citation made in the app is stored with its Conversion, page and source'
       page: ENTRY_LINK.url,
       text: 'Baptism 12.3.1795',
       churchBook: true,
-      // Its Entry's Box, shared with whoever else cites it (ADR-0026).
+      // The Box of its Entry. Everyone that cites the Entry shares it
+      // (ADR-0026).
       recordKey: 'entry 1',
       entryId: 1
     }
@@ -173,7 +175,7 @@ test('a Citation made in the app is stored with its Conversion, page and source'
     scope_id: 2,
     page: ENTRY_LINK.url,
     text: 'Baptism 12.3.1795',
-    // A rippikirja's entry records a household.
+    // The entry of a rippikirja records a household.
     event: 'RESI',
     role: null,
     link_image: 13,
@@ -191,7 +193,8 @@ test('a Citation made in the app is stored with its Conversion, page and source'
     }
   ]);
 
-  // A second in the Volume cites its source; another Volume gets its own.
+  // A second Citation in the Volume cites its source. Another Volume gets its
+  // own source.
   await citeFor(citations, 3, entry(14));
   await citeFor(citations, 3, {
     ...entry(2),
@@ -263,7 +266,7 @@ test('a Citation is refused off its Image, or where the person already links it'
     await citeFor(citations, 2, { ...entry(1), volumeId: 'elsewhere-1' })
   ).toEqual({ rejected: "That Volume isn't in this tree's church books." });
 
-  // Person 1's reference is Estimated on Image 12.
+  // The reference of person 1 has an Estimate on Image 12.
   const already = { rejected: 'Their Citations already link this Image.' };
   expect(await citeFor(citations, 1, entry(12))).toEqual(already);
   expect(await citeFor(citations, 1, entry(13))).toMatchObject({ personId: 1 });
@@ -293,21 +296,22 @@ test('a Citation is deleted with its notes, and the source the app made with the
   expect(sources(db)).toHaveLength(1);
   expect(citations.uncite(3)).toHaveProperty('personId', 3);
   expect(sources(db)).toEqual([]);
-  // An imported one too (ADR-0021); its source is the tree's, so it stays.
+  // An imported Citation can also be deleted (ADR-0021). Its source belongs to
+  // the tree, so the source stays.
   db.run(
     "INSERT INTO sources (id, xref, title) VALUES (9, '@S9@', 'Rippikirja')"
   );
   db.run('UPDATE citations SET source_id = 9 WHERE id = 1');
   expect(citations.uncite(1)).toMatchObject({ citation: { entryId: null } });
   expect(db.query('SELECT id FROM citations').all()).toEqual([]);
-  // Its Entry goes with the last Citation of it (ADR-0026).
+  // The Entry goes with its last Citation (ADR-0026).
   expect(db.query('SELECT id FROM entries').all()).toEqual([]);
   expect(sources(db)).toMatchObject([{ id: 9 }]);
 });
 
 const ARCHIVE = 'Juvan seurakunnan arkisto';
 
-// Juva's archive, titled as Astia titles it.
+// The Juva archive, with its Astia title.
 function titledJuva() {
   return juvaAstia(ARCHIVE);
 }
@@ -322,7 +326,7 @@ test('a Citation made in the app is read back with its Link converted', async ()
   await citeFor(citations, 1, entry(13, 'Baptism'));
   const asked = astia.asked.length;
 
-  // Among the church books by its Volume's years.
+  // It sorts among the church books by the years of its Volume.
   expect(citations.ofPerson(1).map((c) => [c.id, c.entryId !== null])).toEqual([
     [4, true],
     [2, false],
@@ -333,7 +337,8 @@ test('a Citation made in the app is read back with its Link converted', async ()
     citationId: 4,
     links: [{ ...ENTRY_LINK, archive: ARCHIVE }]
   });
-  // Its Link is read as stored, without asking Astia about its Volume.
+  // The app reads its Link as stored, with no request to Astia about its
+  // Volume.
   expect(astia.asked.slice(asked)).not.toContain('images juva-1');
   expect(placesOf(await citations.inVolume('juva-1'))).toEqual([
     { personId: 2, image: 12, at: 'estimated image' },
@@ -421,7 +426,8 @@ test('an Entry is moved in its Volume by editing it, and refuses a Conversion', 
       at: { ...to, volumeId: 'juva-2', image: 2, fileId: 'juva-2-f2' }
     })
   ).toEqual({ rejected: 'An entry stays in its Volume.' });
-  // A Discard is for a reference's Box; this one is deleted instead.
+  // A Discard is for the Box of a reference. This Citation must be deleted
+  // instead.
   expect(
     await citations.discard(2, { volumeId: 'juva-1', image: 14 })
   ).toBeNull();
@@ -432,8 +438,8 @@ test("a Volume's source is found by its record, whatever cites it", async () => 
   const { db, citations } = withPeople([
     cite(3, rippiCitation(5001, '1790 - 1796', 12))
   ]);
-  // Brought back under another xref, and cited by a converted Citation
-  // with an original page.
+  // The source comes back under another xref, and a converted Citation with an
+  // original page cites it.
   db.run(
     "INSERT INTO sources (id, xref, title, publisher) VALUES (1, '@S7@', ?, 'Kansallisarkisto, Astia')",
     [`${ARCHIVE}, ${JUVA_1}`]
@@ -465,7 +471,7 @@ test("with no references, the Volumes cited give the dataset's parishes", async 
     cite(3, rippiCitation(5001, '1790 - 1796', 12))
   ]);
   await citeFor(citations, 1, entry(13));
-  // As if every reference were converted: nothing but Citations of Images.
+  // As if every reference was converted, only Citations of Images are left.
   db.run('DELETE FROM citations WHERE entry_id IS NULL');
   expect(await linesOf(citations.linksOf(1))).toEqual([
     { citationId: 2, links: [{ ...ENTRY_LINK, archive: ARCHIVE }] }
@@ -492,7 +498,8 @@ test("a Volume's source is titled by its archive, so another parish's Volume of 
     fileId: 'f2',
     archive: 'Mikkelin seurakunnan arkisto'
   });
-  // Without its archive, a Volume's label alone finds no other's source.
+  // Without its archive, the label of a Volume alone does not find the source
+  // of another Volume.
   made.create({ ...at, volumeId: 'pieksamaki-5', fileId: 'f3', archive: null });
   expect(sources(db)).toEqual([
     {
@@ -529,7 +536,7 @@ test("a Citation of a baptism keeps the person's Role in the entry, and refuses 
   expect(
     db.query(`SELECT event, role FROM ${CITATIONS_READ} WHERE id = 2`).get()
   ).toEqual({ event: 'CHR', role: 'FATH' });
-  // A marriage's Role in a baptism, or any Role in a household line.
+  // A marriage Role in a baptism, or any Role in a household line.
   const refused = { rejected: "That isn't a Role in this kind of entry." };
   expect(await citeFor(citations, 3, { ...baptisms, role: 'HUSB' })).toEqual(
     refused
@@ -554,7 +561,7 @@ test("an Image an offloaded Volume doesn't keep is cited neither by a new Entry 
   expect(
     await citations.convert(1, { volumeId: 'juva-1', image: 13, box: BOX })
   ).toEqual({ rejected: OFFLOADED });
-  // One it keeps is cited.
+  // An Image that it keeps can be cited.
   expect(
     await citations.convert(1, { volumeId: 'juva-1', image: 14, box: BOX })
   ).toHaveProperty('resolution');
