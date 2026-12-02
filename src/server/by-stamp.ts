@@ -1,11 +1,11 @@
 // A result that the server keeps while its stamp stays the same. A stamp
 // changes with the data that the result comes from, for example a file or the
 // dataset. The first caller makes the result, and later callers with the same
-// stamp share its promise. A failed result is not kept, because the next call
-// can succeed, for example when Astia comes back.
+// stamp share its promise. The helper drops a failed result, because the next
+// call can succeed, for example when Astia comes back.
 
-// One kept result for each key. `forget` drops a result, for example after a
-// write that the stamp can miss.
+// The helper keeps one result for each key. `forget` drops a result, for
+// example after a write that the stamp can miss.
 export function keyedByStamp<K, T>() {
   const kept = new Map<K, { stamp: string; value: Promise<T> }>();
   return {
@@ -28,7 +28,7 @@ export function keyedByStamp<K, T>() {
   };
 }
 
-// One kept result.
+// The helper keeps one result.
 export function byStamp<T>() {
   const one = keyedByStamp<null, T>();
   return {

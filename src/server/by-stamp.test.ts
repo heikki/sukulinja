@@ -23,7 +23,7 @@ test('the same stamp shares one result, and a new stamp makes it again', async (
   expect(made()).toBe(2);
 });
 
-test('a failed result is not kept', async () => {
+test('the helper drops a failed result', async () => {
   const kept = byStamp<number>();
   const { make } = counter(1);
   expect(await kept.get('a', make).catch(() => 'failed')).toBe('failed');
