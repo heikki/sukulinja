@@ -8,7 +8,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - The spec is `.scratch/<feature-slug>/spec.md`
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Minor things that aren't a feature of their own go in `.scratch/small/issues/<NN>-<slug>.md`, still one file each; one that grows into a feature moves to its own directory
-- A ticket means we decided to build it. Known gaps and ideas that nobody has decided on go in `.scratch/someday.md`, one `##` section each, with the date and the source. When we decide to build one, move it to a ticket
+- A ticket means we decided to build it. Known gaps and ideas that nobody has decided on go in `.scratch/someday.md`, one `##` section each: what is missing, in a few plain sentences. When we decide to build one, move it to a ticket
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
