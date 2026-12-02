@@ -14,7 +14,7 @@ import type {
   AssistantQuestion
 } from '@/common/types';
 
-import { answers, streams } from './operation';
+import { answers, streams, writes } from './operation';
 import { isId, isIdOrNull, isName } from './read';
 import type { Fields } from './read';
 
@@ -61,7 +61,7 @@ export const ASSISTANT_OPERATIONS = {
   // Applies the items of the Proposal of the conversation, by id, in the order
   // of the Proposal. The operation uses the operations of the app. The answer
   // gives the result of each item.
-  applyProposal: answers<{ conversation: string; items: number[] }, Applied>(
+  applyProposal: writes<{ conversation: string; items: number[] }, Applied>(
     'Applying the Proposal',
     '{ conversation, items: [id] }',
     ({ conversation, items }) =>
@@ -70,7 +70,8 @@ export const ASSISTANT_OPERATIONS = {
       items.length > 0 &&
       items.every(isId)
         ? { conversation, items }
-        : null
+        : null,
+    ['tree', 'person', 'reminders']
   ),
 
   forgetConversation: answers<{ id: string }, undefined>(

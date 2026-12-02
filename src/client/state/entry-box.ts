@@ -55,7 +55,6 @@ export function entryBox(
     if (entryId === null) await selected.uncite(id);
     else {
       await api.deleteEntry({ entryId });
-      void selected.refresh();
     }
   }
 

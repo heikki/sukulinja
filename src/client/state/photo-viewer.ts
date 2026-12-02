@@ -55,11 +55,7 @@ export interface PhotoViewer {
 export function openPhotoViewer(
   api: DatasetApi,
   selected: Selected,
-  photos: Photos,
-  // Gets a call after a save or removal of a Tag, a portrait choice, or a
-  // delete of a Photo of the person, because these can change the portrait of
-  // the person.
-  { tagged = () => undefined }: { tagged?: (personId: number) => void } = {}
+  photos: Photos
 ): PhotoViewer {
   const opened = signal<PhotoRow | null>(null);
   const pending = signal<PendingTag | null>(null);
@@ -92,17 +88,8 @@ export function openPhotoViewer(
       ?.people.find((p) => p.personId === personId && p.box !== null);
   }
 
-  // Reads the Photos of the Selected person and all Photos again, because the
-  // portrait of the person can have changed.
-  function reread(personIds: number[]) {
-    for (const id of personIds) tagged(id);
-    void selected.refresh();
-    photos.refresh();
-  }
-
-  function saved(photo: PhotoRow, personId: number) {
+  function saved(photo: PhotoRow) {
     if (opened.get()?.id === photo.id) show(photo);
-    reread([personId]);
   }
 
   async function remove(photo: PhotoRow) {
@@ -111,7 +98,6 @@ export function openPhotoViewer(
     const next = at === -1 ? null : (list[at + 1] ?? list[at - 1] ?? null);
     await api.deletePhoto({ photoId: photo.id });
     if (opened.get()?.id === photo.id) show(next);
-    reread(photo.people.map((p) => p.personId));
   }
 
   return {
@@ -189,11 +175,10 @@ export function openPhotoViewer(
             photoId: photo.id,
             personId: tag.personId,
             box: tag.box
-          }),
-          tag.personId
+          })
         );
       } else if (gone !== null) {
-        saved(await api.untag({ photoId: photo.id, personId: gone }), gone);
+        saved(await api.untag({ photoId: photo.id, personId: gone }));
       } else if (deleting.get()) {
         await remove(photo);
       }
@@ -203,10 +188,7 @@ export function openPhotoViewer(
       if (photo === null || tagOf(personId) === undefined) return;
       refused.set(null);
       try {
-        saved(
-          await api.choosePortrait({ photoId: photo.id, personId }),
-          personId
-        );
+        saved(await api.choosePortrait({ photoId: photo.id, personId }));
       } catch (err) {
         if (!(err instanceof ApiError)) throw err;
         refused.set(err.message);

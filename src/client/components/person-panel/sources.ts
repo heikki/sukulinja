@@ -247,7 +247,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
         archiveId: archive.archiveId
       });
       this.finding = null;
-      await this.state.selected.refresh();
     });
   }
 

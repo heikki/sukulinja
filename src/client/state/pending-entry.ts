@@ -79,7 +79,6 @@ interface SaveDeps {
   fileOf: (n: number) => string | null;
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  treeChanged: () => void;
   tree: () => FamilyIndices;
 }
 
@@ -127,7 +126,7 @@ function refuse(cite: PendingCite, needsEvent: boolean) {
 // text and its people. It also saves it.
 export function pendingEntry(
   pending: Signal.State<PendingChange | null>,
-  { api, selected, fileOf, reload, citations, treeChanged, tree }: SaveDeps
+  { api, selected, fileOf, reload, citations, tree }: SaveDeps
 ) {
   const lines = entryLines(api);
 
@@ -264,8 +263,6 @@ export function pendingEntry(
       people: cite.people
     });
     const id = selected.id.get();
-    if (cite.people.some((p) => p.personId === id)) void selected.refresh();
-    treeChanged();
     await reload(volumeId);
     if (pending.get() !== change) return null;
     pending.set(null);
@@ -332,8 +329,6 @@ export function pendingEntry(
             }))
           }
         });
-    void selected.refresh();
-    treeChanged();
     await reload(change.volumeId);
     if (pending.get() === change) pending.set(null);
     const now = new Set(rows.map((r) => r.citation.id));

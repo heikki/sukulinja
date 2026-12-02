@@ -3,19 +3,13 @@ import type { MoveTarget } from '@/common/tree-cut';
 import type { NewRelative, PersonName } from '@/common/types';
 
 import type { Chart, People } from './chart';
-import type { Selected } from './selected';
 
 export interface PersonEdits {
   // After the add, the chart has the relative. The result is their id, so the
   // caller can select, cite or tag them.
   addRelative: (personId: number, relative: NewRelative) => Promise<number>;
-  // After the change, the chart and the panel read the person again.
   edit: (personId: number, name: PersonName) => Promise<void>;
-  // After the removal from the family, the chart and the panel read the tree
-  // again.
   unlink: (personId: number, familyId: number) => Promise<void>;
-  // After the move to another family, the chart and the panel read the tree
-  // again.
   move: (personId: number, from: number, to: MoveTarget) => Promise<void>;
   // After the delete, the chart moves to their nearest relative if it was on
   // them.
@@ -43,28 +37,21 @@ export function nearestRelative(personId: number, people: People) {
   );
 }
 
-export function openPersonEdits(
-  api: DatasetApi,
-  chart: Chart,
-  selected: Selected
-): PersonEdits {
+// The writes name the data that they change, so the app state reads the tree
+// and the panel again (refresh.ts).
+export function openPersonEdits(api: DatasetApi, chart: Chart): PersonEdits {
   return {
     async addRelative(personId, relative) {
-      const id = await api.addRelative({ personId, relative });
-      await chart.relinked();
-      return id;
+      return await api.addRelative({ personId, relative });
     },
     async edit(personId, name) {
       await api.editPerson({ personId, name });
-      await Promise.all([chart.reloadPeople(), selected.refresh()]);
     },
     async unlink(personId, familyId) {
       await api.unlink({ personId, familyId });
-      await Promise.all([chart.relinked(), selected.refresh()]);
     },
     async move(personId, from, to) {
       await api.move({ personId, from, to });
-      await Promise.all([chart.relinked(), selected.refresh()]);
     },
     async remove(personId) {
       const next = nearestRelative(personId, chart.people.get());

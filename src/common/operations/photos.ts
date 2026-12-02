@@ -3,7 +3,7 @@
 
 import type { Box, PhotoRow } from '@/common/types';
 
-import { answers, asksNothing } from './operation';
+import { asksNothing, writes } from './operation';
 import { boxOf, isId } from './read';
 
 interface InPhoto {
@@ -20,34 +20,38 @@ export const PHOTO_OPERATIONS = {
   // of the import.
   photos: asksNothing<PhotoRow[]>('Photos'),
 
-  deletePhoto: answers<{ photoId: number }, undefined>(
+  deletePhoto: writes<{ photoId: number }, undefined>(
     'Deleting the photo',
     '{ photoId }',
-    ({ photoId }) => (isId(photoId) ? { photoId } : null)
+    ({ photoId }) => (isId(photoId) ? { photoId } : null),
+    ['cards', 'person', 'photos']
   ),
 
   // The answer is the changed Photo.
-  tag: answers<InPhoto & { box: Box }, PhotoRow>(
+  tag: writes<InPhoto & { box: Box }, PhotoRow>(
     'Saving the Tag',
     '{ photoId, personId, box }',
     ({ photoId, personId, box }) => {
       const at = inPhotoOf(photoId, personId);
       const read = boxOf(box);
       return at === null || read === null ? null : { ...at, box: read };
-    }
+    },
+    ['cards', 'person', 'photos']
   ),
 
   // The answer is the changed Photo.
-  untag: answers<InPhoto, PhotoRow>(
+  untag: writes<InPhoto, PhotoRow>(
     'Taking back the Tag',
     '{ photoId, personId }',
-    ({ photoId, personId }) => inPhotoOf(photoId, personId)
+    ({ photoId, personId }) => inPhotoOf(photoId, personId),
+    ['cards', 'person', 'photos']
   ),
 
   // The answer is the changed Photo.
-  choosePortrait: answers<InPhoto, PhotoRow>(
+  choosePortrait: writes<InPhoto, PhotoRow>(
     'Choosing the portrait',
     '{ photoId, personId }',
-    ({ photoId, personId }) => inPhotoOf(photoId, personId)
+    ({ photoId, personId }) => inPhotoOf(photoId, personId),
+    ['cards', 'person', 'photos']
   )
 };

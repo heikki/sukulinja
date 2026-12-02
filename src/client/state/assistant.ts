@@ -56,13 +56,7 @@ export interface Assistant {
 
 export function openAssistant(
   api: DatasetApi,
-  {
-    applied: shown = () => undefined,
-    show = () => undefined
-  }: {
-    applied?: () => void;
-    show?: (on: ShowOn) => void;
-  } = {}
+  { show = () => undefined }: { show?: (on: ShowOn) => void } = {}
 ): Assistant {
   const exchanges = signal<Exchange[]>([]);
   const busy = signal(false);
@@ -104,7 +98,6 @@ export function openAssistant(
         }));
       }
       if (applied.backup !== null) applyNote.set({ backup: applied.backup });
-      if (applied.outcomes.some((o) => o.refused === null)) shown();
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
       applyNote.set({ failed: err.message });

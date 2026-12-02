@@ -51,7 +51,6 @@ export interface PendingDeps {
   fileOf: (n: number) => string | null;
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  treeChanged: () => void;
   tree: () => FamilyIndices;
   // The viewer drops other requests for the Image.
   placing: () => void;
@@ -162,7 +161,6 @@ export function pendingChange(deps: PendingDeps): Pending {
     fileOf,
     reload,
     citations,
-    treeChanged: deps.treeChanged,
     tree: deps.tree
   });
 

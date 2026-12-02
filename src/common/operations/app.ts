@@ -13,7 +13,7 @@ import type {
   StorageStatus
 } from '@/common/types';
 
-import { answers, asksNothing } from './operation';
+import { answers, asksNothing, writes } from './operation';
 import { isInteger, isName, isString } from './read';
 
 const ARCHIVE_ID = /^\d+$/u;
@@ -57,7 +57,7 @@ export const APP_OPERATIONS = {
   ),
 
   // From now on, every reference with the spelling links into the archive.
-  linkSpelling: answers<{ spelling: string; archiveId: string }, undefined>(
+  linkSpelling: writes<{ spelling: string; archiveId: string }, undefined>(
     'Linking',
     '{ spelling, archiveId }',
     (body) => {
@@ -67,7 +67,8 @@ export const APP_OPERATIONS = {
         return null;
       }
       return { ...archive, spelling };
-    }
+    },
+    ['person']
   ),
 
   churchBooks: answers<{ archiveId: string }, ChurchBookVolume[]>(

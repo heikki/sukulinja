@@ -24,7 +24,7 @@ import type {
   EntryTarget,
   InEntry
 } from './entries';
-import { answers, asksNothing, streams } from './operation';
+import { answers, asksNothing, streams, writes } from './operation';
 import {
   boxOf,
   fieldsOf,
@@ -108,14 +108,15 @@ export const CITATION_OPERATIONS = {
   // Makes an Entry with one Citation for each named person (ADR-0026). The new
   // Entry replaces the Entry in `replacing` (ADR-0037). The answer gives the
   // new Citations as `volumeCitations` lists them, in the order of the names.
-  citeEntry: answers<{ at: EntryTarget; people: InEntry[] }, VolumeCitation[]>(
+  citeEntry: writes<{ at: EntryTarget; people: InEntry[] }, VolumeCitation[]>(
     'Citing',
     '{ at: { volumeId, image, fileId, box, event, text?, fields?, ticked?, replacing? }, people: [{ personId, role? }] }',
     (body) => {
       const at = entryTargetOf(body.at);
       const people = listOf(body.people, inEntryOf);
       return at === null || people === null ? null : { at, people };
-    }
+    },
+    ['tree', 'person']
   ),
 
   // The changes that an Entry would make to the tree, as the Entry pane lists
@@ -128,13 +129,14 @@ export const CITATION_OPERATIONS = {
 
   // Changes an Entry as a whole, or refuses all of the edit (ADR-0026). The
   // answer gives its Citations as `volumeCitations` lists them.
-  editEntry: answers<{ entryId: number; edit: EntryEdit }, VolumeCitation[]>(
+  editEntry: writes<{ entryId: number; edit: EntryEdit }, VolumeCitation[]>(
     'Saving',
     '{ entryId, edit: { at?, event?, text?, people?, fields?, ticked? } }',
     ({ entryId, edit }) => {
       const read = entryEditOf(edit);
       return isId(entryId) && read !== null ? { entryId, edit: read } : null;
-    }
+    },
+    ['tree', 'person']
   ),
 
   // Sets the text of a Citation. When the Citation has an Entry, the text goes
@@ -151,10 +153,11 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  deleteEntry: answers<{ entryId: number }, undefined>(
+  deleteEntry: writes<{ entryId: number }, undefined>(
     'Deleting',
     '{ entryId }',
-    ({ entryId }) => (isId(entryId) ? { entryId } : null)
+    ({ entryId }) => (isId(entryId) ? { entryId } : null),
+    ['person']
   ),
 
   // Deletes a Citation made in the app.

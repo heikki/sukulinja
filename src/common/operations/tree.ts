@@ -10,7 +10,7 @@ import type {
   Sex
 } from '@/common/types';
 
-import { answers, asksNothing } from './operation';
+import { answers, asksNothing, writes } from './operation';
 import { fieldsOf, isId, isIdOrNull, isString } from './read';
 
 const RELATIONS = new Set<string>([
@@ -68,7 +68,7 @@ export const TREE_OPERATIONS = {
   ),
 
   // The answer is the id of the relative.
-  addRelative: answers<{ personId: number; relative: NewRelative }, number>(
+  addRelative: writes<{ personId: number; relative: NewRelative }, number>(
     'Adding the person',
     '{ personId, relative: { relation, who, familyId } }',
     ({ personId, relative }) => {
@@ -76,26 +76,29 @@ export const TREE_OPERATIONS = {
       return isId(personId) && read !== null
         ? { personId, relative: read }
         : null;
-    }
+    },
+    ['tree']
   ),
 
-  editPerson: answers<{ personId: number; name: PersonName }, undefined>(
+  editPerson: writes<{ personId: number; name: PersonName }, undefined>(
     'Changing the name',
     '{ personId, name: { given, surname, sex } }',
     ({ personId, name }) => {
       const read = personNameOf(name);
       return isId(personId) && read !== null ? { personId, name: read } : null;
-    }
+    },
+    ['cards', 'person']
   ),
 
-  unlink: answers<{ personId: number; familyId: number }, undefined>(
+  unlink: writes<{ personId: number; familyId: number }, undefined>(
     'Removing from the family',
     '{ personId, familyId }',
     ({ personId, familyId }) =>
-      isId(personId) && isId(familyId) ? { personId, familyId } : null
+      isId(personId) && isId(familyId) ? { personId, familyId } : null,
+    ['tree', 'person']
   ),
 
-  move: answers<{ personId: number; from: number; to: MoveTarget }, undefined>(
+  move: writes<{ personId: number; from: number; to: MoveTarget }, undefined>(
     'Moving the person',
     '{ personId, from, to: { familyId } | { personId } }',
     ({ personId, from, to }) => {
@@ -103,9 +106,12 @@ export const TREE_OPERATIONS = {
       return isId(personId) && isId(from) && target !== null
         ? { personId, from, to: target }
         : null;
-    }
+    },
+    ['tree', 'person']
   ),
 
+  // It names no changed data. The chart moves Root and the selection away from
+  // the person first, and then it reads the tree again (Chart.removed).
   deletePerson: answers<{ personId: number }, undefined>(
     'Deleting the person',
     '{ personId }',

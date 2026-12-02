@@ -10,6 +10,16 @@ type Reader<In> = (body: Record<string, unknown>) => In | null;
 
 export type AnswerKind = 'json' | 'lines';
 
+// The data of the client that a write can change. After the write, the app
+// state reads each part again (client/state/refresh.ts).
+//
+// - `cards`: the names, years and portraits on the cards of the chart.
+// - `tree`: the families and the cards.
+// - `person`: the details and the sources of the Selected person.
+// - `photos`: the lists of Photos.
+// - `reminders`: the list of Reminders.
+export type Shown = 'cards' | 'tree' | 'person' | 'photos' | 'reminders';
+
 export interface Operation<In, Out, Kind extends AnswerKind = AnswerKind> {
   answer: Kind;
   // A refusal without its own words says that this action failed.
@@ -19,6 +29,7 @@ export interface Operation<In, Out, Kind extends AnswerKind = AnswerKind> {
   read: Reader<In>;
   // Only the type of the answer, or of each line for 'lines'.
   out?: Out;
+  changes?: readonly Shown[];
 }
 
 export function answers<In, Out>(
@@ -27,6 +38,17 @@ export function answers<In, Out>(
   read: Reader<In>
 ): Operation<In, Out, 'json'> {
   return { answer: 'json', doing, expects, read };
+}
+
+// An operation that changes data that the client shows. `changes` names that
+// data.
+export function writes<In, Out>(
+  doing: string,
+  expects: string,
+  read: Reader<In>,
+  changes: readonly Shown[]
+): Operation<In, Out, 'json'> {
+  return { answer: 'json', doing, expects, read, changes };
 }
 
 export function streams<In, Line>(

@@ -25,17 +25,12 @@ function opened(down = false) {
     { down }
   );
   const selected = openSelected(api, { grace: 0 });
-  let saved = 0;
-  const facts = openFacts(api, selected, {
-    saved: () => {
-      saved += 1;
-    }
-  });
-  return { api, selected, facts, saved: () => saved };
+  const facts = openFacts(api, selected);
+  return { api, selected, facts };
 }
 
-test('saves on the Selected person, then reads their details again', async () => {
-  const { api, selected, facts, saved } = opened();
+test('saves on the Selected person', async () => {
+  const { api, selected, facts } = opened();
   await selected.select(1);
   api.calls.length = 0;
   const birth = { ...BLANK, tag: 'BIRT', familyId: null, date: '1761' };
@@ -44,30 +39,21 @@ test('saves on the Selected person, then reads their details again', async () =>
   await facts.remove(7);
   expect(api.calls).toEqual([
     { name: 'addFact', input: { personId: 1, fact: birth } },
-    { name: 'person', input: { personId: 1 } },
-    { name: 'personLinks', input: { personId: 1 } },
     {
       name: 'editFact',
       input: { personId: 1, factId: 7, fields: { ...BLANK, date: '1762' } }
     },
-    { name: 'person', input: { personId: 1 } },
-    { name: 'personLinks', input: { personId: 1 } },
-    { name: 'deleteFact', input: { personId: 1, factId: 7 } },
-    { name: 'person', input: { personId: 1 } },
-    { name: 'personLinks', input: { personId: 1 } }
+    { name: 'deleteFact', input: { personId: 1, factId: 7 } }
   ]);
-  expect(saved()).toBe(3);
 });
 
-test('a refusal is thrown, and nothing is read again', async () => {
-  const { api, selected, facts, saved } = opened(true);
+test('a refusal is thrown', async () => {
+  const { selected, facts } = opened(true);
   void selected.select(1);
   const refused = await facts
     .add({ ...BLANK, tag: 'BIRT', familyId: null })
     .catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(ApiError);
-  expect(saved()).toBe(0);
-  expect(api.inputsOf('person')).toHaveLength(1);
 });
 
 test('suggests the dataset’s places once asked', async () => {

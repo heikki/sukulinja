@@ -1,6 +1,6 @@
 import type { FactFields, NewFact } from '@/common/types';
 
-import { answers, asksNothing } from './operation';
+import { asksNothing, writes } from './operation';
 import { fieldsOf, isId, isIdOrNull, isString } from './read';
 
 // A left-out `address` becomes empty.
@@ -27,16 +27,17 @@ export const FACT_OPERATIONS = {
   places: asksNothing<string[]>('Places'),
 
   // The answer is the id of the Fact.
-  addFact: answers<{ personId: number; fact: NewFact }, number>(
+  addFact: writes<{ personId: number; fact: NewFact }, number>(
     'Adding the event',
     '{ personId, fact: { tag, familyId, date, place, address?, value, type } }',
     ({ personId, fact }) => {
       const read = newFactOf(fact);
       return isId(personId) && read !== null ? { personId, fact: read } : null;
-    }
+    },
+    ['cards', 'person']
   ),
 
-  editFact: answers<
+  editFact: writes<
     { personId: number; factId: number; fields: FactFields },
     undefined
   >(
@@ -47,14 +48,16 @@ export const FACT_OPERATIONS = {
       return isId(personId) && isId(factId) && read !== null
         ? { personId, factId, fields: read }
         : null;
-    }
+    },
+    ['cards', 'person']
   ),
 
   // Its Citations move to its person or family.
-  deleteFact: answers<{ personId: number; factId: number }, undefined>(
+  deleteFact: writes<{ personId: number; factId: number }, undefined>(
     'Deleting the event',
     '{ personId, factId }',
     ({ personId, factId }) =>
-      isId(personId) && isId(factId) ? { personId, factId } : null
+      isId(personId) && isId(factId) ? { personId, factId } : null,
+    ['cards', 'person']
   )
 };

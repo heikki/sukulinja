@@ -6,6 +6,8 @@ import { createContext } from '@lit/context';
 import type { DatasetApi } from '@/client/dataset-api';
 import { openAppApi } from '@/client/dataset-api/app';
 import type { AppApi } from '@/client/dataset-api/app';
+import { APP_OPERATIONS, OPERATIONS } from '@/common/operations';
+import type { Shown } from '@/common/operations';
 
 import { openAssistant } from './assistant';
 import type { Assistant } from './assistant';
@@ -22,6 +24,7 @@ import { openPhotoViewer } from './photo-viewer';
 import type { PhotoViewer } from './photo-viewer';
 import { openPhotos } from './photos';
 import type { Photos } from './photos';
+import { rereading } from './refresh';
 import { openReminders } from './reminders';
 import type { Reminders } from './reminders';
 import { openSelected } from './selected';
@@ -77,33 +80,35 @@ export interface AppState {
 }
 
 export function openAppState(
-  api: DatasetApi,
-  app: AppApi = openAppApi()
+  written: DatasetApi,
+  writtenApp: AppApi = openAppApi()
 ): AppState {
+  // Each store gets these. After a write, they read the changed data again.
+  const api = rereading(written, OPERATIONS, reread);
+  const app = rereading(writtenApp, APP_OPERATIONS, reread);
   const selected = openSelected(api);
   const photos = openPhotos(api);
-  const photoViewer = openPhotoViewer(api, selected, photos, {
-    // A Tag can be the crop of a portrait.
-    tagged: () => {
-      void chart.reloadPeople();
-    }
-  });
+  const photoViewer = openPhotoViewer(api, selected, photos);
   const viewer = openViewer(api, selected, {
     opening: photoViewer.close,
-    // A saved Entry can make people and Facts.
-    treeChanged: () => {
-      void chart.relinked();
-    },
     tree: () => chart.people.get()
   });
   const chart = openChart(api, selected, viewer, photoViewer);
-  const facts = openFacts(api, selected, {
-    // A birth or death gives the years on a card.
-    saved: () => {
-      void chart.reloadPeople();
-    }
-  });
   const reminders = openReminders(api);
+
+  async function reread(shown: ReadonlySet<Shown>) {
+    if (shown.has('photos')) photos.refresh();
+    if (shown.has('reminders')) reminders.reload();
+    await Promise.all([
+      shown.has('tree')
+        ? chart.relinked()
+        : shown.has('cards')
+          ? chart.reloadPeople()
+          : null,
+      shown.has('person') ? selected.refresh() : null
+    ]);
+  }
+
   return {
     api,
     app,
@@ -115,15 +120,9 @@ export function openAppState(
     chart,
     reminders,
     changes: openChanges(api),
-    facts,
-    personEdits: openPersonEdits(api, chart, selected),
-    // An applied Proposal can change any person, their families, and the
-    // Reminders.
+    facts: openFacts(api, selected),
+    personEdits: openPersonEdits(api, chart),
     assistant: openAssistant(api, {
-      applied: () => {
-        void Promise.all([chart.relinked(), selected.refresh()]);
-        reminders.reload();
-      },
       // As a list goes to its target.
       show: (on) => {
         if (on.kind === 'citation') {

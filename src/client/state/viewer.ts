@@ -174,9 +174,8 @@ export interface Viewer {
 }
 
 // `opening` gets a call at each open, so the Photo viewer can close.
-// `treeChanged` gets a call after a saved Entry can have made people or Facts.
 // `tree` gives the people and families of the tree, for the names in an Entry.
-export type ViewerHooks = Partial<Pick<PendingDeps, 'treeChanged' | 'tree'>> & {
+export type ViewerHooks = Partial<Pick<PendingDeps, 'tree'>> & {
   opening?: () => void;
 };
 
@@ -246,7 +245,6 @@ export function openViewer(
     fileOf: (n) => fileIdOf(files[n - 1]),
     reload: loadCitations,
     citations,
-    treeChanged: told.treeChanged ?? (() => undefined),
     tree: told.tree ?? (() => NO_PEOPLE),
     placing() {
       discarding.set(false);
