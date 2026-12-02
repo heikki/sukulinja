@@ -9,13 +9,13 @@ import type { EntryEvent } from '@/common/entry-events';
 import { offerWords, tickedFirst } from '@/common/entry-offers';
 import type { Offer } from '@/common/entry-offers';
 
-// What a field is set to, as typed.
+// The typed value of a field.
 export interface FieldDetail {
   key: keyof TypedFields;
   text: string;
 }
 
-// A line's box set, by lineKey.
+// The ticked state of the box of a line, by lineKey.
 export interface TickDetail {
   key: string;
   on: boolean;
@@ -27,11 +27,15 @@ const PLACEHOLDERS = {
   page: '12'
 };
 
-// An Entry's fields in its Entry pane (ADR-0033): the dates its Event gives,
-// typed the app's way, then its page number and place (ADR-0039), each set
-// as typed (`set-field`), and what's slotted in (its text). Under them
-// the lines of what they'd do to the tree, each with its box (`tick`), but
-// two Facts of a kind, to choose between in Sources. Never required: nothing ticked saves the Entry alone.
+// The fields of an Entry in its Entry pane (ADR-0033).
+//
+// - First come the dates of its Event, in the date format of the app. Then come
+//   its page number and place (ADR-0039). Each field sends its typed value
+//   (`set-field`). The slot holds its text.
+// - Under them are the lines of their changes to the tree, each with its box
+//   (`tick`). Two Facts of one kind have no box, because the choice between
+//   them is in Sources.
+// - No box is required. With no ticked box, the save keeps only the Entry.
 @customElement('sl-entry-fields')
 class EntryFieldsElement extends LitElement {
   static override styles = css`
@@ -75,7 +79,7 @@ class EntryFieldsElement extends LitElement {
       line-height: 1.35;
     }
 
-    /* The box in line with its first line, should the words wrap. */
+    /* The box aligns with the first line, when the words wrap. */
     li label {
       display: flex;
       gap: 0.5rem;
@@ -139,8 +143,8 @@ class EntryFieldsElement extends LitElement {
       return html`<li class="two">${offerWords(offer)}</li>`;
     }
     const key = lineKey(offer);
-    // A Fact the Entry supports already reads as one it would support. The
-    // mark tells them apart for the tests.
+    // A Fact that the Entry already supports looks like a Fact that it would
+    // support. The mark separates them for the tests.
     const kept = offer.action === 'support' && offer.kept === true;
     return html`<li ?data-kept=${kept}>
       <label>

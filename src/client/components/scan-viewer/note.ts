@@ -7,16 +7,17 @@ import type { Loading } from './frame';
 import './rescan';
 import './vision';
 
-// When Astia re-scanned the Volume, along the top of the stage over any
-// Image, shown or failed: what switching to the new filming leaves out,
-// and the choice; `retry` loads the Image again once switched.
+// The note for a new Astia scan of the Volume, along the top of the stage over
+// any Image, shown or failed. It names the items that the switch to the new
+// filming leaves out, and gives the choice. `retry` loads the Image again after
+// the switch.
 function rescanNote(retry: () => void) {
   return html`<sl-scan-rescan .retry=${retry}></sl-scan-rescan>`;
 }
 
-// Why a failed Image of an offloaded Volume can't be had: the Volume keeps
-// only its cited ones, or the rest are in the offload folder, on a drive
-// not connected.
+// The reason for a failed Image of an Offloaded Volume. The Volume keeps only
+// its cited Images, or the others are in the offload folder on a disconnected
+// drive.
 export type Away = 'offloaded' | 'folder away';
 
 function awayNote(away: Away, retry: (() => void) | null) {
@@ -39,11 +40,11 @@ function awayNote(away: Away, retry: (() => void) | null) {
   `;
 }
 
-// Over the stage while the Image loads, or when it can't, with a way to
-// ask again unless `retry` is null: no use in a filming Astia replaced;
-// for an offloaded Volume, why (`away`).
-// Over an Image already shown (`over`), the last one or the thumbnail, it
-// waits a moment before showing, so a cached Image doesn't flash it.
+// The note over the stage during the load of the Image, or after a failure. It
+// has a retry, unless `retry` is null, as for a replaced Astia filming. For an
+// Offloaded Volume, it gives the reason (`away`). Over an already shown Image
+// (`over`), the last Image or the thumbnail, it waits a moment before it shows.
+// So a cached Image does not flash it.
 function loadingNote(
   loading: Loading,
   over: boolean,
@@ -67,9 +68,9 @@ function loadingNote(
   `;
 }
 
-// What's over the stage: how the Image is loading, Astia's re-scan of the
-// Volume when there is one, and a Vision Match of the source. Over an Image of a filming Astia replaced,
-// a failed one can't be asked for again.
+// The notes over the stage: the load state of the Image, the new Astia scan of
+// the Volume when there is one, and a Vision Match of the source. Over an Image
+// of a replaced Astia filming, a failed Image has no retry.
 export function stageNote(
   viewer: Viewer,
   shown: { loading: Loading; over: boolean; away: Away | null },

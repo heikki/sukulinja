@@ -13,10 +13,10 @@ import { controlStyles } from '../box-stage/styles';
 import { scanEmptyStyles } from './styles';
 import { renderVolumeChange } from './volume-change';
 
-// The stage before any Volume is shown, for a source with no Link: what's
-// missing, by its parish, Book and years (`cited`), and the parish's Volumes
-// to look through for it in the Volume picker, from the button or a
-// right-click. Choosing one shows it in place of this.
+// The stage before a Volume shows, for a source with no Link. It names the
+// missing record by its parish, Book and years (`cited`). The button or a
+// right-click opens the Volumes of the parish in the Volume picker, for a
+// search. A choice shows the Volume in place of this stage.
 @customElement('sl-scan-empty')
 class ScanEmptyElement extends SignalWatcher(LitElement) {
   static override styles = [controlStyles, scanEmptyStyles];
@@ -26,7 +26,7 @@ class ScanEmptyElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) unlinked!: UnlinkedResolution;
   @property({ attribute: false }) cited: CitedBook | null = null;
 
-  // Where the Volume picker was asked for, while it's open.
+  // The location of the request of the Volume picker, while it is open.
   @state() private choosing: Point | null = null;
 
   override connectedCallback() {
@@ -49,7 +49,7 @@ class ScanEmptyElement extends SignalWatcher(LitElement) {
     this.choosing = this.at({ x: button.left, y: button.bottom + 4 });
   };
 
-  // In place of WebKit's own menu.
+  // In place of the WebKit menu.
   private readonly onMenu = (e: MouseEvent) => {
     e.preventDefault();
     this.choosing = this.at({ x: e.clientX, y: e.clientY });

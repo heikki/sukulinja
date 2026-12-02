@@ -32,7 +32,7 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// The Change… of a kind or owner shown as saved (ADR-0037).
+// The Change… of a saved kind or owner (ADR-0037).
 function changeButton(what: string, onPress: (e: MouseEvent) => void) {
   return html`<button
     class="change"
@@ -43,23 +43,29 @@ function changeButton(what: string, onPress: (e: MouseEvent) => void) {
   </button>`;
 }
 
-// Asked of the viewer: someone to name in the Role, or with none in an
-// Entry with no Roles, picked where the press was, in the window.
+// A request to the viewer: pick a person for the Role, or with no Role for an
+// Entry with no Roles. The pick opens at the press location in the window.
 export interface ChooseDetail {
   role: string | null;
   at: { x: number; y: number };
 }
 
-// A new Entry's kind and people, the source's being edited, or a Church-book
-// reference's being placed, which its Conversion makes an Entry
-// (pending-change.ts), in a pane beside the scan in place of People here while
-// its Box is pending (ADR-0026), so the scan stays in view. First what it
-// records, its Event; then in a baptism or a marriage a row for each Role, its
-// person or none, each chosen (`choose`, picked over the scan) or taken out; in
-// a burial or a household line its one person; then its fields and what they'd
-// do to the tree (entry-fields.ts), among them what it says, its text, also
-// changed in the person's sources (source-text.ts). Cancel and Save under them
-// (edit.ts). It can't be hidden while the Box is pending.
+// The Entry pane. It shows the kind and people of a new Entry, of the edited
+// Entry of the source, or of a Church-book reference in a placement. Its
+// Conversion makes an Entry (pending-change.ts). The pane is next to the scan,
+// in place of People here while its Box is pending (ADR-0026). So the scan
+// stays visible.
+//
+// - First comes its Event.
+// - In a baptism or a marriage, a row for each Role follows, with its person or
+//   none. A person can be chosen (`choose`, with a pick over the scan) or
+//   removed.
+// - In a burial or a household line, its one person follows.
+// - Then come its fields and their changes to the tree (entry-fields.ts). Its
+//   text is one of the fields. Sources of the person also change the text
+//   (source-text.ts).
+// - Cancel and Save are under them (edit.ts).
+// - The pane cannot hide while the Box is pending.
 @customElement('sl-scan-entry')
 class ScanEntryElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -70,7 +76,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         align-items: start;
       }
 
-      /* Each parent's name and ×, in line with the child's. */
+      /* The name and × of each parent, in line with those of the child. */
       .parents {
         display: grid;
         grid-template-columns: 1fr auto;
@@ -94,7 +100,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         color: var(--muted);
       }
 
-      /* Its text in line with the fields', past their border and padding. */
+      /* Its text aligns with the text of the fields, after their border
+         and padding. */
       .name {
         padding-left: calc(0.5rem + 1px);
         overflow: hidden;
@@ -135,7 +142,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         text-decoration: underline;
       }
 
-      /* Its label over it, the pane's width. */
+      /* Its label is over it, with the width of the pane. */
       label.text {
         display: grid;
         gap: 0.3rem;
@@ -166,7 +173,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         font: inherit;
       }
     `,
-    // After the select's own padding, so the chevron keeps its room.
+    // After the padding of the select, so the chevron keeps its space.
     selectStyles
   ];
 
@@ -176,7 +183,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return this.state.viewer;
   }
 
-  // The pending Entry as drawn now, set as each render starts.
+  // The pending Entry of the current draw. Each render sets it at its start.
   private shown!: PendingCite;
 
   override connectedCallback() {
@@ -186,7 +193,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // Their name as the tree writes it; someone new's as typed.
+  // Their name from the tree. For a new person, the typed name.
   private nameOf(personId: number) {
     const fresh = this.shown.newcomers.find((n) => n.personId === personId);
     if (fresh !== undefined) {
@@ -209,14 +216,14 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     this.viewer.entryForm.drop(personId);
   }
 
-  // The Entry edited as saved, if it's one being edited.
+  // The saved state of the edited Entry, during an edit.
   private saved() {
     const pending = this.viewer.pending.get();
     return pending?.kind === 'edit' ? pending.editing : null;
   }
 
-  // Whether what of the Entry edited stays as saved shows so, its
-  // Change… not pressed (ADR-0037); an empty kind is chosen as an edit.
+  // True when a part of the edited Entry shows as saved, because its Change… is
+  // not pressed (ADR-0037). An empty kind is a choice, as in an edit.
   private locked(lock: Lock) {
     const saved = this.saved();
     if (saved === null || this.shown.unlocked?.includes(lock) === true) {
@@ -225,8 +232,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return lock === 'owner' || saved.event !== null;
   }
 
-  // Whom the owner's Role (null: a burial's or household line's one
-  // person) named as saved, shown so while it's locked; undefined for
+  // The saved person of the owner Role (null: the one person of a burial or
+  // household line). It shows as saved while it is locked. It is undefined for
   // none.
   private lockedOwner(role: string | null) {
     const saved = this.saved();
@@ -235,14 +242,15 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return roles.find((r) => r.role === role)?.personId;
   }
 
-  // The owner made to change: the person picker opens for the Role; a
-  // one-person entry's person shows to take out, kept until they are.
+  // Unlocks the owner for a change. The person picker opens for the Role. For a
+  // one-person entry, the person shows with a remove button, and stays until
+  // the removal.
   private changeOwner(e: MouseEvent, role: string | null) {
     this.viewer.entryForm.unlock('owner');
     if (role !== null) this.choose(e, role);
   }
 
-  // Its person in an owner's Role: as saved, with Change…, while locked.
+  // Its person in an owner Role: as saved, with Change…, while locked.
   private renderOwner(role: string | null, personId: number) {
     if (this.lockedOwner(role) !== personId) return this.renderPerson(personId);
     return html`<span class="name">${this.nameOf(personId)}</span>
@@ -251,7 +259,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       })}`;
   }
 
-  // Its Event chosen anew, with whom it names then.
+  // A new choice of its Event, with its people after the change.
   private chooseEvent(event: EntryEvent) {
     this.viewer.entryForm.setEvent(event);
   }
@@ -269,8 +277,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       </button>`;
   }
 
-  // What it records, to choose; none chosen yet, the Book couldn't tell.
-  // Saved, it shows as text with Change… (ADR-0037).
+  // The choice of its Event. No choice means that the Book did not give it.
+  // After a save, it shows as text with Change… (ADR-0037).
   private renderEvent() {
     const { event } = this.shown;
     if (event !== null && this.locked('kind')) {
@@ -308,7 +316,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
-  // A row for each Role, its person or a button to choose one.
+  // A row for each Role, with its person or a button for a choice.
   private renderRoles(roles: readonly EntryRole[]) {
     return roles.map(({ role, label }) => {
       const named = this.shown.people.find((p) => p.role === role);
@@ -331,9 +339,9 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // A baptism: its child, chosen or taken out, then the child's parents in
-  // the tree: each named, to take out (`drop`), or one to add, chosen
-  // over the scan (`choose`).
+  // A baptism: its child, with a choice or a removal. Then the parents of the
+  // child in the tree: each with a remove button (`drop`), or an add button
+  // with a pick over the scan (`choose`).
   private renderBaptism() {
     const child = this.shown.people.find((p) => p.role === 'CHIL');
     return html`<div class="row">
@@ -369,7 +377,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       ${this.renderUnplaced(eventRoles('CHR'))}`;
   }
 
-  // Those named in it in none of its Roles, as the tree couldn't place.
+  // The people in it with no Role, because the tree could not place them.
   private renderUnplaced(roles: readonly EntryRole[]) {
     const known = new Set(roles.map((r) => r.role));
     return this.shown.people
@@ -382,7 +390,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       );
   }
 
-  // A parent named, to take out, or one to add, chosen over the scan.
+  // A parent with a remove button, or an add button with a pick over the scan.
   private renderParent({ role, personId, named }: ParentRow) {
     if (personId !== null && named) return this.renderPerson(personId);
     return html`<button
@@ -396,8 +404,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       <span></span>`;
   }
 
-  // Its one person, or a button to choose them. One made before naming
-  // more shows them all.
+  // Its one person, or a button for a choice. An Entry from before this rule,
+  // with more people, shows all of them.
   private renderOnePerson() {
     const { people } = this.shown;
     if (people.length > 0) {
@@ -431,9 +439,9 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return html`${this.renderRoles(roles)}${this.renderUnplaced(roles)}`;
   }
 
-  // Where the Entry edited and the tree differ, as the tree changed under
-  // it (ADR-0037): said, not put right, as the app can't tell which was
-  // taken wrongly.
+  // The differences between the edited Entry and the tree, after a change of
+  // the tree (ADR-0037). The pane shows them but does not correct them, because
+  // the app cannot know which side is wrong.
   private renderDifferences() {
     if (this.saved() === null) return nothing;
     const tree = treeOf(this.state.chart.people.get());
@@ -446,8 +454,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The heading names what Save does. A reference whose Box is already on
-  // this Image is edited. A Box that Vision Match placed is confirmed.
+  // The heading names the action of Save. A reference with its Box already on
+  // this Image gets an edit. A Box from Vision Match gets a confirm.
   private heading(kind: 'place' | 'new' | 'edit') {
     if (kind === 'new') return 'New entry';
     if (kind === 'edit') return 'Edit entry';
@@ -459,8 +467,9 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return link.certainty === 'match' ? 'Confirm match' : 'Edit entry';
   }
 
-  // What it says, its Transcription, to read and change: as tall as what
-  // it says, four rows at least, its lines unwrapped and scrolled across.
+  // Its text, the Transcription, to read and change. It has the height of its
+  // text, with at least four rows. Its lines do not wrap, and scroll to the
+  // side.
   private renderText(text: string) {
     return html`<label class="text">
       <span class="role">Text</span>
@@ -478,8 +487,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     </label>`;
   }
 
-  // The text's field grown or shrunk to what it says, past its border and
-  // any scrollbar, once the fields it's slotted in have rendered.
+  // Grows or shrinks the text field to its text, with its border and scrollbar.
+  // This runs after the render of the fields around it.
   protected override updated() {
     const fields = this.renderRoot.querySelector('sl-entry-fields');
     void (fields?.updateComplete ?? Promise.resolve()).then(() => {

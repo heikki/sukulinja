@@ -1,10 +1,13 @@
-// What the Scan viewer draws while an Image arrives: its thumbnail, blurred,
-// until the full Image is decoded, which then fades in over it, and the
-// frame the view is in. Images arrive out of order and some fail, so what's
-// drawn is only ever the latest one asked for, and the last stays up until
-// it's ready: WebKit draws an <img> blank while its new src loads or
-// decodes. The element keeps pan and zoom; this tells it when an arrival
-// should fit, rescale or clear the view.
+// The drawing of the Scan viewer while an Image comes. It shows the blurred
+// thumbnail until the decode of the full Image, which then fades in over it. It
+// also keeps the frame of the view.
+//
+// Images come in any order, and some fail. So the viewer draws only the latest
+// requested Image. The last Image stays until the new Image is ready, because
+// WebKit draws an <img> blank while its new src loads or decodes.
+//
+// The element keeps the pan and zoom. This module tells it when an arrival must
+// fit, rescale or clear the view.
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
@@ -14,11 +17,11 @@ import type { ViewChange } from '../box-stage/stage';
 import { frameForFull, frameForThumb } from './frame';
 import type { Frame, Loading } from './frame';
 
-// A thumbnail seen for less than this gives way at once: the full Image was
-// nearly there, and a fade would only flash the blur.
+// A thumbnail that showed for less time than this goes immediately. The full
+// Image was almost there, and a fade would only flash the blur.
 const FADE_AFTER_MS = 100;
-// After a step, a thumbnail waits this long before taking over from the
-// last Image: a cached Image is decoded by then, and the blur would only
+// After a step, a thumbnail waits this long before it replaces the last Image.
+// A cached Image completes its decode in this time, and the blur would only
 // flash.
 export const THUMB_GRACE_MS = 120;
 
@@ -34,9 +37,8 @@ const REAL_CLOCK: Clock = {
   }
 };
 
-// Loads and decodes the Image at `url` at full size, which also keeps the
-// first zoom in from stalling on a scaled-down decode; rejects when it
-// can't be had.
+// Loads and decodes the Image at `url` at full size. This also prevents a stall
+// of the first zoom in on a scaled-down decode. It rejects on a failure.
 async function decodeImage(url: string): Promise<Viewport> {
   const img = new Image();
   img.src = url;
@@ -52,13 +54,14 @@ interface ArrivalPorts {
     keep: (urls: string[]) => void;
   };
   placeView: (change: ViewChange | null) => void;
-  // The full Image couldn't be had: Astia may have re-scanned the Volume.
+  // The full Image failed. Astia possibly scanned the Volume again.
   failed: () => void;
   decode?: (url: string) => Promise<Viewport>;
   clock?: Clock;
 }
 
-// The Images beside `n` that exist, the one ahead of `step` first.
+// The existing Images next to `n`. The Image in the direction of `step` comes
+// first.
 export function neighbours(n: number, count: number | null, step: 1 | -1) {
   const beside = [n + step, n - step];
   return beside.filter((i) => i >= 1 && (count === null || i <= count));
@@ -66,13 +69,13 @@ export function neighbours(n: number, count: number | null, step: 1 | -1) {
 
 export class ImageArrival implements ReactiveController {
   loading: Loading = 'loading';
-  // The shown Image's thumbnail, once it takes over: shown blurred until
-  // the full Image arrives.
+  // The thumbnail of the shown Image, after it replaces the last Image. It
+  // shows blurred until the full Image comes.
   thumb: { url: string; size: Viewport } | null = null;
-  // The full Image fading in over the thumbnail.
+  // The full Image during its fade in over the thumbnail.
   fading = false;
-  // The full Image drawn, loaded and decoded. Until the next is, the last
-  // one stays.
+  // The drawn full Image, after its load and decode. The last Image stays until
+  // the next is ready.
   drawnUrl: string | null = null;
   frame: Frame | null = null;
 
@@ -82,15 +85,17 @@ export class ImageArrival implements ReactiveController {
   private image = 1;
   private count: number | null = null;
   private retries = 0;
-  // A new Volume's first Image is fitted afresh; until something of it
-  // arrives, the last Volume's Image stays up.
+  // The first Image of a new Volume gets a new fit. Until a part of it comes,
+  // the Image of the last Volume stays.
   private refit = false;
-  // The full Image and thumbnail wanted: an arrival of any other is late.
+  // The requested full Image and thumbnail. An arrival of any other Image is
+  // late.
   private wanted: string | null = null;
   private wantedThumb: string | null = null;
-  // Which way the last step went, for which neighbour to prefetch first.
+  // The direction of the last step, so the prefetch gets that neighbour first.
   private step: 1 | -1 = 1;
-  // When the Image was stepped to, and when its thumbnail took over.
+  // The time of the step to the Image, and the time when its thumbnail replaced
+  // the last Image.
   private steppedAt = 0;
   private thumbAt = 0;
 
@@ -109,9 +114,9 @@ export class ImageArrival implements ReactiveController {
     this.wantedThumb = null;
   }
 
-  // The Image the viewer shows, of a Volume with `count` Images if known.
-  // A new Volume or Image starts arriving afresh, over the last Image;
-  // whether it did.
+  // Sets the Image of the viewer, in a Volume with `count` Images if known. A
+  // new Volume or Image starts a new arrival over the last Image. The result is
+  // true when it started.
   show(volumeId: string | null, image: number, count: number | null) {
     const fresh = volumeId !== this.volumeId || image !== this.image;
     if (volumeId !== this.volumeId) {
@@ -120,7 +125,8 @@ export class ImageArrival implements ReactiveController {
       this.ports.prefetch.keep([]);
     } else if (image !== this.image) {
       this.step = image < this.image ? -1 : 1;
-      // The one now shown may already be on its way; the rest aren't wanted.
+      // The current Image can already be in a request. The others are not
+      // necessary.
       if (volumeId !== null) this.keepNear(volumeId, image);
     }
     this.volumeId = volumeId;
@@ -134,7 +140,7 @@ export class ImageArrival implements ReactiveController {
     return fresh;
   }
 
-  // Asks for the full Image again, past the last attempt's answer.
+  // Asks for the full Image again, after the answer of the last attempt.
   retry() {
     this.retries += 1;
     this.loading = 'loading';
@@ -171,7 +177,7 @@ export class ImageArrival implements ReactiveController {
     );
   }
 
-  // Starts on the full Image wanted, unless it's on its way already.
+  // Starts the request of the full Image, unless it already runs.
   private load() {
     const { volumeId } = this;
     const url =
@@ -198,14 +204,14 @@ export class ImageArrival implements ReactiveController {
     if (url !== null) void this.decodeThumb(url);
   }
 
-  // One that can't be had leaves the last Image up until the full one.
+  // A failed thumbnail leaves the last Image until the full Image comes.
   private async decodeThumb(url: string) {
     const size = await this.decode(url).catch(() => null);
     if (size !== null && this.wantedThumb === url) this.onThumb(url, size);
   }
 
-  // Over the last Image it waits out the grace, in case the full one comes
-  // first.
+  // Over the last Image, it waits for the grace time, because the full Image
+  // can come first.
   private onThumb(url: string, size: Viewport) {
     if (this.loading !== 'loading') return;
     const wait =
@@ -228,7 +234,7 @@ export class ImageArrival implements ReactiveController {
     this.ports.placeView(null);
   }
 
-  // The frame a new Image arrives in: none for a new Volume's first.
+  // The frame of a new Image. The first Image of a new Volume has none.
   private takeFrame() {
     const last = this.refit ? null : this.frame;
     this.refit = false;
@@ -248,7 +254,7 @@ export class ImageArrival implements ReactiveController {
     const { frame, fit, rescale } = frameForFull(this.takeFrame(), size);
     this.frame = frame;
     this.ports.placeView({ fit, rescale });
-    // Over a thumbnail it fades in; a cached one just appears.
+    // Over a thumbnail, it fades in. A cached Image appears immediately.
     this.fading =
       this.thumb !== null && this.clock.now() - this.thumbAt > FADE_AFTER_MS;
     this.drawnUrl = url;
@@ -257,9 +263,8 @@ export class ImageArrival implements ReactiveController {
     this.host.requestUpdate();
   }
 
-  // A new Volume's failing leaves nothing of the last one up, and none is
-  // drawn again while the next loads: stepping on past Images that fail
-  // would flash it.
+  // A failure of a new Volume removes the last Image. No Image draws again
+  // while the next loads. Else steps past failed Images would flash it.
   private onError() {
     if (this.refit) this.clearFrame();
     this.drawnUrl = null;

@@ -20,8 +20,8 @@ function person(id: number, sex: string): PersonRow {
   };
 }
 
-// Matti (1) is the child of Juho (2) and Liisa (3); Anna (4) has no
-// parents in the tree.
+// Matti (1) is the child of Juho (2) and Liisa (3). Anna (4) has no parents in
+// the tree.
 const BORN: FamilyRow = { id: 1, husband_id: 2, wife_id: 3, child_ids: [1] };
 const IX = {
   persons: new Map(
@@ -57,7 +57,7 @@ test("a baptism's parents are the child's in the tree, its child theirs; no sear
     newOne: { label: 'father', sex: 'M' },
     search: false
   });
-  // With no parent in the tree, only a new one.
+  // With no parent in the tree, only a new parent is possible.
   expect(
     pickFor(
       {
@@ -85,7 +85,7 @@ test("a baptism's parents are the child's in the tree, its child theirs; no sear
   );
   expect(ids(ofParents)).toEqual([1]);
   expect(ofParents).toMatchObject({ newOne: { label: 'child', sex: null } });
-  // With no one named yet, or in another Book, anyone.
+  // With no person yet, or in another Book, any person is possible.
   expect(
     pickFor({ event: BAPTISMS, role: 'FATH', named: [] }, IX, 1, new Set())
   ).toMatchObject({ search: true, newOne: { label: 'father' } });

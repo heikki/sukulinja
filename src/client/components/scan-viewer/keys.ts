@@ -1,8 +1,9 @@
-// The Scan viewer's keys, and where its page nav's buttons go.
+// The keys of the Scan viewer, and the targets of the buttons of its page nav.
 
 import { clampImage } from '@/client/state/places';
 
-// A move through the Volume's Images: a step of so many, or to either end.
+// A move through the Images of the Volume: a step of a number of Images, or to
+// one end.
 export type ImageMove = -10 | -1 | 1 | 10 | 'first' | 'last';
 
 interface Step {
@@ -10,8 +11,8 @@ interface Step {
   source?: 1 | -1;
 }
 
-// ←/→ step through the Volume's Images, Shift for ten at a time, and
-// Home/End (Fn+←/→) go to its ends; ↑/↓ step through the person's sources.
+// ←/→ step through the Images of the Volume, with Shift for ten at a time.
+// Home/End (Fn+←/→) go to its ends. ↑/↓ step through the sources of the person.
 const STEPS: Record<string, Step> = {
   ArrowLeft: { image: -1 },
   ArrowRight: { image: 1 },
@@ -26,9 +27,9 @@ const SHIFTED: Record<string, Step> = {
   ArrowRight: { image: 10 }
 };
 
-// What a key press steps, if it steps anything: none while a Box is being
-// edited, so a stray key doesn't ask to save it, nor while typing, in the
-// Image number or anywhere else, or choosing in a list.
+// The step of a key press, if any. There is none during the edit of a Box, so a
+// stray key does not ask for its save. There is also none during typing, in the
+// Image number or at another place, or during a choice in a list.
 export function stepOf(e: KeyboardEvent, editing: boolean) {
   if (editing) return null;
   const on = e.composedPath()[0];
@@ -41,9 +42,9 @@ export function stepOf(e: KeyboardEvent, editing: boolean) {
   return (e.shiftKey ? SHIFTED[e.key] : undefined) ?? STEPS[e.key] ?? null;
 }
 
-// The Image a move from `image` lands on, or null where it goes nowhere: at
-// the end it would go to, or to the last Image before Astia gives the count.
-// A step of ten stops at either end rather than going nowhere.
+// The target Image of a move from `image`. The result is null when the move has
+// no target: at the end in its direction, or to the last Image before Astia
+// gives the count. A step of ten stops at either end and does not fail.
 export function imageAfter(
   move: ImageMove,
   image: number,

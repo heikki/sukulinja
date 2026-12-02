@@ -21,7 +21,7 @@ const HOW = {
   hand: 'Set on this Image by hand'
 };
 
-// What the bubble says of the Image's pages.
+// The text of the bubble about the pages of the Image.
 function nameOf({ pages, skipped }: ImagePages) {
   if (pages.length === 1) return `page ${pages[0]}`;
   if (pages.length > 1) return `pages ${pages[0]}–${pages.at(-1)}`;
@@ -37,23 +37,27 @@ function titleOf({ by, skipped }: ImagePages) {
     : `Skipped between Images ${skipped.from} and ${skipped.to}, set to have no page. Click to set the page written on this Image, the rest still skipped`;
 }
 
-// The page the Image is counted as (ADR-0032), where Settings asks for
-// it: a see-through bubble over the scan's top left corner, where the
-// page number is written. Read there, by the vision model (tagged AI) or
-// set by hand, or counted (≈) from the Page pins around it, or the book's
-// numbering without any. Clicked, it takes the page written there, or a
-// spread's two ("4-5"), or nothing for an Image without a page number,
-// left out of the counting, and with a skip before or after it, if no pin
-// is between, the Images between, the run shown as "skipped · images
-// 12–40" at its two ends and "≈ skipped · images 12–40" between; a page
-// set in a run splits it. Enter sets them by hand, which the estimates
-// around it count from. Escape, or clicking elsewhere, leaves it as it
-// was. A page read or set here has a × beside it that takes it away, the
-// Image then counted; a later survey may read it again. A Volume whose
-// page numbers are marked checked shows them locked, and nothing on an
-// Image left out
-// of the counting. Pointer and wheel input
-// stays here, so a press doesn't pan.
+// The counted page of the Image (ADR-0032), when Settings turns it on. It is a
+// transparent bubble over the top left corner of the scan, where the page
+// number is.
+//
+// - The page comes from a reading there, by the vision model (with the tag AI)
+//   or by hand. Else it is counted (≈) from the Page pins around it, or from
+//   the book numbering when there are no pins.
+// - A click takes the page on the Image, or the two pages of a spread ("4-5").
+//   Or it takes nothing, for an Image without a page number. Such an Image does
+//   not count.
+// - A skip before or after an Image without a page number also covers the
+//   Images between, if no pin is between. The run shows as "skipped · images
+//   12–40" at its two ends, and as "≈ skipped · images 12–40" between. A set
+//   page in a run splits it.
+// - Enter sets the pages by hand. The estimates around the Image count from
+//   them. Escape, or a click at another place, changes nothing.
+// - A page that is read or set here has a × next to it. The × removes it, and
+//   the Image is then counted. A later survey can read it again.
+// - A Volume with page numbers marked as checked shows them locked. It shows
+//   nothing on an Image that does not count.
+// - Pointer and wheel input stays here, so a press does not pan.
 @customElement('sl-scan-page')
 class ScanPageElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -64,12 +68,13 @@ class ScanPageElement extends SignalWatcher(LitElement) {
         top: 0.75rem;
         left: 0.75rem;
         z-index: 2;
-        /* The bubble and its × stay on one line, however narrow the scan. */
+        /* The bubble and its × stay on one line, for any width of the
+           scan. */
         white-space: nowrap;
       }
 
-      /* A block of its own, as a button is, whether a button or the
-       locked span. */
+      /* A separate block, as a button is, for a button and for the locked
+       span. */
       .bubble {
         display: inline-block;
         padding: 0.3rem 0.7rem;
@@ -79,18 +84,19 @@ class ScanPageElement extends SignalWatcher(LitElement) {
         backdrop-filter: blur(6px);
         color: var(--fg);
         font: inherit;
-        /* Set, not the font's own, so the viewers' × matches its height. */
+        /* A set value, not the font value, so the × of the viewers has the
+           same height. */
         line-height: 1.2;
         font-variant-numeric: tabular-nums;
         cursor: text;
       }
 
-      /* Counted from the pins around it, not read here: dimmer. */
+      /* Counted from the pins around it, not read here, so it is dimmer. */
       .bubble.counted {
         color: color-mix(in srgb, var(--muted) 75%, transparent);
       }
 
-      /* Marked checked: shown, not changed. */
+      /* Marked as checked: it shows, but no change is possible. */
       .bubble.locked {
         cursor: default;
       }
@@ -100,8 +106,8 @@ class ScanPageElement extends SignalWatcher(LitElement) {
         outline: none;
       }
 
-      /* Read by the vision model: a small tag, set apart from a page set by
-       hand. */
+      /* A reading by the vision model has a small tag, which separates it
+       from a page set by hand. */
       .ai {
         margin-left: 0.35rem;
         padding: 0 0.3rem;
@@ -112,7 +118,7 @@ class ScanPageElement extends SignalWatcher(LitElement) {
         vertical-align: 0.1em;
       }
 
-      /* Square around its ×, as the viewers' × is. */
+      /* A square around its ×, as the × of the viewers is. */
       .remove {
         margin-left: 0.25rem;
         padding: 0.3rem;
@@ -240,7 +246,8 @@ class ScanPageElement extends SignalWatcher(LitElement) {
       : null;
     if (here === null) return nothing;
     if (this.editing) {
-      // The pages it shows, counted or not, so Enter keeps a spread's two.
+      // The shown pages, counted or not, so Enter keeps the two pages of a
+      // spread.
       return html`${this.renderEditing(here.pages)}
       ${this.refused === null ? nothing : html`<p class="refused">${this.refused}</p>`}`;
     }

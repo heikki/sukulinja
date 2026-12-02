@@ -32,31 +32,33 @@ import '../box-stage/handles';
 import '../context-menu';
 import '../person-search/pick';
 
-// What a right-click opened: the menu, or the Volumes chosen from it; or
-// the people to name in a new entry's Role (or with none), listed or
-// searched.
+// The result of a right-click: the menu, or the Volumes from it. Or the people
+// for the Role of a new entry (or for no Role), in a list or a search.
 type Popup =
   | {
       at: Point;
       onBox: boolean;
       show: 'menu' | 'volumes' | 'unchecked';
-      // With `unchecked`: the Vision Match asked for.
+      // With `unchecked`: the requested Vision Match.
       locate?: () => void;
     }
   | { at: Point; show: 'pick'; role: string | null };
 
-// How far in from the stage's right edge a pick opened from the Entry's
-// pane starts: its search's width (person-search/pick.ts) and a margin.
+// The distance from the right edge of the stage for a pick from the Entry pane:
+// the width of its search (person-search/pick.ts) and a margin.
 const PICK_PX = 16 * 16 + 8;
 
-// Editing the current source's Link over the scan: the menu a right-click
-// opens (`openMenu`), the Volumes opened from it, a new entry Box put where
-// the menu opened, for the source or for a new Citation of someone in the
-// Selected person's family or found by search, and the pending
-// Box with handles to move and resize it. Presses on
-// anything of its own stay here, so they don't pan the scan; elsewhere the
-// scan pans as ever. `canEdit` is false until the full Image is shown,
-// whose frame Boxes are measured in.
+// The edit layer of the Link of the current source over the scan.
+//
+// - It has the menu of a right-click (`openMenu`), and the Volumes from it.
+// - It puts a new entry Box at the menu location. The Box is for the source, or
+//   for a new Citation of a person. That person is from the family of the
+//   Selected person or from a search.
+// - It has the pending Box, with handles to move and resize it.
+// - Presses on its own items stay here, so they do not pan the scan. At other
+//   places, the scan pans as usual.
+// - `canEdit` is false until the full Image shows, because the Boxes use its
+//   frame.
 @customElement('sl-scan-layer')
 class ScanLayerElement extends SignalWatcher(LitElement) {
   static override styles = scanLayerStyles;
@@ -66,29 +68,30 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) view: Transform | null = null;
   @property({ attribute: false }) frame: Frame | null = null;
   @property({ type: Boolean }) canEdit = false;
-  // The dataset's people, who name the citations.
+  // The people of the dataset, for the names of the citations.
   private get persons() {
     return this.state.chart.people.get().persons;
   }
 
   @state() private popup: Popup | null = null;
 
-  // The Image's width, for the page a Box is on in a spread (ADR-0039).
+  // The width of the Image, for the page of a Box in a spread (ADR-0039).
   protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has('frame')) {
       this.state.viewer.setImageWidth(this.frame?.size.width ?? null);
     }
   }
-  // Where the source's Box's menu last opened, where taking the Box back
-  // or confirming it is asked about; null centres it.
+  // The last location of the menu of the Box of the source. The question about
+  // the removal or the confirm of the Box shows there. Null puts it in the
+  // centre.
   private boxMenuAt: Point | null = null;
-  // Taking the Box back, and the server's words if it refused.
+  // The removal of the Box, and the words of the server for a refusal.
   @state() private discardBusy = false;
   @state() private discardRefused: string | null = null;
 
-  // The menu at `at` on the stage; `onBox` when it's on the source's own
-  // entry Box, which then has a menu of its own.
-  // None over a Volume on a filming Astia replaced: it's read-only.
+  // The menu at `at` on the stage. `onBox` is true on the entry Box of the
+  // source, which has its own menu. No menu opens over a Volume on a replaced
+  // Astia filming, because it is read-only.
   openMenu(at: Point, onBox: boolean) {
     if (this.viewer.oldFilming.get()) return;
     if (onBox) {
@@ -98,8 +101,9 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = { at, onBox, show: 'menu' };
   }
 
-  // Whom to name in the pending Entry's Role, picked where the press at
-  // `client` in the window was, kept on the stage (entry-form.ts).
+  // The pick of a person for the Role of the pending Entry, at the press
+  // location `client` in the window. The pick stays on the stage
+  // (entry-form.ts).
   openPick(client: Point, role: string | null) {
     const box = this.getBoundingClientRect();
     const at = {
@@ -109,12 +113,13 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = { at, show: 'pick', role };
   }
 
-  // Closes a menu or pick open over the scan, as a press elsewhere does.
+  // Closes an open menu or pick over the scan, as a press at another place
+  // does.
   closePopup() {
     this.popup = null;
   }
 
-  // A Volume on a filming Astia replaced is read-only until switched.
+  // A Volume on a replaced Astia filming is read-only until the switch.
   private get editable() {
     return this.canEdit && !this.viewer.oldFilming.get();
   }
@@ -127,8 +132,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = null;
   };
 
-  // A new entry Box at `at` on the stage, sized as the Image's other
-  // entries; null until the full Image is shown.
+  // A new entry Box at `at` on the stage, with the size of the other entries of
+  // the Image. It is null until the full Image shows.
   private newBoxAt(at: Point) {
     const { view, frame } = this;
     if (view === null || frame === null) return null;
@@ -143,14 +148,14 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     return newEntryBox({ x: point.left, y: point.top }, others, frame.size);
   }
 
-  // Starts an unsaved Box at `at` for the source's entry, ready to move
-  // and resize. The Entry pane opens filled in as for Place entry.
+  // Starts an unsaved Box at `at` for the entry of the source, ready to move
+  // and resize. The Entry pane opens with its data, as for Place entry.
   private placeBox(at: Point) {
     const box = this.newBoxAt(at);
     if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // Opens the source's own Box for adjusting. For a reference, the Entry
+  // Opens the Box of the source for an adjustment. For a reference, the Entry
   // pane opens with it.
   private editBox() {
     const box = this.viewer.boxHere.get();
@@ -165,9 +170,9 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     if (box !== null) this.viewer.newEntry(box);
   }
 
-  // Whom to name in the Role (`label`): in a baptism, once its child or a
-  // parent is named, whom the tree says; else the Selected person's family
-  // and the search. Never those `notNamable`.
+  // The possible people for the Role (`label`). In a baptism with a child or a
+  // parent, they come from the tree. Else they are the family of the Selected
+  // person and the search. The people in `notNamable` are never possible.
   private renderPick(at: Point, role: string | null) {
     const selected = this.state.selected.id.get();
     const named = this.namedNow();
@@ -194,8 +199,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ></sl-person-pick>`;
   }
 
-  // Someone picked for the Role. A baptism's child brings their parents
-  // in the tree, in place of those named before.
+  // A pick for the Role. The child of a baptism brings their parents from the
+  // tree, in place of the earlier parents.
   private named(personId: number, role: string | null) {
     const people = this.namedNow();
     if (role === 'CHIL' && this.eventNow() === 'CHR') {
@@ -204,20 +209,20 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     } else this.viewer.entryForm.setInEntry({ personId, role });
   }
 
-  // What the pending Entry records, if chosen.
+  // The Event of the pending Entry, if chosen.
   private eventNow() {
     const pending = this.viewer.pending.get();
     return pending === null ? null : pending.cite.event;
   }
 
-  // Who the pending Entry names so far.
+  // The current people of the pending Entry.
   private namedNow() {
     const pending = this.viewer.pending.get();
     return pending === null ? [] : pending.cite.people;
   }
 
-  // A Reminder on the Image shown and the Selected person, written in the
-  // Reminders list.
+  // A Reminder on the shown Image and the Selected person. The Reminders list
+  // holds its form.
   private remind() {
     const places = placesHere(this.state);
     if (places === null) return;
@@ -225,16 +230,15 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.state.reminders.draft(places);
   }
 
-  // Locating the estimates on the Image with Vision Match, while the
-  // Assistant is on: its key and the model are set beside it in Settings
-  // (ADR-0029).
+  // The locate of the estimates on the Image with Vision Match, while the
+  // Assistant is on. Settings holds its key and model next to it (ADR-0029).
   private visionItem() {
     if (!assistantOn.get()) return {};
     const model = visionModel.get();
     const label = CLAUDE_MODELS.find((m) => m.id === model)?.label ?? model;
     const shown = this.popup;
-    // On a Volume whose page numbers aren't marked checked, it asks first
-    // (Heikki, 2026-11-19): its estimates count from them.
+    // On a Volume with page numbers that are not marked as checked, it asks
+    // first (Heikki, 2026-11-19). Its estimates count from them.
     const asking = (locate: () => void) =>
       this.askUnchecked.bind(this, shown, locate);
     return {
@@ -299,8 +303,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ></sl-context-menu>`;
   }
 
-  // Before Vision Match on a Volume whose page numbers aren't marked
-  // checked: locate anyway, or not.
+  // The question before Vision Match on a Volume with page numbers that are not
+  // marked as checked: locate anyway, or not.
   private renderUncheckedWarning(at: Point, locate: () => void) {
     const ask: Ask = {
       title: 'Locate anyway?',
@@ -341,9 +345,10 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ${this.renderDiscard()} ${this.renderConfirming()}`;
   }
 
-  // Taking back the source's Box, asked as its menu's item was named, where the
-  // menu was: a Match or a Conversion discarded, with whom the Conversion goes
-  // for too, or a Citation made in the app deleted, with its Entry.
+  // The question about the removal of the Box of the source, with the name of
+  // its menu item, at the location of the menu. It is the discard of a Match or
+  // a Conversion, with the other people of the Conversion. Or it is the delete
+  // of a Citation from the app, with its Entry.
   private renderDiscard() {
     const { viewer } = this;
     const source = viewer.source.get();
@@ -385,7 +390,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     const names = alsoCiting(this.state, source);
     return {
       title: match ? 'Discard match?' : 'Discard mark?',
-      // A Conversion shared by everyone citing the record goes for them too.
+      // All people that cite the record share the Conversion, so it also goes
+      // for them.
       text: names.length === 0 ? undefined : `Also for ${names.join(', ')}.`,
       step: 'Discard',
       tone: 'danger'
@@ -405,8 +411,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // A Match confirmed from its Box's menu, where the menu was, while it's
-  // saved, and why not when it's refused, to try again.
+  // The confirm of a Match from the menu of its Box, at the location of the
+  // menu. It shows the save, and the reason for a refusal, for a new try.
   private renderConfirming() {
     const confirming = this.viewer.confirming.get();
     if (confirming === null) return nothing;

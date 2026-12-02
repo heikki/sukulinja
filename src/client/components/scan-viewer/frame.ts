@@ -1,6 +1,6 @@
-// The frame the viewer's transform is in: an Image's size in pixels. A
-// thumbnail arrives first and sets it provisionally; the full Image then
-// takes over without the view moving.
+// The frame of the transform of the viewer: the size of an Image in pixels. A
+// thumbnail comes first and sets a provisional frame. Then the full Image
+// replaces it without a move of the view.
 
 import type { Point, Transform, Viewport } from '@/client/pan-zoom';
 import type { Box } from '@/common/types';
@@ -9,21 +9,22 @@ import { newBox } from '../box-stage/geometry';
 
 export interface Frame {
   size: Viewport;
-  // From a thumbnail: the full Image's pixels are still unknown.
+  // From a thumbnail. The pixels of the full Image are not known yet.
   provisional: boolean;
 }
 
-// Within 1%: the same page photographed at another size.
+// Within 1%: the same page in a photograph of another size.
 function sameShape(a: Viewport, b: Viewport) {
   return Math.abs(a.width / a.height / (b.width / b.height) - 1) < 0.01;
 }
 
-// Astia's thumbnails are about a thirtieth of the full Image, which a frame
-// from one assumes, so it fits as the full Image will.
+// The Astia thumbnails are about a thirtieth of the full Image. A frame from a
+// thumbnail uses this ratio, so it fits as the full Image will.
 const THUMB_SCALE = 30;
 
-// A thumbnail gives a frame when there is none, or its shape when it
-// differs from the last Image's; `fit` when the view should fit it anew.
+// A thumbnail gives a frame when there is none, or its shape when the shape is
+// different from the last Image. `fit` is true when the view must make a new
+// fit.
 export function frameForThumb(frame: Frame | null, thumb: Viewport) {
   if (frame === null) {
     const size = {
@@ -38,9 +39,9 @@ export function frameForThumb(frame: Frame | null, thumb: Viewport) {
   return { frame: { size, provisional: true }, fit: true };
 }
 
-// The full Image's size becomes the frame. Over a provisional frame of its
-// shape, the view's scale is multiplied by `rescale` so it stays where it
-// is on screen; a frame of another size or shape is fitted anew.
+// The size of the full Image becomes the frame. Over a provisional frame of the
+// same shape, the scale of the view multiplies by `rescale`, so it stays in
+// place on the screen. A frame of another size or shape gets a new fit.
 export function frameForFull(frame: Frame | null, full: Viewport) {
   const next: Frame = { size: full, provisional: false };
   if (frame === null) return { frame: next, fit: true, rescale: 1 };
@@ -56,19 +57,22 @@ export function frameForFull(frame: Frame | null, full: Viewport) {
 
 export type Loading = 'loading' | 'shown' | 'failed';
 
-// How far the shown Image has come: its thumbnail once loaded, and whether
-// the full Image is fading in over it.
+// The progress of the shown Image: its thumbnail after its load, and if the
+// full Image fades in over it.
 interface Arrival {
   thumb: Viewport | null;
   loading: Loading;
   fading: boolean;
 }
 
-// What the stage draws, as CSS transforms; null where it stays hidden. The
-// frame shows empty until something arrives; the thumbnail, blurred, until
-// the full Image has faded in over it, and not under the note of one that
-// failed, which it would leave hard to read. Without a thumbnail the last full
-// Image stays up while the next loads, so a cached one doesn't flicker.
+// The drawing of the stage, as CSS transforms. Null hides a part.
+//
+// - The frame shows empty until something comes.
+// - The thumbnail shows blurred until the full Image fades in over it. It does
+//   not show under the note of a failed Image, because it would make the note
+//   hard to read.
+// - Without a thumbnail, the last full Image stays while the next loads. So a
+//   cached Image does not flicker.
 export function layers(
   view: Transform | null,
   frame: Frame | null,
@@ -83,26 +87,27 @@ export function layers(
     loading === 'shown' || (loading === 'loading' && thumb === null);
   return {
     frame: at,
-    // Drawn at its own size and scaled up to the frame, which keeps the
-    // blur cheap.
+    // It draws at its own size and scales up to the frame. This keeps the blur
+    // cheap.
     thumb: thumbShown ? `${at} scale(${frame.size.width / thumb.width})` : null,
     full: fullShown ? at : null,
     fade: fading
   };
 }
 
-// Entries are marked once the full Image is shown, not over the blurred
-// thumbnail, whose frame is only a guess at the full Image's size.
+// The entries show their marks after the full Image shows, not over the blurred
+// thumbnail. The frame of the thumbnail is only an estimate of the size of the
+// full Image.
 export function entriesShown(frame: Frame | null, loading: Loading) {
   return frame !== null && !frame.provisional && loading === 'shown';
 }
 
-// How big an entry's Box usually is, in fractions of its Image: the median
-// of the Boxes saved so far.
+// The usual size of the Box of an entry, in fractions of its Image: the median
+// of the saved Boxes until now.
 const ENTRY_SIZE = { width: 0.29, height: 0.025 };
 
-// A new entry Box centred on `at` (in pixels of the Image of `size`), as
-// big as the Image's other entries are, or as entries usually are.
+// A new entry Box with its centre at `at`, in pixels of the Image of `size`. It
+// has the size of the other entries of the Image, or the usual size of entries.
 export function newEntryBox(at: Point, others: Box[], size: Viewport) {
   return newBox(at, others, size, ENTRY_SIZE);
 }

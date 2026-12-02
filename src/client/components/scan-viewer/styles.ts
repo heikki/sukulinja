@@ -1,14 +1,15 @@
 import { css } from 'lit';
 
-// The Scan viewer's own, over the viewer's: the thumbnail and the frame.
+// The own styles of the Scan viewer, over the styles of the viewer: the
+// thumbnail and the frame.
 export const scanViewerStyles = css`
-  /* The full Image arriving over its blurred thumbnail. */
+  /* The full Image as it comes over its blurred thumbnail. */
   .stage img.fade {
     transition: opacity 0.35s ease-out;
   }
 
-  /* A thumbnail is a 250px image scaled up thirtyfold: blurred, its pixels
-     read as a soft preview. */
+  /* A thumbnail is a 250px image with a scale of thirty. With a blur, its
+     pixels look like a soft preview. */
   .stage img.thumb {
     filter: blur(1.5px);
   }
@@ -22,17 +23,17 @@ export const scanViewerStyles = css`
   }
 `;
 
-// Over the foot bar's: as wide whatever the Volume, the count keeps room
-// for four digits.
+// Over the styles of the foot bar. The count keeps space for four digits, so
+// the width is the same for all Volumes.
 export const scanNavStyles = css`
-  /* Bare, as the close button is; a tint shows them on hover. */
+  /* Without a frame, as the close button is. A tint shows them on hover. */
   button {
     border-color: transparent;
     background: none;
     color: var(--muted);
   }
 
-  /* The Volume shown is on Astia's old filming, read-only. */
+  /* The shown Volume is on the old Astia filming, and is read-only. */
   button.old-filming {
     border-color: var(--accent);
     color: var(--accent);
@@ -44,12 +45,13 @@ export const scanNavStyles = css`
     color: var(--fg);
   }
 
-  /* A held arrow key's button: a quiet press, not the hover's accent. */
+  /* The button of a held arrow key: a quiet press, not the accent of the
+     hover. */
   button.pressed:not(:disabled) {
     background: color-mix(in srgb, var(--fg) 10%, var(--card));
   }
 
-  /* Four digits, without the spinner: the arrows beside it step. */
+  /* Four digits, without the spinner. The arrows next to it step. */
   input {
     width: calc(4ch + 0.8rem);
     appearance: textfield;
@@ -68,7 +70,7 @@ export const scanNavStyles = css`
   }
 `;
 
-// The stage with no Volume shown: its note, and the Volume list over it.
+// The stage with no shown Volume: its note, and the Volume list over it.
 export const scanEmptyStyles = css`
   :host {
     position: relative;

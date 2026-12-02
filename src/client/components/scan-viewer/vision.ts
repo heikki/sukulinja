@@ -25,16 +25,16 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Along the top of the stage, while Vision Match locates the estimates on
-// the Image or in the Volume, and after (ADR-0029, ADR-0032): how long it
-// has been at it and at what, then what it found and what that took, or
-// why it couldn't, until closed.
+// The note along the top of the stage while Vision Match locates the estimates
+// on the Image or in the Volume, and after (ADR-0029, ADR-0032). It shows the
+// time and the current step, then the results and the cost, or the reason for a
+// failure, until a close.
 @customElement('sl-scan-vision')
 class ScanVisionElement extends SignalWatcher(LitElement) {
   static override styles = [
     controlStyles,
     css`
-      /* Along the top of the stage, leaving the rest to pan. */
+      /* Along the top of the stage. The rest of the stage can still pan. */
       :host {
         position: absolute;
         inset: 0 0 auto;
@@ -112,7 +112,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // Ticks the seconds while it searches.
+  // Counts the seconds during the search.
   private timer: ReturnType<typeof setInterval> | null = null;
 
   override connectedCallback() {
@@ -173,8 +173,8 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // The references a Volume's batch didn't find, with why, each opening
-  // its reference where it's estimated.
+  // The references that the batch of a Volume did not find, with the reasons.
+  // Each opens its reference at its Estimate.
   private renderMissed(batch: Done) {
     if (batch.scope !== 'volume') return nothing;
     const missed = missedOf(batch.tries);
@@ -197,8 +197,8 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     </ul>`;
   }
 
-  // How long it has been at it, then how many it found and what it took.
-  // The ones not found stay under Estimate beside the scan.
+  // The time until now, then the number of finds and the cost. The references
+  // that it did not find stay under Estimate next to the scan.
   override render() {
     const batch = this.state.viewer.visionBatch.get();
     this.tick(batch !== null && 'searching' in batch);

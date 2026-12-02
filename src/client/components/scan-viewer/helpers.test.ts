@@ -8,8 +8,8 @@ import { rowsShown } from './helpers';
 
 const BOX: Box = { left: 0, top: 0.5, width: 1, height: 0.05 };
 
-// A row converted at BOX on Image 3, sharing its Conversion with those of the
-// same recordKey, in the Entry `entryId`.
+// A row with a Conversion at BOX on Image 3, in the Entry `entryId`. It shares
+// its Conversion with the rows of the same recordKey.
 function row(id: number, recordKey: string, entryId: number | null = null) {
   return {
     personId: id,

@@ -16,25 +16,25 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Stepping through the Volume, floating over the foot of the scan: the
-// Image shown of how many, once Astia says; a Box is edited in the pane
-// beside the scan, not here. Pointer and wheel input stays
-// here, so using it doesn't pan or zoom the scan beneath. The button a held
-// key stands for (←/→, with Shift or without, Home or End) shows pressed.
+// The step through the Volume, floating over the foot of the scan. It shows the
+// number of the shown Image, and the total after Astia gives it. The edit of a
+// Box is in the pane next to the scan, not here. Pointer and wheel input stays
+// here, so its use does not pan or zoom the scan under it. The button of a held
+// key (←/→, with or without Shift, Home or End) shows pressed.
 @customElement('sl-scan-nav')
 class ScanNavElement extends SignalWatcher(LitElement) {
   static override styles = [controlStyles, footBarStyles, scanNavStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The move the key held made. Pressed where it goes nowhere, it shows
-  // nothing: there's no step to show. Landing on the first or last Image, its
-  // button stays pressed, not disabled, until the key is let go.
+  // The move of the held key. When the key has no target, nothing shows,
+  // because there is no step. At the first or last Image, its button stays
+  // pressed, not disabled, until the key release.
   @state() private pressed: ImageMove | null = null;
 
-  // Whether the Image field has focus. While it does, what's typed there
-  // stays, though the Volume's Images arrive or the Image shown changes;
-  // letting go commits it, or puts the Image shown back.
+  // True when the Image field has the focus. During the focus, the typed text
+  // stays, also when the Images of the Volume come or the shown Image changes.
+  // The blur commits it, or puts the shown Image back.
   private typing = false;
 
   override connectedCallback() {
@@ -42,7 +42,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
     for (const type of ['mousedown', 'wheel', 'dblclick']) {
       this.addEventListener(type, stop);
     }
-    // Capturing, so it hears the key before the viewer moves.
+    // Capture, so it gets the key before the viewer moves.
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('keyup', this.onKey, true);
     window.addEventListener('blur', this.release);
@@ -57,8 +57,8 @@ class ScanNavElement extends SignalWatcher(LitElement) {
 
   private readonly onKey = (e: KeyboardEvent) => {
     const { viewer } = this.state;
-    // A key let go is heard even while a Box is pending, or its button
-    // stays pressed.
+    // It gets a key release also while a Box is pending. Else the button stays
+    // pressed.
     const editing = e.type === 'keydown' && viewer.pending.get() !== null;
     const step = stepOf(e, editing)?.image;
     if (step === undefined) return;
@@ -66,13 +66,13 @@ class ScanNavElement extends SignalWatcher(LitElement) {
       this.pressed = null;
       return;
     }
-    // A key held repeats; once at the end it goes nowhere, still pressed.
+    // A held key repeats. At the end, it has no target, but stays pressed.
     if (e.repeat && this.pressed === step) return;
     const to = imageAfter(step, viewer.image.get(), viewer.count.get());
     this.pressed = to === null ? null : step;
   };
 
-  // A key let go elsewhere never says so here.
+  // A key release at another place never comes here.
   private readonly release = () => {
     this.pressed = null;
   };
@@ -99,8 +99,8 @@ class ScanNavElement extends SignalWatcher(LitElement) {
     </button>`;
   }
 
-  // After Not now: the Volume is still on Astia's old filming, and
-  // read-only; clicking asks about switching again.
+  // After Not now, the Volume is still on the old Astia filming, and read-only.
+  // A click asks about the switch again.
   private renderOldFilming() {
     const { viewer } = this.state;
     if (!viewer.oldFilming.get() || viewer.rescan.get() !== null) {
@@ -138,19 +138,19 @@ class ScanNavElement extends SignalWatcher(LitElement) {
           this.requestUpdate();
         }}
         @mousedown=${(e: MouseEvent) => {
-          // Taking focus, a click selects the number to type over: its own
-          // press would put the caret down instead and drop the selection.
+          // A click that gives the focus selects the number for a replacement.
+          // Else its press would put the caret down and drop the selection.
           const input = e.target as HTMLInputElement;
           if (this.shadowRoot?.activeElement === input) return;
           e.preventDefault();
           input.focus();
         }}
         @keydown=${(e: KeyboardEvent) => {
-          // Enter lets go of the field, which commits the number. Escape
-          // first puts back the Image shown, so letting go changes nothing,
-          // and stops there rather than closing the viewer. Either way the
-          // arrow keys step again. Both are marked handled, or WKWebView
-          // hands them on to macOS, which beeps.
+          // Enter blurs the field, which commits the number. Escape first puts
+          // back the shown Image, so the blur changes nothing. Escape stops
+          // there and does not close the viewer. After both, the arrow keys
+          // step again. The field marks both as handled. Else WKWebView sends
+          // them to macOS, which beeps.
           const input = e.target as HTMLInputElement;
           if (e.key === 'Escape') {
             e.stopPropagation();

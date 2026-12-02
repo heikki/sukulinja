@@ -9,7 +9,7 @@ import type { AppState } from '@/client/state';
 
 import '../box-stage/toolbar';
 
-// The Scan viewer's one row: the archive and the Volume shown.
+// The one row of the Scan viewer: the archive and the shown Volume.
 @customElement('sl-scan-toolbar')
 class ScanToolbarElement extends SignalWatcher(LitElement) {
   static override styles = css`
@@ -25,8 +25,8 @@ class ScanToolbarElement extends SignalWatcher(LitElement) {
     if (viewer.opened.get() === null) return nothing;
     const shown = viewer.volume.get();
     const source = viewer.source.get();
-    // The Volume's archive, or with none shown, the one a source wasn't
-    // found in.
+    // The archive of the Volume. With no shown Volume, it is the archive where
+    // the search did not find the source.
     const named =
       shown === null && source?.link === null
         ? source.unlinked.archive

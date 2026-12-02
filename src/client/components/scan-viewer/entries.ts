@@ -3,11 +3,11 @@ import type { VolumeCitation } from '@/common/types';
 import type { StageBox } from '../box-stage/boxes';
 import { entriesOn } from './citations';
 
-// Over the scan: a Box around each entry of the Image shown whose place on
-// it is known. Only the current citation's Box is highlighted. The others
-// show while their row is hovered, or always where `shown` keys them (the ones
-// a Vision Match batch just found). The current one shows faint while it
-// waits to be discarded.
+// The Boxes over the scan: a Box around each entry of the shown Image with a
+// known location. Only the Box of the current citation is highlighted. The
+// others show on hover of their row, or always when `shown` has their key (the
+// new finds of a Vision Match batch). The current Box is faint while it waits
+// for its discard.
 export function entryBoxes(
   rows: VolumeCitation[],
   image: number,
@@ -29,7 +29,7 @@ export function entryBoxes(
   });
 }
 
-// The first person of the entry keyed `key`, picked as their row is.
+// Picks the first person of the entry with key `key`, as for their row.
 export function entryRow(rows: VolumeCitation[], image: number, key: string) {
   return entriesOn(rows, image).find((e) => e.key === key)?.rows[0] ?? null;
 }

@@ -18,7 +18,7 @@ const AT_ENTRY: Link = {
   box: BOX,
   certainty: 'hand'
 };
-// Estimated on the Image, with no Box.
+// An Estimate on the Image, with no Box.
 const ON_IMAGE: Link = {
   volumeId: '201',
   volume: 'I Aa:201',
@@ -50,7 +50,7 @@ function citation(id: number, entryId: number | null): CitationRow {
   };
 }
 
-// The viewer open on the citation's Box.
+// The viewer, open on the Box of the citation.
 async function viewing(c: CitationRow, link = AT_ENTRY) {
   const api = memoryDatasetApi({
     volumes: { '201': { images: 40, citations: [] } }
@@ -61,7 +61,7 @@ async function viewing(c: CitationRow, link = AT_ENTRY) {
   return viewer;
 }
 
-// What the items open isn't asked here.
+// These tests do not check the targets of the items.
 function unasked() {
   return undefined;
 }

@@ -1,10 +1,11 @@
 import type { LinkOpen, PendingChange } from '@/client/state';
 import type { VolumeCitation } from '@/common/types';
 
-// The Volume's rows to box on the scan: all but those whose Box the
-// pending change replaces, as its own Box takes their place. A Conversion moves
-// the source's Box, shared by everyone citing its record; an edited Entry
-// moves the Box of everyone in it; a new Entry replaces none.
+// The rows of the Volume that get a Box on the scan. The rows with a Box that
+// the pending change replaces are not included, because its own Box takes their
+// place. A Conversion moves the Box of the source, which all people that cite
+// its record share. An edited Entry moves the Box of all its people. A new
+// Entry replaces none.
 export function rowsShown(
   rows: VolumeCitation[] | null | 'failed',
   source: LinkOpen | null,

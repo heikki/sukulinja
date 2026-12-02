@@ -3,7 +3,8 @@ import type { Box, Certainty, PersonRow, VolumeCitation } from '@/common/types';
 
 import { formatDates, formatName } from '../tree-view/renderer';
 
-// A row's person by name, or the record's name for one not in the tree.
+// The name of the person of a row, or the name in the record for a person that
+// is not in the tree.
 export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
   const person = persons.get(row.personId);
   return person === undefined
@@ -11,15 +12,15 @@ export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
     : formatName(person);
 }
 
-// A row's person's years, as names repeat in a family; none for one not in
-// the tree.
+// The years of the person of a row, because names repeat in a family. A person
+// that is not in the tree has none.
 export function rowDates(persons: Map<number, PersonRow>, row: VolumeCitation) {
   const person = persons.get(row.personId);
   return person === undefined ? '' : formatDates(person);
 }
 
-// Entries in the order they're written on the Image, where the model said
-// where; the rest by name.
+// Entries in their order on the Image, where the model gave the location. The
+// others are by name.
 function byPlace(nameOf: (row: VolumeCitation) => string) {
   return (a: VolumeCitation, b: VolumeCitation) => {
     const top = (boxOf(a)?.top ?? Infinity) - (boxOf(b)?.top ?? Infinity);
@@ -28,12 +29,13 @@ function byPlace(nameOf: (row: VolumeCitation) => string) {
   };
 }
 
-// The groups, in order: those placed by hand first, under no heading.
+// The groups in order. The Entries placed by hand come first, under no heading.
 const GROUPED: Certainty[] = ['hand', 'match', 'estimated'];
 
-// The Volume's rows linking the Image shown, grouped by who says so: Entries
-// placed by hand, then Matches left to confirm, then Estimates. Those known
-// only to be in the Volume aren't known to be here, so they're left out.
+// The rows of the Volume that link the shown Image, in groups by their source
+// of truth: Entries placed by hand, then Matches that wait for a confirm, then
+// Estimates. Rows that are known only to be in the Volume are not included,
+// because their Image is not known.
 export function groupCitations(
   rows: VolumeCitation[],
   image: number,
@@ -47,12 +49,13 @@ export function groupCitations(
   })).filter((g) => g.rows.length > 0);
 }
 
-// The Image a row links, or null for one known only to be in the Volume.
+// The Image of the Link of a row, or null for a row that is known only to be in
+// the Volume.
 export function imageOf(row: VolumeCitation) {
   return 'image' in row.link ? row.link.image : null;
 }
 
-// The Images the Volume's rows link, in order, each once.
+// The Images that the rows of the Volume link, in order, each one time.
 export function citedImages(rows: VolumeCitation[]) {
   const images = new Set<number>();
   for (const row of rows) {
@@ -62,20 +65,21 @@ export function citedImages(rows: VolumeCitation[]) {
   return [...images].toSorted((a, b) => a - b);
 }
 
-// Where on its Image a row's entry is, when its Link points at the entry.
+// The location of the entry of a row on its Image, when its Link is at the
+// entry.
 export function boxOf(row: VolumeCitation) {
   return row.link.precision === 'entry' ? row.link.box : null;
 }
 
-// An entry marked on an Image, by the recordKey its Citations share.
+// A marked entry on an Image, by the shared recordKey of its Citations.
 export interface Entry {
   key: string;
   box: Box;
   rows: VolumeCitation[];
 }
 
-// The entries marked on the Image shown: one per record, with the rows of
-// everyone citing it.
+// The marked entries on the shown Image: one for each record, with the rows of
+// all people that cite it.
 export function entriesOn(rows: VolumeCitation[], image: number) {
   const entries = new Map<string, Entry>();
   for (const row of rows) {

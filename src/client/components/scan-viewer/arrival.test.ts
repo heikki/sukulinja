@@ -7,7 +7,8 @@ import type { Viewport } from '@/client/pan-zoom';
 import type { ViewChange } from '../box-stage/stage';
 import { ImageArrival, neighbours, THUMB_GRACE_MS } from './arrival';
 
-// Full Images and thumbnails of one shape, a thumbnail a thirtieth or so.
+// Full Images and thumbnails of one shape. A thumbnail is about a thirtieth of
+// the full Image.
 const FULL = { width: 3000, height: 2000 };
 const THUMB = { width: 120, height: 80 };
 
@@ -94,7 +95,7 @@ beforeEach(() => {
   arrival = open();
 });
 
-// The clock moves on to `t`, running what was due by then.
+// Moves the clock to `t`, and runs the timers that are due by then.
 function at(t: number) {
   now = t;
   const due = timers.filter((x) => x.at <= t);
@@ -119,7 +120,7 @@ async function fail(url: string) {
   await settled();
 }
 
-// Image `image` of Volume v shown, its thumbnail then its full Image.
+// Shows Image `image` of Volume v: its thumbnail, then its full Image.
 async function shown(image: number) {
   arrival.show('v', image, 10);
   await arrive(full('v', image));
@@ -141,7 +142,7 @@ test('a new Volume shows its thumbnail at once, then fades the full Image in ove
   expect(arrival.loading).toBe('shown');
   expect(arrival.drawnUrl).toBe(full('v', 1));
   expect(arrival.fading).toBe(true);
-  // It stays where the thumbnail's frame put it on screen.
+  // It stays at the screen position from the frame of the thumbnail.
   expect(views.at(-1)).toEqual({ fit: false, rescale: 1.2 });
   expect(arrival.frame).toEqual({ size: FULL, provisional: false });
   arrival.fadeEnded();
@@ -185,7 +186,8 @@ test('after a step, a thumbnail waits out the grace over the last Image', async 
   at(1050);
   await arrive(thumb('v', 2));
   expect(arrival.thumb).toBeNull();
-  // The full Image comes within the grace: no blur, no fade.
+  // The full Image comes within the grace time, so there is no blur and no
+  // fade.
   at(1100);
   await arrive(full('v', 2));
   at(1000 + THUMB_GRACE_MS);
@@ -202,7 +204,7 @@ test('a thumbnail takes over once the grace is out', async () => {
   await arrive(thumb('v', 2));
   at(1000 + THUMB_GRACE_MS);
   expect(arrival.thumb?.url).toBe(thumb('v', 2));
-  // Of the last Image's shape, it keeps the view.
+  // With the shape of the last Image, it keeps the view.
   expect(views.at(-1)).toEqual({ fit: false, rescale: 1 });
 });
 
@@ -243,7 +245,7 @@ test('a retry asks again past the last answer', async () => {
   arrival.retry();
   expect(arrival.loading).toBe('loading');
   expect(asked.at(-1)).toBe(full('v', 1, 1));
-  // Shown again, the same Image isn't asked for again.
+  // A second show of the same Image does not request it again.
   arrival.show('v', 1, 10);
   expect(asked.at(-1)).toBe(full('v', 1, 1));
   await arrive(full('v', 1, 1));

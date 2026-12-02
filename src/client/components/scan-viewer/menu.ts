@@ -5,33 +5,41 @@ import { referenceName } from '@/common/books';
 
 import type { MenuItem } from '../context-menu';
 
-// What the menu offers for the current source's Link. On its own entry Box
-// (`onBox`), only that Box: a Vision match's to confirm, adjusted in its Entry
-// pane first (`editBox`), or discard, a Conversion's to edit or discard, and
-// once it's pending, the change to discard. Elsewhere, only over the full Image
-// (`canBox`): a pending Box placing the source's Citation here, named under it
-// as the lists name it, unless its Box is on the Image already, and with
-// nothing pending, one for a new Citation of an entry for someone; then, with
-// nothing pending, a Reminder, once Astia lists the Image; then, where Vision
-// Match can be asked (`locate`) and there are estimates on the Image, a search
-// for them all (ADR-0029); then Change Volume…, which only shows another
-// Volume. A Box's menu offers a Reminder too. An Entry made in the app is
-// edited in the Entry pane it was made in, people, words and Box at once
-// (ADR-0026), and deleting it deletes everyone's Citation of it. Opened on an
-// Image with no source, the same but for what's the source's: a new Citation
-// and a Reminder, and a pending new Citation's Box to discard.
+// The menu items for the Link of the current source.
+//
+// - On its own entry Box (`onBox`), only items for that Box. A Vision Match Box
+//   has a confirm, with an adjustment in its Entry pane first (`editBox`), and
+//   a discard. A Conversion Box has an edit and a discard. A pending change has
+//   a discard.
+// - At other places, and only over the full Image (`canBox`), the items come in
+//   this order:
+//   - A pending Box that places the Citation of the source here, with its name
+//     as the lists name it. This item does not show when its Box is already on
+//     the Image.
+//   - With nothing pending, a Box for a new Citation of an entry for a person.
+//   - With nothing pending, a Reminder, after Astia lists the Image.
+//   - A search for all estimates on the Image (ADR-0029), when Vision Match is
+//     possible (`locate`) and the Image has estimates.
+//   - Change Volume…, which only shows another Volume.
+// - The menu of a Box also has a Reminder.
+// - An Entry from the app gets its edit in its Entry pane: people, words and
+//   Box together (ADR-0026). Its delete deletes the Citations of all its
+//   people.
+// - On an Image with no source, the menu is the same without the items of the
+//   source: a new Citation, a Reminder, and the discard of the Box of a pending
+//   new Citation.
 export function linkItems(
   viewer: Viewer,
   where: { onBox: boolean; canBox: boolean },
   open: {
     chooseVolume: () => void;
     placeBox: () => void;
-    // The source's own Box to adjust, as its Entry pane does.
+    // The Box of the source, for an adjustment, as its Entry pane does.
     editBox: () => void;
     cite: () => void;
     remind: () => void;
-    // The model Vision Match asks, by its label, and asking it for the
-    // source, or for every estimate on the Image.
+    // The label of the model of Vision Match, and its request for the source,
+    // or for every estimate on the Image.
     locate?: VisionFind;
   }
 ) {
@@ -64,16 +72,16 @@ export function linkItems(
   return items;
 }
 
-// Another Volume to show, from the Volume picker, whatever the source: it
-// leaves the source's Link as it is.
+// Another Volume to show, from the Volume picker, for any source. It does not
+// change the Link of the source.
 function volumeItems(viewer: Viewer, chooseVolume: () => void): MenuItem[] {
   return viewer.volume.get() === null
     ? []
     : [{ label: 'Change Volume…', run: chooseVolume }];
 }
 
-// Vision Match as the menu offers it, with the model's label: on the
-// Image, or in the whole Volume.
+// Vision Match as a menu item, with the label of the model: on the Image, or in
+// the whole Volume.
 export interface VisionFind {
   model: string;
   run: () => void;
@@ -84,8 +92,8 @@ function peopleWords(n: number) {
   return n === 1 ? '1 person' : `${n} people`;
 }
 
-// Locating every estimate on the Image with Vision Match, and every one in
-// the Volume (ADR-0032), while none is being looked for.
+// The locate of every estimate on the Image with Vision Match, and of every
+// estimate in the Volume (ADR-0032), while no search runs.
 function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
   if (find === undefined || viewer.pending.get() !== null) return [];
   const batch = viewer.visionBatch.get();
@@ -112,16 +120,16 @@ function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
   return items;
 }
 
-// What placing the entry places: whom its record names, then its reference.
-// Either is left out where it isn't known.
+// The label of the placement of the entry: the name in its record, then its
+// reference. An unknown part is not included.
 function placedLines(viewer: Viewer) {
   const named = viewer.source.get()?.citation.record?.name ?? '';
   const lines = [named, sourceName(viewer) ?? ''].filter((l) => l !== '');
   return lines.length === 0 ? undefined : lines;
 }
 
-// The source's Citation by its reference, or one made in the app by the
-// Image it's on.
+// The Citation of the source by its reference. For a Citation from the app, by
+// its Image.
 export function sourceName(viewer: Viewer) {
   const source = viewer.source.get();
   if (source === null) return null;

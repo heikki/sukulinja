@@ -19,16 +19,17 @@ import { PANE_PX } from './edit-styles';
 
 import '../box-stage/side-pane';
 
-// How long the list last shown stays up while the next Volume's citations
-// load, before the pane says it's finding them.
+// The time that the last list stays during the load of the citations of the
+// next Volume. After it, the pane shows a note about the search.
 const HOLD_MS = 300;
 
-// Beside the scan: the people of the tree whose citations link the Image
-// shown, grouped as `groupCitations` says. Clicking one picks them; the
-// citation the viewer is on is marked. Hovering a row with an entry on the
-// scan names the entry's key with `box-hover`, and rows of the entry
-// picked out there (`hovered`) are highlighted. At its foot, quietly, the
-// Volume's Images any citation links, each a way to it.
+// People here, next to the scan: the people of the tree with citations that
+// link the shown Image, in the groups of `groupCitations`. A click picks a
+// person. The citation of the viewer is marked. A hover on a row with an entry
+// on the scan sends the key of the entry with `box-hover`. The rows of the
+// highlighted entry on the scan (`hovered`) are highlighted. At its foot, in a
+// quiet style, are the Images of the Volume that citations link, each as a link
+// to it.
 @customElement('sl-scan-people')
 class ScanPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -87,15 +88,15 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The dataset's people, who name the citations.
+  // The people of the dataset, for the names of the citations.
   private get persons() {
     return this.state.chart.people.get().persons;
   }
   @property({ attribute: false }) hovered: string | null = null;
 
-  // Moving to another Volume, the list last shown stays up until its
-  // citations arrive, so the pane doesn't blink to a one-line note and
-  // back; the note shows only once the wait is long enough to see.
+  // After a move to another Volume, the last list stays until the new citations
+  // come. So the pane does not flash a one-line note. The note shows only when
+  // the wait is long enough to see.
   private last: { rows: VolumeCitation[]; image: number } | null = null;
   @state() private waitedLong = false;
   private holdTimer: ReturnType<typeof setTimeout> | null = null;
@@ -134,7 +135,7 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
   private renderRow(row: VolumeCitation) {
     const current =
       row.citation.id === this.state.viewer.source.get()?.citation.id;
-    // As its entry is keyed, when it has one on the Image.
+    // The key of its entry, when it has an entry on the Image.
     const key = boxOf(row) === null ? null : row.citation.recordKey;
     const hovered = key !== null && key === this.hovered;
     const dates = rowDates(this.persons, row);
@@ -188,7 +189,8 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The Images of the Volume its citations link, the one shown marked.
+  // The Images of the Volume that its citations link. The shown Image is
+  // marked.
   private renderCited() {
     const { citations, image } = this.state.viewer;
     const rows = citations.get();

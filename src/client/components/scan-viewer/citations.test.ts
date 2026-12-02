@@ -28,8 +28,8 @@ function estimated(image: number, from: 'pins' | 'numbering'): LinkTarget {
 
 const VOLUME: LinkTarget = { precision: 'volume', certainty: 'estimated' };
 
-// A row with its Link pointing at `target`, sharing a Conversion with those of
-// the same recordKey.
+// A row with its Link at `target`. It shares a Conversion with the rows of the
+// same recordKey.
 function row(
   personId: number,
   target: LinkTarget,

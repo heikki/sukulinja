@@ -7,14 +7,14 @@ export function modelLabel(model: string) {
   return CLAUDE_MODELS.find((m) => m.id === model)?.label ?? model;
 }
 
-// "$0.004": to a tenth of a cent under a cent.
+// "$0.004": below one cent, it shows tenths of a cent.
 function dollarWords(dollars: number | null) {
   if (dollars === null) return 'cost unknown';
   return `$${dollars.toFixed(dollars < 0.01 ? 3 : 2)}`;
 }
 
-// How many of a batch's tries on `image` found their entry, and which
-// Images the ones found elsewhere are on: "Found 5 of 7, their boxes on
+// The number of tries of a batch on `image` that found their entry, and the
+// Images of the entries found at other places: "Found 5 of 7, their boxes on
 // the scan; 1 on Image 13."
 export function batchFoundWords(tries: VisionTry[], of: number, image: number) {
   const images = tries.flatMap((t) => {
@@ -35,7 +35,7 @@ export function batchFoundWords(tries: VisionTry[], of: number, image: number) {
   return `${found}${here}${away}.`;
 }
 
-// What a page survey read: "Page numbers read on 9 Images, all agreeing."
+// The result of a page survey: "Page numbers read on 9 Images, all agreeing."
 export function surveyWords({ pinned, settled }: Surveyed) {
   if (pinned === 0) return 'No page numbers could be read.';
   const on = pinned === 1 ? '1 Image' : `${pinned} Images`;
@@ -45,9 +45,9 @@ export function surveyWords({ pinned, settled }: Surveyed) {
   return `Page numbers read on ${on}, ${agree}.`;
 }
 
-// How many of a Volume's estimates its batch found, and what its survey
-// read, unless it read nothing new: "Found 12 of 30 in this Volume. Page
-// numbers read on 9 Images, all agreeing."
+// The number of estimates of a Volume that its batch found, and the result of
+// its survey, unless the survey read nothing new: "Found 12 of 30 in this
+// Volume. Page numbers read on 9 Images, all agreeing."
 export function volumeFoundWords(
   tries: VisionTry[],
   of: number,
@@ -60,8 +60,8 @@ export function volumeFoundWords(
   return `${what} in this Volume.${read}`;
 }
 
-// What it took: "14 readings, 3 of them kept from before · $0.004 · 41 s ·
-// Haiku 5.5".
+// The cost: "14 readings, 3 of them kept from before · $0.004 · 41 s · Haiku
+// 5.5".
 export function costWords(tried: Took) {
   const kept =
     tried.cached === 0 ? '' : `, ${tried.cached} of them kept from before`;

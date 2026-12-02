@@ -16,10 +16,10 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// At the foot of the pane beside the scan while a Box is pending, a new or
-// edited Entry's (entry-form.ts): Cancel and Save. A way out of the source
-// waiting on the Box asks first, in a modal, whether to discard it. Pointer
-// and wheel input stays here, so a press doesn't pan.
+// Cancel and Save at the foot of the pane next to the scan, while the Box of a
+// new or edited Entry is pending (entry-form.ts). A move away from the source
+// first asks in a modal whether to discard the Box. Pointer and wheel input
+// stays here, so a press does not pan.
 @customElement('sl-scan-edit')
 class ScanEditElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -32,7 +32,7 @@ class ScanEditElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @state() private saving = false;
-  // The server's words when a save was refused.
+  // The words of the server for a refused save.
   @state() private refused: string | null = null;
 
   override connectedCallback() {
@@ -96,15 +96,15 @@ class ScanEditElement extends SignalWatcher(LitElement) {
     return this.renderAsking(this.renderSaving());
   }
 
-  // The pane's own buttons stay under the ask: Cancel there gets back to
-  // them, to save.
+  // The buttons of the pane stay under the question. Cancel there goes back to
+  // them, for a save.
   private renderSaving() {
     return this.state.viewer.leaving.get()
       ? html`${this.renderActions()} ${this.renderAsk()}`
       : this.renderActions();
   }
 
-  // Why a save was refused, and what's asked.
+  // The reason for a refused save, and the question.
   private renderAsking(asking: unknown) {
     return html`
       ${

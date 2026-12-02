@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { Prefetch } from './prefetch';
 
-// Requests that settle when the test says.
+// Requests that settle when the test settles them.
 function fakeLoader() {
   const asked: string[] = [];
   const aborted: string[] = [];

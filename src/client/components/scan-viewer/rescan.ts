@@ -11,24 +11,24 @@ import type { AppState } from '@/client/state';
 import { controlStyles } from '../box-stage/styles';
 import { staleLines } from './stale-lines';
 
-// The pins switching leaves out, shown before the rest are folded.
+// The number of pins that the switch leaves out, which show before the others
+// fold.
 const SHOWN = 5;
 
 function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Along the top of the stage, when the Volume shown turns out to be
-// re-scanned: what switching to Astia's new filming leaves
-// out, and the choice to switch. `retry` loads the Image again once
-// switched.
+// The note along the top of the stage, when the shown Volume has a new scan. It
+// names the items that the switch to the new Astia filming leaves out, and
+// gives the choice to switch. `retry` loads the Image again after the switch.
 @customElement('sl-scan-rescan')
 class ScanRescanElement extends SignalWatcher(LitElement) {
   static override styles = [
     controlStyles,
     actionStyles,
     css`
-      /* Along the top of the stage, leaving the rest to pan. */
+      /* Along the top of the stage. The rest of the stage can still pan. */
       :host {
         position: absolute;
         inset: 0 0 auto;
@@ -67,7 +67,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
 
   private readonly asking = new Asking(this);
 
-  // The dataset's people, who name the citations.
+  // The people of the dataset, for the names of the citations.
   private get persons() {
     return this.state.chart.people.get().persons;
   }

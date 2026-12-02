@@ -1,7 +1,7 @@
-// Images beside the shown one, loaded into the webview's cache so stepping
-// onto one shows it at once. One at a time and in the order asked, since
-// the server's lane takes whichever request reaches it idle first; an
-// aborted one is dropped there too.
+// Loads the Images next to the shown Image into the cache of the webview. So a
+// step onto one shows it immediately. It loads one at a time, in the requested
+// order, because the lane of the server takes the first request that comes when
+// it is idle. The server also drops an aborted request.
 
 type Load = (url: string, signal: AbortSignal) => Promise<unknown>;
 
@@ -23,7 +23,7 @@ export class Prefetch {
 
   constructor(private readonly loader: Load = load) {}
 
-  // These, in order, after the one on its way if it is among them.
+  // Loads these in order, after the current request if it is one of them.
   want(urls: string[]) {
     this.keep(urls);
     this.queue = urls.filter(
@@ -32,7 +32,7 @@ export class Prefetch {
     this.pump();
   }
 
-  // Aborts the one on its way unless it is among these, and starts no more.
+  // Aborts the current request unless it is one of these, and starts no more.
   keep(urls: string[]) {
     this.queue = [];
     if (this.current !== null && !urls.includes(this.current.url)) {

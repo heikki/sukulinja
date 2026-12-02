@@ -31,20 +31,22 @@ import './page-bubble';
 import './people';
 import './toolbar';
 
-// The Scan viewer: the Image the viewer store shows, over the chart, to
-// zoom into and step through its Volume. The record itself stays in the
-// dock, marked there, so the toolbar only names the Volume, and the Image
-// controls float over the scan. Beside the scan, the people of the tree
-// linked to the Image shown; an entry can be cited for the Selected
-// person's family. A source with no Link opens with no Volume and says
-// why. It stays that way until one of its parish's Volumes is chosen.
+// The Scan viewer. It shows the Image of the viewer store over the chart, for a
+// zoom and a step through its Volume.
+//
+// - The record stays in the dock, with a mark. So the toolbar names only the
+//   Volume, and the Image controls float over the scan.
+// - Next to the scan are the people of the tree with a link to the shown Image.
+//   A person can cite an entry for the family of the Selected person.
+// - A source with no Link opens with no Volume and gives the reason. It stays
+//   so until a choice of a Volume of its parish.
 @customElement('sl-scan-viewer')
 class ScanViewerElement extends SignalWatcher(LitElement) {
   static override styles = [controlStyles, viewerStyles, scanViewerStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // What's drawn while the Image shown arrives, and the frame it's in.
+  // The drawing while the shown Image comes, and its frame.
   private readonly arrival = new ImageArrival(this, {
     imageUrl: (volumeId, image, retry) =>
       this.state.api.imageUrl(volumeId, image, retry),
@@ -58,24 +60,25 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
       void this.askOffloaded();
     }
   });
-  // The Volume found offloaded when one of its Images failed, and why
-  // the Image can't be had, which the note says.
+  // The Offloaded Volume after a failure of one of its Images, and the reason
+  // for the failure, for the note.
   @state() private offloaded: { id: string; away: Away } | null = null;
-  // The Image panned and zoomed, fitted once the first of the Volume is.
+  // The pan and zoom of the Image. It gets a fit with the first Image of the
+  // Volume.
   private readonly stage = new PictureStage(this, {
     stage: () => this.renderRoot.querySelector('.stage'),
     size: () => this.frame?.size ?? null,
     footRoom: () => this.navRoom()
   });
-  // The key of the entry picked out, on the scan and in the list.
+  // The key of the highlighted entry, on the scan and in the list.
   @state() private hovered: string | null = null;
 
-  // What it was last opened on; a new source or Image moves focus here
-  // once it's shown.
+  // The target of the last open. A new source or Image moves the focus here
+  // after it shows.
   private opened: LinkOpen | ImageOpen | null = null;
   private focusing = false;
-  // A region of its own, focused when it opens a source and reached with
-  // Tab. Its keys work while it's open, wherever focus is.
+  // A separate region. It gets the focus when it opens a source, and Tab
+  // reaches it. Its keys work while it is open, with the focus at any place.
   override connectedCallback() {
     super.connectedCallback();
     this.setAttribute('role', 'region');
@@ -101,8 +104,8 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     return this.arrival.frame;
   }
 
-  // A new Volume or Image starts arriving, over the last Image until it
-  // does, and a new source moves focus here.
+  // A new Volume or Image starts to come, over the last Image until it is
+  // there. A new source moves the focus here.
   override willUpdate() {
     const volumeId = this.viewer.volume.get()?.id ?? null;
     const count = this.viewer.count.get();
@@ -115,7 +118,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   }
 
   override updated() {
-    // Kept for the next time the dataset is entered.
+    // The app keeps this for the next open of the dataset.
     ViewerMemory.viewerMoved(this.state);
     if (this.focusing) {
       this.focusing = false;
@@ -125,8 +128,8 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
 
   // ------------------------------------------------------------ view
 
-  // How much of the stage's foot the page nav takes, clear of the Image above
-  // it by as much as it is of the foot below.
+  // The space at the foot of the stage for the page nav. The gap to the Image
+  // above is equal to the gap to the foot below.
   private navRoom() {
     const stage = this.renderRoot.querySelector('.stage');
     const nav = this.renderRoot.querySelector('sl-scan-nav');
@@ -136,12 +139,16 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     return height === 0 ? 0 : foot - top + (foot - bottom);
   }
 
-  // Esc backs out one step: from a way out waiting on the pending Box back
-  // to editing, from editing (dropping the Box, as Cancel does) or a
-  // Discard waiting, else out of the viewer. What lies over the viewer, a
-  // menu or a corner popover, takes Esc first and stops it. The arrows,
-  // Home and End step (see keys.ts), except while a Box is pending. Every key handled here is marked so,
-  // or WKWebView hands it on to macOS, which beeps at it.
+  // The keys of the viewer.
+  //
+  // - Esc goes back one step. From a move away that waits for the pending Box,
+  //   it goes back to the edit. From the edit, it drops the Box, as Cancel
+  //   does. It also drops a waiting Discard. Else it closes the viewer.
+  // - A menu or a corner popover over the viewer gets Esc first and stops it.
+  // - The arrows, Home and End step (see keys.ts), except while a Box is
+  //   pending.
+  // - The viewer marks every key that it handles. Else WKWebView sends it to
+  //   macOS, which beeps.
   private editing() {
     return this.viewer.pending.get() !== null || this.viewer.discarding.get();
   }
@@ -165,9 +172,9 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     if (to !== null) this.viewer.show(to);
   };
 
-  // The scan's own menu in place of WebKit's, except in the Image number,
-  // where WebKit's has copy and paste. On the source's own entry Box it's
-  // that Box's menu.
+  // The menu of the scan in place of the WebKit menu, except in the Image
+  // number, where the WebKit menu has copy and paste. On the entry Box of the
+  // source, it is the menu of that Box.
   private readonly onContextMenu = (e: MouseEvent) => {
     const path = e.composedPath();
     if (path[0] instanceof HTMLInputElement) return;
@@ -215,7 +222,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The thumbnail, blurred, at `transform`; hidden without one.
+  // The blurred thumbnail at `transform`. It is hidden without a transform.
   private renderThumb(transform: string | null) {
     const { thumb } = this.arrival;
     if (thumb === null) return nothing;
@@ -269,7 +276,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     this.hovered = e.detail;
   };
 
-  // The entry's first person picked, as their row is.
+  // Picks the first person of the entry, as for their row.
   private readonly onPick = (e: CustomEvent<string>) => {
     const { citations } = this.viewer;
     const rows = citations.get();
@@ -278,9 +285,9 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     if (row !== null) this.state.chart.pick(row);
   };
 
-  // Boxes around the entries whose place is known, once the full Image is
-  // shown; the source's own gives way to its change pending, but not to a
-  // new Citation's.
+  // Boxes around the entries with a known location, after the full Image shows.
+  // The pending change of the source replaces its own Box. The pending Box of a
+  // new Citation does not.
   private renderEntries(source: LinkOpen | null) {
     if (!entriesShown(this.frame, this.arrival.loading)) return nothing;
     const { citations, pending } = this.viewer;
@@ -331,13 +338,13 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  // A pane's presses stop at it, so what's open over the scan closes
-  // here, as a press elsewhere would.
+  // Presses on a pane stop there. So the open items over the scan close here,
+  // as for a press at another place.
   private readonly closeLayerPopup = () => {
     this.renderRoot.querySelector('sl-scan-layer')?.closePopup();
   };
 
-  // Beside the scan, a pending Entry's pane or People here.
+  // Next to the scan: the pane of a pending Entry, or People here.
   private renderPeople() {
     const pending = this.viewer.pending.get();
     if (pending !== null) {

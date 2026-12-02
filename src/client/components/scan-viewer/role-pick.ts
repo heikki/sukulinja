@@ -1,5 +1,5 @@
-// Whom the Scan viewer's picker offers for a Role of the pending Entry,
-// by the tree, and what it calls them.
+// The people that the picker of the Scan viewer offers for a Role of the
+// pending Entry, from the tree, and their labels.
 
 import type { InEntry } from '@/client/dataset-api';
 import { parentsOf } from '@/client/state/entry-people';
@@ -11,25 +11,25 @@ import type { Sex } from '@/common/types';
 import { choiceOf, familyChoices } from '../person-search/choices';
 import type { PersonChoice } from '../person-search/choices';
 
-// What a person is chosen as in a new entry of the Event: their Role's
-// label, or "Person" in one with none.
+// The label of a person in a new entry of the Event: the label of their Role,
+// or "Person" in an entry with no Roles.
 export function rolePickLabel(event: EntryEvent | null, role: string | null) {
   const found = eventRoles(event).find((r) => r.role === role);
   return found === undefined ? 'Person' : found.label;
 }
 
-// Whom a baptism's Role may name once its child or a parent is named
-// (ADR-0026): the tree says who they are. The child's father or mother in
-// the tree, or the named parents' children; and no one else, by search,
-// but someone new. Null when it isn't a baptism's or no one it hangs on
-// is named yet: then anyone.
+// The possible people for a Role of a baptism after the child or a parent is
+// named (ADR-0026). The tree gives them: the father or mother of the child in
+// the tree, or the children of the named parents. No other person is possible
+// from a search, but a new person is. The result is null for other Events, or
+// when nobody that it depends on is named yet. Then any person is possible.
 export interface RoleChoices {
   choices: PersonChoice[];
 }
 
-// Someone new the Role can name, made with the Entry (ADR-0033): who
-// they are in it ("father"), and their sex, a parent's by the Role, a
-// child's asked (null).
+// A new person for the Role, made with the Entry (ADR-0033): their relation in
+// it ("father"), and their sex. The Role gives the sex of a parent. The form
+// asks for the sex of a child (null).
 export interface NewOne {
   label: string;
   sex: Sex | null;
@@ -47,8 +47,8 @@ const NEW_ONES: Partial<Record<string, Partial<Record<string, NewOne>>>> = {
   }
 };
 
-// Whom the Role can name anew: a baptism's child or parent, a marriage's
-// groom or bride; null for any other.
+// The new person that the Role can name: the child or a parent of a baptism, or
+// the groom or bride of a marriage. The result is null for all other Roles.
 export function newOneFor(event: EntryEvent | null, role: string | null) {
   return NEW_ONES[event ?? '']?.[role ?? ''] ?? null;
 }
@@ -76,7 +76,7 @@ export function roleChoices(
   const [first] = parents;
   if (first === undefined) return null;
   const ids = parents.map((p) => p.personId);
-  // The families with each named parent in it.
+  // The families that hold each named parent.
   const families = (ix.spouseFamsByPerson.get(first.personId) ?? []).filter(
     (f) => ids.every((id) => f.husband_id === id || f.wife_id === id)
   );
@@ -89,9 +89,10 @@ export function roleChoices(
   };
 }
 
-// What the picker offers for the Role of the pending entry: whom the tree
-// says (roleChoices), or the Selected person's family and the search; and
-// someone new where the Role can name them. Those in `left` are left out.
+// The items of the picker for the Role of the pending entry: the people from
+// the tree (roleChoices), or the family of the Selected person and the search.
+// It also offers a new person when the Role allows it. The people in `left` are
+// not included.
 export function pickFor(
   entry: { event: EntryEvent | null; role: string | null; named: InEntry[] },
   ix: FamilyIndices,
