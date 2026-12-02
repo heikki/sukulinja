@@ -2,7 +2,7 @@
 
 Most family trees stop at "source: Mikkeli rippikirja 1790–1796, p. 214". Sukulinja goes the last step. Click the source and the page opens: the entry boxed, the household transcribed, and everyone it names cited to it.
 
-Sukulinja is a genealogy editor for people who work with Finnish church books. It draws the tree as an hourglass chart, with portraits, around the person you look at. You can edit everything in it: people, families, facts, and the sources each fact rests on. The scans come from Astia, the National Archives' digital archive. Sukulinja keeps the tree's master copy, and you can export it to GEDCOM 7 at any time.
+Sukulinja is a genealogy editor for people who research their families in Finnish church books. You build the tree from the books themselves, and each fact rests on a page that you can open. The scans come from Astia, the National Archives' digital archive. Sukulinja keeps the tree's master copy, and you can export it to GEDCOM 7 at any time.
 
 ![Sukulinja](screenshot.png)
 
@@ -10,29 +10,27 @@ Sukulinja is a genealogy editor for people who work with Finnish church books. I
 
 ### The tree
 
-An hourglass chart can centre on anyone. Bloodline ancestors are above, and descendants are below. Siblings, half-siblings and step-families are on the rows where they belong. When you move to another person, the chart animates the change, and the URL keeps the view. From a card's menu, you can add parents, spouses, children and siblings. You can also link someone who is already in the tree, or move a child to the right parents. The app does not let a deletion cut the tree in two.
+The chart is where you work. Move from person to person, and add relatives as the church books reveal them. A deletion can never cut the tree in two.
 
 ### Facts and sources
 
-You edit births, marriages, residences and the rest in the person panel. Each fact shows the citations that support it. A church-book entry records what its book says. It also offers to add or correct the facts that it supports.
+You edit facts in the person panel, each with the citations that support it. A church-book entry offers to add or correct the facts that it supports.
 
 ### Church books
 
-Sukulinja finds a parish's volumes in Astia. It links each church-book citation to the scan of its page. When it does not know the image, it estimates the image from the page number. In the scan viewer, you step through the volume and draw a box around the entry. Then you transcribe it and cite it for the child, the parents and the godparents at once.
-
-The _Volumes_ view lists the books your tree works in. It also lists the volumes that should hold a person's baptism, childhood, marriages and burial, and shows what is downloaded. You can download a whole volume, or offload it to an external drive.
+Sukulinja finds a parish's volumes in Astia and links each citation to the scan of its page. In the scan viewer, you box the entry, transcribe it and cite it for everyone it names at once. The _Volumes_ view shows the books your tree uses and what is downloaded. You can offload volumes to an external drive.
 
 ### Photos
 
-This view shows every picture in the dataset, with the people tagged in it. To tag someone, draw a box around them. You can then use the tag as their portrait on the chart.
+Draw a box to tag a person in a picture, and use the tag as their portrait.
 
 ### Keeping track
 
-_Changes_ lists everything done to the dataset, newest first. Each change takes you back to where it happened. _Reminders_ keep what you want to come back to. A reminder can be on a person, on a scan or on nothing in particular.
+_Changes_ lists everything done to the dataset, and each change leads back to where it happened. _Reminders_ keep what you want to come back to.
 
 ### In and out
 
-Start a new tree from its first person, or import a GEDCOM, a GEDZIP or a MyHeritage export. Export a GEDZIP (GEDCOM 7 with photos) as a backup or to take the tree elsewhere. The app includes a House of Bourbon demo dataset.
+Start a new tree, or import a GEDCOM, a GEDZIP or a MyHeritage export. Export a GEDZIP (GEDCOM 7 with photos) as a backup or to take the tree elsewhere. The app includes a House of Bourbon demo dataset.
 
 ## Experimental: Claude
 
