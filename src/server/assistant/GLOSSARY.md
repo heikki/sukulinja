@@ -1,6 +1,6 @@
 # Assistant
 
-Asking Claude about the tree in the app's _Assistant_ tab (ADR-0025). Spec: `.scratch/ai-assistant/spec.md`.
+Asking Claude about the tree in the app's _Assistant_ tab (ADR-0025).
 
 ## Language
 

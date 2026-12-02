@@ -29,3 +29,7 @@ Write the date a Citation was made into the export, as "viitattu 11.11.2026" in 
 ## Hide living people in the export
 
 An export choice that leaves out people who may be living, or writes them as "Living". It matters when a tree goes to MyHeritage or to someone else. The assistant's Living people rule gives the limit. From the citation-practices note, Heikki, 2026-11-11.
+
+## The assistant changes the Generation limit
+
+A show operation `set_generations` (1–5) that changes how many generations the chart shows, as Settings does. First the Generation limit must move from its cookie (`src/client/generations.ts`) into a signal that the chart and Settings read. Then the show operation's step can set it. Left for later by Heikki, 2026-11-15.
