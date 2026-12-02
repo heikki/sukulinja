@@ -1,6 +1,5 @@
-// The Reminders of a dataset. A Reminder is on a person, on an Image of a
-// Volume (and maybe also about a person), or on nothing. Only the app keeps
-// them, and no export writes them.
+// A Reminder is on a person, on an Image of a Volume (and maybe also about a
+// person), or on nothing. Only the app keeps them, and no export writes them.
 
 import type { Database } from 'bun:sqlite';
 
@@ -14,8 +13,6 @@ import type {
 import { ON_COLUMNS, openOn } from '../on';
 import type { OnRow, OnSources } from '../on';
 
-// The target columns of a Reminder: the target columns of on.ts, except the
-// Citation column.
 const COLUMNS = ON_COLUMNS.filter((c) => c !== 'citation_id');
 
 interface ReminderRow extends Omit<OnRow, 'citation_id'> {
@@ -46,7 +43,6 @@ function reminderOn(on: On | null): ReminderOn | null {
     : on;
 }
 
-// The text as the app keeps it, with no blank lines around it.
 function textOf(text: string) {
   return text.trim();
 }
@@ -79,13 +75,12 @@ export function createReminders(db: Database, sources: OnSources) {
   }
 
   return {
-    // Every Reminder, open or done. The newest is first.
+    // The newest is first.
     async list() {
       return await Promise.all(all.all().map(reminderOf));
     },
 
-    // Writes a Reminder on the target, or on nothing for null. The result is
-    // null when its person is not in the dataset.
+    // The result is null when its person is not in the dataset.
     async add(text: string, target: ReminderTarget | null) {
       const kept = textOf(text);
       if (kept === '') return { rejected: NO_TEXT };
@@ -97,8 +92,7 @@ export function createReminders(db: Database, sources: OnSources) {
       return await reminderOf(byId.get(id)!);
     },
 
-    // Changes its text, or marks it done or open again. The result is null when
-    // the Reminder does not exist.
+    // The result is null when the Reminder does not exist.
     async change(id: number, change: ReminderChange) {
       const row = byId.get(id);
       if (row === null) return null;
@@ -114,7 +108,6 @@ export function createReminders(db: Database, sources: OnSources) {
       return await reminderOf(byId.get(id)!);
     },
 
-    // Deletes it. The result is false when the Reminder does not exist.
     remove(id: number) {
       return deleteRow.run(id).changes > 0;
     }

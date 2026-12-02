@@ -39,13 +39,11 @@ import { openFolder } from './folder';
 import { readSettings, saveSetting } from './install-settings';
 
 const GB = 1024 ** 3;
-// Every possible cap of the cache. The app offers the caps that fit the disk
-// (`capChoices`).
+// The app offers the caps that fit the disk (`capChoices`).
 export const CAPS = [5, 10, 20, 40, 80, 160, 320, 640].map((n) => n * GB);
 // The maximum number of offered caps. The app offers the largest caps that fit.
 const OFFERED = 5;
 const DEFAULT_CAP_BYTES = 5 * GB;
-// The file in the folder of an Offloaded Volume that lists its kept Images.
 const OFFLOADED = 'offloaded.json';
 
 // The kept Images of an Offloaded Volume, by number, with their files. It also
@@ -56,15 +54,14 @@ interface Kept {
   away: { images: number; bytes: number };
 }
 
-// An error for an Image of an Offloaded Volume that is not on disk.
 export class OffloadedError extends Error {
   override name = 'OffloadedError';
 }
 
 // ---------------------------------------------------------------- the queue
 
-// One fetch of a file. All callers that wait for the file share it. When no
-// caller waits for a job, the queue drops the job before it starts.
+// All callers that wait for the file share it. When no caller waits for a job,
+// the queue drops the job before it starts.
 interface Job {
   fileId: string;
   run: () => Promise<void>;
@@ -73,9 +70,8 @@ interface Job {
   done: PromiseWithResolvers<void>;
 }
 
-// The queue of full-size fetches, one at a time. The latest waiting job goes
-// first. When a person steps through a Volume, the Image on screen is
-// necessary, not the Images before it.
+// The latest waiting job goes first. When a person steps through a Volume, the
+// Image on screen is necessary, not the Images before it.
 function openQueue() {
   const queued: Job[] = [];
   const jobs = new Map<string, Job>();
@@ -147,8 +143,7 @@ function openQueue() {
 
 // ---------------------------------------------------------------- the files
 
-// Sets the modification time of a file to now. The modification time is the
-// time of the last view.
+// The modification time is the time of the last view.
 async function touch(path: string) {
   const now = new Date();
   try {
@@ -159,7 +154,6 @@ async function touch(path: string) {
   }
 }
 
-// The folders of the Volumes. Each folder has the id of its Volume as its name.
 async function volumeDirs(dir: string) {
   const names = await readdir(dir).catch(() => []);
   return names.map((name) => join(dir, name));
@@ -194,8 +188,8 @@ function totalSize(files: Array<{ size: number }>) {
 
 // ---------------------------------------------------------------- the setting
 
-// The saved cap of the install, if it is one of the choices. The setting keeps
-// its old name from the Scan cache. Thus an old saved cap stays valid.
+// The setting keeps its old name from the Scan cache. Thus an old saved cap
+// stays valid.
 async function savedCap(file: string) {
   const { scanCacheBytes } = await readSettings(file);
   return typeof scanCacheBytes === 'number' && CAPS.includes(scanCacheBytes)
@@ -223,10 +217,9 @@ async function diskFree(path: string) {
 
 // ---------------------------------------------------------------- the cache
 
-// Opens the cache of the data folder at `root`. It fetches from `astia`. It
-// keeps its Images in `.astia-images/<volumeId>`, and its cap in
-// `settings.local.json`. `freeSpace` gives the offered caps. The default is the
-// free space of the disk.
+// It fetches from `astia`. It keeps its Images in `.astia-images/<volumeId>`,
+// and its cap in `settings.local.json`. `freeSpace` gives the offered caps. The
+// default is the free space of the disk.
 export function openCache({
   astia,
   root,
@@ -293,8 +286,7 @@ export function openCache({
     return (await astia.volumeImages(at.volumeId, size))[at.image - 1];
   }
 
-  // The kept Images of an Offloaded Volume, by number, with their files. The
-  // result is null for a Volume that is not Offloaded.
+  // The result is null for a Volume that is not Offloaded.
   async function keptOf(volumeId: string) {
     const file = Bun.file(join(dir, volumeId, OFFLOADED));
     if (!(await file.exists())) return null;
@@ -340,7 +332,6 @@ export function openCache({
     return path;
   }
 
-  // The files of the Volume with these ids that are on disk, with their sizes.
   async function onDisk(fileIds: string[], volumeId: string) {
     const found = await Promise.all(
       fileIds.map(async (fileId) => {
@@ -352,7 +343,6 @@ export function openCache({
     return found.flat();
   }
 
-  // Fetches an Image that an offload keeps, before the offload.
   async function fetchKept(volumeId: string, image: number) {
     const at = { volumeId, image };
     const fileId = await fileAt(at, 'full');
@@ -360,8 +350,7 @@ export function openCache({
     await cached(at, 'full', fileId, new AbortController().signal);
   }
 
-  // Asks Astia again for the list of the Volume and gives the new list. If
-  // another request asked after `gone` was read, the function does not ask
+  // If another request asked after `gone` was read, the function does not ask
   // again.
   async function listed(volumeId: string) {
     const sizes = await Promise.all([
@@ -371,8 +360,8 @@ export function openCache({
     return sizes.flat();
   }
 
-  // Asks Astia again for the list of the Volume. It removes the cached Images
-  // with file ids that the list no longer has, here and in the Offload folder.
+  // It removes the cached Images with file ids that the list no longer has,
+  // here and in the Offload folder.
   async function refresh(volumeId: string) {
     const before = await listed(volumeId);
     await astia.refreshImages(volumeId);
@@ -445,8 +434,7 @@ export function openCache({
 
     refresh,
 
-    // True when the full-size Image of a Volume is on disk already. A bulk job
-    // paces only the fetches that go to Astia.
+    // A bulk job paces only the fetches that go to Astia.
     async isCached(at: ImageRef) {
       const fileId = (await astia.volumeImages(at.volumeId))[at.image - 1];
       if (fileId === undefined) return false;
@@ -482,7 +470,6 @@ export function openCache({
       };
     },
 
-    // The ids of the Volumes with an Image on disk, or that are Offloaded.
     async volumes() {
       const listed = await Promise.all(
         (await volumeDirs(dir)).map(async (volume) => {
@@ -494,11 +481,11 @@ export function openCache({
       return listed.flat().map((path) => basename(path));
     },
 
-    // Offloads the Volume. It fetches the Images in `images` that are not on
-    // disk yet. Then it removes every other full-size Image. After that, the
-    // cache fetches no Image of the Volume and does not prune the kept Images,
-    // until a person brings it back. The thumbnails stay. When Astia fails, the
-    // function throws and offloads nothing.
+    // It fetches the Images in `images` that are not on disk yet. Then it
+    // removes every other full-size Image. After that, the cache fetches no
+    // Image of the Volume and does not prune the kept Images, until a person
+    // brings it back. The thumbnails stay. When Astia fails, the function
+    // throws and offloads nothing.
     async offload(volumeId: string, images: number[]) {
       await folder.ready();
       const marker = join(dir, volumeId, OFFLOADED);
@@ -571,10 +558,9 @@ export function openCache({
       return totalSize(await onDisk(leaving, volumeId));
     },
 
-    // Copies the Images of the Volume back from the Offload folder. The folder
-    // keeps its copies. The Images that are not in the folder come from Astia
-    // again, as for any Volume. When the folder is set and away, the function
-    // throws FolderAwayError and brings back nothing.
+    // The folder keeps its copies. The Images that are not in the folder come
+    // from Astia again, as for any Volume. When the folder is set and away, the
+    // function throws FolderAwayError and brings back nothing.
     async bringBack(volumeId: string) {
       try {
         await folder.copyOut(volumeId, join(dir, volumeId));
@@ -610,7 +596,6 @@ export function openCache({
       await rm(join(dir, volumeId), { recursive: true, force: true });
     },
 
-    // Saves the cap of the install and makes the cache fit it at once.
     async setCap(bytes: number) {
       await ready;
       await saveSetting(settingsFile, 'scanCacheBytes', bytes);

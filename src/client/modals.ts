@@ -1,15 +1,14 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-// Every open modal over the window. A shortcut for the view under them, such as
-// the ⌘F search, waits until they are gone.
+// A shortcut for the view under them, such as the ⌘F search, waits until they
+// are gone.
 const up = new Set<Modal>();
 
 export function modalUp() {
   return up.size > 0;
 }
 
-// Marks `host` as a modal while `shown`. By default, this is while it is on the
-// page.
+// By default, this is while it is on the page.
 export function markModal(
   host: ReactiveControllerHost,
   shown: () => boolean = () => true

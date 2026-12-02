@@ -13,15 +13,14 @@ import '../corner-panel/button';
 import '../person-search';
 
 const MORPH_MS = 200;
-// Ease-out cubic, as for the slide of the dock and the folds.
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
-// Find person in the corner of the chart. It is a magnifier button next to the
-// lists and Settings. A click or ⌘F (Ctrl+F on other systems) changes it into
-// the search field. It changes back after a pick, after Esc on an empty query,
-// or when the focus moves to another place in the window. The person search
-// owns the field and its results. This element keeps only the show state, and
-// grows the field from the width of the button and back.
+// It is a magnifier button next to the lists and Settings. A click or ⌘F
+// (Ctrl+F on other systems) changes it into the search field. It changes back
+// after a pick, after Esc on an empty query, or when the focus moves to another
+// place in the window. The person search owns the field and its results. This
+// element keeps only the show state, and grows the field from the width of the
+// button and back.
 @customElement('sl-find-person')
 class FindPersonElement extends LitElement {
   static override styles = css`
@@ -120,9 +119,8 @@ class FindPersonElement extends LitElement {
     this.renderRoot.querySelector('sl-corner-button')?.focus();
   }
 
-  // Slides the width of the field between two widths. It resolves true at the
-  // end, and false when another morph replaces it. After it, the CSS width of
-  // the field applies.
+  // It resolves true at the end, and false when another morph replaces it.
+  // After it, the CSS width of the field applies.
   private async morphTo(search: HTMLElement, from: number, to: number) {
     // Callers read `from` before this call, because a cancel puts a morph back
     // to its start.

@@ -31,7 +31,7 @@ export function formatDates(p: PersonRow) {
   return born === '' ? 'Deceased' : `${born} – ${CROSS}`;
 }
 
-// Dates as the card draws them. The cross at the end is one size larger.
+// The cross at the end is one size larger.
 function crossed(dates: string) {
   if (!dates.endsWith(CROSS)) return dates;
   return svg`${dates.slice(0, -CROSS.length)}<tspan class="cross">${CROSS}</tspan>`;

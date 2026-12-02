@@ -71,8 +71,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ type: Number, reflect: true }) gen = preferredGenerations();
-  // The name of the dataset, for the link of the Settings popover back to the
-  // chooser.
   @property({ attribute: false }) datasetName: string | null = null;
 
   // Open or closed, as at the last visit. Its header or rail changes it.
@@ -138,7 +136,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     camera: () => this.viewport.takeNudgeShift()
   });
 
-  // The items that the chart store moves: the viewport and the URL.
   private readonly chartView: ChartView = {
     draws: (id) => this.ring.copiesOf(id).length > 0,
     drawn: () => this.ring.people(),

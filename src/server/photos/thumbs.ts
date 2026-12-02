@@ -68,8 +68,8 @@ async function make(source: string, target: string): Promise<Made> {
   }
 }
 
-// The thumbnail of `name`, an existing file of `mediaDir`. The result is the
-// path to serve. It is the file itself when there is no thumbnail.
+// The result is the path to serve. It is the file itself when there is no
+// thumbnail.
 export async function thumbnail(mediaDir: string, name: string) {
   const source = join(mediaDir, name);
   const target = thumbPath(mediaDir, name);
@@ -89,7 +89,7 @@ export async function thumbnail(mediaDir: string, name: string) {
   return source;
 }
 
-// Removes the thumbnail of a file. A missing thumbnail is not an error.
+// A missing thumbnail is not an error.
 export async function removeThumbnail(mediaDir: string, name: string) {
   await rm(thumbPath(mediaDir, name), { force: true });
 }

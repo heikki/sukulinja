@@ -11,8 +11,7 @@ function said(value: string | null) {
   return kept === '' ? null : kept;
 }
 
-// The fields that an Entry of the Event keeps: its own dates, its place and its
-// page number. A date of another Event, from an earlier choice of kind, goes.
+// A date of another Event, from an earlier choice of kind, goes.
 export function keptFields(
   event: EntryEvent | null,
   fields: EntryFields

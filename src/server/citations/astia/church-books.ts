@@ -1,7 +1,3 @@
-// The church books that the app can list without a citation: the Volumes of a
-// parish archive, and every Volume with files on this computer. Each Volume has
-// its data from Storage.
-
 import type { ChurchBookVolume } from '@/common/types';
 
 import type { StorageVolumes, Stored } from '../storage';
@@ -21,8 +17,6 @@ export type HereBook = ChurchBookVolume & {
   archive: string | null;
 };
 
-// The Volume as Astia describes it, with the part on disk, its download, and
-// the next steps of Storage.
 function bookOf(
   v: Described,
   { onDisk, download, offloaded, next }: Stored
@@ -40,7 +34,6 @@ function bookOf(
   };
 }
 
-// The Volume with the current data of Storage.
 export async function storedNow(
   sources: Pick<Sources, 'storage'>,
   book: ChurchBookVolume
@@ -63,11 +56,9 @@ export async function parishBooks(
   );
 }
 
-// Every Volume with files on this computer: Images in Storage, or a download in
-// this run. The Volumes in the parishes of the install come first, in the order
-// of the parishes and of Astia, with their Astia names. Any other Volume has
-// only its id. When Astia is not available for a parish, its Volumes have no
-// names.
+// The Volumes in the parishes of the install come first, in the order of the
+// parishes and of Astia, with their Astia names. Any other Volume has only its
+// id. When Astia is not available for a parish, its Volumes have no names.
 export async function installBooks(
   sources: Sources,
   parishes: string[]

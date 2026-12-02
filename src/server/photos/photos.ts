@@ -57,7 +57,6 @@ export function createPhotos(db: Database) {
      WHERE media_id = ? AND scope_type = 'person'
      ORDER BY id`
   );
-  // Every picture in the import order, and the link of every person.
   const allMedia = db.prepare<{ id: number; path: string }, []>(
     `SELECT id, file_path AS path FROM media
      WHERE format LIKE 'image/%'
@@ -80,8 +79,8 @@ export function createPhotos(db: Database) {
       return ofPerson.all(personId).map(withPeople);
     },
 
-    // Every Photo. The Photos with no link or Tag come first, then the others,
-    // in the import order.
+    // The Photos with no link or Tag come first, then the others, in the import
+    // order.
     all(): PhotoRow[] {
       const links = Map.groupBy(allLinks.all(), (l) => l.media_id);
       const photos = allMedia
@@ -93,8 +92,7 @@ export function createPhotos(db: Database) {
       ];
     },
 
-    // A Photo by its id. The result is null when it does not exist or is not a
-    // picture.
+    // The result is null when it does not exist or is not a picture.
     photo(id: number): PhotoRow | null {
       const m = ofId.get(id);
       return m === null ? null : withPeople(m);

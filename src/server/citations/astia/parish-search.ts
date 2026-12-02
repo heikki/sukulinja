@@ -11,7 +11,6 @@ export interface FoundArchive {
   title: string;
 }
 
-// The letters of the Astia archive lists.
 const LETTERS = [
   ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm'],
   ...['n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'],
@@ -22,8 +21,7 @@ const LETTERS = [
 // name must share all of itself. "Pieksämäki" and "Pieksämäen" share 7.
 const MIN_SHARED = 4;
 
-// The maximum number of found archives. Usually only a few match, but one or
-// two typed letters would match hundreds.
+// Usually only a few match, but one or two typed letters would match hundreds.
 const MAX_FOUND = 30;
 
 const PARISH_ARCHIVE = /seurakunnan arkisto/iu;
@@ -32,7 +30,6 @@ export function isParishArchive(title: string) {
   return PARISH_ARCHIVE.test(title);
 }
 
-// Makes the text lower case, without the marks on ä, ö and å.
 function fold(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
@@ -58,8 +55,7 @@ function byScoreThenTitle(
     : b.score - a.score;
 }
 
-// The parish archives with titles that start most like `name`. The best match
-// is first.
+// The best match is first.
 export async function findParishArchives(
   astia: Astia,
   name: string

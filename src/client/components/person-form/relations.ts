@@ -19,16 +19,13 @@ export const RELATION_LABELS: Record<Relation, string> = {
   sibling: 'Sibling'
 };
 
-// A possible family for a child: a family of the person as a spouse, named by
-// the other parent.
 export interface ChildFamily {
   familyId: number;
   label: string;
 }
 
-// The possible relations of a new relative of the person. A father or a mother
-// is possible while they have fewer than two parents and none of that sex. A
-// spouse, child or sibling is always possible.
+// A father or a mother is possible while they have fewer than two parents and
+// none of that sex. A spouse, child or sibling is always possible.
 export function addableRelations(personId: number, ix: FamilyIndices) {
   const parents = ix.parentFamByPerson.get(personId);
   const known = [parents?.husband_id, parents?.wife_id].flatMap((id) => {
@@ -45,9 +42,8 @@ export function addableRelations(personId: number, ix: FamilyIndices) {
   });
 }
 
-// The start sex of a new relative. A father is male and a mother is female. A
-// spouse is probably the opposite of the person. All others start as male until
-// a change.
+// A father is male and a mother is female. A spouse is probably the opposite of
+// the person. All others start as male until a change.
 export function startingSex(relation: Relation, personSex: string | null): Sex {
   if (relation === 'father') return 'M';
   if (relation === 'mother') return 'F';
@@ -77,9 +73,6 @@ export function childFamilies(
   });
 }
 
-// The data of the relative form for a new relative of the person, at `at`: its
-// heading, the start sex, the possible families of a child, and everyone. The
-// intended person can be one of them.
 export function relativeFormProps(
   personId: number,
   relation: Relation,

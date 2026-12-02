@@ -54,14 +54,13 @@ interface ArrivalPorts {
     keep: (urls: string[]) => void;
   };
   placeView: (change: ViewChange | null) => void;
-  // The full Image failed. Astia possibly scanned the Volume again.
+  // Astia possibly scanned the Volume again.
   failed: () => void;
   decode?: (url: string) => Promise<Viewport>;
   clock?: Clock;
 }
 
-// The existing Images next to `n`. The Image in the direction of `step` comes
-// first.
+// The Image in the direction of `step` comes first.
 export function neighbours(n: number, count: number | null, step: 1 | -1) {
   const beside = [n + step, n - step];
   return beside.filter((i) => i >= 1 && (count === null || i <= count));
@@ -69,12 +68,10 @@ export function neighbours(n: number, count: number | null, step: 1 | -1) {
 
 export class ImageArrival implements ReactiveController {
   loading: Loading = 'loading';
-  // The thumbnail of the shown Image, after it replaces the last Image. It
-  // shows blurred until the full Image comes.
+  // It shows blurred until the full Image comes.
   thumb: { url: string; size: Viewport } | null = null;
   fading = false;
-  // The drawn full Image, after its load and decode. The last Image stays until
-  // the next is ready.
+  // The last Image stays until the next is ready.
   drawnUrl: string | null = null;
   frame: Frame | null = null;
 
@@ -87,14 +84,11 @@ export class ImageArrival implements ReactiveController {
   // The first Image of a new Volume gets a new fit. Until a part of it comes,
   // the Image of the last Volume stays.
   private refit = false;
-  // The requested full Image and thumbnail. An arrival of any other Image is
-  // late.
+  // An arrival of any other Image is late.
   private wanted: string | null = null;
   private wantedThumb: string | null = null;
   // The direction of the last step, so the prefetch gets that neighbour first.
   private step: 1 | -1 = 1;
-  // The time of the step to the Image, and the time when its thumbnail replaced
-  // the last Image.
   private steppedAt = 0;
   private thumbAt = 0;
 
@@ -113,9 +107,8 @@ export class ImageArrival implements ReactiveController {
     this.wantedThumb = null;
   }
 
-  // Sets the Image of the viewer, in a Volume with `count` Images if known. A
-  // new Volume or Image starts a new arrival over the last Image. The result is
-  // true when it started.
+  // A new Volume or Image starts a new arrival over the last Image. The result
+  // is true when it started.
   show(volumeId: string | null, image: number, count: number | null) {
     const fresh = volumeId !== this.volumeId || image !== this.image;
     if (volumeId !== this.volumeId) {
@@ -139,7 +132,6 @@ export class ImageArrival implements ReactiveController {
     return fresh;
   }
 
-  // Asks for the full Image again, after the answer of the last attempt.
   retry() {
     this.retries += 1;
     this.loading = 'loading';
@@ -232,7 +224,7 @@ export class ImageArrival implements ReactiveController {
     this.ports.placeView(null);
   }
 
-  // The frame of a new Image. The first Image of a new Volume has none.
+  // The first Image of a new Volume has none.
   private takeFrame() {
     const last = this.refit ? null : this.frame;
     this.refit = false;

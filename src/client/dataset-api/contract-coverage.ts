@@ -1,7 +1,5 @@
-// Test support: the operations that each test file calls on the served dataset,
-// other than contract.test.ts. contract.test.ts checks that each operation gets
-// a call there or in one of these files. Each listed file checks in its last
-// test that it called its listed operations.
+// Each listed file checks in its last test that it called its listed
+// operations.
 
 import type { OperationName } from '@/common/operations';
 
@@ -38,8 +36,6 @@ export const ASKED_ELSEWHERE = {
   'proposal': ['applyProposal']
 } as const satisfies Record<string, readonly OperationName[]>;
 
-// Gathers the operations that the served datasets of a file got, over all its
-// tests.
 export function askedTally() {
   const asked = new Set<string>();
   return {

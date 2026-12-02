@@ -15,7 +15,6 @@ export interface CornerTab {
 
 export type TabPickEvent = CustomEvent<string>;
 
-// Two strokes in the corner, the usual mark of a resizable corner.
 const GRIP = html`<svg
   width="14"
   height="14"

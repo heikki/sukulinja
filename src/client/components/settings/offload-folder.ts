@@ -11,9 +11,8 @@ import type { OffloadFolder } from '@/common/types';
 import { folderName } from './helpers';
 import { knownOf } from './known';
 
-// The name of the set folder and the connection state of its drive, or a note
-// for no folder. A hover shows its purpose, the full path, and the result of an
-// offload without a folder.
+// A hover shows its purpose, the full path, and the result of an offload
+// without a folder.
 function renderFolder(folder: OffloadFolder | null) {
   if (folder === null) {
     return html`<span
@@ -39,13 +38,12 @@ Offloaded volumes' scans are kept here"
     }`;
 }
 
-// The Offload folder row of Settings, under Scans on disk. It is the target of
-// an offload for the Images that a Volume does not keep, for example an
-// external drive. The row shows if its drive is connected. With no folder, an
-// offload removes the Images. The folder picker of the app chooses it. After
-// the choice, Stop using replaces the picker. Stop using removes the folder
-// setting and deletes nothing in it. The row asks at each open of Settings.
-// Until the answer comes, it shows the last state.
+// It is the target of an offload for the Images that a Volume does not keep,
+// for example an external drive. The row shows if its drive is connected. With
+// no folder, an offload removes the Images. The folder picker of the app
+// chooses it. After the choice, Stop using replaces the picker. Stop using
+// removes the folder setting and deletes nothing in it. The row asks at each
+// open of Settings. Until the answer comes, it shows the last state.
 @customElement('sl-offload-folder')
 class OffloadFolderElement extends LitElement {
   static override styles = [

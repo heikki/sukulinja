@@ -47,12 +47,10 @@ import type { DatasetApi } from './';
 export interface MemoryVolume {
   images: number;
   citations: VolumeCitation[];
-  // Its Page pins. The fake counts its pages from them as the app does.
+  // The fake counts its pages from them as the app does.
   pins?: NumberedPin[];
-  // Its page numbers marked as checked, or as none.
   mark?: PageMark;
-  // The new Astia scan of it, until the switch. It has its Image count and the
-  // pins that the switch leaves out.
+  // It has its Image count and the pins that the switch leaves out.
   rescan?: { images: number; stale: StalePin[] };
   archive?: string;
 }
@@ -62,8 +60,6 @@ export interface MemoryDataset {
   families?: FamilyRow[];
   // By person id.
   details?: Record<number, PersonDetails>;
-  // The references of each person by person id, in the order of their
-  // resolution.
   links?: Record<number, CitationLinks[]>;
   // By Volume id.
   volumes?: Record<string, MemoryVolume>;
@@ -71,11 +67,8 @@ export interface MemoryDataset {
   conversions?: Record<number, CitationLinks>;
   // The answer of a Discard, by citation id.
   discards?: Record<number, CitationLinks>;
-  // The answer of a search for all estimates on an Image.
   visionPage?: VisionPageTry;
-  // The answer of a page survey.
   survey?: VisionSurvey;
-  // The lines of a locate of the estimates of a Volume.
   locating?: VolumeLocating[];
   // The Volumes that can hold each reference, by citation id.
   choices?: Record<number, VolumeChoices>;
@@ -83,7 +76,6 @@ export interface MemoryDataset {
   reminders?: Reminder[];
   // Newest first.
   changes?: Change[];
-  // The places in the Facts.
   places?: string[];
   archives?: ChurchBookArchive[];
   bookList?: ListedBook[];
@@ -91,42 +83,38 @@ export interface MemoryDataset {
   books?: Record<number, BookSuggestion[]>;
   // By Photo id.
   photos?: Record<number, PhotoRow>;
-  // The events of the assistant for each turn, in order.
   assistant?: AssistantEvent[][];
-  // The result of each applied Proposal, in order.
   applied?: Applied[];
 }
 
 export interface MemoryOptions {
   // Every call fails, as when the app does not answer.
   down?: boolean;
-  // The answer of a call, by its name. It wins over the given dataset. A test
-  // can also set the answer of a call later, as `api.persons = …`.
+  // It wins over the given dataset. A test can also set the answer of a call
+  // later, as `api.persons = …`.
   answers?: Partial<DatasetApi>;
 }
 
-// One call. It has the name of the call and its input. A call with no input has
-// no input field.
+// It has the name of the call and its input. A call with no input has no input
+// field.
 export interface Call {
   name: string;
   input: unknown;
 }
 
 export type MemoryDatasetApi = DatasetApi & {
-  // Every call, in order. The addresses of Images and Photos are not calls.
+  // The addresses of Images and Photos are not calls.
   calls: Call[];
   inputsOf: (name: keyof DatasetApi) => unknown[];
 };
 
 type Given = (...args: unknown[]) => unknown;
 
-// The address of an Image, as the Astia viewer gives it.
 function viewerUrl(volumeId: string, fileId: string) {
   return `memory:viewer/?fileId=${fileId}&aineistoId=${volumeId}`;
 }
 
-// The pages that the Page pins of the Volume put on its Images. `label` is its
-// label. The page numbering of the app counts them.
+// `label` is its label. The page numbering of the app counts them.
 function pagesOf(v: MemoryVolume, label: string): VolumePages {
   const pins = v.pins ?? [];
   const numbering = numberingOf(v.mark, pins.length > 0);
@@ -142,7 +130,6 @@ function found<T>(value: T | undefined, missing: string) {
   return value;
 }
 
-// The reads, answered from the given dataset.
 function readsOf(data: MemoryDataset): Partial<DatasetApi> {
   const turns = [...(data.assistant ?? [])];
   const applies = [...(data.applied ?? [])];

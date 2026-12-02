@@ -1,8 +1,7 @@
-// The Changes of a dataset: the actions in the app that changed it. Each Change
-// has its target (on.ts), or the Photo of a Tag with its person. Only the app
-// keeps them, and no export writes them. A person can clear all of them at
-// once. A Change of the same kind as the newest one, on the same target,
-// replaces it (combine.ts).
+// Each Change has its target (on.ts), or the Photo of a Tag with its person.
+// Only the app keeps them, and no export writes them. A person can clear all of
+// them at once. A Change of the same kind as the newest one, on the same
+// target, replaces it (combine.ts).
 
 import type { Database } from 'bun:sqlite';
 
@@ -30,7 +29,6 @@ interface ChangeRow extends OnRow {
 
 export type ChangeTarget = OnTarget | { personId: number; photoId: number };
 
-// A Change as the app writes it: its action, and its target, if any.
 export interface NewChange {
   on: ChangeTarget | null;
   what: ChangeWhat;
@@ -75,7 +73,6 @@ export function openChanges(db: Database, sources: OnSources) {
     'UPDATE changes SET at = ?, what = ?, who = ?, via = ? WHERE id = ?'
   );
   const removeAll = db.prepare('DELETE FROM changes');
-  // The first name of a person, in its sorted form.
   const nameOf = db.prepare<{ full_text: string }, [number]>(
     'SELECT full_text FROM names WHERE person_id = ? ORDER BY sort_order LIMIT 1'
   );
@@ -121,10 +118,10 @@ export function openChanges(db: Database, sources: OnSources) {
       return await Promise.all(all.all().map(changeOf));
     },
 
-    // Writes a Change, made as viaNow says. When its person or Citation is not
-    // in the dataset, the Change has no target. When its Photo is not in the
-    // dataset, the target is its person. A Change that combines with the newest
-    // Change, on the same target, replaces it.
+    // When its person or Citation is not in the dataset, the Change has no
+    // target. When its Photo is not in the dataset, the target is its person. A
+    // Change that combines with the newest Change, on the same target, replaces
+    // it.
     add(change: NewChange) {
       const { on, mediaId } = columnsOf(change.on);
       const personId = on?.person_id ?? null;
@@ -154,14 +151,13 @@ export function openChanges(db: Database, sources: OnSources) {
       insert.run(...values);
     },
 
-    // Removes every Change. Their actions stay done.
+    // Their actions stay done.
     clear() {
       removeAll.run();
     }
   };
 }
 
-// True when the row has the target of the columns.
 function sameOn(row: ChangeRow, on: Binding[], mediaId: number | null) {
   return (
     ON_COLUMNS.every((c, i) => row[c] === on[i]) && row.media_id === mediaId

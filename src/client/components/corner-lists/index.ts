@@ -56,8 +56,6 @@ class CornerListsElement extends SignalWatcher(LitElement) {
   // opens the Reminders.
   private drafted = false;
 
-  // Gets a call when the popover closes: by the open of another popover, a
-  // press outside, or Esc.
   private readonly corner = new CornerPopover(this);
 
   override connectedCallback() {

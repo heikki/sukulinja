@@ -21,8 +21,7 @@ export interface ModelRequest {
   messages: Anthropic.Beta.BetaMessageParam[];
 }
 
-// One answer: its blocks, the reason that it stopped, and its cost. The next
-// request sends the blocks back unchanged, also the thinking blocks.
+// The next request sends the blocks back unchanged, also the thinking blocks.
 export interface ModelAnswer {
   content: Anthropic.Beta.BetaContentBlock[];
   stopReason: Anthropic.Beta.BetaStopReason | null;
@@ -30,17 +29,15 @@ export interface ModelAnswer {
   model: string;
 }
 
-// Asks one time, and streams each piece of text when it comes.
 export type Model = (
   request: ModelRequest,
   onText: (text: string) => void,
   signal: AbortSignal
 ) => Promise<ModelAnswer>;
 
-// Claude with the given key or the credentials of the environment. It uses the
-// requested model, adaptive thinking at medium effort, and streaming. On the
-// Claude API, a declined request to Opus or Sonnet falls back to a model that
-// the API picks. OpenRouter has no such fallback.
+// It uses the requested model, adaptive thinking at medium effort, and
+// streaming. On the Claude API, a declined request to Opus or Sonnet falls back
+// to a model that the API picks. OpenRouter has no such fallback.
 export function claude(apiKey: string | null): Model {
   const { client, openRouter } = connect(apiKey);
   return async (request, onText, signal) => {

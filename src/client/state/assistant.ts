@@ -13,8 +13,6 @@ import type {
 
 import type { Readable } from './selected';
 
-// One exchange: the question, the answer of the assistant so far, its reads for
-// it, its view moves, and its end (null while it runs).
 export interface Exchange {
   question: string;
   answer: string;
@@ -24,38 +22,33 @@ export interface Exchange {
   failed: string | null;
 }
 
-// An item of the Proposal as the tab shows it. It has its tick for the apply,
-// and its state: waiting, applied, refused with its reason, or withdrawn by the
-// assistant. It also has the position of the exchange that proposed it.
+// It has its tick for the apply, and its state: waiting, applied, refused with
+// its reason, or withdrawn by the assistant. It also has the position of the
+// exchange that proposed it.
 export interface ProposedItem extends ProposalItem {
   exchange: number;
   ticked: boolean;
   state: 'open' | 'applied' | 'withdrawn' | { refused: string };
 }
 
-// The conversation with the assistant in this window. Only this window and the
-// memory of the app keep it. It goes with a new conversation or with the
-// window.
+// Only this window and the memory of the app keep it. It goes with a new
+// conversation or with the window.
 export interface Assistant {
   exchanges: Readable<Exchange[]>;
   busy: Readable<boolean>;
-  // The spend of the conversation. It is null before the first question.
+  // It is null before the first question.
   spend: Readable<Spend | null>;
   proposal: Readable<ProposedItem[]>;
   applying: Readable<boolean>;
-  // The reason that the whole apply failed, or the path of the copy of the
-  // dataset before a large Proposal. It is null for neither.
   applyNote: Readable<{ failed: string } | { backup: string } | null>;
-  // Asks a question with the person on screen and all people on the chart. It
-  // uses the chosen model and answer style (by default Haiku, short).
+  // It uses the chosen model and answer style (by default Haiku, short).
   ask: (
     text: string,
     seen: { personId: number | null; onChart: number[] },
     choice?: AssistantChoice
   ) => Promise<void>;
   tick: (id: number, ticked: boolean) => void;
-  // Applies the ticked items that still wait. Each refused item gives its
-  // reason.
+  // Each refused item gives its reason.
   apply: () => Promise<void>;
   stop: () => void;
   restart: () => Promise<void>;

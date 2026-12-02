@@ -1,6 +1,5 @@
 import type { BookKind, CitationRow, Years } from './types';
 
-// The Astia series name of each kind of church book.
 export const BOOK_NAMES: Record<BookKind, string> = {
   rippi: 'Pää- ja rippikirjat',
   lasten: 'Lastenkirjat',
@@ -9,8 +8,8 @@ export const BOOK_NAMES: Record<BookKind, string> = {
   haudatut: 'Kuolleiden ja haudattujen luettelot'
 };
 
-// The kind of church book in a name. The name is the label of a Volume or the
-// "Kirja" of a reference. The result is null for other names.
+// The name is the label of a Volume or the "Kirja" of a reference. The result
+// is null for other names.
 export function bookKind(name: string): BookKind | null {
   if (/lasten/i.test(name)) return 'lasten';
   if (/ripp|pääkirj|kirkonkirj|historiakirj/i.test(name)) return 'rippi';
@@ -20,10 +19,8 @@ export function bookKind(name: string): BookKind | null {
   return null;
 }
 
-// A cited church book with its series name, its years and the page: "Pää- ja
-// rippikirjat 1790–1796 · p. 18". The label leaves out the parts that the
-// reference does not give. The result is null when the reference gives none of
-// them.
+// The label leaves out the parts that the reference does not give. The result
+// is null when the reference gives none of them.
 export function bookLabel(
   book: { kind: BookKind | null; years: Years | null },
   page: number | null

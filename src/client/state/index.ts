@@ -53,24 +53,21 @@ export type {
   Viewer
 } from './viewer';
 
-// The calls outside a dataset. The app gives them on every page, also on the
-// chooser. The install-wide screens (Settings) use them, not the state of a
-// dataset.
+// The app gives them on every page, also on the chooser. The install-wide
+// screens (Settings) use them, not the state of a dataset.
 export const appApi = createContext<AppApi>(Symbol('app-api'));
 
 export interface AppState {
   api: DatasetApi;
   app: AppApi;
   selected: Selected;
-  // The view of the Scan viewer. It depends on `selected`, but `selected` does
-  // not depend on it.
+  // It depends on `selected`, but `selected` does not depend on it.
   viewer: Viewer;
-  // The Photo in the Photo viewer. Only one viewer is open at a time.
+  // Only one viewer is open at a time.
   photoViewer: PhotoViewer;
   photos: Photos;
   volumes: Volumes;
-  // The people, Root, and the selection of a person. A selection moves
-  // `selected`, then the viewer.
+  // A selection moves `selected`, then the viewer.
   chart: Chart;
   reminders: Reminders;
   changes: Changes;

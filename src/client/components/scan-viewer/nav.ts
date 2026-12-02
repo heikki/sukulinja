@@ -32,9 +32,9 @@ class ScanNavElement extends SignalWatcher(LitElement) {
   // pressed, not disabled, until the key release.
   @state() private pressed: ImageMove | null = null;
 
-  // True when the Image field has the focus. During the focus, the typed text
-  // stays, also when the Images of the Volume come or the shown Image changes.
-  // The blur commits it, or puts the shown Image back.
+  // During the focus, the typed text stays, also when the Images of the Volume
+  // come or the shown Image changes. The blur commits it, or puts the shown
+  // Image back.
   private typing = false;
 
   override connectedCallback() {

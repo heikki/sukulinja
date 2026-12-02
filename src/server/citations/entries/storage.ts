@@ -60,7 +60,6 @@ export function dropUncitedEntries(db: Database) {
   );
 }
 
-// The values of a new Entry: its source, its text and its location.
 export interface NewEntry {
   sourceId: number;
   page: string;
@@ -148,8 +147,6 @@ export function openEntries(db: Database) {
      WHERE c.entry_id = ? ORDER BY c.id`
   );
   const setRole = db.prepare('UPDATE citations SET role = ? WHERE id = ?');
-  // Moves the notes and media of a Citation to another Citation when its Entry
-  // is replaced.
   const passNotes = db.prepare(
     "UPDATE notes SET owner_id = ?2 WHERE owner_type = 'citation' AND owner_id = ?1"
   );
@@ -168,8 +165,8 @@ export function openEntries(db: Database) {
   }
 
   return {
-    // Stores the Entry and gives its id. Without `fresh`, it uses an Entry with
-    // the same values, as `gatherEntries` does.
+    // Without `fresh`, it uses an Entry with the same values, as
+    // `gatherEntries` does.
     create(e: NewEntry) {
       const params = {
         $sourceId: e.sourceId,
@@ -187,8 +184,6 @@ export function openEntries(db: Database) {
       return Number(insert.run(params).lastInsertRowid);
     },
 
-    // The location, the Box and the Event of the Entry, or null when the Entry
-    // does not exist.
     entryOf(id: number) {
       const row = entryOf.get(id);
       if (row === null) return null;
@@ -212,7 +207,6 @@ export function openEntries(db: Database) {
       return citing.all(id);
     },
 
-    // Moves the own notes and media of a Citation to the Citation `to`.
     passOn(from: number, to: number) {
       passNotes.run(from, to);
       passMedia.run(from, to);
@@ -240,14 +234,12 @@ export function openEntries(db: Database) {
       setEvent.run(event, id);
     },
 
-    // Sets the text of the Entry for all its Citations. No Citation keeps its
-    // own text.
+    // No Citation keeps its own text.
     setText(id: number, text: string | null) {
       transcribe.run(text, id);
       ownWords.run(id);
     },
 
-    // Moves the Entry to another location in its Volume, for all its Citations.
     // The location is the Image, its address and the Box.
     move(id: number, to: Omit<NewEntry, 'sourceId' | 'event' | 'text'>) {
       relocate.run({

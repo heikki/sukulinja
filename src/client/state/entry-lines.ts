@@ -22,8 +22,7 @@ import type { Box, RecordView } from '@/common/types';
 
 import { Latest } from './latest';
 
-// The typed fields. Dates are in the form of the app ("3.3.1761"), and '' means
-// none.
+// Dates are in the form of the app ("3.3.1761"), and '' means none.
 export type TypedFields = Record<keyof EntryFields, string>;
 
 export const NO_TYPED: TypedFields = {
@@ -33,13 +32,11 @@ export const NO_TYPED: TypedFields = {
   page: ''
 };
 
-// The key of a line by its action, for its kept box: "BIRT add".
 export function lineKey(line: Offer) {
   const fact = 'factId' in line ? ` ${line.factId}` : '';
   return `${line.tag} ${line.action}${fact}`;
 }
 
-// Saved fields, as the Entry pane shows them for an edit.
 export function typedOf(fields: EntryFields | null): TypedFields {
   const { date, lifeDate, place, page } = fields ?? NO_FIELDS;
   return {
@@ -50,8 +47,6 @@ export function typedOf(fields: EntryFields | null): TypedFields {
   };
 }
 
-// The MyHeritage record labels for each date of an Entry of the Event
-// ("Ristiäiset: 3. Maalis 1795 - Juva, …").
 const RECORD_DATES: Partial<
   Record<EntryEvent, Partial<Record<'date' | 'lifeDate', string[]>>>
 > = {
@@ -138,8 +133,7 @@ function cleaned(text: string) {
   return trimmed === '' ? null : trimmed;
 }
 
-// The kept fields of the Entry of the Event, with dates in the GEDCOM form. A
-// date that cannot be read is left out.
+// A date that cannot be read is left out.
 export function fieldsOf(event: EntryEvent | null, typed: TypedFields) {
   const fields: EntryFields = {
     ...NO_FIELDS,
@@ -161,8 +155,7 @@ function pageTyped(text: string) {
   return /^[1-9]\d{0,5}$/.test(page) ? Number(page) : undefined;
 }
 
-// The reason that a typed date of the Event, or the page, cannot be saved, by
-// its label. The result is null when all can be saved.
+// The result is null when all can be saved.
 export function datesRefusal(event: EntryEvent | null, typed: TypedFields) {
   const wrong = eventDates(event).find(
     ({ key }) => cleaned(typed[key]) !== null && typedDate(typed[key]) === null
@@ -175,8 +168,6 @@ export function datesRefusal(event: EntryEvent | null, typed: TypedFields) {
     : null;
 }
 
-// The lines for the save: the ticked lines, from their start tick or their set
-// box.
 export function tickedOf(
   offers: Offer[],
   ticks: Record<string, boolean>
@@ -263,10 +254,9 @@ export function entryLines(api: DatasetApi) {
   return { offers, ask, clear, ticked };
 }
 
-// The written page at the Box, of the pages on its Image. On a spread, the half
-// with the middle of the Box gives the left or right page. When the width of
-// the Image is not known, the page is the left page. The result is '' when
-// there is no page.
+// On a spread, the half with the middle of the Box gives the left or right
+// page. When the width of the Image is not known, the page is the left page.
+// The result is '' when there is no page.
 export function pageOfBox(pages: number[], box: Box, width: number | null) {
   if (pages.length === 0) return '';
   const right =

@@ -38,11 +38,10 @@ export interface BookTable {
   // True when its Cited column counts the Citations of every dataset. Else it
   // counts the Citations of this dataset.
   everyTree: boolean;
-  // The marked Volume of the Scan viewer, if any.
   shown: string | null;
   acts: (book: VolumesRow) => TemplateResult[];
   open: (book: VolumesRow) => void;
-  // Its menu. A right-click on its row opens it.
+  // A right-click on its row opens it.
   menu: (book: VolumesRow, e: MouseEvent) => void;
 }
 
@@ -96,8 +95,7 @@ function renderGroup(table: BookTable, g: ArchiveGroup<VolumesRow>) {
   </tbody>`;
 }
 
-// The Volumes as a table by archive, by series and years in each archive, with
-// the part on disk. A click on a row opens its Volume.
+// A click on a row opens its Volume.
 export function renderBookTable(table: BookTable) {
   return html`<div class="table">
     <table>
@@ -131,7 +129,6 @@ export function actButton(
     title?: string;
     disabled?: boolean;
     pressed?: boolean | null;
-    // A class for its colour.
     kind?: string;
     // Gets a call before its title shows, on hover or focus.
     onHint?: () => void;
@@ -365,7 +362,6 @@ export const bookTableStyles = [
       background: color-mix(in srgb, var(--fg) 6%, transparent);
     }
 
-    /* The Volume of the Scan viewer. */
     tr.book.shown {
       background: color-mix(in srgb, var(--accent) 14%, transparent);
     }

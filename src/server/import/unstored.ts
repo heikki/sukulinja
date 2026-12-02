@@ -4,8 +4,6 @@
 import { findChild, findChildren } from '../gedcom/parser';
 import type { GedNode } from '../gedcom/parser';
 
-// A kind of line that the import could not store, by its path from the record
-// (`INDI.BIRT.CAUS`), with its count.
 export interface Unstored {
   path: string;
   count: number;
@@ -39,8 +37,7 @@ export function lineReader() {
 // Records with no data about the tree. The export writes a new header.
 const SKIPPED_RECORDS = new Set(['HEAD', 'TRLR']);
 
-// Every standard line that is not in `used`, by path. The count stops below a
-// line that was not stored.
+// The count stops below a line that was not stored.
 function unstoredLines(roots: GedNode[], used: Set<GedNode>): Unstored[] {
   const counts = new Map<string, number>();
   function count(path: string) {

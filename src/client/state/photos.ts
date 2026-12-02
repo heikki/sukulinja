@@ -22,16 +22,13 @@ export interface Photos {
   all: Readable<PhotoRow[] | null | 'failed'>;
   // Asks for them, unless they came or a request runs.
   load: () => void;
-  // As load, but waits for them. The result is null after a failure.
+  // The result is null after a failure.
   loaded: () => Promise<PhotoRow[] | null>;
-  // Asks for them again, after an earlier request.
   refresh: () => void;
   // Adds the pictures one after another. The result is the first new Photo,
   // else the first existing Photo, else null.
   add: (files: File[]) => Promise<PhotoRow | null>;
   adding: Readable<Adding | null>;
-  // The reasons for the failed adds of the last pictures, in the words of the
-  // server.
   refused: Readable<string[]>;
   dismiss: () => void;
 }

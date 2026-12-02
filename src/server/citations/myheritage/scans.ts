@@ -1,4 +1,3 @@
-// Resolves the Astia Links of the MyHeritage Church-book references on demand.
 // It also saves each location of a reference: a Conversion, a Match or a
 // Discard. First you open it for a data folder, whose Page pins and Record
 // ranges all datasets share. Then you open it for a dataset, whose citations
@@ -60,9 +59,8 @@ function byYears(a: Volume, b: Volume) {
   return (a.years?.from ?? Infinity) - (b.years?.from ?? Infinity);
 }
 
-// Resolves the references of a dataset with the saved pins, against the given
-// Astia. Each reference resolves in the archive of its parish. `images` tells
-// where a Match can be saved, the same as where an entry can be cited.
+// Each reference resolves in the archive of its parish. `images` tells where a
+// Match can be saved, the same as where an entry can be cited.
 function openScans({
   pins,
   astia,
@@ -74,14 +72,12 @@ function openScans({
   parishes: Parishes;
   images: Images;
 }) {
-  // Resolves the reference in the archive of its parish, with `snapshot`.
   async function resolveIn(ref: ChurchBookRef, snapshot: Pins) {
     const archiveId = parishes.archiveOf(ref.parish);
     return await resolveChurchBookRef(astia, ref, snapshot, archiveId);
   }
 
-  // The Volumes of every series of the parish of the reference. A person can
-  // choose another Volume from them.
+  // A person can choose another Volume from them.
   async function parishVolumes(ref: ChurchBookRef) {
     const archiveId = parishes.archiveOf(ref.parish);
     return archiveId === null ? [] : await astia.archiveVolumes(archiveId);
@@ -108,11 +104,8 @@ function openScans({
   return {
     resolveRef,
 
-    // The data that resolution reads: the Volume facts of the folder, with the
-    // Conversions and Matches of the dataset on top.
     snapshot: async () => await pins.snapshot(),
 
-    // The Conversions and Matches of the dataset in the form of their pins.
     linkedPins: () => pins.linkedPins(),
 
     // The stamp changes when the resolution of the references can change. This
@@ -137,11 +130,9 @@ function openScans({
       );
     },
 
-    // The Link of each reference in the Volume, or null when the reference
-    // resolves to another Volume. All results are null when the Volume is in
-    // none of their parishes. The function resolves only the references of the
-    // parish of the Volume. A reference of another parish would crawl its
-    // Volumes from Astia.
+    // All results are null when the Volume is in none of their parishes. The
+    // function resolves only the references of the parish of the Volume. A
+    // reference of another parish would crawl its Volumes from Astia.
     async volumeLinks(volumeId: string, refs: ChurchBookRef[]) {
       const archive = await archiveAmong(
         astia,
@@ -160,7 +151,6 @@ function openScans({
       );
     },
 
-    // The Volumes that the resolution links a reference to, by its cited Book.
     // Each Volume has its Image count, its years, and its linked Image, if any.
     // Vision Match searches in these Volumes.
     async matchCandidates(ref: ChurchBookRef) {
@@ -178,8 +168,7 @@ function openScans({
       );
     },
 
-    // The digitized Volumes of the parish that can hold a reference. The
-    // Volumes of its cited Book come first, and in them the Volumes that it
+    // The Volumes of its cited Book come first, and in them the Volumes that it
     // links by that Book.
     async volumeChoices(ref: ChurchBookRef): Promise<VolumeChoices> {
       const volumes = (await parishVolumes(ref)).filter(
@@ -196,7 +185,6 @@ function openScans({
       return { fits: fits.map(choiceOf), others: others.map(choiceOf) };
     },
 
-    // Saves a Conversion at a target that the Citations checked as citable.
     // `volume` is the label of the Volume. The result gives the Links of the
     // reference after the save, and tells what the function did.
     async convertRef(
@@ -240,9 +228,8 @@ function openScans({
       return null;
     },
 
-    // Removes the Box of the reference at `at`. The result gives the Links
-    // after the change: the estimate, or a pin with no Box. It also tells what
-    // the function did.
+    // The result gives the Links after the change: the estimate, or a pin with
+    // no Box. It also tells what the function did.
     async discardRef(ref: ChurchBookRef, at: BoxAt) {
       if (await onOldFilming(astia, at.volumeId)) {
         return { rejected: OLD_FILMING };
@@ -258,9 +245,8 @@ function openScans({
 
 export type Scans = ReturnType<typeof openScans>;
 
-// Opens the scans of a data folder. The module reads its Volume facts one time
-// for all datasets. It adds the Conversions and Matches of each dataset, and
-// the parishes.
+// The module reads its Volume facts one time for all datasets. It adds the
+// Conversions and Matches of each dataset, and the parishes.
 export function openScanFolder(
   facts: VolumeFacts,
   options: { astia: Astia; parishes: Parishes; images: Images }
@@ -272,21 +258,16 @@ export function openScanFolder(
   }
 
   return {
-    // The Scans of a dataset, which resolve with its Conversions and Matches.
     scans: (db: Database) =>
       openScans({ pins: pinsOf(db), astia, parishes, images }),
 
-    // The references of a dataset, in the form that the rest of the Citations
-    // code uses.
     references: (db: Database) =>
       referencesOf(openScans({ pins: pinsOf(db), astia, parishes, images }), {
         db,
         links: openRecordLinks(db)
       }),
 
-    // The pins on Astia Images: the pins of the folder, and the Conversions and
-    // Matches of each dataset. A switch to a new filming leaves out all of them
-    // in the same way.
+    // A switch to a new filming leaves out all of them in the same way.
     async kept(dbs: Database[]) {
       const linked = dbs.map((db) => pinsOf(db).linkedPins());
       return [await facts.kept(), ...linked];

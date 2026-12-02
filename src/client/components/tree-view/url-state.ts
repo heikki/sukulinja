@@ -4,7 +4,6 @@ import type { Point } from './emit';
 
 export interface ParsedView {
   rootId: number | null;
-  // The person of the dock, when not Root.
   selectedId: number | null;
   pan: Point | null;
   zoom: number | null;

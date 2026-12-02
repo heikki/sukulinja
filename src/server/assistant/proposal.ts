@@ -18,9 +18,8 @@ export const LARGE = 10;
 // The number of changes of a batch that its item names as examples.
 const EXAMPLES = 3;
 
-// One change of an item: an operation on its input from its own `read`, then
-// the steps that need its answer. With `onItem`, the `personId` of the input is
-// the person that the item added. The app puts it in during the apply.
+// With `onItem`, the `personId` of the input is the person that the item added.
+// The app puts it in during the apply.
 interface Part {
   operation: OperationName;
   input: Record<string, unknown>;
@@ -33,20 +32,16 @@ interface Proposed {
   item: ProposalItem;
   parts: Part[];
   done: 'applied' | 'withdrawn' | null;
-  // The person that the item added, after the apply.
   person: number | null;
 }
 
-// Runs one operation of the app on its input, as its route does, and gives its
-// answer.
 export type RunOperation = (
   operation: OperationName,
   input: unknown
 ) => Promise<unknown>;
 
-// Reads the request as the route of the operation does, or gives the reason for
-// a refusal. A request on the person of an earlier item uses the number of that
-// item in place of the person.
+// A request on the person of an earlier item uses the number of that item in
+// place of the person.
 function partOf(asked: Asked): Part | { rejected: string } {
   const op = OPERATIONS[asked.operation];
   const onItem = asked.onItem ?? null;
@@ -71,8 +66,7 @@ function refusalWords(e: unknown) {
     : `The app failed: ${e instanceof Error ? e.message : String(e)}`;
 }
 
-// Runs the steps after a part, each on the answer of the part. The result is
-// the reason for each failed step.
+// The result is the reason for each failed step.
 async function runSteps(part: Part, answer: unknown, run: RunOperation) {
   const failed: string[] = [];
   for (const step of part.then) {
@@ -106,8 +100,7 @@ function outcomeOf(
 
 export function openProposal() {
   const items: Proposed[] = [];
-  // The outcomes of items since the last report to the assistant. The assistant
-  // gets them with the next question.
+  // The assistant gets them with the next question.
   let untold: string[] = [];
 
   function open(id: number) {
@@ -115,8 +108,8 @@ export function openProposal() {
     return found?.done === null ? found : null;
   }
 
-  // Adds the changes as one item with the label `label`. A batch names a few of
-  // them as examples. The result is the item, or the reason for a refusal.
+  // A batch names a few of them as examples. The result is the item, or the
+  // reason for a refusal.
   function proposeAll(
     asks: Asked[],
     label: string,
@@ -144,9 +137,8 @@ export function openProposal() {
     return item;
   }
 
-  // The reason that a change cannot be on the person of item `id`. The item
-  // does not exist, was withdrawn, or adds no person. The result is null when
-  // the change is possible.
+  // The item does not exist, was withdrawn, or adds no person. The result is
+  // null when the change is possible.
   function refusedOnItem(id: number | undefined) {
     if (id === undefined) return null;
     const on = items.find((p) => p.item.id === id);
@@ -157,7 +149,6 @@ export function openProposal() {
       : `Item #${id} adds no person.`;
   }
 
-  // The input of the part, with the person of its item put in.
   function inputOf(part: Part) {
     if (part.onItem === null) return part.input;
     const on = items.find((p) => p.item.id === part.onItem);
@@ -173,7 +164,6 @@ export function openProposal() {
     return { ...part.input, personId: on.person };
   }
 
-  // Runs the part and gives its answer, or the reason for a failure.
   async function tryPart(
     part: Part,
     run: RunOperation
@@ -226,7 +216,6 @@ export function openProposal() {
   }
 
   return {
-    // Adds the item, with its request read as the route of the operation does.
     // The result is the item, or the reason for a refusal.
     propose(asked: Asked, reason: string) {
       return proposeAll([asked], asked.label, reason);
@@ -234,7 +223,7 @@ export function openProposal() {
 
     proposeAll,
 
-    // Removes an unapplied item. The result is true when such an item existed.
+    // The result is true when such an item existed.
     withdraw(id: number) {
       const found = open(id);
       if (found === null) return false;
@@ -273,8 +262,7 @@ export function openProposal() {
       return outcomes.sort((a, b) => a.id - b.id);
     },
 
-    // The outcomes of items since the last call, one time. The result is null
-    // when there are none.
+    // The result is null when there are none.
     news() {
       if (untold.length === 0) return null;
       const told = `The user applied items of the Proposal: ${untold.join('; ')}.`;

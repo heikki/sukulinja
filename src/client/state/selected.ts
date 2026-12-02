@@ -16,8 +16,7 @@ export interface Readable<T> {
   get: () => T;
 }
 
-// The Selected person: their id, their details, and the Links of their
-// church-book references. All show together after all of them come.
+// All show together after all of them come.
 export interface Selected {
   id: Readable<number | null>;
   // The details of the last person stay until the details of the new person
@@ -29,25 +28,17 @@ export interface Selected {
   links: Readable<Map<number, LinkResolution>>;
   pending: Readable<boolean>;
   sources: Readable<SourceGroup[]>;
-  // Resolves after their details and Links come, or when the next selection
-  // replaces it. For the current Selected person, it resolves after their data
-  // comes.
+  // For the current Selected person, it resolves after their data comes.
   select: (id: number) => Promise<void>;
-  // Saves a Conversion and gives the new Links of the reference. It throws
-  // ApiError for a refusal.
+  // It throws ApiError for a refusal.
   convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
-  // Removes the Box of a reference, as the reverse of `convert`.
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
-  // Deletes one of their Citations and reads their details again. It throws
-  // ApiError for a refusal.
+  // It throws ApiError for a refusal.
   uncite: (citationId: number) => Promise<void>;
-  // Writes the text of one of their Citations and reads their details again. It
-  // throws ApiError for a refusal.
+  // It throws ApiError for a refusal.
   retext: (citationId: number, text: string | null) => Promise<void>;
-  // Resolves the Links again, as after the switch of a Volume to its new
-  // filming. It resolves after the Links come.
+  // It resolves after the Links come.
   relink: () => Promise<void>;
-  // Reads their details and Links again, as after a new or deleted Citation.
   // The shown data stays until the new data comes.
   refresh: () => Promise<void>;
 }
@@ -72,8 +63,7 @@ export function openSelected(
       : groupSources(d.citations, links.get(), pending.get());
   });
 
-  // The request of the details, and the stream of the Links. Each new request
-  // aborts the last.
+  // Each new request aborts the last.
   let detailsAbort: AbortController | null = null;
   let linksAbort: AbortController | null = null;
 

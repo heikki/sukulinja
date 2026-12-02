@@ -13,9 +13,6 @@ function dollarWords(dollars: number | null) {
   return `$${dollars.toFixed(dollars < 0.01 ? 3 : 2)}`;
 }
 
-// The number of tries of a batch on `image` that found their entry, and the
-// Images of the entries found at other places: "Found 5 of 7, their boxes on
-// the scan; 1 on Image 13."
 export function batchFoundWords(tries: VisionTry[], of: number, image: number) {
   const images = tries.flatMap((t) => {
     const at = matchAt(t);
@@ -35,7 +32,6 @@ export function batchFoundWords(tries: VisionTry[], of: number, image: number) {
   return `${found}${here}${away}.`;
 }
 
-// The result of a page survey: "Page numbers read on 9 Images, all agreeing."
 export function surveyWords({ pinned, settled }: Surveyed) {
   if (pinned === 0) return 'No page numbers could be read.';
   const on = pinned === 1 ? '1 Image' : `${pinned} Images`;
@@ -60,8 +56,6 @@ export function volumeFoundWords(
   return `${what} in this Volume.${read}`;
 }
 
-// The cost: "14 readings, 3 of them kept from before · $0.004 · 41 s · Haiku
-// 5.5".
 export function costWords(tried: Took) {
   const kept =
     tried.cached === 0 ? '' : `, ${tried.cached} of them kept from before`;

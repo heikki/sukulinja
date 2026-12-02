@@ -38,8 +38,6 @@ export function boxFromStage(rect: StageRect, view: Transform): Box {
 // The smallest Box in each direction, in fractions of the picture.
 const MIN_BOX = 0.002;
 
-// Keeps the Box on the picture of `size`. It cuts the Box at the edges, and
-// keeps it at least MIN_BOX in each direction.
 export function clampBox(box: Box, size: Viewport): Box {
   const min = { x: MIN_BOX * size.width, y: MIN_BOX * size.height };
   const left = Math.min(Math.max(0, box.left), size.width - min.x);

@@ -30,8 +30,7 @@ function realWait(ms: number, then: () => void) {
   };
 }
 
-// True when a Volume downloads or waits for its download. While this is true,
-// the open tab asks for the Volumes again.
+// While this is true, the open tab asks for the Volumes again.
 export function downloading(rows: Array<{ download: DownloadStatus | null }>) {
   return rows.some(
     (v) => v.download?.state === 'queued' || v.download?.state === 'downloading'
@@ -42,39 +41,31 @@ export function downloading(rows: Array<{ download: DownloadStatus | null }>) {
 // open. The app makes the tab again at each open. So the tab shows the last
 // view immediately, and the This tree / All trees choice stays.
 export interface Volumes {
-  // The last view from the app. It is null until the first view comes. It is
-  // 'failed' when no view came. A later failed request keeps the shown view.
+  // It is null until the first view comes. It is 'failed' when no view came. A
+  // later failed request keeps the shown view.
   view: Readable<VolumesView | 'failed' | null>;
   treeOnly: Readable<boolean>;
   setTreeOnly: (treeOnly: boolean) => void;
-  // True while an action runs. Only one runs at a time.
+  // Only one runs at a time.
   busy: Readable<boolean>;
   refused: Readable<string | null>;
-  // The space that an offload of each Volume would free, by its id. It is null
-  // during the request, and when it cannot be known. Each new view forgets the
-  // old answers.
+  // It is null during the request, and when it cannot be known. Each new view
+  // forgets the old answers.
   frees: Readable<Map<string, number | null>>;
-  // Asks for the view early, when the dataset opens. It keeps an existing view,
-  // and a failure shows nothing.
+  // It keeps an existing view, and a failure shows nothing.
   preload: () => Promise<void>;
-  // Asks for the view again, as after a change of the Book list.
   load: () => Promise<void>;
-  // Gets a call when the tab opens. The state asks for the view, and asks again
-  // while a Volume downloads.
+  // The state asks for the view, and asks again while a Volume downloads.
   open: () => Promise<void>;
-  // Gets a call when the tab closes. The requests stop, and the state forgets
-  // the last refusal.
+  // The requests stop, and the state forgets the last refusal.
   close: () => void;
   startDownload: (volumeId: string) => Promise<void>;
   stopDownload: (volumeId: string) => Promise<void>;
   offload: (volumeId: string) => Promise<void>;
   remove: (volumeId: string) => Promise<void>;
   unlist: (volumeId: string) => Promise<void>;
-  // Asks for the space that an offload of the Volume would free, one time for
-  // each view.
   askFrees: (volumeId: string) => Promise<void>;
   pageCounts: (book: VolumesRow) => Promise<{ byHand: number; pinned: number }>;
-  // The page numbers menu: it marks, surveys or clears them.
   markPages: (book: VolumesRow, as: PageMark | null) => Promise<void>;
   surveyPages: (book: VolumesRow, model: ClaudeModel) => Promise<void>;
   clearPages: (book: VolumesRow) => Promise<void>;
@@ -117,8 +108,8 @@ export function openVolumes({
     cancel = null;
   }
 
-  // Asks for the view. While a Volume downloads and the tab is open, the state
-  // asks again. Each wait is longer, up to POLL_MS.
+  // While a Volume downloads and the tab is open, the state asks again. Each
+  // wait is longer, up to POLL_MS.
   async function ask(polled = false) {
     stopPolling();
     if (!polled) pollMs = POLL_FIRST_MS;

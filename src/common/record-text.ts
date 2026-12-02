@@ -3,7 +3,6 @@
 
 import type { RecordView } from './types';
 
-// The name, the fields, then the rows of the household, as plain lines.
 export function plainRecord({ name, fields, household }: RecordView) {
   const rows = household.map((m) =>
     [m.relation, m.name, m.born].filter((x) => x !== null).join('; ')

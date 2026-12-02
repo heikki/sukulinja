@@ -10,7 +10,6 @@ function pagesOf(pages: number[]) {
   return pages.length === 1 ? `p. ${pages[0]}` : `pp. ${pages.join('–')}`;
 }
 
-// The people that cite the target of a pin, by name and location in the Volume.
 // When no citation of the Volume cites it, the result is the record or nothing.
 function citing(
   pin: StalePin,
@@ -30,9 +29,8 @@ function citing(
     .join('; ');
 }
 
-// A line for each pin that the switch leaves out. The pins placed by hand come
-// first, then the matches of the vision model, then the Page pins (one for each
-// Image and pages).
+// The pins placed by hand come first, then the matches of the vision model,
+// then the Page pins (one for each Image and pages).
 export function staleLines(
   stale: StalePin[],
   rows: VolumeCitation[],

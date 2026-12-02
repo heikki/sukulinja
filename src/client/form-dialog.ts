@@ -7,8 +7,8 @@ import { ref } from 'lit/directives/ref.js';
 // close it.
 const pressedOutside = new WeakSet<Element>();
 
-// Shows the dialog as a modal after it is drawn and on the page. It is over
-// everything, in the top layer, and the rest of the window is inert under it.
+// It is over everything, in the top layer, and the rest of the window is inert
+// under it.
 function showModal(el: Element | undefined) {
   if (!(el instanceof HTMLDialogElement)) return;
   queueMicrotask(() => {
@@ -16,10 +16,8 @@ function showModal(el: Element | undefined) {
   });
 }
 
-// A form in a modal: a scrim over the window and a card on it, with a title,
-// its fields, then its buttons, as in New dataset. A press on the scrim sends
-// `close`, as Cancel and Esc do. Presses on the card stay there. `keydown` gets
-// the keys of the card.
+// A press on the scrim sends `close`, as Cancel and Esc do. Presses on the card
+// stay there. `keydown` gets the keys of the card.
 export function formDialog(form: {
   title: string;
   close: () => void;
@@ -54,10 +52,9 @@ export function formDialog(form: {
   </dialog>`;
 }
 
-// The own look of the form, after `formStyles` and `dialogStyles`. Its fields
-// are on the card with space between them. A note among them is muted, a
-// refusal is red, and the buttons are a little below. The panel of an Entry on
-// the scan has the same layout (scan-viewer/entry-form.ts).
+// Its fields are on the card with space between them. A note among them is
+// muted, a refusal is red, and the buttons are a little below. The panel of an
+// Entry on the scan has the same layout (scan-viewer/entry-form.ts).
 export const formDialogStyles = css`
   :host {
     display: contents;

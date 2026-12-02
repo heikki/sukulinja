@@ -1,6 +1,3 @@
-// Proposes a new dataset as a copy from this dataset: all people on the chart,
-// or the people that the assistant names.
-
 import { slugFromFilename } from '@/common/slug';
 
 import { copyRefused } from '../../datasets/copy';

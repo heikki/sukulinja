@@ -18,7 +18,6 @@ import type { Pins } from './types';
 
 type Volume = Pins['volumes'][string];
 
-// The data about the Volume in a copy, for a person that reads it.
 interface About {
   archive?: string;
   astia?: string;
@@ -30,12 +29,10 @@ interface About {
 interface Facts {
   volumeFacts: () => Promise<Pins>;
   adoptVolumeFacts: (volumes: Pins['volumes']) => Promise<void>;
-  // Gives the known data about the Volume for its copy. Without this function,
-  // the copy has no such data.
+  // Without this function, the copy has no such data.
   about?: (volumeId: string) => Promise<About>;
 }
 
-// A copy that the module read back: its facts and its data about the Volume.
 interface Archived {
   facts?: Volume;
   about: About;
@@ -60,8 +57,6 @@ function parsed(text: string | null): Archived {
   }
 }
 
-// The known data about the Volume: its archive among the parishes of the
-// install, its first Image in the Astia viewer, and the file ids of its Images.
 // A crawled archive and a kept list of Images cost no request.
 export async function describeVolume(
   astia: Astia,
@@ -86,8 +81,7 @@ export async function describeVolume(
 }
 
 export function factsArchive(folder: FolderFacts, facts: Facts) {
-  // The Volumes with a copy that got its data in this run. The module asks one
-  // time about a Volume with no data.
+  // The module asks one time about a Volume with no data.
   const told = new Set<string>();
 
   // The copy as written: the data about the Volume, then the facts of the
@@ -108,8 +102,7 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
     );
   }
 
-  // True when the copy in the folder needs a new write. It does not when it is
-  // later, or when it is the same and has all the data.
+  // It does not when it is later, or when it is the same and has all the data.
   function stale(id: string, volume: Volume, archived: Archived) {
     const { facts: was, about } = archived;
     if (was !== undefined && isLater(was, volume)) return false;
@@ -150,7 +143,6 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
   return {
     keep: queued,
 
-    // Takes the later copies from the folder, then writes out every Volume.
     async sync() {
       const local = await facts.volumeFacts();
       const later: Pins['volumes'] = {};

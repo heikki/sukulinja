@@ -8,15 +8,10 @@ import type { AppState } from '@/client/state';
 import { typing } from '@/client/typing';
 import type { ChurchBookArchive } from '@/common/types';
 
-// The pause in typing before a search through the Astia list.
 const PAUSE_MS = 300;
 
 export type ArchiveChosenEvent = CustomEvent<ChurchBookArchive>;
 
-// Finds the archive of a parish in Astia. It has a name field that starts with
-// `name`, and the parish archives with the most similar title starts. A choice
-// sends `archive-chosen`, and Cancel sends `cancel`. While `busy`, no choice is
-// possible. `error` gives the reason for the failure of the last choice.
 @customElement('sl-archive-search')
 class ArchiveSearchElement extends LitElement {
   static override styles = [

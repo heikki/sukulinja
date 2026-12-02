@@ -18,15 +18,13 @@ import type { LinkOpen } from './source-open';
 export type SourceBox = 'match' | 'hand' | 'entry';
 
 export interface EntryBox {
-  // Its kind. It is null when the source has no Box.
+  // It is null when the source has no Box.
   kind: Readable<SourceBox | null>;
   // True when a removal deletes the Citation, because the app made it.
   deletes: Readable<boolean>;
-  // All Citations of the Entry of the source, with the source. It is empty when
-  // the source cites no Entry.
+  // It is empty when the source cites no Entry.
   people: Readable<VolumeCitation[]>;
-  // Deletes the Citation from the app with all Citations of its Entry. It
-  // throws ApiError for a refusal.
+  // It throws ApiError for a refusal.
   deleteMade: (citation: CitationRow) => Promise<void>;
 }
 

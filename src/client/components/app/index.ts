@@ -89,8 +89,6 @@ class AppElement extends LitElement {
   @state() private datasets: DatasetInfo[] | null = null;
   @state() private datasetsError: string | null = null;
   @state() private readonly slug: string | null = currentSlug();
-  // The API outside of a dataset. Every page provides it for Settings, also the
-  // chooser. The state of the dataset uses the same API.
   private readonly app = new ContextProvider(this, {
     context: appApi,
     initialValue: openAppApi()
@@ -105,7 +103,6 @@ class AppElement extends LitElement {
   );
   @state() private pendingImport: File | null = null;
 
-  // The dialog of the import is a modal while it shows.
   constructor() {
     super();
     markModal(this, () => this.pendingImport !== null);
@@ -138,8 +135,8 @@ class AppElement extends LitElement {
     }
   }
 
-  // Imports a GEDCOM or a GEDZIP. A GEDCOM cannot bring its local media, but
-  // the server still downloads MyHeritage photos. A GEDZIP has its media.
+  // A GEDCOM cannot bring its local media, but the server still downloads
+  // MyHeritage photos. A GEDZIP has its media.
   private readonly onImportFileClick = () => {
     this.renderRoot.querySelector<HTMLInputElement>('#file-input')?.click();
   };
@@ -172,9 +169,8 @@ class AppElement extends LitElement {
     const file = this.pendingImport;
     if (file === null) return;
     const name = this.importNameInput.trim();
-    // Sends the readable name. The server keeps it for display and makes the
-    // slug from it. A name that gives an empty slug (for example, only
-    // punctuation) stops here.
+    // The server keeps it for display and makes the slug from it. A name that
+    // gives an empty slug (for example, only punctuation) stops here.
     if (name === '' || slugFromFilename(name) === '') return;
     void this.importFile(file, name);
   };

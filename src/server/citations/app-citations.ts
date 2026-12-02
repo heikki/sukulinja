@@ -1,7 +1,7 @@
-// Citations made in the app on an Astia Image. The module stores and deletes
-// them, with the source record of their Volume. The app finds the source of a
-// Volume by its own record: the xref that the app gave it, or its title and
-// publisher. Nothing marks the source itself as made by the app.
+// The module stores and deletes them, with the source record of their Volume.
+// The app finds the source of a Volume by its own record: the xref that the app
+// gave it, or its title and publisher. Nothing marks the source itself as made
+// by the app.
 
 import type { Database } from 'bun:sqlite';
 
@@ -25,7 +25,6 @@ export function volumeSourceTitle(volume: string, archive: string | null) {
   return archive === null ? volume : `${archive}, ${volume}`;
 }
 
-// An Entry at the Box on an Image, with its Event.
 export interface NewEntryAt {
   volumeId: string;
   // The label of the Volume and the title of its archive. They give the title
@@ -42,7 +41,6 @@ export interface NewEntryAt {
   fresh?: boolean;
 }
 
-// A Citation of the person for the entry at the Box on an Image.
 interface NewCitation {
   personId: number;
   volumeId: string;
@@ -54,13 +52,11 @@ interface NewCitation {
   fileId: string;
   box: Box;
   text: string | null;
-  // The Role of the person in the entry, as a GEDCOM citation ROLE.
   role?: string | null;
-  // The Event of the entry. When it is left out, the Book gives it.
+  // When it is left out, the Book gives it.
   event?: EntryEvent | null;
 }
 
-// Gives the title of the archive of a Volume, or null when it is not known.
 type ArchiveOf = (volumeId: string) => Promise<string | null>;
 
 export function openAppCitations(db: Database) {
@@ -207,8 +203,7 @@ export function openAppCitations(db: Database) {
     });
   }
 
-  // Stores the Citation of the person for the Entry, in the Role, after the
-  // other Citations of the person. It gives the id.
+  // It gives the id.
   function cite(entryId: number, personId: number, role: string | null) {
     return annotations.insert(
       {
@@ -232,7 +227,6 @@ export function openAppCitations(db: Database) {
     entry,
     cite,
 
-    // Stores the Citation for a new Entry at the Box, and gives its id.
     create(c: NewCitation) {
       const event = c.event === undefined ? bookEvent(c.volume) : c.event;
       return db.transaction(() =>

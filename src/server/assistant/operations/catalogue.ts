@@ -1,5 +1,4 @@
-// Every operation that the assistant can use, and the tools that Claude gets
-// for them. To add an operation to the assistant, add one entry here.
+// To add an operation to the assistant, add one entry here.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -47,15 +46,11 @@ export const SHOW_OPERATIONS: readonly AnyShowOperation[] = [
   openSource
 ];
 
-// The tool that removes an unapplied item of the Proposal. It belongs to the
-// conversation, not to the app.
+// It belongs to the conversation, not to the app.
 export const WITHDRAW = 'withdraw_proposal_item';
 
-// The suffix of the batch tool of a write, which proposes many changes as one
-// item.
 const MANY = '_many';
 
-// The write of this batch tool, or null.
 export function batchOf(name: string) {
   if (!name.endsWith(MANY)) return null;
   const op = writeNamed(name.slice(0, -MANY.length));
@@ -82,7 +77,6 @@ export function showNamed(name: string) {
   return SHOW_OPERATIONS.find((op) => op.name === name) ?? null;
 }
 
-// The own fields of a write, and the reason that the user sees with it.
 export function withReason(input: InputSchema): InputSchema {
   return {
     ...input,
@@ -110,7 +104,6 @@ function batchTool(op: AnyWriteOperation): Anthropic.Beta.BetaTool {
   };
 }
 
-// The input of a batch tool: many inputs of the write, and one reason.
 export function batchSchema(op: AnyWriteOperation) {
   return withReason({
     type: 'object',

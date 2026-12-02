@@ -1,6 +1,6 @@
-// The import pipeline that the registry runs. It unpacks a GEDZIP and parses
-// the GEDCOM. It changes a MyHeritage export and downloads its remote media.
-// Then it ingests the media and writes the SQLite database of the new dataset.
+// It unpacks a GEDZIP and parses the GEDCOM. It changes a MyHeritage export and
+// downloads its remote media. Then it ingests the media and writes the SQLite
+// database of the new dataset.
 
 import type { Database } from 'bun:sqlite';
 import { rm } from 'node:fs/promises';
@@ -34,19 +34,19 @@ interface MyHeritageSummary {
   failed: number;
 }
 
-// The input of an import. It is the text of a GEDCOM, with no access to its
-// local media. MyHeritage photos come from their URLs in all cases. Or it is a
-// GEDZIP with a GEDCOM and its media.
+// It is the text of a GEDCOM, with no access to its local media. MyHeritage
+// photos come from their URLs in all cases. Or it is a GEDZIP with a GEDCOM and
+// its media.
 export type ImportSource = { gedcom: string } | { gedzip: Uint8Array };
 
 export interface ImportRequest {
   slug: string;
-  // The readable name in the UI. It keeps the accents and case that the slug
-  // drops. When it is not given, the slug is the name.
+  // It keeps the accents and case that the slug drops. When it is not given,
+  // the slug is the name.
   displayName?: string;
   source: ImportSource;
   sourceFilename: string;
-  // Fetches a MyHeritage photo. By default, it uses the network.
+  // By default, it uses the network.
   download?: Downloader;
   log?: (msg: string) => void;
 }
@@ -67,8 +67,8 @@ function reportUnstored(stats: ImportStats, log: (msg: string) => void) {
   log(`Not stored: ${listed}`);
 }
 
-// Every FILE of the GEDCOM, at any position. The app reads only some of them,
-// but an archive file with a FILE that names it is not unnamed.
+// The app reads only some of them, but an archive file with a FILE that names
+// it is not unnamed.
 function fileValues(nodes: GedNode[]): string[] {
   return nodes.flatMap((n) => [
     ...(n.tag === 'FILE' && n.value !== undefined ? [n.value] : []),
@@ -92,8 +92,8 @@ function reportUnnamed(
   log(`Not imported, as no FILE names them: ${listed}${more}`);
 }
 
-// The GEDCOM text of the source. The media of a GEDZIP are unpacked into `dir`
-// and listed by their archive names.
+// The media of a GEDZIP are unpacked into `dir` and listed by their archive
+// names.
 async function readSource(
   source: ImportSource,
   dir: string,
@@ -105,8 +105,8 @@ async function readSource(
   return { text, archived: files };
 }
 
-// Builds the import into `into` and gives the import stats. The registry writes
-// its meta and commits it, or discards it when this function throws.
+// The registry writes its meta and commits it, or discards it when this
+// function throws.
 export async function buildImport(into: ImportInto, req: ImportRequest) {
   const log = req.log ?? (() => undefined);
   // The source folder of the media: the unpack folder of a GEDZIP, or null for

@@ -1,7 +1,6 @@
-// The target of a row that the app keeps next to the tree, such as a Reminder
-// or a Change. The target is a person, a Citation of a person, or an Image of a
-// Volume. A table of such rows has ON_COLUMNS. This module checks the target of
-// a new row, fills those columns, and describes them.
+// The target is a person, a Citation of a person, or an Image of a Volume. A
+// table of such rows has ON_COLUMNS. This module checks the target of a new
+// row, fills those columns, and describes them.
 
 import type { Database } from 'bun:sqlite';
 
@@ -30,11 +29,9 @@ export interface OnRow {
 }
 
 export interface OnSources {
-  // One Citation of a person, with its person, or null.
   citationOf: (
     id: number
   ) => { personId: number; citation: CitationRow } | null;
-  // True when a Re-scan replaced the file of the Image.
   replaced: (at: {
     volumeId: string;
     image: number;
@@ -88,8 +85,8 @@ export function openOn(db: Database, sources: OnSources) {
       return { ...NOTHING, person_id: target.personId };
     },
 
-    // Describes the target of a row. The result is null for no target. When the
-    // Citation is gone, the target is its person.
+    // The result is null for no target. When the Citation is gone, the target
+    // is its person.
     async describe(row: OnRow): Promise<On | null> {
       const { volume_id: volumeId, volume, image, file_id: fileId } = row;
       if (volumeId !== null) {

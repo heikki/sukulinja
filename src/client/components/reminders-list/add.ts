@@ -12,10 +12,9 @@ import { keepTyping } from '@/client/typing';
 
 import { reminderStyles } from './styles';
 
-// The form of a new Reminder, at the top of the list. Its targets are in muted
-// lines: the Selected person, and the Image of the Scan viewer while it is
-// open. A Reminder on nothing has no lines. Then comes its text. Save writes
-// it. Save and Cancel both end the draft.
+// Its targets are in muted lines: the Selected person, and the Image of the
+// Scan viewer while it is open. A Reminder on nothing has no lines. Then comes
+// its text. Save writes it. Save and Cancel both end the draft.
 @customElement('sl-reminder-add')
 class ReminderAddElement extends LitElement {
   static override styles = [focusRingStyles, reminderStyles];

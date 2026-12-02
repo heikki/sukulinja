@@ -1,6 +1,5 @@
-// The operations of the assistant (common/operations/assistant). A question in
-// a conversation streams its answer. A Proposal is applied through the
-// operations of the app. A conversation can be forgotten.
+// A question in a conversation streams its answer. A Proposal is applied
+// through the operations of the app. A conversation can be forgotten.
 
 import type { ASSISTANT_OPERATIONS } from '@/common/operations/assistant';
 import type { AssistantEvent, AssistantQuestion } from '@/common/types';
@@ -24,16 +23,14 @@ export interface AssistantDeps {
   // Claude with the kept key, or with null for the credentials of the
   // environment.
   model: (apiKey: string | null) => Model;
-  // The other datasets of the install, which the assistant can read. By
-  // default, there are none.
+  // By default, there are none.
   others?: OtherDatasets;
 }
 
 export const NO_KEY =
   'The assistant needs an Anthropic API key. Add one in Settings.';
 
-// Streams the values of `run` until it ends. It runs to its end, whether
-// someone reads or not.
+// It runs to its end, whether someone reads or not.
 function told<T>(run: (tell: (value: T) => void) => Promise<void>) {
   return new ReadableStream<T>({
     start(controller) {
@@ -55,8 +52,7 @@ export function assistantOperations(
 ): Handlers<typeof ASSISTANT_OPERATIONS> {
   const conversations = openConversations();
 
-  // Runs the turn and streams it. The caller holds the conversation during the
-  // turn.
+  // The caller holds the conversation during the turn.
   async function turn(
     conversation: Conversation,
     asked: AssistantQuestion,
@@ -113,8 +109,7 @@ export function assistantOperations(
       });
     },
 
-    // Applies the ticked items, each made via the assistant. For a large
-    // Proposal, the app first makes a copy of the dataset.
+    // For a large Proposal, the app first makes a copy of the dataset.
     async applyProposal({ conversation: id, items }) {
       const conversation = conversations.takeKept(id);
       if (conversation === null) {

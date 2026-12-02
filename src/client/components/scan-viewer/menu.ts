@@ -37,8 +37,6 @@ export function linkItems(
     editBox: () => void;
     cite: () => void;
     remind: () => void;
-    // The label of the model of Vision Match, and its request for the source,
-    // or for every estimate on the Image.
     locate?: VisionFind;
   }
 ) {
@@ -71,16 +69,13 @@ export function linkItems(
   return items;
 }
 
-// Another Volume to show, from the Volume picker, for any source. It does not
-// change the Link of the source.
+// It does not change the Link of the source.
 function volumeItems(viewer: Viewer, chooseVolume: () => void): MenuItem[] {
   return viewer.volume.get() === null
     ? []
     : [{ label: 'Change Volume…', run: chooseVolume }];
 }
 
-// Vision Match as a menu item, with the label of the model: on the Image, or in
-// the whole Volume.
 export interface VisionFind {
   model: string;
   run: () => void;
@@ -119,16 +114,13 @@ function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
   return items;
 }
 
-// The label of the placement of the entry: the name in its record, then its
-// reference. An unknown part is not included.
+// An unknown part is not included.
 function placedLines(viewer: Viewer) {
   const named = viewer.source.get()?.citation.record?.name ?? '';
   const lines = [named, sourceName(viewer) ?? ''].filter((l) => l !== '');
   return lines.length === 0 ? undefined : lines;
 }
 
-// The Citation of the source by its reference. For a Citation from the app, by
-// its Image.
 export function sourceName(viewer: Viewer) {
   const source = viewer.source.get();
   if (source === null) return null;

@@ -52,8 +52,7 @@ export function citationText(raw: string) {
   return stripTags(decodeFully(raw));
 }
 
-// Tidies the lines of the text. It collapses spaces and drops blank lines. The
-// result is null for no text.
+// It collapses spaces and drops blank lines. The result is null for no text.
 export function plainText(text: string | null) {
   const lines = (text ?? '')
     .split('\n')

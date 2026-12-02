@@ -51,8 +51,7 @@ export function chartToScreen(
   };
 }
 
-// Gives the pan that puts chartPoint at screenPoint, for a known scale. The
-// wheel zoom uses it to keep its anchor. The re-root also uses it to keep a
+// The wheel zoom uses it to keep its anchor. The re-root also uses it to keep a
 // card in place.
 export function pinChartPointAtScreen(
   scale: number,
@@ -117,7 +116,6 @@ export function zoomAt(
   };
 }
 
-// Scales `t` by `ratio` about `at` on the screen, which stays in place.
 export function zoomAround(t: Transform, at: Point, ratio: number): Transform {
   // Put (chart - vbo) = (cursor - pan) / scale into the pin formula:
   //   newPan = cursor - (newScale / oldScale) * (cursor - oldPan)

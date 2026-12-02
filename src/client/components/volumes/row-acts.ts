@@ -13,11 +13,8 @@ import {
   UNLIST_ICON
 } from './table';
 
-// The actions of the buttons of a row, and if one already runs.
 export interface RowActions {
   busy: boolean;
-  // The space that an offload of a Volume would free, by its id, after the
-  // request.
   frees: Map<string, number | null>;
   askFrees: (book: VolumesRow) => void;
   download: (book: VolumesRow, action: DownloadAction) => void;
@@ -28,7 +25,6 @@ export interface RowActions {
 
 type TrashStep = NonNullable<VolumesRow['steps']['trash']>;
 
-// The Storage move button and the trash button, each in its place.
 export function renderActs(book: VolumesRow, does: RowActions) {
   return [move(book, does), trash(book, does)];
 }
@@ -46,7 +42,6 @@ const DOWNLOAD_ICON_OF = {
   stop: STOP_ICON
 };
 
-// The next Storage move: the download, which also brings back, or the offload.
 function move(book: VolumesRow, does: RowActions) {
   const step = book.steps.move;
   if (step === null) return EMPTY_SLOT;

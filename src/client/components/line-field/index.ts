@@ -78,13 +78,10 @@ class LineFieldElement extends LitElement {
 
   @property() value = '';
   @property() placeholder = '';
-  // Its name, as the label of the form gives it. The textarea is in the shadow
-  // root, where the label cannot reach it.
+  // The textarea is in the shadow root, where the label cannot reach it.
   @property() label = '';
   @property({ attribute: false }) suggestions: readonly string[] = [];
 
-  // True when the suggestions show: from the typing until a pick, Esc, or a
-  // move out of the field.
   @state() private suggesting = false;
   // The suggestion of the arrows. It is -1 for none, so Enter goes to the form.
   @state() private active = -1;
@@ -125,8 +122,7 @@ class LineFieldElement extends LitElement {
     }
   };
 
-  // True when the key was for the suggestions. Enter on one takes it, Esc hides
-  // them, and the arrows go through them.
+  // Enter on one takes it, Esc hides them, and the arrows go through them.
   private steer(key: string) {
     const shown = this.shown();
     if (shown.length === 0) return false;

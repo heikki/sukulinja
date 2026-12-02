@@ -133,7 +133,6 @@ class PersonSearchElement extends LitElement {
     this.active = i;
   }
 
-  // Puts the cursor in the search, and selects the query for a replacement.
   focusInput() {
     const input = this.renderRoot.querySelector('input');
     input?.focus();

@@ -8,7 +8,6 @@ import type { FamilyRow, PersonRow } from '@/common/types';
 import type { DatasetServices } from '../datasets/services';
 import { mayBeLiving } from './living';
 
-// A person as the assistant names them.
 export interface PersonRef {
   id: number;
   name: string;
@@ -16,16 +15,15 @@ export interface PersonRef {
   died: number | null;
 }
 
-// The screen at the time of the question: the selected person and all people on
-// the chart. It also tells if the living are included.
+// It also tells if the living are included.
 export interface OnScreen {
   personId: number | null;
   onChart?: number[];
   living?: boolean;
 }
 
-// The assistant can also read the other datasets of the install. `list` gives
-// their names. `open` gives the services of one dataset by slug, or null.
+// `list` gives their names. `open` gives the services of one dataset by slug,
+// or null.
 export interface OtherDatasets {
   list: () => Promise<Array<{ slug: string; name: string }>>;
   open: (slug: string) => DatasetServices | null;
@@ -36,7 +34,6 @@ export const NO_OTHERS: OtherDatasets = {
   open: () => null
 };
 
-// The text in the place of a person that is left out.
 export const LEFT_OUT = 'someone who may be living (left out)';
 
 export function nameOf(p: Pick<PersonRow, 'given' | 'surname'>) {
@@ -81,14 +78,12 @@ export function openTreeView(
     return hidden(id) ? `This is ${LEFT_OUT}.` : null;
   }
 
-  // The name of the person, for the user.
   function nameOfId(id: number) {
     const p = persons.get(id);
     return p === undefined ? `person ${id}` : nameOf(p);
   }
 
-  // Another dataset as the assistant sees it, or null. No one is on screen
-  // there. The living are left out there, as here.
+  // No one is on screen there. The living are left out there, as here.
   function elsewhere(slug: string): TreeView | null {
     const there = others.open(slug);
     if (there === null) return null;
@@ -118,7 +113,6 @@ export interface TreeView {
   onScreen: OnScreen;
   persons: Map<number, PersonRow>;
   families: FamilyRow[];
-  // The other datasets of the install, and one of them as a TreeView.
   others: OtherDatasets['list'];
   elsewhere: (slug: string) => TreeView | null;
   hidden: (id: number) => boolean;

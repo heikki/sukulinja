@@ -26,8 +26,7 @@ export function call(id: string, name: string, input: Record<string, unknown>) {
   return { type: 'tool_use', id, name, input };
 }
 
-// Gives the answers in turn and streams the text of each. It keeps each request
-// as it was at that time.
+// It keeps each request as it was at that time.
 export function scripted(answers: ModelAnswer[]) {
   const asked: ModelRequest[] = [];
   async function model(...[request, onText]: Parameters<Model>) {

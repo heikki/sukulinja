@@ -42,9 +42,8 @@ import type {
 } from '../../volume-facts';
 import type { ChurchBookRef } from '../record';
 
-// The target of a Record pin or a Reference pin, and the source of the pin. The
-// target is as precise as the pin, with the Box of the entry. The vision model
-// only pins an entry. Thus a vision pin without a Box has no target.
+// The target is as precise as the pin, with the Box of the entry. The vision
+// model only pins an entry. Thus a vision pin without a Box has no target.
 function pinnedTarget(pin: {
   image?: number;
   box?: Box;
@@ -192,8 +191,6 @@ interface Located {
   volume: Volume;
   files: string[];
   target: LinkTarget;
-  // True when the count from the Page pins put the cited page outside the
-  // Volume.
   overran?: boolean;
 }
 
@@ -233,9 +230,9 @@ async function locate(
   };
 }
 
-// Picks the Volumes to link. A Volume with Page pins that do not reach the
-// cited page is not the cited Volume. Split Volumes often continue one page
-// sequence (I: 1–600, II: 601–1200). This rule wins over the village guess.
+// A Volume with Page pins that do not reach the cited page is not the cited
+// Volume. Split Volumes often continue one page sequence (I: 1–600, II:
+// 601–1200). This rule wins over the village guess.
 function pickVolumes(located: Located[], places: string[], pins: Pins) {
   const reachable = located.filter((l) => l.overran !== true);
   const pool = reachable.length > 0 ? reachable : located;
@@ -270,7 +267,7 @@ function toLink(l: Located) {
   return linkTo(l.volume.id, l.volume.label, l.files, l.target);
 }
 
-// The Link of the pin. The result is null when the pin is on another filming.
+// The result is null when the pin is on another filming.
 async function referenceLink(
   astia: Astia,
   p: ReferencePin,
@@ -294,15 +291,12 @@ async function volumesFor(
     : candidateVolumes(volumes, ref.kind!, ref.years!);
 }
 
-// The Unlinked reasons that come after a search through the books of the
-// parish: no Volume fits, or the app cannot show the Volume that fits.
 const LOOKED: ReadonlySet<Unlinked> = new Set([
   'no-volume',
   'not-digitized',
   'no-images'
 ]);
 
-// Resolves the Link of the reference in `archiveId`, the archive of its parish.
 // `archiveId` is null when the archive is not known. Each Link gives the
 // archive of its Volume. An Unlinked reference also gives the archive when the
 // app searched the books of the parish.

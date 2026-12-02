@@ -1,11 +1,10 @@
-// Downloads a Volume. The download fetches every Image, full size and
-// thumbnail, into Storage. Then a person can step through the Volume without
-// Astia. The files are ordinary cache files, under the cap like any viewed
-// Image. The downloads run one Volume at a time, and the other Volumes wait in
-// a queue. Each download fetches one Image at a time through the full-size
-// queue of the cache. An Image that the Scan viewer asks for in the meantime
-// goes first. The queue takes the latest request first, and a download has only
-// one waiting request.
+// The download fetches every Image, full size and thumbnail, into Storage. Then
+// a person can step through the Volume without Astia. The files are ordinary
+// cache files, under the cap like any viewed Image. The downloads run one
+// Volume at a time, and the other Volumes wait in a queue. Each download
+// fetches one Image at a time through the full-size queue of the cache. An
+// Image that the Scan viewer asks for in the meantime goes first. The queue
+// takes the latest request first, and a download has only one waiting request.
 //
 // This module saves nothing. When the app quits, a download stops, and nothing
 // starts again at launch. A new start of a download continues from the files in
@@ -22,10 +21,8 @@ const RETRY_MS = 30_000;
 const RETRIES = 3;
 
 export interface DownloadOptions {
-  // The pause after each Image from Astia.
   gapMs?: number;
-  // The wait before the next try of an Image after Astia failed. `retries`
-  // gives the number of tries.
+  // `retries` gives the number of tries.
   retryMs?: number;
   retries?: number;
 }
@@ -52,7 +49,6 @@ function stopped(signal: AbortSignal) {
   return signal.aborted;
 }
 
-// An error for a download that an Astia answer stopped.
 class Stopped extends Error {
   override name = 'Stopped';
   constructor(readonly why: DownloadError) {
@@ -82,8 +78,7 @@ export function openDownloads(
     stop: AbortController;
     settled: Promise<void>;
   } | null = null;
-  // The downloads that stopped in this run, with the reason. Null means that a
-  // person stopped it.
+  // Null means that a person stopped it.
   const ended = new Map<string, DownloadError | null>();
   let idle = Promise.withResolvers<undefined>();
   idle.resolve(undefined);
@@ -97,9 +92,8 @@ export function openDownloads(
     return kept !== undefined && !now.includes(kept);
   }
 
-  // Fetches the full-size Image. It tries again, up to `retries` times, while
-  // Astia fails or gives no image. The result is true when the Image came from
-  // Astia.
+  // It tries again, up to `retries` times, while Astia fails or gives no image.
+  // The result is true when the Image came from Astia.
   async function fetchFull(at: ImageRef, signal: AbortSignal) {
     const fetched = !(await cache.isCached(at));
     for (let attempt = 0; ; attempt += 1) {
@@ -127,9 +121,8 @@ export function openDownloads(
     }
   }
 
-  // Fetches the thumbnail of the Image, if Astia gives it. The Scan viewer
-  // shows it only while the full Image loads. Thus a missing thumbnail stops
-  // nothing.
+  // The Scan viewer shows it only while the full Image loads. Thus a missing
+  // thumbnail stops nothing.
   async function fetchThumb(at: ImageRef, signal: AbortSignal) {
     try {
       await cache.image(at, 'thumb', signal);
@@ -211,13 +204,13 @@ export function openDownloads(
       pump();
     },
 
-    // Stops the download of the Volume. The fetched files stay in the cache.
+    // The fetched files stay in the cache.
     stop(volumeId: string) {
       unqueue(volumeId);
     },
 
-    // Stops the download of the Volume. After the stop, the module forgets it.
-    // Nothing more of it is written, and the list does not show it as stopped.
+    // After the stop, the module forgets it. Nothing more of it is written, and
+    // the list does not show it as stopped.
     async drop(volumeId: string) {
       const was = running?.volumeId === volumeId ? running.settled : null;
       unqueue(volumeId);
@@ -225,13 +218,11 @@ export function openDownloads(
       ended.delete(volumeId);
     },
 
-    // The download of the Volume in this run. The result is null for no
-    // download, or for a finished download.
+    // The result is null for no download, or for a finished download.
     of: stateOf,
 
-    // Every unfinished download in this run. The download in progress comes
-    // first. Then the queue, in the order of the requests. Then the stopped
-    // downloads.
+    // The download in progress comes first. Then the queue, in the order of the
+    // requests. Then the stopped downloads.
     list() {
       const ids = [
         ...(running === null ? [] : [running.volumeId]),
@@ -241,7 +232,6 @@ export function openDownloads(
       return ids.map((id) => stateOf(id)!);
     },
 
-    // Settles when no download is in the queue or in progress.
     idle: () => idle.promise
   };
 }

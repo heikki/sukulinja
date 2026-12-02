@@ -29,9 +29,8 @@ function unknownLine(label: string): Line {
   return { label, text: 'unknown', unknown: true };
 }
 
-// The date of the first of `tags` with a date. Facts shows the places. A Fact
-// without a date, as a death often is ("DEAT Y"), still shows that it occurred,
-// with an unknown date.
+// Facts shows the places. A Fact without a date, as a death often is ("DEAT
+// Y"), still shows that it occurred, with an unknown date.
 function lineOf(facts: FactRow[], tags: string[]): Line | null {
   let bare: Line | null = null;
   for (const tag of tags) {
@@ -44,7 +43,6 @@ function lineOf(facts: FactRow[], tags: string[]): Line | null {
   return bare;
 }
 
-// A year, or unknown when it `happened` without a year.
 function yearLine(label: string, year: number | null, happened: boolean) {
   if (!happened) return null;
   return year === null ? unknownLine(label) : { label, text: String(year) };
@@ -64,7 +62,6 @@ function linesOf(person: PersonRow, details: PersonDetails | null) {
   return [born ?? unknownLine('Birth'), died];
 }
 
-// The marked face after its crop, or the whole photo when no face is marked.
 function renderPortrait(p: PersonRow, photo: string | null) {
   return photo === null
     ? html`<svg class="portrait" viewBox="-1 -1 2 2" aria-hidden="true">
@@ -79,9 +76,7 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// The person of the dock, in its header: their portrait as the chart draws it,
-// their name, and their birth and death after the details of the Selected
-// person come. A click on the name opens a modal for the name and sex.
+// A click on the name opens a modal for the name and sex.
 @customElement('sl-person-header')
 class PersonHeaderElement extends SignalWatcher(LitElement) {
   static override styles = personHeaderStyles;
@@ -89,7 +84,6 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ attribute: false }) person: PersonRow | null = null;
-  // Their portrait from the avatar cache of the chart.
   @property({ attribute: false }) photo: string | null = null;
 
   @state() private editing: number | null = null;

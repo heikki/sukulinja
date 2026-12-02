@@ -32,7 +32,6 @@ export interface Annotation {
 
 export const NO_ANNOTATION: Annotation = { link: null };
 
-// The location and the values of a Citation, except its Annotation.
 export interface CitationValues {
   scopeType: string;
   scopeId: number;
@@ -64,8 +63,7 @@ const COLUMNS = [
 type Column = (typeof COLUMNS)[number];
 type Row = Partial<Record<string, SQLQueryBindings | undefined>>;
 
-// The columns of an Annotation. A query selects them with its own columns and
-// gives them to annotationOf.
+// A query selects them with its own columns and gives them to annotationOf.
 export function annotationColumnsSql(alias?: string) {
   const at = alias === undefined ? '' : `${alias}.`;
   return COLUMNS.map((c) => `${at}${c}`).join(', ');
@@ -103,13 +101,11 @@ function linkOf(row: Row): CitationLink | null {
   return link;
 }
 
-// The Annotation in a whole citations row. A column that an older schema did
-// not have reads as empty.
+// A column that an older schema did not have reads as empty.
 export function annotationOf(row: Row): Annotation {
   return { link: linkOf(row) };
 }
 
-// A whole citations row, with its Annotation columns read into one Annotation.
 export function annotated<T extends object>(row: T) {
   const rest: Partial<T> = { ...row };
   for (const column of COLUMNS) Reflect.deleteProperty(rest, column);
@@ -186,7 +182,6 @@ export function openAnnotations(db: Database) {
   );
 
   return {
-    // Stores a new Citation row as given and gives its id.
     insert(values: CitationValues, annotation = NO_ANNOTATION) {
       const res = insertRow.run({
         $scopeType: values.scopeType,
@@ -211,13 +206,11 @@ export function openAnnotations(db: Database) {
       swapRows.run({ ...linkParams(link), $ids: JSON.stringify(ids) });
     },
 
-    // The link of the first linked Citation, or null.
     firstLink(ids: number[]) {
       const row = firstLinkQuery.get(JSON.stringify(ids));
       return row === null ? null : linkOf(row);
     },
 
-    // Every Citation with a link, in the stored order.
     linked() {
       return linkedQuery
         .all()

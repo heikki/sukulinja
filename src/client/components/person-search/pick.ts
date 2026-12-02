@@ -64,12 +64,9 @@ class PersonPickElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) at: Point = { x: 0, y: 0 };
   @property({ attribute: false }) choices: PersonChoice[] = [];
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
-  // The person for a new relative: the Selected person.
   @property({ attribute: false }) relativesOf: number | null = null;
-  // The only possible relation of a new relative. Null allows any.
+  // Null allows any.
   @property({ attribute: false }) newAs: Relation | null = null;
-  // A new person with a name, but not made: their relation ("father"), and
-  // their sex, or null to ask for it.
   @property({ attribute: false }) newOne: {
     label: string;
     sex: Sex | null;
@@ -80,7 +77,6 @@ class PersonPickElement extends SignalWatcher(LitElement) {
 
   @state() private searching = false;
   @state() private adding: Relation | null = null;
-  // True while the form names a new person, for `newOne`.
   @state() private namingNew = false;
 
   override connectedCallback() {
@@ -183,8 +179,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('pick-new', { detail: name }));
   }
 
-  // "New father…" and the other relations of `relativesOf`. With `newOne`, only
-  // that relation.
+  // With `newOne`, only that relation.
   private newItems() {
     if (this.newOne !== null) {
       return [

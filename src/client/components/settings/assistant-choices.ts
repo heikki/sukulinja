@@ -20,7 +20,6 @@ import { OFF_ON, rowStyles, segmented } from './segmented';
 const MODELS = CLAUDE_MODELS.map((m) => ({ value: m.id, label: m.label }));
 const STYLES = ANSWER_STYLES.map((s) => ({ value: s.id, label: s.label }));
 
-// The text under the choice that tells if Claude gets people who can be living.
 function livingWords(on: boolean) {
   return on ? 'Sent to Anthropic too' : 'Left out, unless selected';
 }

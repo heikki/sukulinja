@@ -26,14 +26,11 @@ function imageTitle(volume: string, image: number) {
   return `${volume}, Image ${image}`;
 }
 
-// The NOTE for a link with no FILE.
 function noFileNote(volumeId: string, volume: string, image: number | null) {
   const at = image === null ? '' : `, Image ${image}`;
   return `Astia Volume ${volumeId}${at}: ${volume}`;
 }
 
-// The Astia Image from the FILE and TITL of an OBJE record. The result is null
-// for any other file.
 export function astiaImageOf(file: string, title: string | null) {
   const f = ASTIA_FILE.exec(file)?.groups;
   const t = title === null ? undefined : IMAGE_TITLE.exec(title)?.groups;
@@ -149,7 +146,6 @@ export function astiaLinkExport(taken: Set<string>) {
     return xref;
   }
 
-  // The OBJE of the link, or the NOTE that names it when it has no file.
   function linkLines(link: CitationLink | null) {
     if (link === null) return { objects: [], notes: [] };
     const { volumeId, volume, image, fileId } = link;
@@ -161,8 +157,6 @@ export function astiaLinkExport(taken: Set<string>) {
     return { objects: [pointer('OBJE', record, cropOf(link))], notes: [] };
   }
 
-  // The OBJE of the citation for its link, and the notes for the other data of
-  // its Annotation.
   function linesOf({ link }: Annotation) {
     const linked = linkLines(link);
     const notes = [

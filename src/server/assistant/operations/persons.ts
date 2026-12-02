@@ -1,6 +1,3 @@
-// Finds people, and reads one person with their family and sources. It also
-// proposes a change of the name of a person, or a move to another family.
-
 import { gedcomDate } from '@/common/dates';
 import { factKindLabel, factWords } from '@/common/facts';
 import type { CitationRow, FactFields, FactRow } from '@/common/types';
@@ -69,9 +66,8 @@ export const findPersons = readOperation<Find>({
   }
 });
 
-// The fields of a Fact, as the form of the app shows them and a write takes
-// them. The date is in the Finnish form, or empty. A value of "Y" is the GEDCOM
-// flag for "it happened", not text.
+// The date is in the Finnish form, or empty. A value of "Y" is the GEDCOM flag
+// for "it happened", not text.
 export function formFields(f: FactRow): FactFields {
   return {
     date: f.date === null ? '' : gedcomDate(f.date),
@@ -93,7 +89,6 @@ function sourceOf(c: CitationRow) {
     entry: c.entry ?? c.page,
     text: text === null ? null : text.slice(0, MAX_TEXT),
     supportsFacts: c.supports,
-    // True when the app placed it on its church-book page, as an Entry.
     markedInApp: c.entryId !== null
   };
 }
@@ -204,7 +199,6 @@ interface Move {
   toFamilyId: number;
 }
 
-// A family, by the names of its spouses.
 function familyWords(view: TreeView, familyId: number) {
   const f = view.families.find((x) => x.id === familyId);
   if (f === undefined) return `family ${familyId}`;

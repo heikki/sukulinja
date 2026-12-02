@@ -23,13 +23,11 @@ import '../box-stage/side-pane';
 // next Volume. After it, the pane shows a note about the search.
 const HOLD_MS = 300;
 
-// People here, next to the scan: the people of the tree with citations that
-// link the shown Image, in the groups of `groupCitations`. A click picks a
-// person. The citation of the viewer is marked. A hover on a row with an entry
-// on the scan sends the key of the entry with `box-hover`. The rows of the
-// highlighted entry on the scan (`hovered`) are highlighted. At its foot, in a
-// quiet style, are the Images of the Volume that citations link, each as a link
-// to it.
+// A click picks a person. The citation of the viewer is marked. A hover on a
+// row with an entry on the scan sends the key of the entry with `box-hover`.
+// The rows of the highlighted entry on the scan (`hovered`) are highlighted. At
+// its foot, in a quiet style, are the Images of the Volume that citations link,
+// each as a link to it.
 @customElement('sl-scan-people')
 class ScanPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -134,7 +132,6 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
   private renderRow(row: VolumeCitation) {
     const current =
       row.citation.id === this.state.viewer.source.get()?.citation.id;
-    // The key of its entry, when it has an entry on the Image.
     const key = boxOf(row) === null ? null : row.citation.recordKey;
     const hovered = key !== null && key === this.hovered;
     const dates = rowDates(this.persons, row);
@@ -188,8 +185,7 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The Images of the Volume that its citations link. The shown Image is
-  // marked.
+  // The shown Image is marked.
   private renderCited() {
     const { citations, image } = this.state.viewer;
     const rows = citations.get();

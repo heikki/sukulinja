@@ -84,9 +84,8 @@ function householdLines(person: Person) {
   ];
 }
 
-// The household as the record lists it, with the person marked. The model finds
-// the household by its head and members, and the person by the position in it.
-// The result is empty when the record lists the person alone.
+// The model finds the household by its head and members, and the person by the
+// position in it. The result is empty when the record lists the person alone.
 export function householdTable(person: Person) {
   const members = person.household?.members ?? [];
   if (members.length < 2) return '';
@@ -154,8 +153,8 @@ If you find the person, also give:
 If the writing is too faint or damaged to tell, answer readable: false.`;
 }
 
-// One person in a question about several people. The block gives the known
-// data, as find-entry gives it, under the number of the person.
+// The block gives the known data, as find-entry gives it, under the number of
+// the person.
 function personBlock(person: Person, n: number) {
   const known = [
     `Name: ${person.name}`,
@@ -168,7 +167,6 @@ ${known.join('\n')}
 ${householdTable(person)}${entryNames(person)}`;
 }
 
-// The find-entry question for every person in one prompt.
 export function entriesPrompt(people: Person[]) {
   const asked = entryPrompt({ name: '…' })
     .split('\n')
@@ -184,8 +182,7 @@ ${asked.trim()}
 Give each person's answer under their number. The readable at the top is for the whole image: false only if none of it can be read.`;
 }
 
-// The structured output schema of each answer. `readable` false means
-// unreadable.
+// `readable` false means unreadable.
 const SCHEMAS: Record<Question, Record<string, unknown>> = {
   pages: {
     type: 'object',
@@ -229,7 +226,6 @@ const SCHEMAS: Record<Question, Record<string, unknown>> = {
   }
 };
 
-// The find-entry answer of every person, by number.
 const ENTRIES_SCHEMA = {
   type: 'object',
   properties: {
@@ -253,8 +249,6 @@ const ENTRIES_SCHEMA = {
 
 const UNREADABLE = { unreadable: true } as const;
 
-// The answer in a response, or null for a refusal or an answer with the wrong
-// shape.
 function parsed(response: Anthropic.Beta.BetaMessage): unknown {
   if (response.stop_reason !== 'end_turn') return null;
   const text = response.content.find((b) => b.type === 'text')?.text;
@@ -346,8 +340,7 @@ function mediaType(bytes: Uint8Array) {
 
 interface ClaudeReaderOptions {
   models?: Partial<Record<Question, string>>;
-  // The key for the requests. The default is the credentials of the
-  // environment.
+  // The default is the credentials of the environment.
   apiKey?: string | null;
   effort?: Partial<Record<Question, Effort>>;
   // Gets the scaled Image for the request: pacedImages(cache), through the Scan
@@ -374,9 +367,8 @@ export function claudeReader(options: ClaudeReaderOptions): ClaudeReader {
     spent.set(model, addSpend(spent.get(model) ?? NO_SPEND, model, usage));
   }
 
-  // Gives the parsed answer, or null for a refusal or an answer with the wrong
-  // shape. It also gives the size of the Image that the model saw. The model
-  // sees the whole Image, or each of the `regions` in turn.
+  // It also gives the size of the Image that the model saw. The model sees the
+  // whole Image, or each of the `regions` in turn.
   async function ask(
     question: Question,
     at: ImageRef,

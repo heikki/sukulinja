@@ -7,8 +7,6 @@ import type { ChurchBookArchive, Link } from '@/common/types';
 
 import type { Images } from './images';
 
-// The data that gives the archives: the parish of the reference of each
-// Citation, and the Volume of its stored Link.
 interface CitedBook {
   book: { parish: string | null } | null;
   stored: { volumeId: string } | null;
@@ -28,8 +26,6 @@ export function citedArchives(images: Images, everyCited: () => CitedBook[]) {
     });
   }
 
-  // The archives of the church books of the dataset, in the order of
-  // `archives`, each with its Astia title.
   async function churchBookArchives(): Promise<ChurchBookArchive[]> {
     return await Promise.all(
       (await archives()).map(async (archiveId) => ({
@@ -48,14 +44,12 @@ export function citedArchives(images: Images, everyCited: () => CitedBook[]) {
     return [...own, ...others];
   }
 
-  // The title of the archive that holds the Volume, among the archives that an
-  // entry can be cited from. The result is null when none of them holds it, or
-  // when Astia does not answer.
+  // The result is null when none of them holds it, or when Astia does not
+  // answer.
   async function volumeArchive(volumeId: string) {
     return await images.archiveTitleOf(volumeId, await citableArchives());
   }
 
-  // A stored Link that names its archive, as a resolved Link does.
   async function withArchive(link: Link): Promise<Link> {
     const archive = await images.archiveTitleOf(
       link.volumeId,

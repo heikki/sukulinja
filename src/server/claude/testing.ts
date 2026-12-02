@@ -1,5 +1,5 @@
-// Helpers for tests of the key. The tests of a file run with no credentials in
-// the environment, whatever the shell has.
+// The tests of a file run with no credentials in the environment, whatever the
+// shell has.
 
 import { afterEach, beforeEach } from 'bun:test';
 

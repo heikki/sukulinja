@@ -5,10 +5,6 @@ import type { NewRelative, PersonName } from '@/common/types';
 import type { Chart, People } from './chart';
 import type { Selected } from './selected';
 
-// Changes the people of the tree. It puts a relative of a person in place, as a
-// new person or a person from the tree. It changes the name and sex of a
-// person, removes them from a family, and deletes them. Each action throws
-// ApiError for a refusal.
 export interface PersonEdits {
   // After the add, the chart has the relative. The result is their id, so the
   // caller can select, cite or tag them.

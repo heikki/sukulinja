@@ -8,7 +8,6 @@ import type { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// Copies the database into its backups folder and gives the path.
 export function backUp(db: Database, now = new Date()) {
   const dir = join(dirname(db.filename), 'backups');
   mkdirSync(dir, { recursive: true });

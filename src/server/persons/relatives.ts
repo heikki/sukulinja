@@ -22,9 +22,9 @@ interface FamilyRecord {
   wife_id: number | null;
 }
 
-// The place of the relative, found before any write. The relative goes into a
-// family of the person, in a parent place or as a child. Or the relative goes
-// into a new family, and the Plan gives the role of the person in it.
+// The relative goes into a family of the person, in a parent place or as a
+// child. Or the relative goes into a new family, and the Plan gives the role of
+// the person in it.
 type Plan =
   | { into: number; as: 'husband' | 'wife' | 'child' }
   | {
@@ -55,8 +55,7 @@ export function createRelatives(
   const nameOf = db.prepare<{ full_text: string }, [number]>(
     'SELECT full_text FROM names WHERE person_id = ? ORDER BY sort_order LIMIT 1'
   );
-  // The family where the person is a child, as the chart draws it. When there
-  // are many, it is the last.
+  // When there are many, it is the last.
   const parentFamilyOf = db.prepare<FamilyRecord, [number]>(
     `SELECT f.id, f.husband_id, f.wife_id FROM families f
      JOIN family_children fc ON fc.family_id = f.id
@@ -145,7 +144,6 @@ export function createRelatives(
     return alone;
   }
 
-  // The Plan for the relative, or the reason that they cannot go anywhere.
   function plan(person: Person, relative: NewRelative): Placed {
     switch (relative.relation) {
       case 'father':
@@ -160,7 +158,6 @@ export function createRelatives(
     }
   }
 
-  // Does the plan for the relative, and gives their family.
   function apply(p: Plan, personId: number, relativeId: number) {
     if ('into' in p) {
       if (p.as === 'child') addChild(p.into, relativeId);
@@ -178,9 +175,8 @@ export function createRelatives(
     return familyId;
   }
 
-  // The reason that a person from the tree cannot go into the place of the
-  // plan. The result is null when they can. A child or sibling cannot have
-  // other parents. No person goes into a place where they already are.
+  // The result is null when they can. A child or sibling cannot have other
+  // parents. No person goes into a place where they already are.
   function refusedLink(
     person: Person,
     relativeId: number,
@@ -207,8 +203,6 @@ export function createRelatives(
       : null;
   }
 
-  // The Plan for the relative, a new person or `linked`, or the reason for a
-  // refusal.
   function placing(
     person: Person,
     relative: NewRelative,
@@ -225,7 +219,6 @@ export function createRelatives(
     return refusedLink(person, linked.id, relative.relation, placed) ?? placed;
   }
 
-  // The id of the relative: an existing person, or a new person.
   function idOfWho(who: RelativeWho) {
     if ('personId' in who) return who.personId;
     return records.person(
@@ -235,9 +228,8 @@ export function createRelatives(
   }
 
   return {
-    // Puts the relative in place as the relation of the person, and gives the
-    // id of the relative. The function makes a new person when necessary. The
-    // result is null when the person or the relative to link does not exist.
+    // The function makes a new person when necessary. The result is null when
+    // the person or the relative to link does not exist.
     add(personId: number, relative: NewRelative): RelativeAnswer {
       const person = personOf.get(personId);
       const { who } = relative;

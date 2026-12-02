@@ -1,8 +1,5 @@
-// The facts of each Volume, for all datasets of a data folder: its Page pins,
-// the mark of its page numbers, and the Record ranges and Record pins of its
-// film from the MyHeritage references. pins.local.json of the data folder keeps
-// them (files.ts). The Offload folder also keeps them beside the Images of the
-// Volume (archive.ts).
+// The Offload folder also keeps them beside the Images of the Volume
+// (archive.ts).
 
 import type { Box, PageMark, Provenance } from '@/common/types';
 
@@ -26,19 +23,16 @@ export interface RecordRange {
   to: number;
 }
 
-// A record that is on this Image, by its MyHeritage Record number.
 export interface RecordPin {
   record: number;
   image: number;
   by?: Provenance;
-  // The location of the entry on the Image, from the vision model.
   box?: Box;
   fileId?: string;
 }
 
-// The known data of one Volume: its Page pins, the Record ranges on its film,
-// and its Record pins. It also gives the villages that the app found in it,
-// when a book is split in parts with no village ranges in their labels.
+// It also gives the villages that the app found in it, when a book is split in
+// parts with no village ranges in their labels.
 export interface VolumePins {
   title?: string;
   pages: PagePin[];
@@ -73,9 +67,8 @@ export interface Pins {
   references: Record<string, ReferencePin>;
 }
 
-// True when a person saved the pin by hand. A pin tells who saved it. A missing
-// `by` means a hand pin. This covers every local file from before the vision
-// model.
+// A pin tells who saved it. A missing `by` means a hand pin. This covers every
+// local file from before the vision model.
 export function isHand(pin: { by?: string }) {
   return pin.by !== 'vision';
 }

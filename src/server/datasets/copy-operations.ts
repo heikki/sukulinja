@@ -1,6 +1,5 @@
-// The operations that make a new dataset from this dataset
-// (common/operations/datasets). The registry copies the people. A Change in the
-// new dataset tells their origin.
+// The registry copies the people. A Change in the new dataset tells their
+// origin.
 
 import type { DATASET_OPERATIONS } from '@/common/operations/datasets';
 import { slugFromFilename } from '@/common/slug';
@@ -13,7 +12,6 @@ import type { DatasetRegistry } from './registry';
 
 interface CopyFrom {
   registry: DatasetRegistry;
-  // The slug of the dataset, and its current people and families.
   slug: string;
   tree: Parameters<typeof copyRefused>[0];
   changed: (slug: string, change: NewChange) => void;

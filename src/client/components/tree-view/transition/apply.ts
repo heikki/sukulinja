@@ -62,8 +62,6 @@ function liveElements(root: ParentNode, selector: string, attr: string) {
   return map;
 }
 
-// The data of the slide in addition to the plan: the DOM root, the viewport
-// scale, and the delay, duration and easing of the Move.
 interface MoveCtx {
   root: ParentNode;
   // The new (settled) viewport scale. fromScale is the scale at the capture.

@@ -29,7 +29,6 @@ interface ServedOptions {
   assistant?: Model;
 }
 
-// The operation of a request to the dataset, by the path of its URL.
 function operationOf(path: string) {
   const prefix = `/d/${SLUG}/api/`;
   if (!path.startsWith(prefix)) return null;

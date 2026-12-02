@@ -1,7 +1,5 @@
 import type { Box, Link, LinkResolution } from '@/common/types';
 
-// The targets of the Links and Images of the Scan viewer, read from them.
-
 // Image numbers go from 1 to count. Before the count is known, only the lower
 // limit 1 applies.
 export function clampImage(n: number, count: number | null) {
@@ -13,7 +11,6 @@ export function imageOf(link: Link) {
   return 'image' in link ? link.image : null;
 }
 
-// The Box of a Link or pending change, if it is on that Image.
 export function boxOn(
   at: { volumeId: string; image?: number; box?: Box },
   on: { volumeId: string; image: number }
@@ -22,7 +19,6 @@ export function boxOn(
   return here ? (at.box ?? null) : null;
 }
 
-// The file id in the address of an Image in the Astia viewer.
 export function fileIdOf(url: string | undefined) {
   return url === undefined
     ? null

@@ -13,8 +13,6 @@ import type {
 
 import { formatBytes } from '../settings/helpers';
 
-// A requested download: a start (an Offloaded Volume comes back first), or a
-// stop.
 export type DownloadAction = 'start' | 'stop';
 
 const WHY: Record<DownloadError, string> = {
@@ -27,7 +25,6 @@ function ofImages(d: VolumeOnDisk) {
   return d.images === null ? `${d.cached}` : `${d.cached} of ${d.images}`;
 }
 
-// The progress of a download in this run, or the reason for its stop.
 function downloadLine(download: DownloadStatus, onDisk: VolumeOnDisk) {
   switch (download.state) {
     case 'queued':
@@ -41,12 +38,10 @@ function downloadLine(download: DownloadStatus, onDisk: VolumeOnDisk) {
   }
 }
 
-// The offload data of an Offloaded Volume. It is null for other Volumes.
 type Away = ChurchBookVolume['offloaded'];
 
 type Shown = Omit<ChurchBookVolume, 'next'>;
 
-// The number of Images that an offload removed from the disk, and their size.
 // The result is null when it is not known, as for an offload before the app
 // recorded it.
 export function awayText(away: NonNullable<Away>) {
@@ -54,8 +49,7 @@ export function awayText(away: NonNullable<Away>) {
   return `${away.images} Images, ${formatBytes(away.bytes)}`;
 }
 
-// The part of a Volume on disk and its download, in a line under its title. For
-// an Offloaded Volume, it is the offload data.
+// For an Offloaded Volume, it is the offload data.
 export function diskLine(volume: Shown) {
   const { offloaded } = volume;
   if (offloaded === null) return volumeLine(volume);
@@ -92,8 +86,6 @@ export const SERIES: ReadonlyArray<{ kind: BookKind; name: string }> = [
   { kind: 'haudatut', name: 'Haudatut' }
 ];
 
-// The short name of a series. It is the empty string for a Volume with no
-// series.
 export function seriesName(kind: BookKind | null) {
   return SERIES.find((s) => s.kind === kind)?.name ?? '';
 }
@@ -103,7 +95,6 @@ function seriesOrder(kind: BookKind | null) {
   return at === -1 ? SERIES.length : at;
 }
 
-// "1790–1796", one year, or the empty string.
 export function yearsText(years: Years | null) {
   if (years === null) return '';
   return years.from === years.to
@@ -122,8 +113,7 @@ export function bySeries<T extends Pick<ChurchBookVolume, 'kind' | 'years'>>(
   return (a.years?.from ?? Infinity) - (b.years?.from ?? Infinity);
 }
 
-// A Volume with its archive. The result is null when no parish of the install
-// has it.
+// The result is null when no parish of the install has it.
 type InArchive = Pick<ChurchBookVolume, 'kind' | 'years'> & {
   archiveId: string | null;
   archive: string | null;
@@ -135,9 +125,8 @@ export interface ArchiveGroup<T extends InArchive> {
   books: T[];
 }
 
-// The Volumes by archive. The archives are in alphabetical order, and Volumes
-// with no archive come last. In each archive, the Volumes are by series and
-// years.
+// The archives are in alphabetical order, and Volumes with no archive come
+// last. In each archive, the Volumes are by series and years.
 export function groupByArchive<T extends InArchive>(
   books: T[]
 ): Array<ArchiveGroup<T>> {
@@ -163,8 +152,6 @@ function byName(a: string | null, b: string | null) {
   return a.localeCompare(b, 'fi');
 }
 
-// True when the Volume matches the typed text: a year in its range, or words in
-// its label, series or archive.
 export function matches(
   book: Pick<ListedBook, 'label' | 'kind' | 'years'> & {
     archive?: string | null;
@@ -194,10 +181,10 @@ function share(d: VolumeOnDisk) {
   return `${Math.min(pct, 99)}%`;
 }
 
-// The downloaded part of a Volume, in a table cell. It is the short form of its
-// line: only the percentage of its Images. `diskLine` gives the full line with
-// the size, for its tooltip. It is "—" for nothing. For an Offloaded Volume, it
-// is the part here or in the offload folder.
+// It is the short form of its line: only the percentage of its Images.
+// `diskLine` gives the full line with the size, for its tooltip. It is "—" for
+// nothing. For an Offloaded Volume, it is the part here or in the offload
+// folder.
 export function diskCell(volume: Shown) {
   const { offloaded, onDisk } = volume;
   if (offloaded === null) return volumeCell(volume);
@@ -216,8 +203,8 @@ function volumeCell(volume: Shown) {
   return share(onDisk);
 }
 
-// An incomplete download in a cell: its progress, or its stop point. A download
-// of a Volume with a new Astia scan stops until the switch to the new filming.
+// A download of a Volume with a new Astia scan stops until the switch to the
+// new filming.
 function downloadCell(download: DownloadStatus, onDisk: VolumeOnDisk) {
   if (download.state === 'queued') return 'Waiting';
   if (download.state === 'downloading') return `Downloading ${share(onDisk)}`;
@@ -227,8 +214,6 @@ function downloadCell(download: DownloadStatus, onDisk: VolumeOnDisk) {
   return `Stopped at ${share(onDisk)}`;
 }
 
-// The number of Citations of the dataset that link into the Volume. With
-// `everyTree`, it counts the Citations of every dataset.
 export function citedOf(
   book: { cited: number; citedAll: number },
   everyTree: boolean
@@ -236,8 +221,6 @@ export function citedOf(
   return everyTree ? book.citedAll : book.cited;
 }
 
-// The Book list in one line: the number of Volumes, the number with Citations,
-// and the number that are complete on disk.
 function counted(k: number, one: string, many: string) {
   return k === 1 ? `1 ${one}` : `${k} ${many}`;
 }
@@ -258,10 +241,8 @@ export function listSummary(
 // form: "I Aa:10", "I Aa: 10", "IAa:10", "I Aa 10b", "Aa:10".
 const CODE = /^(?:[IVX]+\s*)?[A-Z][a-z]?\s*:?\s*\d+[a-z]?(?![\p{L}\d])/u;
 
-// The archival code of a Volume, at the start of its Astia label ("I Aa:10" of
-// "I Aa:10 Pää- ja rippikirjat (1790-1796)"). A label without a code becomes
-// shorter. It loses the text that its series and years next to it give. The
-// rest is its villages, or "–".
+// A label without a code becomes shorter. It loses the text that its series and
+// years next to it give. The rest is its villages, or "–".
 export function volumeCode(label: string) {
   const code = CODE.exec(label)?.[0];
   if (code !== undefined) return code.replaceAll(/\s+/gu, ' ');
@@ -275,8 +256,6 @@ export function volumeCode(label: string) {
   return rest === '' ? '–' : rest;
 }
 
-// The known state of the page numbers of a Volume, in a table cell: a word, and
-// its full meaning.
 export function pagesCell(pages: PageNumbering) {
   switch (pages) {
     case 'counted':

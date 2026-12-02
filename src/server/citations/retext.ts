@@ -7,7 +7,6 @@ import type { EntryEdit } from './entries';
 import { plainText } from './text';
 
 interface RetextDeps {
-  // Edits an Entry for all its Citations.
   editEntry: (
     entryId: number,
     edit: EntryEdit
@@ -15,7 +14,6 @@ interface RetextDeps {
   ofId: (
     citationId: number
   ) => { personId: number; citation: CitationRow } | null;
-  // The cited data of the Citation, in words.
   citedText: (c: CitationRow) => string | null;
   changed: (change: NewChange) => void;
 }

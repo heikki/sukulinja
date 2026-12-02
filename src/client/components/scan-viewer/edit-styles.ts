@@ -1,16 +1,10 @@
 import { css, unsafeCSS } from 'lit';
 
-// The styles of the edit of the Link of a source: the pane next to the scan for
-// the edit of a pending Box, Cancel and Save at its foot, and the Box edit
-// layer.
-
 // The width of the pane next to the scan. People here (people.ts) and its
 // replacement while a Box is pending use it. So the scan keeps its space and
 // its zoom in both cases. It is wide enough for the fields of an Entry.
 export const PANE_PX = 352;
 
-// A pane as People here is: its title, the fields that scroll under it, and the
-// buttons at its foot.
 export const scanPaneStyles = css`
   :host {
     display: flex;
@@ -55,8 +49,8 @@ export const scanPaneStyles = css`
   }
 `;
 
-// The foot of the pane, on the shared styles of the edit actions. The buttons
-// are at the end, as in a modal. A refusal or a question is above them.
+// The buttons are at the end, as in a modal. A refusal or a question is above
+// them.
 export const scanEditStyles = css`
   :host {
     display: flex;

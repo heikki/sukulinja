@@ -54,25 +54,19 @@ interface Refused {
   rejected: string;
 }
 
-// The parts of the Citations of the dataset that the Entries read and write.
 interface EntryDeps<R> {
   made: ReturnType<typeof openAppCitations>;
   images: Images;
-  // The archives with Images that can be cited.
   citableArchives: () => Promise<string[]>;
-  // The Citations that link into the Volume, as the Scan viewer lists them.
   inVolume: (volumeId: string) => Promise<VolumeCitation[]>;
   volumeArchive: (volumeId: string) => Promise<string | null>;
   personExists: (personId: number) => boolean;
   support: ReturnType<typeof createSupport>;
-  // Compares the Entry with the tree: the changes to the Facts of its owner.
   tree: ReturnType<typeof entryTree>;
-  // Makes the people that the Entry names and that are not in the tree yet.
   newcomers: ReturnType<typeof entryNewcomers>;
   changed: (change: NewChange) => void;
   listed: (citationId: number) => Promise<VolumeCitation>;
-  // Removes a Citation with its support and notes, and writes its Change. The
-  // result is the removed Citation, or null when there is none.
+  // The result is the removed Citation, or null when there is none.
   uncite: (citationId: number) => R | null;
 }
 
@@ -95,13 +89,11 @@ function renames(edit: EntryEdit, moved: boolean) {
   return edit.people !== undefined || edit.event !== undefined || moved;
 }
 
-// True when a named person is neither a person in the tree nor a newcomer.
 function unknown(people: InEntry[], personExists: (id: number) => boolean) {
   return people.some((p) => p.personId > 0 && !personExists(p.personId));
 }
 
-// Runs the save in its transaction. The result is the save, or the reason for a
-// refused part.
+// The result is the save, or the reason for a refused part.
 function saved<T>(db: Database, save: () => T): T | Refused {
   try {
     return db.transaction(save)();
@@ -160,8 +152,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return id;
   }
 
-  // The changes that the Entry would make to the tree. The result is a refusal
-  // when a ticked line is not among them.
+  // The result is a refusal when a ticked line is not among them.
   async function offeredFor(
     shape: Parameters<typeof tree.offered>[0],
     ticked: Ticked[]
@@ -171,9 +162,8 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return refused === null ? offered : { rejected: refused };
   }
 
-  // The fields that the Entry keeps, the changes to the tree with them, and the
-  // ticked lines. The result is a refusal when the app cannot read a date, or
-  // when a ticked line is not offered.
+  // The result is a refusal when the app cannot read a date, or when a ticked
+  // line is not offered.
   async function saying(
     shape: Omit<Parameters<typeof tree.offered>[0], 'fields'>,
     given: EntryFields,
@@ -186,17 +176,15 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return 'rejected' in offered ? offered : { fields, offered, ticked };
   }
 
-  // The offered and the ticked lines of an Entry pane.
   interface Lines {
     offered: Offered;
     ticked: Ticked[];
     untick?: boolean;
   }
 
-  // Does the ticked lines for the saved Entry, through the Citation of its
-  // owner. With `untick`, the Entry stops to support each Fact that has no
-  // ticked line. An edit that sends its lines sets `untick`. An edit that sends
-  // no lines keeps the support as it is.
+  // With `untick`, the Entry stops to support each Fact that has no ticked
+  // line. An edit that sends its lines sets `untick`. An edit that sends no
+  // lines keeps the support as it is.
   function doTicked(
     entryId: number,
     saved: { event: EntryEvent | null; people: InEntry[] },
@@ -267,10 +255,10 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return seen !== undefined && lastChange(db) > seen;
   }
 
-  // The Entry that a new Entry replaces, with its Citations. The names check of
-  // the new Entry ignores the links of these people to the Image. `entry` is
-  // null when the new Entry replaces none. The result is null when there is no
-  // such Entry. It is a refusal when the Entry is in another Volume.
+  // The names check of the new Entry ignores the links of these people to the
+  // Image. `entry` is null when the new Entry replaces none. The result is null
+  // when there is no such Entry. It is a refusal when the Entry is in another
+  // Volume.
   function replacedBy(at: {
     volumeId: string;
     replacing?: number;
@@ -316,8 +304,6 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return refused === null ? { checked, replaced } : { rejected: refused };
   }
 
-  // Moves the Entry and sets its text, with a Change on each of its Citations
-  // in `kept`.
   function relocate(
     entryId: number,
     to: EntryAt & { volume: string },
@@ -349,7 +335,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     }
   }
 
-  // Changes the Role of the person on the Citation. The Citation stays.
+  // The Citation stays.
   function recast(
     c: EntryCitation,
     role: string | null,
@@ -368,8 +354,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     });
   }
 
-  // The people, the Event and the new location of the Entry after the edit. The
-  // function checks the people when they, the Event or the Box change. The
+  // The function checks the people when they, the Event or the Box change. The
   // result is null when a named person is not a person.
   async function renamed(
     entryId: number,
@@ -395,9 +380,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return { people, to, event };
   }
 
-  // Checks the edit as a whole, as the Entry would be after it: the people, the
-  // fields and the ticked lines. The result is null when a named person is not
-  // a person.
+  // The result is null when a named person is not a person.
   async function checked(
     entryId: number,
     entry: StoredEntry,
@@ -418,8 +401,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return { people, to, event, ...said };
   }
 
-  // Sets a new Event on the Entry, if it is different. It writes a Change on
-  // each of its Citations in `kept`.
+  // It writes a Change on each of its Citations in `kept`.
   function rekind(
     entryId: number,
     { from, to }: { from: EntryEvent | null; to: EntryEvent | null },
@@ -523,9 +505,8 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
       return { offers: await offersOf(asked), seen };
     },
 
-    // Changes the Entry as `edit` gives, all of the edit or none of it. The
-    // edit moves the Box, sets and tidies the text, and compares the people one
-    // by one. New people get a Citation. Removed people lose theirs. People
+    // The edit moves the Box, sets and tidies the text, and compares the people
+    // one by one. New people get a Citation. Removed people lose theirs. People
     // with a changed Role keep theirs. The function first checks the Entry as
     // it would be after the edit. It checks the people when they or the Box
     // change. The result gives the Citations as the Scan viewer lists them. It
@@ -558,17 +539,15 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
       return await listedOf(entryId);
     },
 
-    // Removes the Citation of a person for an Entry, with its Change. When the
-    // last Citation goes, the Entry also goes. The result is the removed
-    // Citation, or null when it is not a Citation of an Entry.
+    // When the last Citation goes, the Entry also goes. The result is the
+    // removed Citation, or null when it is not a Citation of an Entry.
     unname(citationId: number) {
       if (stored.ofCitation(citationId) === null) return null;
       return db.transaction(() => uncite(citationId))();
     },
 
-    // Removes the Entry with all its Citations, each with its Change. The
-    // result is the number of removed Citations, or null when the Entry does
-    // not exist.
+    // The result is the number of removed Citations, or null when the Entry
+    // does not exist.
     remove(entryId: number) {
       const ids = stored.citationsOf(entryId).map((c) => c.id);
       if (ids.length === 0) return null;

@@ -36,7 +36,7 @@ function renderEmpty(why: string) {
   return html`<div class="table"><p class="empty">${why}</p></div>`;
 }
 
-// The Volumes tab of the corner panel. It shows one table by archive.
+// It shows one table by archive.
 //
 // - _This tree_ shows the Book list of the dataset. _All trees_ shows the Book
 //   lists of every dataset and every other Volume on this computer. The choice
@@ -72,7 +72,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         flex-direction: column;
       }
 
-      /* This tree and All trees, side by side in one frame. */
       .modes {
         flex: none;
         display: flex;
@@ -175,8 +174,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     return this.state.viewer.volume.get()?.id ?? null;
   }
 
-  // The menu of the row at the right-click location: the menu of its page
-  // numbers.
   private readonly openMenu = (book: VolumesRow, e: MouseEvent) => {
     e.preventDefault();
     if (this.state.volumes.busy.get()) return;
@@ -273,7 +270,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     }
   };
 
-  // Removes all of it from the disk and from the offload folder.
   private async removeVolume(book: VolumesRow) {
     this.confirming = null;
     await this.state.volumes.remove(book.id);
@@ -294,8 +290,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     return typeof this.view === 'object' ? this.view : null;
   }
 
-  // The filter to the Book list. It shows when the other datasets or this
-  // computer have more Volumes, or also cite its Volumes.
+  // It shows when the other datasets or this computer have more Volumes, or
+  // also cite its Volumes.
   private offered() {
     return (
       this.loaded()?.rows.some((r) => !r.onList || r.citedAll !== r.cited) ??
@@ -380,7 +376,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // The rows of the table, and the fill of Storage.
   private renderFoot(shown: VolumesRow[], everyTree: boolean) {
     if (shown.length === 0) return nothing;
     const books = shown.map((b) => ({ ...b, cited: citedOf(b, everyTree) }));
@@ -428,7 +423,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  // The question before the Images of a Volume leave this computer.
   private renderConfirm() {
     const { confirming } = this;
     if (confirming === null) return nothing;

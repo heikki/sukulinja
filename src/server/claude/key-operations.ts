@@ -9,7 +9,6 @@ import { Refusal } from '../operations';
 import type { Handlers } from '../operations';
 import type { KeyStore } from './key';
 
-// The environment variables that give credentials when no key is kept.
 export const ENVIRONMENT_KEYS = [
   'ANTHROPIC_API_KEY',
   'ANTHROPIC_AUTH_TOKEN',

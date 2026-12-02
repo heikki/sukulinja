@@ -1,6 +1,3 @@
-// The dialogs of the chooser: a failure note, and the dataset actions that need
-// a confirm first (sl-ask). The delete of a dataset is such an action.
-
 import { html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 
@@ -62,7 +59,6 @@ export interface Confirming {
   error: string | null;
 }
 
-// Runs a confirmed action. The result is the reason for a failure, or null.
 export async function runAction(api: LifecycleApi, c: Confirming) {
   try {
     await ACTIONS[c.action].run(api, c.dataset);

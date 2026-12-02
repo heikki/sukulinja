@@ -8,8 +8,6 @@ interface Tree {
   families: readonly FamilyRow[];
 }
 
-// A family that the person can move out of, as the card menu shows it: as a
-// child to other parents, or as a parent to another spouse.
 export interface Moving {
   from: number;
   asParent: boolean;
@@ -30,9 +28,7 @@ function otherParent(f: FamilyRow, personId: number) {
   return f.husband_id === personId ? f.wife_id : f.husband_id;
 }
 
-// The families that the person can move out of: the family where they are a
-// child, and each family where they are a parent. When there are many, each
-// names the spouse.
+// When there are many, each names the spouse.
 export function movings(personId: number, tree: Tree): Moving[] {
   const asChild = tree.families.filter((f) => f.child_ids.includes(personId));
   const asParent = tree.families.filter(
@@ -58,10 +54,6 @@ export function movings(personId: number, tree: Tree): Moving[] {
   ];
 }
 
-// The possible targets of the person with the picked `otherId`. As a child, it
-// is one of their families, named by its other parent, or a new family of
-// theirs. As a parent, it is one of their families with a free place, or a new
-// family with them.
 export function moveChoices(
   otherId: number,
   moving: Moving,

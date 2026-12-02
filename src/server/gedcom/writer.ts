@@ -1,12 +1,11 @@
-// Writes GEDCOM 7 text: the reverse of parseGedcom. The level of a line comes
-// from its position in the tree. A value with many lines continues on CONT
-// lines. Every line ends in CRLF.
+// The level of a line comes from its position in the tree. A value with many
+// lines continues on CONT lines. Every line ends in CRLF.
 
 export interface OutLine {
   tag: string;
   xref?: string;
   value?: string;
-  // True for a value that points to a record. The writer writes it as it is.
+  // The writer writes it as it is.
   pointer?: boolean;
   children: OutLine[];
 }
@@ -25,7 +24,6 @@ export function pointer(tag: string, xref: string, children: OutLine[] = []) {
   return { tag, value: xref, pointer: true, children };
 }
 
-// The line for a value, or no line when there is no value.
 export function optional(tag: string, value: string | null) {
   return value === null || value === '' ? [] : [line(tag, value)];
 }

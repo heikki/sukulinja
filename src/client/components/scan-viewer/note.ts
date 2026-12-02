@@ -7,17 +7,14 @@ import type { Loading } from './frame';
 import './rescan';
 import './vision';
 
-// The note for a new Astia scan of the Volume, along the top of the stage over
-// any Image, shown or failed. It names the items that the switch to the new
-// filming leaves out, and gives the choice. `retry` loads the Image again after
-// the switch.
+// It names the items that the switch to the new filming leaves out, and gives
+// the choice. `retry` loads the Image again after the switch.
 function rescanNote(retry: () => void) {
   return html`<sl-scan-rescan .retry=${retry}></sl-scan-rescan>`;
 }
 
-// The reason for a failed Image of an Offloaded Volume. The Volume keeps only
-// its cited Images, or the others are in the offload folder on a disconnected
-// drive.
+// The Volume keeps only its cited Images, or the others are in the offload
+// folder on a disconnected drive.
 export type Away = 'offloaded' | 'folder away';
 
 function awayNote(away: Away, retry: (() => void) | null) {
@@ -68,9 +65,7 @@ function loadingNote(
   `;
 }
 
-// The notes over the stage: the load state of the Image, the new Astia scan of
-// the Volume when there is one, and a Vision Match of the source. Over an Image
-// of a replaced Astia filming, a failed Image has no retry.
+// Over an Image of a replaced Astia filming, a failed Image has no retry.
 export function stageNote(
   viewer: Viewer,
   shown: { loading: Loading; over: boolean; away: Away | null },

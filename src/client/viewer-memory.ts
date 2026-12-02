@@ -41,8 +41,7 @@ function isKept(v: unknown): v is ViewerKept {
   );
 }
 
-// The current view of the viewers. The result is null when both are closed or
-// no one is selected.
+// The result is null when both are closed or no one is selected.
 export function viewerNow(state: AppState): ViewerKept | null {
   const personId = state.selected.id.get();
   if (personId === null) return null;
@@ -103,7 +102,6 @@ export function forgetViewer(slug: string) {
   document.cookie = `${COOKIE_PREFIX}${slug}=; path=/; max-age=0; samesite=lax`;
 }
 
-// The target to open it again, as a Change goes to its target.
 function keptOn(kept: ViewerKept): ChangeOn {
   if (kept.kind === 'citation') {
     return { ...kept, source: null, reference: null };

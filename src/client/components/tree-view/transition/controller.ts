@@ -63,7 +63,6 @@ function emptyLeaveLayer(): LeaveLayer {
 // Ghost layer.
 const LEAVE_REF: Point = { x: 0, y: 0 };
 
-// The full span of a phase. After delay + duration, its fade is done.
 function fadeLifespan(timing: { delay: number; duration: number }) {
   return timing.delay + timing.duration;
 }
@@ -87,9 +86,9 @@ interface Pending {
 }
 
 export class TransitionController implements ReactiveController {
-  // The timing policy. The Move reads it. The element copies the Enter and
-  // Leave timings into CSS custom properties. Each settle calculates it again
-  // from the travel of the survivors.
+  // The Move reads it. The element copies the Enter and Leave timings into CSS
+  // custom properties. Each settle calculates it again from the travel of the
+  // survivors.
   private _schedule: Schedule = transitionSchedule(0);
 
   // The chart that is painted on the screen now, so the next relayout can read
@@ -106,9 +105,8 @@ export class TransitionController implements ReactiveController {
   // Protects the async clear from a newer move.
   private moveGen = 0;
 
-  // The Enter phase: the instance keys of the items that fade in now. A timer
-  // drops them after the fade. CSS owns the fade, its delay and its stop under
-  // reduced motion.
+  // A timer drops them after the fade. CSS owns the fade, its delay and its
+  // stop under reduced motion.
   private _enteringBoxKeys: ReadonlySet<string> = new Set();
   private _enteringEdgeKeys: ReadonlySet<string> = new Set();
   private enterClearTimer: ReturnType<typeof setTimeout> | null = null;

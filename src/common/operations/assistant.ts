@@ -18,8 +18,8 @@ import { answers, streams } from './operation';
 import { isId, isIdOrNull, isName } from './read';
 import type { Fields } from './read';
 
-// Reads `{ model?, style?, living? }`. The defaults are Haiku, terse, and no
-// people that can be alive. The result is null for an unknown model or style.
+// The defaults are Haiku, terse, and no people that can be alive. The result is
+// null for an unknown model or style.
 function choiceOf(body: Fields) {
   const { model = DEFAULT_MODEL, style = DEFAULT_STYLE, living = false } = body;
   return isClaudeModel(model) &&
@@ -29,9 +29,7 @@ function choiceOf(body: Fields) {
     : null;
 }
 
-// Reads `{ personId, onChart? }`: the person on screen, or null, and everyone
-// that the chart draws. The default for `onChart` is no one. The result is null
-// for other values.
+// The default for `onChart` is no one. The result is null for other values.
 function seenOf(body: Fields) {
   const { personId = null, onChart = [] } = body;
   if (!isIdOrNull(personId)) return null;
@@ -40,8 +38,8 @@ function seenOf(body: Fields) {
 }
 
 export const ASSISTANT_OPERATIONS = {
-  // Asks a question (AssistantQuestion). The answer streams the events of the
-  // turn. The first event gives the id of the conversation.
+  // The answer streams the events of the turn. The first event gives the id of
+  // the conversation.
   ask: streams<AssistantQuestion, AssistantEvent>(
     'Asking the assistant',
     '{ conversation, text, personId, onChart?, model?, style?, living? }',

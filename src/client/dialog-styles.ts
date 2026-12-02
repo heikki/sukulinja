@@ -44,9 +44,7 @@ export const actionStyles = css`
   }
 `;
 
-// A modal: a scrim over the window and a card on it, with its title, its text,
-// then its buttons. sl-ask draws its card in this way. A form in a modal uses
-// `dialogStyles` itself.
+// A form in a modal uses `dialogStyles` itself.
 const dialog = css`
   .overlay {
     position: fixed;

@@ -24,8 +24,8 @@ class ScanToolbarElement extends SignalWatcher(LitElement) {
     if (viewer.opened.get() === null) return nothing;
     const shown = viewer.volume.get();
     const source = viewer.source.get();
-    // The archive of the Volume. With no shown Volume, it is the archive where
-    // the search did not find the source.
+    // With no shown Volume, it is the archive where the search did not find the
+    // source.
     const named =
       shown === null && source?.link === null
         ? source.unlinked.archive

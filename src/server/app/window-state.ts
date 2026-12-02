@@ -49,8 +49,7 @@ export function saveWindowFrame(dir: string, frame: WindowFrame) {
   save(dir, 'window', { x, y, width, height });
 }
 
-// The last page of the window, as a path with its hash. The result is null when
-// no page is saved.
+// The result is null when no page is saved.
 export function loadLastView(dir: string) {
   const view = load(dir).view;
   return typeof view === 'string' ? view : null;

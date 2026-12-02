@@ -1,5 +1,3 @@
-// The pan and zoom of a view, for the chart and the scan.
-//
 // - A drag moves the view and stretches it past its bounds (bounds.ts). After
 //   the release, the view flings, or springs back within them.
 // - A zoom turns about the pointer, which stays in place, however far the
@@ -28,11 +26,9 @@ interface PanningHost {
   content: (view: Transform) => Extents | null;
   screen: () => Screen | null;
   scaleBounds: () => ScaleBounds;
-  // The view of all the content, at the maximum zoom out. It is null until
-  // known.
+  // It is null until known.
   fit: () => Transform | null;
-  // Gets a call when a gesture is at rest: after a release or the end of a
-  // zoom, and after all motion from it stops. A cancel does not call it.
+  // A cancel does not call it.
   onRest?: () => void;
 }
 
@@ -63,7 +59,6 @@ interface Drag {
   samples: Sample[];
 }
 
-// `view` zoomed to exactly `scale` about `at`.
 function zoomedTo(view: Transform, at: Point, scale: number): Transform {
   return { ...zoomAround(view, at, scale / view.scale), scale };
 }
@@ -91,10 +86,8 @@ function releaseVelocity(samples: Sample[]) {
 
 export class Panning {
   private drag: Drag | null = null;
-  // The coast after the release of a drag.
   private fling: FlingHandle | null = null;
   private wheelRest: ReturnType<typeof setTimeout> | null = null;
-  // The maximum zoom out of the view at the last resize of the screen.
   private lastMin: number | null = null;
 
   constructor(
@@ -115,7 +108,7 @@ export class Panning {
     };
   }
 
-  // Moves the pointer to `at`. The result is true while a drag runs.
+  // The result is true while a drag runs.
   move(at: Point) {
     const drag = this.drag;
     if (drag === null) return false;
@@ -140,8 +133,7 @@ export class Panning {
     return true;
   }
 
-  // The release. A drag that moved flings, or springs back from past its
-  // bounds.
+  // A drag that moved flings, or springs back from past its bounds.
   end() {
     const drag = this.drag;
     this.drag = null;
@@ -177,8 +169,7 @@ export class Panning {
     if (this.fling === null) this.host.onRest?.();
   }
 
-  // Zooms by `factor` around `at` on the screen, which stays in place. The
-  // scale stops at its bounds. The content moves to any place that the zoom
+  // The scale stops at its bounds. The content moves to any place that the zoom
   // gives. The result is false at a limit, where no zoom occurs.
   zoomBy(factor: number, at: Point) {
     this.stop();
@@ -245,7 +236,6 @@ export class Panning {
     return true;
   }
 
-  // Stops the motion for a zoom, a new gesture or a jump to another place.
   stop() {
     this.fling?.cancel();
     this.fling = null;

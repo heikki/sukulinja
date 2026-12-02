@@ -1,7 +1,6 @@
-// Reads and writes a GEDZIP (FamilySearch GEDCOM 7.0, chapter 4). It is one zip
-// with the dataset as `gedcom.ged` and every local file that it names. Each
-// entry is at the path of its FILE. After an unpack into a folder, the media
-// resolve against that folder, as next to a `.ged`.
+// It is one zip with the dataset as `gedcom.ged` and every local file that it
+// names. Each entry is at the path of its FILE. After an unpack into a folder,
+// the media resolve against that folder, as next to a `.ged`.
 
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';

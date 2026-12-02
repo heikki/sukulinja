@@ -2,9 +2,6 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// The list styles of a tab of the corner panel, in the shadow root of the
-// slotted element.
-//
 // - Rows scroll between the tabs of the panel and the actions of the list. Each
 //   row is a button with its text and its target.
 // - A note shows when the list is empty.

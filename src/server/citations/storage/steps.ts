@@ -9,7 +9,6 @@ import type {
   VolumeOnDisk
 } from '@/common/types';
 
-// The state of the Offload folder: not set, set and attached, or set and away.
 export type FolderState = 'none' | 'attached' | 'away';
 
 interface Has {
@@ -29,10 +28,10 @@ function bringingBack(folder: FolderState): StorageSteps['move'] {
   return folder === 'attached' ? 'bringBack' : 'start';
 }
 
-// The download step. A download in progress can stop. A Volume with no scans
-// has no step. An Offloaded Volume comes back first. Other Volumes download
-// until they are whole. But when Astia scanned the Volume again, the only next
-// step is a switch to the new filming.
+// A download in progress can stop. A Volume with no scans has no step. An
+// Offloaded Volume comes back first. Other Volumes download until they are
+// whole. But when Astia scanned the Volume again, the only next step is a
+// switch to the new filming.
 function downloadStep(
   { digitized, onDisk, download, offloaded }: Has,
   folder: FolderState

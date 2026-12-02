@@ -6,11 +6,10 @@ import type { VolumeOpen } from '../volumes/picker';
 
 import '../volumes/picker';
 
-// Another Volume for the Scan viewer, from the Volume picker. It opens on the
-// parish and series of the shown Volume, with the Volumes that the reference of
-// its source fits on top. An opened Volume shows, without a change to the Link
-// of the source. In both cases, it sends `close`. With no shown Volume, it
-// opens on the parish of `archive`.
+// It opens on the parish and series of the shown Volume, with the Volumes that
+// the reference of its source fits on top. An opened Volume shows, without a
+// change to the Link of the source. In both cases, it sends `close`. With no
+// shown Volume, it opens on the parish of `archive`.
 export function renderVolumeChange(
   viewer: Viewer,
   close: () => void,

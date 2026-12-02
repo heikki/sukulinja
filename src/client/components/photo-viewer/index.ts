@@ -20,7 +20,6 @@ import './edit';
 import './layer';
 import './people';
 
-// ←/→ step through the Photos of the open.
 const STEPS: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
 
 function typing(e: KeyboardEvent) {
@@ -143,8 +142,6 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.state.photoViewer.step(by);
   };
 
-  // A pending Tag, a Tag that waits for its removal, a refused Tag, or the
-  // Photo that waits for its delete.
   private get editing() {
     const viewer = this.state.photoViewer;
     return (
@@ -185,7 +182,6 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       ?.openMenu(at, { pending, key: on?.dataset.key ?? null });
   };
 
-  // "Photo 2 of 3", in the Photos of the step.
   private heading(photo: PhotoRow) {
     const photos = this.state.photoViewer.among();
     const at = photos.findIndex((p) => p.id === photo.id);

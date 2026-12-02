@@ -1,8 +1,3 @@
-// The operations on the Citations of a dataset. They cover the Links of a
-// person, a Conversion or a Discard on a reference, and the Entries. They also
-// cover the text of a Citation, the Facts that it supports, and the Volumes and
-// archives of the Citations.
-
 import { isClaudeModel } from '@/common/assistant-choices';
 import type { ClaudeModel } from '@/common/assistant-choices';
 import type {
@@ -40,7 +35,6 @@ import {
   optionalString
 } from './read';
 
-// One page, or the two consecutive pages of a spread.
 function isPages(value: unknown): value is number[] {
   if (!Array.isArray(value) || !value.every(isId)) return false;
   return (
@@ -79,16 +73,14 @@ function boxAtOf(value: unknown): BoxAt | null {
 }
 
 export const CITATION_OPERATIONS = {
-  // The church-book references of a person. The server sends one line when the
-  // Links of each reference resolve.
+  // The server sends one line when the Links of each reference resolve.
   personLinks: streams<{ personId: number }, CitationLinks>(
     'Links',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
-  // Saves a Conversion. The answer is the Links of the reference, resolved
-  // again.
+  // The answer is the Links of the reference, resolved again.
   convert: answers<{ citationId: number; at: ConversionTarget }, CitationLinks>(
     'Placing the entry',
     '{ citationId, at: { volumeId, image, box } }',
@@ -100,8 +92,8 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Removes the Box of the reference at `at`. The Box is from a Conversion or a
-  // Match. The answer is the Links of the reference, resolved again.
+  // The Box is from a Conversion or a Match. The answer is the Links of the
+  // reference, resolved again.
   discard: answers<{ citationId: number; at: BoxAt }, CitationLinks>(
     'Discard',
     '{ citationId, at: { volumeId, image } }',
@@ -159,7 +151,6 @@ export const CITATION_OPERATIONS = {
     }
   ),
 
-  // Deletes an Entry with all its Citations.
   deleteEntry: answers<{ entryId: number }, undefined>(
     'Deleting',
     '{ entryId }',
@@ -173,8 +164,7 @@ export const CITATION_OPERATIONS = {
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
 
-  // Makes a Citation support a Fact of its person, or stops the support (`on`
-  // false). The answer is the changed Citation.
+  // The answer is the changed Citation.
   support: answers<
     { citationId: number; factId: number; on: boolean },
     CitationRow
@@ -242,15 +232,12 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // The Volumes that can hold the reference.
   volumeChoices: answers<{ citationId: number }, VolumeChoices>(
     'the Volumes',
     '{ citationId }',
     ({ citationId }) => (isId(citationId) ? { citationId } : null)
   ),
 
-  // The people of the dataset that cite a Volume, at the locations that their
-  // Links give.
   volumeCitations: answers<{ volumeId: string }, VolumeCitation[]>(
     "the Volume's citations",
     '{ volumeId }',
@@ -268,10 +255,9 @@ export const CITATION_OPERATIONS = {
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
   ),
 
-  // Sets the pages on an Image of the Volume by hand. `volume` is the label of
-  // the Volume. The operation saves a hand Page pin of `pages`: one page, or
-  // the two consecutive pages of a spread. Null removes that pin. The answer is
-  // the pages after the change.
+  // `volume` is the label of the Volume. The operation saves a hand Page pin of
+  // `pages`: one page, or the two consecutive pages of a spread. Null removes
+  // that pin. The answer is the pages after the change.
   setImagePage: answers<
     {
       volumeId: string;
@@ -302,9 +288,8 @@ export const CITATION_OPERATIONS = {
       isName(volumeId) && isName(volume) ? { volumeId, volume } : null
   ),
 
-  // Marks the page numbers of the Volume as checked, or as none. The mark locks
-  // them. Null removes the mark. The answer tells what is known of the
-  // numbering after the change. The operation does not ask Astia.
+  // The mark locks them. Null removes the mark. The answer tells what is known
+  // of the numbering after the change. The operation does not ask Astia.
   markPages: answers<
     { volumeId: string; volume: string; as: PageMark | null },
     PageNumbering
@@ -319,28 +304,24 @@ export const CITATION_OPERATIONS = {
         : null
   ),
 
-  // The archives that hold the church books of the dataset. The most cited
-  // archive is first.
+  // The most cited archive is first.
   archives: asksNothing<ChurchBookArchive[]>('the church books'),
 
-  // The number of Citations of the dataset that link into each Volume of a
-  // parish archive, by Volume id. A Volume with no Citations is not in the
-  // answer.
+  // A Volume with no Citations is not in the answer.
   archiveCitations: answers<{ archiveId: string }, Record<string, number>>(
     "the parish's citations",
     '{ archiveId }',
     ({ archiveId }) => (isName(archiveId) ? { archiveId } : null)
   ),
 
-  // The Astia data about a Volume in one answer: its Images and its archive.
   volume: answers<{ volumeId: string }, VolumeContents>(
     'the Volume',
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),
 
-  // Switches the Volume to the new Astia filming. `volume` is the label of the
-  // Volume. The answer is the viewer URLs of its Images.
+  // `volume` is the label of the Volume. The answer is the viewer URLs of its
+  // Images.
   switchFilming: answers<{ volumeId: string; volume: string }, string[]>(
     'Switching',
     '{ volumeId, volume }',

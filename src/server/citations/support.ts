@@ -21,7 +21,6 @@ import { factWords } from '@/common/facts';
 
 import type { NewChange } from '../changes/changes';
 
-// A Fact as a Change names it.
 export interface SupportedFact {
   id: number;
   tag: string;
@@ -32,7 +31,6 @@ export interface SupportedFact {
   value: string | null;
 }
 
-// The owner of a Fact, or of a Fact before a person adds it.
 export interface FactScope {
   scope: 'person' | 'family';
   id: number;
@@ -41,11 +39,10 @@ export interface FactScope {
 export const NOT_OWNERS =
   "An entry's source supports only the facts of whom the entry is about: a baptism's child, a marriage's couple, a burial's or household line's one person.";
 
-// An SQL condition that is true when Citation `c` can support a Fact of the
-// scope that `t` and `s` give. The query joins the Entry `e`, if any. The
-// Citation of a person can support the Facts of the person, or of a family
-// where they are a spouse. The Citation of a family can support the Facts of
-// the family. The Citation of an Entry can support only the Facts of its owner.
+// The query joins the Entry `e`, if any. The Citation of a person can support
+// the Facts of the person, or of a family where they are a spouse. The Citation
+// of a family can support the Facts of the family. The Citation of an Entry can
+// support only the Facts of its owner.
 function maySupport(t: string, s: string) {
   const own = `(c.scope_type = 'person' AND ${t} = 'person' AND ${s} = c.scope_id)`;
   function spouse(also = '') {
@@ -69,7 +66,6 @@ function maySupport(t: string, s: string) {
   )`;
 }
 
-// The Citation as `maySupport` reads it.
 const CITATION = 'citations c LEFT JOIN entries e ON e.id = c.entry_id';
 
 // Finds support that the rule does not allow: a Citation of an Entry that
@@ -89,8 +85,7 @@ export function unownedSupport(db: Database) {
     .all();
 }
 
-// Removes support that the rule does not allow, and writes no Change. The
-// import makes such support when it folds the copy of a citation into a
+// The import makes such support when it folds the copy of a citation into a
 // Citation of an Entry of another owner, after it gathers the Entries.
 export function dropUnownedSupport(db: Database) {
   const remove = db.prepare(
@@ -121,7 +116,6 @@ export function leaveFamilySupport(
 export function openSupport(db: Database) {
   const FACT = `f.id, f.tag, f.type, f.date_text AS date, f.place,
        f.address, f.value`;
-  // The Fact, when the Citation can support it (`maySupport`).
   const ownFact = db.prepare<SupportedFact, [number, number]>(
     `SELECT ${FACT} FROM ${CITATION} JOIN facts f ON f.id = ?2
      WHERE c.id = ?1 AND ${maySupport('f.scope_type', 'f.scope_id')}`
@@ -132,7 +126,6 @@ export function openSupport(db: Database) {
     `SELECT ${FACT} FROM fact_citations fc JOIN facts f ON f.id = fc.fact_id
      WHERE fc.citation_id = ?1 AND fc.fact_id = ?2`
   );
-  // True when the Citation can support a Fact of the scope.
   const mayOf = db.prepare<{ n: number }, [number, string, number]>(
     `SELECT 1 AS n FROM ${CITATION}
      WHERE c.id = ?1 AND ${maySupport('?2', '?3')}`
@@ -157,13 +150,10 @@ export function openSupport(db: Database) {
       return ownFact.get(citationId, factId);
     },
 
-    // The Fact, when the Citation supports it, allowed or not.
     supportedFact(citationId: number, factId: number) {
       return supportedFact.get(citationId, factId);
     },
 
-    // True when the Citation can support a Fact of the scope, for a Fact before
-    // its add.
     mayOf(citationId: number, of: FactScope) {
       return mayOf.get(citationId, of.scope, of.id) !== null;
     },
@@ -186,8 +176,7 @@ export function openSupport(db: Database) {
   };
 }
 
-// Makes the Citation of a person support their Facts, or stops it. Each change
-// is a Change on the Citation.
+// Each change is a Change on the Citation.
 export function createSupport(
   db: Database,
   changed: (change: NewChange) => void
@@ -200,10 +189,10 @@ export function createSupport(
     'SELECT id FROM facts WHERE id = ?'
   );
 
-  // The Fact for the new support, or for the stop. The app can always stop a
-  // support. The result is false when the Citation is not of a person, or the
-  // Fact is not of the person or their marriages, or the Fact does not exist.
-  // The function refuses a Citation of an Entry and a Fact of another owner.
+  // The app can always stop a support. The result is false when the Citation is
+  // not of a person, or the Fact is not of the person or their marriages, or
+  // the Fact does not exist. The function refuses a Citation of an Entry and a
+  // Fact of another owner.
   function factToSet(citationId: number, factId: number, on: boolean) {
     if (isPersons.get(citationId) === null) return false;
     const fact =
@@ -216,8 +205,8 @@ export function createSupport(
       : false;
   }
 
-  // Makes the Citation support the Fact, or stops it. The result is true on
-  // success. It is false or a refusal, as `factToSet` gives.
+  // The result is true on success. It is false or a refusal, as `factToSet`
+  // gives.
   function set(
     citationId: number,
     factId: number,
@@ -242,9 +231,7 @@ export function createSupport(
     return true;
   }
 
-  // The reason that the Citation of an Entry cannot support a Fact of the scope
-  // after its add. The result is null when it can, or when the Citation cites
-  // no Entry.
+  // The result is null when it can, or when the Citation cites no Entry.
   function refusal(citationId: number, of: FactScope) {
     if (!support.ofEntry(citationId)) return null;
     return support.mayOf(citationId, of) ? null : NOT_OWNERS;

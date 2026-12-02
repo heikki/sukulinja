@@ -1,7 +1,6 @@
-// The checks for every Citation of an Image of a Volume. Is the Volume in the
-// church books of the tree? Did Astia scan it again? Which file does the Image
-// have? Is the Box on the Image? Does this computer keep the Image of an
-// offloaded Volume?
+// Is the Volume in the church books of the tree? Did Astia scan it again? Which
+// file does the Image have? Is the Box on the Image? Does this computer keep
+// the Image of an offloaded Volume?
 
 import type { Box, Years } from '@/common/types';
 
@@ -40,8 +39,8 @@ export const OFF_IMAGE =
 export const OFFLOADED =
   'The volume is offloaded: only its cited images can be cited.';
 
-// True when this computer keeps the Image. It keeps every Image of a Volume
-// that is not offloaded, and the kept Images of an offloaded Volume.
+// It keeps every Image of a Volume that is not offloaded, and the kept Images
+// of an offloaded Volume.
 export type ImageKept = (at: ImageRef) => Promise<boolean>;
 
 function everyKept() {
@@ -77,9 +76,8 @@ function fileOf(
   return { fileId };
 }
 
-// The Images of the given Astia, in the archives of the parishes. `sizeOf`
-// finds a Box past the edges of its Image. `kept` finds an Image that an
-// offloaded Volume does not keep. Without them, these checks always pass.
+// `sizeOf` finds a Box past the edges of its Image. `kept` finds an Image that
+// an offloaded Volume does not keep. Without them, these checks always pass.
 export function openImages({
   astia,
   parishes,
@@ -92,14 +90,11 @@ export function openImages({
   kept?: ImageKept;
 }) {
   return {
-    // The parish archives of the church books of a dataset, in order.
     archivesOf: openDatasetArchives(astia, parishes),
 
-    // The archive of every parish, cited or not. An entry can be cited from
-    // these.
+    // An entry can be cited from these.
     parishArchives: () => parishes.archives(),
 
-    // The Astia viewer URL for each Image of the Volume, in order.
     async urlsOf(volumeId: string) {
       return await viewerUrls(astia, volumeId);
     },
@@ -125,14 +120,12 @@ export function openImages({
 
     sizeOf,
 
-    // The Astia title of the archive, or null when Astia does not give it.
     async titleOf(archiveId: string) {
       return await astia.archiveTitle(archiveId);
     },
 
-    // The title of the archive that holds the Volume, as a Link names it. The
-    // function looks among the `archives`. The result is null when none holds
-    // it, or when Astia does not answer.
+    // The function looks among the `archives`. The result is null when none
+    // holds it, or when Astia does not answer.
     async archiveTitleOf(volumeId: string, archives: string[]) {
       try {
         const archive = await archiveAmong(astia, volumeId, archives);
@@ -143,11 +136,10 @@ export function openImages({
       }
     },
 
-    // The place and the years of the Volume. The place is the parish of the
-    // archive that holds it, by the first name of the parish ("Juva"). The
-    // years come from its label. The function looks among the `archives`. Each
-    // value is null when no archive holds it, the label has no years, or Astia
-    // does not answer.
+    // The place is the parish of the archive that holds it, by the first name
+    // of the parish ("Juva"). The years come from its label. The function looks
+    // among the `archives`. Each value is null when no archive holds it, the
+    // label has no years, or Astia does not answer.
     async volumeWhere(
       volumeId: string,
       archives: string[]

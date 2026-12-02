@@ -72,9 +72,9 @@ function recordPinsOf(linked: ReturnType<RecordLinks['linked']>) {
   return out;
 }
 
-// The Volume facts with the Conversions on top. Each Conversion on an Image
-// becomes a Record pin, which extends the Record range of its Volume. The
-// reference of each linked citation becomes a Reference pin.
+// Each Conversion on an Image becomes a Record pin, which extends the Record
+// range of its Volume. The reference of each linked citation becomes a
+// Reference pin.
 function withRecordLinks(volumes: Pins['volumes'], links: RecordLinks): Pins {
   const linked = links.linked();
   const out = { ...volumes };
@@ -109,14 +109,12 @@ interface PixelMatch {
   box: Box;
 }
 
-// Opens the pins of a dataset: the Volume facts of the data folder, and the
-// Conversions of the dataset.
 export function openPins(facts: VolumeFacts, links: RecordLinks) {
   // The stamp changes when the local file or the Conversions change.
   async function stamp() {
     return `${await facts.stamp()}/${links.stamp()}`;
   }
-  // The last snapshot. The module reads it again only after the stamp changes.
+  // The module reads it again only after the stamp changes.
   let last: { stamp: string; pins: Promise<Pins> } | null = null;
 
   return {
@@ -142,9 +140,8 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
 
     stamp,
 
-    // The Conversions of the dataset in the form of their pins. A reference
-    // with a Record number gives a Record pin. A reference with no Record
-    // number gives a Reference pin.
+    // A reference with a Record number gives a Record pin. A reference with no
+    // Record number gives a Reference pin.
     linkedPins(): LocalPins {
       const linked = links.linked();
       const volumes: Pins['volumes'] = {};
@@ -163,12 +160,11 @@ export function openPins(facts: VolumeFacts, links: RecordLinks) {
       return { volumes, references };
     },
 
-    // Saves a Conversion: the entry of the record of the reference is at the
-    // Box on the Image. `volume` is the label of the Volume. `linked` is true
-    // when the reference links that Volume by its cited Book. A cited page in a
-    // Volume that the reference already links also becomes a Page pin. That pin
-    // also moves the other references of the Volume near it. The result tells
-    // what the function did.
+    // `volume` is the label of the Volume. `linked` is true when the reference
+    // links that Volume by its cited Book. A cited page in a Volume that the
+    // reference already links also becomes a Page pin. That pin also moves the
+    // other references of the Volume near it. The result tells what the
+    // function did.
     async recordConversion(
       ref: ChurchBookRef,
       target: ConversionTarget,

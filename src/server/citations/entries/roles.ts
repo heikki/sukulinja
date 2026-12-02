@@ -10,7 +10,6 @@ import type { Database } from 'bun:sqlite';
 const UNPLACED = `c.entry_id = $entry AND c.scope_type = 'person'
   AND (c.role IS NULL OR c.role NOT IN ('CHIL', 'FATH', 'MOTH'))`;
 
-// Another person that cites the Entry.
 const IN_ENTRY = `SELECT o.scope_id FROM citations o
   WHERE o.entry_id = $entry AND o.scope_type = 'person' AND o.id <> c.id`;
 

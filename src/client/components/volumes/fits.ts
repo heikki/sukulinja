@@ -1,6 +1,3 @@
-// The "Fits" lines of the Volume picker: each Expected entry of the Selected
-// person in words, and the Volumes that it fits.
-
 import type { BookSuggestion, LifeStage } from '@/common/types';
 
 import { yearsText } from './helpers';
@@ -19,8 +16,7 @@ export interface FitLine {
   // last year of a Fact.
   why: string;
   suggestion: BookSuggestion;
-  // The reason for no fit: the places of the search, or no known parish for the
-  // places of the person. It is null when a Volume fits.
+  // It is null when a Volume fits.
   none: string | null;
 }
 

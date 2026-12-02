@@ -42,8 +42,6 @@ function notAllowed() {
   return new Response('method not allowed', { status: 405 });
 }
 
-// The content of an upload, by its extension: a GEDZIP, or the text of a
-// GEDCOM.
 async function importSource(file: File) {
   if (/\.gdz$/iu.test(file.name)) return { gedzip: await file.bytes() };
   if (/\.ged(?:com)?$/iu.test(file.name)) return { gedcom: await file.text() };
@@ -98,9 +96,8 @@ async function readNew(req: Request) {
 type Upload = Exclude<Awaited<ReturnType<typeof readUpload>>, string>;
 
 interface LifecycleOptions {
-  // The folder for exports. By default, it is the Downloads folder of the user.
+  // By default, it is the Downloads folder of the user.
   exportDir?: string;
-  // Gets a Change for each saved import, into the new dataset.
   changed?: (slug: string, change: NewChange) => void;
 }
 
@@ -158,7 +155,6 @@ export function lifecycleRoutes(
     return handleImport(upload);
   }
 
-  // Makes a new dataset with its first person, and a Change on that person.
   async function handleCreate(req: Request) {
     const read = await readNew(req);
     if (typeof read === 'string') return new Response(read, { status: 400 });
@@ -176,7 +172,6 @@ export function lifecycleRoutes(
     return Response.json(info, { status: 201 });
   }
 
-  // A verb on one dataset: delete or export.
   async function onDataset(slug: string, verb: string | undefined) {
     if (verb === undefined) {
       return (await registry.delete(slug))

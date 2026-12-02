@@ -1,5 +1,4 @@
-// The rows of Settings: a muted label, then a small choice as buttons side by
-// side. The chosen button is raised. A hint can go under a choice.
+// The chosen button is raised. A hint can go under a choice.
 
 import { css, html } from 'lit';
 
@@ -53,8 +52,7 @@ export interface Choice<T> {
   label: string;
 }
 
-// The choices with `current` raised, as a group with the `name` of its row. A
-// pick calls `pick` with the choice.
+// A pick calls `pick` with the choice.
 export function segmented<T>(
   name: string,
   choices: ReadonlyArray<Choice<T>>,

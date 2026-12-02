@@ -38,12 +38,11 @@ export interface Region {
 
 export interface Scan {
   bytes: Uint8Array;
-  // The scaled size. The coordinates of the model refer to this size.
+  // The coordinates of the model refer to this size.
   width: number;
   height: number;
 }
 
-// Scales the image `input`, or its `region`, for the request.
 export async function fitted(
   input: Uint8Array | string,
   region: Region | null
@@ -74,8 +73,7 @@ export async function fitted(
   return { bytes, ...scaled };
 }
 
-// Loads Images through Storage, one at a time. It loads a whole Image or a
-// region of an Image.
+// It loads a whole Image or a region of an Image.
 export function pacedImages(images: Pick<StorageImages, 'image' | 'isCached'>) {
   let queue: Promise<unknown> = Promise.resolve();
   // Resolves when the next fetch from Astia can start.

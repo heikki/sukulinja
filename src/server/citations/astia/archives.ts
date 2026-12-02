@@ -1,5 +1,4 @@
-// Finds the Astia archive that holds a Volume. The archive tells the parish of
-// the Volume.
+// The archive tells the parish of the Volume.
 
 import { AstiaError } from './astia';
 import type { Astia } from './astia';

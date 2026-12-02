@@ -37,8 +37,7 @@ function deletable(
   return people.persons.size > 1 && !deleteCuts(people.families, personId);
 }
 
-// The menu of a card, after a right-click: its location in the canvas and its
-// person. It draws at `pos` in the chart.
+// It draws at `pos` in the chart.
 export interface CardMenu {
   at: Point;
   personId: number;
@@ -87,8 +86,7 @@ class CardMenuElement extends SignalWatcher(LitElement) {
   @state() private moving: Moving | null = null;
   @state() private deleting = false;
   @state() private copying = false;
-  // The removal from a family, after the pick. A refusal shows its reason in
-  // place of the menu.
+  // A refusal shows its reason in place of the menu.
   @state() private unlinking: { refused: string | null } | null = null;
 
   override willUpdate(changed: Map<string, unknown>) {
@@ -136,7 +134,7 @@ class CardMenuElement extends SignalWatcher(LitElement) {
       {
         label: 'Add reminder…',
         run: () => {
-          // A Reminder on only the person. The Reminders list holds its form.
+          // The Reminders list holds its form.
           this.state.reminders.draft({
             person: { personId: menu.personId, header: name },
             image: null

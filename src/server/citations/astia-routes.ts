@@ -20,8 +20,6 @@ import type { StorageImages } from './storage';
 const ASTIA_RE =
   /^\/astia\/volumes\/(?<volumeId>\d+)\/(?:images(?:\/(?<n>\d+))?|(?<rescan>rescan))$/u;
 
-// The data of the shared routes: Astia, the Images that Storage keeps, and the
-// pins of all datasets on them.
 interface Shared {
   astia: Astia;
   images: StorageImages;
@@ -78,8 +76,6 @@ async function handleAstiaImage(
   });
 }
 
-// Routes for an Astia Volume: the Astia viewer URLs of its Images in order, one
-// Image, or the new Astia scan of the Volume.
 async function routeAstia(shared: Shared, req: Request, pathname: string) {
   const m = ASTIA_RE.exec(pathname);
   if (m === null) return null;
@@ -99,7 +95,6 @@ async function routeAstia(shared: Shared, req: Request, pathname: string) {
       });
 }
 
-// Answers a shared route. The result is null for any other path.
 export async function routeShared(
   shared: Shared,
   req: Request,

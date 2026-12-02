@@ -1,5 +1,3 @@
-// Every operation on a dataset (operation.ts), by name.
-
 import { ASSISTANT_OPERATIONS } from './assistant';
 import { BOOK_OPERATIONS } from './books';
 import { CHANGE_OPERATIONS } from './changes';

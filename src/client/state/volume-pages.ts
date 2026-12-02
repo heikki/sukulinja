@@ -40,18 +40,15 @@ export function volumePagesOf(
   });
 
   return {
-    // The pages on the shown Image: read there, counted from the pins around
-    // it, or from the book numbering when there are no pins. It is null until
-    // known.
+    // It is null until known.
     here: here as Readable<ImagePages | null>,
-    // The sure pages on the shown Image, for the start of an Entry. It is empty
-    // when the pages are only counted or read by vision.
+    // It is empty when the pages are only counted or read by vision.
     sure: sure as Readable<number[]>,
     // True when an Image has read or set pages. Then a locate of the estimates
     // of the Volume needs no survey first.
     numbered: numbered as Readable<boolean>,
     pinned: pinned as Readable<number>,
-    // The number of Images with pages set by hand. A page survey removes them.
+    // A page survey removes them.
     byHand: byHand as Readable<number>,
     // True when the page numbers of the Volume are marked as checked or as
     // none. Then they are locked, and nothing here changes them.
@@ -63,8 +60,7 @@ export function volumePagesOf(
       );
       if (got !== undefined) pages.set(got);
     },
-    // Sets the pages of the shown Image by hand: the two pages of a spread or
-    // one page. Null removes them. It throws ApiError for a refusal.
+    // Null removes them. It throws ApiError for a refusal.
     setHere: async (set: number[] | null) => {
       const v = shown.volume.get();
       if (v === null) return;

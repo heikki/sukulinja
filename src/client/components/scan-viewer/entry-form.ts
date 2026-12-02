@@ -43,8 +43,7 @@ function changeButton(what: string, onPress: (e: MouseEvent) => void) {
   </button>`;
 }
 
-// A request to the viewer: pick a person for the Role, or with no Role for an
-// Entry with no Roles. The pick opens at the press location in the window.
+// The pick opens at the press location in the window.
 export interface ChooseDetail {
   role: string | null;
   at: { x: number; y: number };
@@ -182,7 +181,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return this.state.viewer;
   }
 
-  // The pending Entry of the current draw. Each render sets it at its start.
+  // Each render sets it at its start.
   private shown!: PendingCite;
 
   override connectedCallback() {
@@ -192,7 +191,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // Their name from the tree. For a new person, the typed name.
   private nameOf(personId: number) {
     const fresh = this.shown.newcomers.find((n) => n.personId === personId);
     if (fresh !== undefined) {
@@ -230,9 +228,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return lock === 'owner' || saved.event !== null;
   }
 
-  // The saved person of the owner Role (null: the one person of a burial or
-  // household line). It shows as saved while it is locked. It is undefined for
-  // none.
+  // It shows as saved while it is locked. It is undefined for none.
   private lockedOwner(role: string | null) {
     const saved = this.saved();
     if (saved === null || !this.locked('owner')) return undefined;
@@ -240,9 +236,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return roles.find((r) => r.role === role)?.personId;
   }
 
-  // Unlocks the owner for a change. The person picker opens for the Role. For a
-  // one-person entry, the person shows with a remove button, and stays until
-  // the removal.
+  // The person picker opens for the Role. For a one-person entry, the person
+  // shows with a remove button, and stays until the removal.
   private changeOwner(e: MouseEvent, role: string | null) {
     this.viewer.entryForm.unlock('owner');
     if (role !== null) this.choose(e, role);
@@ -334,9 +329,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // A baptism: its child, with a choice or a removal. Then the parents of the
-  // child in the tree: each with a remove button (`drop`), or an add button
-  // with a pick over the scan (`choose`).
   private renderBaptism() {
     const child = this.shown.people.find((p) => p.role === 'CHIL');
     return html`<div class="row">
@@ -398,8 +390,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       <span></span>`;
   }
 
-  // Its one person, or a button for a choice. An Entry from before this rule,
-  // with more people, shows all of them.
+  // An Entry from before this rule, with more people, shows all of them.
   private renderOnePerson() {
     const { people } = this.shown;
     if (people.length > 0) {
@@ -448,8 +439,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The heading names the action of Save. A reference with its Box already on
-  // this Image gets an edit. A Box from Vision Match gets a confirm.
+  // A reference with its Box already on this Image gets an edit. A Box from
+  // Vision Match gets a confirm.
   private heading(kind: 'place' | 'new' | 'edit') {
     if (kind === 'new') return 'New entry';
     if (kind === 'edit') return 'Edit entry';
@@ -461,9 +452,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return link.certainty === 'match' ? 'Confirm match' : 'Edit entry';
   }
 
-  // Its text, the Transcription, to read and change. It has the height of its
-  // text, with at least four rows. Its lines do not wrap, and scroll to the
-  // side.
+  // It has the height of its text, with at least four rows. Its lines do not
+  // wrap, and scroll to the side.
   private renderText(text: string) {
     return html`<label class="text">
       <span class="role">Text</span>

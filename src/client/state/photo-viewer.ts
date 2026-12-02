@@ -7,7 +7,6 @@ import type { Box, PhotoRow } from '@/common/types';
 import type { Photos } from './photos';
 import type { Readable, Selected } from './selected';
 
-// A Tag during placement: its person, and its current Box during the drag.
 // `moving` is true for an edit of their Tag, not a new Tag.
 export interface PendingTag {
   personId: number;
@@ -15,9 +14,8 @@ export interface PendingTag {
   moving: boolean;
 }
 
-// The origin of an open Photo, which sets the Photos for the steps. From the
-// panel, the steps go through the Photos of the Selected person. From the
-// Photos view, they go through all Photos.
+// From the panel, the steps go through the Photos of the Selected person. From
+// the Photos view, they go through all Photos.
 export type PhotosFrom = 'person' | 'all';
 
 // The view of the Photo viewer: a Photo of the Selected person, or any Photo
@@ -33,31 +31,24 @@ export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
   among: () => PhotoRow[];
-  // Moves to the Photo before or after. It does nothing while a Tag is pending
-  // or waits for its removal.
+  // It does nothing while a Tag is pending or waits for its removal.
   step: (by: 1 | -1) => void;
   close: () => void;
   selected: (id: number) => void;
 
   pending: Readable<PendingTag | null>;
-  // The person of the Tag that waits for its removal, until a confirm or
-  // cancel.
   removing: Readable<number | null>;
-  // True while the shown Photo waits for its delete, until a confirm or cancel.
   deleting: Readable<boolean>;
   tagFor: (personId: number, box: Box) => void;
   edit: (personId: number) => void;
   setBox: (box: Box) => void;
   untag: (personId: number) => void;
-  // Asks for the delete of the shown Photo. It does nothing while a Tag is
-  // pending.
+  // It does nothing while a Tag is pending.
   askDelete: () => void;
   cancel: () => void;
-  // Saves the pending Tag, removes the requested Tag, or deletes the Photo. It
-  // throws ApiError for a refusal.
+  // It throws ApiError for a refusal.
   save: () => Promise<void>;
   choosePortrait: (personId: number) => Promise<void>;
-  // The reason for the refusal of the portrait choice, until the next action.
   refused: Readable<string | null>;
 }
 
@@ -109,13 +100,11 @@ export function openPhotoViewer(
     photos.refresh();
   }
 
-  // Shows the Photo after the save, if it is still the shown Photo.
   function saved(photo: PhotoRow, personId: number) {
     if (opened.get()?.id === photo.id) show(photo);
     reread([personId]);
   }
 
-  // Deletes the Photo and shows the next Photo in its place.
   async function remove(photo: PhotoRow) {
     const list = among();
     const at = list.findIndex((p) => p.id === photo.id);

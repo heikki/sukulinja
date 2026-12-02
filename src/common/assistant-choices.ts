@@ -1,6 +1,4 @@
-// The choices for the assistant in Settings: the Claude model, the length of
-// the answers, and whether people that can be alive go to the model. Each
-// question carries all three choices.
+// Each question carries all three choices.
 
 export const CLAUDE_MODELS = [
   { id: 'claude-haiku-5-5', label: 'Haiku 5.5' },

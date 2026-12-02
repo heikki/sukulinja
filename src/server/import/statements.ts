@@ -1,14 +1,9 @@
-// The statements that an import uses to write the database of a dataset.
-
 import type { Database } from 'bun:sqlite';
 
-// The owner of a Fact, a Citation or a Media link of a GEDCOM record.
 export type Scope = 'person' | 'family';
 
 type Value = string | number | null;
 
-// The values of a row as an insert binds them: one for each column, by its
-// name.
 type Bindings<C extends string> = { [K in C as `$${K}`]: Value };
 
 // An insert that names each column one time. The name of the column binds its

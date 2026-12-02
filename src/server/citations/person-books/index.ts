@@ -1,8 +1,3 @@
-// The church books that should hold a person: their Expected entries, each with
-// the fitting Volumes of the parishes of the install. The Church books view
-// offers these first for the Selected person. A search for an Entry that the
-// tree does not have would look here.
-
 import type {
   BookSuggestion,
   CitationRow,
@@ -18,8 +13,6 @@ import type { WhereToLook } from './fits';
 
 export { expectedEntries } from './expected';
 
-// The data of a person that finds the books: their Facts, and the parishes that
-// their sources cite.
 export interface PersonLife {
   facts: FactRow[];
   citations: Array<Pick<CitationRow, 'cited'>>;
@@ -38,7 +31,6 @@ export function openPersonBooks({
   astia: Astia;
   parishes: Parishes;
 }) {
-  // The archives that the places name, each one time, in their order.
   function archivesOfPlaces(places: string[]) {
     const found = places
       .flatMap(spellingsOf)
@@ -47,8 +39,7 @@ export function openPersonBooks({
     return [...new Set(found)];
   }
 
-  // The first spelling of the parish name. The result is null for a parish with
-  // no spelling.
+  // The result is null for a parish with no spelling.
   function parishName(archiveId: string) {
     return (
       parishes.all().find((p) => p.archiveId === archiveId)?.spellings[0] ??
@@ -56,8 +47,7 @@ export function openPersonBooks({
     );
   }
 
-  // The parishes of the person, from the places of their Facts and the parishes
-  // of their sources. The most named parish comes first.
+  // The most named parish comes first.
   function personArchives({ facts, citations }: PersonLife) {
     return parishes.ranked([
       ...facts.flatMap((f) => (f.place === null ? [] : spellingsOf(f.place))),

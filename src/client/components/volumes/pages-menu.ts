@@ -15,8 +15,7 @@ import '../context-menu';
 import type { Ask } from '../ask';
 import type { MenuItem } from '../context-menu';
 
-// An open menu: its Volume and its open location in the tab. With `ask`, it is
-// the question before a step that removes pages.
+// With `ask`, it is the question before a step that removes pages.
 export interface PagesMenu {
   book: VolumesRow;
   at: Point;
@@ -25,10 +24,9 @@ export interface PagesMenu {
 
 export interface PagesActions {
   mark: (book: VolumesRow, as: PageMark | null) => void;
-  // The label of the model of a survey. It is null while the Assistant is off.
+  // It is null while the Assistant is off.
   model: string | null;
-  // Each gets the location of the menu, for a question there. The menu is
-  // closed when they run.
+  // The menu is closed when they run.
   survey: (book: VolumesRow, at: Point) => void;
   clear: (book: VolumesRow, at: Point) => void;
 }
@@ -82,8 +80,6 @@ function images(n: number) {
   return n === 1 ? '1 Image' : `${n} Images`;
 }
 
-// The questions before a survey removes pages set by hand, and before a clear
-// removes every read or set page.
 export function surveyAsk(byHand: number) {
   return `The survey takes away ${byHand === 1 ? 'the page' : `${byHand} pages`} set by hand in this Volume.`;
 }

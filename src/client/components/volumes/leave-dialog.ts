@@ -8,8 +8,6 @@ import type { Ask } from '../ask';
 import { formatBytes } from '../settings/helpers';
 import { volumeCode } from './helpers';
 
-// The question before the removal of all Images of a Volume, from disk and from
-// the offload folder.
 export function renderLeaveDialog({
   book,
   confirm,

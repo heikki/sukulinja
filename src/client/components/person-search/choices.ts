@@ -5,9 +5,8 @@ import { householdsOf } from '../person-panel/family';
 import type { FamilyIndices } from '../person-panel/family';
 import { formatDates, formatName } from '../tree-view/renderer';
 
-// A person that a viewer can pick for the target of its menu: a Citation of an
-// entry or a Tag. The menu names them with their relation and their years,
-// muted next to the name.
+// The menu names them with their relation and their years, muted next to the
+// name.
 export interface PersonChoice {
   personId: number;
   label: string;
@@ -49,7 +48,6 @@ export function familyChoices(
   return choices;
 }
 
-// Everyone that the search can find for a pick: all except `left`.
 export function searchable(persons: Map<number, PersonRow>, left: Set<number>) {
   return new Map([...persons].filter(([id]) => !left.has(id)));
 }

@@ -1,6 +1,3 @@
-// The data of the person panel for one person: their Facts, the Facts of their
-// marriages, their Citations and their Photos.
-
 import type { Database } from 'bun:sqlite';
 
 import type { CitationRow, FactRow, PersonDetails } from '@/common/types';

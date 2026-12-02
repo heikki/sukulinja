@@ -1,8 +1,5 @@
-// The facts of a Volume, for all datasets of a data folder: its Page pins, the
-// mark of its page numbers, and the Record ranges of its film from the
-// MyHeritage references (types.ts). The data folder keeps them (store.ts,
-// files.ts). When an Offload folder is set, it also keeps them beside the
-// Images (archive.ts).
+// The data folder keeps them (store.ts, files.ts). When an Offload folder is
+// set, it also keeps them beside the Images (archive.ts).
 //
 // The page numbers come from the count of the Page pins
 // (common/page-numbering). A 'checked' or 'none' mark locks them, and nothing
@@ -42,17 +39,14 @@ export type {
 
 interface Options {
   astia: Astia;
-  // The copies of the facts of each Volume in the Offload folder. Without this,
-  // only the data folder keeps the facts.
+  // Without this, only the data folder keeps the facts.
   offload?: FolderFacts;
-  // The archives of the parishes of the install. A copy uses them to tell the
-  // archive of its Volume.
+  // A copy uses them to tell the archive of its Volume.
   parishes?: () => string[];
 }
 
-// Opens the Volume facts of the data folder `folder`. The saves use file ids
-// from the lists of `astia`. Each save also copies the facts into the Offload
-// folder.
+// The saves use file ids from the lists of `astia`. Each save also copies the
+// facts into the Offload folder.
 export function openVolumeFacts(folder: string, options: Options) {
   const { astia, offload, parishes = () => [] } = options;
   const store = openStore(folder, {
@@ -110,10 +104,8 @@ export function openVolumeFacts(folder: string, options: Options) {
       return numberingOf(volume?.mark, (volume?.pages.length ?? 0) > 0);
     },
 
-    // The pages on each Image of the Volume, as the estimates count them from
-    // the Page pins. Without pins, the count uses the usual numbering of the
-    // Book. A Volume with the mark 'none' has no pages. `label` is the label of
-    // the Volume.
+    // Without pins, the count uses the usual numbering of the Book. A Volume
+    // with the mark 'none' has no pages. `label` is the label of the Volume.
     async pagesOn(volumeId: string, label: string): Promise<ImagePages[]> {
       const filming = await filmingOf(astia, volumeId);
       const volumes = await store.volumes();
@@ -128,8 +120,7 @@ export function openVolumeFacts(folder: string, options: Options) {
       ).pages();
     },
 
-    // Marks the page numbers of the Volume as checked or none, which locks
-    // them. Null removes the mark.
+    // Null removes the mark.
     mark: async (volumeId: string, as: PageMark | null) => {
       await store.markPages(volumeId, as);
     },

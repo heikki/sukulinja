@@ -21,7 +21,6 @@ export function changeStamp(now = new Date()) {
   };
 }
 
-// Records in the CHAN of the person or family that they changed now.
 export function touchRecord(
   db: Database,
   record: { table: 'persons' | 'families'; id: number },
@@ -34,8 +33,7 @@ export function touchRecord(
   );
 }
 
-// Removes the data of the place of a Fact: its notes. The coordinates are on
-// the row of the Fact.
+// The coordinates are on the row of the Fact.
 export function deletePlaceHeld(db: Database, owner: { fact: number }) {
   db.run("DELETE FROM notes WHERE owner_type = 'place' AND owner_id = ?", [
     owner.fact
@@ -65,7 +63,6 @@ export function deleteHeld(db: Database, owner: { fact: number }) {
 type Holder =
   'person' | 'family' | 'fact' | 'name' | 'citation' | 'note' | 'shared_note';
 
-// Removes the notes on the owner, with their Citations.
 function deleteNotes(db: Database, owner: string, id: number) {
   db.run(
     `DELETE FROM citations WHERE scope_type = 'note' AND scope_id IN
@@ -78,7 +75,6 @@ function deleteNotes(db: Database, owner: string, id: number) {
   ]);
 }
 
-// Removes the media links on the holder, and their notes.
 function deleteMediaLinks(db: Database, scope: Holder, id: number) {
   db.run(
     `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
@@ -91,8 +87,6 @@ function deleteMediaLinks(db: Database, scope: Holder, id: number) {
   ]);
 }
 
-// Removes the Citations on the holder, with their notes and media links,
-// and the Entries they were the last to cite.
 export function deleteCitations(db: Database, scope: Holder, id: number) {
   const ids = db
     .query<{ id: number }, [string, number]>(
@@ -110,7 +104,6 @@ export function deleteCitations(db: Database, scope: Holder, id: number) {
   dropUncitedEntries(db);
 }
 
-// Removes the Facts on the person or family, with all each holds.
 function deleteFacts(db: Database, scope: 'person' | 'family', id: number) {
   const ids = db
     .query<{ id: number }, [string, number]>(
@@ -154,8 +147,7 @@ export function deletePersonHeld(db: Database, id: number) {
   ]);
 }
 
-// Removes a family and all its data: its Facts, Citations, notes and media
-// links, and the places of its members. The members stay.
+// The members stay.
 export function deleteFamily(db: Database, id: number) {
   deleteFacts(db, 'family', id);
   deleteCitations(db, 'family', id);

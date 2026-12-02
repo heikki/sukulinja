@@ -1,5 +1,3 @@
-// The operations that make a new dataset from some people of this dataset.
-
 import type { DatasetInfo } from '@/common/types';
 
 import { answers } from './operation';

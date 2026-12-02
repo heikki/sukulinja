@@ -20,7 +20,6 @@ export const NO_SPEND: Spend = {
   dollars: 0
 };
 
-// The tokens of one answer, as the API counts them.
 export interface Usage {
   input_tokens: number;
   output_tokens: number;
@@ -28,7 +27,6 @@ export interface Usage {
   cache_read_input_tokens?: number | null;
 }
 
-// Adds one more call to `model` to `spend`.
 export function addSpend(spend: Spend, model: string, usage: Usage): Spend {
   const input =
     usage.input_tokens +
@@ -76,7 +74,6 @@ export function openRouterModel(model: string) {
   return `anthropic/${model.replace(/-(?<major>\d+)-(?<minor>\d+)$/, '-$<major>.$<minor>')}`;
 }
 
-// The own name of the model, from the name that OpenRouter or the API served.
 export function claudeModel(served: string) {
   return served.replace(/^anthropic\//, '').replace(/\./g, '-');
 }

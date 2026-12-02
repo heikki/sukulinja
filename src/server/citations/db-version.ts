@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite';
 
-// The version of the dataset. It changes with every write to the dataset, from
-// this connection or from another.
+// It changes with every write to the dataset, from this connection or from
+// another.
 export function datasetVersion(db: Database) {
   const { changes } = db
     .query<{ changes: number }, []>('SELECT total_changes() AS changes')

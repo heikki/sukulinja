@@ -27,8 +27,7 @@ import {
 import type { ClaudeReader, Region, Scan } from './myheritage';
 import type { VolumeFacts } from './volume-facts';
 
-// The vision model `model`, which reads the Images from `image` and tells its
-// spend. It throws a Refusal when the app cannot use it.
+// It throws a Refusal when the app cannot use it.
 export type VisionReaders = (
   model: string,
   image: (at: ImageRef, region?: Region | null) => Promise<Scan>
@@ -63,7 +62,6 @@ function failedWith(err: unknown): never {
   throw new Refusal(502, `Vision Match failed: ${words}`);
 }
 
-// The spend of the search, over every model that it asked.
 function dollarsOf(spend: Record<string, Spend>) {
   return Object.values(spend).reduce<number | null>(
     (sum, s) => (sum === null || s.dollars === null ? null : sum + s.dollars),
@@ -97,14 +95,13 @@ function refusalOf(err: unknown) {
 }
 
 interface Options {
-  // The vision model. Without it, the app refuses.
+  // Without it, the app refuses.
   readers: VisionReaders | undefined;
-  // The Images that it reads. A queue stops the searches from overloading Astia
-  // together.
+  // A queue stops the searches from overloading Astia together.
   image: (at: ImageRef, region?: Region | null) => Promise<Scan>;
   // The folder of the kept readings, so the app asks no question twice.
   readings: string;
-  // The Volume facts of the data folder. A survey saves Page pins in them.
+  // A survey saves Page pins in them.
   facts: Pick<VolumeFacts, 'survey' | 'pagesOn'>;
 }
 

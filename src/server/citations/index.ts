@@ -51,30 +51,23 @@ export { astiaRefused };
 export type { PersonLife } from './person-books';
 
 interface Options {
-  // The Astia client. By default, it uses HTTP and keeps answers in the data
-  // folder.
+  // By default, it uses HTTP and keeps answers in the data folder.
   astia?: Astia;
-  // The parishes with known church books. By default, these are the parishes of
-  // the data folder.
+  // By default, these are the parishes of the data folder.
   parishes?: Parishes;
   // The datasets with Conversions that a new scan of a Volume must keep.
   datasets: () => Promise<Database[]>;
-  // Gets each change that the Citations make to a dataset.
   changed?: (db: Database, change: NewChange) => void;
-  // When true, each opened dataset asks Astia in the background for the data
-  // that its references resolve against. The app sets it, and tests do not.
+  // The app sets it, and tests do not.
   warmUp?: boolean;
-  // The vision model for the Vision Match of the Scan viewer. Without it, the
-  // app refuses a Vision Match.
+  // Without it, the app refuses a Vision Match.
   vision?: VisionReaders;
-  // The pace of church book downloads from Astia. By default, the pace is slow.
+  // By default, the pace is slow.
   downloads?: DownloadOptions;
-  // The folder picker of the app, for the offload folder. It is not set outside
-  // the app.
+  // It is not set outside the app.
   chooseFolder?: () => Promise<string | null>;
 }
 
-// Opens the Citations of the data folder at `root`, for every dataset in it.
 export function openCitations(root: string, options: Options) {
   const astia = options.astia ?? openAstia(join(root, '.astia-cache'));
   const storage = openStorage({
@@ -95,7 +88,7 @@ export function openCitations(root: string, options: Options) {
     kept: async (at) => await storage.images.citable(at)
   });
   const personBooks = openPersonBooks({ astia, parishes });
-  // The Volume facts. The offload folder also keeps them.
+  // The offload folder also keeps them.
   const facts = openVolumeFacts(root, {
     astia,
     offload: storage.folderFacts,
@@ -116,9 +109,7 @@ export function openCitations(root: string, options: Options) {
     facts
   });
 
-  // The pins on the Astia Images: the pins of the data folder and the
-  // Conversions of every dataset. A switch to a new filming leaves out all of
-  // them.
+  // A switch to a new filming leaves out all of them.
   async function kept() {
     return await folder.kept(await options.datasets());
   }
@@ -140,8 +131,7 @@ export function openCitations(root: string, options: Options) {
     return citations;
   }
 
-  // The Images of the Volume that Citations of any dataset link, by number. The
-  // function throws when Astia does not answer.
+  // The function throws when Astia does not answer.
   async function citedImages(volumeId: string) {
     const rows = await Promise.all(
       (await options.datasets()).map(
@@ -154,7 +144,6 @@ export function openCitations(root: string, options: Options) {
     return [...new Set(cited)];
   }
 
-  // The Book list of each dataset, made once for its Database.
   const lists = new WeakMap<Database, BookList>();
   function bookListOf(db: Database) {
     let list = lists.get(db);
@@ -180,8 +169,7 @@ export function openCitations(root: string, options: Options) {
     return list;
   }
 
-  // The Book list of every dataset except `db`. The function leaves out a list
-  // when Astia does not answer for it.
+  // The function leaves out a list when Astia does not answer for it.
   async function listsBesides(db: Database) {
     const others = (await options.datasets()).filter((d) => d !== db);
     const all = await Promise.all(
@@ -215,8 +203,7 @@ export function openCitations(root: string, options: Options) {
     route: async (req: Request, pathname: string) =>
       await routeShared({ astia, images: storage.images, kept }, req, pathname),
 
-    // The Citations of one dataset, resolved against the scans. The module
-    // opens them once for each Database.
+    // The module opens them once for each Database.
     forDataset(db: Database) {
       function changed(change: NewChange) {
         options.changed?.(db, change);
@@ -224,9 +211,8 @@ export function openCitations(root: string, options: Options) {
       const citations = citationsOf(db);
       const bookList = bookListOf(db);
       if (options.warmUp === true) void citations.warmUp();
-      // Switches the Volume to the new Astia filming. `volume` is its label.
-      // Every dataset then sees the new filming, and this dataset records a
-      // Change.
+      // `volume` is its label. Every dataset then sees the new filming, and
+      // this dataset records a Change.
       async function switchTo(volumeId: string, volume: string) {
         const { urls, rescan } = await switchFilming(
           { astia, images: storage.images, kept },
@@ -259,7 +245,6 @@ export function openCitations(root: string, options: Options) {
             vision.locateVolume(citations, { volumeId, volume }, model),
           pages: facts
         }),
-        // The Book list of the dataset. It also adds and removes Volumes.
         bookList,
         // The Volumes view: the Book list, then the lists of the other
         // datasets, then the other Volumes on this computer. Each has its fill
@@ -276,17 +261,14 @@ export function openCitations(root: string, options: Options) {
             pagesOf: async (volumeId) => await facts.numbering(volumeId),
             storage: async () => await storage.volumes.status()
           }),
-        // The church books that the Facts of a person point to. Each Expected
-        // entry has the Volumes that it fits.
+        // Each Expected entry has the Volumes that it fits.
         booksFor: async (life: PersonLife) => await personBooks.booksFor(life),
-        // The Citations of the person, as the panel lists them.
         ofPerson: (personId: number) => citations.ofPerson(personId),
         citationOf: (citationId: number) => citations.ofId(citationId),
         // The reason that the Citation cannot support a Fact of the scope
         // (ADR-0037).
         supportRefusal: (citationId: number, of: FactScope) =>
           citations.supportRefusal(citationId, of),
-        // True when a Re-scan replaced the file of the Image.
         replaced: async (at: {
           volumeId: string;
           image: number;

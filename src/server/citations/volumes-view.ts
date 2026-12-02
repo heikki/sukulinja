@@ -1,8 +1,8 @@
-// The Volumes view as one answer. First comes the Book list of the dataset,
-// then the lists of the other datasets. Then come the other Volumes with data
-// on this computer. Each Volume has its counts of linked Citations in this
-// dataset and in all datasets. It also has its page numbers and the steps of
-// its buttons. The answer also has the fill of Storage.
+// First comes the Book list of the dataset, then the lists of the other
+// datasets. Then come the other Volumes with data on this computer. Each Volume
+// has its counts of linked Citations in this dataset and in all datasets. It
+// also has its page numbers and the steps of its buttons. The answer also has
+// the fill of Storage.
 
 import type {
   ChurchBookVolume,
@@ -17,16 +17,12 @@ import { AstiaError } from './astia/astia';
 import type { HereBook } from './astia/church-books';
 
 interface Sources {
-  // The Book list of the dataset. It throws AstiaError when Astia does not
-  // answer.
+  // It throws AstiaError when Astia does not answer.
   listed: () => Promise<ListedBook[]>;
-  // The Book list of every other dataset. A list is left out when Astia does
-  // not answer for it. All are left out when Astia does not answer for this
-  // dataset.
+  // A list is left out when Astia does not answer for it. All are left out when
+  // Astia does not answer for this dataset.
   elsewhere: () => Promise<ListedBook[][]>;
-  // Every Volume with data on this computer.
   here: () => Promise<HereBook[]>;
-  // The known data of the page numbers of a Volume.
   pagesOf: (volumeId: string) => Promise<PageNumbering>;
   storage: () => Promise<StorageStatus>;
 }
@@ -62,7 +58,6 @@ async function rowOf(
   };
 }
 
-// The Book list, or null when Astia does not answer.
 async function listedOrNot(listed: Sources['listed']) {
   try {
     return await listed();
@@ -72,8 +67,6 @@ async function listedOrNot(listed: Sources['listed']) {
   }
 }
 
-// The number of Citations of all datasets that link into each Volume, by Volume
-// id.
 function countsOf(lists: ListedBook[][]) {
   const counts = new Map<string, number>();
   for (const b of lists.flat()) {

@@ -40,7 +40,6 @@ export function comfortOf(
   return { region, cores: [boundsOf(family), boundsOf(couple)] };
 }
 
-// Root and every spouse of their spouse Families.
 export function coreIds(rootId: number, spouseFams: FamilyRow[]) {
   const ids = new Set([rootId]);
   for (const fam of spouseFams) {

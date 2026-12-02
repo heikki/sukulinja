@@ -38,7 +38,6 @@ export interface PendingCite {
   unlocked?: Lock[];
 }
 
-// The parts of an Entry that stay as saved: its kind and its owner.
 export type Lock = 'kind' | 'owner';
 
 // The Entry of the source at the start of the edit. It has its people by their
@@ -65,8 +64,7 @@ export interface EntryForm {
   setTick: (key: string, on: boolean) => void;
   offers: Readable<Offer[]>;
   setInEntry: (person: InEntry) => void;
-  // Names a person that is not in the tree, by their name. The save makes the
-  // person. The result is the number for them (below zero).
+  // The save makes the person. The result is the number for them (below zero).
   nameNew: (name: PersonName) => number;
   setPeople: (people: InEntry[]) => void;
   drop: (personId: number) => void;
@@ -87,8 +85,7 @@ interface SaveDeps {
 
 type NewEntry = PendingChange & { kind: 'new' };
 
-// The new people that it still names. The people that a person removed are left
-// out.
+// The people that a person removed are left out.
 function namedNew({ people, newcomers }: PendingCite) {
   return newcomers.filter((n) => people.some((p) => p.personId === n.personId));
 }
@@ -114,9 +111,8 @@ function refuseDates(cite: PendingCite) {
   if (wrong !== null) throw new ApiError(wrong);
 }
 
-// Throws ApiError for an Entry pane that cannot be saved. It names no one, or
-// it has no Event when `needsEvent` is true, or it has a date that cannot be
-// read.
+// It names no one, or it has no Event when `needsEvent` is true, or it has a
+// date that cannot be read.
 function refuse(cite: PendingCite, needsEvent: boolean) {
   if (cite.people.length === 0) {
     throw new ApiError('Name someone in the entry.');
@@ -195,8 +191,7 @@ export function pendingEntry(
     change(({ ticks }) => ({ ticks: { ...ticks, [key]: on } }));
   }
 
-  // The fields and lines to save with the current Entry, for the given edited
-  // Entry. It throws ApiError for a date that cannot be read.
+  // It throws ApiError for a date that cannot be read.
   async function saying(
     volumeId: string,
     cite: PendingCite,
@@ -209,8 +204,7 @@ export function pendingEntry(
     };
   }
 
-  // Names the person in the Role, in place of the person that had it. With no
-  // Role, it adds them.
+  // With no Role, it adds them.
   function setInEntry(person: InEntry) {
     change(({ people }) => ({
       people: [
@@ -224,8 +218,7 @@ export function pendingEntry(
     }));
   }
 
-  // Removes the person from it. For a new person, it also removes them from the
-  // people to make.
+  // For a new person, it also removes them from the people to make.
   function drop(personId: number) {
     change(({ people, newcomers }) => ({
       people: people.filter((p) => p.personId !== personId),
@@ -279,9 +272,7 @@ export function pendingEntry(
     return made.find((m) => m.personId === id) ?? made[0] ?? null;
   }
 
-  // The pending change for the edit of the Entry, with the rows of its
-  // Citations. `from` is the old location of its Box, when it was on another
-  // Image.
+  // `from` is the old location of its Box, when it was on another Image.
   function editing(
     entryId: number,
     box: Box,
@@ -316,10 +307,9 @@ export function pendingEntry(
     return { at: { volumeId, image, fileId, box } };
   }
 
-  // Changes the Entry of the source to the pending Entry, for all its
-  // Citations, in one request. All of it changes, or after a refusal, nothing.
-  // The result is the old people that are still in it, by their Citation. The
-  // function throws ApiError for a refusal.
+  // All of it changes, or after a refusal, nothing. The result is the old
+  // people that are still in it, by their Citation. The function throws
+  // ApiError for a refusal.
   async function saveEdit(change: EditedEntry) {
     const { editing } = change;
     const { cite } = change;

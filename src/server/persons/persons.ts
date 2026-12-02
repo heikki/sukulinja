@@ -1,6 +1,5 @@
-// Changes the name and sex of a person. Only the first name changes. More names
-// are a later feature. Each change is a Change on the person and sets their
-// CHAN to now.
+// Only the first name changes. More names are a later feature. Each change is a
+// Change on the person and sets their CHAN to now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -101,8 +100,6 @@ export function createPersons(
   }
 
   return {
-    // Changes the name and sex of the person. The result is null when the
-    // person does not exist.
     edit(personId: number, name: PersonName): PersonAnswer {
       const person = sexOf.get(personId);
       if (person === null) return null;

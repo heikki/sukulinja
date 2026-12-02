@@ -35,8 +35,6 @@ export function parentsOf(personId: number, ix: FamilyIndices): InEntry[] {
   return parents;
 }
 
-// The tree in the form that the rule for differences between an Entry and the
-// tree reads (common/entry-tree).
 export function treeOf(ix: FamilyIndices): TreeOf {
   return {
     couple: (a, b) =>
@@ -113,8 +111,7 @@ export function placingPeople(
   );
 }
 
-// The start people of a new entry of the Event, from the Selected person
-// (startingFrom). The people in `citing` are left out.
+// The people in `citing` are left out.
 export function startingPeople(
   event: EntryEvent | null,
   selectedId: number | null,
@@ -179,9 +176,8 @@ export function parentRows(named: InEntry[], ix: FamilyIndices): ParentRow[] {
   });
 }
 
-// The people of the entry after a new child choice. The parents of the child in
-// the tree replace the earlier parents. A new child with no parents in the tree
-// keeps the earlier parents.
+// The parents of the child in the tree replace the earlier parents. A new child
+// with no parents in the tree keeps the earlier parents.
 export function withChild(
   named: InEntry[],
   childId: number,

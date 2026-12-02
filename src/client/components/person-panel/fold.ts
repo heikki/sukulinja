@@ -3,7 +3,6 @@ import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 const SLIDE_MS = 200;
-// Ease-out cubic, as for the slide of the dock.
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
 function reducedMotion() {
@@ -35,11 +34,9 @@ class FoldElement extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   private slide: Animation | null = null;
-  // The start height of a slide. The fold reads it before `open` changes the
-  // layout.
+  // The fold reads it before `open` changes the layout.
   private from: number | null = null;
 
-  // Resolves after the slide of a pending change of `open` ends.
   async settled() {
     await this.updateComplete;
     await this.slide?.finished.catch(() => undefined);

@@ -50,7 +50,6 @@ const stateDir = isDev ? dataDir : supportDir;
 // A first launch gets the bundled demo, so the app has data to show.
 const registry = new DatasetRegistry(dataDir);
 await seedDemo(registry, join(resourcesDir, 'app', 'demo', 'bourbon.gdz'));
-// Removes the staging folders of interrupted imports.
 void registry.sweepStaging();
 // Each opened dataset gets the Astia lists before it needs them.
 const api = createApi(registry, { warmUp: true, chooseFolder });

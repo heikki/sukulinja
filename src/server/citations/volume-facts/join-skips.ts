@@ -21,8 +21,6 @@ import type { VolumePins } from './types';
 
 const DONE = '.skips-joined';
 
-// The Image file ids of the shown filming of a Volume, from the cached Astia
-// lists of the data folder. The result is null when no list is cached.
 type FilesOf = (volumeId: string) => Promise<string[] | null>;
 
 export function cachedFiles(dataFolder: string): FilesOf {
@@ -63,8 +61,8 @@ async function writeWhole(path: string, value: unknown) {
   await rename(part, path);
 }
 
-// Migrates the pins of the data folder. The result gives the ids of the changed
-// Volumes, or null when the folder was migrated already.
+// The result gives the ids of the changed Volumes, or null when the folder was
+// migrated already.
 export async function joinSkipsInDataFolder(
   folder: string,
   filesOf: FilesOf = cachedFiles(folder)
@@ -87,9 +85,8 @@ export async function joinSkipsInDataFolder(
   });
 }
 
-// Migrates the facts copies of the Offload folder. It writes each copy again in
-// its place, with all its data. The result gives the ids of the changed
-// Volumes, or null when the folder was migrated already.
+// It writes each copy again in its place, with all its data. The result gives
+// the ids of the changed Volumes, or null when the folder was migrated already.
 export async function joinSkipsInOffloadFolder(
   folder: string,
   filesOf: FilesOf

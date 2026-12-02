@@ -34,7 +34,6 @@ import '../archive-search';
 
 export type BookListEvent = CustomEvent<ListedBook[]>;
 
-// A Volume to open in the Scan viewer.
 export interface VolumeOpen {
   volumeId: string;
   label: string;
@@ -62,19 +61,15 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   @property() heading = 'Add volumes';
   @property() subtitle = "to this tree's list, or open one straight away";
 
-  // The Volume of the Scan viewer, if any, with the title of its archive, and
-  // the Citation of its source, if any.
   @property({ attribute: false }) shown: {
     volumeId: string | null;
     archive: string | null;
   } | null = null;
   @property({ attribute: false }) citationId: number | null = null;
 
-  // The Volumes of the Book list, by id.
   @state() private listed = new Set<string>();
 
-  // The Volumes that the reference of a source fits. It is null until known, or
-  // without a reference.
+  // It is null until known, or without a reference.
   @state() private referenceFits: VolumeChoice[] | null = null;
 
   @query('dialog') private readonly dialog!: HTMLDialogElement;
@@ -92,12 +87,9 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   @state() private volumes: ChurchBookVolume[] | 'failed' | null = null;
   @state() private finding = false;
 
-  // The fits of the Selected person, by their id. It is null until known, and
-  // after a failure.
+  // It is null until known, and after a failure.
   @state() private fits: { personId: number; lines: FitLine[] } | null = null;
 
-  // The add of a Volume to the list, or of a parish from Astia, and the reason
-  // for a refusal.
   private readonly adding = new Asking(this);
 
   constructor() {
@@ -268,8 +260,6 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     </span>`;
   }
 
-  // The Volumes that the reference of a source fits, from its years or Record
-  // range.
   private renderReferenceFits() {
     const fits = this.referenceFits;
     return html`<section class="fits" aria-label="Fits the reference">
@@ -293,7 +283,6 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     </section>`;
   }
 
-  // Open, or "shown" for the Volume of the Scan viewer.
   private renderOpen(volumeId: string, label: string) {
     if (volumeId === this.shown?.volumeId) {
       return html`<button class="ghost act" disabled title="In the Scan viewer">

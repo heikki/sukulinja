@@ -17,10 +17,8 @@ export interface Conversation {
   id: string;
   messages: Anthropic.Beta.BetaMessageParam[];
   spend: Spend;
-  // Its proposed changes, and which of them the app applied.
   proposal: Proposal;
-  // True while a turn runs, or while the app applies its Proposal. Only one can
-  // run at a time.
+  // Only one can run at a time.
   busy: boolean;
 }
 
@@ -51,16 +49,15 @@ export function openConversations() {
   }
 
   return {
-    // The conversation, held for a turn. The result is null while a turn runs
-    // in it. A forgotten conversation becomes a new conversation.
+    // The result is null while a turn runs in it. A forgotten conversation
+    // becomes a new conversation.
     take(id: string | null): Conversation | null {
       const conversation = find(id);
       if (conversation.busy) return null;
       conversation.busy = true;
       return conversation;
     },
-    // The kept conversation by id, held while the app applies its Proposal. The
-    // result is null when it does not exist or is busy.
+    // The result is null when it does not exist or is busy.
     takeKept(id: string): Conversation | null {
       const conversation = kept.get(id);
       if (conversation === undefined || conversation.busy) return null;
@@ -71,7 +68,6 @@ export function openConversations() {
       const conversation = kept.get(id);
       if (conversation !== undefined) conversation.spend = spend;
     },
-    // Lets the next turn start.
     release(id: string) {
       const conversation = kept.get(id);
       if (conversation !== undefined) conversation.busy = false;

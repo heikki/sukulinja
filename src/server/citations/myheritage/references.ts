@@ -25,8 +25,7 @@ import type { ChurchBookRef } from './record';
 import type { Scans } from './scans';
 import { findAllOnImage } from './vision/find';
 
-// True for the page of a MyHeritage record. The text of such a citation is the
-// transcription of the record.
+// The text of such a citation is the transcription of the record.
 function isRecordPage(page: string | null) {
   return page !== null && /^https?:/.test(page) && page.includes('myheritage.');
 }

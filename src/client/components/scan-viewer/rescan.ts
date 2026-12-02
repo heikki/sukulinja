@@ -19,8 +19,7 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// The note along the top of the stage, when the shown Volume has a new scan. It
-// names the items that the switch to the new Astia filming leaves out, and
+// It names the items that the switch to the new Astia filming leaves out, and
 // gives the choice to switch. `retry` loads the Image again after the switch.
 @customElement('sl-scan-rescan')
 class ScanRescanElement extends SignalWatcher(LitElement) {

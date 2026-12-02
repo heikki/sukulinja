@@ -1,6 +1,3 @@
-// The pan and zoom of a picture on a stage, for the Scan viewer and the Photo
-// viewer.
-//
 // - A drag pans it with the feel of the chart.
 // - The wheel and a pinch zoom it. The zoom out stops at the whole picture.
 // - A double-click toggles between the whole picture and 100%.
@@ -19,9 +16,7 @@ import type {
 
 import { EdgeWatch } from './edge-watch';
 
-// The feel of the chart (VIEWPORT_OPTIONS of tree-view), with space to zoom in
-// to the detail of a picture. The zoom out stops at the whole picture
-// (scaleBounds).
+// The zoom out stops at the whole picture (scaleBounds).
 const SCALE_BOUNDS: ScaleBounds = { minScale: 0.05, maxScale: 2 };
 const WHEEL_ZOOM_K = 0.001;
 // After a fit, the picture touches the edges of the stage. The fit is at most
@@ -45,8 +40,6 @@ export interface StageParts {
   maxFit?: number;
 }
 
-// The change of the view when the shown picture changes: a new fit, or a scale
-// by `rescale` to stay in place on the screen.
 export interface ViewChange {
   fit: boolean;
   rescale: number;
@@ -134,7 +127,7 @@ export class PictureStage implements ReactiveController {
       : { width: stage.clientWidth, height: stage.clientHeight };
   }
 
-  // The stage. A picture after a zoom in fills it, except its foot.
+  // A picture after a zoom in fills it, except its foot.
   private screen() {
     const size = this.stageSize();
     if (size === null) return null;
@@ -170,8 +163,7 @@ export class PictureStage implements ReactiveController {
     return { x: client.x - rect.left, y: client.y - rect.top };
   }
 
-  // At a point in client coordinates. It stops the glide of a pan, but not of a
-  // pinch.
+  // It stops the glide of a pan, but not of a pinch.
   private zoomBy(factor: number, at: Point) {
     return this.panning.zoomBy(factor, this.toStage(at));
   }
@@ -192,7 +184,6 @@ export class PictureStage implements ReactiveController {
     }
   }
 
-  // Both glides. A new gesture stops either.
   stopMomentum() {
     this.panning.stop();
     this.pinch.cancel();

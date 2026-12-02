@@ -35,7 +35,6 @@ function primaryFirst(refs: MediaRef[]) {
 interface MediaLinker {
   sql: ImportStatements;
   lines: LineReader;
-  // Gets a call for each written media row and link.
   count: (kind: 'media' | 'mediaLinks') => void;
   resolve: MediaResolver;
   records: ObjectRecords;
@@ -128,7 +127,6 @@ export function mediaLinker({
     for (const side of ['TOP', 'LEFT', 'HEIGHT', 'WIDTH']) take(crop, side);
   }
 
-  // Marks the lines that mediaRefsOf reads.
   function markMediaLines(link: GedNode, files: GedNode) {
     use(link);
     use(files);
@@ -176,8 +174,7 @@ export function mediaLinker({
     });
   }
 
-  // Writes a media row with no link for each stored file of a Photo with no
-  // link. The other lines of its record, a TITL or NOTE, have no place to go.
+  // The other lines of its record, a TITL or NOTE, have no place to go.
   function importUnlinkedPhotos(photos: UnlinkedPhoto[]) {
     for (const { record, files } of photos) {
       use(record);

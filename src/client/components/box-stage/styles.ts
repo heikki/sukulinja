@@ -2,14 +2,7 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// The styles that the Scan viewer and the Photo viewer share: their controls,
-// the viewer over the chart with its stage, its toolbar, the pane next to the
-// picture, the Boxes over it, the floating bar at its foot, and Cancel and Save
-// there while a Box is pending.
-
-// A compact button with an outline on the card, for the toolbar of the viewer
-// and the choices in its panes. The buttons of a step use the modal style
-// (actionStyles).
+// The buttons of a step use the modal style (actionStyles).
 export const buttonStyles = css`
   button {
     padding: 0.15rem 0.55rem;
@@ -72,8 +65,6 @@ const controls = css`
 
 export const controlStyles = [focusRingStyles, buttonStyles, controls];
 
-// A viewer. It covers the chart, with a toolbar over its body, the stage and
-// the pane next to it.
 export const viewerStyles = css`
   /* Covers the chart, not the dock. So the dock still shows the person of
      the source. It is under the corner of the chart (Search, the lists,
@@ -262,8 +253,6 @@ export const sidePaneStyles = css`
     font-weight: 600;
   }
 
-  /* The position of the chevron of the closed rail: in the centre of its
-     width. */
   .chevron {
     width: 2.5rem;
     color: var(--muted);
@@ -292,7 +281,6 @@ export const sidePaneStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    /* Puts the chevron at its position in the open header. */
     padding: 0.625rem 0 0.75rem;
     border: 0;
     border-radius: 0;
@@ -323,9 +311,6 @@ export const sidePaneStyles = css`
   }
 `;
 
-// The slotted rows of the pane: groups of people, each a button that picks
-// them. The row of the viewer is marked, and the row of the hovered Box on the
-// picture is highlighted.
 export const paneRowsStyles = css`
   h3 {
     margin: 1.1rem 0.75rem 0.25rem;
@@ -388,9 +373,9 @@ export const paneRowsStyles = css`
   }
 `;
 
-// Over the stage. Presses go through, except on the marked Boxes, or on all
-// Boxes with `live`. Red is clear on the grey scans. A viewer can set another
-// colour with --box-color. An unmarked Box shows only on hover or when `shown`.
+// Presses go through, except on the marked Boxes, or on all Boxes with `live`.
+// Red is clear on the grey scans. A viewer can set another colour with
+// --box-color. An unmarked Box shows only on hover or when `shown`.
 export const stageBoxesStyles = css`
   :host {
     --box: var(--box-color, var(--danger));
@@ -515,7 +500,6 @@ export const boxHandlesStyles = css`
   }
 `;
 
-// The floating bar over the foot of the picture, in the centre, in one row.
 export const footBarStyles = css`
   :host {
     position: absolute;
@@ -540,9 +524,8 @@ export const footBarStyles = css`
   }
 `;
 
-// The question while a Box is pending, or while a removal waits. Cancel is next
-// to Save or the removal, as for the buttons of a modal (actionStyles, after
-// these). It also shows the reason for a refused save.
+// Cancel is next to Save or the removal, as for the buttons of a modal
+// (actionStyles, after these). It also shows the reason for a refused save.
 export const editActionsStyles = css`
   p {
     margin: 0;

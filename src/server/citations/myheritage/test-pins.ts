@@ -1,6 +1,3 @@
-// Test support for the pins: references, Matches, and an Astia that lists the
-// file ids that a test gives.
-
 import { join } from 'node:path';
 
 import type { Box } from '@/common/types';
@@ -23,7 +20,6 @@ import type { Match } from './vision/matcher';
 // In pixels of the full-size Image.
 export const BOX = { left: 100, top: 400, width: 500, height: 50 };
 
-// The size of every Image, when a test needs a size.
 export const SIZE = { width: 1000, height: 1000 };
 
 // The Box in fractions of an Image of SIZE.
@@ -36,7 +32,6 @@ function fractionsOf(box: Box) {
   };
 }
 
-// A rippikirja reference to the record, on the page if given.
 export function ref(recordId: number | null, page: number | null = null) {
   const item = recordId ?? 'none';
   const book: ChurchBookRef = {
@@ -56,8 +51,7 @@ export function ref(recordId: number | null, page: number | null = null) {
   return book;
 }
 
-// The database of a dataset with one citation of each given page. Each citation
-// has its own person.
+// Each citation has its own person.
 export function citing(
   pages: Array<string | { page: string; text?: string | null }>,
   path = ':memory:'
@@ -74,15 +68,13 @@ export function citing(
   return db;
 }
 
-// The Astia, the parishes and the Image sizes of a data folder. The default
-// parishes are the starting parishes.
+// The default parishes are the starting parishes.
 interface FolderOptions {
   astia: Astia;
   parishes?: Parishes;
   sizeOf?: ImageSizeOf;
 }
 
-// The scans of a data folder, on its Volume facts.
 export function scanFolder(
   folder: string,
   { astia, parishes = memoryParishes(), sizeOf }: FolderOptions
@@ -102,8 +94,6 @@ export function scansOf(
   return scanFolder(folder, options).scans(db);
 }
 
-// The references of a dataset, in the form that the rest of the Citations code
-// uses.
 export function referencesFor(
   folder: string,
   db: ReturnType<typeof openDb>,
@@ -112,7 +102,6 @@ export function referencesFor(
   return scanFolder(folder, options).references(db);
 }
 
-// A Match the vision model confirmed at BOX, on an Image of SIZE.
 export function match(volumeId: string, image: number): Match {
   return {
     confirmed: true,
@@ -158,8 +147,6 @@ export function pinsParish() {
   });
 }
 
-// The records that the tests save, each cited one time, and a reference with no
-// Record number.
 export const CITED = [150, 160, 12, 50, 250, 450, 650, 800, 5000, null].map(
   (r) => ref(r).url
 );
@@ -172,7 +159,7 @@ export const BASE: Pins['volumes'] = {
   }
 };
 
-// Writes the pins file of the data folder with `volumes`. The default is BASE.
+// The default is BASE.
 export async function writeBase(folder: string, volumes = BASE) {
   const pins: Pins = { volumes, references: {} };
   await Bun.write(join(folder, 'pins.local.json'), JSON.stringify(pins));

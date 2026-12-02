@@ -18,9 +18,8 @@ export const selectStyles = css`
   }
 `;
 
-// A small form, such as the form of an Event in the panel or of a new person on
-// the chart. The labels of its fields are on the left. The buttons are at the
-// end, and a refusal is in red above them.
+// The labels of its fields are on the left. The buttons are at the end, and a
+// refusal is in red above them.
 const form = css`
   :host {
     display: block;

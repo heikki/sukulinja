@@ -1,6 +1,3 @@
-// Proposes support of a Fact by a source: a Citation of the person starts or
-// stops the support of one of their Facts.
-
 import { gedcomDate } from '@/common/dates';
 import { factKindLabel } from '@/common/facts';
 
@@ -8,7 +5,6 @@ import type { FactScope } from '../../citations';
 import type { TreeView } from '../tree-view';
 import { writeOperation } from './operation';
 
-// The source and Fact of the person, as the Proposal names them.
 function sourceAndFact(
   view: TreeView,
   personId: number,

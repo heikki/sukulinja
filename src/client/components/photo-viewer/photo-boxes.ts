@@ -45,8 +45,7 @@ export function newTagBox(at: Point, others: Box[], size: Viewport) {
   });
 }
 
-// The people with a Tag on the Photo. An edit changes it, and does not make a
-// new Tag.
+// An edit changes it, and does not make a new Tag.
 export function boxedOn(people: PhotoPerson[]) {
   return new Set(people.filter((p) => p.box !== null).map((p) => p.personId));
 }

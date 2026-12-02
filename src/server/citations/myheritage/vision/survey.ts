@@ -51,10 +51,8 @@ export interface PageReading {
 
 export interface Survey {
   readings: PageReading[];
-  // The number of questions, also the unreadable ones.
   reads: number;
-  // True when every two neighbouring readings agree. It is false when the
-  // survey used all its reads first, or read nothing.
+  // It is false when the survey used all its reads first, or read nothing.
   settled: boolean;
 }
 
@@ -62,15 +60,13 @@ function first(r: PageReading) {
   return Math.min(...r.pages);
 }
 
-// True when `b` has the number that the pace of `a` gives it.
 function agree(a: PageReading, b: PageReading) {
   const perImage = Math.max(a.pages.length, b.pages.length);
   return first(b) === first(a) + (b.image - a.image) * perImage;
 }
 
-// The possible readings of the numbers on an Image as the numbering of the
-// book. A choice is all numbers, each number alone, or two consecutive numbers
-// (a spread with numbered pages).
+// A choice is all numbers, each number alone, or two consecutive numbers (a
+// spread with numbered pages).
 function choices(r: PageReading): PageReading[] {
   const sorted = r.pages.toSorted((a, b) => a - b);
   const pairs = sorted.flatMap((p, i) =>
@@ -115,8 +111,8 @@ function paceOf(readings: PageReading[]) {
   return votes > 0 ? 2 : 1;
 }
 
-// The readings at the pace of the book. In a book with numbered pages, the
-// function adds the right page after the left page.
+// In a book with numbered pages, the function adds the right page after the
+// left page.
 function atPace(readings: PageReading[]) {
   if (paceOf(readings) === 1) return readings;
   return readings.map((r) =>
@@ -124,7 +120,6 @@ function atPace(readings: PageReading[]) {
   );
 }
 
-// The number that the pace of a reading gives `image`.
 function onImage(r: PageReading, image: number) {
   return first(r) + (image - r.image) * r.pages.length;
 }
@@ -211,9 +206,8 @@ function settle(readings: PageReading[]) {
   });
 }
 
-// The readings that a neighbour agrees with. A reading that agrees with neither
-// neighbour is a misreading, or a run of one Image, which is too short to pin.
-// A reading with no neighbours stays.
+// A reading that agrees with neither neighbour is a misreading, or a run of one
+// Image, which is too short to pin. A reading with no neighbours stays.
 function confirmed(readings: PageReading[]) {
   if (readings.length === 1) return readings;
   return readings.filter((r, i) => {
@@ -241,7 +235,6 @@ function openingImages(images: number) {
   ];
 }
 
-// The untried Image nearest to halfway between `a` and `b`, or none.
 function between(a: PageReading, b: PageReading, tried: Set<number>) {
   const mid = (a.image + b.image) / 2;
   const inner = Array.from(
@@ -251,8 +244,8 @@ function between(a: PageReading, b: PageReading, tried: Set<number>) {
   return inner.toSorted((x, y) => Math.abs(x - mid) - Math.abs(y - mid))[0];
 }
 
-// True when a cited page can be between the two readings. Without cited pages,
-// any page can. It is also true when the numbering goes back between them.
+// Without cited pages, any page can. It is also true when the numbering goes
+// back between them.
 function holdsCited(a: PageReading, b: PageReading, cited: number[] | null) {
   if (cited === null || first(b) < first(a)) return true;
   const last = Math.max(...b.pages);
@@ -279,7 +272,6 @@ function gaps(
   ].map((g) => g.next);
 }
 
-// Runs `task` on `items`, with at most `limit` tasks at the same time.
 async function inTurns<T>(
   items: T[],
   limit: number,
@@ -295,8 +287,8 @@ async function inTurns<T>(
   await Promise.all(Array.from({ length: limit }, worker));
 }
 
-// Surveys the Volume. `cited` gives the pages that its references cite, which
-// the survey closes in on first. It can be null.
+// `cited` gives the pages that its references cite, which the survey closes in
+// on first. It can be null.
 export async function surveyVolume(
   reader: Pick<Reader, 'pageNumbers'>,
   volume: { volumeId: string; images: number },
@@ -307,8 +299,7 @@ export async function surveyVolume(
   const tried = new Set<number>();
   let reads = 0;
 
-  // Reads the Image. If it is unreadable, the function reads an Image beside
-  // it.
+  // If it is unreadable, the function reads an Image beside it.
   async function readNear(image: number) {
     for (const d of [0, ...BESIDE]) {
       const at = image + d;

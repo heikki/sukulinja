@@ -123,7 +123,6 @@ class MoveFormElement extends LitElement {
     }
   };
 
-  // Everyone except the person, for the pick of the new parent or spouse.
   private renderSearch() {
     const persons = new Map(this.state.chart.people.get().persons);
     persons.delete(this.personId);

@@ -7,11 +7,9 @@ import type {
   UnlinkedResolution
 } from '@/common/types';
 
-// The short form of the Link of a church-book source: its certainty in the
-// words of the Scan viewer, or the reason for no Link. An open of the source
-// shows `link` in the Scan viewer, if any. Without a Link, `browse` is set when
-// a search through the Volumes of its parish is possible. `unlinked` gives the
-// reason for no Link, after it is known.
+// An open of the source shows `link` in the Scan viewer, if any. Without a
+// Link, `browse` is set when a search through the Volumes of its parish is
+// possible. `unlinked` gives the reason for no Link, after it is known.
 export interface LinkStatus {
   // Null for a Link placed by hand, which has no label.
   label: string | null;
@@ -20,9 +18,9 @@ export interface LinkStatus {
   unlinked: Unlinked | null;
 }
 
-// Links come after the panel renders. Until then, the status is pending. A
-// Split reference opens on its first candidate. When that candidate is an
-// Estimate of only the Volume, the label counts the other candidates (+2).
+// Until then, the status is pending. A Split reference opens on its first
+// candidate. When that candidate is an Estimate of only the Volume, the label
+// counts the other candidates (+2).
 export function linkStatus(
   resolution: LinkResolution | undefined,
   pending: boolean
@@ -57,16 +55,14 @@ export function linkStatus(
   };
 }
 
-// A source as the panel lists it. A church book has its link status, and any
-// other source has none.
+// A church book has its link status, and any other source has none.
 export interface Source {
   citation: CitationRow;
   status: LinkStatus | null;
 }
 
-// The sources under one heading: of an archive, of church books with no
-// archive, or the others. `linked` is true when some of them link a Volume. The
-// group has a name only when it has a church book.
+// `linked` is true when some of them link a Volume. The group has a name only
+// when it has a church book.
 export interface SourceGroup {
   label: string | null;
   sources: Source[];
@@ -79,8 +75,6 @@ function firstLink(resolution: LinkResolution | undefined) {
     : null;
 }
 
-// The archive of the parish books of an Unlinked reference, after the search
-// through them.
 function unlinkedArchive(resolution: LinkResolution | undefined) {
   return resolution !== undefined && 'unlinked' in resolution
     ? (resolution.archive ?? null)

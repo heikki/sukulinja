@@ -1,6 +1,3 @@
-// The operations outside a dataset that the Citations answer
-// (common/operations/app.ts):
-//
 // - The parishes of the install. The operations find the Astia archive of a
 //   parish and choose one, for a spelling from references or for no spelling.
 // - The church books of a parish and their downloads, and every Volume with
@@ -26,8 +23,7 @@ interface Sources {
   astia: Astia;
   parishes: Parishes;
   storage: StorageVolumes;
-  // The folder picker of the app. It gives the chosen folder, or null. It is
-  // not set outside the app.
+  // It gives the chosen folder, or null. It is not set outside the app.
   chooseFolder?: () => Promise<string | null>;
   // Gets a call after a person sets an offload folder, so that it fills the
   // folder.
@@ -74,7 +70,6 @@ export function sharedOperations({
   chooseFolder,
   folderSet
 }: Sources): Handlers<SharedOperations> {
-  // The archive, when it is the archive of a parish in Astia.
   async function parishArchive(archiveId: string) {
     const title = await astia.archiveTitle(archiveId);
     if (title === null) {

@@ -10,12 +10,11 @@ import { controlStyles, sidePaneStyles } from './styles';
 // content.
 let collapsed = false;
 
-// The width of the open pane, when no width is given.
 const OPEN_PX = 256;
 
-// A column next to the picture, under its `heading`. It holds its slotted
-// content, and at its foot, the `foot` slot. As in the person dock, the whole
-// header hides it. When hidden, a rail with the heading shows it again.
+// It holds its slotted content, and at its foot, the `foot` slot. As in the
+// person dock, the whole header hides it. When hidden, a rail with the heading
+// shows it again.
 @customElement('sl-side-pane')
 class SidePaneElement extends LitElement {
   static override styles = [controlStyles, sidePaneStyles];

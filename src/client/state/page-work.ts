@@ -29,7 +29,6 @@ export function pageWork(
     return shown(book);
   }
   return {
-    // The number of Images with pages set by hand, and with pages read or set.
     async counts(book: VolumesRow) {
       const { images } = await api.volumePages(at(book));
       return pageCounts(images);

@@ -15,11 +15,9 @@ export function closeCornerPopovers() {
   window.dispatchEvent(new CustomEvent(OPENED, { detail: null }));
 }
 
-// The open state of a popover that hangs from a button in the top-right corner
-// of the chart, as the popover of Settings does. Only one is open at a time. A
-// press outside its host or Esc closes it. A press on the host of another
-// corner popover waits for the open of that popover. `escape` can use Esc first
-// for an open item inside it.
+// Only one is open at a time. A press outside its host or Esc closes it. A
+// press on the host of another corner popover waits for the open of that
+// popover. `escape` can use Esc first for an open item inside it.
 export class CornerPopover implements ReactiveController {
   private listening = false;
   private shown = false;
@@ -94,8 +92,7 @@ export class CornerPopover implements ReactiveController {
   };
 }
 
-// The card of the popover, just under its button, with an arrow up to it. It
-// has the same right edge as the button. The host is positioned around the
+// It has the same right edge as the button. The host is positioned around the
 // button.
 export const popoverStyles = css`
   .popover {

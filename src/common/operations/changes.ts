@@ -1,6 +1,3 @@
-// The operations on the Changes of a dataset: list them, and forget all of
-// them.
-
 import type { Change } from '@/common/types';
 
 import { asksNothing } from './operation';

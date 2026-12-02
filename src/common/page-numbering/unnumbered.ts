@@ -14,7 +14,7 @@
 
 import type { NumberedPin } from './index';
 
-// A run of skipped Images, with both ends. A lone skip is a run of one Image.
+// A lone skip is a run of one Image.
 export interface SkippedRun {
   from: number;
   to: number;
@@ -57,7 +57,6 @@ export function skippedRuns(pins: NumberedPin[]): SkippedRun[] {
   return runs;
 }
 
-// The run of two or more skipped Images that holds the Image, or null.
 export function runOf(pins: NumberedPin[], image: number) {
   return (
     skippedRuns(pins).find(
@@ -78,13 +77,10 @@ export function skipping<P extends NumberedPin>(pins: P[], images: number) {
   return {
     skipped,
     runs,
-    // The numbered pins, with Image numbers among the counted Images.
     pins: pins
       .filter((p) => p.pages.length > 0 && !isSkipped.has(p.image))
       .map((p) => ({ ...p, image: counted(p.image) })),
     images: images - skipped.length,
-    // Changes the number of a counted Image back to the Image number of the
-    // Volume.
     image(at: number) {
       let image = at;
       for (const s of skipped) if (s <= image) image += 1;
@@ -133,7 +129,6 @@ export function joiningSkips<P extends NumberedPin>(
 function keptJoining<P extends NumberedPin>(old: P[]): P[] {
   const runs = skippedRuns(old);
   const numbered = old.filter((p) => p.pages.length > 0).map((p) => p.image);
-  // True when a numbered pin is on an Image from `a` to `b`.
   function numberedIn(a: number, b: number) {
     return numbered.some((m) => m >= a && m <= b);
   }

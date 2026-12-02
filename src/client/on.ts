@@ -1,5 +1,4 @@
-// The target of a Reminder or a Change, as the app names it and goes to it. The
-// target is a person, a Citation of a person, an Image, or a Photo for a
+// The target is a person, a Citation of a person, an Image, or a Photo for a
 // Change.
 
 import type { AppState } from '@/client/state';
@@ -17,13 +16,10 @@ export function personLabel(persons: Map<number, PersonRow>, id: number) {
   return dates === '' ? name : `${name} (${dates})`;
 }
 
-// An Image by its Volume, with the Scan viewer name, and its number.
 export function imageLabel(volume: string, image: number) {
   return `${volumeTitle(volume)}, Image ${image}`;
 }
 
-// The target as a list names it: the person and their years, the person and
-// source of the Citation, or the Volume and Image.
 export function onLabel(on: On, persons: Map<number, PersonRow>) {
   if (on.kind === 'person') return personLabel(persons, on.personId);
   if (on.kind === 'citation') {
@@ -33,8 +29,7 @@ export function onLabel(on: On, persons: Map<number, PersonRow>) {
   return imageLabel(on.volume, on.image);
 }
 
-// True when the target is an Image from an earlier filming. The app cannot go
-// there.
+// The app cannot go there.
 export function isStale(on: ChangeOn) {
   return on.kind === 'image' && on.stale;
 }
@@ -51,10 +46,10 @@ async function openPhotoOf(state: AppState, personId: number, id: number) {
   state.chart.openPhoto(photo, theirs ? 'person' : 'all');
 }
 
-// Goes to the target. It selects its person. For a Citation, it opens its
-// source in the Scan viewer after the Links of the person come. For a Photo, it
-// opens the Photo viewer. For an Image, it opens the Scan viewer at the Image.
-// For a stale Image, it does nothing.
+// It selects its person. For a Citation, it opens its source in the Scan viewer
+// after the Links of the person come. For a Photo, it opens the Photo viewer.
+// For an Image, it opens the Scan viewer at the Image. For a stale Image, it
+// does nothing.
 export function goTo(state: AppState, on: ChangeOn) {
   if (on.kind === 'photo') {
     void openPhotoOf(state, on.personId, on.photoId);

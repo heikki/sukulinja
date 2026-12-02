@@ -10,7 +10,6 @@ import type { ChangeVia } from '@/common/types';
 
 const current = new AsyncLocalStorage<ChangeVia>();
 
-// Runs `run`, and its Changes record `via`.
 export async function madeVia<T>(
   via: ChangeVia,
   run: () => Promise<T> | T
@@ -18,8 +17,7 @@ export async function madeVia<T>(
   return await current.run(via, async () => await run());
 }
 
-// The way that the current Change is made. The result is null for an edit by
-// hand.
+// The result is null for an edit by hand.
 export function viaNow(): ChangeVia | null {
   return current.getStore() ?? null;
 }

@@ -60,8 +60,7 @@ const DROP_TAGS = new Set([
   '2\t_PHOTO_RIN'
 ]);
 
-// The fixed ID of the "Unassociated photos" person. It holds the photos with no
-// Tag, and it is not a person in the tree.
+// It holds the photos with no Tag, and it is not a person in the tree.
 const UNASSOCIATED_PHOTOS_XREF = '@I88888888@';
 
 // The transforms below go through the children arrays recursively. They set the
@@ -69,9 +68,7 @@ const UNASSOCIATED_PHOTOS_XREF = '@I88888888@';
 // rule no-param-reassign accepts them, and they still change the tree of the
 // caller.
 
-// True for a face from a photo: a MyHeritage cutout, or a profile photo that a
-// person cropped and uploaded by hand. A profile photo does not tell its
-// origin.
+// A profile photo does not tell its origin.
 function isCutout(obje: GedNode): boolean {
   return obje.children.some(
     (c) =>
@@ -146,7 +143,6 @@ export function dropTags(roots: GedNode[], dropSet: Set<string>) {
   return dropped;
 }
 
-// Drops children with no value and no remaining children, from the bottom up.
 export function pruneEmptyLeaves(roots: GedNode[]) {
   let pruned = 0;
   function visit(children: GedNode[]): GedNode[] {
@@ -262,11 +258,11 @@ export function collectFileUrls(roots: GedNode[]) {
   return out;
 }
 
-// The name of a photo. The converter writes it into its FILE, and the media row
-// keeps it as its original path. An mhcache.com URL is `/e/1/<token>/<tail>`.
-// The token changes with every export, but the tail stays and names the photo.
-// Any other URL, or a tail that is not plain path segments, gets a hash of the
-// whole URL as its name.
+// The converter writes it into its FILE, and the media row keeps it as its
+// original path. An mhcache.com URL is `/e/1/<token>/<tail>`. The token changes
+// with every export, but the tail stays and names the photo. Any other URL, or
+// a tail that is not plain path segments, gets a hash of the whole URL as its
+// name.
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+$/u;
 
 export function photoNameOf(url: string) {
@@ -283,7 +279,6 @@ export function photoNameOf(url: string) {
   return `${hash}${extname(pathname).toLowerCase()}`;
 }
 
-// Fetches `url` into `dest`. The result is 'ok' or the reason for a failure.
 export type Downloader = (url: string, dest: string) => Promise<string>;
 
 // Waits for `task`, but stops after `ms` and throws. This frees a stuck pool
@@ -411,8 +406,7 @@ async function fetchInto(download: Downloader, url: string, dest: string) {
   }
 }
 
-// Puts each photo into the staging folder with one fetch, for any number of
-// URLs that name it. The result tells the received URLs and the failed URLs.
+// The result tells the received URLs and the failed URLs.
 async function gatherPhotos(
   names: Map<string, string>,
   options: MyHeritageOptions

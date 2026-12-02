@@ -60,14 +60,13 @@ export type Placing =
 
 export interface PageNumbering {
   place: (page: number) => Placing;
-  // The pages on each Image, with the same count as `place`. An Image with a
-  // pin shows the pages of the pin, with `by` of the pin. Other Images show
-  // counted pages, with `by` null. An Image without a page, or an Image that
-  // two such pins skip, has no pages and gives its run.
+  // An Image with a pin shows the pages of the pin, with `by` of the pin. Other
+  // Images show counted pages, with `by` null. An Image without a page, or an
+  // Image that two such pins skip, has no pages and gives its run.
   pages: () => ImagePages[];
-  // The pages that a new Page pin of `page` gives an Image. When the Volume has
-  // one number on each page, the result is the page and the next page. The pins
-  // tell this. Without pins, only a lastenkirja has one number on each page.
+  // When the Volume has one number on each page, the result is the page and the
+  // next page. The pins tell this. Without pins, only a lastenkirja has one
+  // number on each page.
   pinPages: (page: number) => number[];
 }
 
@@ -187,8 +186,8 @@ function countedRun(run: PageRun) {
   return { place, pages };
 }
 
-// The numbering of a Volume. `images` is the number of Images. `pins` are the
-// Page pins of the shown filming. `kind` is the kind of the Book.
+// `images` is the number of Images. `pins` are the Page pins of the shown
+// filming. `kind` is the kind of the Book.
 export function pageNumbering(
   pins: NumberedPin[],
   images: number,
@@ -264,8 +263,8 @@ export function pageNumbering(
   return { place, pages, pinPages };
 }
 
-// Counts the Images of a Volume with read or set pages. It also counts the
-// Images that a person set by hand. A page survey removes those.
+// It also counts the Images that a person set by hand. A page survey removes
+// those.
 export function pageCounts(images: ImagePages[]) {
   return {
     pinned: images.filter((p) => p.by !== null).length,
@@ -290,14 +289,12 @@ export function isLocked(numbering: Known) {
   return numbering === 'checked' || numbering === 'none';
 }
 
-// The reason for a refused change to locked page numbers, by mark.
 export const LOCKED: Record<PageMark, string> = {
   checked:
     'The page numbers of this Volume are marked checked. Unmark them to change them.',
   none: 'This Volume is marked as having no page numbers. Unmark it to change them.'
 };
 
-// The Images of a Volume with the mark 'none'. No Image has a page.
 export function unnumbered(images: number): ImagePages[] {
   return Array.from({ length: images }, (_, i) => ({
     image: i + 1,

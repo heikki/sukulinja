@@ -10,7 +10,6 @@ import { join } from 'node:path';
 import { packGedzip } from '../gedcom/gedzip';
 import { exportGedcom } from './gedcom';
 
-// The database and the media folder of a dataset, under its slug.
 interface Exported {
   slug: string;
   db: Database;
@@ -40,7 +39,6 @@ function freePath(dir: string, name: string, ext: string) {
   }
 }
 
-// Exports the GEDZIP of the dataset into `dir` and gives the path.
 export async function saveExport(
   { slug, db, mediaDir }: Exported,
   { dir = DOWNLOADS }: { dir?: string } = {}

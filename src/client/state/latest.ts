@@ -4,8 +4,7 @@ import { ApiError } from '@/client/dataset-api';
 export class Latest {
   private abort: AbortController | null = null;
 
-  // The answer. It is null after a failure, and undefined when a later request
-  // replaced it.
+  // It is null after a failure, and undefined when a later request replaced it.
   async run<T>(ask: (signal: AbortSignal) => Promise<T>) {
     this.stop();
     const abort = new AbortController();

@@ -16,9 +16,8 @@ import { nameField, sexField } from './fields';
 
 const SEXES = new Set<string>(['M', 'F', 'X', 'U']);
 
-// The change of the name and sex of a person, in a modal. It starts with the
-// given names, surname and sex from the chart. Save or Enter saves. Save,
-// Cancel, Esc or a press on the scrim send `closed`.
+// It starts with the given names, surname and sex from the chart. Save or Enter
+// saves. Save, Cancel, Esc or a press on the scrim send `closed`.
 @customElement('sl-name-form')
 class NameFormElement extends LitElement {
   static override styles = [

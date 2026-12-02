@@ -1,6 +1,3 @@
-// The GEDCOM lines that the import reads, by tag.
-
-// The GEDCOM 7 events and attributes of individuals.
 export const PERSON_FACT_TAGS = new Set([
   'ADOP',
   'BAPM',
@@ -41,7 +38,6 @@ export const PERSON_FACT_TAGS = new Set([
   'FACT'
 ]);
 
-// The GEDCOM 7 events and attributes of families.
 export const FAMILY_FACT_TAGS = new Set([
   'ANUL',
   'CENS',

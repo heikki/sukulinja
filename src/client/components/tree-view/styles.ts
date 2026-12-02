@@ -38,7 +38,6 @@ export const treeViewStyles = css`
     min-height: 0;
   }
 
-  /* The chart, with the Scan viewer over it when open. */
   .chart-area {
     position: relative;
     flex: 1;

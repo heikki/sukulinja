@@ -228,7 +228,6 @@ export const appStyles = css`
   .import-dialog {
     max-width: 32rem;
   }
-  /* Names the picked file. An ellipsis keeps a long name on one line. */
   .import-dialog h2 {
     margin-bottom: 1.25rem;
     overflow: hidden;

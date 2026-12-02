@@ -17,9 +17,8 @@ import type { Relation, Sex } from '@/common/types';
 
 import type { Relatives } from '../../persons/relatives';
 
-// An error for a refused part of a save. The code throws it inside the
-// transaction, which undoes the transaction. The save gives it back as its
-// refusal.
+// The code throws it inside the transaction, which undoes the transaction. The
+// save gives it back as its refusal.
 export class NewcomerRefused extends Error {}
 
 const PARENTS: Partial<Record<string, Relation>> = {
@@ -30,8 +29,7 @@ const PARENTS: Partial<Record<string, Relation>> = {
 // The Role of a parent or a spouse gives the sex.
 const ROLE_SEX = { FATH: 'M', MOTH: 'F', HUSB: 'M', WIFE: 'F' } as const;
 
-// The name of a new person in the Role. The sex comes from the Role, when the
-// Role gives one.
+// The sex comes from the Role, when the Role gives one.
 function named(newcomer: Newcomer, role: string | null) {
   const sex = ROLE_SEX[role as keyof typeof ROLE_SEX] as Sex | undefined;
   return sex === undefined ? newcomer.name : { ...newcomer.name, sex };
@@ -63,11 +61,10 @@ export function newcomersRefusal(
 interface Placing {
   relatives: Relatives;
   coupleOf: (a: number, b: number) => number | null;
-  // True for an edit of an Entry, not a new Entry.
   editing: boolean;
 }
 
-// The id of the new person. A refusal is thrown.
+// A refusal is thrown.
 function added(answer: ReturnType<Relatives['add']>) {
   if (answer === null) throw new NewcomerRefused('No such person.');
   if ('rejected' in answer) throw new NewcomerRefused(answer.rejected);
@@ -177,7 +174,6 @@ function placeMarriage(
   return ids;
 }
 
-// The function of each kind of Entry that makes its people and family.
 const PLACING: Partial<
   Record<
     string,
@@ -196,10 +192,9 @@ export function entryNewcomers(db: Database, relatives: Relatives) {
   }
 
   return {
-    // Makes the newcomers of an Entry of the Event. It also makes the couple of
-    // a marriage a family, but not in an edit (`placeMarriage`). The result
-    // gives the people with their new ids. It runs inside the transaction of
-    // the Entry and throws NewcomerRefused.
+    // It also makes the couple of a marriage a family, but not in an edit
+    // (`placeMarriage`). The result gives the people with their new ids. It
+    // runs inside the transaction of the Entry and throws NewcomerRefused.
     make(
       event: EntryEvent | null,
       people: InEntry[],

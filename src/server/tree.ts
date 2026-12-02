@@ -1,6 +1,5 @@
-// The family tree of a dataset as the chart draws it. It has every person with
-// their years and portrait, and every family with its children.
-// person-details.ts gives the panel data of one person.
+// It has every person with their years and portrait, and every family with its
+// children. person-details.ts gives the panel data of one person.
 
 import type { Database } from 'bun:sqlite';
 
@@ -97,8 +96,7 @@ export function createTree(db: Database) {
       }));
     },
 
-    // The UID of each person, by id. The same person has the same UID in every
-    // dataset from one export.
+    // The same person has the same UID in every dataset from one export.
     uids() {
       return new Map(listUids.all().map((r) => [r.id, r.uid]));
     },

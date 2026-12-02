@@ -24,8 +24,6 @@ import {
   stateWords
 } from './helpers';
 
-// One question and its answer until now, with its moves of the view and its
-// Proposal.
 function renderExchange(
   e: Exchange,
   running: boolean,
@@ -157,7 +155,6 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
       .items .what {
         overflow-wrap: anywhere;
       }
-      /* Some changes of a batch, as examples of the others. */
       .items .example {
         display: block;
         padding-left: 0.6rem;
@@ -342,8 +339,6 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
       ${opened(items)}`;
   }
 
-  // Applies the ticked items while some wait. Then it shows the last result of
-  // the apply, if any.
   private renderApplyBar() {
     const { assistant } = this.state;
     const items = assistant.proposal.get();

@@ -1,6 +1,3 @@
-// The words of a Link, which the person panel and the Scan viewer share: its
-// name, and the reason for a reference with no Link.
-
 import type {
   BookKind,
   Certainty,
@@ -18,20 +15,18 @@ const CERTAINTY: Record<Certainty, { name: string; heading: string } | null> = {
   estimated: { name: 'Estimate', heading: 'Estimates' }
 };
 
-// The name of the source of the location of a Link. The result is null for a
-// Link placed by hand.
+// The result is null for a Link placed by hand.
 export function certaintyName(certainty: Certainty) {
   return CERTAINTY[certainty]?.name ?? null;
 }
 
-// The heading over the Links of a Certainty. The result is null for Links
-// placed by hand, which come first with no heading.
+// The result is null for Links placed by hand, which come first with no
+// heading.
 export function certaintyHeading(certainty: Certainty) {
   return CERTAINTY[certainty]?.heading ?? null;
 }
 
-// The name of a Link: the name of its source, at any depth. The result is null
-// for a Link placed by hand.
+// The result is null for a Link placed by hand.
 export function linkLabel(link: LinkTarget) {
   return certaintyName(link.certainty);
 }
@@ -42,9 +37,8 @@ export function volumeTitle(label: string) {
   return label.replace(/^[IVX]+\s+[A-Za-z]+:\s*\d+[a-z]?\s+/u, '');
 }
 
-// The reason that a reference has no Link. A search was not possible ("No
-// scan"). Or the search in the books of the parish found nothing. Or Astia
-// failed, and a later search can find it.
+// A search was not possible ("No scan"). Or the search in the books of the
+// parish found nothing. Or Astia failed, and a later search can find it.
 const UNLINKED: Record<Unlinked, { label: string; hint: string }> = {
   'unparsed': {
     label: 'No scan',
@@ -93,7 +87,6 @@ function yearsText({ from, to }: { from: number; to: number }) {
   return from === to ? `${from}` : `${from}–${to}`;
 }
 
-// The missing data for a reference after a search of the books of its parish.
 // It names the parish, Book and years: "Mikkeli has no baptism Volume for
 // 1779." Without them, it is the hint of the reason.
 export function missingText(reason: Unlinked, cited: CitedBook | null) {

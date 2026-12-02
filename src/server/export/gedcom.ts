@@ -66,9 +66,6 @@ function xrefsById(rows: Array<{ id: number; xref: string }>) {
   return new Map(rows.map((r) => [r.id, r.xref]));
 }
 
-// The GEDCOM 7 of the dataset as lines: its header, its records, and the OBJE
-// records of its photos and of its linked Astia Images. It also gives the media
-// files to pack next to it.
 function gedcomTree(db: Database) {
   const rows = readExportRows(db);
   const personXref = xrefsById(rows.persons);
@@ -130,8 +127,7 @@ function gedcomTree(db: Database) {
     return entryNotes(dates, fields).map((note) => line('NOTE', note));
   }
 
-  // The origin lines of a citation: its PAGE, DATA, EVEN and QUAY. A copy under
-  // a Fact repeats all of them.
+  // A copy under a Fact repeats all of them.
   function cites(c: CitationRow) {
     return [
       ...optional(

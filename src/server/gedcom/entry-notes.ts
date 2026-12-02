@@ -11,8 +11,7 @@ import type { EntryFields } from '@/common/entry-events';
 // The fields in a NOTE. The page number is in the PAGE (ADR-0039).
 type Key = Exclude<keyof EntryFields, 'page'>;
 
-// The label of each NOTE and its field. A date has its label from the card
-// ("Born", "Baptised" …), for any Event.
+// A date has its label from the card ("Born", "Baptised" …), for any Event.
 const LABELS: ReadonlyArray<readonly [string, Key]> = [
   ...new Map(
     ENTRY_EVENTS.flatMap((e) => e.dates.map((d) => [d.label, d.key] as const))
@@ -22,8 +21,7 @@ const LABELS: ReadonlyArray<readonly [string, Key]> = [
 
 const NOTE = /^(?<label>[A-Z][a-z]+): (?<value>.+)$/su;
 
-// The NOTEs for the fields of the Entry of the Event. The dates have the labels
-// of the Event.
+// The dates have the labels of the Event.
 export function entryNotes(
   dates: ReadonlyArray<{ key: Key; label: string }>,
   fields: Pick<EntryFields, Key>
@@ -35,7 +33,6 @@ export function entryNotes(
   });
 }
 
-// The field and value of a NOTE, or null for any other NOTE.
 export function entryNoteOf(note: string): [Key, string] | null {
   const groups = NOTE.exec(note)?.groups;
   if (groups === undefined) return null;

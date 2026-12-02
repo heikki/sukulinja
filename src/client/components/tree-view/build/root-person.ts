@@ -1,5 +1,3 @@
-// The PersonNode of Root, the top of the layout tree, and its downward subtree.
-
 import type { FamilyRow } from '@/common/types';
 
 import { buildAnchoredFamily } from './family';

@@ -29,8 +29,6 @@ export function createDeletion(
   );
   const deleteRow = db.prepare('DELETE FROM persons WHERE id = ?');
 
-  // The reason that the person cannot be deleted. The result is null when the
-  // delete is possible.
   function refused(personId: number) {
     if (count.get()!.n <= 1) return "The last person can't be deleted.";
     if (deleteCuts(tree.families(), personId)) {
@@ -40,8 +38,6 @@ export function createDeletion(
   }
 
   return {
-    // Deletes the person and gives their id. The result is null when the person
-    // does not exist.
     remove(personId: number): DeleteAnswer {
       if (exists.get(personId) === null) return null;
       const why = refused(personId);

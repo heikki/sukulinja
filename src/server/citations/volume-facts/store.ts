@@ -30,7 +30,6 @@ import { isLater, sameFacts } from './stamps';
 import { isHand } from './types';
 import type { PagePin, Pins } from './types';
 
-// True when `entry` can replace the entries that it clashes with.
 function overrides(entry: { by?: string }, clashing: Array<{ by?: string }>) {
   return isHand(entry) || !clashing.some(isHand);
 }
@@ -73,8 +72,6 @@ function readVolumes(local: LocalPins) {
   );
 }
 
-// The local file as one save reads it under the lock, and the current Astia
-// filming of the Volume of the save.
 interface Draft {
   local: LocalPins;
   filming: Filming;
@@ -111,7 +108,6 @@ function addPagePin(
   };
 }
 
-// A skip on the Image, where the page of `pin` splits a skipped run.
 function endOf(filming: Filming, pin: PagePin, image: number): PagePin {
   return {
     image,
@@ -132,7 +128,6 @@ function splitEnds(weighed: PagePin[], pin: PagePin) {
   return splitSkips(weighed, pin.image);
 }
 
-// True when a person set the skips of the run by hand.
 function skippedByHand(pins: PagePin[], run: SkippedRun) {
   return pins.some(
     (p) =>
@@ -143,7 +138,6 @@ function skippedByHand(pins: PagePin[], run: SkippedRun) {
   );
 }
 
-// A cited page, in a book of this kind.
 interface Cited {
   page: number;
   kind: BookKind | null;
@@ -158,7 +152,6 @@ function pagesFor(draft: Draft, { page, kind }: Cited) {
   return pageNumbering(current, filming.files.length, kind).pinPages(page);
 }
 
-// The pages that a Page pin for the cited page gives on `image`.
 function pagePin(
   draft: Draft,
   cited: Cited,
@@ -210,7 +203,6 @@ export function openStore(
     options.saved?.(local);
   }
 
-  // One write of the local file with the changes of `edit`.
   async function saving(edit: (local: LocalPins) => void) {
     await mkdir(folder, { recursive: true });
     await withLock(lockFile, async () => {
@@ -224,8 +216,7 @@ export function openStore(
   return {
     astia,
 
-    // The Volumes of the local file. The store keeps them while the file does
-    // not change.
+    // The store keeps them while the file does not change.
     async volumes() {
       const now = await stamp();
       if (merged?.stamp !== now) {
@@ -241,7 +232,6 @@ export function openStore(
     // another.
     stamp,
 
-    // The filming of the Volume for a save on an Image.
     filmingOf: async (volumeId: string) => await filmingOf(astia, volumeId),
 
     // Saves a Page pin for the cited page of a reference on the Image, by hand
@@ -342,8 +332,8 @@ export function openStore(
       });
     },
 
-    // Marks the page numbers of the Volume as checked or none. Null removes the
-    // mark. A Volume has one mark at a time. This is one write.
+    // Null removes the mark. A Volume has one mark at a time. This is one
+    // write.
     async markPages(volumeId: string, as: PageMark | null) {
       await saving((local) => {
         const { volumes } = local;
@@ -356,9 +346,8 @@ export function openStore(
       return await readLocal();
     },
 
-    // Takes Volumes from another place, for example the Offload folder. Each
-    // Volume replaces the local copy as a whole when it is later, or when the
-    // file has no copy.
+    // Each Volume replaces the local copy as a whole when it is later, or when
+    // the file has no copy.
     async adopt(volumes: Pins['volumes']) {
       const have = (await readLocal()).volumes;
       if (!Object.entries(volumes).some(([id, v]) => isLater(v, have[id]))) {

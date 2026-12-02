@@ -7,9 +7,9 @@
 
 import type { AnyOperation, InputOf, OutputOf } from '@/common/operations';
 
-// The reason for a failed request, in words for the user of the app. The status
-// is 400 for a request that the rules refuse, and 404 for missing data. It is
-// 409 for a conflict, 500 for a system failure, and 502 for an Astia failure.
+// The status is 400 for a request that the rules refuse, and 404 for missing
+// data. It is 409 for a conflict, 500 for a system failure, and 502 for an
+// Astia failure.
 export class Refusal extends Error {
   override name = 'Refusal';
   constructor(
@@ -20,14 +20,12 @@ export class Refusal extends Error {
   }
 }
 
-// A Refusal for missing data: `${what} not found`.
 export function notFound(what: string) {
   return new Refusal(404, `${what} not found`);
 }
 
-// Changes the answer of a module to a value or a thrown Refusal. The answer of
-// a module is its value, `{ rejected }` for a refusal by its rules, or null for
-// missing data.
+// The answer of a module is its value, `{ rejected }` for a refusal by its
+// rules, or null for missing data.
 export function answered<T>(
   result: T | { rejected: string } | null,
   missing: string
@@ -39,12 +37,12 @@ export function answered<T>(
   return result;
 }
 
-// The lines of a streamed operation. It can refuse before the first line.
+// It can refuse before the first line.
 type Answer<O> = O extends { answer: 'lines' }
   ? AsyncIterable<OutputOf<O>> | Promise<AsyncIterable<OutputOf<O>>>
   : OutputOf<O> | Promise<OutputOf<O>>;
 
-// Answers the input of an operation. `signal` aborts when its client leaves.
+// `signal` aborts when its client leaves.
 export type Handler<O> = (input: InputOf<O>, signal: AbortSignal) => Answer<O>;
 
 export type Handlers<Table> = { [K in keyof Table]: Handler<Table[K]> };
@@ -66,8 +64,7 @@ function refused(err: unknown) {
   return new Response(err.message, { status: err.status });
 }
 
-// Writes one JSON value on each line, when each value comes. A cancel of the
-// stream lets the current value finish, and no one reads it.
+// A cancel of the stream lets the current value finish, and no one reads it.
 function linesOf(lines: AsyncIterable<unknown>) {
   const it = lines[Symbol.asyncIterator]();
   const enc = new TextEncoder();
@@ -86,14 +83,12 @@ function linesOf(lines: AsyncIterable<unknown>) {
   });
 }
 
-// The input of the operation, from its `read` of the body. The result is null
-// for a body of the wrong form.
+// The result is null for a body of the wrong form.
 async function inputOf(op: AnyOperation, req: Request): Promise<unknown> {
   const body = await bodyOf(req);
   return body === null ? null : op.read(body);
 }
 
-// Changes the answer of the handler into the answer of the operation.
 async function answerOf(op: AnyOperation, out: unknown) {
   if (op.answer === 'lines') {
     return linesOf((await out) as AsyncIterable<unknown>);
@@ -104,7 +99,6 @@ async function answerOf(op: AnyOperation, out: unknown) {
     : Response.json(value);
 }
 
-// Answers the operation of the table that a request names, with its handler.
 // The result is null for a path that names no operation. The type makes sure
 // that every operation has a handler. `path` is the part of the request path
 // after the base.

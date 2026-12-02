@@ -13,7 +13,6 @@ interface Raw {
   height: number;
   colorType: number;
   channels: number;
-  // The unfiltered rows, one after the other.
   pixels: Uint8Array;
 }
 
@@ -26,7 +25,6 @@ function paeth(a: number, b: number, c: number) {
   return pb <= pc ? b : c;
 }
 
-// Removes the filter of each row and writes the result into `out`.
 function unfilter(data: Uint8Array, raw: Omit<Raw, 'pixels'>) {
   const stride = raw.width * raw.channels;
   const out = new Uint8Array(stride * raw.height);

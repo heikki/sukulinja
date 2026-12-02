@@ -23,9 +23,9 @@ export interface Fractions {
   height: number;
 }
 
-// The person to look for. It has the name from the tree or the citation. When
-// known, it also has the event date (YYYY-MM-DD, or a shorter prefix), the
-// village, the household, and the other people of an index entry.
+// It has the name from the tree or the citation. When known, it also has the
+// event date (YYYY-MM-DD, or a shorter prefix), the village, the household, and
+// the other people of an index entry.
 export interface Person {
   name: string;
   date?: string | null;
@@ -59,7 +59,7 @@ export type EntryReading =
 export type Question = 'pages' | 'entry';
 
 export interface Reader {
-  // The model for each question. The cache keeps the readings for each model.
+  // The cache keeps the readings for each model.
   models: Record<Question, string>;
   // The version of a question. A change to a question changes its version, so
   // the reader asks again for the earlier readings.
@@ -97,8 +97,7 @@ function dayCount(date: string, end: boolean) {
   return (y! * 12 + month) * 31 + day;
 }
 
-// True when the written date of the entry is within the slack of the cited
-// date. The cited date can have only a month or a year.
+// The cited date can have only a month or a year.
 function sameEvent(cited: string, written: string) {
   const day = dayCount(written, false);
   return (
@@ -131,10 +130,10 @@ function bornAgree(person: Person, reading: Found) {
   );
 }
 
-// True when a reading confirms the person. The model found the person, the
-// entry has the cited date, and the birth year agrees with the record. The
-// birth year tells apart two people with one name. The date tells apart two
-// entries of one family. These checks apply whatever the model concluded.
+// The model found the person, the entry has the cited date, and the birth year
+// agrees with the record. The birth year tells apart two people with one name.
+// The date tells apart two entries of one family. These checks apply whatever
+// the model concluded.
 export function confirms(person: Person, reading: EntryReading) {
   if (isUnreadable(reading) || !reading.found) return false;
   return datesAgree(person, reading) && bornAgree(person, reading);
@@ -142,7 +141,6 @@ export function confirms(person: Person, reading: EntryReading) {
 
 // ---------------------------------------------------------------- cache
 
-// The version of the question for several people at the same time.
 const ENTRIES_VERSION = '1';
 
 // Keeps every reading on disk. There is one file for each Volume, Image,

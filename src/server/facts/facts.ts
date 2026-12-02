@@ -40,7 +40,6 @@ function wordsOf(f: Said) {
   return factWords(f);
 }
 
-// The record of a Fact, by its table.
 function recordOf(f: Pick<FactRecord, 'scope_type' | 'scope_id'>) {
   return {
     table:
@@ -56,12 +55,10 @@ export function createFacts(
   const personExists = db.prepare<{ id: number }, [number]>(
     'SELECT id FROM persons WHERE id = ?'
   );
-  // A family where the person is a spouse.
   const familyOf = db.prepare<{ id: number }, [number, number]>(
     `SELECT id FROM families WHERE id = ?1
      AND (husband_id = ?2 OR wife_id = ?2)`
   );
-  // The Fact, when it is of the person or of a family where they are a spouse.
   const factOf = db.prepare<FactRecord, [number, number]>(
     `SELECT f.id, f.scope_type, f.scope_id, f.tag, f.type, f.date_text,
        f.place, f.address, f.value
@@ -72,7 +69,6 @@ export function createFacts(
        OR fam.husband_id = ?2 OR fam.wife_id = ?2
      )`
   );
-  // True when the person has their own Fact of the kind.
   const hasOwn = db.prepare<{ id: number }, [number, string]>(
     `SELECT id FROM facts WHERE scope_type = 'person' AND scope_id = ?
      AND tag = ? LIMIT 1`
@@ -127,8 +123,6 @@ export function createFacts(
     `SELECT place, COUNT(*) AS facts FROM facts WHERE place IS NOT NULL
      GROUP BY place ORDER BY COUNT(*) DESC, place`
   );
-  // The Facts that name the place, with their owners: a person, or the spouses
-  // of a family.
   const atPlace = db.prepare<
     {
       tag: string;
@@ -150,9 +144,7 @@ export function createFacts(
 
   const childOrder = createChildOrder(db);
 
-  // Writes the ADDR of the Fact as the export writes it: the whole typed
-  // address, as the GEDCOM 7 payload. The address parts from an import go with
-  // the old address.
+  // The address parts from an import go with the old address.
   function writeAddress(factId: number, address: string | null) {
     dropAddress.run(factId);
     if (address !== null) insertAddress.run(factId, address);
@@ -166,10 +158,9 @@ export function createFacts(
     }
   }
 
-  // The reason that the Fact cannot be added to the person, before its fields
-  // are read. The kind is not offered, or it is not for the requested person or
-  // marriage. Or the person already has their one Fact of that kind. The result
-  // is null when the add is possible.
+  // The kind is not offered, or it is not for the requested person or marriage.
+  // Or the person already has their one Fact of that kind. The result is null
+  // when the add is possible.
   function refusal(personId: number, fact: NewFact) {
     const kind = ADDABLE_FACTS.find((k) => k.tag === fact.tag);
     if (kind === undefined) return rejected(`A ${fact.tag} can't be added.`);
@@ -199,8 +190,6 @@ export function createFacts(
   }
 
   return {
-    // The places in the Facts of the dataset, with the most named first, for
-    // suggestions in the form.
     places() {
       return allPlaces.all().map((r) => r.place);
     },
@@ -224,8 +213,7 @@ export function createFacts(
       }));
     },
 
-    // Adds the Fact to the person, or to one of their families, and gives its
-    // id. The result is null when the person does not exist.
+    // The result is null when the person does not exist.
     add(personId: number, fact: NewFact): FactAnswer {
       if (personExists.get(personId) === null) return null;
       const refused = refusal(personId, fact);
@@ -263,7 +251,6 @@ export function createFacts(
       })();
     },
 
-    // Changes the fields of the Fact: its date, place, address, value and type.
     // The result is null when the Fact is not of the person or their family.
     edit(personId: number, factId: number, fields: FactFields): FactAnswer {
       const f = factOf.get(factId, personId);

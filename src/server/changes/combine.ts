@@ -7,7 +7,6 @@
 
 import type { ChangeWhat } from '@/common/types';
 
-// True when `next` replaces `last`.
 export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
   if (last.kind !== next.kind) return false;
   switch (next.kind) {

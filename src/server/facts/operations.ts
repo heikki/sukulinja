@@ -1,6 +1,3 @@
-// The operations on the Facts of a person (common/operations/facts). The Facts
-// of the dataset answer them.
-
 import type { FACT_OPERATIONS } from '@/common/operations/facts';
 
 import { answered, notFound } from '../operations';

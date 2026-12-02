@@ -19,11 +19,9 @@ import type { Ask } from '../ask';
 import { personFactsStyles } from './facts-styles';
 import { factLabel, factText, sourcesOf } from './helpers';
 
-// The open form of a Fact by its id, or of a new Fact.
 type Editing = number | 'new' | null;
 
-// The menu of a Fact, at the right-click location in the window. With
-// `deleting`, it asks before the delete.
+// With `deleting`, it asks before the delete.
 interface FactMenu {
   fact: FactRow;
   at: Point;

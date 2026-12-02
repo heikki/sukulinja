@@ -14,7 +14,6 @@ import type { CitationLink } from '../../annotations';
 import { datasetVersion } from '../../db-version';
 import { linkedRefOf, recordKey } from '../record';
 
-// The Link of a citation, with its reference.
 interface LinkedCitation {
   url: string;
   recordId: number | null;
@@ -81,7 +80,6 @@ export function openRecordLinks(db: Database) {
   return {
     linkOf,
 
-    // Writes the Link into every citation of the key, or clears the Link.
     write,
 
     countOf(key: string) {
@@ -92,7 +90,6 @@ export function openRecordLinks(db: Database) {
       return indexed().byKey.has(key);
     },
 
-    // True when the reference of a citation is at the URL.
     citesUrl(url: string) {
       return indexed().urls.has(url);
     },
@@ -101,7 +98,6 @@ export function openRecordLinks(db: Database) {
       return db.transaction(change).immediate();
     },
 
-    // Every citation with a Link, in the stored order.
     linked(): LinkedCitation[] {
       const { byId } = indexed();
       return annotations.linked().flatMap(({ id, link }) => {
@@ -116,7 +112,6 @@ export function openRecordLinks(db: Database) {
       return `${datasetVersion(db)}.${writes}`;
     },
 
-    // The citations that get a Conversion of the key.
     idsOf
   };
 }

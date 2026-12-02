@@ -10,7 +10,6 @@ import type { LineReader } from './unstored';
 
 type AstiaImage = NonNullable<ReturnType<typeof astiaImageOf>>;
 
-// The OBJE records of Astia Images, by xref.
 function astiaRecords(roots: GedNode[]) {
   const out = new Map<string, { record: GedNode; image: AstiaImage }>();
   for (const record of roots) {
@@ -55,8 +54,7 @@ export function annotationReader(roots: GedNode[], lines: LineReader) {
     return { left: left!, top: top!, width: width!, height: height! };
   }
 
-  // The Annotation from the lines of the citation. The function removes those
-  // lines from the citation.
+  // The function removes those lines from the citation.
   return function readAnnotation(sour: GedNode): Annotation {
     const taken = new Set<GedNode>();
     const object = findChildren(sour, 'OBJE').find((o) =>

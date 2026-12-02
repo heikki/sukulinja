@@ -122,8 +122,8 @@ function prune(db: Database, keep: ReadonlySet<number>) {
   })();
 }
 
-// Makes a GEDZIP of the people of the dataset, with media from `mediaDir`. The
-// copy is at `scratch`, a path with no file, and the function removes it after.
+// The copy is at `scratch`, a path with no file, and the function removes it
+// after.
 export async function packPeople(
   db: Database,
   mediaDir: string,
@@ -142,8 +142,7 @@ export async function packPeople(
   }
 }
 
-// The reason that the people cannot be a new dataset: a person is not in the
-// tree, or the people are not one tree. The result is null when they can.
+// The result is null when they can.
 export function copyRefused(
   tree: { persons: () => Array<{ id: number }>; families: () => FamilyRow[] },
   personIds: readonly number[]

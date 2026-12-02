@@ -27,8 +27,6 @@ function plainPath(path: string) {
   }
 }
 
-// True for a path that the archive can keep as it is: relative, inside the
-// archive, and not the entry of the dataset.
 function isSafe(path: string) {
   return (
     path !== '' &&
@@ -87,7 +85,6 @@ export function mediaExport(
   notes: (ownerType: string, ownerId: number) => OutLine[]
 ) {
   const records: OutLine[] = [];
-  // The entries of the archive, by their stored file.
   const entries = new Map<string, string>();
   const used = new Set<string>();
   let counter = 0;
@@ -141,7 +138,6 @@ export function mediaExport(
     });
   }
 
-  // The records of the Photos with no link, after all links are written.
   function unlinked(): OutLine[] {
     return rows.unlinkedMedia.map((row) => ({
       tag: 'OBJE',

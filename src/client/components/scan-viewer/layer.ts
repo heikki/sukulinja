@@ -32,14 +32,11 @@ import '../box-stage/handles';
 import '../context-menu';
 import '../person-search/pick';
 
-// The result of a right-click: the menu, or the Volumes from it. Or the people
-// for the Role of a new entry (or for no Role), in a list or a search.
 type Popup =
   | {
       at: Point;
       onBox: boolean;
       show: 'menu' | 'volumes' | 'unchecked';
-      // With `unchecked`: the requested Vision Match.
       locate?: () => void;
     }
   | { at: Point; show: 'pick'; role: string | null };
@@ -80,9 +77,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       this.state.viewer.setImageWidth(this.frame?.size.width ?? null);
     }
   }
-  // The last location of the menu of the Box of the source. The question about
-  // the removal or the confirm of the Box shows there. Null puts it in the
-  // centre.
+  // The question about the removal or the confirm of the Box shows there. Null
+  // puts it in the centre.
   private boxMenuAt: Point | null = null;
   @state() private discardBusy = false;
   @state() private discardRefused: string | null = null;
@@ -99,9 +95,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = { at, onBox, show: 'menu' };
   }
 
-  // The pick of a person for the Role of the pending Entry, at the press
-  // location `client` in the window. The pick stays on the stage
-  // (entry-form.ts).
+  // The pick stays on the stage (entry-form.ts).
   openPick(client: Point, role: string | null) {
     const box = this.getBoundingClientRect();
     const at = {
@@ -111,8 +105,6 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = { at, show: 'pick', role };
   }
 
-  // Closes an open menu or pick over the scan, as a press at another place
-  // does.
   closePopup() {
     this.popup = null;
   }
@@ -130,8 +122,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.popup = null;
   };
 
-  // A new entry Box at `at` on the stage, with the size of the other entries of
-  // the Image. It is null until the full Image shows.
+  // It is null until the full Image shows.
   private newBoxAt(at: Point) {
     const { view, frame } = this;
     if (view === null || frame === null) return null;
@@ -146,22 +137,19 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     return newEntryBox({ x: point.left, y: point.top }, others, frame.size);
   }
 
-  // Starts an unsaved Box at `at` for the entry of the source, ready to move
-  // and resize. The Entry pane opens with its data, as for Place entry.
+  // The Entry pane opens with its data, as for Place entry.
   private placeBox(at: Point) {
     const box = this.newBoxAt(at);
     if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // Opens the Box of the source for an adjustment. For a reference, the Entry
-  // pane opens with it.
+  // For a reference, the Entry pane opens with it.
   private editBox() {
     const box = this.viewer.boxHere.get();
     if (box !== null) this.viewer.placeEntry(box);
   }
 
-  // Starts an unsaved Box at `at` for a new Entry. The Entry pane opens
-  // empty, as for New entry.
+  // The Entry pane opens empty, as for New entry.
   private newEntry(at: Point) {
     this.popup = null;
     const box = this.newBoxAt(at);
@@ -197,8 +185,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ></sl-person-pick>`;
   }
 
-  // A pick for the Role. The child of a baptism brings their parents from the
-  // tree, in place of the earlier parents.
+  // The child of a baptism brings their parents from the tree, in place of the
+  // earlier parents.
   private named(personId: number, role: string | null) {
     const people = this.namedNow();
     if (role === 'CHIL' && this.eventNow() === 'CHR') {
@@ -217,8 +205,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     return pending === null ? [] : pending.cite.people;
   }
 
-  // A Reminder on the shown Image and the Selected person. The Reminders list
-  // holds its form.
+  // The Reminders list holds its form.
   private remind() {
     const places = placesHere(this.state);
     if (places === null) return;
@@ -299,8 +286,6 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ></sl-context-menu>`;
   }
 
-  // The question before Vision Match on a Volume with page numbers that are not
-  // marked as checked: locate anyway, or not.
   private renderUncheckedWarning(at: Point, locate: () => void) {
     const ask: Ask = {
       title: 'Locate anyway?',
@@ -340,10 +325,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ${this.renderDiscard()} ${this.renderConfirming()}`;
   }
 
-  // The question about the removal of the Box of the source, with the name of
-  // its menu item, at the location of the menu. It is the discard of a Match or
-  // a Conversion, with the other people of the Conversion. Or it is the delete
-  // of a Citation from the app, with its Entry.
+  // It is the discard of a Match or a Conversion, with the other people of the
+  // Conversion. Or it is the delete of a Citation from the app, with its Entry.
   private renderDiscard() {
     const { viewer } = this;
     const source = viewer.source.get();
@@ -406,8 +389,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // The confirm of a Match from the menu of its Box, at the location of the
-  // menu. It shows the save, and the reason for a refusal, for a new try.
+  // It shows the save, and the reason for a refusal, for a new try.
   private renderConfirming() {
     const confirming = this.viewer.confirming.get();
     if (confirming === null) return nothing;

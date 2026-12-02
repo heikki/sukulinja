@@ -43,7 +43,6 @@ export function juvaAstia(
   );
 }
 
-// A rippikirja citation in the MyHeritage shape, of an invented person.
 export function rippiCitation(
   record: number,
   years: string,
@@ -60,7 +59,6 @@ export function rippiCitation(
   };
 }
 
-// A baptism index citation of an invented person.
 export function baptismCitation(item: number, date: string, name: string) {
   return {
     page: `https://www.myheritage.fi/research/collection-30233/x?itemId=${item}`,

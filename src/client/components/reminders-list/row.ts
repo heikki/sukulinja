@@ -14,9 +14,8 @@ import type { Reminder } from '@/common/types';
 import { onLines, renderLines } from './lines';
 import { reminderStyles } from './styles';
 
-// A Reminder in the list: its text, then its targets, each as a line that goes
-// there. Under it are Edit, Done or Reopen, and Delete. Edit changes the text
-// into a field, and Save saves it. A refused action gives its reason.
+// Under it are Edit, Done or Reopen, and Delete. Edit changes the text into a
+// field, and Save saves it. A refused action gives its reason.
 @customElement('sl-reminder-row')
 class ReminderRowElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, reminderStyles];
@@ -33,7 +32,6 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
     return this.state.reminders;
   }
 
-  // Runs `run`, one at a time. It shows the reason for a refusal.
   private async running(run: () => Promise<void>) {
     await this.asking.run(run);
   }

@@ -19,7 +19,6 @@ const MAX_LIKELY = 3;
 // person.
 const NEAR_YEARS = 2;
 
-// The map gives the id here of each person there who has a twin here.
 function twinsOf(here: TreeView, there: TreeView) {
   const byUid = new Map<string, number>();
   for (const [id, uid] of here.services.tree.uids()) byUid.set(uid, id);
@@ -50,13 +49,11 @@ function likelyHere(here: TreeView, p: PersonRef) {
     .map((h) => here.ref(h.id));
 }
 
-// This opens the dataset there and finds its twins. It gives an error
-// when there is no such dataset.
+// It gives an error when there is no such dataset.
 function opened(here: TreeView, slug: string) {
   const there = here.elsewhere(slug);
   if (there === null) return { error: 'No such other dataset.' };
   const twins = twinsOf(here, there);
-  // This names a person there, and their twin here by UID, or null.
   function ref(id: number) {
     const r = there!.ref(id);
     if (typeof r === 'string') return r;

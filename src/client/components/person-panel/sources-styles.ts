@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
-// The styles of Sources. Each source is a row across the width of the panel,
-// under the heading of its group. It has a tint when a click on it has an
-// action. It is marked when the Scan viewer shows it.
+// Each source is a row across the width of the panel, under the heading of its
+// group. It has a tint when a click on it has an action. It is marked when the
+// Scan viewer shows it.
 export const personSourcesStyles = css`
   :host {
     display: block;
@@ -23,8 +23,6 @@ export const personSourcesStyles = css`
     margin-top: 0.35rem;
   }
 
-  /* A source, with a tint across the width of the panel when a click on it
-     has an action. */
   .source {
     position: relative;
     margin: 0 -1.1rem;
@@ -43,8 +41,8 @@ export const personSourcesStyles = css`
     background: color-mix(in srgb, var(--accent) 7%, var(--card));
   }
 
-  /* The source of the Scan viewer. It has the same mark as the own row in
-     "People here": an accent bar at the edge on the page background. */
+  /* It has the same mark as the own row in     "People here": an accent bar at
+     the edge on the page background. */
   .source.viewing {
     background: var(--bg);
   }
@@ -67,7 +65,6 @@ export const personSourcesStyles = css`
     background: var(--accent);
   }
 
-  /* The lines of the source, and its chevron in the centre next to them. */
   .top {
     display: flex;
     align-items: center;
@@ -187,8 +184,6 @@ export const personSourcesStyles = css`
     white-space: nowrap;
   }
 
-  /* The entry on the left, and the find method of its Image on the
-     right. */
   .status {
     display: flex;
     align-items: center;

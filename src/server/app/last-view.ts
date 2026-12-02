@@ -4,8 +4,7 @@
 const LAST_VIEW_PATH = '/last-view';
 export const DATASET_PATH_RE = /^\/d\/(?<slug>[a-z0-9][a-z0-9_-]*)(?=\/|$)/u;
 
-// A path on this server, with its query and hash. The result is null for any
-// other URL.
+// The result is null for any other URL.
 export function sameOriginPath(given: string, base: URL) {
   try {
     const url = new URL(given, base);
@@ -32,10 +31,9 @@ export function lastViewRoute(
   };
 }
 
-// The view that a launch opens: the saved view, or the chooser when no view is
-// saved. The result is null when a person deleted or renamed the dataset of the
-// view, or an older schema built it. Then the chooser opens and the app drops
-// the view.
+// The result is null when a person deleted or renamed the dataset of the view,
+// or an older schema built it. Then the chooser opens and the app drops the
+// view.
 export function reopenAt(
   view: string | null,
   isCurrent: (slug: string) => boolean

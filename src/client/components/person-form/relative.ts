@@ -79,10 +79,8 @@ class RelativeFormElement extends LitElement {
 
   @property({ attribute: false }) personId = 0;
   @property({ attribute: false }) relation: Relation = 'child';
-  // Names the relation: "Father of Juho Esimerkki".
   @property({ attribute: false }) heading = '';
   @property({ attribute: false }) sex: Sex = 'U';
-  // The possible families of a child. It is empty when there is no choice.
   @property({ attribute: false }) families: ChildFamily[] = [];
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
   // Sends the person to add or link, and adds nobody.
@@ -116,8 +114,7 @@ class RelativeFormElement extends LitElement {
     if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
   }
 
-  // People in the tree with a name similar to the typed name, for a link in
-  // place of a new person. It is empty until the name is long enough.
+  // It is empty until the name is long enough.
   private alike() {
     const others = [...this.persons.values()].filter(
       (p) => p.id !== this.personId

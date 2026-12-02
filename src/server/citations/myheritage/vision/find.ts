@@ -40,8 +40,7 @@ export async function findAllOnImage(
   const asking = await Promise.all(
     refs.map(async (ref) => await askingOf(scans, at, ref))
   );
-  // The reason for each reference with no Match so far. A reference that the
-  // search did not read yet has null.
+  // A reference that the search did not read yet has null.
   const missed = new Map<Asking, string | null>(
     asking.flatMap((a) => (a.missed === null ? [] : [[a, a.missed]]))
   );
@@ -121,7 +120,6 @@ async function saved(
   return refused === null ? null : refused.rejected;
 }
 
-// Wraps the reader and counts its questions.
 export function counting(reader: Reader) {
   let asked = 0;
   function counted<A extends unknown[], T>(ask: (...a: A) => Promise<T>) {

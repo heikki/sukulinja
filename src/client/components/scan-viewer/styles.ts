@@ -1,9 +1,6 @@
 import { css } from 'lit';
 
-// The own styles of the Scan viewer, over the styles of the viewer: the
-// thumbnail and the frame.
 export const scanViewerStyles = css`
-  /* The full Image as it comes over its blurred thumbnail. */
   .stage img.fade {
     transition: opacity 0.35s ease-out;
   }
@@ -70,7 +67,6 @@ export const scanNavStyles = css`
   }
 `;
 
-// The stage with no shown Volume: its note, and the Volume list over it.
 export const scanEmptyStyles = css`
   :host {
     position: relative;

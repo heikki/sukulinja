@@ -12,7 +12,6 @@
 import type { Astia } from '../astia/astia';
 import type { Pins } from './types';
 
-// The filming of a Volume: the file ids of its Images, in Image order.
 export interface Filming {
   volumeId: string;
   files: string[];
@@ -36,7 +35,7 @@ export async function filmingOf(astia: Astia, volumeId: string) {
   return filming;
 }
 
-// The Astia file id of the Image in the filming. A pin on the Image saves it.
+// A pin on the Image saves it.
 export function fileOf(filming: Filming, image: number) {
   const fileId = filming.files[image - 1];
   return fileId === undefined ? {} : { fileId };
@@ -50,8 +49,6 @@ function madeOn(filming: Filming, pin: OnImage) {
   );
 }
 
-// Splits the pins on the Volume of the filming into the pins on this filming
-// and the other pins.
 export function split<T extends OnImage>(
   filming: Filming,
   pins: readonly T[]
@@ -73,7 +70,6 @@ export function leavesOut(
   return pin.volumeId === filming.volumeId && !madeOn(filming, pin);
 }
 
-// Splits the Page pins and the Record pins of the Volume.
 export function splitVolume(filming: Filming, pins: Pins) {
   const own = pins.volumes[filming.volumeId];
   const pages = split(filming, own?.pages ?? []);

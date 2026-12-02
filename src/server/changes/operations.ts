@@ -1,5 +1,3 @@
-// The operations on the Changes of a dataset (common/operations/changes).
-
 import type { CHANGE_OPERATIONS } from '@/common/operations/changes';
 
 import type { Handlers } from '../operations';

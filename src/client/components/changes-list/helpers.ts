@@ -14,14 +14,11 @@ function inVolume(volume: string, image: number | null) {
 
 type RoleChange = Extract<ChangeWhat, { kind: 'role' }>;
 
-// A Role in an entry by its label, "Father". It is "no Role" when there is
-// none.
 function roleName(role: string | null) {
   if (role === null) return 'no Role';
   return roleLabel(role) ?? role;
 }
 
-// The changed Role on the Image: "I C:1, Image 3: Father → Child".
 function roleDetail({ volume, image, from, to }: RoleChange) {
   const roles = `${roleName(from)} → ${roleName(to)}`;
   return `${imageLabel(volume, image)}: ${roles}`;
@@ -29,8 +26,7 @@ function roleDetail({ volume, image, from, to }: RoleChange) {
 
 type EventChange = Extract<ChangeWhat, { kind: 'event' }>;
 
-// The new Event on the Image: "I C:1, Image 3: Baptism → Burial". With no old
-// Event, only the new Event.
+// With no old Event, only the new Event.
 function eventDetail({ volume, image, from, to }: EventChange) {
   const events =
     from === null ? eventLabel(to) : `${eventLabel(from)} → ${eventLabel(to)}`;
@@ -39,7 +35,6 @@ function eventDetail({ volume, image, from, to }: EventChange) {
 
 type FactChange = Extract<ChangeWhat, { kind: 'fact' }>;
 
-// An added, changed or deleted Fact, by its kind: "Changed the birth".
 function factDone({ did, tag }: FactChange) {
   const kind = factKindLabel(tag).toLowerCase();
   if (did === 'add') return `Added ${aOrAn(kind)} ${kind}`;
@@ -50,7 +45,6 @@ function aOrAn(word: string) {
   return /^[aeiou]/.test(word) ? 'an' : 'a';
 }
 
-// The value of the Fact, before and after: "1757 → 3.3.1757".
 function factDetail({ was, now }: FactChange) {
   if (was === null || now === null) return was ?? now;
   return `${was} → ${now}`;
@@ -58,7 +52,6 @@ function factDetail({ was, now }: FactChange) {
 
 type SupportChange = Extract<ChangeWhat, { kind: 'support' }>;
 
-// A Citation that starts or stops support of a Fact: "Cited for the birth".
 function supportDone({ did, tag }: SupportChange) {
   const kind = factKindLabel(tag).toLowerCase();
   return did === 'add'
@@ -75,17 +68,12 @@ const PERSON_DID = {
   move: 'Moved'
 };
 
-// A person added, linked or removed from a family, by their relation, as "Added
-// as father". Also a changed name or a deleted person.
 function personDone(what: PersonChange) {
   if (what.did === 'edit') return 'Changed the name';
   if (what.did === 'delete') return 'Deleted the person';
   return `${PERSON_DID[what.did]} as ${what.relation}`;
 }
 
-// The person that they became or stopped as a relative of, "of Juho Virtanen".
-// Or the name before and after. The result is null for a family with no other
-// named person.
 function personDetail(what: PersonChange) {
   if (what.did === 'edit') return `${what.was} → ${what.now}`;
   if (what.did === 'delete') return null;
@@ -144,10 +132,6 @@ export function doneLabel(what: ChangeWhat) {
   }
 }
 
-// The location of the Change, and its other data. This is the Volume and Image,
-// the text of a deleted Citation, the file name of a Tag or a Photo, the items
-// that an import could not keep, or the Image counts of a filming. The result
-// is null when there is nothing more.
 export function detailOf(what: ChangeWhat) {
   switch (what.kind) {
     case 'convert': {
@@ -203,12 +187,10 @@ export function detailOf(what: ChangeWhat) {
   }
 }
 
-// Changes a GEDCOM name, "Matti /Esimerkki/", into plain text, "Matti Esimerkki".
 function plainName(name: string) {
   return name.replaceAll('/', ' ').replaceAll(/\s+/g, ' ').trim();
 }
 
-// The person of the Change, as the list names them: the person and their years.
 // After a delete, it is their name at that time. The result is null when there
 // is no person.
 export function whoseLabel(change: Change, persons: Map<number, PersonRow>) {
@@ -218,14 +200,13 @@ export function whoseLabel(change: Change, persons: Map<number, PersonRow>) {
   return who === null ? null : plainName(who);
 }
 
-// The line under the action: the person and the location.
 export function whereLabel(change: Change, persons: Map<number, PersonRow>) {
   const parts = [whoseLabel(change, persons), detailOf(change.what)];
   return parts.filter((p) => p !== null).join(' · ');
 }
 
-// The target of a pick. The result is null for a Change on nothing, or on an
-// Image from an earlier filming.
+// The result is null for a Change on nothing, or on an Image from an earlier
+// filming.
 export function leadsTo(change: Change): ChangeOn | null {
   const { on } = change;
   return on === null || isStale(on) ? null : on;
@@ -235,7 +216,6 @@ function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
-// A day as a heading in the list: Today, Yesterday, or its date.
 function dayLabel(d: Date, now: Date) {
   if (dayKey(d) === dayKey(now)) return 'Today';
   const yesterday = new Date(now);
@@ -248,8 +228,6 @@ function dayLabel(d: Date, now: Date) {
   });
 }
 
-// The Changes, newest first in their order, in groups of one day each, in the
-// local time.
 export function byDay(changes: Change[], now = new Date()) {
   const days: Array<{ day: string; changes: Change[] }> = [];
   let last: string | null = null;

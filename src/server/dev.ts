@@ -11,7 +11,6 @@ const registry = new DatasetRegistry(
   resolve(process.env.SUKULINJA_DATA ?? 'data')
 );
 await seedDemo(registry, resolve('resources/demo/bourbon.gdz'));
-// Removes the staging folders of interrupted imports.
 void registry.sweepStaging();
 const server = serveInBrowser(registry, { warmUp: true, hmr: true });
 

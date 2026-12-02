@@ -13,11 +13,9 @@ import type { GedNode } from '../gedcom/parser';
 import type { LineReader } from './unstored';
 
 export function entryNotesReader({ use }: LineReader) {
-  // The Entry fields of each citation, by its id.
   const said = new Map<number, EntryFields>();
 
   return {
-    // Reads the Entry fields from the NOTEs of the citation and removes them.
     // The result is null when there are none.
     read(sour: GedNode): EntryFields | null {
       const fields: EntryFields = { ...NO_FIELDS };

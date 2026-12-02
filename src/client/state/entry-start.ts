@@ -15,8 +15,6 @@ import type { TypedFields } from './entry-lines';
 import { placingPeople, startingPeople } from './entry-people';
 import type { FamilyIndices } from './entry-people';
 
-// The location of the Box: on the shown Image of the Volume (its label), among
-// the citations of the Volume.
 export interface StartAt {
   volume: string;
   rows: VolumeCitation[];
@@ -31,8 +29,8 @@ export interface EntryStart {
   text: string;
 }
 
-// The start of a new Entry. It names the people from the Event and the Selected
-// person, except the people that already cite the Image.
+// It names the people from the Event and the Selected person, except the people
+// that already cite the Image.
 export function newStart(
   at: StartAt,
   selectedId: number | null,

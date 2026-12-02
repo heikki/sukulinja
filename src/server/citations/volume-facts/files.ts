@@ -14,9 +14,8 @@ const LOCK_WAIT_MS = 5000;
 // No save takes this long.
 const LOCK_STALE_MS = 30_000;
 
-// The pins of the local file. The datasets now keep the Record pins and
-// Reference pins (record-links.ts). The pins left here are the pins that no
-// dataset cites.
+// The datasets now keep the Record pins and Reference pins (record-links.ts).
+// The pins left here are the pins that no dataset cites.
 export type LocalPins = Pins;
 
 // Writes the whole file under another name, then renames it over the file. Thus
@@ -73,8 +72,8 @@ async function tryLock(lock: string) {
   }
 }
 
-// Runs `fn` with the lock. It tries again while another save holds the lock. It
-// takes a lock from a process that stopped. It stops after `waitMs`.
+// It tries again while another save holds the lock. It takes a lock from a
+// process that stopped. It stops after `waitMs`.
 export async function withLock<T>(
   lock: string,
   fn: () => Promise<T>,

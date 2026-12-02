@@ -7,7 +7,6 @@
 import { bookKind } from './books';
 import type { BookKind, Box, VolumeCitation } from './types';
 
-// The GEDCOM citation EVEN of an Entry.
 export type EntryEvent = 'CHR' | 'MARR' | 'BURI' | 'RESI';
 
 export interface EntryRole {
@@ -35,17 +34,15 @@ export const NO_FIELDS: EntryFields = {
   page: null
 };
 
-// A date of an Entry in its Entry pane, and the Fact that it gives. For
-// example, "Born" gives a Birth.
+// For example, "Born" gives a Birth.
 export interface EntryDate {
   key: 'date' | 'lifeDate';
   tag: string;
   label: string;
 }
 
-// Each Event with its name in the Entry pane, its Roles and its dates. A Role
-// is a GEDCOM citation ROLE. The dates are in the order of the book. The date
-// of a household line is the years of its Volume.
+// A Role is a GEDCOM citation ROLE. The dates are in the order of the book. The
+// date of a household line is the years of its Volume.
 //
 // A burial or a household line names one person, with no Role. The
 // Transcription tells the place of the person in the household, for example
@@ -94,22 +91,20 @@ export function isEntryEvent(value: unknown): value is EntryEvent {
   return ENTRY_EVENTS.some((e) => e.event === value);
 }
 
-// The name of the Event in the Entry pane: "Baptism".
 export function eventLabel(event: EntryEvent) {
   return ENTRY_EVENTS.find((e) => e.event === event)!.label;
 }
 
-// The Roles of the people in an Entry of the Event. No Event gives no Roles.
+// No Event gives no Roles.
 export function eventRoles(event: EntryEvent | null): readonly EntryRole[] {
   return ENTRY_EVENTS.find((e) => e.event === event)?.roles ?? [];
 }
 
-// The dates of an Entry of the Event. No Event gives no dates.
+// No Event gives no dates.
 export function eventDates(event: EntryEvent | null): readonly EntryDate[] {
   return ENTRY_EVENTS.find((e) => e.event === event)?.dates ?? [];
 }
 
-// The label of the Role, from the Event that has it: "Father".
 export function roleLabel(role: string) {
   const all = ENTRY_EVENTS.flatMap((e) => e.roles);
   return all.find((r) => r.role === role)?.label ?? null;
@@ -123,7 +118,6 @@ const BOOK_EVENTS: Record<BookKind, EntryEvent> = {
   lasten: 'RESI'
 };
 
-// The probable Event of an entry in the Volume with this label, from its Book.
 // The result is null when the label names no Book.
 export function bookEvent(volume: string): EntryEvent | null {
   const kind = bookKind(volume);

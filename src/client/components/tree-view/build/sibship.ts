@@ -12,7 +12,6 @@ export interface Sibship {
   // The midpoint between the first and last pivots: the natural anchor of the
   // Bar.
   readonly barMid: number;
-  // The pivots, with a shift that puts the Bar midpoint at anchorX.
   kidXs(anchorX: number): number[];
 }
 

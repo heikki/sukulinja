@@ -13,9 +13,8 @@ import type { Database } from 'bun:sqlite';
 import { openSupport } from '../citations';
 import type { GedNode } from '../gedcom/parser';
 
-// The lines that identify a copy under a Fact: its origin lines. The copy also
-// repeats its image and Box (OBJE), but other programs can leave them out. The
-// copy does not repeat its notes and media.
+// The copy also repeats its image and Box (OBJE), but other programs can leave
+// them out. The copy does not repeat its notes and media.
 const REPEATED = new Set(['PAGE', 'DATA', 'EVEN', 'QUAY']);
 
 function linesOf(node: GedNode): unknown {
@@ -35,11 +34,9 @@ interface Owner {
   id: number;
 }
 
-// Stores one citation of the owner with the given sort order, and gives its id.
 type StoreCitation = (sour: GedNode, owner: Owner, sortOrder: number) => number;
 
-// Marks a line and all lines under it as read. A copy that becomes support has
-// no more data than its twin.
+// A copy that becomes support has no more data than its twin.
 function useAll(use: (node: GedNode) => void, node: GedNode) {
   use(node);
   for (const child of node.children) useAll(use, child);
@@ -66,7 +63,6 @@ export function factCitations(db: Database, use: (node: GedNode) => void) {
     `SELECT COALESCE(MAX(sort_order) + 1, 0) AS next FROM citations
      WHERE scope_type = ? AND scope_id = ?`
   );
-  // The citations of the owners as written, by owner, in their order.
   const owned = new Map<string, Array<{ key: string; id: number }>>();
   const deferred: Array<{ factId: number; sours: GedNode[] }> = [];
 
@@ -75,7 +71,6 @@ export function factCitations(db: Database, use: (node: GedNode) => void) {
   }
 
   return {
-    // Records a stored citation of a person or family, as written.
     owns(owner: Owner, sour: GedNode, citationId: number) {
       const at = `${owner.scope} ${owner.id}`;
       const list = owned.get(at) ?? [];
@@ -89,8 +84,7 @@ export function factCitations(db: Database, use: (node: GedNode) => void) {
       if (sours.length > 0) deferred.push({ factId, sours });
     },
 
-    // Changes the citations of each Fact into support, or into Citations of its
-    // owner. The result is the number of new Citations.
+    // The result is the number of new Citations.
     fold(store: StoreCitation) {
       let made = 0;
       for (const { factId, sours } of deferred) {

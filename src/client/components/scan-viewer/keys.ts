@@ -1,5 +1,3 @@
-// The keys of the Scan viewer, and the targets of the buttons of its page nav.
-
 import { clampImage } from '@/client/state/places';
 
 export type ImageMove = -10 | -1 | 1 | 10 | 'first' | 'last';
@@ -40,9 +38,9 @@ export function stepOf(e: KeyboardEvent, editing: boolean) {
   return (e.shiftKey ? SHIFTED[e.key] : undefined) ?? STEPS[e.key] ?? null;
 }
 
-// The target Image of a move from `image`. The result is null when the move has
-// no target: at the end in its direction, or to the last Image before Astia
-// gives the count. A step of ten stops at either end and does not fail.
+// The result is null when the move has no target: at the end in its direction,
+// or to the last Image before Astia gives the count. A step of ten stops at
+// either end and does not fail.
 export function imageAfter(
   move: ImageMove,
   image: number,

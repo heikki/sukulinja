@@ -8,8 +8,7 @@ export function factLabel(fact: FactRow) {
   return factKindLabel(fact.tag);
 }
 
-// The Fact in words. A marriage names the spouse. An event with no other data
-// shows as a dash.
+// A marriage names the spouse. An event with no other data shows as a dash.
 export function factText(fact: FactRow) {
   const parts = [factShown(fact)];
   if (fact.spouse !== null) parts.push(`with ${fact.spouse}`);
@@ -80,7 +79,6 @@ export function setDetailsOpen(open: boolean) {
     : `${OPEN_COOKIE}=; path=/; max-age=0; samesite=lax`;
 }
 
-// A source that cites an Astia Image directly, such as a source from the app.
 // It is a church book with no Church-book reference.
 function citesImage(c: CitationRow) {
   return c.churchBook && c.cited === null;

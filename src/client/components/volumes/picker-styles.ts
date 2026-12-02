@@ -1,8 +1,5 @@
 import { css } from 'lit';
 
-// The styles of the Volume picker: a modal over a scrim, its parishes down the
-// side, the Fits box, the name of the parish and the Volumes of the parish by
-// series.
 export const volumePickerStyles = css`
   dialog {
     width: min(60rem, calc(100vw - 2rem));

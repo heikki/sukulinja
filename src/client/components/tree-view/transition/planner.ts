@@ -23,8 +23,7 @@ import type { Box, DrawnLine, EmitOutput, LineKind, Point } from '../emit';
 // Generation is a change of levels (the same Root, with a match by unique key).
 export type RelayoutKind = 'root' | 'generation';
 
-// Maps a chart-local point to a screen pixel under the *current* viewport (pan,
-// extents and scale). It returns null before the viewport can map it.
+// It returns null before the viewport can map it.
 export type ToScreen = (p: Point) => Point | null;
 
 interface CardSize {
@@ -32,24 +31,19 @@ interface CardSize {
   height: number;
 }
 
-// The old screen positions from before the relayout, by instance key, with
-// their chart. The positions of an edge are its points.
+// The positions of an edge are its points.
 export interface FirstScreen {
   chart: EmitOutput;
   boxes: Map<string, Point>;
   edges: Map<string, Point[]>;
 }
 
-// A surviving box: its new unique key (to find the element), and the start (old
-// screen) and end (new screen) of its slide.
 export interface BoxMove {
   key: string;
   from: Point;
   to: Point;
 }
 
-// A surviving edge: its new unique key and kind, the new chart-local points
-// (the slide target), and the old → new screen position of each point.
 export interface EdgeMove {
   key: string;
   kind: LineKind;
@@ -68,8 +62,6 @@ export interface EnterPlan {
   edgeKeys: Set<string>;
 }
 
-// The boxes and edges of the previous chart that fade out as Ghosts, with their
-// old chart-local geometry.
 export interface LeavePlan {
   boxes: Box[];
   edges: DrawnLine[];
@@ -105,8 +97,6 @@ export function captureFirst(
   return { chart: prev, boxes, edges };
 }
 
-// The data for the read of the new layout: the Relayout kind, the chart→screen
-// mapping under the settled (new) viewport, and the card size on the screen.
 interface PlanContext {
   kind: RelayoutKind;
   toScreen: ToScreen;
@@ -190,7 +180,6 @@ export function planTransition(
   };
 }
 
-// Every item of a first paint fades in.
 export function enterAll(chart: EmitOutput): EnterPlan {
   return {
     boxKeys: new Set(chart.boxes.map((b) => b.key)),

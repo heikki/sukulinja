@@ -9,9 +9,8 @@ import type { VolumeCitation } from '@/common/types';
 
 export const ALREADY_LINKED = 'Their Citations already link this Image.';
 
-// The people with Citations that link to the Image by hand, by Match or by
-// Estimate. The people of the Entry `except` are not in the result. No entry
-// gets a second Citation for these people.
+// The people of the Entry `except` are not in the result. No entry gets a
+// second Citation for these people.
 export function citingImage(
   rows: VolumeCitation[],
   image: number,
@@ -37,8 +36,6 @@ export function citingHere(
   return citingImage(others, image, editing);
 }
 
-// The edited Entry (`editing`), or the recordKey of the record that the entry
-// places (`joining`).
 export interface Entering {
   editing?: number | null;
   joining?: string | null;

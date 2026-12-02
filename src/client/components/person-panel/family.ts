@@ -43,8 +43,6 @@ function parentsOf(fam: FamilyRow, ix: FamilyIndices) {
   );
 }
 
-// The other children of the parents of the person, then the children of each
-// parent in another family.
 function siblingsOf(id: number, fam: FamilyRow, ix: FamilyIndices) {
   const full = known(fam.child_ids, ix)
     .filter((p) => p.id !== id)

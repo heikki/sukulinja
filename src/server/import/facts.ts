@@ -1,6 +1,4 @@
-// Imports the events and attributes of a person or family, each as a fact row
-// with its place and address. It also imports the addresses of repositories and
-// submitters.
+// It also imports the addresses of repositories and submitters.
 
 import type { GedNode } from '../gedcom/parser';
 import { EVENTS } from '../gedcom/tags';
@@ -34,7 +32,6 @@ export function factImporter({
 }: FactImporter) {
   const { take, takeValue } = lines;
 
-  // The lines of an ADDR, by their address columns.
   function addressParts(addr: GedNode) {
     return {
       $line1: takeValue(addr, 'ADR1'),
@@ -62,7 +59,6 @@ export function factImporter({
     });
   }
 
-  // The PLAC of an event: its name, its map position, and its notes.
   function readPlace(node: GedNode) {
     const plac = take(node, 'PLAC');
     const map = plac === undefined ? undefined : take(plac, 'MAP');
@@ -74,8 +70,8 @@ export function factImporter({
     };
   }
 
-  // The ADDR of an event. The function keeps its parts and joins its lines for
-  // display. MyHeritage records residences this way, not with PLAC.
+  // The function keeps its parts and joins its lines for display. MyHeritage
+  // records residences this way, not with PLAC.
   function readAddress(node: GedNode) {
     const addr = take(node, 'ADDR');
     if (addr === undefined) return null;

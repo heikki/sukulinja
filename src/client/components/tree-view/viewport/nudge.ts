@@ -1,5 +1,4 @@
-// The re-root Nudge: the pan that keeps the important part of the chart on the
-// canvas. Pure geometry over the pan-zoom transform.
+// Pure geometry over the pan-zoom transform.
 
 import { chartToScreen } from '@/client/pan-zoom';
 import type { Extents, Point, Transform, Viewport } from '@/client/pan-zoom';
@@ -16,7 +15,6 @@ interface AxisSpan {
   anchor: number;
 }
 
-// The smallest extra shift that moves the span inside [margin, size - margin].
 function pullInside(span: Span, shift: number, size: number, margin: number) {
   const low = span.low + shift;
   const high = span.high + shift;

@@ -29,7 +29,6 @@ export interface Owner {
   familyId: number | null;
 }
 
-// A person as the owner of the own Facts, or null for no person.
 function personOwner(personId: number | undefined): Owner | null {
   return personId === undefined
     ? null
@@ -47,8 +46,7 @@ function coupleOwner(
   return { personId: groom, family: true, familyId: coupleOf(groom, bride) };
 }
 
-// The owner of the Facts of the Entry, from its people, or null. `coupleOf`
-// gives the family where two people are a couple.
+// `coupleOf` gives the family where two people are a couple.
 export function ownerOf(
   event: EntryEvent | null,
   people: InEntry[],
@@ -67,14 +65,12 @@ export function ownerOf(
 interface TreeDeps {
   facts: Facts;
   support: ReturnType<typeof createSupport>;
-  // The name of the parish of the archive of the Volume, and the years of the
-  // Volume. Each is null when it is not known.
+  // Each is null when it is not known.
   volumeWhere: (
     volumeId: string
   ) => Promise<{ parish: string | null; years: Years | null }>;
 }
 
-// The Entry as it would be: the Volume, the Event, the people and the fields.
 // `entryId` is set for an edited Entry.
 export interface EntryShape {
   volumeId: string;
@@ -105,13 +101,12 @@ export function entryTree(
     return couple.get(a, b)?.id ?? null;
   }
 
-  // The Facts that the Citations of the Entry support.
   const supportedBy = db.prepare<{ factId: number }, [number]>(
     `SELECT fc.fact_id AS factId FROM fact_citations fc
      JOIN citations c ON c.id = fc.citation_id WHERE c.entry_id = ?`
   );
-  // The Facts of the owner. The Facts that the edited Entry supports have a
-  // mark. A couple that is not a family yet has no Facts.
+  // The Facts that the edited Entry supports have a mark. A couple that is not
+  // a family yet has no Facts.
   function ownFacts(owner: Owner, entryId?: number): OwnFact[] {
     const all = owner.family
       ? owner.familyId === null
@@ -131,8 +126,6 @@ export function entryTree(
     [number]
   >('SELECT type, address, value FROM facts WHERE id = ?');
 
-  // The fields of a Fact with the values of `now`, as the panel would type
-  // them.
   function typed(
     now: { date: string | null; place: string | null },
     kept: { type: string | null; address: string | null; value: string | null }
@@ -146,9 +139,7 @@ export function entryTree(
     };
   }
 
-  // Adds or changes the Fact of the line, or finds the Fact that agrees, and
-  // gives its id. It throws if the Facts refuse. This undoes the save around
-  // it.
+  // It throws if the Facts refuse. This undoes the save around it.
   function factOf(owner: Owner, offer: Offer) {
     if (offer.action === 'support') return offer.factId;
     if (offer.action === 'add') {
@@ -178,14 +169,13 @@ export function entryTree(
     return null;
   }
 
-  // Does one line. The Citation `cited` of the owner then supports the Fact
-  // that the line adds, changes or agrees with.
+  // The Citation `cited` of the owner then supports the Fact that the line
+  // adds, changes or agrees with.
   function doLine(owner: Owner, cited: number, offer: Offer) {
     const factId = factOf(owner, offer);
     if (factId !== null) support.set(cited, factId, true);
   }
 
-  // The changes that the Entry would make to the Facts of its owner.
   async function ownersOffers(entry: EntryShape, owner: Owner) {
     const { parish, years } = await volumeWhere(entry.volumeId);
     const place = entryPlace(entry.fields, parish);
@@ -197,7 +187,6 @@ export function entryTree(
   }
 
   return {
-    // The changes that the Entry would make to the tree now.
     async offered(entry: EntryShape): Promise<Offered> {
       const owner = ownerOf(entry.event, entry.people, coupleOf);
       // An edit makes no family (ADR-0037). Thus a couple that is not a family

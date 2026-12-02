@@ -17,7 +17,6 @@ import type { Photos } from './photos';
 import { photoName } from './tags';
 import { removeThumbnail } from './thumbs';
 
-// The picture types of a Photo: the types that the Photo viewer shows.
 const PICTURES = new Set([
   'image/jpeg',
   'image/png',
@@ -59,8 +58,8 @@ export function openPhotoFiles(
   const remove = db.prepare<null, [number]>('DELETE FROM media WHERE id = ?');
 
   return {
-    // Adds the picture as a Photo with no link. `name` is its file name. When
-    // the dataset has the same file, the function finds that Photo.
+    // `name` is its file name. When the dataset has the same file, the function
+    // finds that Photo.
     async add(
       name: string,
       bytes: Uint8Array
@@ -83,8 +82,7 @@ export function openPhotoFiles(
       return { photo: photos.photo(id)!, already: false };
     },
 
-    // Deletes the Photo, its links and its file. The result is the people that
-    // were on it.
+    // The result is the people that were on it.
     async remove(photoId: number): Promise<number[] | PhotoRefused> {
       const photo = photos.photo(photoId);
       const media = photo === null ? null : mediaOf.get(photoId);

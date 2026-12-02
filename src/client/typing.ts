@@ -9,8 +9,8 @@ export function typing(e: KeyboardEvent) {
   );
 }
 
-// A keydown listener for a field. Keys in the field stay in the field and do
-// not reach the shortcuts of the page.
+// Keys in the field stay in the field and do not reach the shortcuts of the
+// page.
 export function keepTyping(e: KeyboardEvent) {
   if (typing(e)) e.stopPropagation();
 }

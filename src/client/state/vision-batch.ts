@@ -40,8 +40,6 @@ export type VisionBatch =
       survey: Surveyed | null;
     };
 
-// The result of a page survey: the number of Images, if they all agree, and if
-// every reading was kept from before, with no new reading.
 export type Surveyed = Pick<VisionSurvey, 'pinned' | 'settled'> & {
   readBefore: boolean;
 };
@@ -59,7 +57,6 @@ export type BatchAsks = Pick<
   'findAllOnImage' | 'surveyPages' | 'locateVolume' | 'discard'
 >;
 
-// The tries from the search of an Image, by the requested rows.
 function triesOf(rows: VolumeCitation[], tries: VisionTry[]) {
   const byId = new Map(tries.map((t) => [t.links.citationId, t]));
   return rows.flatMap((row) => {
@@ -68,7 +65,6 @@ function triesOf(rows: VolumeCitation[], tries: VisionTry[]) {
   });
 }
 
-// The batch of an Image, or of a whole Volume (image null).
 interface Scope {
   volumeId: string;
   image: number | null;
@@ -241,8 +237,6 @@ export function visionBatching(
     await settled();
   }
 
-  // Removes every Match of the shown batch, as a Discard of each does, and
-  // closes the batch.
   async function undo() {
     const k = kept.get();
     if (k === null || 'searching' in k.status) return;
@@ -288,8 +282,7 @@ export function matchAt(tried: VisionTry): ImageAt | null {
     : { volumeId: match.volumeId, image: match.image };
 }
 
-// The found records of a finished batch, by their recordKey. Their Boxes show
-// while the result shows.
+// Their Boxes show while the result shows.
 export function foundKeys(batch: VisionBatch | null) {
   if (batch === null || 'searching' in batch) return new Set<string>();
   return new Set(
@@ -299,8 +292,6 @@ export function foundKeys(batch: VisionBatch | null) {
   );
 }
 
-// The records that a batch did not find, with the reasons, by the Image of
-// their Estimate.
 export function missedOf(
   tries: Array<{ row: VolumeCitation; tried: VisionTry }>
 ) {

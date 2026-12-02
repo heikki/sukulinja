@@ -2,7 +2,7 @@ import { css } from 'lit';
 
 import { silhouetteStyles } from '../tree-view/silhouette';
 
-// Label and value side by side. The labels are muted, in a separate column.
+// The labels are muted, in a separate column.
 export const definitionListStyles = css`
   dl {
     display: grid;
@@ -161,8 +161,7 @@ export const personPanelStyles = css`
     font-size: 1.15em;
   }
 
-  /* The Photos as square thumbnails, cut to fill. The Photo of the Photo
-     viewer has a ring in accent. */
+  /* The Photo of the Photo     viewer has a ring in accent. */
   .photos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));

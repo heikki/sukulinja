@@ -3,8 +3,6 @@ import type { Box, Certainty, PersonRow, VolumeCitation } from '@/common/types';
 
 import { formatDates, formatName } from '../tree-view/renderer';
 
-// The name of the person of a row, or the name in the record for a person that
-// is not in the tree.
 export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
   const person = persons.get(row.personId);
   return person === undefined
@@ -49,8 +47,6 @@ export function groupCitations(
   })).filter((g) => g.rows.length > 0);
 }
 
-// The Image of the Link of a row, or null for a row that is known only to be in
-// the Volume.
 export function imageOf(row: VolumeCitation) {
   return 'image' in row.link ? row.link.image : null;
 }
@@ -74,8 +70,6 @@ export interface Entry {
   rows: VolumeCitation[];
 }
 
-// The marked entries on the shown Image: one for each record, with the rows of
-// all people that cite it.
 export function entriesOn(rows: VolumeCitation[], image: number) {
   const entries = new Map<string, Entry>();
   for (const row of rows) {

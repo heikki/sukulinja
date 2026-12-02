@@ -7,11 +7,8 @@
 
 import type { Named } from './entry-lock';
 
-// The part of the tree that the rule reads.
 export interface TreeOf {
-  // True when the two people are the spouses of a family.
   couple: (a: number, b: number) => boolean;
-  // The father and the mother of the person in the tree, or null.
   parents: (child: number) => { FATH: number | null; MOTH: number | null };
 }
 
@@ -73,8 +70,6 @@ export function treeDifferences(named: Named, tree: TreeOf): Difference[] {
 
 const PARENT = { FATH: 'father', MOTH: 'mother' } as const;
 
-// The words of a difference in the Entry pane: "Matti and Kaisa aren't a couple
-// in the tree", "The tree gives Juho another father".
 export function differenceWords(
   d: Difference,
   nameOf: (personId: number) => string

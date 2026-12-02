@@ -25,7 +25,6 @@ export function preloadPhotos({ photos, api }: AppState) {
   });
 }
 
-// Every Photo of the dataset as thumbnails, each with the number of its people.
 // Photos with no link or Tag come first. A pick opens the Photo in the Photo
 // viewer with no person, for a step through all of them. The list marks the
 // shown Photo. _Add photos…_ under them picks pictures from disk. It adds them

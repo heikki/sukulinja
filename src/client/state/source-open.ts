@@ -5,15 +5,12 @@ import type { CitationRow, Link, UnlinkedResolution } from '@/common/types';
 import type { Readable } from './selected';
 import type { Source, SourceGroup } from './sources';
 
-// A church-book source in the Scan viewer, on one Link of its reference. With
-// no Link, the viewer opens for a search through the Volumes of its parish.
-// `unlinked` gives the reason for no Link.
+// With no Link, the viewer opens for a search through the Volumes of its
+// parish. `unlinked` gives the reason for no Link.
 export type LinkOpen =
   | { citation: CitationRow; link: Link }
   | { citation: CitationRow; link: null; unlinked: UnlinkedResolution };
 
-// An Image of a Volume in the Scan viewer with no source, as a Reminder of an
-// Image opens it.
 export interface ImageOpen {
   volumeId: string;
   volume: string;
@@ -54,7 +51,6 @@ export function revealingOf(
   source: Readable<LinkOpen | null>,
   away: Readable<boolean>
 ) {
-  // The open with `reveal: false`, if it is the shown open.
   const quiet = signal<LinkOpen | null>(null);
   const revealing = computed(() => {
     const shown = source.get();

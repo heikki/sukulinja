@@ -12,11 +12,10 @@ import type { DatasetInfo, Sex } from '@/common/types';
 
 import { nameField, sexField } from '../person-form/fields';
 
-// The start of a new dataset, as an alternative to an import. It asks for the
-// name of the dataset, and the name and sex of its first person. The chart
-// starts from that person. After the save, the app goes to the dataset. Cancel,
-// Esc or a press outside send `closed`. The dialog refuses a name of another
-// dataset, as the server does.
+// It asks for the name of the dataset, and the name and sex of its first
+// person. The chart starts from that person. After the save, the app goes to
+// the dataset. Cancel, Esc or a press outside send `closed`. The dialog refuses
+// a name of another dataset, as the server does.
 @customElement('sl-new-dataset')
 class NewDatasetElement extends LitElement {
   static override styles = [formStyles, dialogStyles, formDialogStyles];
@@ -44,8 +43,6 @@ class NewDatasetElement extends LitElement {
     if (!this.saving) this.dispatchEvent(new Event('closed'));
   }
 
-  // The reason that the name is not possible, before the request. It is null
-  // for a possible name.
   private nameRefused() {
     const slug = slugFromFilename(this.name.trim());
     if (slug === '') return 'The name needs a letter or a digit.';

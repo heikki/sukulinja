@@ -1,4 +1,3 @@
-// The operations outside a dataset, which all datasets share (operation.ts).
 // The server serves them at POST /api/<name>. They cover the parishes of the
 // install, the church books of a parish and their downloads, Storage, and the
 // key of the assistant. Astia Images and the re-scan of a Volume have their own
@@ -19,7 +18,6 @@ import { isInteger, isName, isString } from './read';
 
 const ARCHIVE_ID = /^\d+$/u;
 
-// The id of an Astia archive or Volume: digits.
 function isAstiaId(value: unknown): value is string {
   return typeof value === 'string' && ARCHIVE_ID.test(value);
 }
@@ -35,27 +33,23 @@ function volumeOf(body: Record<string, unknown>) {
 }
 
 export const APP_OPERATIONS = {
-  // Every parish, with the Astia title of its archive. When Astia does not give
-  // the title, the id replaces it.
+  // When Astia does not give the title, the id replaces it.
   parishes: asksNothing<ChurchBookArchive[]>('the parishes'),
 
-  // The parish archives with the titles that start most like `name`. The best
-  // match is first.
+  // The best match is first.
   findParishArchives: answers<{ name: string }, ChurchBookArchive[]>(
     'Finding',
     '{ name }',
     ({ name }) => (isString(name) ? { name } : null)
   ),
 
-  // Adds the archive to the parishes of the install, with no spelling.
   addParish: answers<{ archiveId: string }, undefined>(
     'Adding the parish',
     '{ archiveId }',
     archiveOf
   ),
 
-  // Removes the archive from the parishes of the install. The server refuses
-  // while a spelling links into it.
+  // The server refuses while a spelling links into it.
   removeParish: answers<{ archiveId: string }, undefined>(
     'Removing the parish',
     '{ archiveId }',
@@ -76,16 +70,14 @@ export const APP_OPERATIONS = {
     }
   ),
 
-  // The Volumes of the parish archive, with the part of each Volume that is on
-  // disk.
   churchBooks: answers<{ archiveId: string }, ChurchBookVolume[]>(
     'the church books',
     '{ archiveId }',
     archiveOf
   ),
 
-  // Each download in this run. The operations that start, continue or stop a
-  // download also answer with this list.
+  // The operations that start, continue or stop a download also answer with
+  // this list.
   downloads: asksNothing<DownloadStatus[]>('the downloads'),
   startDownload: answers<{ volumeId: string }, DownloadStatus[]>(
     'Downloading',
@@ -98,16 +90,13 @@ export const APP_OPERATIONS = {
     volumeOf
   ),
 
-  // Removes a Volume from the disk and from the Offload folder, and stops its
-  // download.
   removeVolume: answers<{ volumeId: string }, undefined>(
     'Removing',
     '{ volumeId }',
     volumeOf
   ),
-  // Removes from the disk every Image of the Volume that no Citation of a
-  // dataset links to. It also stops the download. The app gets no other Image
-  // until a person brings the Volume back.
+  // It also stops the download. The app gets no other Image until a person
+  // brings the Volume back.
   offload: answers<{ volumeId: string }, undefined>(
     'Offloading',
     '{ volumeId }',
@@ -128,8 +117,8 @@ export const APP_OPERATIONS = {
     volumeOf
   ),
 
-  // The fill of Storage and its cap. The operations that set the cap to one of
-  // the choices, or clear Storage, also answer with the new state.
+  // The operations that set the cap to one of the choices, or clear Storage,
+  // also answer with the new state.
   storage: asksNothing<StorageStatus>('Storage'),
   setStorageCap: answers<{ cap: number }, StorageStatus>(
     'Setting the cap',
@@ -138,10 +127,9 @@ export const APP_OPERATIONS = {
   ),
   clearStorage: asksNothing<StorageStatus>('Clearing Storage'),
 
-  // The Offload folder, which gets the Images of an offload, and whether it is
-  // attached. Null means no folder, and then an offload deletes the Images. The
-  // choice uses the folder picker of the app. The server refuses the choice
-  // outside the app. Each operation answers with the new state.
+  // Null means no folder, and then an offload deletes the Images. The choice
+  // uses the folder picker of the app. The server refuses the choice outside
+  // the app. Each operation answers with the new state.
   offloadFolder: asksNothing<OffloadFolder | null>('the offload folder'),
   chooseOffloadFolder: asksNothing<OffloadFolder | null>('Choosing a folder'),
   clearOffloadFolder: asksNothing<OffloadFolder | null>(

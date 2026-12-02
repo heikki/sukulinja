@@ -13,7 +13,6 @@ import type {
 import { ApiError, asker, NOT_RESPONDING } from './ask';
 import type { FetchOptions } from './ask';
 
-// The callbacks of an import on the page while it runs.
 export interface ImportHooks {
   progress: (message: string) => void;
 }
@@ -21,12 +20,10 @@ export interface ImportHooks {
 // Each call rejects with ApiError when it fails.
 export interface LifecycleApi {
   list: () => Promise<DatasetInfo[]>;
-  // Imports a GEDCOM or GEDZIP as a new dataset named `name`.
   importFile: (
     upload: { file: File; name: string },
     hooks: ImportHooks
   ) => Promise<DatasetInfo>;
-  // Starts a new dataset named `name` with its first person.
   create: (fields: PersonName & { name: string }) => Promise<DatasetInfo>;
   // Saves the GEDZIP of the dataset into Downloads.
   exportAs: (slug: string) => Promise<ExportSaved>;
@@ -40,7 +37,6 @@ export function openLifecycleApi({
   const ask = asker(send);
   const datasets = `${origin}/datasets`;
 
-  // The outcome of the import, from its events.
   async function outcome(body: ReadableStream<Uint8Array>, on: ImportHooks) {
     try {
       for await (const raw of readNdjson(body)) {

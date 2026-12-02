@@ -49,8 +49,8 @@ export interface ViewportMeasurements {
   chartExtents: () => Extents | null;
   canvasSize: () => Size | null;
   canvasRect: () => DOMRect | null;
-  // The Comfort region of the current chart, in chart coordinates. A re-root
-  // Nudge keeps it on the screen. A missing or null value means no Nudge.
+  // A re-root Nudge keeps it on the screen. A missing or null value means no
+  // Nudge.
   comfort?: () => Comfort | null;
   // Runs one time after an interactive gesture settles: after a dblclick fit,
   // or at the end of a wheel zoom. The host uses it to write the view state to
@@ -114,7 +114,6 @@ export class ViewportController implements ReactiveController {
   private resizeObserver: ResizeObserver | null = null;
   private canvasLeft: number | null = null;
   private holdSettleTimer: ReturnType<typeof setTimeout> | null = null;
-  // A pan that moves a selected card into view.
   private glide: GlideHandle | null = null;
 
   constructor(
@@ -266,8 +265,7 @@ export class ViewportController implements ReactiveController {
     }, HOLD_SETTLE_MS);
   };
 
-  // Shifts the pan by the move of the left edge of the canvas. The result is
-  // true when the edge moved.
+  // The result is true when the edge moved.
   private holdOnOriginMove() {
     const before = this.canvasLeft;
     const after = this.measurements.canvasRect()?.left ?? null;
@@ -561,8 +559,8 @@ export class ViewportController implements ReactiveController {
     };
   }
 
-  // Zooms at a point in client coordinates. The result is false at a zoom
-  // limit. It stops the glide of a pan, but not of a pinch.
+  // The result is false at a zoom limit. It stops the glide of a pan, but not
+  // of a pinch.
   private zoomBy(factor: number, at: Point) {
     const on = this.toCanvas(at);
     if (on === null) return true;

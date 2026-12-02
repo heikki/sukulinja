@@ -47,7 +47,6 @@ export class Asking implements ReactiveController {
     }
   }
 
-  // Forgets the reason for the last refusal.
   forget() {
     if (this.words === null) return;
     this.words = null;

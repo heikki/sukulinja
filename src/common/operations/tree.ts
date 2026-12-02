@@ -1,7 +1,3 @@
-// The operations on the tree of a dataset. They give the people and families
-// for the chart, and one person for the panel. They also add, rename, unlink,
-// move and delete people.
-
 import type { MoveTarget } from '@/common/tree-cut';
 import type {
   FamilyRow,
@@ -25,8 +21,7 @@ const RELATIONS = new Set<string>([
   'sibling'
 ]);
 
-// Reads `{ given, surname, sex }`, each a string. The operation refuses a sex
-// that GEDCOM does not have, with a message.
+// The operation refuses a sex that GEDCOM does not have, with a message.
 export function personNameOf(value: unknown): PersonName | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -35,7 +30,6 @@ export function personNameOf(value: unknown): PersonName | null {
   return { given, surname, sex: sex as Sex };
 }
 
-// Reads a name, or `{ personId }` for a person in the tree.
 function whoOf(value: unknown): RelativeWho | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -67,15 +61,13 @@ export const TREE_OPERATIONS = {
 
   families: asksNothing<FamilyRow[]>('families'),
 
-  // A person as the panel shows the person.
   person: answers<{ personId: number }, PersonDetails>(
     'person',
     '{ personId }',
     ({ personId }) => (isId(personId) ? { personId } : null)
   ),
 
-  // Adds a new person to the tree as a relative of the person, or puts a person
-  // of the tree in place as one. The answer is the id of the relative.
+  // The answer is the id of the relative.
   addRelative: answers<{ personId: number; relative: NewRelative }, number>(
     'Adding the person',
     '{ personId, relative: { relation, who, familyId } }',
@@ -96,7 +88,6 @@ export const TREE_OPERATIONS = {
     }
   ),
 
-  // Removes the person from the family, as a child or a parent.
   unlink: answers<{ personId: number; familyId: number }, undefined>(
     'Removing from the family',
     '{ personId, familyId }',
@@ -115,7 +106,6 @@ export const TREE_OPERATIONS = {
     }
   ),
 
-  // Deletes the person, with all data of the person.
   deletePerson: answers<{ personId: number }, undefined>(
     'Deleting the person',
     '{ personId }',

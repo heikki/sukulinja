@@ -12,9 +12,8 @@ import type { AppState } from '@/client/state';
 
 import { nameField } from '../person-form/fields';
 
-// The copy of all people of the chart as a new dataset. It asks for the name
-// and tells what goes. After the copy, the app goes to the dataset. Cancel, Esc
-// or a press outside send `closed`.
+// It asks for the name and tells what goes. After the copy, the app goes to the
+// dataset. Cancel, Esc or a press outside send `closed`.
 @customElement('sl-copy-dataset')
 class CopyDatasetElement extends LitElement {
   static override styles = [

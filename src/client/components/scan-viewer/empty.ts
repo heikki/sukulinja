@@ -13,10 +13,9 @@ import { controlStyles } from '../box-stage/styles';
 import { scanEmptyStyles } from './styles';
 import { renderVolumeChange } from './volume-change';
 
-// The stage before a Volume shows, for a source with no Link. It names the
-// missing record by its parish, Book and years (`cited`). The button or a
-// right-click opens the Volumes of the parish in the Volume picker, for a
-// search. A choice shows the Volume in place of this stage.
+// It names the missing record by its parish, Book and years (`cited`). The
+// button or a right-click opens the Volumes of the parish in the Volume picker,
+// for a search. A choice shows the Volume in place of this stage.
 @customElement('sl-scan-empty')
 class ScanEmptyElement extends SignalWatcher(LitElement) {
   static override styles = [controlStyles, scanEmptyStyles];

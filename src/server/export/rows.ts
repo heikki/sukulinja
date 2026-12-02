@@ -1,5 +1,4 @@
-// Reads the whole database of a dataset for export. It groups each kind of row
-// by its owner, in the stored order.
+// It groups each kind of row by its owner, in the stored order.
 
 import type { Database } from 'bun:sqlite';
 
@@ -68,7 +67,6 @@ interface AddressRow {
   country: string | null;
 }
 
-// The columns of the Entry of a Citation, with the names of a CitationRow.
 const ENTRY_SAYS = `e.date AS entry_date, e.life_date AS entry_life_date,
   e.place AS entry_place, e.book_page AS entry_book_page`;
 
@@ -250,7 +248,6 @@ export function readExportRows(db: Database) {
       (r) => String(r.source_id)
     ),
     childrenOf: grouped(children, (r) => String(r.family_id)),
-    // The families of a person as a child and as a spouse, in family order.
     parentFamiliesOf: grouped(children, (r) => String(r.person_id)),
     spouseFamiliesOf: grouped(
       families.flatMap((f) =>

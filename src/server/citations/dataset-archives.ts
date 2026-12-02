@@ -10,17 +10,13 @@ import { AstiaError } from './astia/astia';
 import type { Astia } from './astia/astia';
 import type { Parishes } from './astia/parishes';
 
-// The church-book data of the Citations of a dataset.
 export interface CitedBooks {
-  // The parish of each Church-book reference, as read.
   parishes: Array<string | null>;
-  // The Volume of each Citation of an Image.
   volumes: string[];
 }
 
 export function openDatasetArchives(astia: Astia, parishes: Parishes) {
-  // The archive that holds a Volume, from the parishes at the time of the
-  // search. The module does not keep a failure.
+  // The module does not keep a failure.
   const holders = new Map<string, Promise<string | null>>();
   let holdersAt = parishes.stamp();
 
@@ -38,8 +34,8 @@ export function openDatasetArchives(astia: Astia, parishes: Parishes) {
     return hit;
   }
 
-  // The archive of a Volume, when the ranked archives do not hold it. The
-  // result is null when they hold it, or when no archive is found for it now.
+  // The result is null when they hold it, or when no archive is found for it
+  // now.
   async function otherHolder(volumeId: string, ranked: string[]) {
     try {
       if ((await archiveAmong(astia, volumeId, ranked)) !== null) return null;

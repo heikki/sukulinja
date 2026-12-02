@@ -1,8 +1,3 @@
-// The Astia service of the National Archives. It gives the children of an
-// archive unit, the Images of a Volume and the Image files. Resolution and the
-// Scan viewer use it through the Astia interface. openAstia uses HTTP. Tests
-// give their own Astia (memory-astia.ts).
-
 import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -45,7 +40,7 @@ interface Unit {
 
 export interface Volume extends Unit {
   kind: BookKind | null;
-  // The whole span and its ranges. A span with gaps lists the ranges.
+  // A span with gaps lists the ranges.
   years: Years | null;
   parts: Years[];
 }
@@ -64,24 +59,19 @@ export interface Astia {
   // The file ids of the Images of the Volume, in viewer order. They are full
   // size, or the 250px thumbnails that Astia lists beside them.
   volumeImages: (volumeId: string, size?: ImageSize) => Promise<string[]>;
-  // The full-size file ids of the Volume in the cache, without a request to
-  // Astia. The result is null when the cache has no list of the Volume.
+  // The result is null when the cache has no list of the Volume.
   cachedImages: (volumeId: string) => Promise<string[] | null>;
-  // The full-size file ids of the Volume from Astia, past the cache. The cache
-  // keeps its old list. After a new scan, every id is different. The function
-  // asks one time in each run, and again after a new list is kept. Until then,
-  // it keeps a found new scan beside the cache. That scan replaces the Astia
-  // list while Astia is not available, for example after a restart.
+  // The cache keeps its old list. After a new scan, every id is different. The
+  // function asks one time in each run, and again after a new list is kept.
+  // Until then, it keeps a found new scan beside the cache. That scan replaces
+  // the Astia list while Astia is not available, for example after a restart.
   peekImages: (volumeId: string) => Promise<string[]>;
   // True when a peek in this run, or a kept new scan, found the list of the
   // Volume without the file, full size or thumbnail. Then the file is gone with
   // a new scan. The function does not ask Astia.
   isGone: (volumeId: string, fileId: string) => Promise<boolean>;
-  // Asks Astia again for the file ids of the Volume, past the cache, and keeps
-  // the answer in the cache.
   refreshImages: (volumeId: string) => Promise<void>;
-  // The number of new lists so far. When it changes, the results from the old
-  // lists are out of date.
+  // When it changes, the results from the old lists are out of date.
   refreshed: () => number;
   // The title of the archive from Astia ("Pieksämäen seurakunnan arkisto"), or
   // null when Astia does not give it.
@@ -89,14 +79,12 @@ export interface Astia {
   // Every top-level archive with a title that starts with `letter` (lower
   // case), as the Astia page "Selaa aineistoja" lists them.
   archivesByLetter: (letter: string) => Promise<ListedArchive[]>;
-  // One image file, for a caller that waits for it. The function throws
-  // NoImageError when Astia has no file with that id.
+  // The function throws NoImageError when Astia has no file with that id.
   imageBytes: (volumeId: string, fileId: string) => Promise<Uint8Array>;
 }
 
-// An archive in the Astia list of archives. The title is followed by the
-// creator of the archive: "Puumalan seurakunnan arkisto ( Puumalan seurakunta
-// )".
+// The title is followed by the creator of the archive: "Puumalan seurakunnan
+// arkisto ( Puumalan seurakunta )".
 export interface ListedArchive {
   id: string;
   title: string;
@@ -121,7 +109,6 @@ export function viewerUrl(volumeId: string, fileId: string) {
   return `${ASTIA}/viewer/?fileId=${fileId}&aineistoId=${volumeId}`;
 }
 
-// The Astia viewer URL of each Image of the Volume, in order.
 export async function viewerUrls(astia: Astia, volumeId: string) {
   return (await astia.volumeImages(volumeId)).map((f) =>
     viewerUrl(volumeId, f)
@@ -154,7 +141,6 @@ export function volumeYears(label: string) {
   return { years, parts: listed.length > 0 ? listed : [years] };
 }
 
-// A Volume unit, with the contents that its label gives.
 export function volumeOf(unit: Unit): Volume {
   return { ...unit, kind: bookKind(unit.label), ...volumeYears(unit.label) };
 }
@@ -165,7 +151,6 @@ function imagesPath(volumeId: string) {
   return `ws/aineisto/digitoidut.php?id=${volumeId}`;
 }
 
-// The Images of a Volume as digitoidut.php lists them: full size and 250px.
 interface ImageLists {
   isot?: XmlNode[];
   pienet?: XmlNode[];
@@ -174,8 +159,6 @@ interface ImageLists {
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 interface AstiaOptions {
-  // The function that sends the requests and waits the gaps and the retry
-  // waits.
   fetch?: Fetch;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -207,7 +190,6 @@ function isJpeg(bytes: Uint8Array) {
   return bytes[0] === 0xff && bytes[1] === 0xd8;
 }
 
-// The wait before the next try, or null to stop.
 function retryWait(
   res: Response,
   empty: boolean,
@@ -238,7 +220,6 @@ function fileIds(json: ImageLists, size: ImageSize) {
   return (files ?? []).map((f) => childValue(f, 'URL'));
 }
 
-// True when two lists of file ids are the same, in the same order.
 export function sameIds(a: string[], b: string[]) {
   return a.length === b.length && a.every((id, i) => id === b[i]);
 }
@@ -346,8 +327,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     return hit;
   }
 
-  // Fetches the body past the cache for a waiting caller. Callers that ask in
-  // the meantime share the request.
+  // Callers that ask in the meantime share the request.
   function fetchPast(path: string) {
     let hit = fetchingPast.get(path);
     if (hit === undefined) {
@@ -366,8 +346,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     return hit;
   }
 
-  // Fetches past the cache and keeps the answer in the cache. When the fetch
-  // fails, the cache keeps its old value.
+  // When the fetch fails, the cache keeps its old value.
   async function refetchJson(path: string) {
     const key = cacheKey(path);
     const body = await fetchPast(path);

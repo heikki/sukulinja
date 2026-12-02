@@ -1,7 +1,5 @@
 import { css } from 'lit';
 
-// The row of a Reminder and the form of a new Reminder: its text, the muted
-// lines of its targets, and small light buttons under it.
 export const reminderStyles = css`
   :host {
     display: block;

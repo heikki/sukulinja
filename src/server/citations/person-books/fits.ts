@@ -6,9 +6,8 @@ import type { ExpectedEntry, SuggestedVolume, Years } from '@/common/types';
 
 import type { Volume } from '../astia/astia';
 
-// The parish archives to search for an Expected entry. First come the archives
-// of the places of its own Facts (`near`), then the other archives of the
-// person.
+// First come the archives of the places of its own Facts (`near`), then the
+// other archives of the person.
 export interface WhereToLook {
   near: string[];
   others: string[];
@@ -18,8 +17,7 @@ function overlaps(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 
-// True when the Volume holds one of the years. When its span has gaps, the
-// function uses its ranges.
+// When its span has gaps, the function uses its ranges.
 export function covers(volume: Volume, years: Years) {
   if (volume.years === null) return false;
   const ranges = volume.parts.length > 0 ? volume.parts : [volume.years];

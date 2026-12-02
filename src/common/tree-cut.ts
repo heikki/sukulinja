@@ -9,17 +9,13 @@
 
 import type { FamilyRow } from './types';
 
-// The target of a move: a family that exists, or a new family with `personId`
-// as its other parent.
 export type MoveTarget = { familyId: number } | { personId: number };
 
-// The members of the family: its parents, then its children.
 export function membersOf(f: FamilyRow) {
   return [f.husband_id, f.wife_id, ...f.child_ids].filter((id) => id !== null);
 }
 
-// The families without the person in the family `from`. When `from` is null,
-// the person leaves every family.
+// When `from` is null, the person leaves every family.
 function without(
   families: readonly FamilyRow[],
   personId: number,
@@ -36,8 +32,6 @@ function without(
   });
 }
 
-// True when the first person in `ends` reaches everyone in `ends` through
-// families.
 function joined(families: readonly FamilyRow[], ends: number[]) {
   const byPerson = new Map<number, FamilyRow[]>();
   for (const f of families) {
@@ -121,8 +115,6 @@ export function moveCuts(
   return !joined([...after, bridge], [personId, ...others, ...joining]);
 }
 
-// The descendants of the person: the children and their descendants, through
-// every family where the person is a parent.
 export function descendantsOf(
   families: readonly FamilyRow[],
   personId: number
@@ -142,8 +134,7 @@ export function descendantsOf(
   return found;
 }
 
-// True when all the people are one tree through the families among them only. A
-// dataset copied from these people would then have no person cut off from the
+// A dataset copied from these people would then have no person cut off from the
 // rest.
 export function together(families: readonly FamilyRow[], ids: number[]) {
   const within = new Set(ids);

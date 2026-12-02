@@ -5,8 +5,7 @@
 import type { TreeView } from '../tree-view';
 import { showOperation } from './operation';
 
-// The reason that the person cannot be shown: not in the tree, or left out. The
-// result is null when they can.
+// The result is null when they can.
 function unshowable(view: TreeView, id: number) {
   if (!view.persons.has(id)) return 'No such person.';
   return view.hidden(id) ? view.unwritable(id) : null;

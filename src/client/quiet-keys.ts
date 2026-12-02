@@ -4,7 +4,6 @@
 // shortcuts (of the app menu), Tab, Space and Enter on a button or link, and
 // the scroll keys when there is something to scroll.
 
-// The direction of each scroll key.
 const SCROLLS: Record<string, 'x' | 'y'> = {
   'ArrowUp': 'y',
   'ArrowDown': 'y',
@@ -58,8 +57,6 @@ export function targetOf(target: EventTarget | undefined): KeyTarget {
     : 'other';
 }
 
-// True when `at` scrolls in that direction: it has space, and the page or its
-// overflow allows it.
 function scrollsWay(at: Element, axis: 'x' | 'y') {
   const style = getComputedStyle(at);
   const overflow = axis === 'x' ? style.overflowX : style.overflowY;

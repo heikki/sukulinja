@@ -1,6 +1,3 @@
-// The operations on the Citations of a dataset (common/operations/citations).
-// Its Citations answer them.
-
 import type { BoxAt } from '@/common/operations';
 import type { CITATION_OPERATIONS } from '@/common/operations/citations';
 import type {
@@ -16,11 +13,8 @@ import type { Citations } from './citations';
 import type { VolumeFacts } from './volume-facts';
 
 interface Doers {
-  // Switches a Volume to the new Astia filming and gives the viewer URLs of its
-  // Images. `volume` is its label.
+  // `volume` is its label.
   switchFilming: (volumeId: string, volume: string) => Promise<string[]>;
-  // Looks for the references of the citations on the Image `at`, all in one
-  // search.
   findAllOnImage: (
     citationIds: number[],
     at: BoxAt,
@@ -41,7 +35,6 @@ interface Doers {
     volume: string,
     model: string
   ) => AsyncIterable<VolumeLocating>;
-  // The Volume facts of the data folder: the page numbers of its Volumes.
   pages: Pick<
     VolumeFacts,
     'pagesOn' | 'numbering' | 'setImagePage' | 'clearPages' | 'mark'
@@ -77,7 +70,7 @@ async function firstLineRefused(lines: AsyncIterable<unknown>) {
   return all();
 }
 
-// Gives the answer. An Astia failure answers 502.
+// An Astia failure answers 502.
 async function answerRefused(answer: unknown) {
   const out = await Promise.resolve(answer).catch(refusedForAstia);
   return isLines(out) ? await firstLineRefused(out) : out;
@@ -111,7 +104,6 @@ export function citationOperations(
   citations: Citations,
   { switchFilming, findAllOnImage, surveyPages, locateVolume, pages }: Doers
 ): Handlers<typeof CITATION_OPERATIONS> {
-  // The pages of the Volume, and the known data of its numbering.
   async function volumePagesOf(volumeId: string, volume: string) {
     const [images, numbering] = await Promise.all([
       pages.pagesOn(volumeId, volume),

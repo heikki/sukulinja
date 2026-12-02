@@ -27,14 +27,13 @@ import { personPanelStyles } from './styles';
 const opened = sectionsOpened();
 type Section = keyof typeof opened;
 
-// Its heading opens or closes it. A source pick under a Fact also opens
-// Sources. The state stays.
+// A source pick under a Fact also opens Sources. The state stays.
 function setOpened(section: Section, open: boolean) {
   opened[section] = open;
   setSectionsOpened(opened);
 }
 
-// Dates in the format of the list. The cross at the end is one size larger.
+// The cross at the end is one size larger.
 function crossed(life: string) {
   if (!life.endsWith(CROSS)) return life;
   return html`${life.slice(0, -CROSS.length)}<span class="cross"
@@ -63,9 +62,8 @@ function renderRelative(r: Relative, chart: Chart) {
   </button>`;
 }
 
-// The family, Facts, sources and Photos of the Selected person, next to the
-// chart. A Photo opens in the Photo viewer. The panel scrolls to the source of
-// the Scan viewer.
+// A Photo opens in the Photo viewer. The panel scrolls to the source of the
+// Scan viewer.
 @customElement('sl-person-panel')
 class PersonPanelElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, personPanelStyles];
@@ -75,11 +73,8 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
   @property({ type: Boolean }) docked = false;
 
   private shownId: number | null = null;
-  // The open of the Scan viewer that the panel last scrolled to, as `revealing`
-  // gives it.
   private revealed: LinkOpen | null = null;
 
-  // Draws again after the crop of the faces of the Photos.
   private avatarUnsub: (() => void) | null = null;
 
   override connectedCallback() {
@@ -95,8 +90,6 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     this.avatarUnsub = null;
   }
 
-  // True when the sources are visible: their section is open, and the dock of
-  // the panel is open.
   private sourcesShown() {
     return opened.sources && this.docked;
   }
@@ -130,14 +123,12 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     return this.sourcesSection()?.querySelector('sl-person-sources') ?? null;
   }
 
-  // Scrolls to the source of the Scan viewer when Sources is open. The viewer
-  // does not open Sources.
+  // The viewer does not open Sources.
   private async revealSource(id: number) {
     if (!opened.sources) return;
     await this.sourcesSection()?.querySelector('sl-person-sources')?.reveal(id);
   }
 
-  // Unfolds and scrolls to a source that a person picked under a Fact.
   private async showSource(citationId: number) {
     await (await this.openSources())?.show(citationId);
   }

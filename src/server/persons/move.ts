@@ -31,8 +31,6 @@ function freeSlot(f: FamilyRow) {
   return null;
 }
 
-// The reason that the person cannot go into the existing family as a child or
-// as a parent. The result is null when they can.
 function refusedFamily(
   families: readonly FamilyRow[],
   personId: number,
@@ -54,8 +52,6 @@ function refusedFamily(
     : null;
 }
 
-// The reason that the person cannot go into a new family with `otherId`. The
-// result is null when they can.
 function refusedPerson(
   families: readonly FamilyRow[],
   personId: number,
@@ -88,8 +84,6 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
       .join(' and ');
   }
 
-  // The reason for a refusal of the move. The result is null when the move is
-  // possible.
   function refused(
     families: readonly FamilyRow[],
     personId: number,
@@ -115,7 +109,6 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
       : records.family(otherId, partner);
   }
 
-  // Puts the person in the target as a child or a parent, and gives the family.
   function join(
     families: readonly FamilyRow[],
     personId: number,
@@ -138,9 +131,7 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
   }
 
   return {
-    // Moves the person from the family `from` to `to`, with the same role as in
-    // `from`. It gives their id. The result is null when they are not in
-    // `from`.
+    // It gives their id. The result is null when they are not in `from`.
     move(personId: number, from: number, to: MoveTarget): MoveAnswer {
       const families = tree.families();
       const old = families.find((f) => f.id === from);

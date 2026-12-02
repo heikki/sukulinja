@@ -19,8 +19,7 @@ import {
 import type { Fields } from './read';
 import { personNameOf } from './tree';
 
-// The location of an entry, as the Scan viewer gives it: its Box on an Image of
-// a Volume. `fileId` is the file id of the Image.
+// `fileId` is the file id of the Image.
 export interface EntryAt {
   volumeId: string;
   image: number;
@@ -61,9 +60,8 @@ export interface EntryLines {
   seen: number;
 }
 
-// A person that an entry names, and the Role of the person in it. The Role is
-// one of the Roles of its Event, or none. A `personId` below zero is a
-// Newcomer.
+// The Role is one of the Roles of its Event, or none. A `personId` below zero
+// is a Newcomer.
 export interface InEntry {
   personId: number;
   role: string | null;
@@ -85,10 +83,9 @@ export interface EntryEdit {
   seen?: number;
 }
 
-// A question for the changes that an Entry would make to the tree, as the list
-// of its Entry pane (common/entry-offers). The Entry has the Event, the Volume,
-// the named people and the fields. An edited Entry gives its id (`entryId`).
-// Then the server knows the Facts that it supports.
+// The Entry has the Event, the Volume, the named people and the fields. An
+// edited Entry gives its id (`entryId`). Then the server knows the Facts that
+// it supports.
 export interface EntryAsked {
   volumeId: string;
   entryId?: number;
@@ -107,7 +104,7 @@ export function entryAtOf(value: unknown): EntryAt | null {
   return box === null ? null : { volumeId, image, fileId, box };
 }
 
-// An Event, or null for no choice. Any other value gives undefined.
+// Any other value gives undefined.
 function eventOf(value: unknown): EntryEvent | null | undefined {
   if (value === undefined || value === null) return null;
   return isEntryEvent(value) ? value : undefined;
@@ -157,18 +154,17 @@ function newcomerOf(value: unknown): Newcomer | null {
   return { personId, name };
 }
 
-// The Newcomers of an Entry. A value that is left out gives none.
+// A value that is left out gives none.
 function newcomersOf(value: unknown) {
   return value === undefined ? [] : listOf(value, newcomerOf);
 }
 
-// The ticked lines. A value that is left out gives none.
+// A value that is left out gives none.
 export function tickedListOf(value: unknown) {
   return value === undefined ? [] : listOf(value, tickedOf);
 }
 
-// All parts of a new Entry except its location. The result is null when a part
-// is not valid.
+// The result is null when a part is not valid.
 function targetSaysOf(fields: Fields): Omit<EntryTarget, keyof EntryAt> | null {
   const text = optionalString(fields.text);
   const event = eventOf(fields.event);
@@ -239,7 +235,6 @@ export function entryEditOf(value: unknown): EntryEdit | null {
   return said(fields, edit);
 }
 
-// Adds the fields, the ticked lines and the Newcomers to the edit.
 function said(fields: Fields, edit: EntryEdit): EntryEdit | null {
   const read =
     fields.fields === undefined ? undefined : entryFieldsOf(fields.fields);

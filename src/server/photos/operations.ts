@@ -37,9 +37,8 @@ export function photoOperations({
   };
 }
 
-// POST /api/addPhoto, a form with its `file`. It adds the picture as a Photo
-// with no link, or finds the Photo of the same file. The result is null for any
-// other path.
+// It adds the picture as a Photo with no link, or finds the Photo of the same
+// file. The result is null for any other path.
 export async function routeAddPhoto(
   req: Request,
   photoFiles: PhotoFiles,

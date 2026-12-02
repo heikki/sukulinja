@@ -1,6 +1,4 @@
-// The Expected entries of a person: the kinds of church book that should hold
-// them, and the years. The module reads only the Facts. `fits.ts` finds the
-// Books.
+// The module reads only the Facts. `fits.ts` finds the Books.
 
 import { dateSpan } from '@/common/dates';
 import type { ExpectedEntry, FactRow, Years } from '@/common/types';
@@ -14,13 +12,13 @@ const BAPTISM = ['CHR', 'BAPM'];
 const DEATH = ['DEAT'];
 const BURIAL = ['BURI', 'CREM'];
 
-// The year of a day number from dateSpan. The result is null for an open end.
+// The result is null for an open end.
 function yearOfDay(day: number) {
   return Number.isFinite(day) ? Math.floor(day / 10000) : null;
 }
 
-// The possible years of a GEDCOM date. A date with one bound ("BEF 1761") gives
-// the year of that bound. The result is null when the date cannot be read.
+// A date with one bound ("BEF 1761") gives the year of that bound. The result
+// is null when the date cannot be read.
 export function yearsOf(date: string | null): Years | null {
   const span = date === null ? null : dateSpan(date);
   if (span === null) return null;
@@ -43,7 +41,6 @@ function dated(facts: FactRow[]): Dated[] {
   });
 }
 
-// The first dated Fact of the tags, in their order.
 function firstOf(all: Dated[], ...tags: string[][]) {
   for (const group of tags) {
     const found = all.find((d) => group.includes(d.fact.tag));
@@ -64,7 +61,6 @@ function overlaps(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 
-// The places where the person lived in the years: the residences in that time.
 function residencesIn(all: Dated[], years: Years) {
   return all
     .filter((d) => d.fact.tag === 'RESI' && overlaps(d.years, years))

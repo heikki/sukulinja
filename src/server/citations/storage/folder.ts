@@ -1,9 +1,9 @@
-// The Offload folder, for example on an external drive. It is an archive of
-// every Image that the app fetches while the folder is attached. It has the
-// same layout as Storage (`<volumeId>/<fileId>.jpg`). An offload moves the
-// Images that a Volume does not keep into it. The app removes only two kinds of
-// files from it. These are the Images of an old filming after a switch to a new
-// scan, and the Images of a Volume that a person removes for good.
+// It is an archive of every Image that the app fetches while the folder is
+// attached. It has the same layout as Storage (`<volumeId>/<fileId>.jpg`). An
+// offload moves the Images that a Volume does not keep into it. The app removes
+// only two kinds of files from it. These are the Images of an old filming after
+// a switch to a new scan, and the Images of a Volume that a person removes for
+// good.
 //
 // The folder also keeps the facts of a Volume beside its Images (`facts.json`):
 // its page numbers and their marks. Thus the folder holds the whole Volume. The
@@ -28,7 +28,6 @@ import { readSettings, saveSetting } from './install-settings';
 const KEY = 'offloadFolder';
 export const FACTS = 'facts.json';
 
-// An error for a move of Images while the set folder is not attached.
 export class FolderAwayError extends Error {
   override name = 'FolderAwayError';
 }
@@ -59,8 +58,7 @@ export function openFolder(settingsFile: string) {
         : { path: folder, attached: await isDir(folder) };
     },
 
-    // Sets the folder. Null removes the folder. A path that is not a folder is
-    // not set.
+    // Null removes the folder. A path that is not a folder is not set.
     async set(folder: string | null) {
       if (folder !== null && !(isAbsolute(folder) && (await isDir(folder)))) {
         throw new FolderAwayError(`not a folder: ${folder}`);
@@ -68,8 +66,6 @@ export function openFolder(settingsFile: string) {
       await saveSetting(settingsFile, KEY, folder);
     },
 
-    // The path of the file of the Volume in the folder, when the folder is
-    // attached and has the file.
     async find(volumeId: string, fileId: string) {
       const folder = await attached();
       if (folder === undefined || folder === null) return null;
@@ -85,8 +81,8 @@ export function openFolder(settingsFile: string) {
       }
     },
 
-    // Moves the files into the folder. When the folder is set and away, the
-    // function throws FolderAwayError and moves nothing.
+    // When the folder is set and away, the function throws FolderAwayError and
+    // moves nothing.
     async moveIn(
       volumeId: string,
       files: Array<{ from: string; fileId: string }>
@@ -165,8 +161,7 @@ export function openFolder(settingsFile: string) {
       );
     },
 
-    // The facts of the Volume in the folder, as written. The result is null
-    // when the folder has no facts or is not attached.
+    // The result is null when the folder has no facts or is not attached.
     async facts(volumeId: string) {
       const folder = await attached();
       if (folder === undefined || folder === null) return null;
@@ -174,8 +169,8 @@ export function openFolder(settingsFile: string) {
       return (await file.exists()) ? await file.text() : null;
     },
 
-    // Keeps the facts of the Volume in the folder, when it is attached. The
-    // function writes a temporary file and then moves it in, as for an Image.
+    // The function writes a temporary file and then moves it in, as for an
+    // Image.
     async keepFacts(volumeId: string, text: string) {
       const folder = await attached();
       if (folder === undefined || folder === null) return;
@@ -205,9 +200,8 @@ export function openFolder(settingsFile: string) {
       await rmdir(at).catch(() => undefined);
     },
 
-    // Copies the files of the Volume from the folder into `to`. The folder does
-    // not change. When the folder is set and away, the function throws
-    // FolderAwayError and copies nothing.
+    // The folder does not change. When the folder is set and away, the function
+    // throws FolderAwayError and copies nothing.
     async copyOut(volumeId: string, to: string) {
       const folder = await attached();
       if (folder === undefined) return;

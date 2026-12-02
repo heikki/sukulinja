@@ -20,8 +20,7 @@ const failed = new Set<string>();
 const inflight = new Map<string, Promise<void>>();
 const listeners = new Set<() => void>();
 
-// The re-render hook. It runs when avatars are ready, at most one time in each
-// microtask.
+// It runs when avatars are ready, at most one time in each microtask.
 export function onAvatarReady(listener: () => void) {
   listeners.add(listener);
   return () => {

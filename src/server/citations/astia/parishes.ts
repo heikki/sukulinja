@@ -13,8 +13,7 @@ export interface Parish {
   spellings: string[];
 }
 
-// The parishes of a data folder before it has its own parishes.json. A person
-// found these parishes by hand, before the app could find them. The
+// A person found these parishes by hand, before the app could find them. The
 // FamilySearch "Mikkeli" baptisms are older than the town parish (1844). They
 // are in the books of the rural parish.
 export const STARTING_PARISHES: readonly Parish[] = [
@@ -38,13 +37,10 @@ export const STARTING_PARISHES: readonly Parish[] = [
 ];
 
 export interface Parishes {
-  // The archive that the spelling links into, or null for an unknown spelling.
   archiveOf: (spelling: string | null) => string | null;
-  // The archives of the given spellings. The most frequent archive is first.
+  // The most frequent archive is first.
   ranked: (spellings: Array<string | null>) => string[];
-  // The archive of every parish, one time each, in the order of addition.
   archives: () => string[];
-  // Every parish, in the order of addition.
   all: () => Parish[];
   // From now on, the spelling links into the archive and into no other archive.
   // If the archive is not a parish, the function makes a parish for it.
@@ -60,8 +56,7 @@ export interface Parishes {
   stamp: () => number;
 }
 
-// Parishes that `load` reads at the first request. `save` saves each change as
-// a whole file, one change after the other.
+// `save` saves each change as a whole file, one change after the other.
 function parishesOver(
   load: () => Parish[],
   save: (list: Parish[]) => Promise<void>
@@ -181,8 +176,7 @@ export function openParishes(folder: string): Parishes {
   });
 }
 
-// Parishes in memory only, for tests and tools that save nothing. The default
-// is the starting parishes.
+// The default is the starting parishes.
 export function memoryParishes(
   list: readonly Parish[] = STARTING_PARISHES
 ): Parishes {

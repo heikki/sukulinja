@@ -10,8 +10,8 @@ export const PRICES: Record<string, { input: number; output: number }> = {
   'claude-fable-5-1': { input: 10, output: 50 }
 };
 
-// The price in words: "$2 / $10 per million tokens in / out". A price under one
-// dollar shows cents ("$0.10"). The result is null for a model without a price.
+// A price under one dollar shows cents ("$0.10"). The result is null for a
+// model without a price.
 export function priceWords(model: string) {
   const price = PRICES[model];
   if (price === undefined) return null;

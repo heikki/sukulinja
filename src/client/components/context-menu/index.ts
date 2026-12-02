@@ -6,11 +6,10 @@ import type { Point } from '@/client/pan-zoom';
 import { boxOf, keptInside, positionedIn } from './helpers';
 import { contextMenuStyles } from './styles';
 
-// One item of the menu. It can have muted text next to its label: the relation
-// to the Selected person before the label, and the years after it. `detail`
-// gives the target of the item, muted below. Each line of it is a separate
-// line. `hover` gets a call when the pointer or the focus comes onto the item,
-// and when it goes.
+// It can have muted text next to its label: the relation to the Selected person
+// before the label, and the years after it. `detail` gives the target of the
+// item, muted below. Each line of it is a separate line. `hover` gets a call
+// when the pointer or the focus comes onto the item, and when it goes.
 export interface MenuItem {
   label: string;
   muted?: { before?: string; after?: string };

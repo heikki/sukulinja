@@ -1,6 +1,3 @@
-// The operations on the Reminders of a dataset: list them, write one, change
-// one or delete one.
-
 import type { Reminder, ReminderChange, ReminderTarget } from '@/common/types';
 
 import { answers, asksNothing } from './operation';
@@ -14,8 +11,7 @@ function imageOf(on: Fields) {
   return { volumeId, volume, image, fileId };
 }
 
-// Reads `{ volumeId, volume, image, fileId }`, also with `personId` for a
-// person, or `{ personId }`. Any other value gives undefined.
+// Any other value gives undefined.
 function targetOf(value: unknown): ReminderTarget | undefined {
   const on = fieldsOf(value);
   if (on === null) return undefined;
@@ -49,8 +45,8 @@ export const REMINDER_OPERATIONS = {
   // Every Reminder, open or done, newest first.
   reminders: asksNothing<Reminder[]>('Reminders'),
 
-  // Writes a Reminder on the target. With `on` null, the Reminder has no
-  // target. The answer is the stored Reminder.
+  // With `on` null, the Reminder has no target. The answer is the stored
+  // Reminder.
   remind: answers<{ text: string; on: ReminderTarget | null }, Reminder>(
     'Saving the Reminder',
     '{ text, on }',
@@ -62,8 +58,7 @@ export const REMINDER_OPERATIONS = {
     }
   ),
 
-  // Changes the text of a Reminder, or marks it done or open again. The answer
-  // is the stored Reminder.
+  // The answer is the stored Reminder.
   changeReminder: answers<{ id: number; change: ReminderChange }, Reminder>(
     'Saving the Reminder',
     '{ id, change: { text?, done? } }',

@@ -10,7 +10,6 @@
 import type { EntryEvent } from './entry-events';
 import type { InEntry } from './operations';
 
-// The kind of an Entry and the people that it names.
 export interface Named {
   event: EntryEvent | null;
   people: InEntry[];
@@ -47,7 +46,6 @@ export function changesLock(saved: Named, now: Named) {
 export const LOCKED =
   "An entry's kind and whom it's about stay as saved: changing them saves a new entry.";
 
-// The reason for a refused save when the tree changed after the lines were
-// listed. The Entry pane then lists them again.
+// The Entry pane then lists them again.
 export const TREE_CHANGED =
   'The tree has changed since; look at the list again.';

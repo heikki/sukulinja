@@ -18,7 +18,6 @@ export class SelectedBox {
 
   constructor(
     private readonly on: {
-      // Selects the person of the step.
       select: (id: number) => void;
       pauseMs?: number;
     }
@@ -36,7 +35,6 @@ export class SelectedBox {
     return this.chart?.boxes.filter((b) => b.personId === id) ?? [];
   }
 
-  // Every drawn person, each one time, in the draw order.
   people() {
     return [...new Set(this.chart?.boxes.map((b) => b.personId) ?? [])];
   }
@@ -62,13 +60,12 @@ export class SelectedBox {
     this.key = copies[inView(copies.map((b) => b.pos)) ?? 0]?.key ?? null;
   }
 
-  // A click on it, or a selection that shows it. A waiting step is dropped.
+  // A waiting step is dropped.
   pick(key: string | null) {
     this.cancel();
     this.key = key;
   }
 
-  // The step of an arrow key, to its target box, or null for no target.
   step(step: Step) {
     const { box, chart } = this;
     if (box === undefined || chart === null) return null;

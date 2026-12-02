@@ -44,12 +44,10 @@ interface ApiHandlers {
 }
 
 interface DatasetHandlers {
-  // The services of the dataset. The assistant of another dataset reads them.
+  // The assistant of another dataset reads them.
   services: DatasetServices;
-  // The Changes of the dataset. The rest of the app writes into them.
+  // The rest of the app writes into them.
   changes: Changes;
-  // The routes of the dataset under /d/<slug>. The result is null for any other
-  // path.
   route: (req: Request, rest: string) => Promise<Response | null>;
 }
 
@@ -83,8 +81,7 @@ function createDatasetHandlers(
   copies: Handlers<typeof DATASET_OPERATIONS>
 ): DatasetHandlers {
   const { reminders, changes, facts, photoFiles, scans } = services;
-  // The operations of the dataset. The app also applies the Proposals of the
-  // assistant through them.
+  // The app also applies the Proposals of the assistant through them.
   const own = {
     ...treeOperations(services),
     ...factOperations(facts),
@@ -123,27 +120,21 @@ function createDatasetHandlers(
 }
 
 export interface ApiOptions {
-  // The Astia client. By default, it uses HTTP and keeps answers in the data
-  // folder.
+  // By default, it uses HTTP and keeps answers in the data folder.
   astia?: Astia;
-  // The folder for exports. By default, it is the Downloads folder of the user.
+  // By default, it is the Downloads folder of the user.
   exportDir?: string;
-  // When true, each opened dataset asks Astia in the background for the data
-  // that its references resolve against. It also makes the missing thumbnails
-  // of its Photos.
+  // It also makes the missing thumbnails of its Photos.
   warmUp?: boolean;
-  // The store of the API key of the assistant. By default, it is the credential
-  // store of the system.
+  // By default, it is the credential store of the system.
   keyStore?: KeyStore;
-  // The model of the assistant for a key. By default, it is Claude.
+  // By default, it is Claude.
   assistantModel?: AssistantDeps['model'];
-  // The vision model of the Scan viewer. By default, it is Claude with the key
-  // of the assistant.
+  // By default, it is Claude with the key of the assistant.
   vision?: VisionReaders;
-  // The pace of church book downloads from Astia. By default, the pace is slow.
+  // By default, the pace is slow.
   downloads?: DownloadOptions;
-  // The folder picker of the app, for the offload folder. It is not set in a
-  // browser.
+  // It is not set in a browser.
   chooseFolder?: () => Promise<string | null>;
 }
 
@@ -171,7 +162,6 @@ export function createApi(
   // replaces the Database of a dataset (for an import or a delete). The next
   // request then opens the new Database and gets new handlers.
   const handlersByDb = new WeakMap<Database, DatasetHandlers>();
-  // The operations that all datasets share, at /api/<name>.
   const appOperations = serveOperations(APP_OPERATIONS, {
     ...scans.operations,
     ...keyOperations(keyStore)
@@ -181,9 +171,8 @@ export function createApi(
     changed: changedIn
   });
 
-  // Writes a Change into the dataset of the slug. It does not write into a
-  // dataset that an older version built. An undo of the first import since then
-  // puts such a dataset back.
+  // It does not write into a dataset that an older version built. An undo of
+  // the first import since then puts such a dataset back.
   function changedIn(slug: string, change: NewChange) {
     const db = tryOpen(slug);
     if (db !== null) changed(db, change);
@@ -193,7 +182,6 @@ export function createApi(
     handlersOf(db).changes.add(change);
   }
 
-  // Every dataset that opens, except outdated datasets.
   async function openDatasets() {
     return (await registry.list())
       .filter((d) => d.outdated === null)

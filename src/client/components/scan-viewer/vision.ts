@@ -172,7 +172,6 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // The references that the batch of a Volume did not find, with the reasons.
   // Each opens its reference at its Estimate.
   private renderMissed(batch: Done) {
     if (batch.scope !== 'volume') return nothing;
@@ -196,8 +195,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     </ul>`;
   }
 
-  // The time until now, then the number of finds and the cost. The references
-  // that it did not find stay under Estimate next to the scan.
+  // The references that it did not find stay under Estimate next to the scan.
   override render() {
     const batch = this.state.viewer.visionBatch.get();
     this.tick(batch !== null && 'searching' in batch);

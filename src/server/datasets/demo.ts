@@ -29,8 +29,7 @@ async function importDemo(registry: DatasetRegistry, gedzipPath: string) {
   }
 }
 
-// True when the dataset of the demo slug is the demo, and an older version
-// built it. Only the app has its GEDZIP for a new import.
+// Only the app has its GEDZIP for a new import.
 function isOutdatedDemo(registry: DatasetRegistry) {
   const info = registry.info(SLUG);
   return info?.outdated === 'older' && info.sourceFilename === SOURCE_FILENAME;

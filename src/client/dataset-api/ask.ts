@@ -1,6 +1,5 @@
-// Calls to the app over HTTP, which all adapters share. A request gives its
-// answer, or its refusal as an ApiError. An operation table gives its calls
-// (common/operations).
+// A request gives its answer, or its refusal as an ApiError. An operation table
+// gives its calls (common/operations).
 
 import { readNdjson } from '@/client/ndjson';
 import type {
@@ -19,7 +18,7 @@ export class ApiError extends Error {
 export const NOT_RESPONDING = 'The app is not responding.';
 
 export interface FetchOptions {
-  // The function that sends a request. By default, it is the global fetch.
+  // By default, it is the global fetch.
   fetch?: (req: Request) => Promise<Response>;
   // The prefix of every URL. The app has none, because its pages share its
   // origin.
@@ -47,8 +46,7 @@ export async function settled<T>(
   }
 }
 
-// Sends a request and gives the answer, when it is not an error. `what` names
-// the request when the app gives no words.
+// `what` names the request when the app gives no words.
 export function asker(send: Send) {
   return async function ask(what: string, url: string, init: RequestInit = {}) {
     const req = new Request(url, init);
@@ -63,24 +61,20 @@ export function asker(send: Send) {
 
 type Table = Record<string, AnyOperation>;
 
-// The result of an operation call: the answer, or the lines of the answer when
-// they come.
 type Asked<O> = O extends { answer: 'lines' }
   ? AsyncGenerator<OutputOf<O>, void, undefined>
   : Promise<OutputOf<O>>;
 
-// One method for each operation of the table, by its name. The method takes the
-// input of the operation and an abort signal. An operation with no input takes
-// only the signal. Each call rejects with ApiError when it fails, and with the
-// reason of the signal after the signal aborts.
+// The method takes the input of the operation and an abort signal. An operation
+// with no input takes only the signal. Each call rejects with ApiError when it
+// fails, and with the reason of the signal after the signal aborts.
 export type ClientOf<T extends Table> = {
   [N in keyof T]: [InputOf<T[N]>] extends [Nothing]
     ? (signal?: AbortSignal) => Asked<T[N]>
     : (input: InputOf<T[N]>, signal?: AbortSignal) => Asked<T[N]>;
 };
 
-// Calls the operations of the table at `base`. Each call is a POST to
-// <base>/<name>.
+// Each call is a POST to <base>/<name>.
 export function clientOf<T extends Table>(
   table: T,
   send: Send,

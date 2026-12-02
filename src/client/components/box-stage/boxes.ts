@@ -7,10 +7,9 @@ import type { Box } from '@/common/types';
 import { boxOnStage } from './geometry';
 import { stageBoxesStyles } from './styles';
 
-// One Box over the picture. Its key is the same as the key of its row in the
-// list next to it. A `marked` Box always shows, as the Box of the viewer. A
-// `faint` Box waits for its removal. A `shown` Box also shows, lighter, as a
-// new found Box.
+// Its key is the same as the key of its row in the list next to it. A `marked`
+// Box always shows, as the Box of the viewer. A `faint` Box waits for its
+// removal. A `shown` Box also shows, lighter, as a new found Box.
 export interface StageBox {
   key: string;
   box: Box;

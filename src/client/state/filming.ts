@@ -6,15 +6,13 @@ import type { Rescan } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// Tells if Astia scanned the shown Volume again. The state asks one time for
-// each Volume while it shows. `rescan` is the question to the user.
-// `oldFilming` is true when the Volume has a known new scan and no switch.
+// The state asks one time for each Volume while it shows. `rescan` is the
+// question to the user. `oldFilming` is true when the Volume has a known new
+// scan and no switch.
 export function filmingOf(api: DatasetApi, shownId: () => string | undefined) {
   const rescan = signal<Rescan | null>(null);
-  // The new Astia scan of the shown Volume, kept after Not now.
   const known = signal<Rescan | null>(null);
   const oldFilming = computed(() => known.get() !== null);
-  // The shown Volume, after Astia answered the question about a new scan.
   const answered = new Set<string>();
   const req = new Latest();
 

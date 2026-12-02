@@ -21,9 +21,8 @@ function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
   return face === 'cropping' ? null : face.cropped;
 }
 
-// The Photos of the person, as thumbnails in the order of their links. A click
-// opens one in the Photo viewer. The shown Photo is marked, and a click on it
-// does nothing.
+// A click opens one in the Photo viewer. The shown Photo is marked, and a click
+// on it does nothing.
 export function renderPhotos(
   photos: PhotoRow[],
   { personId, shown }: { personId: number; shown: number | null },

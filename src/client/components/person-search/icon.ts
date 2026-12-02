@@ -1,7 +1,6 @@
 import { html, svg } from 'lit';
 
-// A magnifying glass in currentColor. It is inside the search field, and on the
-// corner button that opens the field.
+// It is inside the search field, and on the corner button that opens the field.
 export const SEARCH_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   ${svg`
     <circle

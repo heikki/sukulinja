@@ -45,19 +45,16 @@ export interface PendingDeps {
   api: DatasetApi;
   selected: Selected;
   source: Readable<LinkOpen | null>;
-  // The location of a new Box: the shown Image of the shown Volume. It is null
-  // when no Image shows. It is also null while the Volume is read-only, on a
-  // filming that Astia replaced.
+  // It is null when no Image shows. It is also null while the Volume is
+  // read-only, on a filming that Astia replaced.
   placeable: () => { volumeId: string; volume: string; image: number } | null;
   fileOf: (n: number) => string | null;
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
   treeChanged: () => void;
   tree: () => FamilyIndices;
-  // Gets a call when a Box is placed. The viewer drops other requests for the
-  // Image.
+  // The viewer drops other requests for the Image.
   placing: () => void;
-  // Moves the viewer to the Link of the source, or to an Image with no source.
   openLink: (open: LinkOpen) => void;
   openImage: (at: ImageOpen) => void;
   // The written page number at the Box on the shown Image, from its read or
@@ -68,16 +65,13 @@ export interface PendingDeps {
 export interface Pending {
   change: Readable<PendingChange | null>;
   newEntry: (box: Box) => void;
-  // The entry of the source at the Box on the shown Image. For a source with an
-  // Entry, the Entry gets an edit and its Box moves here. For a Church-book
-  // reference, the entry is placed, and its Conversion makes it an Entry. Its
-  // pane gets the start from entry-start.ts. A Citation from the app with no
-  // Entry only moves, as `convert` does. With a pending change, its Box moves
-  // here.
+  // For a source with an Entry, the Entry gets an edit and its Box moves here.
+  // For a Church-book reference, the entry is placed, and its Conversion makes
+  // it an Entry. Its pane gets the start from entry-start.ts. A Citation from
+  // the app with no Entry only moves, as `convert` does. With a pending change,
+  // its Box moves here.
   placeSource: (box: Box) => void;
-  // The Entry of the source for an edit, from the rows of its Citations, at the
-  // Box on the shown Image. `from` is the old location of its Box, when it was
-  // on another Image.
+  // `from` is the old location of its Box, when it was on another Image.
   editEntry: (
     entryId: number,
     box: Box,
@@ -87,13 +81,12 @@ export interface Pending {
   moveBox: (box: Box) => void;
   form: EntryForm;
   drop: () => void;
-  // Cancels the change. After a Conversion, the viewer goes back to the Link of
-  // the source. Any other change stays on the Image.
+  // After a Conversion, the viewer goes back to the Link of the source. Any
+  // other change stays on the Image.
   cancel: () => void;
   // Saves the change. It throws ApiError for a refusal. The result is the
   // Citation of a new Entry to open, for the Selected person, else null.
   save: () => Promise<VolumeCitation | null>;
-  // Confirms a Match in the Volume: a Conversion at its Box.
   confirm: (
     row: Pick<VolumeCitation, 'citation' | 'link'>,
     volumeId: string
@@ -144,8 +137,6 @@ function untold(cite: PendingCite) {
   );
 }
 
-// True when the Entry pane has the same data as the Entry: its Event, the same
-// people in the same Roles, its page and its text, and nothing more.
 function sameEntry(cite: PendingCite, made: PendingCite) {
   function roles(people: InEntry[]) {
     return people

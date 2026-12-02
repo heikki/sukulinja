@@ -1,5 +1,3 @@
-// The places in the Facts of the tree, and the Facts at one place.
-
 import { factKindLabel } from '@/common/facts';
 
 import { readOperation } from './operation';

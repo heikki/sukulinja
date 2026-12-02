@@ -20,9 +20,6 @@ import '../box-stage/handles';
 import '../context-menu';
 import '../person-search/pick';
 
-// The location of the menu of a right-click: on the pending Box, on the Box of
-// a person, or at another place. It also has whether the Photo of that Box is
-// their portrait, and whether it shows the menu or the people for a Tag.
 interface Popup {
   at: Point;
   onPending: boolean;
@@ -63,8 +60,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
-  // The location of the last menu. The confirm of the delete of a Tag or the
-  // Photo shows there, as the Scan viewer asks about its Box.
+  // The confirm of the delete of a Tag or the Photo shows there, as the Scan
+  // viewer asks about its Box.
   private menuAt: Point | null = null;
   private readonly asking = new Asking(this);
 
@@ -72,8 +69,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     return this.state.photoViewer;
   }
 
-  // The menu at `at` on the stage, on the target of `on`: the pending Box, or
-  // the key of the Box of a person. No menu opens when it has no items.
+  // No menu opens when it has no items.
   openMenu(at: Point, on: { pending: boolean; key: string | null }) {
     const person = on.key === null ? null : Number(on.key);
     const boxed = this.photo?.people.find(
@@ -131,8 +127,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The family of the Selected person and the search, without the people that
-  // are already marked on the Photo.
   private renderPick(at: Point) {
     const left = boxedOn(this.photo?.people ?? []);
     const selected = this.state.selected.id.get();

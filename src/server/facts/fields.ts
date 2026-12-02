@@ -1,11 +1,7 @@
-// Reads the typed fields of a Fact from the panel into stored values, or gives
-// the reason for a refusal.
-
 import { gedcomDate, TYPED_DATE_FORMS, typedDate } from '@/common/dates';
 import { factKindLabel, hasType, hasValue } from '@/common/facts';
 import type { FactFields } from '@/common/types';
 
-// The stored values of a Fact.
 export interface Said {
   date: string | null;
   place: string | null;
@@ -71,8 +67,6 @@ function valueOf(
   return { ok: date === null && place === null ? 'Y' : null };
 }
 
-// Reads the fields of a Fact of the kind, with its current stored values (null
-// for a new Fact).
 export function readFields(
   tag: string,
   fields: FactFields,

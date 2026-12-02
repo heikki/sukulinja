@@ -43,10 +43,8 @@ export interface ImportStats {
   sources: number;
   citations: number;
   notes: number;
-  // The people and families with no UID in the file, which got a new UID.
   newUids: number;
-  // The standard lines that the import left out. The count does not include
-  // program-specific `_` lines.
+  // The count does not include program-specific `_` lines.
   unstored: Unstored[];
 }
 
@@ -108,8 +106,8 @@ export function importGedcom(
   const lines = lineReader();
   const { take, takeAll, takeValue } = lines;
 
-  // The value of an enumeration line. It is the PHRASE when GEDCOM 7 gives one
-  // for a value that the enumeration does not have.
+  // It is the PHRASE when GEDCOM 7 gives one for a value that the enumeration
+  // does not have.
   function enumValue(node: GedNode | undefined) {
     if (node === undefined) return null;
     return takeValue(node, 'PHRASE') ?? node.value ?? null;
@@ -153,7 +151,6 @@ export function importGedcom(
     return uid ?? crypto.randomUUID();
   }
 
-  // The time of the last change of a record from the file, by its columns.
   function changeOf(root: GedNode) {
     const chan = take(root, 'CHAN');
     const date = chan === undefined ? undefined : take(chan, 'DATE');
@@ -293,8 +290,7 @@ export function importGedcom(
     importNotes(root, 'source', sourceId);
   }
 
-  // Imports notes, written out or as a pointer to a shared note. A written-out
-  // note gets its own citations.
+  // A written-out note gets its own citations.
   function importNotes(node: GedNode, owner: NoteOwner, ownerId: number) {
     let order = 0;
     const notes = node.children.filter(
@@ -446,7 +442,6 @@ export function importGedcom(
     };
   }
 
-  // Stores one citation on its holder and gives its id.
   function importCitation(
     sour: GedNode,
     scope: CitationScope,

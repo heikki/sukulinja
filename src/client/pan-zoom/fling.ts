@@ -23,22 +23,17 @@ export interface FlingHandle {
 }
 
 interface FlingHandlers {
-  // The current distance of the content past its bounds (`overshoot`).
   over: () => Point;
-  // Moves by one frame of the spring back.
   onTick: (dx: number, dy: number) => void;
-  // Moves by one frame of the coast, and slows it to stop at the bounds. The
-  // result is the actual move.
+  // The result is the actual move.
   coast: (dx: number, dy: number) => Point;
-  // Gets a call when both axes are at rest. A cancel does not call it.
+  // A cancel does not call it.
   onEnd: () => void;
 }
 
 // A distance to the bound that is less than this counts as at the bound.
 const REST_PX = 0.5;
 
-// A spring back to the bound: its start distance past the bound, its speed, and
-// its start time.
 interface Spring {
   from: number;
   v: number;
@@ -59,7 +54,6 @@ class AxisFling {
   }
 
   private spring: Spring | null = null;
-  // The distance of the spring past the bound after the last move.
   private x = 0;
 
   constructor(
@@ -116,8 +110,8 @@ class AxisFling {
   }
 }
 
-// The moves `d` of a frame. A spring back moves as it is. A coast slows near
-// the bounds. When the bounds stop the coast of an axis, that axis stops there.
+// A spring back moves as it is. A coast slows near the bounds. When the bounds
+// stop the coast of an axis, that axis stops there.
 function move(x: AxisFling, y: AxisFling, d: Point, handlers: FlingHandlers) {
   const coast = { x: x.coasting ? d.x : 0, y: y.coasting ? d.y : 0 };
   if (d.x !== coast.x || d.y !== coast.y) {

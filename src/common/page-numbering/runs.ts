@@ -1,9 +1,8 @@
-// Puts the Page pins of a Volume into runs of page numbering. A Volume can
-// start its numbering again in the middle. For example, each part of one book
-// can start from page 1. Thus the same page number can be on Images far apart.
-// In Image order, a run continues while the numbers go up. A new run starts
-// where the numbers go back. Most Volumes have one run, which is all the pins
-// in order.
+// A Volume can start its numbering again in the middle. For example, each part
+// of one book can start from page 1. Thus the same page number can be on Images
+// far apart. In Image order, a run continues while the numbers go up. A new run
+// starts where the numbers go back. Most Volumes have one run, which is all the
+// pins in order.
 //
 // Sometimes a pin number goes back, but the next pin continues the run at its
 // pace. If the run fits the next pin better than a new run would, the pin is an
@@ -38,7 +37,6 @@ export function pace(run: NumberedPin[]) {
   return (first(b) - first(a)) / (b.image - a.image);
 }
 
-// The number that a run at `perImage` from `from` gives the Image of `pin`.
 function expected(from: NumberedPin, perImage: number, pin: NumberedPin) {
   return first(from) + (pin.image - from.image) * perImage;
 }
@@ -58,7 +56,6 @@ function numbered<P extends NumberedPin>(pins: P[]) {
     .toSorted((a, b) => a.image - b.image);
 }
 
-// The runs of the Volume over its `images` Images.
 export function runsOf<P extends NumberedPin>(
   pins: P[],
   images: number

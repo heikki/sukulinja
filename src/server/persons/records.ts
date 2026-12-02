@@ -45,8 +45,7 @@ export function createRecords(db: Database) {
   );
 
   return {
-    // A new person with one name: given names and surname. An empty string
-    // means none.
+    // An empty string means none.
     person(name: { given: string; surname: string }, sex: Sex) {
       const { id } = insertPerson.get(
         nextXref(db, 'persons'),
@@ -63,7 +62,7 @@ export function createRecords(db: Database) {
       return id;
     },
 
-    // A new family of the two parents. One or both of them can be null.
+    // One or both of them can be null.
     family(husbandId: number | null, wifeId: number | null) {
       const { id } = insertFamily.get(
         nextXref(db, 'families'),

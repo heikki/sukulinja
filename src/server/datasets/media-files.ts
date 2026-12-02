@@ -22,7 +22,7 @@ export async function storeMediaFile(
   return name;
 }
 
-// Removes a stored file. A missing file is not an error.
+// A missing file is not an error.
 export async function removeMediaFile(name: string, mediaDir: string) {
   await rm(join(mediaDir, name), { force: true });
 }

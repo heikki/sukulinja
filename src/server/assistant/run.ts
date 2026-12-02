@@ -1,8 +1,7 @@
-// One turn of a conversation with the assistant. The question goes to Claude
-// with the operations as tools. Each read that Claude calls runs against the
-// dataset, and its answer goes back, until Claude answers. A write only adds to
-// the Proposal of the conversation. A show only tells the app the new view.
-// Nothing here changes the dataset.
+// The question goes to Claude with the operations as tools. Each read that
+// Claude calls runs against the dataset, and its answer goes back, until Claude
+// answers. A write only adds to the Proposal of the conversation. A show only
+// tells the app the new view. Nothing here changes the dataset.
 
 import type Anthropic from '@anthropic-ai/sdk';
 
@@ -55,7 +54,6 @@ Tidy the tree, not its sources: never propose rewriting what a source says. A co
 
 Answer in the language the user writes in, naming people with their years, without greeting, restating the question or closing offers. Don't repeat what a proposed item already says. Write plain text: the app shows no Markdown.`;
 
-// The length of an answer, as the user chose.
 const STYLES: Record<AnswerStyle, string> = {
   terse:
     'Be terse: answer first, in a few short sentences, with no recap of what you read.',
@@ -64,19 +62,15 @@ const STYLES: Record<AnswerStyle, string> = {
     'Answer thoroughly: what you found, in which sources, what you conclude from it and how sure that is, and what is left open.'
 };
 
-// The prompt text for when the user did not choose to include the living.
 const LIVING_LEFT_OUT =
   "People who may be living are left out of what the tools give, unless they're the person on screen; don't try to work around it.";
 
-// The system prompt for answers in the chosen style, with or without the
-// living.
 export function systemFor(style: AnswerStyle, living = false) {
   const parts = [SYSTEM, ...(living ? [] : [LIVING_LEFT_OUT]), STYLES[style]];
   return parts.join('\n\n');
 }
 
-// All people on the chart, by name, years and id. The people that are left out
-// only get a count.
+// The people that are left out only get a count.
 export function chartWords(view: TreeView) {
   const ids = view.onScreen.onChart ?? [];
   if (ids.length === 0) return null;
@@ -124,8 +118,8 @@ function result(
   };
 }
 
-// Runs a write. It adds its item to the Proposal and reports it, or gives the
-// reason for a refusal.
+// It adds its item to the Proposal and reports it, or gives the reason for a
+// refusal.
 function propose(
   { view, proposal }: { view: TreeView; proposal: Proposal },
   op: AnyWriteOperation,
@@ -144,9 +138,8 @@ function propose(
   return result(call, `Proposed as item #${added.id}.`);
 }
 
-// Runs a batch. It adds the possible changes as one item and reports it, with
-// the refused changes and their reasons. Or it gives the reason that no change
-// is possible.
+// It adds the possible changes as one item and reports it, with the refused
+// changes and their reasons. Or it gives the reason that no change is possible.
 function proposeBatch(
   { view, proposal }: { view: TreeView; proposal: Proposal },
   op: AnyWriteOperation,
@@ -183,8 +176,7 @@ function proposeBatch(
   return result(call, `Proposed ${asks.length} as item #${added.id}.${left}`);
 }
 
-// Runs a show. It changes the view and reports it, or gives the reason for a
-// refusal.
+// It changes the view and reports it, or gives the reason for a refusal.
 function show(
   view: TreeView,
   op: AnyShowOperation,
@@ -197,7 +189,6 @@ function show(
   return result(call, `${shown.label}.`);
 }
 
-// Withdraws an item and reports it.
 function withdraw(
   proposal: Proposal,
   call: Anthropic.Beta.BetaToolUseBlock,
@@ -264,15 +255,14 @@ function closeCalls(
   });
 }
 
-// Runs the turn on `messages`, the current conversation. It adds the question,
-// the answers of Claude and the answers of the tools when they come.
+// It adds the question, the answers of Claude and the answers of the tools when
+// they come.
 export async function runTurn(options: {
   model: Model;
-  // The Claude model, the answer length, and the choice for the living.
   choice: { model: ClaudeModel; style: AnswerStyle; living: boolean };
   view: TreeView;
   messages: Anthropic.Beta.BetaMessageParam[];
-  // The Proposal of the conversation. Its writes add to it.
+  // Its writes add to it.
   proposal: Proposal;
   text: string;
   spend: Spend;

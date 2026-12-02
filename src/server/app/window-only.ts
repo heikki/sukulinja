@@ -15,7 +15,6 @@ export function newWindowKey() {
   return randomBytes(32).toString('base64url');
 }
 
-// `view` is the path of the first page of the window, with its hash.
 export function enterUrl(base: URL, key: string, view = '/') {
   const url = new URL(ENTER_PATH, base);
   url.searchParams.set('key', key);

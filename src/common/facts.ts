@@ -1,6 +1,3 @@
-// The kinds of Fact by GEDCOM tag, with their names in the app. The module also
-// gives the kinds that the app offers to add, and the words for a Fact.
-
 import { gedcomDate } from './dates';
 
 const FACT_LABELS: Record<string, string> = {
@@ -52,7 +49,6 @@ const FACT_LABELS: Record<string, string> = {
   DIVF: 'Divorce filing'
 };
 
-// The name of a kind, or its tag when the app has no name for it.
 export function factKindLabel(tag: string) {
   return FACT_LABELS[tag] ?? tag;
 }
@@ -77,17 +73,15 @@ export function onceOnly(tag: string) {
   return ONCE_ONLY.has(tag);
 }
 
-// The kinds that the person can add, from the Facts that the person has. A kind
-// from ONCE_ONLY is not in the list when the person has one already.
+// A kind from ONCE_ONLY is not in the list when the person has one already.
 export function addableTo(own: ReadonlyArray<{ tag: string }>) {
   return ADDABLE_FACTS.filter(
     (k) => !onceOnly(k.tag) || !own.some((f) => f.tag === k.tag)
   );
 }
 
-// The attribute kinds. The value of an attribute is its content, for example
-// the title of an occupation. The value of an event is only the GEDCOM flag "it
-// happened".
+// The value of an attribute is its content, for example the title of an
+// occupation. The value of an event is only the GEDCOM flag "it happened".
 const ATTRIBUTES = new Set([
   'CAST',
   'DSCR',
@@ -108,16 +102,12 @@ export function hasValue(tag: string) {
   return ATTRIBUTES.has(tag);
 }
 
-// The kinds that give their meaning in their type, for example "Muutto" for an
-// Event.
 export function hasType(tag: string) {
   return tag === 'EVEN' || tag === 'FACT';
 }
 
-// A Fact in words: the read date, then the type, the place, the address and the
-// value, as recorded. The result is null when the Fact only says that the event
-// happened. The value "Y" is not text. It is the GEDCOM flag that the event
-// happened ("DEAT Y").
+// The result is null when the Fact only says that the event happened. The value
+// "Y" is not text. It is the GEDCOM flag that the event happened ("DEAT Y").
 export function factWords(fact: {
   date: string | null;
   type?: string | null;
@@ -138,10 +128,9 @@ export function placeShown(place: string | null) {
   return place?.replace(/,\s*(?:suomi|finland)\s*$/i, '') ?? null;
 }
 
-// True when the app reads two places as the same place. The function ignores
-// case, spaces, the encoding of a letter such as "å", and the country of a
-// Finnish place. Thus "Tuorila, Wäisälä, Pieksämäki, Suomi" is the same as
-// "Tuorila,Wäisälä, Pieksämäki".
+// The function ignores case, spaces, the encoding of a letter such as "å", and
+// the country of a Finnish place. Thus "Tuorila, Wäisälä, Pieksämäki, Suomi" is
+// the same as "Tuorila,Wäisälä, Pieksämäki".
 export function samePlace(a: string | null, b: string | null) {
   if (a === null || b === null) return a === b;
   return placeKey(a) === placeKey(b);
@@ -154,9 +143,8 @@ function placeKey(place: string) {
     .join(',');
 }
 
-// A Fact in words as the app shows it: factWords with the place from
-// placeShown. The Facts list of the person panel and the lines of the Entry
-// pane both use it. Thus they show a Fact in the same words.
+// The Facts list of the person panel and the lines of the Entry pane both use
+// it. Thus they show a Fact in the same words.
 export function factShown(fact: Parameters<typeof factWords>[0]) {
   return factWords({ ...fact, place: placeShown(fact.place) });
 }

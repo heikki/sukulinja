@@ -21,7 +21,6 @@ export const BAPTISMS = VOLUMES['juva-3'];
 export const BOX = { left: 100, top: 200, width: 500, height: 50 };
 export const MOVED = { left: 50, top: 60, width: 400, height: 40 };
 
-// An entry on Image `image` of the baptisms, as the Scan viewer gives it.
 export function at(image: number, box = BOX) {
   return {
     volumeId: 'juva-3',
@@ -31,8 +30,7 @@ export function at(image: number, box = BOX) {
   };
 }
 
-// A baptism at that location, with its Event chosen in the Entry pane. The
-// default fields are empty, and no line is ticked.
+// The default fields are empty, and no line is ticked.
 export function baptism(
   image: number,
   box = BOX,
@@ -78,8 +76,7 @@ export function entriesDataset(dir: string) {
   return { db, citations, entries: citations.entries, changes };
 }
 
-// The result of `make` or `edit`. The function fails the test when the result
-// is not a success.
+// The function fails the test when the result is not a success.
 export function made(rows: VolumeCitation[] | { rejected: string } | null) {
   if (rows === null) throw new Error('not made');
   if ('rejected' in rows) throw new Error(rows.rejected);

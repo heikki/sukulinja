@@ -1,7 +1,7 @@
-// Removes a person from a family as a child or as a parent. The person stays in
-// the tree. membership.ts decides the result for the family. The module refuses
-// an unlink that would cut the tree in two (tree-cut.ts). The unlink writes a
-// Change on the person and sets the CHAN of the family to now.
+// The person stays in the tree. membership.ts decides the result for the
+// family. The module refuses an unlink that would cut the tree in two
+// (tree-cut.ts). The unlink writes a Change on the person and sets the CHAN of
+// the family to now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -30,8 +30,6 @@ export function createUnlink(
   }
 
   return {
-    // Removes the person from the family and gives their id. The result is null
-    // when they are not in it.
     unlink(personId: number, familyId: number): UnlinkAnswer {
       const families = tree.families();
       const family = families.find((f) => f.id === familyId);

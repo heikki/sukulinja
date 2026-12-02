@@ -18,7 +18,6 @@ export interface TagRefused {
   missing: boolean;
 }
 
-// The file name of the Photo, as the Changes name it.
 export function photoName(m: {
   original_path: string | null;
   file_path: string;
@@ -84,8 +83,7 @@ export function openTags(
   const remove = db.prepare<null, [number]>(
     'DELETE FROM media_links WHERE id = ?'
   );
-  // Numbers the links of the person again. The link comes first, and the others
-  // keep their order.
+  // The link comes first, and the others keep their order.
   const toFront = db.prepare<null, [number, number]>(
     `UPDATE media_links SET sort_order = ranked.n
      FROM (
@@ -96,7 +94,6 @@ export function openTags(
      WHERE media_links.id = ranked.id`
   );
 
-  // The Photo and the person, or the reason that a Tag is not possible.
   function found(
     photoId: number,
     personId: number
@@ -110,8 +107,7 @@ export function openTags(
   }
 
   return {
-    // Tags the person in the Photo at `box`, or moves their Tag there. The
-    // result is the new Photo.
+    // The result is the new Photo.
     tag(photoId: number, personId: number, box: Box): PhotoRow | TagRefused {
       if (!isBox(box)) return { refused: 'expected a box', missing: false };
       const at = found(photoId, personId);
@@ -146,8 +142,6 @@ export function openTags(
       return photos.photo(photoId)!;
     },
 
-    // Makes the Photo the portrait of the person, cropped to the Box of their
-    // Tag. The result is the new Photo.
     choosePortrait(photoId: number, personId: number): PhotoRow | TagRefused {
       const at = found(photoId, personId);
       if ('refused' in at) return at;

@@ -1,6 +1,3 @@
-// The notes and actions in the app: the Reminders and the Changes. There is
-// also a write that proposes a Reminder.
-
 import type { ChangeOn } from '@/common/types';
 
 import type { TreeView } from '../tree-view';

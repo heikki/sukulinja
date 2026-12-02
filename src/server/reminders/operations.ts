@@ -1,6 +1,3 @@
-// The operations on the Reminders of a dataset (common/operations/reminders).
-// Its Reminders answer them.
-
 import type { REMINDER_OPERATIONS } from '@/common/operations/reminders';
 
 import { answered, notFound } from '../operations';

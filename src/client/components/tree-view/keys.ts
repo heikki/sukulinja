@@ -1,5 +1,5 @@
-// The keys of the chart. The arrows step the Selected box, and Enter makes its
-// person Root. Only the header and rail of the dock open and close the dock.
+// The arrows step the Selected box, and Enter makes its person Root. Only the
+// header and rail of the dock open and close the dock.
 
 import { targetOf } from '@/client/quiet-keys';
 import type { KeyTarget } from '@/client/quiet-keys';

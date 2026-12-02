@@ -45,16 +45,6 @@ function spouseLabel(m: Marriage) {
   return m.spouse === null ? 'with an unknown spouse' : `with ${m.spouse}`;
 }
 
-// The add or change of a Fact, in a modal. The form has these fields:
-//
-// - The kind, which a new Fact picks. A marriage also picks the spouse when
-//   there are many.
-// - The date and the place.
-// - The address, for a residence or for a Fact with a recorded address.
-// - The value of an attribute, and the type of an Event.
-//
-// Save or Enter saves it. Save, Cancel, Esc or a press on the scrim send
-// `closed`. The menu of Facts has the delete.
 @customElement('sl-fact-form')
 class FactFormElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -78,7 +68,6 @@ class FactFormElement extends SignalWatcher(LitElement) {
 
   private readonly asking = new Asking(this);
 
-  // The changed Fact, or null for a new Fact.
   @property({ attribute: false }) fact: FactRow | null = null;
   @property({ attribute: false }) marriages: Marriage[] = [];
   // The Facts of the person, so a new Fact is not a second birth.
@@ -115,9 +104,8 @@ class FactFormElement extends SignalWatcher(LitElement) {
       ?.focus();
   }
 
-  // The possible kinds of a new Fact. A kind that the person can have only once
-  // is not in the list when they have it. A marriage kind needs a family for
-  // it.
+  // A kind that the person can have only once is not in the list when they have
+  // it. A marriage kind needs a family for it.
   private kinds() {
     return addableTo(this.own).filter(
       (k) => !k.family || this.marriages.length > 0

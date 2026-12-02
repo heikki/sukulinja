@@ -69,8 +69,6 @@ class ChangesListElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The confirm before Clear: open, running, or refused in the words of the
-  // app.
   @state() private asking: null | 'open' | 'clearing' | { refused: string } =
     null;
 

@@ -12,8 +12,8 @@ export interface KeyStore {
   remove: () => Promise<void>;
 }
 
-// The credential store of the system. When the app cannot reach it (no keyring
-// on a Linux server), it reads as a store with no key.
+// When the app cannot reach it (no keyring on a Linux server), it reads as a
+// store with no key.
 export function systemKeyStore(): KeyStore {
   return {
     async get() {
@@ -36,7 +36,6 @@ export function systemKeyStore(): KeyStore {
   };
 }
 
-// A key kept in memory, for tests.
 export function memoryKeyStore(initial: string | null = null): KeyStore {
   let key = initial;
   return {

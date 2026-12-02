@@ -37,8 +37,7 @@ interface AddRelative {
   facts: NewFact[];
 }
 
-// Names the person that the new person is a relative of. When there is no such
-// person, the result is the reason.
+// When there is no such person, the result is the reason.
 function anchorOf(
   view: TreeView,
   { personId, personOfItem, familyId }: AddRelative
@@ -56,8 +55,7 @@ function anchorOf(
   return { words: `the person of item #${personOfItem}` };
 }
 
-// The reason that the facts cannot go to a new person, or null. The addFact of
-// the app can refuse a fact. Or two facts can be births.
+// The addFact of the app can refuse a fact. Or two facts can be births.
 function refusedFacts(facts: NewFact[]) {
   const seen = new Set<string>();
   for (const fact of facts) {

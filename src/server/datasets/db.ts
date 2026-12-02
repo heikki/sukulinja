@@ -305,8 +305,6 @@ const SCHEMA_SQL = `
 // there.
 export const SCHEMA_VERSION = latestOf(MIGRATIONS);
 
-// A dataset with a database that is too old to migrate, or that a newer app
-// built.
 export class OutdatedDatasetError extends Error {
   constructor(
     message: string,
@@ -326,16 +324,15 @@ function hasTables(db: Database) {
   );
 }
 
-// The path of the copy of a database from before its last migration, next to
-// it. The result is null for a database in memory.
+// The result is null for a database in memory.
 function backupOf(path: string) {
   if (path === ':memory:' || path === '') return null;
   return `${path.replace(/\.sqlite$/u, '')}.before-migration.sqlite`;
 }
 
-// Opens the database of a dataset. It makes the schema in a new database and
-// migrates an older one. It throws OutdatedDatasetError for a database that is
-// older than the oldest migrated schema, or that a newer app built.
+// It makes the schema in a new database and migrates an older one. It throws
+// OutdatedDatasetError for a database that is older than the oldest migrated
+// schema, or that a newer app built.
 export function openDb(path: string): Database {
   const db = new Database(path, { create: true });
   db.run('PRAGMA foreign_keys = ON;');
@@ -377,8 +374,8 @@ export function openDb(path: string): Database {
   return db;
 }
 
-// Opens an existing database with any schema. An import uses it to read the
-// data that it keeps from the dataset that it replaces.
+// An import uses it to read the data that it keeps from the dataset that it
+// replaces.
 export function openAnyDb(path: string): Database {
   return new Database(path, { readonly: true });
 }

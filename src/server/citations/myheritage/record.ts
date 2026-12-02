@@ -34,7 +34,7 @@ export interface ChurchBookRef {
   // The names of villages and farms. They help to choose among Volumes that are
   // split by village.
   places: string[];
-  // The MyHeritage record number in the collection. It identifies the film.
+  // It identifies the film.
   recordId: number | null;
   // The person of the record: the principal of a rippikirja record, or the
   // person or couple of an index entry.
@@ -63,17 +63,16 @@ export interface Household {
   born: string | null;
   // The relation to the household head, as MyHeritage writes it ("Tytär").
   relation: string | null;
-  // The household head. When there is no head, a person near the principal with
-  // a full name.
+  // When there is no head, a person near the principal with a full name.
   with: string | null;
   // The whole table in the order of the book, with the principal. These are the
   // people to look for on the scan near the principal.
   members: HouseholdMember[];
 }
 
-// The Role of the person in a baptism index entry. MyHeritage gives each person
-// a suffix in the address of the entry ("-", "-F", "-M"). The export writes it
-// under ROLE ("30233:548464-F:"). The result is null for other values.
+// MyHeritage gives each person a suffix in the address of the entry ("-", "-F",
+// "-M"). The export writes it under ROLE ("30233:548464-F:"). The result is
+// null for other values.
 export function indexRoleOf(role: string | null) {
   const suffix = new RegExp(`^${BAPTISM_COLLECTION}:\\d+-(?<s>[A-Z]*):`).exec(
     role ?? ''
@@ -135,10 +134,9 @@ function residencePlaces(text: string, parish: string | null) {
   return end > 0 ? parts.slice(0, end) : [];
 }
 
-// The row of the principal in the household table, and the head of the
-// household. A table without a head ("Perheenpää") is a part of a household,
-// for example the family of a married son. Then the first member with a full
-// name replaces the head.
+// A table without a head ("Perheenpää") is a part of a household, for example
+// the family of a married son. Then the first member with a full name replaces
+// the head.
 function householdOf(raw: string, name: string | null): Household | null {
   const members = readHousehold(decodeFully(raw));
   const self = members.find((m) => m.name === name);
@@ -156,9 +154,7 @@ function householdOf(raw: string, name: string | null): Household | null {
   };
 }
 
-// Adds the birth date of the record when the household table gives none, or
-// when there is no table. The date helps to tell the principal from a namesake
-// on the scan.
+// The date helps to tell the principal from a namesake on the scan.
 function withBorn(household: Household | null, text: string) {
   if (household?.born !== null && household?.born !== undefined) {
     return household;
@@ -259,9 +255,7 @@ function recordName(text: string) {
   return name === '' ? null : name;
 }
 
-// The date of the event of an index record, a baptism or a marriage, as
-// transcribedDate reads it. The result is null when there is only a birth date,
-// or no date.
+// The result is null when there is only a birth date, or no date.
 export function indexEventDateOf(text: string) {
   const date =
     /(?:Ristiäiset|Kaste|Avioliitto)\s*:\s*(?<date>[^\n]*?)\s+-\s+[^,\n]+/.exec(
@@ -298,9 +292,9 @@ export function referencePageOf(page: string | null, role: string | null) {
   return `https://www.myheritage.com/research/collection-${named.c}/?itemId=${item}&action=showRecord`;
 }
 
-// The Church-book reference of a Citation, or null. A Citation has one when its
-// page, or the record that its ROLE names, links into a church-book collection.
-// This is the only rule that the app uses to find church books.
+// A Citation has one when its page, or the record that its ROLE names, links
+// into a church-book collection. This is the only rule that the app uses to
+// find church books.
 export function churchBookRefOf(
   given: string | null,
   text: string | null,
@@ -321,14 +315,12 @@ export function recordKey(ref: { url: string; recordId: number | null }) {
   return ref.recordId === null ? `url ${ref.url}` : recordIdKey(ref.recordId);
 }
 
-// The recordKey of every reference to the record.
 export function recordIdKey(recordId: number) {
   return `record ${recordId}`;
 }
 
-// The parts of the reference that a Conversion needs: the URL and the Record
-// number. The function does not read the text of the citation. The result is
-// null in the same cases as churchBookRefOf.
+// The function does not read the text of the citation. The result is null in
+// the same cases as churchBookRefOf.
 export function linkedRefOf(given: string | null, role: string | null = null) {
   const page = referencePageOf(given, role);
   if (page === null || !/^https?:/.test(page)) return null;
@@ -405,8 +397,7 @@ const FIELD_LABELS = [
   'Viitenumero'
 ];
 
-// The labels that tell the location of the record, not its content. The display
-// hides them.
+// The display hides them.
 const HIDDEN_LABELS = new Set([
   'Maa',
   'Piirikunta',

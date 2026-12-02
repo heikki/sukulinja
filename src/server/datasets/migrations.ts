@@ -226,7 +226,6 @@ export function versionOf(db: Database) {
     .user_version;
 }
 
-// Takes the database from its version through the steps, in one transaction.
 // Two processes can open it at the same time. The first process to lock it
 // migrates, and the other finds the migration done. With `backup`, the function
 // first copies the old database file there. With the write lock and no

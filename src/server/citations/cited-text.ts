@@ -1,6 +1,3 @@
-// A short text of the reference of a Citation, as the panel and the Scan viewer
-// show it.
-
 import { bookLabel } from '@/common/books';
 import { gedcomDate, isoDate } from '@/common/dates';
 

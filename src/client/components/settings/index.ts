@@ -38,7 +38,6 @@ const APPEARANCES: ReadonlyArray<{ value: Appearance; label: string }> = [
   { value: 'dark', label: 'Dark' }
 ];
 
-// A ring with eight teeth around a hub, in currentColor as the other icons.
 const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   ${svg`
     <circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -143,8 +142,6 @@ class SettingsElement extends LitElement {
       .dataset a:hover {
         text-decoration: underline;
       }
-      /* Under the sizes of Scans on disk, with the same width: a meter of
-       the used space, then its text and Remove all at the two ends. */
       .usage {
         grid-column: 2;
         display: grid;
@@ -200,8 +197,7 @@ class SettingsElement extends LitElement {
   @state() private confirming: StorageDrop | null = null;
   @state() private dropping = false;
 
-  // Gets a call when the popover closes: by the open of another popover, a
-  // press outside, or Esc. Esc closes the confirm dialog first.
+  // Esc closes the confirm dialog first.
   private readonly corner = new CornerPopover(this, () => {
     if (this.confirming === null) this.corner.set(false);
     else this.cancelDrop();
@@ -336,9 +332,8 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // Off or on during the trial of the Assistant (assistant-flag.ts). When on,
-  // its key, model and answer style are below. Lines above and below separate
-  // it.
+  // When on, its key, model and answer style are below. Lines above and below
+  // separate it.
   private renderAssistant() {
     const on = assistantOn.get();
     return html`
@@ -358,8 +353,6 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // Off or on for the counted page of each Image over the scan, for a check of
-  // a page survey (page-numbers-flag.ts).
   private renderPageNumbers() {
     return html`
       <span class="label">Page numbers</span>

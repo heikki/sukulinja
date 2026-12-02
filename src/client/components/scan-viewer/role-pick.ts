@@ -1,6 +1,3 @@
-// The people that the picker of the Scan viewer offers for a Role of the
-// pending Entry, from the tree, and their labels.
-
 import type { InEntry } from '@/client/dataset-api';
 import { parentsOf } from '@/client/state/entry-people';
 import type { FamilyIndices } from '@/client/state/entry-people';
@@ -11,8 +8,6 @@ import type { Sex } from '@/common/types';
 import { choiceOf, familyChoices } from '../person-search/choices';
 import type { PersonChoice } from '../person-search/choices';
 
-// The label of a person in a new entry of the Event: the label of their Role,
-// or "Person" in an entry with no Roles.
 export function rolePickLabel(event: EntryEvent | null, role: string | null) {
   const found = eventRoles(event).find((r) => r.role === role);
   return found === undefined ? 'Person' : found.label;
@@ -47,8 +42,7 @@ const NEW_ONES: Partial<Record<string, Partial<Record<string, NewOne>>>> = {
   }
 };
 
-// The new person that the Role can name: the child or a parent of a baptism, or
-// the groom or bride of a marriage. The result is null for all other Roles.
+// The result is null for all other Roles.
 export function newOneFor(event: EntryEvent | null, role: string | null) {
   return NEW_ONES[event ?? '']?.[role ?? ''] ?? null;
 }
@@ -76,7 +70,6 @@ export function roleChoices(
   const [first] = parents;
   if (first === undefined) return null;
   const ids = parents.map((p) => p.personId);
-  // The families that hold each named parent.
   const families = (ix.spouseFamsByPerson.get(first.personId) ?? []).filter(
     (f) => ids.every((id) => f.husband_id === id || f.wife_id === id)
   );
@@ -89,8 +82,6 @@ export function roleChoices(
   };
 }
 
-// The items of the picker for the Role of the pending entry: the people from
-// the tree (roleChoices), or the family of the Selected person and the search.
 // It also offers a new person when the Role allows it. The people in `left` are
 // not included.
 export function pickFor(

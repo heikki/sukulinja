@@ -1,8 +1,7 @@
-// The Book list of a dataset: the church books of the dataset, in one view. It
-// has every Volume that its Citations link into, and the Volumes that a person
-// added by hand (`listed_books`). Each Volume has its archive. The disk files,
-// the download and the page numbers of a Volume belong to the install, and all
-// datasets share them. Only the list of Volumes belongs to the dataset.
+// It has every Volume that its Citations link into, and the Volumes that a
+// person added by hand (`listed_books`). Each Volume has its archive. The disk
+// files, the download and the page numbers of a Volume belong to the install,
+// and all datasets share them. Only the list of Volumes belongs to the dataset.
 
 import type { Database } from 'bun:sqlite';
 
@@ -21,18 +20,14 @@ interface Sources {
     archiveId: string,
     keep?: (volumeId: string) => boolean
   ) => Promise<ChurchBookVolume[]>;
-  // The Astia title of the archive, or null when Astia does not give it.
   titleOf: (archiveId: string) => Promise<string | null>;
-  // The archives with church books of the dataset. The most cited archive is
-  // first.
+  // The most cited archive is first.
   archives: () => Promise<ChurchBookArchive[]>;
-  // The number of Citations of the dataset that link into each Volume of the
-  // archive, by Volume id. A Volume with no Citations is not in the result.
+  // A Volume with no Citations is not in the result.
   countInArchive: (archiveId: string) => Promise<Record<string, number>>;
   // The stamp changes with the dataset or with the resolution of its
   // references.
   stamp: () => Promise<string>;
-  // The Volume with the current data of Storage.
   storedNow: (volume: ChurchBookVolume) => Promise<ChurchBookVolume>;
 }
 
@@ -50,9 +45,8 @@ export function openBookList(db: Database, sources: Sources) {
     'DELETE FROM listed_books WHERE volume_id = ?'
   );
 
-  // The archives of the Volumes on the list. The archives of the dataset come
-  // first, the most cited first. Then come the archives of the added Volumes
-  // only, with their Astia titles.
+  // The archives of the dataset come first, the most cited first. Then come the
+  // archives of the added Volumes only, with their Astia titles.
   async function archivesOfList(added: Array<{ archiveId: string }>) {
     const own = await sources.archives();
     const ids = new Set(own.map((a) => a.archiveId));
@@ -94,9 +88,9 @@ export function openBookList(db: Database, sources: Sources) {
     return lists.flat();
   }
 
-  // The last list. The module makes it again only after the dataset or the
-  // resolution of its references changes. It reads the Storage data of each
-  // Volume again each time.
+  // The module makes it again only after the dataset or the resolution of its
+  // references changes. It reads the Storage data of each Volume again each
+  // time.
   let kept: { stamp: string; list: Promise<ListedBook[]> } | null = null;
 
   const list = {
@@ -118,8 +112,7 @@ export function openBookList(db: Database, sources: Sources) {
       );
     },
 
-    // Adds a Volume of the archive to the list. The answer is 400 when the
-    // archive has no such Volume.
+    // The answer is 400 when the archive has no such Volume.
     async add(volumeId: string, archiveId: string) {
       const volumes = await sources.books(archiveId);
       if (!volumes.some((v) => v.id === volumeId)) {
@@ -131,9 +124,9 @@ export function openBookList(db: Database, sources: Sources) {
       insert.run(volumeId, archiveId);
     },
 
-    // Removes an added Volume from the list. The answer is 409 for a Volume
-    // that Citations of the dataset link into, and that Volume stays. The
-    // answer is 404 for a Volume that a person did not add.
+    // The answer is 409 for a Volume that Citations of the dataset link into,
+    // and that Volume stays. The answer is 404 for a Volume that a person did
+    // not add.
     async remove(volumeId: string) {
       const row = addedOne.get(volumeId);
       if (row === null) {

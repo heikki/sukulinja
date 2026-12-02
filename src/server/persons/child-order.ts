@@ -7,8 +7,7 @@ import type { Database } from 'bun:sqlite';
 
 import { dateOrder } from '@/common/dates';
 
-// The facts with a date that tells the birth. The first fact with a date
-// counts.
+// The first fact with a date counts.
 export const BIRTH_TAGS = ['BIRT', 'CHR', 'BAPM'];
 
 interface Child {
@@ -16,8 +15,7 @@ interface Child {
   date: string | null;
 }
 
-// The birth of the child, as dateOrder gives it. The result is null when it is
-// not known.
+// The result is null when it is not known.
 function bornOf(child: Child) {
   return child.date === null ? null : dateOrder(child.date);
 }
@@ -70,10 +68,7 @@ export function createChildOrder(db: Database) {
   }
 
   return {
-    // Puts the child in their place among the children of the family.
     place,
-    // Puts the person in their place in each family where they are a child,
-    // after their birth date becomes known, changes or goes.
     placeEverywhere(personId: number) {
       for (const f of familiesOf.all(personId)) place(f.family_id, personId);
     }

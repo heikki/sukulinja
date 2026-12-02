@@ -23,9 +23,8 @@ export type MemoryAstia = Astia & {
   // <volume>", "refresh <volume>", "title <archive>", "bytes <file>", "list
   // <letter>".
   asked: string[];
-  // Scans the Volume again. It now has `images` Images with new file ids, and
-  // no Images with the old ids. Its list stays the same until a refresh, as a
-  // cached list would.
+  // It now has `images` Images with new file ids, and no Images with the old
+  // ids. Its list stays the same until a refresh, as a cached list would.
   rescan: (volumeId: string, images: number) => void;
 };
 
@@ -65,9 +64,8 @@ export interface MemoryOptions {
   image?: Uint8Array;
 }
 
-// Makes an Astia from the archives, by Astia id. A request for an archive or a
-// Volume that the test did not give is a mistake in the test. It throws a plain
-// Error.
+// A request for an archive or a Volume that the test did not give is a mistake
+// in the test. It throws a plain Error.
 export function memoryAstia(
   archives: Record<string, MemoryArchive>,
   { down = false, image = new Uint8Array([0xff, 0xd8]) }: MemoryOptions = {}
@@ -86,7 +84,6 @@ export function memoryAstia(
   const held = new Map<string, Filming>();
   const listed = new Map<string, Filming>();
   let refreshes = 0;
-  // The Volumes with a peek after their last kept list.
   const peekedAt = new Set<string>();
 
   function first(volumeId: string) {

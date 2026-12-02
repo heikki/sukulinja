@@ -1,6 +1,3 @@
-// The operations on the tree of a dataset (common/operations/tree). Its tree
-// and the modules that change it answer them.
-
 import type { TREE_OPERATIONS } from '@/common/operations/tree';
 
 import type { DatasetServices } from '../datasets/services';

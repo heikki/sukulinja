@@ -81,7 +81,7 @@ class SourceTextElement extends LitElement {
   private readonly asking = new Asking(this);
 
   @property({ attribute: false }) citation!: CitationRow;
-  // The heading of the source. A text equal to the heading does not show again.
+  // A text equal to the heading does not show again.
   @property() heading = '';
 
   @state() private draft: string | null = null;

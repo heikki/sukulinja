@@ -1,6 +1,3 @@
-// The types that the server and the client use for the page numbers of a
-// Volume.
-
 import type { Provenance } from '@/common/types';
 
 // The page numbers on an Image of a Volume, as the estimates count them from
@@ -15,8 +12,6 @@ export interface ImagePages {
   skipped?: { from: number; to: number };
 }
 
-// The pages of a Volume, as the Scan viewer and the Volumes tab show them. They
-// give the pages on each Image and the known state of the numbering.
 export interface VolumePages {
   images: ImagePages[];
   numbering: PageNumbering;
@@ -29,5 +24,4 @@ export interface VolumePages {
 // the numbers.
 export type PageNumbering = 'counted' | 'read' | 'checked' | 'none';
 
-// A mark that a person puts on the page numbers of a Volume.
 export type PageMark = 'checked' | 'none';

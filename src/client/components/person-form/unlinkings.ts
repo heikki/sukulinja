@@ -20,9 +20,7 @@ function namesOf(ids: Array<number | null>, persons: Map<number, PersonRow>) {
   });
 }
 
-// The name of the removal from the family: as a child of their parents, or as a
-// spouse of the other parent. With no other parent, it is as a parent of the
-// first child.
+// With no other parent, it is as a parent of the first child.
 function labelOf(personId: number, f: FamilyRow, tree: Tree) {
   if (f.child_ids.includes(personId)) {
     const parents = namesOf([f.husband_id, f.wife_id], tree.persons);

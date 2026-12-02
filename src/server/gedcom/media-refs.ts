@@ -40,7 +40,6 @@ export function mimeOf(form: string | null) {
   return FORM_MIME[form.toLowerCase()] ?? form;
 }
 
-// The OBJE records of a file by xref, for the links that point to them.
 export type ObjectRecords = Map<string, GedNode>;
 
 // An Astia Image from a Conversion is not media of the dataset
@@ -64,10 +63,9 @@ export function objectRecords(roots: GedNode[]): ObjectRecords {
 }
 
 export interface MediaRef {
-  // The FILE as the GEDCOM gives it. It is the source of the copy, and the
-  // media row keeps it as the original path.
+  // It is the source of the copy, and the media row keeps it as the original
+  // path.
   path: string;
-  // The FORM of the FILE, as a MIME type.
   format: string | null;
   crop: {
     top: number | null;
@@ -77,9 +75,8 @@ export interface MediaRef {
   };
   primary: boolean;
   title: string | null;
-  // The position among the references of their line.
   order: number;
-  // The index of its OBJE line. One OBJE can give many FILEs.
+  // One OBJE can give many FILEs.
   object: number;
 }
 
@@ -113,8 +110,6 @@ export function objectsOf(holder: GedNode, records: ObjectRecords) {
   });
 }
 
-// The media references directly under one line: a record, an event or a
-// citation.
 export function mediaRefsOf(holder: GedNode, records: ObjectRecords) {
   const refs: MediaRef[] = [];
   objectsOf(holder, records).forEach(({ link, files }, object) => {
@@ -139,7 +134,6 @@ export function mediaRefsOf(holder: GedNode, records: ObjectRecords) {
   return refs;
 }
 
-// Every media reference under the people and families.
 function allMediaRefs(roots: GedNode[]) {
   const records = objectRecords(roots);
   const refs: MediaRef[] = [];
@@ -153,8 +147,6 @@ function allMediaRefs(roots: GedNode[]) {
   return refs;
 }
 
-// A Photo with no link: an OBJE record with no pointer to it, and its FILEs
-// that are pictures.
 export interface UnlinkedPhoto {
   record: GedNode;
   files: Array<{ file: GedNode; path: string; format: string | null }>;
@@ -165,9 +157,8 @@ function isPicture(path: string, format: string | null) {
   return mime?.startsWith('image/') === true;
 }
 
-// Every OBJE record with no OBJE line that points to it, with its FILEs that
-// are pictures. A record with no pictures is not a Photo. A record that a
-// source record points to has a link, although not to a person.
+// A record with no pictures is not a Photo. A record that a source record
+// points to has a link, although not to a person.
 export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
   const pointed = new Set<string>();
   function walk(node: GedNode) {
@@ -194,7 +185,6 @@ export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
     .filter((photo) => photo.files.length > 0);
 }
 
-// The FILEs that an import copies into the dataset.
 export function storedPaths(roots: GedNode[]) {
   return [
     ...allMediaRefs(roots).map((r) => r.path),

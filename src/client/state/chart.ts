@@ -27,8 +27,7 @@ export interface People {
   spouseFamsByPerson: Map<number, FamilyRow[]>;
 }
 
-// Root and the Selected person from the URL. `panned` is true when the URL also
-// gives the pan of the chart.
+// `panned` is true when the URL also gives the pan of the chart.
 export interface UrlView {
   rootId: number | null;
   selectedId: number | null;
@@ -41,13 +40,12 @@ export interface ChartView {
   // Shows the whole card of the person, clear of the dock. It uses `at`, the
   // clicked card, else the card that needs the shortest move.
   show: (id: number, at: Point[] | null) => void;
-  // The chart will centre on another person next. The new Root is pinned at
-  // `pin` on screen, or at the centre of the canvas for null.
+  // The new Root is pinned at `pin` on screen, or at the centre of the canvas
+  // for null.
   rerooting: (pin: Point | null) => void;
   // Writes Root and the Selected person into the URL. A new Root pushes a
   // history entry. Any other change replaces the entry (ADR-0011).
   writeUrl: (push: boolean) => void;
-  // Settles after the chart draws the current people.
   redrawn: () => Promise<void>;
 }
 
@@ -72,54 +70,44 @@ export interface Chart {
   loading: Readable<boolean>;
   error: Readable<string | null>;
   root: Readable<number | null>;
-  // Attaches the chart element. The returned detach forgets it.
+  // The returned detach forgets it.
   attach: (view: ChartView) => () => void;
   drawn: () => number[];
-  // Loads the people, then starts from Root and the Selected person in the URL.
   // `read` gives them after the load.
   load: (read: () => UrlView) => Promise<void>;
-  // Reads the people again and keeps their families, as after a Tag changes a
-  // portrait. When the read fails, the old people stay.
+  // When the read fails, the old people stay.
   reloadPeople: () => Promise<void>;
-  // Runs after a change of the families of a person, or after an add of a
-  // person. It reads the people and their families again and keeps the
-  // selection.
+  // It reads the people and their families again and keeps the selection.
   relinked: () => Promise<void>;
   // Selects a new person after the chart draws them, as for a clicked card.
   // When the chart does not draw them, the chart centres on them.
   added: (id: number) => Promise<void>;
-  // Runs after a delete of a person. When the person was Root or the Selected
-  // person, `next` replaces them. Then the state reads the people and their
-  // families again.
+  // When the person was Root or the Selected person, `next` replaces them. Then
+  // the state reads the people and their families again.
   removed: (id: number, next: number) => Promise<void>;
   // The only way to select a person (ADR-0012), for the details of the dock.
   // After a save or discard of a pending change in the Scan viewer, the chart
   // shows their card. When the chart does not draw them, it centres on them.
   // `at` is the clicked card, if any.
   select: (id: number, at?: Point[] | null) => void;
-  // Selects a person on the chart, as a step with an arrow key does. The dock
-  // and the view do not change.
+  // The dock and the view do not change.
   step: (id: number) => void;
   makeRoot: (id: number, pin?: Point | null) => void;
-  // Selects a person from the Scan viewer. The Scan viewer continues with their
-  // citation.
+  // The Scan viewer continues with their citation.
   pick: (row: VolumeCitation) => void;
-  // Selects the person and opens their Citation in the Scan viewer, as a list
-  // does. The Scan viewer stays open during this.
+  // The Scan viewer stays open during this.
   toCitation: (personId: number, citationId: number) => void;
   // Opens the Photo in the Photo viewer, after the pending change of the Scan
   // viewer is handled and the Scan viewer is closed.
   openPhoto: (photo: PhotoRow, from?: PhotosFrom) => void;
-  // Saves the pending change of the Scan viewer. It throws ApiError for a
-  // refusal. A new Citation opens there, with its person selected.
+  // It throws ApiError for a refusal. A new Citation opens there, with its
+  // person selected.
   save: () => Promise<void>;
-  // Back or Forward. After the change of the Scan viewer is handled, Root and
-  // the Selected person come from `read`. `stay` runs when the edit continues.
+  // After the change of the Scan viewer is handled, Root and the Selected
+  // person come from `read`. `stay` runs when the edit continues.
   follow: (read: () => UrlView, stay: () => void) => void;
 }
 
-// Numbers reads when they start, and tells if the answer of a read is newer
-// than all kept answers.
 function latestRead() {
   let started = 0;
   let kept = 0;

@@ -59,11 +59,8 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
       void this.askOffloaded();
     }
   });
-  // The Offloaded Volume after a failure of one of its Images, and the reason
-  // for the failure, for the note.
   @state() private offloaded: { id: string; away: Away } | null = null;
-  // The pan and zoom of the Image. It gets a fit with the first Image of the
-  // Volume.
+  // It gets a fit with the first Image of the Volume.
   private readonly stage = new PictureStage(this, {
     stage: () => this.renderRoot.querySelector('.stage'),
     size: () => this.frame?.size ?? null,
@@ -71,8 +68,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   });
   @state() private hovered: string | null = null;
 
-  // The target of the last open. A new source or Image moves the focus here
-  // after it shows.
+  // A new source or Image moves the focus here after it shows.
   private opened: LinkOpen | ImageOpen | null = null;
   private focusing = false;
   // A separate region. It gets the focus when it opens a source, and Tab
@@ -126,8 +122,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
 
   // ------------------------------------------------------------ view
 
-  // The space at the foot of the stage for the page nav. The gap to the Image
-  // above is equal to the gap to the foot below.
+  // The gap to the Image above is equal to the gap to the foot below.
   private navRoom() {
     const stage = this.renderRoot.querySelector('.stage');
     const nav = this.renderRoot.querySelector('sl-scan-nav');
@@ -273,7 +268,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     this.hovered = e.detail;
   };
 
-  // Picks the first person of the entry, as for their row.
   private readonly onPick = (e: CustomEvent<string>) => {
     const { citations } = this.viewer;
     const rows = citations.get();
@@ -282,7 +276,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     if (row !== null) this.state.chart.pick(row);
   };
 
-  // Boxes around the entries with a known location, after the full Image shows.
   // The pending change of the source replaces its own Box. The pending Box of a
   // new Citation does not.
   private renderEntries(source: LinkOpen | null) {
@@ -341,7 +334,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     this.renderRoot.querySelector('sl-scan-layer')?.closePopup();
   };
 
-  // Next to the scan: the pane of a pending Entry, or People here.
   private renderPeople() {
     const pending = this.viewer.pending.get();
     if (pending !== null) {

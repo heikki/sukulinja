@@ -46,8 +46,8 @@ class AskElement extends LitElement {
         left: 0;
       }
 
-      /* The same card that a modal uses (dialog-styles.ts). The dialog
-         puts it in the centre and gives it only the width it needs. */
+      /* The dialog         puts it in the centre and gives it only the width it
+         needs. */
       dialog.dialog {
         width: max-content;
         max-width: min(22rem, calc(100vw - 2rem));
@@ -82,7 +82,6 @@ class AskElement extends LitElement {
         margin-bottom: 1.2rem;
       }
 
-      /* The words of the app, which can be a long raw path. */
       dialog p.refused {
         max-height: 6.5rem;
         overflow-y: auto;
@@ -137,9 +136,8 @@ class AskElement extends LitElement {
     dialog.style.top = `${at.y}px`;
   }
 
-  // The location of the menu in the positioned element of the ask. The ask
-  // moves in from each edge that it would cross in the window. It is null in
-  // the centre.
+  // The ask moves in from each edge that it would cross in the window. It is
+  // null in the centre.
   private placed(dialog: HTMLDialogElement): Point | null {
     const { at } = this;
     const box = this.offsetParent?.getBoundingClientRect();

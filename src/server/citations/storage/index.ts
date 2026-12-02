@@ -1,5 +1,4 @@
-// Storage: the parts of Astia Volumes on this computer, and the steps between
-// them. Storage has the Images under the cap of the install (the cache), the
+// Storage has the Images under the cap of the install (the cache), the
 // downloads, the kept Images of Offloaded Volumes, and the Offload folder. The
 // app reads Images from the Offload folder and offloads Images into it. Storage
 // has two interfaces:
@@ -34,9 +33,6 @@ export { CAPS, OffloadedError } from './cache';
 export { FolderAwayError } from './folder';
 export type { DownloadOptions } from './downloads';
 
-// The data of Storage about a Volume: the part on disk, the download in this
-// run, and the offloaded part of an Offloaded Volume. It also gives the next
-// steps.
 export interface Stored {
   onDisk: VolumeOnDisk;
   download: DownloadStatus | null;
@@ -52,21 +48,18 @@ export function openStorage({
   freeSpace
 }: {
   astia: Astia;
-  // The data folder. It has the Images in `.astia-images` and the settings in
+  // It has the Images in `.astia-images` and the settings in
   // `settings.local.json`.
   root: string;
-  // The numbers of the Images of the Volume that Citations of any dataset link.
   // An offload keeps them. The function throws when it cannot know them.
   citedImages: (volumeId: string) => Promise<number[]>;
   downloads?: DownloadOptions;
-  // The free space for the offered caps. The default is the free space of the
-  // disk.
+  // The default is the free space of the disk.
   freeSpace?: () => Promise<number>;
 }) {
   const cache = openCache({ astia, root, freeSpace });
   const downloads = openDownloads({ astia, cache }, downloadOptions);
   const folder = cache.offloadFolder;
-  // Copies the files that came while the Offload folder was away into it now.
   void cache.archive().catch(() => undefined);
 
   const images = {
@@ -77,8 +70,6 @@ export function openStorage({
     // AstiaError when Astia fails.
     image: async (at: ImageRef, size: ImageSize, signal: AbortSignal) =>
       await cache.image(at, size, signal),
-    // True when the full-size Image is here already, on disk or in the Offload
-    // folder.
     isCached: async (at: ImageRef) => await cache.isCached(at),
     // True when an entry can be cited on the Image. This is any Image of a
     // Volume that is not Offloaded, and the kept Images of an Offloaded Volume.
@@ -99,8 +90,8 @@ export function openStorage({
     return set.attached ? 'attached' : 'away';
   }
 
-  // The data of Storage about the Volume. With `digitized` false, there is
-  // nothing to download. Astia gives this value for a Volume with no scans.
+  // With `digitized` false, there is nothing to download. Astia gives this
+  // value for a Volume with no scans.
   async function stored(volumeId: string, digitized = true): Promise<Stored> {
     const has = {
       onDisk: await cache.onDisk(volumeId),
@@ -116,8 +107,6 @@ export function openStorage({
   const volumes = {
     of: stored,
 
-    // The Volumes with something here: Images on disk, an offload, or a
-    // download in this run.
     async here() {
       return [
         ...new Set([
@@ -129,15 +118,14 @@ export function openStorage({
 
     downloads: () => downloads.list(),
 
-    // Downloads the Volume, or continues the download. An Offloaded Volume
-    // first comes back from the Offload folder, and the download fetches only
-    // the rest.
+    // An Offloaded Volume first comes back from the Offload folder, and the
+    // download fetches only the rest.
     async download(volumeId: string) {
       if (await cache.isOffloaded(volumeId)) await cache.bringBack(volumeId);
       downloads.start(volumeId);
     },
 
-    // Stops the download. The fetched files stay.
+    // The fetched files stay.
     stop(volumeId: string) {
       downloads.stop(volumeId);
     },
@@ -168,20 +156,17 @@ export function openStorage({
     },
 
     status: async () => await cache.status(),
-    // Sets the cap and makes the cache fit it at once.
     setCap: async (bytes: number) => {
       await cache.setCap(bytes);
     },
-    // Removes every Image except the kept Images of Offloaded Volumes.
     clear: async () => {
       await cache.clear();
     },
 
-    // The set Offload folder and whether it is attached, or null for no folder.
     folder: async () => await folder.status(),
-    // Sets the Offload folder. Null removes the folder. A new folder gets a
-    // copy of each file on disk that it does not have whole. The function
-    // throws FolderAwayError for a path that is not a folder.
+    // Null removes the folder. A new folder gets a copy of each file on disk
+    // that it does not have whole. The function throws FolderAwayError for a
+    // path that is not a folder.
     async setFolder(path: string | null) {
       await folder.set(path);
       if (path !== null) void cache.archive().catch(() => undefined);
@@ -191,8 +176,7 @@ export function openStorage({
   return {
     images,
     volumes,
-    // The facts of the Volumes in the Offload folder, beside their Images. The
-    // facts archive uses them.
+    // The facts archive uses them.
     folderFacts: {
       facts: async (volumeId: string) => await folder.facts(volumeId),
       keepFacts: async (volumeId: string, text: string) => {

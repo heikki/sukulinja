@@ -73,8 +73,7 @@ function renderFold(open: boolean, fold: () => void) {
   ></button>`;
 }
 
-// The location of the reference in its linked Volume, and the method. The chip
-// has the Certainty of its Link, for the tint of the styles.
+// The chip has the Certainty of its Link, for the tint of the styles.
 function renderStatus(status: LinkStatus | null, entry: string | null) {
   if (status === null) return nothing;
   return html`<div class="status">
@@ -95,8 +94,8 @@ function renderDetails(body: unknown) {
   return html` <div class="record">${body}</div> `;
 }
 
-// True when the source is under its archive. It links a Volume there, or a
-// search through the books of the archive was done for it.
+// It links a Volume there, or a search through the books of the archive was
+// done for it.
 function isFiled(status: LinkStatus | null) {
   return status !== null && (status.link !== null || status.browse !== null);
 }
@@ -146,20 +145,15 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
 
   @property({ type: Boolean }) shown = false;
 
-  // The source that shows in full. The others show only their heading and
-  // links.
+  // The others show only their heading and links.
   @state() private unfolded: number | null = null;
 
-  // The source in the Astia search for the archive of its parish, the save of
-  // the choice, and the reason for a failure.
   @state() private finding: number | null = null;
   private readonly linking = new Asking(this);
 
   @state() private asking: number | null = null;
   private readonly deletion = new Asking(this);
 
-  // The person of the shown sources, and the last source of the viewer with its
-  // person.
   private shownId: number | null = null;
   private lastOpen: { source: LinkOpen | null; personId: number | null } = {
     source: null,
@@ -194,7 +188,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
       ?.scrollIntoView({ block: 'nearest' });
   }
 
-  // Unfolds the source and scrolls to it, as a pick from a Fact does.
   async show(citationId: number) {
     this.unfolded = citationId;
     await this.reveal(citationId);
@@ -354,11 +347,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
-  // The view state of the source. It is `viewing` when the Scan viewer shows it
-  // on its Image. It is `elsewhere` when the viewer is open on it at another
-  // place: after a move away from its Image, or with no Image. That occurs for
-  // a Link to only the Volume, or no Link. While the pointer is on the menu
-  // item that places it, it is marked fully as shown.
   private markOf(c: CitationRow) {
     const { viewer } = this.state;
     const { viewing: on } = this;

@@ -73,17 +73,15 @@ export interface EmitOutput {
   extents: Extents;
 }
 
-// The location of a FamilyNode in the walk: its own path, and the path and node
-// of its parent.
 interface FamilyPlace {
   nodePath: string;
   path: string;
   parent: LayoutNode | null;
 }
 
-// The box keys of the member slots of a family. The box of an owned slot is a
-// child of the family node. A slot without a node is the upstream PersonNode
-// above the family (its parent). An unknown person has no box and no key.
+// The box of an owned slot is a child of the family node. A slot without a node
+// is the upstream PersonNode above the family (its parent). An unknown person
+// has no box and no key.
 function slotKeys(slots: ReadonlyArray<PersonSlot | null>, place: FamilyPlace) {
   const keys: string[] = [];
   for (const slot of slots) {

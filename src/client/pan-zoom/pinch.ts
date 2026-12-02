@@ -29,7 +29,6 @@ export interface PinchOptions {
   maxGlide: number;
 }
 
-// The feel that the chart and the Scan viewer share.
 const PINCH_OPTIONS: PinchOptions = {
   wheelK: 0.01,
   maxWheelDelta: 25,
@@ -43,8 +42,7 @@ interface PinchHandlers {
   // when the view is at its zoom limit. Then a glide or an easing ends there,
   // so the view is at rest immediately.
   onZoom: (factor: number, at: Point) => boolean;
-  // Gets a call at the end of the pinch and its easing. A cancel does not call
-  // it.
+  // A cancel does not call it.
   onEnd?: () => void;
 }
 
@@ -65,14 +63,11 @@ interface Sample {
 export class Pinch {
   // The last applied scale of the gesture, so each change zooms by the step.
   private gestureScale = 1;
-  // The log-zoom of this pinch until now. The last two samples give the release
-  // speed.
+  // The last two samples give the release speed.
   private log = 0;
   private samples: Sample[] = [];
   private at: Point = { x: 0, y: 0 };
   private glide: MomentumHandle | null = null;
-  // The log-zoom of a ctrl+wheel pinch that is not applied yet, and its easing
-  // frame.
   private aim = 0;
   private easing: number | null = null;
   private lastFrame = 0;
@@ -102,7 +97,7 @@ export class Pinch {
     this.release();
   };
 
-  // Uses a ctrl+wheel as a pinch step. The result is false for a plain wheel.
+  // The result is false for a plain wheel.
   wheel(e: WheelEvent) {
     if (!e.ctrlKey) return false;
     this.glide?.cancel();
@@ -117,7 +112,6 @@ export class Pinch {
     return true;
   }
 
-  // Stops a pinch, its glide or its easing, for a new gesture.
   cancel() {
     this.glide?.cancel();
     this.glide = null;
@@ -126,7 +120,6 @@ export class Pinch {
     this.aim = 0;
   }
 
-  // One frame of a ctrl+wheel pinch as it moves to its target.
   private readonly ease = (now: number) => {
     const dt = Math.max(0, now - this.lastFrame);
     this.lastFrame = now;
