@@ -34,13 +34,17 @@ export interface ReadOperation<Input = Record<string, unknown>> {
 // What a write operation proposes: one of the app's dataset operations, by
 // name, with the request body it takes, as a form would send it; and what
 // it would do, in words for the person. Steps in `then` run after it, each
-// on what the one before answered, as a source supporting the Fact just
-// added.
+// on what it answered, as a source supporting the Fact just added.
 export interface Asked {
   operation: OperationName;
   body: Record<string, unknown>;
   label: string;
   then?: LaterStep[];
+  // It adds a person and answers their id, so a later item can be on them.
+  addsPerson?: boolean;
+  // The body's `personId` is the person that this earlier item of the
+  // Proposal adds, put in when it's applied.
+  onItem?: number;
   // The dataset it makes, for the person to open once it's applied.
   opens?: ProposalItem['opens'];
 }

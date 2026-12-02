@@ -76,6 +76,9 @@ export function createTree(db: Database) {
   >(
     'SELECT family_id, person_id FROM family_children ORDER BY family_id, sort_order'
   );
+  const listUids = db.prepare<{ id: number; uid: string }, []>(
+    'SELECT id, uid FROM persons WHERE uid IS NOT NULL'
+  );
 
   return {
     persons() {
@@ -92,6 +95,12 @@ export function createTree(db: Database) {
         photo_path: r.photo_path,
         crop: cropOf(r)
       }));
+    },
+
+    // Each person's UID, by id. The same person carries the same UID in
+    // every dataset made from one export.
+    uids() {
+      return new Map(listUids.all().map((r) => [r.id, r.uid]));
     },
 
     // Each family with its children in the order the GEDCOM lists them.

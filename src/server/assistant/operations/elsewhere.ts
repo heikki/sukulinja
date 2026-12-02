@@ -1,0 +1,173 @@
+// Reading the install's other datasets: which there are, the people of
+// one that this tree lacks, and one of them with their Facts and family.
+// A person from one export carries the same UID in both datasets, so the
+// tools say who each one is here. A person added in the app has no such
+// twin, and Claude judges by the people here with their name and years.
+
+import { factKindLabel, factWords } from '@/common/facts';
+
+import { nameOf } from '../tree-view';
+import type { PersonRef, TreeView } from '../tree-view';
+import { readOperation } from './operation';
+import { folded, formFields, relativesOf } from './persons';
+
+// How many people one page of the missing gives.
+const PAGE = 40;
+// How many people here a missing one may be, at most.
+const MAX_LIKELY = 3;
+// How many years apart two births may be for the people to be alike.
+const NEAR_YEARS = 2;
+
+// Each person of the dataset there with a twin here, by id there: the id
+// here.
+function twinsOf(here: TreeView, there: TreeView) {
+  const byUid = new Map<string, number>();
+  for (const [id, uid] of here.services.tree.uids()) byUid.set(uid, id);
+  const twins = new Map<number, number>();
+  for (const [id, uid] of there.services.tree.uids()) {
+    const twin = byUid.get(uid);
+    if (twin !== undefined) twins.set(id, twin);
+  }
+  return twins;
+}
+
+// Who here may be the person there: the same name, and births no more
+// than NEAR_YEARS apart, or one of them unknown.
+function likelyHere(here: TreeView, p: PersonRef) {
+  const name = folded(p.name);
+  return [...here.persons.values()]
+    .filter((h) => {
+      if (folded(nameOf(h)) !== name || here.hidden(h.id)) return false;
+      return (
+        p.born === null ||
+        h.birth_year === null ||
+        Math.abs(h.birth_year - p.born) <= NEAR_YEARS
+      );
+    })
+    .slice(0, MAX_LIKELY)
+    .map((h) => here.ref(h.id));
+}
+
+// The dataset there with its twins, or why it can't be read.
+function opened(here: TreeView, slug: string) {
+  const there = here.elsewhere(slug);
+  if (there === null) return { error: 'No such other dataset.' };
+  const twins = twinsOf(here, there);
+  // A person there, and who they are here, by UID; null for no twin.
+  function ref(id: number) {
+    const r = there!.ref(id);
+    if (typeof r === 'string') return r;
+    const twin = twins.get(id);
+    return { ...r, here: twin === undefined ? null : here.ref(twin) };
+  }
+  return { there, twins, ref };
+}
+
+export const otherDatasets = readOperation<Record<string, never>>({
+  name: 'other_datasets',
+  description:
+    "Lists the app's other datasets (trees), by slug and name, for reading people from one with missing_people and other_person.",
+  input: {
+    type: 'object',
+    properties: {},
+    required: [],
+    additionalProperties: false
+  },
+  label: () => 'Listing the other datasets',
+  run: async (view) => ({ datasets: await view.others() })
+});
+
+interface Missing {
+  dataset: string;
+  offset: number;
+}
+
+export const missingPeople = readOperation<Missing>({
+  name: 'missing_people',
+  description: `The people of another dataset that this tree lacks, ${PAGE} at a time from \`offset\`, with how many in all. A person from the same export has the same UID in both and isn't listed; each relative listed says who they are here (\`here\`), or null for no twin. A person added by hand has no twin by UID, so each listed one comes with \`likelyHere\`: people here with the same name and births at most ${NEAR_YEARS} years apart. Judge from those, and from other_person and person, whether they are here already. People who may be living are left out and only counted.`,
+  input: {
+    type: 'object',
+    properties: {
+      dataset: { type: 'string', description: 'The slug' },
+      offset: { type: 'integer' }
+    },
+    required: ['dataset', 'offset'],
+    additionalProperties: false
+  },
+  label: () => 'Comparing with the other dataset',
+  run(view, { dataset, offset }) {
+    const o = opened(view, dataset);
+    if ('error' in o) return o;
+    const { there, twins, ref } = o;
+    let leftOut = 0;
+    const missing = [...there.persons.keys()].filter((id) => {
+      if (twins.has(id)) return false;
+      if (there.hidden(id)) leftOut += 1;
+      return !there.hidden(id);
+    });
+    const from = Math.max(0, offset);
+    return {
+      missing: missing.length,
+      sameByUid: twins.size,
+      leftOutAsMaybeLiving: leftOut,
+      people: missing.slice(from, from + PAGE).map((id) => {
+        const p = there.ref(id) as PersonRef;
+        const { parents, spouses, children } = relativesOf(there, id, ref);
+        return {
+          ...p,
+          sex: there.persons.get(id)!.sex,
+          parents,
+          spouses,
+          children,
+          likelyHere: likelyHere(view, p)
+        };
+      })
+    };
+  }
+});
+
+interface Other {
+  dataset: string;
+  id: number;
+}
+
+export const otherPerson = readOperation<Other>({
+  name: 'other_person',
+  description:
+    "One person of another dataset by their id there: their sex, their own facts and their marriages' (with each one's kind, tag, and its date, place, address, value and type as the app's form takes them), and their parents, spouses and children, each with who they are here by UID (`here`, null for no twin). Sources aren't given.",
+  input: {
+    type: 'object',
+    properties: {
+      dataset: { type: 'string', description: 'The slug' },
+      id: { type: 'integer' }
+    },
+    required: ['dataset', 'id'],
+    additionalProperties: false
+  },
+  label: (i) => `Reading person ${i.id} of the other dataset`,
+  run(view, { dataset, id }) {
+    const o = opened(view, dataset);
+    if ('error' in o) return o;
+    const { there, ref } = o;
+    if (!there.persons.has(id) || there.hidden(id)) {
+      return { error: 'No such person there, or they may be living.' };
+    }
+    const details = there.services.personDetails(id);
+    if (details === null) return { error: 'No such person there.' };
+    const { parents, spouses, children } = relativesOf(there, id, ref);
+    return {
+      ...(ref(id) as object),
+      sex: details.sex,
+      facts: details.facts.map((f) => ({
+        kind: f.type ?? factKindLabel(f.tag),
+        tag: f.tag,
+        marriage: f.familyId !== null,
+        says: factWords(f),
+        ...formFields(f)
+      })),
+      parents,
+      spouses,
+      children
+    };
+  }
+});

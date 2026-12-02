@@ -8,6 +8,7 @@ import { assistantOperations } from './assistant/asking';
 import type { AssistantDeps } from './assistant/asking';
 import { claude } from './assistant/model';
 import type { RunOperation } from './assistant/proposal';
+import type { OtherDatasets } from './assistant/tree-view';
 import { bookOperations } from './books';
 import type { Changes, NewChange } from './changes/changes';
 import { changeOperations } from './changes/operations';
@@ -43,6 +44,8 @@ interface ApiHandlers {
 }
 
 interface DatasetHandlers {
+  // The dataset's services, which the assistant of another dataset reads.
+  services: DatasetServices;
   // The dataset's Changes, which the rest of the app writes into.
   changes: Changes;
   // The dataset's routes under /d/<slug>; null for any other path.
@@ -99,6 +102,7 @@ function createDatasetHandlers(
     ...assistantOperations(services, assistant, run)
   });
   return {
+    services,
     changes,
     async route(req, rest) {
       if (rest.startsWith('/media/')) {
@@ -202,6 +206,22 @@ export function createApi(
     }
   }
 
+  // The datasets besides the one under the slug, which its assistant may
+  // read. Outdated ones are left out.
+  function othersOf(slug: string): OtherDatasets {
+    return {
+      async list() {
+        return (await registry.list())
+          .filter((d) => d.slug !== slug && d.outdated === null)
+          .map((d) => ({ slug: d.slug, name: d.displayName }));
+      },
+      open(other) {
+        const db = other === slug ? null : tryOpen(other);
+        return db === null ? null : handlersOf(db).services;
+      }
+    };
+  }
+
   function handlersOf(db: Database) {
     let handlers = handlersByDb.get(db);
     if (handlers === undefined) {
@@ -210,7 +230,11 @@ export function createApi(
       handlers = createDatasetHandlers(
         services,
         mediaDir,
-        { keyStore, model: options.assistantModel ?? claude },
+        {
+          keyStore,
+          model: options.assistantModel ?? claude,
+          others: othersOf(slugOf(db))
+        },
         copyOperations({
           registry,
           slug: slugOf(db),

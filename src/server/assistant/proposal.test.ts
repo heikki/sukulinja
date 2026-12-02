@@ -97,3 +97,28 @@ test('runs a step after its change, on what the change answered', async () => {
     ['support', { citationId: 5, factId: 41, on: true }]
   ]);
 });
+
+test('runs each step on what the change answered, and keeps the change when a step fails', async () => {
+  const proposal = openProposal();
+  const then = [5, 6].map((citationId) => ({
+    operation: 'support' as const,
+    bodyAfter: (factId: unknown) => ({ citationId, factId, on: true })
+  }));
+  proposal.propose({ ...REMIND, then }, '');
+  const ran: unknown[] = [];
+  const outcomes = await proposal.apply([1], async (operation, input) => {
+    ran.push([operation, input]);
+    if (ran.length === 2) throw new Refusal(400, 'Not now.');
+    return await Promise.resolve(41);
+  });
+  expect(ran).toEqual([
+    ['remind', REMIND.body],
+    ['support', { citationId: 5, factId: 41, on: true }],
+    ['support', { citationId: 6, factId: 41, on: true }]
+  ]);
+  expect(outcomes).toEqual([
+    { id: 1, refused: '1 of 3 not applied: Not now.' }
+  ]);
+  // The Reminder was written, so the item isn't applied again.
+  expect(proposal.withdraw(1)).toBe(false);
+});

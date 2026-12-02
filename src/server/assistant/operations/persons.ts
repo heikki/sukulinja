@@ -20,7 +20,7 @@ interface Find {
   bornTo: number | null;
 }
 
-function folded(s: string) {
+export function folded(s: string) {
   return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
@@ -98,9 +98,13 @@ function sourceOf(c: CitationRow) {
   };
 }
 
-// The person's parents, spouses and children, and the families they're
-// in, by id, as a child and as a spouse.
-function relativesOf(view: TreeView, id: number) {
+// The person's parents, spouses and children, each as `ref` names them,
+// and the families they're in, by id, as a child and as a spouse.
+export function relativesOf(
+  view: TreeView,
+  id: number,
+  ref: (id: number) => unknown = view.ref
+) {
   const parents: number[] = [];
   const spouses: number[] = [];
   const children: number[] = [];
@@ -119,9 +123,9 @@ function relativesOf(view: TreeView, id: number) {
     }
   }
   return {
-    parents: parents.map((r) => view.ref(r)),
-    spouses: spouses.map((r) => view.ref(r)),
-    children: children.map((r) => view.ref(r)),
+    parents: parents.map(ref),
+    spouses: spouses.map(ref),
+    children: children.map(ref),
     familiesAsChild: asChild,
     familiesAsSpouse: asSpouse
   };

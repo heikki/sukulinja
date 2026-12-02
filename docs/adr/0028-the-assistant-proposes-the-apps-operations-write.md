@@ -13,6 +13,8 @@ Amended 2026-11-15: besides reads and writes, _show_ operations (`operations/sho
 
 Amended 2026-11-15: for changes across many people, a write with a batch label (`many`) also has a `_many` tool: up to 200 of its changes proposed as one item, labelled with the count and showing three as examples; those that can't be proposed are left out and told to Claude. The `_many` tools aren't strict, as an array of a write's whole input makes a grammar the API refuses as too large; their input is checked against its schema when run, and one that doesn't fit is refused to Claude. Applying an item runs each of its changes, each refused one counted, and an item of which any went is applied. A write may chain steps after its operation on what it answered (`then`), so a Fact added is supported by its sources at once. Claude goes through many people in parts, one batch per answer. A fixed matching rule run by the app was considered and set aside by Heikki: Claude's own judgement already did this well, and only the scale was missing.
 
+Amended 2026-12-02: an item can be on the person that an earlier item of the same Proposal adds (`add_relative`'s `personOfItem`), so a line of new people is proposed at once. Applying puts in the id that the earlier item made; until that item is applied, the later one is refused. Each step in `then` runs on what the item's operation answered, not on the step before it. A step that fails no longer undoes the item's count: its operation went, so the item is applied, and the failed step is told.
+
 ## Considered options
 
 - **Pass `via` explicitly** through every service and the Citations' Change path. Rejected: each service's signature would change for one caller.

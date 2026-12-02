@@ -17,11 +17,15 @@ import type { Model } from './model';
 import type { RunOperation } from './proposal';
 import { runTurn } from './run';
 import { openTreeView } from './tree-view';
+import type { OtherDatasets } from './tree-view';
 
 export interface AssistantDeps {
   keyStore: KeyStore;
   // Claude with the key kept, or null for the environment's credentials.
   model: (apiKey: string | null) => Model;
+  // The install's other datasets, which the assistant may read; none by
+  // default.
+  others?: OtherDatasets;
 }
 
 export const NO_KEY =
@@ -65,11 +69,16 @@ export function assistantOperations(
     const spend = await runTurn({
       model,
       choice: { model: asked.model, style: asked.style, living: asked.living },
-      view: openTreeView(services, {
-        personId: asked.personId,
-        onChart: asked.onChart,
-        living: asked.living
-      }),
+      view: openTreeView(
+        services,
+        {
+          personId: asked.personId,
+          onChart: asked.onChart,
+          living: asked.living
+        },
+        undefined,
+        deps.others
+      ),
       messages: conversation.messages,
       proposal: conversation.proposal,
       text: asked.text,

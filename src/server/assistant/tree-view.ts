@@ -3,7 +3,7 @@
 // the person on screen, whom the question is about, unless the person
 // chose in Settings to include the living.
 
-import type { PersonRow } from '@/common/types';
+import type { FamilyRow, PersonRow } from '@/common/types';
 
 import type { DatasetServices } from '../datasets/services';
 import { mayBeLiving } from './living';
@@ -24,6 +24,18 @@ export interface OnScreen {
   living?: boolean;
 }
 
+// The install's other datasets, which the assistant may read too: their
+// names, and one's services by slug, or null for none.
+export interface OtherDatasets {
+  list: () => Promise<Array<{ slug: string; name: string }>>;
+  open: (slug: string) => DatasetServices | null;
+}
+
+export const NO_OTHERS: OtherDatasets = {
+  list: async () => await Promise.resolve([]),
+  open: () => null
+};
+
 // Where someone left out stood.
 export const LEFT_OUT = 'someone who may be living (left out)';
 
@@ -35,8 +47,9 @@ export function nameOf(p: Pick<PersonRow, 'given' | 'surname'>) {
 export function openTreeView(
   services: DatasetServices,
   onScreen: OnScreen,
-  thisYear = new Date().getFullYear()
-) {
+  thisYear = new Date().getFullYear(),
+  others = NO_OTHERS
+): TreeView {
   const persons = new Map(services.tree.persons().map((p) => [p.id, p]));
   const families = services.tree.families();
 
@@ -74,9 +87,23 @@ export function openTreeView(
     return p === undefined ? `person ${id}` : nameOf(p);
   }
 
+  // Another dataset as the assistant sees it: no one on screen there, and
+  // the living left out as here. Null when there's no such dataset.
+  function elsewhere(slug: string): TreeView | null {
+    const there = others.open(slug);
+    if (there === null) return null;
+    return openTreeView(
+      there,
+      { personId: null, living: onScreen.living },
+      thisYear
+    );
+  }
+
   return {
     services,
     onScreen,
+    others: others.list,
+    elsewhere,
     persons,
     families,
     hidden,
@@ -86,4 +113,16 @@ export function openTreeView(
   };
 }
 
-export type TreeView = ReturnType<typeof openTreeView>;
+export interface TreeView {
+  services: DatasetServices;
+  onScreen: OnScreen;
+  persons: Map<number, PersonRow>;
+  families: FamilyRow[];
+  // The install's other datasets, and one of them as a TreeView.
+  others: OtherDatasets['list'];
+  elsewhere: (slug: string) => TreeView | null;
+  hidden: (id: number) => boolean;
+  ref: (id: number) => PersonRef | string;
+  unwritable: (id: number) => string | null;
+  nameOf: (id: number) => string;
+}

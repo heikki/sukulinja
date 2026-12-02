@@ -189,6 +189,9 @@ test('every operation is a tool with a closed input, strict but for batches', ()
     'place_facts',
     'reminders',
     'changes',
+    'other_datasets',
+    'missing_people',
+    'other_person',
     'select_person',
     'open_source',
     'add_fact',
@@ -196,6 +199,7 @@ test('every operation is a tool with a closed input, strict but for batches', ()
     'support_fact',
     'rename_person',
     'move_person',
+    'add_relative',
     'remind',
     'copy_to_new_dataset',
     'add_fact_many',
@@ -209,7 +213,7 @@ test('every operation is a tool with a closed input, strict but for batches', ()
     expect(t.input_schema.additionalProperties).toBe(false);
   }
   // Each write says why, for the person to read.
-  for (const t of tools.slice(8, -1)) {
+  for (const t of tools.slice(11, -1)) {
     expect(t.input_schema.required).toContain('reason');
   }
 });

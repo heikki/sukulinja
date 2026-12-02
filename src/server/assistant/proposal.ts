@@ -20,17 +20,22 @@ export const LARGE = 10;
 const EXAMPLES = 3;
 
 // One change of an item: an operation on its input, as its own `read`
-// gave it, then any steps needing its answer.
+// gave it, then any steps needing its answer. With `onItem`, the input's
+// `personId` is the person that item added, put in when it's applied.
 interface Part {
   operation: OperationName;
-  input: unknown;
+  input: Record<string, unknown>;
   then: LaterStep[];
+  onItem: number | null;
+  addsPerson: boolean;
 }
 
 interface Proposed {
   item: ProposalItem;
   parts: Part[];
   done: 'applied' | 'withdrawn' | null;
+  // The person the item added, once it's applied.
+  person: number | null;
 }
 
 // Runs one of the app's operations on its input, as its route would: what
@@ -41,13 +46,24 @@ export type RunOperation = (
 ) => Promise<unknown>;
 
 // The request read as the operation's route reads one, or why it can't be.
+// A request on the person of an earlier item is read with that item's
+// number in their place.
 function partOf(asked: Asked): Part | { rejected: string } {
   const op = OPERATIONS[asked.operation];
-  const input: unknown = op.read(asked.body);
+  const onItem = asked.onItem ?? null;
+  const body =
+    onItem === null ? asked.body : { ...asked.body, personId: onItem };
+  const input: unknown = op.read(body);
   if (input === null || op.answer !== 'json') {
     return { rejected: `The app's ${asked.operation} expects ${op.expects}.` };
   }
-  return { operation: asked.operation, input, then: asked.then ?? [] };
+  return {
+    operation: asked.operation,
+    input: input as Record<string, unknown>,
+    then: asked.then ?? [],
+    onItem,
+    addsPerson: asked.addsPerson === true
+  };
 }
 
 function refusalWords(e: unknown) {
@@ -56,26 +72,37 @@ function refusalWords(e: unknown) {
     : `The app failed: ${e instanceof Error ? e.message : String(e)}`;
 }
 
-// Runs the part, then its steps, each on what the one before answered.
-async function runPart(part: Part, run: RunOperation) {
-  let answer = await run(part.operation, part.input);
+// The steps after a part, each on what the part answered: why each one
+// that failed didn't go.
+async function runSteps(part: Part, answer: unknown, run: RunOperation) {
+  const failed: string[] = [];
   for (const step of part.then) {
     const op = OPERATIONS[step.operation];
     const input: unknown = op.read(step.bodyAfter(answer));
-    if (input === null) {
-      throw new Refusal(400, `The app's ${step.operation} couldn't follow.`);
+    try {
+      if (input === null) {
+        throw new Refusal(400, `The app's ${step.operation} couldn't follow.`);
+      }
+      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
+      await run(step.operation, input);
+    } catch (e) {
+      failed.push(refusalWords(e));
     }
-    // eslint-disable-next-line no-await-in-loop -- each step needs the answer before it
-    answer = await run(step.operation, input);
   }
+  return failed;
 }
 
-// What applying an item's parts said: null when all went, else how many
-// didn't and why the first didn't.
-function outcomeOf(failed: string[], parts: number) {
-  if (failed.length === 0) return null;
-  if (parts === 1) return failed[0]!;
-  return `${failed.length} of ${parts} not applied: ${failed[0]!}`;
+// What applying an item said: null when all of it went. When its only
+// part failed, why; else how many of its changes didn't go, and why the
+// first didn't.
+function outcomeOf(
+  failed: { words: string[]; changes: number },
+  total: number,
+  alone: boolean
+) {
+  if (failed.words.length === 0) return null;
+  if (alone) return failed.words[0]!;
+  return `${failed.changes} of ${total} not applied: ${failed.words[0]!}`;
 }
 
 export function openProposal() {
@@ -98,6 +125,8 @@ export function openProposal() {
   ): ProposalItem | { rejected: string } {
     const parts: Part[] = [];
     for (const asked of asks) {
+      const refused = refusedOnItem(asked.onItem);
+      if (refused !== null) return { rejected: refused };
       const part = partOf(asked);
       if ('rejected' in part) return part;
       parts.push(part);
@@ -112,21 +141,74 @@ export function openProposal() {
       examples,
       ...(opens === undefined ? {} : { opens })
     };
-    items.push({ item, parts, done: null });
+    items.push({ item, parts, done: null, person: null });
     return item;
   }
 
-  async function applyItem(p: Proposed, run: RunOperation) {
-    const failed: string[] = [];
-    for (const part of p.parts) {
-      try {
-        // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
-        await runPart(part, run);
-      } catch (e) {
-        failed.push(refusalWords(e));
-      }
+  // Why a change can't be on the person of item `id`: there's no such
+  // item, it was taken back, or it adds no one. Null when it can.
+  function refusedOnItem(id: number | undefined) {
+    if (id === undefined) return null;
+    const on = items.find((p) => p.item.id === id);
+    if (on === undefined) return `No item #${id} in the Proposal.`;
+    if (on.done === 'withdrawn') return `Item #${id} was taken back.`;
+    return on.parts.length === 1 && on.parts[0]!.addsPerson
+      ? null
+      : `Item #${id} adds no person.`;
+  }
+
+  // The part's input, with the person of the item it's on put in.
+  function inputOf(part: Part) {
+    if (part.onItem === null) return part.input;
+    const on = items.find((p) => p.item.id === part.onItem);
+    if (on?.person === null || on?.person === undefined) {
+      throw new Refusal(
+        409,
+        `Item #${part.onItem} must be applied first: its person isn't added yet.`
+      );
     }
-    const refused = outcomeOf(failed, p.parts.length);
+    return { ...part.input, personId: on.person };
+  }
+
+  // Runs the part: what it answered, or why it didn't go.
+  async function tryPart(
+    part: Part,
+    run: RunOperation
+  ): Promise<{ answer: unknown } | { refused: string }> {
+    try {
+      return { answer: await run(part.operation, inputOf(part)) };
+    } catch (e) {
+      return { refused: refusalWords(e) };
+    }
+  }
+
+  // Runs the item's parts in order, each part's steps after it. A step
+  // that fails leaves its part done. Says the person it added, if any.
+  async function applyItem(p: Proposed, run: RunOperation) {
+    const failed = { words: [] as string[], changes: 0 };
+    let total = 0;
+    let went = 0;
+    let person: number | null = null;
+    for (const part of p.parts) {
+      total += 1 + part.then.length;
+      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
+      const tried = await tryPart(part, run);
+      if ('refused' in tried) {
+        failed.words.push(tried.refused);
+        failed.changes += 1 + part.then.length;
+        continue;
+      }
+      went += 1;
+      if (part.addsPerson && typeof tried.answer === 'number') {
+        person = tried.answer;
+      }
+      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
+      const stepsFailed = await runSteps(part, tried.answer, run);
+      failed.words.push(...stepsFailed);
+      failed.changes += stepsFailed.length;
+    }
+    const alone = p.parts.length === 1 && went === 0;
+    const refused = outcomeOf(failed, total, alone);
     untold.push(
       refused === null
         ? `#${p.item.id} applied`
@@ -134,7 +216,8 @@ export function openProposal() {
     );
     return {
       outcome: { id: p.item.id, refused },
-      someWent: failed.length < p.parts.length
+      someWent: went > 0,
+      person
     };
   }
 
@@ -177,8 +260,9 @@ export function openProposal() {
       for (const p of items) {
         if (!wanted.has(p.item.id) || p.done !== null) continue;
         // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
-        const { outcome, someWent } = await applyItem(p, run);
+        const { outcome, someWent, person } = await applyItem(p, run);
         if (someWent) p.done = 'applied';
+        p.person = person;
         outcomes.push(outcome);
       }
       return outcomes.sort((a, b) => a.id - b.id);

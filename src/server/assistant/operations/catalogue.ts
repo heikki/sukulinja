@@ -5,6 +5,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import { supportFact } from './citations';
 import { copyToNewDataset } from './datasets';
+import { missingPeople, otherDatasets, otherPerson } from './elsewhere';
 import { addFact, editFact } from './facts';
 import { changes, remind, reminders } from './notes';
 import type {
@@ -15,6 +16,7 @@ import type {
 } from './operation';
 import { findPersons, movePerson, person, renamePerson } from './persons';
 import { placeFacts, places } from './places';
+import { addRelative } from './relatives';
 import { openSource, selectPerson } from './show';
 
 export const READ_OPERATIONS: readonly AnyReadOperation[] = [
@@ -23,7 +25,10 @@ export const READ_OPERATIONS: readonly AnyReadOperation[] = [
   places,
   placeFacts,
   reminders,
-  changes
+  changes,
+  otherDatasets,
+  missingPeople,
+  otherPerson
 ];
 
 export const WRITE_OPERATIONS: readonly AnyWriteOperation[] = [
@@ -32,6 +37,7 @@ export const WRITE_OPERATIONS: readonly AnyWriteOperation[] = [
   supportFact,
   renamePerson,
   movePerson,
+  addRelative,
   remind,
   copyToNewDataset
 ];
