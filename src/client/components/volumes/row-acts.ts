@@ -13,10 +13,11 @@ import {
   UNLIST_ICON
 } from './table';
 
-// What a row's buttons do, and whether one is already being done.
+// The actions of the buttons of a row, and if one already runs.
 export interface RowActions {
   busy: boolean;
-  // What offloading a Volume would free, by its id, once asked.
+  // The space that an offload of a Volume would free, by its id, after the
+  // request.
   frees: Map<string, number | null>;
   askFrees: (book: VolumesRow) => void;
   download: (book: VolumesRow, action: DownloadAction) => void;
@@ -25,10 +26,10 @@ export interface RowActions {
   unlist: (book: VolumesRow) => void;
 }
 
-// What the trash button does next, as the view says.
+// The next action of the trash button, from the view.
 type TrashStep = NonNullable<VolumesRow['steps']['trash']>;
 
-// Storage's move, and the trash button, each in its place.
+// The Storage move button and the trash button, each in its place.
 export function renderActs(book: VolumesRow, does: RowActions) {
   return [move(book, does), trash(book, does)];
 }
@@ -46,8 +47,7 @@ const DOWNLOAD_ICON_OF = {
   stop: STOP_ICON
 };
 
-// Storage's next move: the download, bringing back being one too, or
-// offloading.
+// The next Storage move: the download, which also brings back, or the offload.
 function move(book: VolumesRow, does: RowActions) {
   const step = book.steps.move;
   if (step === null) return EMPTY_SLOT;
@@ -63,7 +63,8 @@ function move(book: VolumesRow, does: RowActions) {
   );
 }
 
-// Unasked, as nothing leaves for good; says first what it frees.
+// The offload does not ask, because nothing goes permanently. Its title first
+// gives the freed space.
 function offload(book: VolumesRow, does: RowActions) {
   const freed = does.frees.get(book.id);
   const frees =
@@ -104,7 +105,7 @@ const TRASH: Record<
   }
 };
 
-// Drawn and coloured by what it would do; dimmed with nothing to.
+// The icon and colour come from its action. It is dim when there is no action.
 function trash(book: VolumesRow, does: RowActions) {
   const step = book.steps.trash;
   if (step === null) {

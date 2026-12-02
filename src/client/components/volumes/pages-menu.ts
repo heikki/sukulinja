@@ -1,8 +1,8 @@
-// A Volume's page numbers worked on from the Volumes tab (ADR-0032): the
-// menu a right-click on its row opens, marking them checked or as none, or
-// unmarked; and, not marked, a page survey (while the Assistant is on) or
-// taking those read or set away, each asked first where it takes away
-// what can't be got back.
+// The work on the page numbers of a Volume from the Volumes tab (ADR-0032). A
+// right-click on its row opens the menu. The menu marks them as checked or as
+// none, or removes the mark. Without a mark, it also offers a page survey
+// (while the Assistant is on), and the removal of read or set pages. Each step
+// asks first when it removes data permanently.
 
 import { html, nothing } from 'lit';
 
@@ -15,8 +15,8 @@ import '../context-menu';
 import type { Ask } from '../ask';
 import type { MenuItem } from '../context-menu';
 
-// An open menu, its Volume and where it drops from in the tab; with
-// `ask`, the question before a step that takes pages away.
+// An open menu: its Volume and its open location in the tab. With `ask`, it is
+// the question before a step that removes pages.
 export interface PagesMenu {
   book: VolumesRow;
   at: Point;
@@ -25,11 +25,10 @@ export interface PagesMenu {
 
 export interface PagesActions {
   mark: (book: VolumesRow, as: PageMark | null) => void;
-  // The model a survey asks, by its label; null while the Assistant is
-  // off.
+  // The label of the model of a survey. It is null while the Assistant is off.
   model: string | null;
-  // Each from where the menu was, to ask there; the menu's closed by the
-  // time they run.
+  // Each gets the location of the menu, for a question there. The menu is
+  // closed when they run.
   survey: (book: VolumesRow, at: Point) => void;
   clear: (book: VolumesRow, at: Point) => void;
 }
@@ -83,8 +82,8 @@ function images(n: number) {
   return n === 1 ? '1 Image' : `${n} Images`;
 }
 
-// The questions before a survey takes away pages set by hand, and before
-// clearing takes away every page read or set.
+// The questions before a survey removes pages set by hand, and before a clear
+// removes every read or set page.
 export function surveyAsk(byHand: number) {
   return `The survey takes away ${byHand === 1 ? 'the page' : `${byHand} pages`} set by hand in this Volume.`;
 }
@@ -93,7 +92,7 @@ export function clearAsk(pinned: number) {
   return `Takes away the page numbers read or set on ${images(pinned)} of this Volume.`;
 }
 
-// The menu, or its question: Cancel, or the step.
+// The menu, or its question with Cancel and the step.
 export function renderPagesMenu(
   menu: PagesMenu | null,
   on: PagesActions,

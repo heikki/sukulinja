@@ -1,5 +1,5 @@
-// The Volume picker's "Fits" lines: each of the Selected person's
-// Expected entries in words, and the Volumes it fits.
+// The "Fits" lines of the Volume picker: each Expected entry of the Selected
+// person in words, and the Volumes that it fits.
 
 import type { BookSuggestion, LifeStage } from '@/common/types';
 
@@ -14,13 +14,13 @@ const STAGES: Record<LifeStage, string> = {
 };
 
 export interface FitLine {
-  // "Baptism 1796 · Pieksämäki": what's expected, its years ("~" before
-  // a life's that runs to the last year a Fact gives) and the parish of
-  // the Volume nearest.
+  // "Baptism 1796 · Pieksämäki": the expected entry, its years and the parish
+  // of the nearest Volume. A "~" comes before a lifetime range that ends at the
+  // last year of a Fact.
   why: string;
   suggestion: BookSuggestion;
-  // Why no Volume fits: where it was looked for, or that no parish is
-  // known for the person's places; null when one does.
+  // The reason for no fit: the places of the search, or no known parish for the
+  // places of the person. It is null when a Volume fits.
   none: string | null;
 }
 

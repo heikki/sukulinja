@@ -1,7 +1,8 @@
 import { css } from 'lit';
 
-// The Volume picker's: a modal over a scrim, its parishes down the side,
-// the Fits box, the parish's name and the parish's Volumes by series.
+// The styles of the Volume picker: a modal over a scrim, its parishes down the
+// side, the Fits box, the name of the parish and the Volumes of the parish by
+// series.
 export const volumePickerStyles = css`
   dialog {
     width: min(60rem, calc(100vw - 2rem));
@@ -158,8 +159,8 @@ export const volumePickerStyles = css`
     gap: 0.3rem;
   }
 
-  /* Tall enough that scrolled to the top, under main's padding, nothing
-     above it shows. */
+  /* Tall enough that nothing above it shows after a scroll to the top,
+     under the padding of main. */
   section.parish {
     flex: none;
     min-height: calc(100% + 1rem);
@@ -187,7 +188,8 @@ export const volumePickerStyles = css`
     font: inherit;
   }
 
-  /* One series under another: side by side, their rows ran together. */
+  /* One series under the other. Side by side, their rows were hard to
+     separate. */
   .grid {
     display: flex;
     flex-direction: column;
@@ -217,12 +219,13 @@ export const volumePickerStyles = css`
     min-width: 0;
   }
 
-  /* A row's buttons all as wide, whatever they say, so they line up. */
+  /* All buttons of a row have the same width, for any text, so they
+     align. */
   button.act {
     min-width: 4.25rem;
   }
 
-  /* The years lined up under each other, whatever the code's length. */
+  /* The years align under each other, for any length of the code. */
   .row .code {
     display: inline-block;
     min-width: 4.5rem;
@@ -232,7 +235,8 @@ export const volumePickerStyles = css`
     color: var(--muted);
   }
 
-  /* As tall as a button beside it, so rows without one keep the pace. */
+  /* The height of a button next to it, so rows without a button keep the
+     same height. */
   .on {
     padding: calc(0.25rem + 1px) 0;
     color: var(--muted);

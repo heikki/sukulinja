@@ -19,34 +19,36 @@ import type { ArchiveGroup } from './helpers';
 export const DOWNLOAD_ICON = svg`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12" /><path d="m6 11 6 6 6-6" /><path d="M5 20h14" /></svg>`;
 export const STOP_ICON = svg`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>`;
 export const TRASH_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>`;
-// A full circle: whole on this computer.
+// A full circle: complete on this computer.
 const WHOLE_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7" /></svg>`;
-// A dashed circle: away in the offload folder.
+// A dashed circle: in the offload folder.
 const AWAY_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke-dasharray="3 3.3" /></svg>`;
-// Where the Volume is now, and, pointed at or focused, where it would be.
+// The current location of the Volume. On hover or focus, the location after the
+// action.
 function swapIcon(now: unknown, next: unknown) {
   return html`<span class="now">${now}</span><span class="next">${next}</span>`;
 }
 export const OFFLOAD_ICON = swapIcon(WHOLE_ICON, AWAY_ICON);
 export const BRING_BACK_ICON = swapIcon(AWAY_ICON, WHOLE_ICON);
-// A line off the list.
+// A line that leaves the list.
 export const UNLIST_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16" /><path d="M4 12h9" /><path d="M4 18h9" /><path d="M16 15h5" /></svg>`;
 
 export interface BookTable {
   books: VolumesRow[];
-  // Whether its Cited counts every dataset's Citations, or this one's.
+  // True when its Cited column counts the Citations of every dataset. Else it
+  // counts the Citations of this dataset.
   everyTree: boolean;
-  // The Volume the Scan viewer shows, marked, if any.
+  // The marked Volume of the Scan viewer, if any.
   shown: string | null;
-  // The buttons at the end of each Volume's row.
+  // The buttons at the end of the row of each Volume.
   acts: (book: VolumesRow) => TemplateResult[];
   open: (book: VolumesRow) => void;
-  // Its menu, opened by a right-click on its row.
+  // Its menu. A right-click on its row opens it.
   menu: (book: VolumesRow, e: MouseEvent) => void;
 }
 
-// How many of the dataset's Citations link into it, or of every
-// dataset's.
+// The number of Citations of the dataset, or of every dataset, that link into
+// it.
 function citedCell(book: VolumesRow, everyTree: boolean) {
   const cited = citedOf(book, everyTree);
   return cited === 0 ? html`<span class="count">–</span>` : cited;
@@ -97,8 +99,8 @@ function renderGroup(table: BookTable, g: ArchiveGroup<VolumesRow>) {
   </tbody>`;
 }
 
-// The Volumes as a table by archive, each one's by series and years, with
-// what of it is on disk; clicking a row opens its Volume.
+// The Volumes as a table by archive, by series and years in each archive, with
+// the part on disk. A click on a row opens its Volume.
 export function renderBookTable(table: BookTable) {
   return html`<div class="table">
     <table>
@@ -135,7 +137,7 @@ export function actButton(
     pressed?: boolean | null;
     // A class for its colour.
     kind?: string;
-    // Called as its title is about to show: pointed at or focused.
+    // Gets a call before its title shows, on hover or focus.
     onHint?: () => void;
   } = {}
 ) {
@@ -153,11 +155,11 @@ export function actButton(
   </button>`;
 }
 
-// An icon button's place in a row without it.
+// The place of an icon button in a row without that button.
 export const EMPTY_SLOT = html`<span class="slot" aria-hidden="true"></span>`;
 
-// Scrolls the table in `root` to centre the shown Volume's row; false when
-// there's no such row yet.
+// Scrolls the table in `root` to put the row of the shown Volume in the centre.
+// The result is false when that row is not there yet.
 export function revealShown(root: ShadowRoot | null) {
   if (root === null) return false;
   const row = root.querySelector<HTMLElement>('tr[aria-current="true"]');
@@ -169,8 +171,8 @@ export function revealShown(root: ShadowRoot | null) {
   return true;
 }
 
-// Keeps an archive's name under the column headers, however tall they are,
-// while its Volumes scroll by.
+// Keeps the name of an archive under the column headers, for any header height,
+// while its Volumes scroll.
 export function pinUnderHead(root: ShadowRoot | null) {
   const head = root?.querySelector<HTMLElement>('thead');
   const box = root?.querySelector<HTMLElement>('div.table');
@@ -182,7 +184,7 @@ export function pinUnderHead(root: ShadowRoot | null) {
   ) {
     return;
   }
-  // A pixel under them, as their height needn't be whole.
+  // One pixel under them, because their height can be fractional.
   box.style.setProperty(
     '--head',
     `${head.getBoundingClientRect().height - 1}px`
@@ -243,9 +245,9 @@ export const bookTableStyles = [
       color: var(--accent);
     }
 
-    /* Coloured by what it would do only once pointed at or focused:
-       offloading takes the accent, as every button does, removing the
-       danger colour. Only off the list, it's muted. */
+    /* It gets the colour of its action only on hover or focus. An offload
+       has the accent, as every button does, and a removal has the danger
+       colour. A removal from only the list is muted. */
     button.act.unlist {
       color: var(--muted);
     }
@@ -289,16 +291,16 @@ export const bookTableStyles = [
       font-size: 0.85rem;
     }
 
-    /* Its scrollbar out in the panel's margin, clear of the buttons, which
-       stay in line with the bar above. */
+    /* Its scrollbar is in the margin of the panel, away from the buttons.
+       The buttons stay in line with the bar above. */
     .table {
       flex: 1;
       min-height: 0;
       overflow: auto;
       margin-right: -1rem;
       padding-right: 1rem;
-      /* Clipped at its edge exactly: WebKit otherwise lets a pixel of the
-         rows scrolled up show above it at some scroll positions. */
+      /* An exact clip at its edge. Else WebKit shows one pixel of the rows
+         above it at some scroll positions. */
       clip-path: inset(0);
     }
 
@@ -320,7 +322,8 @@ export const bookTableStyles = [
       letter-spacing: 0.04em;
       text-align: left;
       text-transform: uppercase;
-      /* Not a border: a collapsed one isn't drawn with a sticky cell. */
+      /* Not a border, because a collapsed border does not draw with a
+         sticky cell. */
       box-shadow: inset 0 -1px 0 var(--border);
     }
 
@@ -330,9 +333,9 @@ export const bookTableStyles = [
       white-space: nowrap;
     }
 
-    /* Its edges in line with the bar above and the line below: the
-       headers and an archive's name from the left edge, its Volumes set
-       in under it, and the buttons up to the right edge. */
+    /* Its edges align with the bar above and the line below. The headers
+       and the name of an archive start at the left edge. Its Volumes have
+       an indent under it. The buttons go to the right edge. */
     th:first-child {
       padding-left: 0;
     }
@@ -346,7 +349,7 @@ export const bookTableStyles = [
       padding-right: 0;
     }
 
-    /* Under the headers while its Volumes scroll by. */
+    /* Under the headers while its Volumes scroll. */
     tr.archive td {
       position: sticky;
       top: var(--head, 0);
@@ -367,7 +370,7 @@ export const bookTableStyles = [
       background: color-mix(in srgb, var(--fg) 6%, transparent);
     }
 
-    /* The one the Scan viewer shows. */
+    /* The Volume of the Scan viewer. */
     tr.book.shown {
       background: color-mix(in srgb, var(--accent) 14%, transparent);
     }
@@ -377,7 +380,7 @@ export const bookTableStyles = [
       color: var(--muted);
     }
 
-    /* A label with no code in it is cut short; its title has it whole. */
+    /* A label with no code is cut. Its title has the full label. */
     td.code {
       max-width: 9rem;
       overflow: hidden;
@@ -389,7 +392,7 @@ export const bookTableStyles = [
       text-align: right;
     }
 
-    /* A download's line is long; it wraps before the buttons go. */
+    /* The line of a download is long. It wraps before the buttons move. */
     td.disk {
       min-width: 5rem;
       white-space: normal;
@@ -410,8 +413,8 @@ export const bookTableStyles = [
       margin-left: 0.25rem;
     }
 
-    /* Where a row has no such button: its place kept, so each button
-       stays in its column. */
+    /* A row without that button keeps its place, so each button stays in
+       its column. */
     span.slot {
       display: inline-block;
       width: 1.6rem;

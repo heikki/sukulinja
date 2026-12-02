@@ -40,46 +40,49 @@ export interface VolumeOpen {
   label: string;
 }
 
-// The Volume picker, a modal over the window: the parishes down its side,
-// the dataset's own first, then the install's others and finding another
-// in Astia; on top, the Volumes that fit the Selected person, each of
-// their Expected entries with the Volumes it fits; then the parish's
-// Volumes by series, one under another. A Volume not on
-// the Book list is added to it, which says the list as it now is
-// (`book-listed`); any can be opened (`open-volume`). A parish picked
-// scrolls its Volumes to the top. Esc, the close button or a press outside
-// asks to `close`. From the Scan viewer (`shown`), it opens on the shown
-// Volume's parish and series, the Volume marked, and for a source's
-// reference (`citationId`) the Volumes it fits on top in place of the
-// person's.
+// The Volume picker, a modal over the window.
+//
+// - The parishes are down its side: the parishes of the dataset first, then the
+//   other parishes of the install, then a search in Astia for another parish.
+// - On top are the Volumes that fit the Selected person: each of their Expected
+//   entries with the Volumes that it fits.
+// - Then come the Volumes of the parish by series, one series under the other.
+// - An add puts a Volume on the Book list, and sends the new list
+//   (`book-listed`). Any Volume can open (`open-volume`).
+// - A pick of a parish scrolls its Volumes to the top.
+// - Esc, the close button or a press outside send `close`.
+// - From the Scan viewer (`shown`), it opens on the parish and series of the
+//   shown Volume, with the Volume marked. For the reference of a source
+//   (`citationId`), the Volumes that the reference fits are on top, in place of
+//   the Volumes of the person.
 @customElement('sl-volume-picker')
 class VolumePickerElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, volumePickerStyles];
 
-  // What it's called, and what it's for.
+  // Its name and its purpose.
   @property() heading = 'Add volumes';
   @property() subtitle = "to this tree's list, or open one straight away";
 
-  // The Volume the Scan viewer shows, if any, with its archive's title;
-  // and the Citation of its source, if any.
+  // The Volume of the Scan viewer, if any, with the title of its archive, and
+  // the Citation of its source, if any.
   @property({ attribute: false }) shown: {
     volumeId: string | null;
     archive: string | null;
   } | null = null;
   @property({ attribute: false }) citationId: number | null = null;
 
-  // The Volumes on the Book list, by id.
+  // The Volumes of the Book list, by id.
   @state() private listed = new Set<string>();
 
-  // The Volumes a source's reference fits; null until known, or without
-  // one.
+  // The Volumes that the reference of a source fits. It is null until known, or
+  // without a reference.
   @state() private referenceFits: VolumeChoice[] | null = null;
 
   @query('dialog') private readonly dialog!: HTMLDialogElement;
   @query('section.parish') private readonly parishSection!: HTMLElement | null;
 
-  // A parish picked from the side: its Volumes scroll to the top once
-  // they're shown, past what fits the Selected person.
+  // A parish pick from the side. Its Volumes scroll to the top after they show,
+  // past the fits of the Selected person.
   private scrollToParish = false;
 
   @consume({ context: appState }) private readonly state!: AppState;
@@ -90,12 +93,12 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   @state() private volumes: ChurchBookVolume[] | 'failed' | null = null;
   @state() private finding = false;
 
-  // The Selected person's, by their id; null until known, and if they
-  // can't be.
+  // The fits of the Selected person, by their id. It is null until known, and
+  // after a failure.
   @state() private fits: { personId: number; lines: FitLine[] } | null = null;
 
-  // Adding a Volume to the list, or a parish found in Astia; why that was
-  // refused.
+  // The add of a Volume to the list, or of a parish from Astia, and the reason
+  // for a refusal.
   private readonly adding = new Asking(this);
 
   constructor() {
@@ -149,7 +152,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     }
   }
 
-  // The dataset's archives, then the install's others; the first opens.
+  // The archives of the dataset, then the other archives of the install. The
+  // first opens.
   private async loadParishes(open: ChurchBookArchive | null = null) {
     const [own, all] = await Promise.all([
       this.state.api.archives().catch(() => 'failed' as const),
@@ -214,8 +218,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('close'));
   }
 
-  // Esc closes the picker alone, not the corner panel it opened from.
-  // Marked handled, or WKWebView hands it on to macOS, which beeps.
+  // Esc closes only the picker, not the corner panel under it. The picker marks
+  // it as handled. Else WKWebView sends it to macOS, which beeps.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -223,13 +227,14 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     this.close();
   };
 
-  // A press on the backdrop is a press on the dialog itself.
+  // A press on the backdrop goes to the dialog itself.
   private readonly onClick = (e: MouseEvent) => {
     if (e.target === this.dialog) this.close();
   };
 
   private renderAdd(volumeId: string, archiveId: string, label: string) {
-    // Taken off the list from the Volumes tab, where what cites it is seen.
+    // The removal from the list is in the Volumes tab, which shows the
+    // Citations of the Volume.
     if (this.listed.has(volumeId)) {
       return html`<button
         class="ghost act"
@@ -264,8 +269,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     </span>`;
   }
 
-  // The Volumes a source's reference fits, those its years or Record
-  // range give.
+  // The Volumes that the reference of a source fits, from its years or Record
+  // range.
   private renderReferenceFits() {
     const fits = this.referenceFits;
     return html`<section class="fits" aria-label="Fits the reference">
@@ -289,7 +294,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     </section>`;
   }
 
-  // Open, or for the Volume the Scan viewer shows, that it's shown.
+  // Open, or "shown" for the Volume of the Scan viewer.
   private renderOpen(volumeId: string, label: string) {
     if (volumeId === this.shown?.volumeId) {
       return html`<button class="ghost act" disabled title="In the Scan viewer">
@@ -395,8 +400,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
     </aside>`;
   }
 
-  // Only for one of the install's other parishes, as this tree's own are
-  // the ones its sources cite.
+  // Only for another parish of the install, because the sources of this tree
+  // cite the parishes of this tree.
   private renderRemove() {
     const { parish } = this;
     if (!this.others.some((p) => p.archiveId === parish?.archiveId)) {

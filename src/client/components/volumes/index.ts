@@ -32,27 +32,33 @@ import './picker';
 
 export type VolumeOpenEvent = CustomEvent<VolumeOpen>;
 
-// Where the table would be, why there's none.
+// The reason for no table, at the place of the table.
 function renderEmpty(why: string) {
   return html`<div class="table"><p class="empty">${why}</p></div>`;
 }
 
-// The Volumes tab of the corner panel: one table by archive, of the
-// dataset's Book list (_This tree_) or of every dataset's with every
-// other Volume on this computer (_All trees_), the choice offered only
-// when the two differ. Each Volume says how many of the dataset's
-// Citations link into it, or under _All trees_ of every dataset's, its
-// page numbers and how much of it is downloaded. A right-click on
-// its row opens the menu of its page numbers; its buttons start or stop its
-// download (an offloaded one brought back first), or offload one
-// downloaded whole with an offload folder attached, and a trash button
-// removes all of it, from disk and from the folder (asked first); with
-// nothing left, one added by hand and cited nowhere is taken off the list. Typing filters
-// it, by a year a Volume covers or words in it. Clicking a row opens it
-// (`open-volume`); the one the Scan viewer shows is marked. _Add
-// volumes…_ opens the Volume picker, whose Volumes join the Book list.
-// Leaving the tab stops asking. What the tab shows and does is the
-// dataset's Volumes state (state/volumes.ts), which outlives the tab.
+// The Volumes tab of the corner panel. It shows one table by archive.
+//
+// - _This tree_ shows the Book list of the dataset. _All trees_ shows the Book
+//   lists of every dataset and every other Volume on this computer. The choice
+//   shows only when the two are different.
+// - Each Volume shows the number of Citations that link into it (of every
+//   dataset under _All trees_), its page numbers and its downloaded part.
+// - A right-click on its row opens the menu of its page numbers.
+// - Its buttons start or stop its download. An Offloaded Volume comes back
+//   first. A complete Volume can go to an attached offload folder.
+// - A trash button removes all of it, from disk and from the folder, after a
+//   question. When nothing is left, a Volume with no Citations that a person
+//   added by hand leaves the list.
+// - Typing filters the table by a year in the range of a Volume, or by words in
+//   it.
+// - A click on a row opens it (`open-volume`). The Volume of the Scan viewer is
+//   marked.
+// - _Add volumes…_ opens the Volume picker. Its Volumes join the Book list.
+// - A move out of the tab stops the requests.
+//
+// The Volumes state of the dataset (state/volumes.ts) holds the data and
+// actions of the tab, and lives longer than the tab.
 
 @customElement('sl-volumes-list')
 class VolumesListElement extends SignalWatcher(LitElement) {
@@ -67,7 +73,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         flex-direction: column;
       }
 
-      /* This tree or All trees, side by side in one frame. */
+      /* This tree and All trees, side by side in one frame. */
       .modes {
         flex: none;
         display: flex;
@@ -103,7 +109,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         margin: 0;
       }
 
-      /* On one line with the summary: its words, then the meter. */
+      /* On one line with the summary: its text, then the meter. */
       .cache {
         display: flex;
         align-items: center;
@@ -133,17 +139,17 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   @state() private filter = '';
 
-  // Whether the Volume picker is open.
+  // True when the Volume picker is open.
   @state() private picking = false;
 
-  // The menu of a Volume's page numbers, or its question, while open.
+  // The menu of the page numbers of a Volume, or its question, while open.
   @state() private pagesMenu: PagesMenu | null = null;
 
-  // The Volume whose removal waits to be confirmed.
+  // The Volume with a removal that waits for a confirm.
   @state() private confirming: VolumesRow | null = null;
 
-  // The shown Volume last scrolled to, so it's brought into view once as
-  // the tab opens and again only when another is shown.
+  // The shown Volume of the last scroll. So the tab scrolls to it one time at
+  // its open, and again only when another Volume shows.
   private revealed: string | null = null;
 
   override connectedCallback() {
@@ -173,7 +179,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     return this.state.viewer.volume.get()?.id ?? null;
   }
 
-  // The row's menu where it was right-clicked: its page numbers'.
+  // The menu of the row at the right-click location: the menu of its page
+  // numbers.
   private readonly openMenu = (book: VolumesRow, e: MouseEvent) => {
     e.preventDefault();
     if (this.state.volumes.busy.get()) return;
@@ -184,7 +191,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     };
   };
 
-  // Asked first when it takes pages away; a survey taking none isn't.
+  // It asks first when it removes pages. A survey that removes no pages does
+  // not ask.
   private async askPages(
     book: VolumesRow,
     at: Point,
@@ -204,7 +212,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
       run();
       return;
     }
-    // Another menu opened while counting: that one stays.
+    // Another menu opened during the count, so that menu stays.
     if (this.pagesMenu !== null) return;
     this.pagesMenu = {
       book,
@@ -257,7 +265,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
         ? volumes.startDownload(book.id)
         : volumes.stopDownload(book.id));
     },
-    // At once, as nothing leaves for good.
+    // Immediately, because nothing goes permanently.
     offload: (book) => {
       void this.state.volumes.offload(book.id);
     },
@@ -269,13 +277,13 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     }
   };
 
-  // All of it off the disk and out of the offload folder.
+  // Removes all of it from the disk and from the offload folder.
   private async removeVolume(book: VolumesRow) {
     this.confirming = null;
     await this.state.volumes.remove(book.id);
   }
 
-  // The picker changed the Book list: the view asked for again.
+  // The picker changed the Book list, so the tab asks for the view again.
   private readonly onListed = (_: BookListEvent) => {
     void this.state.volumes.load();
   };
@@ -286,13 +294,13 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The view once it's loaded.
+  // The view after its load.
   private loaded() {
     return typeof this.view === 'object' ? this.view : null;
   }
 
-  // The filter to the Book list, when the other datasets or this
-  // computer have more, or cite its Volumes too.
+  // The filter to the Book list. It shows when the other datasets or this
+  // computer have more Volumes, or also cite its Volumes.
   private offered() {
     return (
       this.loaded()?.rows.some((r) => !r.onList || r.citedAll !== r.cited) ??
@@ -300,8 +308,8 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The switch shows while the view loads too, so the bar doesn't shift
-  // when it arrives; it goes only once the view says there's nothing more.
+  // The switch also shows during the load of the view, so the bar does not move
+  // when the view comes. It goes only when the view has no more Volumes.
   private renderModes() {
     if (this.view !== null && !this.offered()) return nothing;
     const waiting = this.view === null;
@@ -336,8 +344,9 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     </span>`;
   }
 
-  // The Book list's Volumes, with every other dataset's and every other
-  // one on this computer unless `treeOnly`; or why there are none.
+  // The Volumes of the Book list. Unless `treeOnly`, it adds the Volumes of
+  // every other dataset and every other Volume on this computer. Or it gives
+  // the reason for no Volumes.
   private rows(treeOnly: boolean): VolumesRow[] | string {
     const { view } = this;
     if (view === null) return 'Loading…';
@@ -376,7 +385,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // What the table shows, and Storage's fill.
+  // The rows of the table, and the fill of Storage.
   private renderFoot(shown: VolumesRow[], everyTree: boolean) {
     if (shown.length === 0) return nothing;
     const books = shown.map((b) => ({ ...b, cited: citedOf(b, everyTree) }));
@@ -424,7 +433,7 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  // Asked before a Volume's Images leave this computer.
+  // The question before the Images of a Volume leave this computer.
   private renderConfirm() {
     const { confirming } = this;
     if (confirming === null) return nothing;
