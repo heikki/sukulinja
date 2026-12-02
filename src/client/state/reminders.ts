@@ -6,9 +6,9 @@ import type { Reminder, ReminderChange, ReminderTarget } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// What a new Reminder is on, each as it's said where it's written: the
-// Selected person, and the Image the Scan viewer shows; neither for one on
-// nothing.
+// The possible targets of a new Reminder, each as the form names it: the
+// Selected person, and the Image of the Scan viewer. A Reminder on nothing has
+// neither.
 export interface ReminderPlaces {
   person: { personId: number; header: string } | null;
   image: {
@@ -17,8 +17,8 @@ export interface ReminderPlaces {
   } | null;
 }
 
-// Where a new Reminder is written: on the Image, about the person too;
-// with no Image, on the person; with neither, on nothing.
+// The target of a new Reminder. It is the Image, and also about the person.
+// With no Image, it is the person. With neither, it is nothing.
 export function targetOf({
   person,
   image
@@ -31,24 +31,24 @@ export function targetOf({
     : { ...image.at, personId: person.personId };
 }
 
-// The dataset's Reminders, asked for once something shows them, and kept
-// in step with what's written, changed and deleted here. Each change
-// throws ApiError if it's refused.
+// The Reminders of the dataset. The state asks for them at the first show. It
+// keeps them in step with the writes, changes and deletes here. Each change
+// throws ApiError for a refusal.
 export interface Reminders {
-  // Every Reminder, newest first, open or done; null until they arrive.
+  // Every Reminder, open or done, newest first. It is null until they come.
   all: Readable<Reminder[] | null | 'failed'>;
-  // Asks for them, unless they've come or are coming.
+  // Asks for them, unless they came or a request runs.
   load: () => void;
-  // Asks for them anew once they've been asked for: written elsewhere, by
-  // a Proposal applied.
+  // Asks for them again after an earlier request, because an applied Proposal
+  // can write them.
   reload: () => void;
   remind: (text: string, on: ReminderTarget | null) => Promise<Reminder>;
   change: (id: number, change: ReminderChange) => Promise<void>;
   remove: (id: number) => Promise<void>;
-  // A new Reminder being written in the list, on what it can be on; null
-  // while none is.
+  // The possible targets of a new Reminder in the list. It is null while no new
+  // Reminder is open.
   drafting: Readable<ReminderPlaces | null>;
-  // Starts writing one on `places`, or with null, stops.
+  // Opens a new Reminder on `places`, or closes it with null.
   draft: (places: ReminderPlaces | null) => void;
 }
 
@@ -66,8 +66,8 @@ export function openReminders(api: DatasetApi): Reminders {
     all.set(rows ?? 'failed');
   }
 
-  // Each Reminder as `update` leaves it; asked for anew when they haven't
-  // all come.
+  // Applies `update` to each Reminder. When the Reminders did not come, the
+  // state asks for them again.
   function edit(update: (rows: Reminder[]) => Reminder[]) {
     const rows = all.get();
     if (Array.isArray(rows)) all.set(update(rows));

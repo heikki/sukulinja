@@ -14,13 +14,13 @@ import type {
 import type { PageWork } from './page-work';
 import type { Readable } from './selected';
 
-// How often the Volumes are asked for again while one downloads. The first
-// ask comes soon, so that a short download is seen done at once. After
-// that, each wait is twice the last, up to POLL_MS.
+// The interval of new requests for the Volumes while one downloads. The first
+// request comes soon, so a short download shows as done immediately. After
+// that, each wait is two times the last, up to POLL_MS.
 export const POLL_FIRST_MS = 250;
 export const POLL_MS = 2000;
 
-// Runs `then` after `ms`. The function it returns cancels it.
+// Runs `then` after `ms`. The returned function cancels it.
 export type Wait = (ms: number, then: () => void) => () => void;
 
 function realWait(ms: number, then: () => void) {
@@ -30,57 +30,57 @@ function realWait(ms: number, then: () => void) {
   };
 }
 
-// Whether any of the Volumes is downloading or waiting to. While one is,
-// the open tab asks for the Volumes again until none is.
+// True when a Volume downloads or waits for its download. While this is true,
+// the open tab asks for the Volumes again.
 export function downloading(rows: Array<{ download: DownloadStatus | null }>) {
   return rows.some(
     (v) => v.download?.state === 'queued' || v.download?.state === 'downloading'
   );
 }
 
-// The state of the Volumes view for one dataset. It lives as long as the
-// dataset is open. The tab itself is made anew each time it opens, so it
-// shows the last view at once, and the This tree / All trees choice stays
-// as it was left.
+// The state of the Volumes view for one dataset. It lives while the dataset is
+// open. The app makes the tab again at each open. So the tab shows the last
+// view immediately, and the This tree / All trees choice stays.
 export interface Volumes {
-  // The last view the app gave. It is null until the first one arrives.
-  // It is 'failed' when none could be had. A later ask that fails keeps
-  // the view that was shown.
+  // The last view from the app. It is null until the first view comes. It is
+  // 'failed' when no view came. A later failed request keeps the shown view.
   view: Readable<VolumesView | 'failed' | null>;
-  // Whether only the Book list's Volumes are shown.
+  // True when only the Volumes of the Book list show.
   treeOnly: Readable<boolean>;
   setTreeOnly: (treeOnly: boolean) => void;
-  // Whether an action is running. Only one runs at a time.
+  // True while an action runs. Only one runs at a time.
   busy: Readable<boolean>;
-  // Why the last action was refused, in the app's words.
+  // The reason for the refusal of the last action, in the words of the app.
   refused: Readable<string | null>;
-  // What offloading each Volume would free, by its id. It is null while
-  // it is being asked, and when it can't be known. Each new view forgets
-  // what was asked.
+  // The space that an offload of each Volume would free, by its id. It is null
+  // during the request, and when it cannot be known. Each new view forgets the
+  // old answers.
   frees: Readable<Map<string, number | null>>;
-  // Asks for the view ahead, as the dataset opens. It keeps a view that is
-  // already there, and a failure shows nothing.
+  // Asks for the view early, when the dataset opens. It keeps an existing view,
+  // and a failure shows nothing.
   preload: () => Promise<void>;
-  // Asks for the view again, as after the Book list changed.
+  // Asks for the view again, as after a change of the Book list.
   load: () => Promise<void>;
-  // The tab opened. The view is asked for, and asked for again while a
-  // Volume downloads.
+  // Gets a call when the tab opens. The state asks for the view, and asks again
+  // while a Volume downloads.
   open: () => Promise<void>;
-  // The tab closed. The asking stops, and the last refusal is forgotten.
+  // Gets a call when the tab closes. The requests stop, and the state forgets
+  // the last refusal.
   close: () => void;
   startDownload: (volumeId: string) => Promise<void>;
   stopDownload: (volumeId: string) => Promise<void>;
   offload: (volumeId: string) => Promise<void>;
-  // Takes all of the Volume off the disk and out of the offload folder.
+  // Removes all of the Volume from the disk and from the offload folder.
   remove: (volumeId: string) => Promise<void>;
-  // Takes the Volume off the Book list.
+  // Removes the Volume from the Book list.
   unlist: (volumeId: string) => Promise<void>;
-  // Asks what offloading the Volume would free, once for each view.
+  // Asks for the space that an offload of the Volume would free, one time for
+  // each view.
   askFrees: (volumeId: string) => Promise<void>;
-  // How many of the Volume's Images have pages set by hand, and how many
-  // have pages read or set at all.
+  // The number of Images of the Volume with pages set by hand, and with pages
+  // read or set.
   pageCounts: (book: VolumesRow) => Promise<{ byHand: number; pinned: number }>;
-  // The page numbers' menu: marks them, surveys them, or clears them.
+  // The page numbers menu: it marks, surveys or clears them.
   markPages: (book: VolumesRow, as: PageMark | null) => Promise<void>;
   surveyPages: (book: VolumesRow, model: ClaudeModel) => Promise<void>;
   clearPages: (book: VolumesRow) => Promise<void>;
@@ -114,8 +114,8 @@ export function openVolumes({
   let shown = false;
   let cancel: (() => void) | null = null;
   let pollMs = POLL_FIRST_MS;
-  // Only the latest ask's answer is shown. An earlier one that comes back
-  // later is dropped.
+  // Only the answer of the latest request shows. The state drops a later answer
+  // of an earlier request.
   let latest = 0;
 
   function stopPolling() {
@@ -123,8 +123,8 @@ export function openVolumes({
     cancel = null;
   }
 
-  // Asks for the view. While a Volume downloads and the tab is open, the
-  // view is asked for again. Each wait is longer, up to POLL_MS.
+  // Asks for the view. While a Volume downloads and the tab is open, the state
+  // asks again. Each wait is longer, up to POLL_MS.
   async function ask(polled = false) {
     stopPolling();
     if (!polled) pollMs = POLL_FIRST_MS;
@@ -146,9 +146,9 @@ export function openVolumes({
     });
   }
 
-  // Runs the work unless another is running. Then the view is asked for
-  // again, whether the work was done or refused. A refusal that comes
-  // after the tab closed isn't kept.
+  // Runs the work unless another work runs. Then the state asks for the view
+  // again, after success or refusal. The state does not keep a refusal that
+  // comes after the tab closed.
   async function run(work: () => Promise<unknown>) {
     if (!busy.get()) {
       busy.set(true);
@@ -193,7 +193,7 @@ export function openVolumes({
     },
     async open() {
       shown = true;
-      // A failure from an earlier opening isn't shown again.
+      // A failure from an earlier open does not show again.
       if (view.get() === 'failed') view.set(null);
       await ask();
     },

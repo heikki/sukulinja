@@ -1,5 +1,5 @@
-// The Volumes tab's state: its view, asked for again while a Volume
-// downloads, and what its rows do.
+// Tests the state of the Volumes tab: its view, the new requests while a Volume
+// downloads, and the actions of its rows.
 
 import { expect, test } from 'bun:test';
 
@@ -43,10 +43,9 @@ function viewOf(...rows: VolumesRow[]): VolumesView {
   };
 }
 
-// A dataset whose view is each of `views` in turn. After the last, it is
-// the last again. A 'fail' makes that ask fail. A promise answers when
-// it settles. Each wait the polling asks
-// for is kept here, and a test runs it by hand.
+// A dataset that gives each of `views` in turn. After the last, it gives the
+// last again. A 'fail' makes that request fail. A promise answers when it
+// settles. The fake keeps each wait of the polling, and a test runs it by hand.
 function dataset(views: Array<VolumesView | 'fail' | Promise<VolumesView>>) {
   let asked = 0;
   const waits: Array<{ ms: number; then: () => void }> = [];
@@ -92,7 +91,7 @@ function dataset(views: Array<VolumesView | 'fail' | Promise<VolumesView>>) {
   return { open, waits, unlisted, pageWork, asked: () => asked };
 }
 
-// Runs the next wait, as if its time had come.
+// Runs the next wait, as if its time came.
 async function runWait(waits: Array<{ then: () => void }>) {
   waits.shift()?.then();
   await Bun.sleep(0);
@@ -123,7 +122,7 @@ test('the open tab asks again while a Volume downloads, soon at first, then less
   }
   expect(seen).toEqual([POLL_FIRST_MS, 500, 1000, POLL_MS, POLL_MS]);
   expect(asked()).toBe(6);
-  // The download is done, so the asking stops.
+  // The download is done, so the requests stop.
   expect(waits).toEqual([]);
   expect(volumes.view.get()).toEqual(viewOf(row('1')));
 });
@@ -219,7 +218,7 @@ test('a refused action keeps the last view and says why, until the tab closes', 
   expect(volumes.busy.get()).toBe(false);
   volumes.close();
   expect(volumes.refused.get()).toBeNull();
-  // Refused with the tab closed, nothing is kept to show.
+  // A refusal after the tab closed is not kept for display.
   await volumes.offload('1');
   expect(volumes.refused.get()).toBeNull();
 });

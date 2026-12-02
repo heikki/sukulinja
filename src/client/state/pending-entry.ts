@@ -18,13 +18,16 @@ import type { FamilyIndices } from './entry-people';
 import type { PendingChange } from './pending-change';
 import type { Readable, Selected } from './selected';
 
-// An Entry not saved yet (ADR-0026), new or the source's changed: the
-// Event it records, null until one is chosen (ADR-0033), who is in it,
-// each in their Role if its Event has Roles, what it says, its fields as
-// typed, the boxes pressed on the lines of what they'd do to the tree, by
-// lineKey, and those it names who aren't in the tree yet, to make with it.
-// Editing one, its kind and owner are shown as saved until their Change…
-// is pressed (`unlocked`, ADR-0037).
+// An unsaved Entry (ADR-0026), new or a changed Entry of the source. It has:
+//
+// - its Event, which is null until a person chooses one (ADR-0033);
+// - its people, each in their Role when its Event has Roles;
+// - its text and its typed fields;
+// - the pressed boxes on the lines of its changes to the tree, by lineKey;
+// - the named people that are not in the tree yet, which the save makes.
+//
+// During an edit, its kind and owner show as saved until a person presses their
+// Change… (`unlocked`, ADR-0037).
 export interface PendingCite {
   event: EntryEvent | null;
   people: InEntry[];
@@ -35,12 +38,12 @@ export interface PendingCite {
   unlocked?: Lock[];
 }
 
-// What of an Entry stays as saved: its kind, and its owner.
+// The parts of an Entry that stay as saved: its kind and its owner.
 export type Lock = 'kind' | 'owner';
 
-// The source's Entry as it was when its editing began: who was in it, by
-// their Citation, what it said, and its Box, on the Image shown unless
-// `image` says.
+// The Entry of the source at the start of the edit. It has its people by their
+// Citation, its text, and its Box. The Box is on the shown Image, unless
+// `image` gives another Image.
 export interface EntryEdit {
   entryId: number;
   event: EntryEvent | null;
@@ -50,82 +53,85 @@ export interface EntryEdit {
   image?: number;
 }
 
-// Changing the pending Entry, as the Entry pane does.
+// Changes the pending Entry, as the Entry pane does.
 export interface EntryForm {
-  // Who can't be named in it: those with a Citation linking its Image
-  // that isn't of the Entry being edited, as the server refuses them, and
-  // those named, but someone named in no Role of a Book with Roles can
-  // still be given one.
+  // The people that cannot be named in it. These are people with a Citation
+  // that links its Image and is not of the current Entry, because the server
+  // refuses them. Named people are also in it. But a named person with no Role,
+  // in a Book with Roles, can still get one.
   notNamable: Readable<Set<number>>;
-  // Chooses the Event it records, its people in its Roles as the tree
-  // places them (withEvent).
+  // Chooses its Event, with its people in its Roles as the tree places them
+  // (withEvent).
   setEvent: (event: EntryEvent) => void;
   setText: (text: string) => void;
   setField: (key: keyof TypedFields, text: string) => void;
-  // A line's box set, by lineKey.
+  // Sets the box of a line, by lineKey.
   setTick: (key: string, on: boolean) => void;
-  // What its fields would do to the tree as it is, for its Entry pane to list.
+  // The changes of its fields to the current tree, for the list in its Entry
+  // pane.
   offers: Readable<Offer[]>;
   setInEntry: (person: InEntry) => void;
-  // Someone not in the tree, by their name, to name in it and make with
-  // it: the number that stands for them (below zero).
+  // Names a person that is not in the tree, by their name. The save makes the
+  // person. The result is the number for them (below zero).
   nameNew: (name: PersonName) => number;
   setPeople: (people: InEntry[]) => void;
   drop: (personId: number) => void;
-  // Its kind or owner made to change, its Change… pressed.
+  // Unlocks its kind or owner after a press of its Change….
   unlock: (lock: Lock) => void;
-  // Whether it's saved as a new Entry, its kind or owner changed.
+  // True when the save makes a new Entry, because its kind or owner changed.
   anew: Readable<boolean>;
 }
 
-// What saving the pending Entry needs of the viewer.
+// The data that the save of the pending Entry needs from the viewer.
 interface SaveDeps {
   api: DatasetApi;
   selected: Selected;
-  // The file id of Image `n` of the Volume shown, in Astia's list; null
-  // until it's listed.
+  // The file id of Image `n` of the shown Volume, in the Astia list. It is null
+  // until the list comes.
   fileOf: (n: number) => string | null;
-  // The Volume's citations read again.
+  // Reads the citations of the Volume again.
   reload: (volumeId: string) => Promise<void>;
-  // The Volume's citations; null until they arrive.
+  // The citations of the Volume. It is null until they come.
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  // Told once an Entry saved may have made people or Facts.
+  // Gets a call after a saved Entry can have made people or Facts.
   treeChanged: () => void;
-  // The tree's people and families, whom an Entry names by.
+  // The people and families of the tree, for the names in an Entry.
   tree: () => FamilyIndices;
 }
 
 type NewEntry = PendingChange & { kind: 'new' };
 
-// The newcomers it still names, those named in its place since left out.
+// The new people that it still names. The people that a person removed are left
+// out.
 function namedNew({ people, newcomers }: PendingCite) {
   return newcomers.filter((n) => people.some((p) => p.personId === n.personId));
 }
 type EditedEntry = PendingChange & { kind: 'edit' };
 
-// Whether the Entry edited is saved as a new one: its kind or owner
-// changed (ADR-0037).
+// True when the save of the edited Entry makes a new Entry, because its kind or
+// owner changed (ADR-0037).
 function isAnew(change: PendingChange) {
   if (change.kind !== 'edit') return false;
   const { editing, cite } = change;
   return changesLock({ event: editing.event, people: editing.was }, cite);
 }
 
-// The Entry being edited, as its lines are asked: none for one saved as a
-// new Entry, whose lines are a new one's.
+// The edited Entry for the request of its lines. It is none when the save makes
+// a new Entry, because then the lines are for a new Entry.
 function editedId(change: PendingChange): { entryId?: number } {
   if (change.kind !== 'edit' || isAnew(change)) return {};
   return { entryId: change.editing.entryId };
 }
 
-// Throws ApiError for a date in the Entry pane that can't be read.
+// Throws ApiError for a date in the Entry pane that cannot be read.
 function refuseDates(cite: PendingCite) {
   const wrong = datesRefusal(cite.event, cite.fields);
   if (wrong !== null) throw new ApiError(wrong);
 }
 
-// Throws ApiError for an Entry pane that can't be saved: one naming no one, of
-// no Event where `needsEvent`, or with a date that can't be read.
+// Throws ApiError for an Entry pane that cannot be saved. It names no one, or
+// it has no Event when `needsEvent` is true, or it has a date that cannot be
+// read.
 function refuse(cite: PendingCite, needsEvent: boolean) {
   if (cite.people.length === 0) {
     throw new ApiError('Name someone in the entry.');
@@ -136,15 +142,15 @@ function refuse(cite: PendingCite, needsEvent: boolean) {
   refuseDates(cite);
 }
 
-// Changing the pending Entry (ADR-0026), new or edited, if there's one:
-// what it says, and who is in it; and saving it.
+// Changes the pending Entry (ADR-0026), new or edited, if there is one: its
+// text and its people. It also saves it.
 export function pendingEntry(
   pending: Signal.State<PendingChange | null>,
   { api, selected, fileOf, reload, citations, treeChanged, tree }: SaveDeps
 ) {
   const lines = entryLines(api);
 
-  // The lines asked for the pending Entry as it is now.
+  // The lines for the current form of the pending Entry.
   function refresh() {
     const now = pending.get();
     if (now === null) {
@@ -154,8 +160,8 @@ export function pendingEntry(
     lines.ask({ volumeId: now.volumeId, ...editedId(now), ...now.cite });
   }
 
-  // The lines asked afresh, as the pending change begins: the tree may
-  // have changed since they were last asked.
+  // Asks for the lines again when the pending change starts, because the tree
+  // can have changed since the last request.
   function begin() {
     lines.clear();
     refresh();
@@ -169,7 +175,7 @@ export function pendingEntry(
     const editing = change.kind === 'edit' ? change.editing.entryId : null;
     const roles = eventRoles(cite.event).length;
     const named = cite.people.filter((p) => p.role !== null || roles === 0);
-    // The record being placed's Citations join its Entry.
+    // The Citations of the placed record join its Entry.
     const joining = change.kind === 'place' ? change.recordKey : null;
     const listed = Array.isArray(rows) ? rows : [];
     return new Set([
@@ -193,7 +199,7 @@ export function pendingEntry(
     }));
   }
 
-  // What it says, as typed.
+  // Its typed text.
   function setText(text: string) {
     change(() => ({ text }));
   }
@@ -206,8 +212,8 @@ export function pendingEntry(
     change(({ ticks }) => ({ ticks: { ...ticks, [key]: on } }));
   }
 
-  // The fields and lines to save with the Entry, as it is now, the one
-  // edited given. Throws ApiError for a date that can't be read.
+  // The fields and lines to save with the current Entry, for the given edited
+  // Entry. It throws ApiError for a date that cannot be read.
   async function saying(
     volumeId: string,
     cite: PendingCite,
@@ -220,8 +226,8 @@ export function pendingEntry(
     };
   }
 
-  // Names the person in the Role, in place of whoever had it; with no
-  // Role, adds them.
+  // Names the person in the Role, in place of the person that had it. With no
+  // Role, it adds them.
   function setInEntry(person: InEntry) {
     change(({ people }) => ({
       people: [
@@ -235,7 +241,8 @@ export function pendingEntry(
     }));
   }
 
-  // Takes the person out of it, and someone new out of those to make.
+  // Removes the person from it. For a new person, it also removes them from the
+  // people to make.
   function drop(personId: number) {
     change(({ people, newcomers }) => ({
       people: people.filter((p) => p.personId !== personId),
@@ -253,10 +260,12 @@ export function pendingEntry(
     return personId;
   }
 
-  // The new Entry's Citations show beside the scan once the Volume's
-  // citations reload, and in the person's sources if they're the Selected
-  // person; theirs, else the first named, is given back. Null when the
-  // viewer moved on meanwhile. Throws ApiError if it's refused.
+  // The Citations of the new Entry show next to the scan after the citations of
+  // the Volume reload. They also show in the sources of the Selected person,
+  // when that person is in the Entry. The result is the Citation of the
+  // Selected person, else of the first named person. It is null when the viewer
+  // moved to another view during the save. The function throws ApiError for a
+  // refusal.
   async function save(change: NewEntry) {
     const { volumeId, image: at, box, cite } = change;
     const fileId = fileOf(at);
@@ -287,8 +296,9 @@ export function pendingEntry(
     return made.find((m) => m.personId === id) ?? made[0] ?? null;
   }
 
-  // The pending change for editing the Entry, with its Citations' rows;
-  // `from` where its Box was, if on another Image.
+  // The pending change for the edit of the Entry, with the rows of its
+  // Citations. `from` is the old location of its Box, when it was on another
+  // Image.
   function editing(
     entryId: number,
     box: Box,
@@ -310,7 +320,7 @@ export function pendingEntry(
     };
   }
 
-  // Where the Box is now, if it moved.
+  // The new location of the Box, if it moved.
   function movedTo(change: EditedEntry) {
     const { volumeId, image, box, editing } = change;
     const sameImage = editing.image === undefined || editing.image === image;
@@ -324,9 +334,10 @@ export function pendingEntry(
     return { at: { volumeId, image, fileId, box } };
   }
 
-  // The source's Entry changed as the pending one says, everyone's, in one
-  // request: all of it or, refused, none. Who of those it had are still in
-  // it, by their Citation. Throws ApiError if it's refused.
+  // Changes the Entry of the source to the pending Entry, for all its
+  // Citations, in one request. All of it changes, or after a refusal, nothing.
+  // The result is the old people that are still in it, by their Citation. The
+  // function throws ApiError for a refusal.
   async function saveEdit(change: EditedEntry) {
     const { editing } = change;
     const { cite } = change;
@@ -357,8 +368,8 @@ export function pendingEntry(
     return editing.was.map((w) => w.citationId).filter((id) => now.has(id));
   }
 
-  // The Entry edited saved as a new one where its Box is now, which
-  // removes it (ADR-0037): the new one's Citations.
+  // Saves the edited Entry as a new Entry at its current Box, which removes the
+  // old Entry (ADR-0037). The result is the Citations of the new Entry.
   async function saveAnew(change: EditedEntry, text: string | null) {
     const { volumeId, image, box, cite, editing } = change;
     const fileId = fileOf(image);
@@ -382,7 +393,7 @@ export function pendingEntry(
     });
   }
 
-  // Names these people in it, in place of those it named.
+  // Names these people in it, in place of its old people.
   function setPeople(people: InEntry[]) {
     change(() => ({ people }));
   }
@@ -410,8 +421,8 @@ export function pendingEntry(
     setPeople,
     drop
   };
-  // Refused as the tree changed since the lines were listed, they're
-  // listed again for the next save (ADR-0037).
+  // When the server refuses because the tree changed after the list of the
+  // lines, the state lists them again for the next save (ADR-0037).
   function relisting<A extends unknown[], T>(
     saving: (...args: A) => Promise<T>
   ) {

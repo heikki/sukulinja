@@ -15,7 +15,7 @@ import { placedIn } from './places';
 import type { Readable, Selected } from './selected';
 import type { ImageOpen, LinkOpen } from './source-open';
 
-// Where a pending Box is: on an Image of a Volume.
+// The location of a pending Box: on an Image of a Volume.
 export interface PendingAt {
   volumeId: string;
   volume: string;
@@ -23,15 +23,15 @@ export interface PendingAt {
   box: Box;
 }
 
-// A change in the Scan viewer not saved yet, of one of three kinds:
-// - 'place': a Church-book reference's entry is at the Box, its Conversion
-//   making it an Entry (ADR-0016), which is then named and told as an
-//   edited one is; `named` are those it started with, everyone citing
-//   the record;
-// - 'new': a new Entry at the Box, with a Citation for each person named,
-//   on the Image shown, with a source or none (ADR-0026);
-// - 'edit': the source's Entry as it should be, its Box, people and words
-//   changed at once (ADR-0026).
+// An unsaved change in the Scan viewer. There are three kinds:
+//
+// - 'place': the entry of a Church-book reference is at the Box. Its Conversion
+//   makes it an Entry (ADR-0016). Then the pane names its people and fields as
+//   for an edit. `named` are its start people: all people that cite the record.
+// - 'new': a new Entry at the Box on the shown Image, with a Citation for each
+//   named person, with a source or none (ADR-0026).
+// - 'edit': the new form of the Entry of the source. Its Box, people and words
+//   change in one save (ADR-0026).
 export type PendingChange =
   | (PendingAt & {
       kind: 'place';
@@ -42,72 +42,76 @@ export type PendingChange =
   | (PendingAt & { kind: 'new'; cite: PendingCite })
   | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
 
-// What the pending change needs of the viewer it's in.
+// The data that the pending change needs from its viewer.
 export interface PendingDeps {
   api: DatasetApi;
   selected: Selected;
   source: Readable<LinkOpen | null>;
-  // Where a new Box goes: the Image shown of the Volume shown; null while
-  // none is, or while it's read-only, on a filming Astia replaced.
+  // The location of a new Box: the shown Image of the shown Volume. It is null
+  // when no Image shows. It is also null while the Volume is read-only, on a
+  // filming that Astia replaced.
   placeable: () => { volumeId: string; volume: string; image: number } | null;
-  // The file id of Image `n` of the Volume shown; null until it's listed.
+  // The file id of Image `n` of the shown Volume. It is null until the list
+  // comes.
   fileOf: (n: number) => string | null;
-  // The Volume's citations read again.
+  // Reads the citations of the Volume again.
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  // Told once an Entry saved may have made people or Facts.
+  // Gets a call after a saved Entry can have made people or Facts.
   treeChanged: () => void;
-  // The tree's people and families, whom an Entry names by.
+  // The people and families of the tree, for the names in an Entry.
   tree: () => FamilyIndices;
-  // Told as a Box is placed: what else was asked of the Image is dropped.
+  // Gets a call when a Box is placed. The viewer drops other requests for the
+  // Image.
   placing: () => void;
-  // The viewer to the source's Link, or onto an Image with no source.
+  // Moves the viewer to the Link of the source, or to an Image with no source.
   openLink: (open: LinkOpen) => void;
   openImage: (at: ImageOpen) => void;
-  // The page number written where the Box is on the Image shown, as its
-  // pages are read or counted (ADR-0032); '' where none is known.
+  // The written page number at the Box on the shown Image, from its read or
+  // counted pages (ADR-0032). It is '' when no page is known.
   pageAt?: (box: Box) => string;
 }
 
 export interface Pending {
   change: Readable<PendingChange | null>;
-  // A new Entry at the Box, as entry-start.ts starts one.
+  // A new Entry at the Box, with the start from entry-start.ts.
   newEntry: (box: Box) => void;
-  // The source's entry at the Box, on the Image shown, as its Entry pane says:
-  // its Entry's edited, with its Box moved here; a Church-book
-  // reference's placed, its Conversion making it an Entry, its pane
-  // started as entry-start.ts starts it; a Citation made in the app with
-  // no Entry only moved, as `convert` does. With a change pending, its Box
-  // moved here.
+  // The entry of the source at the Box on the shown Image. For a source with an
+  // Entry, the Entry gets an edit and its Box moves here. For a Church-book
+  // reference, the entry is placed, and its Conversion makes it an Entry. Its
+  // pane gets the start from entry-start.ts. A Citation from the app with no
+  // Entry only moves, as `convert` does. With a pending change, its Box moves
+  // here.
   placeSource: (box: Box) => void;
-  // The source's Entry to edit, from its Citations' rows, at the Box on
-  // the Image shown; `from` is where its Box was, when on another Image.
+  // The Entry of the source for an edit, from the rows of its Citations, at the
+  // Box on the shown Image. `from` is the old location of its Box, when it was
+  // on another Image.
   editEntry: (
     entryId: number,
     box: Box,
     rows: VolumeCitation[],
     from?: { image: number; box: Box }
   ) => void;
-  // The pending Box moved; the change stays of its kind.
+  // Moves the pending Box. The change keeps its kind.
   moveBox: (box: Box) => void;
-  // Changing a new or edited Entry's people and words.
+  // Changes the people and words of a new or edited Entry.
   form: EntryForm;
-  // Nothing pending.
+  // Removes the pending change.
   drop: () => void;
-  // Back from the change: a Conversion back to the source's Link; anything
-  // else stays on the Image.
+  // Cancels the change. After a Conversion, the viewer goes back to the Link of
+  // the source. Any other change stays on the Image.
   cancel: () => void;
-  // Saves it, throwing ApiError if it's refused: a new Entry's Citation
-  // to open, its person's if they're the Selected person, else null.
+  // Saves the change. It throws ApiError for a refusal. The result is the
+  // Citation of a new Entry to open, for the Selected person, else null.
   save: () => Promise<VolumeCitation | null>;
-  // A Match in the Volume confirmed: a Conversion where its Box is.
+  // Confirms a Match in the Volume: a Conversion at its Box.
   confirm: (
     row: Pick<VolumeCitation, 'citation' | 'link'>,
     volumeId: string
   ) => Promise<void>;
 }
 
-// What a pending change is, wherever it is.
+// The kind of a pending change, at any location.
 type Kind =
   | { kind: 'place'; cite: PendingCite; named: number[]; recordKey: string }
   | { kind: 'new'; cite: PendingCite }
@@ -122,8 +126,8 @@ function kindOf(change: PendingChange): Kind {
   return { kind: 'edit', cite: change.cite, editing: change.editing };
 }
 
-// An Entry pane to start with: of the Event, naming the people, with the fields
-// given, else nothing typed.
+// The start form of an Entry pane: the Event, the people, and the given fields,
+// else empty fields.
 function startCite(
   event: EntryEvent | null,
   people: InEntry[],
@@ -140,8 +144,9 @@ function startCite(
   };
 }
 
-// Nothing typed in the Entry pane but maybe its page, no one new and no box
-// set. A page alone needs no Event: it goes on the Entry as it is.
+// True when the Entry pane has no typed fields except maybe its page, no new
+// person and no set box. A page alone needs no Event, because it goes on the
+// Entry as it is.
 function untold(cite: PendingCite) {
   const { page: _page, ...said } = cite.fields;
   return (
@@ -151,8 +156,8 @@ function untold(cite: PendingCite) {
   );
 }
 
-// Whether the Entry pane says what the Entry does: its Event, and the same
-// people in the same Roles, its page and its text, with nothing more to it.
+// True when the Entry pane has the same data as the Entry: its Event, the same
+// people in the same Roles, its page and its text, and nothing more.
 function sameEntry(cite: PendingCite, made: PendingCite) {
   function roles(people: InEntry[]) {
     return people
@@ -182,7 +187,7 @@ export function pendingChange(deps: PendingDeps): Pending {
     tree: deps.tree
   });
 
-  // Where a Box placed now is, to start its Entry pane from.
+  // The location of a new Box, for the start of its Entry pane.
   function startAt(box: Box): StartAt | null {
     const at = placeable();
     if (at === null) return null;
@@ -191,13 +196,13 @@ export function pendingChange(deps: PendingDeps): Pending {
     return { volume: at.volume, rows: listed, image: at.image, box };
   }
 
-  // The page the Image's numbering filled in, and the page and text a
-  // reference placed started with: neither is told by hand.
+  // The page from the numbering of the Image, and the start page and text of a
+  // placed reference. A person did not type either of them.
   let filled = '';
   let started = { page: '', text: '' };
 
-  // A Box `moving` keeps its lines while they're asked again, so they
-  // don't blink out as it's let go.
+  // A `moving` Box keeps its lines during the new request, so they do not go
+  // away for a moment at the release.
   function place(box: Box, kind: Kind, fresh = false, moving = false) {
     const at = placeable();
     if (at === null) return;
@@ -210,11 +215,11 @@ export function pendingChange(deps: PendingDeps): Pending {
     else entry.begin();
   }
 
-  // An Entry pane with no page typed starts from the Image's (ADR-0039),
-  // and a `fresh` one, for a new Entry or a reference placed, from the
-  // Image's over its record's. Only a sure page counts as the Image's.
-  // A page the Image's numbering gave follows the Box, to the other page
-  // of a spread.
+  // An Entry pane with no typed page starts from the page of the Image
+  // (ADR-0039). A `fresh` pane, for a new Entry or a placed reference, prefers
+  // the page of the Image over the page of its record. Only a sure page counts
+  // as the page of the Image. A page from the numbering of the Image follows
+  // the Box to the other page of a spread.
   function withPage(kind: Kind, box: Box, fresh: boolean): Kind {
     const { fields } = kind.cite;
     if (fresh) filled = '';
@@ -243,10 +248,10 @@ export function pendingChange(deps: PendingDeps): Pending {
     }
   }
 
-  // The Conversion reloads the Volume's citations, as a confirmation does, and
-  // the viewer follows the new Link. The pending Box stays until they're
-  // in, or the Link's old Box shows again in between.
-  // The Citation it opened on, null when it didn't.
+  // The Conversion reloads the citations of the Volume, as a confirm does, and
+  // the viewer follows the new Link. The pending Box stays until the citations
+  // come. Else the old Box of the Link shows again for a moment. The result is
+  // the opened Citation, or null.
   async function saveConversion(was: PendingChange) {
     const shown = source.get();
     if (shown === null) return null;
@@ -269,14 +274,16 @@ export function pendingChange(deps: PendingDeps): Pending {
     return citation;
   }
 
-  // The reference's entry placed: its Conversion first, which makes it an Entry
-  // with everyone citing the record (ADR-0016); then that Entry as the Entry
-  // pane says, as an edit, unless it says what the Conversion made already. An
-  // Entry pane that can't be saved is refused before the Conversion, and an
-  // edit refused stays open on the Entry, its Box saved.
+  // Saves the placed entry of the reference. First comes its Conversion, which
+  // makes an Entry with all people that cite the record (ADR-0016). Then the
+  // Entry gets the data of the Entry pane as an edit, unless the Conversion
+  // already made that data. The function refuses an Entry pane that cannot be
+  // saved before the Conversion. After a refused edit, the pane stays open on
+  // the Entry, and its Box stays saved.
   async function savePlace(was: PendingChange & { kind: 'place' }) {
     const { cite } = was;
-    // Left as it started, it needs no Event: the Conversion is all it saves.
+    // With no change from its start, it needs no Event, because it saves only
+    // the Conversion.
     const asStarted =
       untold(cite) &&
       cite.fields.page.trim() === started.page &&
@@ -293,10 +300,10 @@ export function pendingChange(deps: PendingDeps): Pending {
     await saveEdit(edit);
   }
 
-  // The Entry the Conversion made, to change as the Entry pane says: those it
-  // named to start with and since taken out go, anyone else the Conversion
-  // brought stays, and what it says is the pane's text, else the record's. Null
-  // when there's no Entry, or the Entry pane says nothing it doesn't.
+  // The Entry from the Conversion, with the changes of the Entry pane. Start
+  // people that a person removed go. Other people from the Conversion stay. Its
+  // text is the text of the pane, else of the record. The result is null when
+  // there is no Entry, or when the pane has no new data.
   function convertedEdit(
     was: PendingChange & { kind: 'place' },
     citation: CitationRow
@@ -318,7 +325,7 @@ export function pendingChange(deps: PendingDeps): Pending {
       fields.page.trim() === '' ? made.cite.fields.page : fields.page;
     const cite = {
       ...was.cite,
-      // No page typed keeps the one the Conversion gave the Entry.
+      // With no typed page, the Entry keeps the page from the Conversion.
       fields: { ...fields, page },
       people: [...asked, ...brought],
       text: was.cite.text.trim() === '' ? made.cite.text : was.cite.text
@@ -333,8 +340,8 @@ export function pendingChange(deps: PendingDeps): Pending {
     };
   }
 
-  // The Citation as the Volume's citations read again have it: a Conversion at
-  // the entry makes a reference a Citation of its Image (ADR-0016).
+  // The Citation from the new read of the citations of the Volume. A Conversion
+  // at the entry makes a reference a Citation of its Image (ADR-0016).
   function reread(citation: CitationRow) {
     const rows = citations.get();
     const now = Array.isArray(rows)
@@ -343,9 +350,9 @@ export function pendingChange(deps: PendingDeps): Pending {
     return now?.citation ?? citation;
   }
 
-  // A confirmation is a Conversion at the Match's Box. It moves its row, and a
-  // Page pin its neighbours', so the citations reload. The viewer follows
-  // the Link in the Volume it confirmed in only when the Match was of its own
+  // A confirm is a Conversion at the Box of the Match. It moves its row, and a
+  // Page pin moves the rows next to it, so the citations reload. The viewer
+  // follows the Link in the Volume only when the Match was of its own
   // reference.
   async function confirm(
     row: Pick<VolumeCitation, 'citation' | 'link'>,
@@ -366,8 +373,9 @@ export function pendingChange(deps: PendingDeps): Pending {
     }
   }
 
-  // The source's Entry changed: the viewer stays on its Citation, at the
-  // Box saved, or with the source's own person taken out, on the Image.
+  // After a change of the Entry of the source, the viewer stays on its Citation
+  // at the saved Box. When the edit removed the own person of the source, the
+  // viewer stays on the Image.
   async function saveEdit(was: PendingChange & { kind: 'edit' }) {
     const shown = source.get();
     const kept = await entry.saveEdit(was);

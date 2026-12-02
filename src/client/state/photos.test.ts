@@ -34,8 +34,8 @@ function picture(name: string, type = 'image/jpeg') {
   return new File([name], name, { type });
 }
 
-// Which files are pictures, and which the dataset has, are the server's.
-// Its calls are recorded.
+// The server decides which files are pictures and which files the dataset has.
+// The fake records its calls.
 async function served<T>(
   run: (
     photos: ReturnType<typeof openPhotos>,
@@ -75,7 +75,7 @@ test('adds pictures one after another, and lists them again', async () => {
     const first = await going;
     expect(first).toMatchObject({ people: [] });
     expect(photos.adding.get()).toBeNull();
-    // The Photos are listed again once both are added.
+    // The state lists the Photos again after it adds both.
     for (let turn = 0; turn < 100; turn++) {
       const all = photos.all.get();
       if (Array.isArray(all) && all.length === 2) break;

@@ -5,23 +5,23 @@ import type { CitationRow, Link, UnlinkedResolution } from '@/common/types';
 import type { Readable } from './selected';
 import type { Source, SourceGroup } from './sources';
 
-// A church-book source opened in the Scan viewer, on one Link of its
-// reference, or with none, to look through its parish's Volumes for it:
-// `unlinked` says why it has none.
+// A church-book source in the Scan viewer, on one Link of its reference. With
+// no Link, the viewer opens for a search through the Volumes of its parish.
+// `unlinked` gives the reason for no Link.
 export type LinkOpen =
   | { citation: CitationRow; link: Link }
   | { citation: CitationRow; link: null; unlinked: UnlinkedResolution };
 
-// An Image of a Volume opened in the Scan viewer with no source, as an
-// Image's Reminder opens it.
+// An Image of a Volume in the Scan viewer with no source, as a Reminder of an
+// Image opens it.
 export interface ImageOpen {
   volumeId: string;
   volume: string;
   image: number;
 }
 
-// What opening the source in the Scan viewer opens: its Link, or failing
-// one its parish's Volumes to look through; null when it has neither.
+// The open of the source in the Scan viewer: its Link, else the Volumes of its
+// parish for a search. The result is null when it has neither.
 export function viewerOpening({ citation, status }: Source): LinkOpen | null {
   const link = status?.link ?? null;
   if (link !== null) return { citation, link };
@@ -29,8 +29,9 @@ export function viewerOpening({ citation, status }: Source): LinkOpen | null {
   return unlinked === null ? null : { citation, link: null, unlinked };
 }
 
-// The source before or after the Citation with a Link, in the panel's
-// order; null at either end, or if it isn't listed.
+// The source with a Link before or after the Citation, in the order of the
+// panel. The result is null at either end, or when the Citation is not in the
+// list.
 export function linkedBeside(
   groups: SourceGroup[],
   citationId: number,
@@ -46,14 +47,14 @@ export function linkedBeside(
   return (at < 0 ? undefined : linked[at + by]) ?? null;
 }
 
-// The open Sources is to be brought to: the source shown, unless it was
-// opened quietly or the viewer has moved off its Link. Each open is a new
-// object, so opening the same source again brings Sources to it again.
+// The open that Sources scrolls to: the shown source, unless it opened quietly
+// or the viewer moved away from its Link. Each open is a new object, so a new
+// open of the same source scrolls Sources to it again.
 export function revealingOf(
   source: Readable<LinkOpen | null>,
   away: Readable<boolean>
 ) {
-  // The open made with `reveal: false`, if it's the one shown.
+  // The open with `reveal: false`, if it is the shown open.
   const quiet = signal<LinkOpen | null>(null);
   const revealing = computed(() => {
     const shown = source.get();
@@ -62,7 +63,7 @@ export function revealingOf(
   });
   return {
     revealing,
-    // Told of each open, as it's shown.
+    // Gets each open when it shows.
     opened(at: LinkOpen, reveal: boolean) {
       quiet.set(reveal ? null : at);
     }

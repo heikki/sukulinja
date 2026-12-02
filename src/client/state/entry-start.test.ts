@@ -1,5 +1,5 @@
-// How the Entry pane starts at a Box: its Event guessed, whom it names,
-// and a placed reference's dates and text.
+// Tests the start of the Entry pane at a Box: its guessed Event, its people,
+// and the dates and text of a placed reference.
 
 import { expect, test } from 'bun:test';
 
@@ -37,7 +37,8 @@ function person(id: number, sex: string): PersonRow {
   };
 }
 
-// A child (1) of a father (2) and a mother (3); and 4, who is no kin.
+// A child (1) of a father (2) and a mother (3), and person 4, who is not a
+// relative.
 const BORN: FamilyRow = { id: 1, husband_id: 2, wife_id: 3, child_ids: [1] };
 const IX = {
   persons: new Map([
@@ -126,8 +127,8 @@ test('a new Entry names the Selected person as its Event places them, but not on
   expect(newStart(at, null, IX).people).toEqual([]);
 });
 
-// The child's baptism, as MyHeritage gives it, cited by the child (1) and
-// its mother (3), both Estimated on Image 7.
+// The baptism of the child, as MyHeritage gives it. The child (1) and its
+// mother (3) cite it, both with an Estimate on Image 7.
 function baptism() {
   const record: RecordView = {
     name: 'Juho',

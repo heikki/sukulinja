@@ -30,191 +30,198 @@ export type { PendingAt, PendingChange } from './pending-change';
 export type { EntryEdit, PendingCite } from './pending-entry';
 export type { ImageOpen, LinkOpen } from './source-open';
 
-// The Volume shown.
+// The shown Volume.
 export interface VolumeShown {
   id: string;
   label: string;
 }
 
-// What leaving the source with a change pending waits on: Discard, or
-// Cancel to keep on editing.
+// The answer that a move away from the source with a pending change waits for:
+// Discard, or Cancel to continue the edit.
 export type LeaveAnswer = 'discard' | 'keep';
 
-// What the Scan viewer shows. It belongs to the Selected person
-// (ADR-0011): selecting someone else closes it. While a change is pending,
-// anything moving off its Image waits until it's saved or discarded:
-// opening another source, stepping, showing another Image or Volume, and
-// closing.
+// The view of the Scan viewer. It belongs to the Selected person (ADR-0011), so
+// the selection of another person closes it. While a change is pending, every
+// move away from its Image waits for a save or a discard. These moves are an
+// open of another source, a step, a show of another Image or Volume, and a
+// close.
 export interface Viewer {
-  // What it's open on: a source, or an Image with none; null while it's
-  // closed. A new object on each open, even of the one shown.
+  // The open target: a source, or an Image with no source. It is null while the
+  // viewer is closed. Each open makes a new object, also for the shown target.
   opened: Readable<LinkOpen | ImageOpen | null>;
-  // The source it's open on; null with none.
+  // The open source, or null.
   source: Readable<LinkOpen | null>;
   volume: Readable<VolumeShown | null>;
   image: Readable<number>;
-  // The length of Astia's list of the Volume's Images; null until it
-  // arrives, and if it can't.
+  // The length of the Astia list of the Images of the Volume. It is null until
+  // it comes, and after a failure.
   count: Readable<number | null>;
-  // The file id of the Image shown, in Astia's list; null until the list
-  // arrives.
+  // The file id of the shown Image, in the Astia list. It is null until the
+  // list comes.
   fileIdHere: () => string | null;
-  // The Volume's citations; null until they arrive.
+  // The citations of the Volume. It is null until they come.
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  // The title of the archive the Volume is in, however it was opened; null
-  // until it's known, and if it can't be.
+  // The title of the archive of the Volume, for any type of open. It is null
+  // until it is known, and after a failure.
   archive: Readable<string | null>;
-  // Off the Link's Image. A Link to only the Volume holds anywhere in it;
-  // with no Link, nothing is away.
+  // True when the view is away from the Image of the Link. A Link to only the
+  // Volume is valid at all places in it. With no Link, the view is never away.
   away: Readable<boolean>;
-  // Whether the dock's Sources list can be seen; the panel says.
+  // True when the Sources list of the dock is visible. The panel sets it.
   sourcesInView: Readable<boolean>;
   setSourcesInView: (inView: boolean) => void;
-  // Whether the menu's item placing the source's Citation is pointed at,
-  // for the panel to mark the source as it does one shown.
+  // True when the pointer is on the menu item that places the Citation of the
+  // source. Then the panel marks the source, as it does a shown source.
   placing: Readable<boolean>;
   setPlacing: (on: boolean) => void;
-  // To the source's Link, even when it shows that source already; with
-  // none, to no Volume until one is chosen. Sources is brought to it.
+  // Moves to the Link of the source, also when the viewer already shows that
+  // source. With no Link, it shows no Volume until a person chooses one.
+  // Sources scrolls to it.
   open: (source: LinkOpen) => void;
-  // A source of the panel's opened as `open` does: at its Link, or failing
-  // one looking through its parish's Volumes. Without `reveal`, as Facts
-  // opens one, Sources isn't brought to it. False when it has nothing to
-  // open there, and nothing opens.
+  // Opens a source of the panel as `open` does: at its Link, else in a search
+  // through the Volumes of its parish. Without `reveal`, as Facts opens it,
+  // Sources does not scroll to it. The result is false when there is nothing to
+  // open, and then nothing opens.
   openSource: (source: Source, options: { reveal: boolean }) => boolean;
-  // The open Sources is to be brought to: a new one on each open, so the
-  // same source opened again is brought to again; null for an open with
-  // `reveal: false`, and while the viewer is off its Link.
+  // The open that Sources scrolls to. Each open makes a new one, so a new open
+  // of the same source scrolls again. It is null for an open with `reveal:
+  // false`, and while the viewer is away from its Link.
   revealing: Readable<LinkOpen | null>;
-  // To an Image of a Volume, with no source: the people beside the scan
-  // as usual, and nothing to edit but new Citations and Reminders.
+  // Moves to an Image of a Volume with no source. The people next to the scan
+  // show as usual. Only new Citations and Reminders are possible.
   openImage: (at: ImageOpen) => void;
-  // To Image `n` of the Volume shown.
+  // Moves to Image `n` of the shown Volume.
   show: (n: number) => void;
-  // To the source before or after with a Link, in the panel's order.
+  // Moves to the source with a Link before or after, in the order of the panel.
   step: (by: 1 | -1) => void;
-  // A person picked in the viewer: their id when they aren't the Selected
-  // person, for the picker to ask for them.
+  // Picks a person in the viewer. The result is their id when they are not the
+  // Selected person, so the picker can ask for them.
   pick: (row: VolumeCitation) => number | null;
-  // To a Citation of the person's, as a list goes to one: once their
-  // Links are in, at its Link, or with none, looking through its parish's
-  // Volumes; with no way in, as it is, or closed if it showed someone
-  // else's. Until then the viewer stays as it is. Their id when they aren't the Selected person, for the caller to
-  // ask for them.
+  // Moves to a Citation of the person, as a list does. After their Links come,
+  // it opens at its Link, else in a search through the Volumes of its parish.
+  // When no open is possible, the view stays, or closes when it showed another
+  // person. Until then, the view does not change. The result is their id when
+  // they are not the Selected person, so the caller can ask for them.
   toCitation: (personId: number, citationId: number) => number | null;
-  // Called by the chart once `id` is selected.
+  // The chart calls this after the selection of `id`.
   selected: (id: number) => void;
-  // Confirms a Match at its Box, throwing ApiError if it's refused.
+  // Confirms a Match at its Box. It throws ApiError for a refusal.
   confirm: (row: Pick<VolumeCitation, 'citation' | 'link'>) => Promise<void>;
-  // Confirms the source's Match, as its Box's menu asks.
+  // Confirms the Match of the source, as the menu of its Box asks.
   confirmSource: () => Promise<void>;
-  // How that's going. A refusal stays until the source, the Image or the
-  // Box changes.
+  // The state of the confirm. A refusal stays until the source, the Image or
+  // the Box changes.
   confirming: Readable<Confirming | null>;
-  // The pages the Volume's Page pins put on its Images, and setting the
-  // Image shown's by hand.
+  // The pages that the Page pins of the Volume put on its Images, and the set
+  // by hand of the pages of the shown Image.
   pages: ShownPages;
   setImageWidth: (width: number | null) => void;
-  // The estimates on the Image shown that Vision Match would look for,
-  // one per record.
+  // The estimates on the shown Image that Vision Match would look for, one for
+  // each record.
   estimatesHere: Readable<VolumeCitation[]>;
-  // Searches for them all with the vision model (ADR-0029); and takes
-  // back every Match that found.
+  // Searches for all of them with the vision model (ADR-0029), and removes
+  // every Match of that search.
   findAllByVision: (model: ClaudeModel) => Promise<void>;
   undoVisionBatch: () => Promise<void>;
-  // The estimates in the Volume shown, by Image, one per record; and
-  // looking for them all, its page survey first (ADR-0032).
+  // The estimates in the shown Volume, by Image, one for each record, and the
+  // search for all of them, with its page survey first (ADR-0032).
   estimatesInVolume: Readable<Array<{ image: number; rows: VolumeCitation[] }>>;
   findAllInVolumeByVision: (model: ClaudeModel) => Promise<void>;
-  // Its page survey alone, to try it.
+  // Its page survey alone, as a test.
   surveyPagesByVision: (model: ClaudeModel) => Promise<void>;
-  // How far either has got, then what it found and took, for the Image
-  // or Volume it was about while it's shown, until forgotten.
+  // The progress of either, then its results and cost. It stays for its Image
+  // or Volume while that shows, until a forget.
   visionBatch: Readable<VisionBatch | null>;
   forgetVisionBatch: () => void;
   close: () => void;
-  // The change not saved yet: a Conversion, a new Entry or the source's edited.
+  // The unsaved change: a Conversion, a new Entry, or an edit of the Entry of
+  // the source.
   pending: Readable<PendingChange | null>;
-  // A way out of the source is waiting on `answer`.
+  // A move away from the source that waits for `answer`.
   leaving: Readable<boolean>;
-  // Shows the Volume, without changing the source's Link; back in the
-  // Link's own Volume, on its Image. With no Link, the first Volume shown
-  // opens on its first Image.
+  // Shows the Volume, without a change to the Link of the source. In the own
+  // Volume of the Link, it shows the Image of the Link. With no Link, the first
+  // shown Volume opens on its first Image.
   changeVolume: (choice: VolumeChoice) => void;
-  // The entry Box on the Image shown: pending, else the Link's.
+  // The entry Box on the shown Image: the pending Box, else the Box of the
+  // Link.
   boxHere: Readable<Box | null>;
-  // Whether the Box shown is the pending one, which can be adjusted.
+  // True when the shown Box is the pending Box, which a person can adjust.
   boxPending: Readable<boolean>;
-  // Puts the source's entry at the Box, on the Image shown, pending.
+  // Puts the entry of the source at the Box on the shown Image, as a pending
+  // change.
   setBox: (box: Box) => void;
-  // As `setBox`, with the Entry pane an Entry's edited has (placeSource); on
-  // the source's own Box, to adjust it as its Entry pane does.
+  // As `setBox`, with the Entry pane of an edited Entry (placeSource). On the
+  // own Box of the source, it adjusts the Box as its Entry pane does.
   placeEntry: (box: Box) => void;
-  // Puts a new Entry at the Box, on the Image shown, pending (entry-start).
+  // Puts a new Entry at the Box on the shown Image, as a pending change
+  // (entry-start).
   newEntry: (box: Box) => void;
-  // Changing the pending Entry: who can't be named in it
-  // (`notNamable`), what it says (`setText`), who is named in each Role,
-  // in place of whoever had it, or for a Role-less Book added
-  // (`setInEntry`), all named at once (`setPeople`), and someone taken
-  // out (`drop`).
+  // Changes the pending Entry. `notNamable` gives the people that cannot be
+  // named in it. `setText` sets its text. `setInEntry` names a person in a Role
+  // in place of the old person, or adds them for a Book with no Roles.
+  // `setPeople` names all people at once. `drop` removes a person.
   entryForm: EntryForm;
-  // Starts editing the source's Entry, made in the app: its people, what
-  // it says and its Box, pending, as a new one is.
+  // Starts the edit of the Entry of the source, which the app made. Its people,
+  // text and Box become pending, as for a new Entry.
   editEntry: () => void;
-  // The source's Box: what it is, so what its menu offers, and its Entry.
+  // The Box of the source: its kind, which sets its menu items, and its Entry.
   entry: EntryBox;
-  // Deletes one of the Selected person's Citations, as _Sources_ does
-  // (ADR-0021): the viewer closes if it shows it, else the Volume's
-  // citations read again, as one of an Entry beside the scan goes.
+  // Deletes a Citation of the Selected person, as _Sources_ does (ADR-0021).
+  // The viewer closes when it shows that Citation. Else the viewer reads the
+  // citations of the Volume again, because a Citation of an Entry next to the
+  // scan can go.
   uncite: (citationId: number) => Promise<void>;
-  // Puts what one of the Selected person's Citations says, as _Sources_
-  // does: its Entry's, for everyone citing it. The source and the
-  // Volume's citations read again, so the Entry is edited from it.
+  // Writes the text of a Citation of the Selected person, as _Sources_ does.
+  // For a Citation of an Entry, it writes the text of the Entry for all its
+  // Citations. The viewer reads the source and the citations of the Volume
+  // again, so the Entry pane shows the new text.
   retext: (citationId: number, text: string | null) => Promise<void>;
-  // A Discard of the Link's Box on the Image shown, waiting to be saved.
-  // Moving off the Image drops it.
+  // A Discard of the Box of the Link on the shown Image, which waits for a
+  // save. A move away from the Image drops it.
   discarding: Readable<boolean>;
-  // Asks to take back the Link's Box on the Image shown.
+  // Asks for the removal of the Box of the Link on the shown Image.
   discard: () => void;
-  // Drops the pending change, back to the Link, or the Discard asked for
-  // and a Confirm refused.
+  // Drops the pending change and goes back to the Link. It also drops a
+  // requested Discard and a refused Confirm.
   cancel: () => void;
-  // Takes the Box back, throwing ApiError if it's refused, and goes on
-  // with the Link it leaves, on the Image shown. For a Citation made in
-  // the app, deletes it instead, with its whole Entry, and the viewer
-  // closes.
+  // Removes the Box and continues with the remaining Link on the shown Image.
+  // It throws ApiError for a refusal. For a Citation from the app, it deletes
+  // the Citation with its whole Entry, and the viewer closes.
   confirmDiscard: () => Promise<void>;
-  // Saves the pending change as a Conversion and follows the new Link, or makes
-  // the pending Citation and opens on it, throwing ApiError if it's
-  // refused. Its person's id when they aren't the Selected person, for the
-  // caller to select them, as `pick` gives it.
+  // Saves the pending change as a Conversion and follows the new Link. Or it
+  // makes the pending Citation and opens on it. It throws ApiError for a
+  // refusal. The result is the id of its person when they are not the Selected
+  // person, so the caller can select them, as for `pick`.
   save: () => Promise<number | null>;
-  // Runs `go` now, or once the pending change is discarded; `stay` runs
-  // if the person keeps editing instead.
+  // Runs `go` now, or after a discard of the pending change. `stay` runs when
+  // the user continues the edit.
   leave: (go: () => void, stay?: () => void) => void;
   answer: (answer: LeaveAnswer) => void;
-  // Astia's re-scan of the Volume shown, not switched to yet: asked about
-  // when the Volume is shown, and again when an Image of it fails if that
-  // got no answer.
+  // The new Astia scan of the shown Volume, before the switch. The viewer asks
+  // about it when the Volume shows. It asks again when an Image of it fails, if
+  // the first question got no answer.
   rescan: Readable<Rescan | null>;
-  // The Volume shown is known to be re-scanned and not switched to, asked
-  // or kept: its Images not on disk can't load, and it's read-only.
+  // True when the shown Volume has a known new scan and no switch, from a
+  // question or from a kept result. Its Images that are not on disk cannot
+  // load, and it is read-only.
   oldFilming: Readable<boolean>;
-  // Brings the question about the old filming back, as after Not now.
+  // Shows the question about the old filming again, as after Not now.
   askAgain: () => void;
-  // An Image of the Volume shown couldn't load.
+  // Gets a call when an Image of the shown Volume failed to load.
   imageFailed: () => Promise<void>;
-  // Switches the Volume shown to Astia's new filming, throwing ApiError if
-  // it fails. Its Images, citations and the Links reload, and the viewer
-  // follows the source's Link there.
+  // Switches the shown Volume to the new Astia filming. It throws ApiError for
+  // a failure. Its Images, citations and the Links reload, and the viewer
+  // follows the Link of the source there.
   switchFilming: () => Promise<void>;
-  // Stays on the filming shown; asked again when the Volume is next shown.
+  // Stays on the shown filming. The question comes again at the next show of
+  // the Volume.
   keepFilming: () => void;
 }
 
-// `opening` is told as it opens on anything, for the Photo viewer to close;
-// `treeChanged` once an Entry saved may have made people or Facts; `tree`
-// gives the tree's people and families, whom an Entry names by.
+// `opening` gets a call at each open, so the Photo viewer can close.
+// `treeChanged` gets a call after a saved Entry can have made people or Facts.
+// `tree` gives the people and families of the tree, for the names in an Entry.
 export type ViewerHooks = Partial<Pick<PendingDeps, 'treeChanged' | 'tree'>> & {
   opening?: () => void;
 };
@@ -232,12 +239,12 @@ export function openViewer(
   const volume = signal<VolumeShown | null>(null);
   const image = signal(1);
   const count = signal<number | null>(null);
-  // Astia's viewer address of each of the Volume's Images.
+  // The Astia viewer address of each Image of the Volume.
   let files: string[] = [];
   const citations = signal<VolumeCitation[] | null | 'failed'>(null);
   const pages = volumePagesOf(api, { volume, image }, loadCitations);
-  // The width of the Image shown, once it's loaded, which tells a
-  // spread's two pages apart.
+  // The width of the shown Image after its load. It separates the two pages of
+  // a spread.
   const imageWidth = signal<number | null>(null);
   const archive = signal<string | null>(null);
   const sourcesInView = signal(false);
@@ -248,9 +255,10 @@ export function openViewer(
   const leaving = signal(false);
   const filming = filmingOf(api, () => volume.get()?.id);
   const { oldFilming } = filming;
-  // The way out waiting on an answer, and what keeping on editing does.
+  // The move away that waits for an answer, and the action for a continued
+  // edit.
   let held: { go: () => void; stay?: () => void } | null = null;
-  // Where the pending change or the Link puts the entry on the Image shown.
+  // The entry location on the shown Image, from the pending change or the Link.
   const boxHere = computed(() => {
     const shown = volume.get();
     if (shown === null) return null;
@@ -301,10 +309,9 @@ export function openViewer(
   });
   const { change: pending } = changing;
 
-  // What Astia says of the Volume, its Images and its archive, asked for
-  // at once, so the viewer names it as it shows it. Until they come, the
-  // archive named before stays: the title doesn't blink each time the
-  // Volume changes.
+  // The Astia data of the Volume: its Images and its archive, in one request.
+  // So the viewer names the Volume when it shows it. Until they come, the old
+  // archive name stays, so the title does not flicker at each change of Volume.
   async function loadVolume(volumeId: string) {
     const shown = await volumeReq.run(
       async (signal) => await api.volume({ volumeId }, signal)
@@ -317,7 +324,8 @@ export function openViewer(
     image.set(clampImage(image.get(), files.length));
   }
 
-  // The Volume's citations, and the pages its Page pins put on its Images.
+  // The citations of the Volume, and the pages that its Page pins put on its
+  // Images.
   async function loadCitations(volumeId: string) {
     const [rows] = await Promise.all([
       citationsReq.run(
@@ -334,7 +342,7 @@ export function openViewer(
     image.set(clampImage(n, count.get()));
   }
 
-  // A Volume already shown stays on its Image unless `at` gives one.
+  // A Volume that already shows stays on its Image, unless `at` gives an Image.
   function showVolume(id: string, label: string, at: number | null) {
     if (volume.get()?.id === id) {
       if (at !== null) showNow(at);
@@ -353,7 +361,7 @@ export function openViewer(
     void filming.ask(id);
   }
 
-  // Nothing of a Volume shown, as before the first is chosen.
+  // No Volume data, as before the first choice.
   function showNoVolume() {
     filming.forget();
     volumeReq.stop();
@@ -366,7 +374,7 @@ export function openViewer(
     citations.set(null);
   }
 
-  // Off whatever was shown: nothing pending or asked of it is kept.
+  // Leaves the old view. The viewer keeps no pending change or request of it.
   function moveOff() {
     onward.moved();
     changing.drop();
@@ -392,7 +400,7 @@ export function openViewer(
     showVolume(at.volumeId, at.volume, at.image);
   }
 
-  // Nothing shown, so the next source opens afresh.
+  // Nothing shows, so the next source opens from the start.
   function closeNow() {
     moveOff();
     held = null;
@@ -482,8 +490,8 @@ export function openViewer(
     confirmation.forget();
   }
 
-  // The citations reload, as after a Conversion: a Record pin taken back moves
-  // everyone citing the record. The viewer stays on the Image.
+  // The citations reload, as after a Conversion, because a removed Record pin
+  // moves all people that cite the record. The viewer stays on the Image.
   async function confirmDiscard() {
     const shown = source.get();
     const at = volume.get();
@@ -497,8 +505,8 @@ export function openViewer(
       volumeId: at.id,
       image: image.get()
     });
-    // The faint Box stays until the citations say it's gone, or the old
-    // one shows again in between.
+    // The faint Box stays until the citations do not have it. Else the old Box
+    // shows again for a moment.
     await loadCitations(at.id);
     if (source.get() !== shown) return;
     discarding.set(false);
@@ -507,14 +515,14 @@ export function openViewer(
     if (link !== undefined) opened.set({ citation: shown.citation, link });
   }
 
-  // A new Citation opens as picking it beside the scan would, so a wrong
-  // Image is put right with Place entry.
+  // A new Citation opens as a pick next to the scan does. So a person can
+  // correct a wrong Image with Place entry.
   async function save() {
     const made = await changing.save();
     return made === null ? null : pick(made);
   }
 
-  // A way out goes where it was going, or waits no longer.
+  // A waiting move away continues to its target, or stops its wait.
   function answer(given: LeaveAnswer) {
     if (given === 'discard') changing.drop();
     const waiting = held;
@@ -564,16 +572,16 @@ export function openViewer(
     await reloadShown();
   }
 
-  // A Match confirmed, in the Volume shown.
+  // Runs after the confirm of a Match in the shown Volume.
   async function confirm(row: Pick<VolumeCitation, 'citation' | 'link'>) {
     const shown = volume.get();
     if (shown === null || oldFilming.get()) return;
     await changing.confirm(row, shown.id);
   }
 
-  // After a batch the Volume's citations reload, drawing the Matches it
-  // found, and the Selected person's Links, which it may have moved. The
-  // viewer stays on the Image.
+  // After a batch, the citations of the Volume reload and show the found
+  // Matches. The Links of the Selected person also reload, because the batch
+  // can move them. The viewer stays on the Image.
   async function batchSettled() {
     const shown = volume.get();
     await Promise.all([
@@ -587,8 +595,8 @@ export function openViewer(
     if (shown !== null) await filming.ask(shown.id);
   }
 
-  // The source's Link may have been made on the filming replaced, so the
-  // viewer follows its Link resolved anew.
+  // The Link of the source can be on the replaced filming, so the viewer
+  // follows its new Link.
   async function switchFilming() {
     const shown = volume.get();
     const opened = source.get();
@@ -639,7 +647,7 @@ export function openViewer(
     confirmSource: confirmation.run,
     confirming: confirmation.status,
     pages,
-    // The Image shown is this wide, as loaded.
+    // The loaded width of the shown Image.
     setImageWidth(width: number | null) {
       imageWidth.set(width);
     },

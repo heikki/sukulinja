@@ -6,15 +6,15 @@ import type { Rescan } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// Whether Astia re-scanned the Volume shown, asked once per Volume while
-// it's shown: `rescan` is the question put to the person, `oldFilming`
-// that the Volume is known to be re-scanned and not switched to.
+// Tells if Astia scanned the shown Volume again. The state asks one time for
+// each Volume while it shows. `rescan` is the question to the user.
+// `oldFilming` is true when the Volume has a known new scan and no switch.
 export function filmingOf(api: DatasetApi, shownId: () => string | undefined) {
   const rescan = signal<Rescan | null>(null);
-  // Astia's re-scan of the Volume shown, kept after Not now.
+  // The new Astia scan of the shown Volume, kept after Not now.
   const known = signal<Rescan | null>(null);
   const oldFilming = computed(() => known.get() !== null);
-  // The Volume shown, once Astia answered whether it was re-scanned.
+  // The shown Volume, after Astia answered the question about a new scan.
   const answered = new Set<string>();
   const req = new Latest();
 
@@ -30,25 +30,25 @@ export function filmingOf(api: DatasetApi, shownId: () => string | undefined) {
     known.set(answer.found);
   }
 
-  // Nothing known, as before any Volume was shown.
+  // Nothing is known, as before the first shown Volume.
   function forget() {
     req.stop();
     answered.clear();
     switched();
   }
 
-  // The Volume shown is on Astia's new filming.
+  // The shown Volume is on the new Astia filming.
   function switched() {
     rescan.set(null);
     known.set(null);
   }
 
-  // Asked again, as after Not now.
+  // Asks the question again, as after Not now.
   function askAgain() {
     rescan.set(known.get());
   }
 
-  // Not asked again until the Volume is next shown.
+  // The question does not come again until the next show of the Volume.
   function keep() {
     rescan.set(null);
   }

@@ -6,12 +6,13 @@ import type { VolumeCitation } from '@/common/types';
 import type { Readable } from './selected';
 import type { LinkOpen } from './source-open';
 
-// Confirming the source's Match: saving, or refused in the server's words.
+// The state of the confirm of the Match of a source: saving, or refused in the
+// words of the server.
 export type Confirming = 'saving' | { refused: string };
 
-// Confirms the source's Match with `confirm`, as its Box's menu asks, and
-// says how that's going. A refusal is kept only while the source is the
-// one it was about, and until `forget`.
+// Confirms the Match of the source with `confirm`, as the menu of its Box asks,
+// and gives the state. The state keeps a refusal only while the source is the
+// same, and until `forget`.
 export function confirmingSource(
   source: Readable<LinkOpen | null>,
   confirm: (row: Pick<VolumeCitation, 'citation' | 'link'>) => Promise<void>

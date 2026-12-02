@@ -1,7 +1,7 @@
-// Citing an entry from the Scan viewer, with a source or none: a pending
-// Box for someone's new Citation, saved and opened, or cancelled, and
-// deleting a Citation made in the app. Over the app's own server, so
-// what's checked is the dataset's Entries after.
+// Tests the citation of an entry from the Scan viewer, with a source or with
+// none. A pending Box for a new Citation of a person is saved and opened, or
+// cancelled. A Citation from the app is deleted. The tests use the server of
+// the app, so they check the Entries of the dataset after the action.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -13,13 +13,13 @@ import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
 
 import { openAppState } from './';
 
-// Juva's first rippikirja, under an id like Astia's own.
+// The first Juva rippikirja, under an id in the Astia form.
 const VOLUME = '201';
 const VOLUME_LABEL = VOLUMES['juva-1'];
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
-// Made-up people: Matti (1), with a rippikirja reference Estimated on
-// Image 12, and Juho (2).
+// Made-up people: Matti (1), with a rippikirja reference that has an Estimate
+// on Image 12, and Juho (2).
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -60,8 +60,7 @@ async function until(done: () => boolean) {
   }
 }
 
-// The Citations made in the app in the Volume, by whose, where and what
-// they say.
+// The Citations from the app in the Volume, by person, location and text.
 async function madeNow() {
   const rows = await api!.volumeCitations({ volumeId: VOLUME }).catch(() => []);
   return rows
@@ -74,7 +73,7 @@ async function madeNow() {
     }));
 }
 
-// Matti selected, his reference open on Image 12.
+// Matti is selected, and his reference is open on Image 12.
 async function viewing() {
   const state = openAppState(api!);
   await state.chart.load(() => ({ rootId: 1, selectedId: 1, panned: false }));
@@ -91,8 +90,8 @@ async function viewing() {
 test('a pending Citation is saved for its person, with its text, and opens', async () => {
   const { state, viewer } = await viewing();
   viewer.newEntry(BOX);
-  // A rippikirja's, naming no one: the Selected person's reference links
-  // the Image already.
+  // An entry of a rippikirja that names no one. The reference of the Selected
+  // person already links the Image.
   expect(viewer.pending.get()?.cite).toMatchObject({
     event: 'RESI',
     people: []
@@ -116,7 +115,7 @@ test('a pending Citation is saved for its person, with its text, and opens', asy
     { personId: 2, text: 'Baptism 12.3.1795', image: 12, box: moved }
   ]);
   expect(viewer.pending.get()).toBeNull();
-  // Made for Juho, who's selected, the viewer on it.
+  // The Citation is for Juho, who is selected, and the viewer shows it.
   expect(state.selected.id.get()).toBe(2);
   expect(viewer.source.get()?.citation.entryId).not.toBeNull();
   expect(viewer.image.get()).toBe(12);
@@ -154,7 +153,8 @@ test('a pending Citation without text is saved with none, and Cancel leaves noth
   expect(await madeNow()).toEqual([
     { personId: 1, text: null, image: 14, box: BOX }
   ]);
-  // Matti's own: the viewer opens on it, him still selected.
+  // The own Citation of Matti. The viewer opens on it, and Matti stays
+  // selected.
   expect(viewer.source.get()?.citation).toMatchObject({
     text: null
   });

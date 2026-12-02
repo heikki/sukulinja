@@ -1,5 +1,6 @@
-// Going to a Citation from a list, as a Change does: the Scan viewer
-// stays open while the person's Links come in, and then turns to it.
+// Tests a move to a Citation from a list, as a Change does. The Scan viewer
+// stays open while the Links of the person come, and then it moves to the
+// Citation.
 
 import { expect, test } from 'bun:test';
 
@@ -54,8 +55,8 @@ function onImage(image: number): Link {
   };
 }
 
-// Matti's Citation 11 and Maija's 21 on Images 18 and 20 of one Volume,
-// and Maija's 22 with no scan.
+// Citation 11 of Matti and Citation 21 of Maija are on Images 18 and 20 of one
+// Volume. Citation 22 of Maija has no scan.
 const C11 = churchBook(11);
 const C21 = churchBook(21);
 const C22 = churchBook(22);

@@ -1,7 +1,7 @@
-// Whom an Entry names, by the tree (ADR-0026, ADR-0033): whom a new or
-// placed entry starts with, the Roles they take when its Event changes,
-// and a baptism's parents as the tree has them. The Entry pane's state
-// asks it; the Scan viewer only shows what it says.
+// The people that an Entry names, from the tree (ADR-0026, ADR-0033). It gives
+// the start people of a new or placed entry, and their Roles when its Event
+// changes. It also gives the parents of a baptism from the tree. The state of
+// the Entry pane uses it. The Scan viewer only shows its result.
 
 import type { InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entry-events';
@@ -11,20 +11,20 @@ import { otherSpouseOf } from '@/common/families';
 
 import type { People } from './chart';
 
-// The tree's people and families, as much of them as naming needs.
+// The people and families of the tree, with only the data that naming needs.
 export type FamilyIndices = Pick<
   People,
   'persons' | 'parentFamByPerson' | 'spouseFamsByPerson'
 >;
 
-// No one, as before the tree loads.
+// No people, as before the tree loads.
 export const NO_PEOPLE: FamilyIndices = {
   persons: new Map(),
   parentFamByPerson: new Map(),
   spouseFamsByPerson: new Map()
 };
 
-// The person's father and mother in the tree, as a baptism names them.
+// The father and mother of the person in the tree, as a baptism names them.
 export function parentsOf(personId: number, ix: FamilyIndices): InEntry[] {
   const family = ix.parentFamByPerson.get(personId);
   if (family === undefined) return [];
@@ -38,8 +38,8 @@ export function parentsOf(personId: number, ix: FamilyIndices): InEntry[] {
   return parents;
 }
 
-// The tree as the rule of where an Entry differs from it reads it
-// (common/entry-tree).
+// The tree in the form that the rule for differences between an Entry and the
+// tree reads (common/entry-tree).
 export function treeOf(ix: FamilyIndices): TreeOf {
   return {
     couple: (a, b) =>
@@ -56,15 +56,16 @@ export function treeOf(ix: FamilyIndices): TreeOf {
   };
 }
 
-// Who the person is in a marriage, by their sex, if it says.
+// The Role of the person in a marriage by their sex, when the sex is known.
 function spouseRole(sex: string | null) {
   if (sex === 'M') return 'HUSB';
   return sex === 'F' ? 'WIFE' : null;
 }
 
-// Whom an entry of the Event names, starting from the person (ADR-0026):
-// in a baptism, them as its child and their parents as father and
-// mother; in a marriage, them as groom or bride by their sex; else them.
+// The people of an entry of the Event, from the person (ADR-0026). In a
+// baptism, the person is the child and their parents are father and mother. In
+// a marriage, the person is groom or bride by their sex. Else the entry names
+// only the person.
 function startingFrom(
   event: EntryEvent | null,
   personId: number,
@@ -77,12 +78,12 @@ function startingFrom(
   return [{ personId, role: event === 'MARR' ? spouseRole(sex) : null }];
 }
 
-// Whom a Church-book reference's entry names once its Box is placed:
-// everyone citing its record. In a baptism, one whose parent cites it too
-// is its child and those parents its father and mother, as the tree says;
-// else they're placed as for an Event chosen anew (withEvent), with
-// parents it brings in from the tree but in `citing` left out, as for a
-// new entry.
+// The people of the entry of a Church-book reference after its Box is placed:
+// all people that cite its record. In a baptism, a person with a parent that
+// also cites the record is the child. Those parents are the father and mother,
+// as the tree says. Else the people get places as for a new Event choice
+// (withEvent). The parents from the tree that are in `citing` are left out, as
+// for a new entry.
 export function placingPeople(
   event: EntryEvent | null,
   citers: number[],
@@ -91,8 +92,8 @@ export function placingPeople(
 ): InEntry[] {
   const named = citers.map((personId) => ({ personId, role: null }));
   if (event === null) return named;
-  // One with a parent citing it who is no parent of another citing it:
-  // a grandparent standing godparent leaves the child its child.
+  // A person with a citing parent who is not the parent of another citing
+  // person. So a grandparent who is a godparent does not change the child.
   const parents = new Set(
     citers.flatMap((id) => parentsOf(id, ix)).map((p) => p.personId)
   );
@@ -116,8 +117,8 @@ export function placingPeople(
   );
 }
 
-// Whom a new entry of the Event names to start with: from the Selected
-// person (startingFrom). Those in `citing` are left out.
+// The start people of a new entry of the Event, from the Selected person
+// (startingFrom). The people in `citing` are left out.
 export function startingPeople(
   event: EntryEvent | null,
   selectedId: number | null,
@@ -130,11 +131,12 @@ export function startingPeople(
   );
 }
 
-// Whom the entry names once its Event is chosen anew (ADR-0033): one
-// named in a Role of the new Event keeps it. With no Roles, everyone keeps
-// their place, in none. One named in none gets a Role where it fits: the
-// only one named as a baptism's child, with their parents in the tree;
-// in a marriage, as groom or bride by their sex, where that's free.
+// The people of the entry after a new Event choice (ADR-0033). A person with a
+// Role of the new Event keeps it. With no Roles, everyone keeps their place
+// with no Role. A person with no Role gets a fitting Role. In a baptism, the
+// only named person becomes the child, with their parents from the tree. In a
+// marriage, the person becomes groom or bride by their sex, when that Role is
+// free.
 export function withEvent(
   named: InEntry[],
   event: EntryEvent,
@@ -160,10 +162,10 @@ export function withEvent(
   });
 }
 
-// A parent's row in a baptism's Entry pane (ADR-0026): the child's father or
-// mother in the tree, and whether the entry names them. A parent the
-// entry names who isn't the tree's shows too, named. `personId` null when
-// the tree has none, to make one.
+// The row of a parent in the Entry pane of a baptism (ADR-0026). It has the
+// father or mother of the child in the tree, and tells if the entry names them.
+// A named parent that is not the parent in the tree also shows. `personId` is
+// null when the tree has no parent, so a person can make one.
 export interface ParentRow {
   role: 'FATH' | 'MOTH';
   personId: number | null;
@@ -181,9 +183,9 @@ export function parentRows(named: InEntry[], ix: FamilyIndices): ParentRow[] {
   });
 }
 
-// The entry's people once the child is the one named: the parents named
-// before give way to the child's in the tree. A new child, with none in
-// the tree, keeps them.
+// The people of the entry after a new child choice. The parents of the child in
+// the tree replace the earlier parents. A new child with no parents in the tree
+// keeps the earlier parents.
 export function withChild(
   named: InEntry[],
   childId: number,

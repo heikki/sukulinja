@@ -146,7 +146,7 @@ test("puts a reference its archive's books lack under that archive, after the li
   ]);
 });
 
-// What an imported Church-book reference cites.
+// The citation of an imported Church-book reference.
 const CITED = {
   parish: 'Juva',
   kind: 'rippi' as const,

@@ -14,21 +14,23 @@ import type {
 
 import type { Readable } from './selected';
 
-// Where a batch searches: an Image of a Volume.
+// The location of a batch search: an Image of a Volume.
 export interface ImageAt {
   volumeId: string;
   image: number;
 }
 
-// What a search took.
+// The cost of a search.
 export type Took = VisionTook;
 
-// Vision Match of every estimate on an Image (ADR-0029), in one question
-// for the Image and one for each Image around it while some aren't found,
-// or of every estimate in a Volume (ADR-0032): its page survey first, then
-// each Image's. How long it has been at it and at what, then each one's
-// try and what it took, or the refusal; of a Volume, what its survey
-// read. A survey runs alone too, to try it.
+// Vision Match of every estimate on an Image (ADR-0029). It asks one question
+// for the Image, and one for each Image around it while some estimates are not
+// found. Or it is Vision Match of every estimate in a Volume (ADR-0032): its
+// page survey first, then each Image.
+//
+// The state has the time and the current step, then the try and cost of each
+// estimate, or the refusal. For a Volume, it also has the reading of its
+// survey. A survey can also run alone, as a test.
 export type VisionBatch =
   | { searching: ClaudeModel; since: number; of: number; step: string | null }
   | {
@@ -40,8 +42,8 @@ export type VisionBatch =
       survey: Surveyed | null;
     };
 
-// What a page survey read: on how many Images, whether they all agree,
-// and whether every reading was kept from before, none read now.
+// The result of a page survey: the number of Images, if they all agree, and if
+// every reading was kept from before, with no new reading.
 export type Surveyed = Pick<VisionSurvey, 'pinned' | 'settled'> & {
   readBefore: boolean;
 };
@@ -50,18 +52,18 @@ function surveyedOf({ pinned, settled, readings, cached }: VisionSurvey) {
   return { pinned, settled, readBefore: readings > 0 && cached === readings };
 }
 
-// What a page survey took.
+// The cost of a page survey.
 function tookOf({ model, readings, cached, dollars, seconds }: VisionSurvey) {
   return { model, readings, cached, dollars, seconds };
 }
 
-// What a batch asks of the server.
+// The calls of a batch to the server.
 export type BatchAsks = Pick<
   DatasetApi,
   'findAllOnImage' | 'surveyPages' | 'locateVolume' | 'discard'
 >;
 
-// The tries an Image's search gave, by the rows asked.
+// The tries from the search of an Image, by the requested rows.
 function triesOf(rows: VolumeCitation[], tries: VisionTry[]) {
   const byId = new Map(tries.map((t) => [t.links.citationId, t]));
   return rows.flatMap((row) => {
@@ -70,23 +72,23 @@ function triesOf(rows: VolumeCitation[], tries: VisionTry[]) {
   });
 }
 
-// An Image's, or a whole Volume's (image null).
+// The batch of an Image, or of a whole Volume (image null).
 interface Scope {
   volumeId: string;
   image: number | null;
 }
 
-// What the Scan viewer shows that a batch reads.
+// The data of the Scan viewer that a batch reads.
 interface Shown {
   volume: Readable<{ id: string; label: string } | null>;
   image: Readable<number>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
 }
 
-// Runs Vision Match over the estimates on the Image shown, or in its
-// Volume, saying how it goes; `settled` is told once it's done, and after
-// a Volume's survey, for the citations to reload. What it says is kept
-// for its Image, or Volume, while that's shown, until `forget`.
+// Runs Vision Match over the estimates on the shown Image, or in its Volume,
+// and gives its progress. `settled` gets a call at the end and after the survey
+// of a Volume, so the citations reload. The state keeps the result for its
+// Image or Volume while that shows, until `forget`.
 export function visionBatching(
   { volume, image, citations }: Shown,
   { findAllOnImage, surveyPages, locateVolume, discard }: BatchAsks,
@@ -116,8 +118,8 @@ export function visionBatching(
     return Array.isArray(rows) ? estimatesByImage(rows) : [];
   });
 
-  // The refusal a failed ask gives, in the app's words; anything else
-  // thrown is a bug, and is thrown on once the batch is let go.
+  // The refusal of a failed request, in the words of the app. Any other error
+  // is a bug. The state throws it again after it releases the batch.
   function refusalOf(err: unknown) {
     if (err instanceof ApiError) return err.message;
     kept.set(null);
@@ -158,10 +160,10 @@ export function visionBatching(
     await settled();
   }
 
-  // Every estimate in the Volume shown, located on the server (ADR-0032):
-  // its page survey where none of its pages are known yet, then each
-  // Image's estimates in turn. The citations are reloaded after the
-  // survey, and once it's done, for its tries to be told by them.
+  // Locates every estimate in the shown Volume on the server (ADR-0032). The
+  // page survey comes first when no page is known. Then the estimates of each
+  // Image follow in turn. The citations reload after the survey and at the end,
+  // so they show the tries.
   async function runVolume(model: ClaudeModel) {
     const v = volume.get();
     if (v === null || searching()) return;
@@ -212,8 +214,8 @@ export function visionBatching(
     });
   }
 
-  // The Volume shown's page survey alone, to try it (ADR-0032): read
-  // anew each time.
+  // The page survey of the shown Volume alone, as a test (ADR-0032). It reads
+  // again each time.
   async function runSurvey(model: ClaudeModel) {
     const v = volume.get();
     if (v === null || searching()) return;
@@ -244,8 +246,8 @@ export function visionBatching(
     await settled();
   }
 
-  // Takes back every Match the batch shown found, as a Discard of each
-  // does, and closes it.
+  // Removes every Match of the shown batch, as a Discard of each does, and
+  // closes the batch.
   async function undo() {
     const k = kept.get();
     if (k === null || 'searching' in k.status) return;
@@ -283,7 +285,7 @@ export function visionBatching(
   };
 }
 
-// Where a try's Match is, or null for none.
+// The location of the Match of a try, or null.
 export function matchAt(tried: VisionTry): ImageAt | null {
   if (tried.missed !== null || !('links' in tried.links)) return null;
   const match = tried.links.links.find((l) => l.certainty === 'match');
@@ -292,8 +294,8 @@ export function matchAt(tried: VisionTry): ImageAt | null {
     : { volumeId: match.volumeId, image: match.image };
 }
 
-// The records a finished batch found, by their recordKey, for their Boxes to
-// show while it's told.
+// The found records of a finished batch, by their recordKey. Their Boxes show
+// while the result shows.
 export function foundKeys(batch: VisionBatch | null) {
   if (batch === null || 'searching' in batch) return new Set<string>();
   return new Set(
@@ -303,7 +305,8 @@ export function foundKeys(batch: VisionBatch | null) {
   );
 }
 
-// What a batch didn't find, with why, by the Image each was estimated on.
+// The records that a batch did not find, with the reasons, by the Image of
+// their Estimate.
 export function missedOf(
   tries: Array<{ row: VolumeCitation; tried: VisionTry }>
 ) {

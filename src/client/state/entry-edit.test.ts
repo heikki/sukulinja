@@ -1,7 +1,7 @@
-// Editing an Entry from its Box in the Scan viewer (ADR-0026): its people,
-// what it says and its Box changed at once in the Entry pane it was made in, and
-// the whole Entry deleted. Over the app's own server, so what's checked is
-// the Entry as it is after.
+// Tests the edit of an Entry from its Box in the Scan viewer (ADR-0026). The
+// Entry pane changes its people, its fields and its Box in one save. The tests
+// also delete the whole Entry. The tests use the server of the app, so they
+// check the Entry after the action.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -18,7 +18,7 @@ import {
 
 import { openAppState } from './';
 
-// Juva's baptisms, under an id like Astia's own.
+// The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
@@ -44,7 +44,7 @@ beforeEach(async () => {
     GEDCOM,
     juvaAstia(undefined, { [VOLUME]: VOLUMES['juva-3'] }),
     {
-      // The mother's own baptism, as MyHeritage gave it.
+      // The own baptism of the mother, as MyHeritage gave it.
       seed({ db }) {
         const { page, text } = baptismCitation(9001, '3. Maalis 1765', 'Maria');
         db.run(
@@ -58,7 +58,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -73,7 +73,7 @@ async function until(done: () => boolean) {
   }
 }
 
-// The Entry's Citations, as the Volume's citations list them now.
+// The Citations of the Entry, as the citations of the Volume list them now.
 async function entryNow(entryId: number) {
   const rows = await api!.volumeCitations({ volumeId: VOLUME });
   return rows
@@ -87,8 +87,8 @@ async function entryNow(entryId: number) {
     }));
 }
 
-// The child selected, open on their Citation of an Entry on Image 12,
-// which names their mother too.
+// The child is selected and open on their Citation of an Entry on Image 12. The
+// Entry also names their mother.
 async function viewing() {
   const made = await api!.citeEntry({
     at: {
@@ -220,7 +220,7 @@ test('an edit refused changes nothing', async () => {
   expect(await viewer.save().catch((err: unknown) => err)).toMatchObject({
     message: 'Name someone in the entry.'
   });
-  // Someone with a Citation of another entry on the Image.
+  // A person with a Citation of another entry on the Image.
   await api!.citeEntry({
     at: {
       volumeId: VOLUME,
@@ -251,7 +251,7 @@ test('deleting the Box of an Entry with others in it deletes the Entry', async (
   const { viewer, entryId } = await viewing();
   viewer.discard();
   await viewer.confirmDiscard();
-  // No one cites the Volume now.
+  // Now no one cites the Volume.
   expect(
     served!
       .db()
@@ -263,8 +263,8 @@ test('deleting the Box of an Entry with others in it deletes the Entry', async (
 
 test("whom the edited Entry can't name: those named, and those with another Citation linking its Image", async () => {
   const { viewer, child } = await viewing();
-  // The mother's own baptism marked on the Image too, at another Box, as
-  // confirming a Match there does.
+  // The own baptism of the mother is also marked on the Image, at another Box,
+  // as a confirm of a Match does.
   const [own] = (await api!.person({ personId: 2 })).citations;
   const { link } = child;
   if (link.precision !== 'entry') throw new Error('The Entry has a Box.');
@@ -278,8 +278,8 @@ test("whom the edited Entry can't name: those named, and those with another Cita
   expect([...viewer.entryForm.notNamable.get()].sort((a, b) => a - b)).toEqual([
     1, 2
   ]);
-  // Taken out, she's still refused for her other Citation; someone else
-  // taken out isn't.
+  // After her removal, the app still refuses her for her other Citation. It
+  // does not refuse another removed person.
   viewer.entryForm.setInEntry({ personId: 3, role: 'FATH' });
   viewer.entryForm.drop(2);
   viewer.entryForm.drop(3);
@@ -355,11 +355,12 @@ test("the Entry pane lists what the Entry's dates would do, and Save does those 
     date: '1 FEB 1790',
     lifeDate: '30 JAN 1790',
     place: 'Esimerkkilä 2',
-    // The Image's page is only counted, so the pane didn't offer it.
+    // The page of the Image is only counted, so the pane did not offer it.
     page: null
   });
 
-  // Opened again: the Birth agrees now, the Christening is still to add.
+  // The pane opens again. Now the Birth agrees, and the Christening still needs
+  // an add.
   viewer.editEntry();
   expect(viewer.pending.get()).toMatchObject({
     cite: { fields: { lifeDate: '30.1.1790', date: '1.2.1790' } },
@@ -385,7 +386,7 @@ test('someone new named in the Entry pane is made with the Entry, and only then'
   const form = viewer.entryForm;
   const id = form.nameNew({ given: 'Antti', surname: 'Malli', sex: 'U' });
   form.setInEntry({ personId: id, role: 'FATH' });
-  // One named and taken out again is left out.
+  // A person that is named and then removed again is left out.
   form.nameNew({ given: 'Ei', surname: 'Ketään', sex: 'U' });
   expect((await api!.persons()).length).toBe(4);
   await viewer.save();
@@ -408,7 +409,8 @@ test('a save after the tree changed under its lines is refused, those shown bein
   viewer.editEntry();
   viewer.entryForm.setField('lifeDate', '1.2.1790');
   await until(() => viewer.entryForm.offers.get().length > 0);
-  // Meanwhile the tree changes: the mother's own baptism retyped.
+  // During this time, the tree changes: a person types the own baptism of the
+  // mother again.
   const own = (await api!.person({ personId: 2 })).citations.find(
     (c) => c.entryId === null
   );
@@ -420,12 +422,12 @@ test('a save after the tree changed under its lines is refused, those shown bein
     { personId: 1, text: 'Kaste 1.2.1790' },
     { personId: 2, text: 'Kaste 1.2.1790' }
   ]);
-  // Listed again, the next save is as they say.
+  // After a new list, the next save follows it.
   await viewer.save();
   expect(viewer.pending.get()).toBeNull();
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('entry-edit')).toEqual([]);
 });

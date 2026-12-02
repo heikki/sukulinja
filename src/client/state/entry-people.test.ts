@@ -26,8 +26,8 @@ function person(id: number, sex: string): PersonRow {
   };
 }
 
-// Matti (1) is the child of Juho (2) and Liisa (3); Anna (4) has no
-// parents in the tree.
+// Matti (1) is the child of Juho (2) and Liisa (3). Anna (4) has no parents in
+// the tree.
 const BORN: FamilyRow = { id: 1, husband_id: 2, wife_id: 3, child_ids: [1] };
 const IX = {
   persons: new Map(
@@ -49,7 +49,8 @@ test('a new baptism names the Selected person its child and their parents', () =
     { personId: 2, role: 'FATH' },
     { personId: 3, role: 'MOTH' }
   ]);
-  // Those citing the Image already are left out; no parents, none named.
+  // People that already cite the Image are left out. With no parents, no parent
+  // is named.
   expect(startingPeople(BAPTISMS, 1, IX, new Set([2]))).toEqual([
     { personId: 1, role: 'CHIL' },
     { personId: 3, role: 'MOTH' }
@@ -73,13 +74,14 @@ test('a new marriage names them groom or bride, another Book with no Role', () =
 });
 
 test('choosing another kind of entry keeps whom it fits, in their Role', () => {
-  // A household line's person becomes a baptism's child, with their parents.
+  // The person of a household line becomes the child of a baptism, with their
+  // parents.
   expect(withEvent([{ personId: 1, role: null }], 'CHR', IX)).toEqual([
     { personId: 1, role: 'CHIL' },
     { personId: 2, role: 'FATH' },
     { personId: 3, role: 'MOTH' }
   ]);
-  // A marriage's: groom or bride by their sex.
+  // In a marriage, the person becomes groom or bride by their sex.
   expect(withEvent([{ personId: 4, role: null }], 'MARR', IX)).toEqual([
     { personId: 4, role: 'WIFE' }
   ]);
@@ -97,7 +99,7 @@ test('choosing another kind of entry keeps whom it fits, in their Role', () => {
     { personId: 1, role: null },
     { personId: 2, role: null }
   ]);
-  // A Role the new kind hasn't is let go; one it has stays.
+  // A Role that the new kind does not have goes. A Role that it has stays.
   expect(
     withEvent(
       [
@@ -140,7 +142,8 @@ test("a placed reference names everyone citing its record, the tree's child and 
     { personId: 3, role: 'MOTH' },
     { personId: 4, role: null }
   ]);
-  // The child alone brings their parents, but not one citing the Image.
+  // The child alone brings their parents, but not a parent that cites the
+  // Image.
   expect(placingPeople(BAPTISMS, [1], IX, new Set([2]))).toEqual([
     { personId: 1, role: 'CHIL' },
     { personId: 3, role: 'MOTH' }

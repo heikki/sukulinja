@@ -7,22 +7,22 @@ import type {
   UnlinkedResolution
 } from '@/common/types';
 
-// A church-book source's Link, in brief: how sure it is, in the Scan
-// viewer's words, or why there's none. Opening the
-// source shows `link` in the Scan viewer, if there is one; without one,
-// `browse` is set when its parish's Volumes can be looked through for it.
-// `unlinked` says why it has no Link, once that's known.
+// The short form of the Link of a church-book source: its certainty in the
+// words of the Scan viewer, or the reason for no Link. An open of the source
+// shows `link` in the Scan viewer, if any. Without a Link, `browse` is set when
+// a search through the Volumes of its parish is possible. `unlinked` gives the
+// reason for no Link, after it is known.
 export interface LinkStatus {
-  // Null for a Link placed by hand, which says nothing.
+  // Null for a Link placed by hand, which has no label.
   label: string | null;
   link: Link | null;
   browse: UnlinkedResolution | null;
   unlinked: Unlinked | null;
 }
 
-// Links arrive after the panel renders; until then the status is pending. A
-// Split reference opens on its first candidate; if that's an Estimate of
-// the Volume alone, the label counts the other candidates (+2).
+// Links come after the panel renders. Until then, the status is pending. A
+// Split reference opens on its first candidate. When that candidate is an
+// Estimate of only the Volume, the label counts the other candidates (+2).
 export function linkStatus(
   resolution: LinkResolution | undefined,
   pending: boolean
@@ -57,16 +57,16 @@ export function linkStatus(
   };
 }
 
-// A source as the panel lists it: a church book's with its link status,
-// any other's with none.
+// A source as the panel lists it. A church book has its link status, and any
+// other source has none.
 export interface Source {
   citation: CitationRow;
   status: LinkStatus | null;
 }
 
-// Sources under one heading: an archive's, the church books' with no
-// archive, or the others'. `linked` when some link a Volume. Named only
-// when there's a church book among them.
+// The sources under one heading: of an archive, of church books with no
+// archive, or the others. `linked` is true when some of them link a Volume. The
+// group has a name only when it has a church book.
 export interface SourceGroup {
   label: string | null;
   sources: Source[];
@@ -79,16 +79,17 @@ function firstLink(resolution: LinkResolution | undefined) {
     : null;
 }
 
-// The archive an Unlinked reference's parish books were looked through in.
+// The archive of the parish books of an Unlinked reference, after the search
+// through them.
 function unlinkedArchive(resolution: LinkResolution | undefined) {
   return resolution !== undefined && 'unlinked' in resolution
     ? (resolution.archive ?? null)
     : null;
 }
 
-// The heading a source goes under: the archive of the Volume it links (a
-// Split reference's first) or whose books it wasn't found in, else the
-// church books' or the others'.
+// The heading of a source. It is the archive of its linked Volume (the first
+// for a Split reference), or the archive where the search did not find it. Else
+// it is the church books or the others.
 function headingFor(c: CitationRow, links: Map<number, LinkResolution>) {
   if (!c.churchBook) return { label: 'Other', link: null };
   const resolution = links.get(c.id);
@@ -97,10 +98,10 @@ function headingFor(c: CitationRow, links: Map<number, LinkResolution>) {
   return { label: archive ?? 'Church books', link };
 }
 
-// The sources by archive, in the order the server sends them (church books
-// by year, the others last); a Volume's references together, by page, and
-// those an archive's books lack after them. `pending` while the Links
-// still stream.
+// The sources by archive, in the order of the server (church books by year, the
+// others last). The references of a Volume are together, by page. The
+// references that the books of an archive do not have come after them.
+// `pending` is true while the Links still stream.
 export function groupSources(
   citations: CitationRow[],
   links: Map<number, LinkResolution>,

@@ -11,51 +11,53 @@ import type {
 import { groupSources } from './sources';
 import type { SourceGroup } from './sources';
 
-// A signal as its readers see it; only the store's verbs change it.
+// A signal as its readers see it. Only the verbs of the store change it.
 export interface Readable<T> {
   get: () => T;
 }
 
-// The Selected person: who they are, their details, and the Links of their
-// church-book references, shown together once they're all in.
+// The Selected person: their id, their details, and the Links of their
+// church-book references. All show together after all of them come.
 export interface Selected {
   id: Readable<number | null>;
-  // The last person's stay until the new person's arrive with their Links,
-  // or `grace` has passed, so the panel changes once rather than as each
-  // Link streams in.
+  // The details of the last person stay until the details of the new person
+  // come with their Links, or until `grace` ends. So the panel changes one
+  // time, not with each Link in the stream.
   details: Readable<PersonDetails | null>;
-  // The app's words when the details couldn't load.
+  // The words of the app when the load of the details failed.
   error: Readable<string | null>;
   // By citation id.
   links: Readable<Map<number, LinkResolution>>;
-  // The Links are still coming in.
+  // True while the Links still come.
   pending: Readable<boolean>;
-  // The details' sources in the panel's order, each with its link status.
+  // The sources of the details in the order of the panel, each with its link
+  // status.
   sources: Readable<SourceGroup[]>;
-  // Resolves once their details and Links are in, or the next selection
-  // takes over; for the person selected already, once theirs are.
+  // Resolves after their details and Links come, or when the next selection
+  // replaces it. For the current Selected person, it resolves after their data
+  // comes.
   select: (id: number) => Promise<void>;
-  // Saves a Conversion, throwing ApiError if it's refused; the reference's
-  // Links, resolved again.
+  // Saves a Conversion and gives the new Links of the reference. It throws
+  // ApiError for a refusal.
   convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
-  // Takes back a reference's Box, as `convert` saves one.
+  // Removes the Box of a reference, as the reverse of `convert`.
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
-  // Deletes one of their Citations, throwing ApiError if it's refused;
-  // their details are read again.
+  // Deletes one of their Citations and reads their details again. It throws
+  // ApiError for a refusal.
   uncite: (citationId: number) => Promise<void>;
-  // Puts what one of their Citations says, throwing ApiError if it's
-  // refused; their details are read again.
+  // Writes the text of one of their Citations and reads their details again. It
+  // throws ApiError for a refusal.
   retext: (citationId: number, text: string | null) => Promise<void>;
-  // The Links resolved again, as after switching a re-scanned Volume to
-  // its new filming; resolves once they're in.
+  // Resolves the Links again, as after the switch of a Volume to its new
+  // filming. It resolves after the Links come.
   relink: () => Promise<void>;
-  // Their details and Links read again, as after a Citation of theirs is
-  // made or deleted; the ones shown stay until the new ones are in.
+  // Reads their details and Links again, as after a new or deleted Citation.
+  // The shown data stays until the new data comes.
   refresh: () => Promise<void>;
 }
 
-// Long enough for Links the server has resolved before; ones it must ask
-// Astia for come in together after.
+// The grace time. It is long enough for Links that the server resolved before.
+// Links that need a request to Astia come together after it.
 const GRACE_MS = 250;
 
 export function openSelected(
@@ -74,8 +76,8 @@ export function openSelected(
       : groupSources(d.citations, links.get(), pending.get());
   });
 
-  // The details asked for, and the Links streaming; each ask aborts the
-  // last.
+  // The request of the details, and the stream of the Links. Each new request
+  // aborts the last.
   let detailsAbort: AbortController | null = null;
   let linksAbort: AbortController | null = null;
 
@@ -84,11 +86,12 @@ export function openSelected(
     links.set(new Map(links.get()).set(citationId, resolution));
   }
 
-  // One stream at a time. Its Links are gathered and shown all at once,
-  // once the stream ends, so a source doesn't change its name or move
-  // under another archive as each comes in. With `arrived`, the new
-  // person's details, those gathered by `grace` are shown with them, the
-  // rest pending; without, the Links known stay until the new ones are in.
+  // One stream at a time. The state gathers its Links and shows all of them at
+  // the end of the stream. So a source does not change its name or move under
+  // another archive with each Link. With `arrived`, the details of the new
+  // person, the Links that came before `grace` show with the details, and the
+  // others are pending. Without it, the known Links stay until the new Links
+  // come.
   async function loadLinks(person: number, arrived: PersonDetails | null) {
     linksAbort?.abort();
     const abort = new AbortController();
@@ -114,7 +117,8 @@ export function openSelected(
         gathered.set(citationId, resolution);
       }
     } catch (err) {
-      // Unresolved references show as unavailable once pending clears.
+      // Unresolved references show as unavailable after the pending state
+      // clears.
       if (!abort.signal.aborted && !(err instanceof ApiError)) throw err;
     } finally {
       clearTimeout(timer);
@@ -126,7 +130,7 @@ export function openSelected(
     }
   }
 
-  // The selection's details and Links coming in.
+  // The details and Links of the selection, while they come.
   let loading: Promise<void> = Promise.resolve();
 
   async function select(next: number) {
@@ -155,10 +159,10 @@ export function openSelected(
     if (arrived !== null) await loadLinks(next, arrived);
   }
 
-  // A Page pin can move the person's other references in the Volume too,
-  // and a Record pin taken back theirs citing the record, so their Links
-  // reload; a Conversion converts the reference to a Citation of
-  // its Image (ADR-0016), so their details do too.
+  // A Page pin can also move the other references of the person in the Volume.
+  // A removed Record pin can move their references that cite the record. So
+  // their Links reload. A Conversion changes the reference to a Citation of its
+  // Image (ADR-0016), so their details also reload.
   async function settled(saving: Promise<CitationLinks>) {
     const resolved = await saving;
     setLinks(resolved);

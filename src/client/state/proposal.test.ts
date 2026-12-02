@@ -1,7 +1,7 @@
-// The assistant's Proposal, over the app's own server: what Claude
-// proposes is listed and written only when applied, through the app's own
-// operations, each Change saying it was made via the assistant; an item
-// the app refuses says why, and the rest go on.
+// Tests the Proposal of the assistant over the server of the app. The app lists
+// the proposals of Claude and writes them only at the apply, through the
+// operations of the app. Each Change records that it came via the assistant. A
+// refused item gives its reason, and the others continue.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -14,8 +14,8 @@ import { memoryAstia } from '@/server/citations/testing';
 
 import { openAssistant } from './assistant';
 
-// Made-up people: Matti (1, 1801–1860), who lived in Kylä in 1840 and has
-// a source for it not yet linked to it.
+// Made-up people: Matti (1, 1801–1860) lived in Kylä in 1840. He has a source
+// for it that is not linked to it yet.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Mati /Esimerkki/',
@@ -33,7 +33,7 @@ const GEDCOM = [
   ''
 ].join('\n');
 
-// Claude, answering in turn; what it's given each time is kept.
+// Claude gives its answers in turn. The fake keeps each request.
 const script: ModelAnswer[] = [];
 const given: string[] = [];
 async function model(...[request]: Parameters<Model>) {
@@ -51,7 +51,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -105,7 +105,8 @@ test('proposes, then writes only what is ticked and applied', async () => {
     onChart: []
   });
 
-  // The one naming no Fact of his isn't proposed; Claude is told why.
+  // The item that names no Fact of Matti is not proposed. Claude gets the
+  // reason.
   expect(assistant.proposal.get().map((p) => [p.id, p.label])).toEqual([
     [
       1,
@@ -115,7 +116,7 @@ test('proposes, then writes only what is ticked and applied', async () => {
     [3, 'Remind on Mati Esimerkki: Tarkista kuolinpäivä.']
   ]);
   expect(given[1]).toContain('They have no such fact.');
-  // Nothing is written yet.
+  // The app wrote nothing yet.
   expect((await api!.person({ personId: 1 })).name).toBe('Mati Esimerkki');
   expect(await api!.changes()).toEqual([]);
 
@@ -136,7 +137,7 @@ test('proposes, then writes only what is ticked and applied', async () => {
     ['support', 'assistant']
   ]);
 
-  // Claude hears what was applied with the next question.
+  // Claude gets the applied items with the next question.
   script.push(answer([{ type: 'text', text: 'Hyvä.' }], 'end_turn'));
   await assistant.ask('Kiitos', { personId: 1, onChart: [] });
   expect(given[2]).toContain('#1 applied; #2 applied');
@@ -260,7 +261,7 @@ test('a batch adds residences, each supported by its source', async () => {
   for (const f of added) expect(supports).toContain(f.id);
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('proposal')).toEqual([]);
 });

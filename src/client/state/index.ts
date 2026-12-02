@@ -1,5 +1,5 @@
-// A dataset's app state: one store per concern, built over its Dataset API
-// and provided to the screens by the app (ADR-0012).
+// The app state of a dataset: one store for each concern, built over its
+// Dataset API. The app gives it to the screens (ADR-0012).
 
 import { createContext } from '@lit/context';
 
@@ -53,36 +53,36 @@ export type {
   Viewer
 } from './viewer';
 
-// What's asked outside any dataset, provided by the app on every page,
-// the chooser too: the install-wide screens (Settings) consume it rather
-// than a dataset's state.
+// The calls outside a dataset. The app gives them on every page, also on the
+// chooser. The install-wide screens (Settings) use them, not the state of a
+// dataset.
 export const appApi = createContext<AppApi>(Symbol('app-api'));
 
 export interface AppState {
   api: DatasetApi;
-  // What's asked outside any dataset, shared by them all: the parishes,
-  // the church books, Storage and the assistant's key.
+  // The calls outside a dataset, which all datasets share: the parishes, the
+  // church books, Storage and the key of the assistant.
   app: AppApi;
   selected: Selected;
-  // What the Scan viewer shows; it depends on `selected`, not the other
-  // way round.
+  // The view of the Scan viewer. It depends on `selected`, but `selected` does
+  // not depend on it.
   viewer: Viewer;
-  // The Photo the Photo viewer shows. Only one viewer is open at a time.
+  // The Photo in the Photo viewer. Only one viewer is open at a time.
   photoViewer: PhotoViewer;
   // Every Photo, as the Photos view lists them.
   photos: Photos;
-  // The Volumes tab's view, and what its rows do.
+  // The view of the Volumes tab, and the actions of its rows.
   volumes: Volumes;
-  // The people, Root, and selecting someone: it moves `selected`, then
-  // the viewer.
+  // The people, Root, and the selection of a person. A selection moves
+  // `selected`, then the viewer.
   chart: Chart;
-  // The dataset's Reminders.
+  // The Reminders of the dataset.
   reminders: Reminders;
-  // What was done in the app to the dataset.
+  // The actions in the app on the dataset.
   changes: Changes;
-  // Adding, changing and deleting the Selected person's Facts.
+  // Adds, changes and deletes the Facts of the Selected person.
   facts: Facts;
-  // Adding people to the tree as someone's relatives, and changing them.
+  // Adds people to the tree as relatives of a person, and changes them.
   personEdits: PersonEdits;
   // The conversation with the assistant.
   assistant: Assistant;
@@ -95,14 +95,14 @@ export function openAppState(
   const selected = openSelected(api);
   const photos = openPhotos(api);
   const photoViewer = openPhotoViewer(api, selected, photos, {
-    // A Tag may be the crop of someone's portrait.
+    // A Tag can be the crop of a portrait.
     tagged: () => {
       void chart.reloadPeople();
     }
   });
   const viewer = openViewer(api, selected, {
     opening: photoViewer.close,
-    // An Entry saved may make people and Facts.
+    // A saved Entry can make people and Facts.
     treeChanged: () => {
       void chart.relinked();
     },
@@ -110,7 +110,7 @@ export function openAppState(
   });
   const chart = openChart(api, selected, viewer, photoViewer);
   const facts = openFacts(api, selected, {
-    // A birth or death gives a card its years.
+    // A birth or death gives the years on a card.
     saved: () => {
       void chart.reloadPeople();
     }
@@ -129,14 +129,14 @@ export function openAppState(
     changes: openChanges(api),
     facts,
     personEdits: openPersonEdits(api, chart, selected),
-    // A Proposal applied may have changed anyone, their families, and
-    // the Reminders.
+    // An applied Proposal can change any person, their families, and the
+    // Reminders.
     assistant: openAssistant(api, {
       applied: () => {
         void Promise.all([chart.relinked(), selected.refresh()]);
         reminders.reload();
       },
-      // As a list goes to what it names.
+      // As a list goes to its target.
       show: (on) => {
         if (on.kind === 'citation') {
           chart.toCitation(on.personId, on.citationId);

@@ -6,14 +6,14 @@ import type { Change } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// The dataset's Changes. The app writes them as things are done, so they're
-// asked for anew each time something shows them.
+// The Changes of the dataset. The app writes them with each action, so the
+// state asks for them again each time a view shows them.
 export interface Changes {
-  // Every Change, newest first; null until they arrive.
+  // Every Change, newest first. It is null until they come.
   all: Readable<Change[] | null | 'failed'>;
-  // Asks for them again, keeping the last ones until they come.
+  // Asks for them again, and keeps the last ones until the new ones come.
   load: () => void;
-  // Forgets every Change; throws an ApiError when the app can't.
+  // Removes every Change. It throws an ApiError when the app fails.
   clear: () => Promise<void>;
 }
 

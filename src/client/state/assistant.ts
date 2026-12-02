@@ -13,56 +13,56 @@ import type {
 
 import type { Readable } from './selected';
 
-// One exchange: what was asked, what the assistant answered so far, what
-// it read for it, where it moved the view, and how it ended (null while it
-// runs).
+// One exchange: the question, the answer of the assistant so far, its reads for
+// it, its view moves, and its end (null while it runs).
 export interface Exchange {
   question: string;
   answer: string;
   reading: string[];
   shown: string[];
   ended: AssistantTurnEnd | null;
-  // Why it failed, if it did.
+  // The reason for a failure, if any.
   failed: string | null;
 }
 
-// An item of the Proposal as the tab shows it: ticked to be applied, and
-// what became of it: waiting, applied, refused with why, or taken back by
-// the assistant; and the exchange whose answer proposed it, by its place.
+// An item of the Proposal as the tab shows it. It has its tick for the apply,
+// and its state: waiting, applied, refused with its reason, or withdrawn by the
+// assistant. It also has the position of the exchange that proposed it.
 export interface ProposedItem extends ProposalItem {
   exchange: number;
   ticked: boolean;
   state: 'open' | 'applied' | 'withdrawn' | { refused: string };
 }
 
-// The conversation with the assistant in this window: kept only here and
-// in the app's memory, and gone with a new conversation or the window.
+// The conversation with the assistant in this window. Only this window and the
+// memory of the app keep it. It goes with a new conversation or with the
+// window.
 export interface Assistant {
   exchanges: Readable<Exchange[]>;
-  // Whether a question is being answered.
+  // True while the assistant answers a question.
   busy: Readable<boolean>;
-  // What the conversation has spent; null before anything is asked.
+  // The spend of the conversation. It is null before the first question.
   spend: Readable<Spend | null>;
-  // What it has proposed, in order.
+  // Its proposed items, in order.
   proposal: Readable<ProposedItem[]>;
-  // Whether the ticked items are being applied.
+  // True while the app applies the ticked items.
   applying: Readable<boolean>;
-  // Why applying failed as a whole, or where the dataset was copied before
-  // a large Proposal; null for neither.
+  // The reason that the whole apply failed, or the path of the copy of the
+  // dataset before a large Proposal. It is null for neither.
   applyNote: Readable<{ failed: string } | { backup: string } | null>;
-  // Asks, with the person on screen and everyone the chart draws, of the
-  // model chosen, for answers in the style chosen (by default Haiku,
-  // terse).
+  // Asks a question with the person on screen and all people on the chart. It
+  // uses the chosen model and answer style (by default Haiku, short).
   ask: (
     text: string,
     seen: { personId: number | null; onChart: number[] },
     choice?: AssistantChoice
   ) => Promise<void>;
-  // Ticks an item to be applied, or not.
+  // Sets or clears the tick of an item for the apply.
   tick: (id: number, ticked: boolean) => void;
-  // Applies the ticked items still waiting. Each that's refused says why.
+  // Applies the ticked items that still wait. Each refused item gives its
+  // reason.
   apply: () => Promise<void>;
-  // Stops the question being answered.
+  // Stops the answer to the current question.
   stop: () => void;
   // Forgets the conversation and starts a new one.
   restart: () => Promise<void>;
@@ -74,9 +74,10 @@ export function openAssistant(
     applied: shown = () => undefined,
     show = () => undefined
   }: {
-    // After a Proposal applied something, to show the tree as it now is.
+    // Runs after an apply of a Proposal changed something, to show the new
+    // tree.
     applied?: () => void;
-    // Moves the view where the assistant shows.
+    // Moves the view to the target of the assistant.
     show?: (on: ShowOn) => void;
   } = {}
 ): Assistant {
@@ -91,7 +92,7 @@ export function openAssistant(
   let conversation: string | null = null;
   let abort: AbortController | null = null;
 
-  // The exchange being answered, as `change` leaves it.
+  // The current exchange, after `change`.
   function update(change: (e: Exchange) => Exchange) {
     const all = exchanges.get();
     const last = all.at(-1);

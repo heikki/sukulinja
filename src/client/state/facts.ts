@@ -6,14 +6,15 @@ import type { FactFields, NewFact } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable, Selected } from './selected';
 
-// Adding, changing and deleting the Selected person's Facts. Each throws
-// ApiError if it's refused; once saved, the person's details are read
-// again, and the chart's people, whose years a birth or death gives.
+// Adds, changes and deletes the Facts of the Selected person. Each action
+// throws ApiError for a refusal. After a save, the state reads the details of
+// the person again, and also the people of the chart, because a birth or death
+// gives their years.
 export interface Facts {
-  // The places the dataset's Facts name, the most named first, for the
-  // form to suggest; empty until they arrive.
+  // The places in the Facts of the dataset, with the most named first, for
+  // suggestions in the form. It is empty until they come.
   places: Readable<string[]>;
-  // Asks for them, as a form opens.
+  // Asks for them when a form opens.
   loadPlaces: () => void;
   add: (fact: NewFact) => Promise<void>;
   edit: (factId: number, fields: FactFields) => Promise<void>;
@@ -33,7 +34,7 @@ export function openFacts(
     if (all !== undefined && all !== null) places.set(all);
   }
 
-  // The Selected person, whose Facts the panel shows.
+  // The Selected person. The panel shows the Facts of this person.
   function person() {
     const id = selected.id.get();
     if (id === null) throw new Error('no one is selected');

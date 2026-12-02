@@ -1,5 +1,5 @@
-// Selecting someone on the chart, without the DOM: a fake ChartView says
-// what the chart's element was told, in order.
+// Tests the selection of a person on the chart, without the DOM. A fake
+// ChartView records the calls to the chart element, in order.
 
 import { expect, test } from 'bun:test';
 
@@ -38,9 +38,8 @@ function details(id: number): PersonDetails {
   };
 }
 
-// A couple, 1 and 2, and their child 3; 4 is in no family.
-// Four people. Adding a relative adds a new person to them, numbered on
-// from 4001, as the app would.
+// Four people: a couple, 1 and 2, and their child 3. Person 4 is in no family.
+// An added relative is a new person with a number from 4001, as in the app.
 function dataset(options: MemoryOptions = {}) {
   const persons = [1, 2, 3, 4].map(row);
   return memoryDatasetApi(
@@ -63,7 +62,7 @@ function dataset(options: MemoryOptions = {}) {
   );
 }
 
-// The chart's element: it draws `drawn`, and keeps what it's told.
+// The chart element. It draws `drawn` and records its calls.
 function fakeView(drawn: number[]) {
   const told: string[] = [];
   const view: ChartView = {
@@ -91,7 +90,7 @@ function url(rootId: number | null, selectedId: number | null = null) {
   return (): UrlView => ({ rootId, selectedId, panned: false });
 }
 
-// The app state with the chart loaded from `from`, drawing `drawn`.
+// The app state with the chart loaded from `from`, which draws `drawn`.
 async function loaded(drawn: number[], from = url(1)) {
   const state = openAppState(dataset());
   const { view, told } = fakeView(drawn);
@@ -160,13 +159,13 @@ test('Back or Forward follows the URL, writing no URL', async () => {
   const { state, told, selectedId, root } = await loaded([1, 2, 3]);
   state.chart.follow(url(2, 3), () => undefined);
   expect([root(), selectedId()]).toEqual([2, 3]);
-  // With a pan of its own, nothing is pinned.
+  // With its own pan, nothing is pinned.
   state.chart.follow(
     () => ({ rootId: 1, selectedId: null, panned: true }),
     () => undefined
   );
   expect([root(), selectedId()]).toEqual([1, 1]);
-  // Someone the dataset doesn't have is no Root.
+  // A person that is not in the dataset cannot be Root.
   state.chart.follow(url(99), () => undefined);
   expect(root()).toBe(1);
   expect(told).toEqual(['reroot at centre']);
@@ -186,7 +185,7 @@ test('someone added is selected once the chart is drawn with them', async () => 
   function who(given: string) {
     return { given, surname: 'Esimerkki', sex: 'M' } as const;
   }
-  // The chart draws the new person as it redraws.
+  // The chart draws the new person when it draws again.
   drawn.push(4001);
   await state.chart.added(
     await state.personEdits.addRelative(3, {
@@ -197,7 +196,7 @@ test('someone added is selected once the chart is drawn with them', async () => 
   );
   expect(state.chart.people.get().persons.get(4001)?.given).toBe('Pekka');
   expect([root(), selectedId()]).toEqual([1, 4001]);
-  // One it doesn't draw is built around.
+  // The chart centres on a person that it does not draw.
   await state.chart.added(
     await state.personEdits.addRelative(1, {
       relation: 'father',
@@ -221,7 +220,7 @@ test("an older read of the people that answers late doesn't put them back", asyn
   const state = openAppState(api);
   state.chart.attach(fakeView([1, 2, 3]).view);
   await state.chart.load(url(1));
-  // The first read is held, and answers with the people as they were.
+  // The first read waits, and then answers with the old people.
   const before = [1, 2, 3, 4].map(row);
   const held = Promise.withResolvers<undefined>();
   api.persons = async () => {
@@ -229,7 +228,7 @@ test("an older read of the people that answers late doesn't put them back", asyn
     return before;
   };
   const old = state.chart.reloadPeople();
-  // A newer read answers first, with someone renamed.
+  // A newer read answers first, with a renamed person.
   api.persons = async () =>
     await Promise.resolve([
       { ...row(1), given: 'Renamed' },
@@ -246,7 +245,7 @@ test("a newer read of the persons alone doesn't drop the families an older read 
   const state = openAppState(api);
   state.chart.attach(fakeView([1, 2, 3]).view);
   await state.chart.load(url(1));
-  // The families are read with 4 as 3's spouse, and held.
+  // The read of the families has 4 as the spouse of 3, and it waits.
   const held = Promise.withResolvers<undefined>();
   api.families = async () => {
     await held.promise;

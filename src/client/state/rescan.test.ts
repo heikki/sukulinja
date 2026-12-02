@@ -73,8 +73,8 @@ function person(): PersonDetails {
   };
 }
 
-// Person 1's reference, Marked on Image 247 of Volume 301, which Astia
-// has re-scanned with 434 Images; Volume 302 it hasn't.
+// The reference of person 1, with a Conversion on Image 247 of Volume 301.
+// Astia scanned Volume 301 again with 434 Images, but not Volume 302.
 function data(): MemoryDataset {
   return {
     details: { 1: person() },
@@ -104,7 +104,7 @@ async function opened(given = data()) {
   return { api, data: given, viewer: state.viewer };
 }
 
-// The Volumes the calls by that name were made for, in order.
+// The Volumes of the calls with that name, in order.
 function asked(api: MemoryDatasetApi, name: keyof DatasetApi) {
   return api
     .inputsOf(name)
@@ -153,7 +153,7 @@ test("showing a Volume Astia hasn't re-scanned asks nothing more", async () => {
 
 test('switching takes the new filming, and follows the Link resolved anew', async () => {
   const { api, data: given, viewer } = await opened();
-  // The Conversion was made on the old filming: resolved anew, it's an
+  // The Conversion is on the old filming. After a new resolution, it is an
   // estimate.
   given.links![1] = [
     { citationId: 1, links: [onImage('301', 232, 'estimated')] }
@@ -172,7 +172,7 @@ test('Not now keeps the filming shown, until the Volume is shown again', async (
   const { api, viewer } = await opened();
   viewer.keepFilming();
   expect(viewer.rescan.get()).toBeNull();
-  // Its Images not on disk still can't load.
+  // Its Images that are not on disk still cannot load.
   expect(viewer.oldFilming.get()).toBe(true);
   await viewer.imageFailed();
   expect(viewer.rescan.get()).toBeNull();

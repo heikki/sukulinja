@@ -1,8 +1,8 @@
-// The chart a dataset is shown as: its people and their families, who it's
-// built around (Root), and selecting someone on it (ADR-0011). Selecting
-// waits on a change pending in the Scan viewer, selects, and makes someone
-// the chart doesn't draw Root; the element drawing the chart is told, as
-// its ChartView, where to move and what to write into the URL.
+// The chart of a dataset: its people and their families, its centre person
+// (Root), and the selection of a person on it (ADR-0011). A selection waits for
+// a pending change in the Scan viewer, then selects. When the chart does not
+// draw the person, the person becomes Root. The chart element, as its
+// ChartView, gets the moves and the URL writes.
 
 import { signal } from '@lit-labs/signals';
 
@@ -20,7 +20,8 @@ import type { PhotosFrom, PhotoViewer } from './photo-viewer';
 import type { Readable, Selected } from './selected';
 import type { Viewer } from './viewer';
 
-// The dataset's people, and each one's parent Family and spouse Families.
+// The people of the dataset, with the parent Family and spouse Families of
+// each.
 export interface People {
   persons: Map<number, PersonRow>;
   // Every family, as the server lists them.
@@ -29,34 +30,34 @@ export interface People {
   spouseFamsByPerson: Map<number, FamilyRow[]>;
 }
 
-// Root and the Selected person as the URL gives them; `panned` when it
-// says where the chart is panned to, too.
+// Root and the Selected person from the URL. `panned` is true when the URL also
+// gives the pan of the chart.
 export interface UrlView {
   rootId: number | null;
   selectedId: number | null;
   panned: boolean;
 }
 
-// What the element drawing the chart does as the chart moves.
+// The actions of the chart element when the chart moves.
 export interface ChartView {
-  // Whether the chart draws the person now.
+  // True when the chart draws the person now.
   draws: (id: number) => boolean;
-  // Everyone it draws now, each once.
+  // All people that it draws now, each one time.
   drawn: () => number[];
-  // Shows their card whole and clear of the dock: `at`, the card clicked,
-  // else whichever needs the least travel.
+  // Shows the whole card of the person, clear of the dock. It uses `at`, the
+  // clicked card, else the card that needs the shortest move.
   show: (id: number, at: Point[] | null) => void;
-  // The chart is about to be built around someone else, the new Root
-  // pinned at `pin` on screen, or the canvas centre for null.
+  // The chart will centre on another person next. The new Root is pinned at
+  // `pin` on screen, or at the centre of the canvas for null.
   rerooting: (pin: Point | null) => void;
-  // Writes Root and the Selected person into the URL: a new Root pushes
-  // an entry, anything else replaces it (ADR-0011).
+  // Writes Root and the Selected person into the URL. A new Root pushes a
+  // history entry. Any other change replaces the entry (ADR-0011).
   writeUrl: (push: boolean) => void;
-  // Settles once the chart is drawn with the people as they are now.
+  // Settles after the chart draws the current people.
   redrawn: () => Promise<void>;
 }
 
-// With no chart drawn, no one is, and nothing moves.
+// With no chart, no one is drawn and nothing moves.
 const UNDRAWN: ChartView = {
   draws: () => false,
   drawn: () => [],
@@ -68,64 +69,68 @@ const UNDRAWN: ChartView = {
   }
 };
 
-// Whom the chart starts from when the URL names no one the dataset has.
+// The start person of the chart when the URL names no person of the dataset.
 const DEFAULT_ROOT_ID = 1;
 
 export interface Chart {
-  // Empty until they load.
+  // Empty until the people load.
   people: Readable<People>;
   loading: Readable<boolean>;
-  // Why the people couldn't load, in the app's words.
+  // The reason for a failed load of the people, in the words of the app.
   error: Readable<string | null>;
   root: Readable<number | null>;
-  // The element drawing the chart; the detach it returns forgets it.
+  // Attaches the chart element. The returned detach forgets it.
   attach: (view: ChartView) => () => void;
-  // Everyone the chart draws now, each once; no one while it's undrawn.
+  // All people that the chart draws now, each one time. It is empty while there
+  // is no chart.
   drawn: () => number[];
-  // Loads the people, then starts from Root and the Selected person in
-  // the URL, which `read` gives once they're in.
+  // Loads the people, then starts from Root and the Selected person in the URL.
+  // `read` gives them after the load.
   load: (read: () => UrlView) => Promise<void>;
-  // The people read again, their families kept, as after a Tag changes
-  // someone's portrait. Kept as they were if they can't be.
+  // Reads the people again and keeps their families, as after a Tag changes a
+  // portrait. When the read fails, the old people stay.
   reloadPeople: () => Promise<void>;
-  // Someone's families changed, or someone was added: the people and
-  // their families read again, the selection kept.
+  // Runs after a change of the families of a person, or after an add of a
+  // person. It reads the people and their families again and keeps the
+  // selection.
   relinked: () => Promise<void>;
-  // Someone just added, once the chart is drawn with them, selected, as a
-  // card clicked, or built around if the chart doesn't draw them.
+  // Selects a new person after the chart draws them, as for a clicked card.
+  // When the chart does not draw them, the chart centres on them.
   added: (id: number) => Promise<void>;
-  // Someone deleted: Root, if it was them, becomes `next`, as does the
-  // Selected person; then the people and their families are read again.
+  // Runs after a delete of a person. When the person was Root or the Selected
+  // person, `next` replaces them. Then the state reads the people and their
+  // families again.
   removed: (id: number, next: number) => Promise<void>;
-  // The one way to select someone (ADR-0012), for the dock's details. Once
-  // a change pending in the Scan viewer is saved or discarded, their card
-  // is shown, or, if the chart doesn't draw them, it's built around them.
-  // `at` is the card clicked, if one was.
+  // The only way to select a person (ADR-0012), for the details of the dock.
+  // After a save or discard of a pending change in the Scan viewer, the chart
+  // shows their card. When the chart does not draw them, it centres on them.
+  // `at` is the clicked card, if any.
   select: (id: number, at?: Point[] | null) => void;
-  // Selects someone the chart draws, as an arrow key's step does: the dock
-  // and the view stay as they are.
+  // Selects a person on the chart, as a step with an arrow key does. The dock
+  // and the view do not change.
   step: (id: number) => void;
-  // Builds the chart around them, pinned at `pin` on screen, and selects
+  // Centres the chart on the person, pinned at `pin` on screen, and selects
   // them.
   makeRoot: (id: number, pin?: Point | null) => void;
-  // A person picked in the Scan viewer, which goes on with their citation.
+  // Selects a person from the Scan viewer. The Scan viewer continues with their
+  // citation.
   pick: (row: VolumeCitation) => void;
-  // Selects the person and opens their Citation in the Scan viewer, which
-  // stays open meanwhile, as a list goes to it.
+  // Selects the person and opens their Citation in the Scan viewer, as a list
+  // does. The Scan viewer stays open during this.
   toCitation: (personId: number, citationId: number) => void;
-  // Opens the Photo in the Photo viewer, once the Scan viewer's change
-  // pending is dealt with and it's closed.
+  // Opens the Photo in the Photo viewer, after the pending change of the Scan
+  // viewer is handled and the Scan viewer is closed.
   openPhoto: (photo: PhotoRow, from?: PhotosFrom) => void;
-  // Saves the Scan viewer's pending change, throwing ApiError if it's
-  // refused; a new Citation opens there, its person selected.
+  // Saves the pending change of the Scan viewer. It throws ApiError for a
+  // refusal. A new Citation opens there, with its person selected.
   save: () => Promise<void>;
-  // Back or Forward: once the Scan viewer's change is dealt with, Root and
-  // the Selected person `read` gives; `stay` runs if editing goes on.
+  // Back or Forward. After the change of the Scan viewer is handled, Root and
+  // the Selected person come from `read`. `stay` runs when the edit continues.
   follow: (read: () => UrlView, stay: () => void) => void;
 }
 
-// Numbers reads as they start, and says whether a read's answer is newer
-// than any kept before it.
+// Numbers reads when they start, and tells if the answer of a read is newer
+// than all kept answers.
 function latestRead() {
   let started = 0;
   let kept = 0;
@@ -139,8 +144,8 @@ function latestRead() {
   };
 }
 
-// Each person's parent Family, and their spouse Families in the order
-// given.
+// The parent Family of each person, and their spouse Families in the given
+// order.
 function familiesByPerson(families: FamilyRow[]) {
   const parentFamByPerson = new Map<number, FamilyRow>();
   const spouseFamsByPerson = new Map<number, FamilyRow[]>();
@@ -176,7 +181,7 @@ export function openChart(
     return id !== null && people.get().persons.has(id);
   }
 
-  // Selected, as the dock and the viewer see it.
+  // The Selected person, as the dock and the viewer see it.
   function choose(id: number) {
     if (id === selected.id.get()) return;
     void selected.select(id);
@@ -210,7 +215,7 @@ export function openChart(
     else viewer.leave(go);
   }
 
-  // Root from the URL, else the default, or the first person there is.
+  // Root from the URL, else the default, else the first person.
   function startingRoot(id: number | null) {
     if (known(id)) return id;
     if (known(DEFAULT_ROOT_ID)) return DEFAULT_ROOT_ID;
@@ -218,15 +223,15 @@ export function openChart(
     return first.done === true ? null : first.value;
   }
 
-  // Each read is numbered as it starts. A read's answer is kept only if no
-  // read that started after it has been kept already. Otherwise a slow,
-  // older answer could put back people as they were. The persons and the
-  // families are counted apart, since a portrait reads only the persons.
+  // Each read gets a number when it starts. The state keeps the answer of a
+  // read only when it kept no answer of a later read. Else a slow, older answer
+  // could put back old people. The persons and the families have separate
+  // counts, because a portrait reads only the persons.
   const personReads = latestRead();
   const familyReads = latestRead();
 
-  // The persons and the families read, each only if no newer read of it
-  // has been kept. Either may be left out.
+  // Keeps the read persons and families, each only when no newer read of it was
+  // kept. Either can be missing.
   function setPeople(
     persons: { read: number; rows: PersonRow[] } | null,
     families: { read: number; rows: FamilyRow[] } | null
@@ -241,7 +246,7 @@ export function openChart(
     people.set(next);
   }
 
-  // The people and their families, as they are now.
+  // The current people and their families.
   async function readPeople() {
     const reads = [personReads.start(), familyReads.start()] as const;
     const [persons, families] = await Promise.all([
@@ -356,7 +361,7 @@ export function openChart(
         if (id === null || !known(id)) return;
         choose(known(at.selectedId) ? at.selectedId! : id);
         if (id === root.get()) return;
-        // With a pan of its own, the chart lands where that puts it.
+        // With its own pan, the chart goes to the position of that pan.
         if (!at.panned) view.rerooting(null);
         root.set(id);
       }, stay);

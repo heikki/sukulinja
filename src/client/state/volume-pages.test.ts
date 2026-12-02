@@ -37,7 +37,7 @@ afterEach(async () => {
   );
 });
 
-// The app's own server, with one Volume, its calls recorded.
+// The server of the app with one Volume. The test records its calls.
 async function served() {
   const astia = juvaAstia(undefined, { '201': VOLUMES['juva-1'] });
   const dataset = await servedDataset(

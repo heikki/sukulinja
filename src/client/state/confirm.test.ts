@@ -1,5 +1,5 @@
-// Confirming a Match from the Scan viewer: marking its Image as the Match
-// says, from the Box's menu, with how it went shown at the end of the nav.
+// Tests the confirm of a Match from the Scan viewer. The menu of the Box marks
+// the Image of the Match. The end of the nav shows the result.
 
 import { expect, test } from 'bun:test';
 
@@ -55,8 +55,9 @@ function linksOf(id: number, link: Link): CitationLinks {
   return { citationId: id, links: [link] };
 }
 
-// Matti's 11, Estimated on Image 18 of Volume 201; Maria's 21, a Match
-// beside it; Liisa's 31, a Match on Image 20 the server won't mark.
+// Citation 11 of Matti has an Estimate on Image 18 of Volume 201. Citation 21
+// of Maria is a Match next to it. Citation 31 of Liisa is a Match on Image 20
+// that the server refuses to mark.
 const C11 = churchBook(11);
 const L11: Link = {
   volumeId: '201',
@@ -100,12 +101,12 @@ function dataset() {
   });
 }
 
-// Every answer the memory API has in hand, given.
+// Gives every answer that the memory API has.
 async function settle() {
   await Bun.sleep(0);
 }
 
-// The viewer open on `row`, its person selected.
+// The viewer is open on `row`, with its person selected.
 async function viewing(row: VolumeCitation) {
   const api = dataset();
   const state = openAppState(api);
@@ -120,7 +121,8 @@ test("confirm reloads the citations and the Selected person's details and Links,
   const { api, viewer } = await viewing(ROW_21);
   await viewer.confirm(ROW_21);
   await settle();
-  // Confirmed, it's a Citation of its Image (ADR-0016): their details too.
+  // After the confirm, it is a Citation of its Image (ADR-0016), also in the
+  // details of the person.
   expect(api.calls.slice(-5).map((c) => c.name)).toEqual([
     'convert',
     'person',

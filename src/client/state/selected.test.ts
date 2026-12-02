@@ -60,14 +60,14 @@ function marked(volumeId: string, image: number): Link {
 const ON_18 = marked('201', 18);
 const ON_19 = marked('201', 19);
 
-// Matti's references 11 and 12 (12 cited first in the Volume), and Maria's
-// 21.
+// References 11 and 12 of Matti (12 is first in the Volume), and reference 21
+// of Maria.
 const MATTI = person(1, [churchBook(11, 40), churchBook(12, 30)]);
 const MARIA = person(2, [churchBook(21, null)]);
 const MATTI_11: CitationLinks = { citationId: 11, links: [ON_18] };
 const MATTI_12: CitationLinks = { citationId: 12, unlinked: 'not-digitized' };
 const MARIA_21: CitationLinks = { citationId: 21, links: [ON_18] };
-// Marking 12 on Image 19 links it.
+// A Conversion of 12 on Image 19 links it.
 const MARKED_12: CitationLinks = { citationId: 12, links: [ON_19] };
 
 function dataset() {
@@ -78,12 +78,12 @@ function dataset() {
   });
 }
 
-// Every answer the memory API has in hand, given.
+// Gives every answer that the memory API has.
 async function settle() {
   await Bun.sleep(0);
 }
 
-// The calls that ask for a person's details, and for their Links.
+// The calls for the details of a person and for their Links.
 function personAsked(personId: number) {
   return { name: 'person', input: { personId } };
 }
@@ -91,7 +91,7 @@ function linksAsked(personId: number) {
   return { name: 'personLinks', input: { personId } };
 }
 
-// One microtask at a time, until `ready`.
+// Waits one microtask at a time, until `ready`.
 async function until(ready: () => boolean) {
   for (let turn = 0; turn < 100 && !ready(); turn++) {
     // eslint-disable-next-line no-await-in-loop -- a turn at a time
@@ -155,7 +155,7 @@ test("the sources are in the panel's order, with link statuses", async () => {
   const selected = openSelected(dataset());
   const loading = selected.select(1);
   await until(() => selected.details.get() !== null);
-  // Shown with their Links, not before.
+  // The person shows with their Links, not before.
   const sources = selected.sources.get().map((g) => ({
     label: g.label,
     rows: g.sources.map((s) => [s.citation.id, s.status?.label])
@@ -177,7 +177,7 @@ test('Links still streaming after the grace show the details, and arrive after',
   };
   const selected = openSelected(api, { grace: 0 });
   const loading = selected.select(1);
-  // Past the grace, timed from the details' answer.
+  // After the grace time, counted from the answer of the details.
   await Bun.sleep(10);
   expect(selected.details.get()).toBe(MATTI);
   expect(selected.pending.get()).toBe(true);
@@ -201,7 +201,7 @@ test('Links after the grace are shown together, once all are in', async () => {
   const selected = openSelected(api, { grace: 0 });
   const loading = selected.select(1);
   await Bun.sleep(20);
-  // Both are in, past the grace, but the stream hasn't ended.
+  // Both came, after the grace time, but the stream did not end.
   expect(selected.pending.get()).toBe(true);
   expect(selected.links.get().size).toBe(0);
   end.resolve(undefined);
@@ -218,7 +218,7 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
   const api = memoryDatasetApi(data);
   const selected = openSelected(api);
   await selected.select(1);
-  // What the server answers once the Conversion is saved.
+  // The answer of the server after the save of the Conversion.
   data.links[1] = [MATTI_11, MARKED_12];
   const resolved = await selected.convert(12, {
     volumeId: '201',
@@ -231,7 +231,7 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
     [12, { links: [ON_19] }]
   ]);
   await settle();
-  // a Conversion may have converted the reference (ADR-0016).
+  // A Conversion can change the reference (ADR-0016).
   expect(api.calls.map((c) => c.name)).toEqual([
     'person',
     'personLinks',
@@ -243,7 +243,7 @@ test("mark saves, sets the reference's Links, and reloads the person's details a
     { citationId: 12, at: { volumeId: '201', image: 19 } }
   ]);
   expect(selected.pending.get()).toBe(false);
-  // Both in the Volume now, by page.
+  // Both are now in the Volume, by page.
   const rows = selected.sources
     .get()
     .map((g) => g.sources.map((s) => s.citation.id));
@@ -258,7 +258,7 @@ test("uncite deletes the Citation and reloads the person's details", async () =>
   const api = memoryDatasetApi(data);
   const selected = openSelected(api);
   await selected.select(1);
-  // What the server answers once it's deleted.
+  // The answer of the server after the delete.
   data.details[1] = person(1, [churchBook(11, 40)]);
   data.links[1] = [MATTI_11];
   await selected.uncite(12);

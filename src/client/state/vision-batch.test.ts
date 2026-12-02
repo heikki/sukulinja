@@ -49,7 +49,7 @@ const CITATION: CitationRow = {
   role: null
 };
 
-// Three references estimated on Image 18, two of one record.
+// Three references with an Estimate on Image 18. Two are of one record.
 function row(id: number, recordKey: string, link: Link = ESTIMATE) {
   return {
     personId: id,
@@ -192,7 +192,7 @@ test("a Volume's estimates are located as the server goes, then told by its cita
     took: { readings: 13, cached: 1, seconds: 30 },
     refused: null
   });
-  // It's told on any Image of the Volume.
+  // The result shows on any Image of the Volume.
   viewer.show(25);
   expect(viewer.visionBatch.get()).not.toBeNull();
 });

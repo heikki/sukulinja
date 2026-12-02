@@ -65,8 +65,8 @@ function person(id: number, citations: CitationRow[]): PersonDetails {
   return { id, name: `Person ${id}`, ...UNKNOWN, citations };
 }
 
-// Matti's references: 11 on Image 18 of Volume 201 and 12 somewhere in it,
-// 13 on Image 5 of Volume 202, and 14 unlinked.
+// The references of Matti: 11 on Image 18 of Volume 201, 12 at an unknown place
+// in it, 13 on Image 5 of Volume 202, and 14 with no link.
 const C11 = churchBook(11, 10);
 const C12 = churchBook(12, 20);
 const C13 = churchBook(13, 5);
@@ -74,7 +74,8 @@ const C14 = churchBook(14, null);
 const L11 = onImage('201', 18);
 const L12 = inVolume('201');
 const L13 = onImage('202', 5);
-// The source's entry put at BOX on Image `image` of Volume 201, pending.
+// Puts the entry of the source at BOX on Image `image` of Volume 201, as a
+// pending change.
 
 function placing(image: number) {
   return {
@@ -85,7 +86,7 @@ function placing(image: number) {
     box: BOX
   };
 }
-// Maria's 21, a Match beside Matti's 11.
+// Reference 21 of Maria, a Match next to reference 11 of Matti.
 const C21 = churchBook(21, null);
 const VISION_21: Link = {
   ...ARCHIVE,
@@ -98,7 +99,7 @@ const VISION_21: Link = {
 };
 const MARKED_21: Link = { ...VISION_21, certainty: 'hand' };
 
-// Matti's 12 marked as only in Volume 202.
+// Reference 12 of Matti, marked as only in Volume 202.
 const MARKED_202: Link = {
   ...inVolume('202'),
   volume: 'I Aa:202 (1797-1803)',
@@ -106,11 +107,12 @@ const MARKED_202: Link = {
 };
 const CHOICE_202 = { id: '202', label: 'I Aa:202 (1797-1803)', years: null };
 const CHOICE_201 = { id: '201', label: 'I Aa:201', years: null };
-// Person 3's 15, Split between Volumes 201 and 202.
+// Reference 15 of person 3, Split between Volumes 201 and 202.
 const C15 = churchBook(15, null);
 const L15 = inVolume('201');
 
-// Person 4's 41, made in the app at the entry on Image 30 of Volume 201.
+// Citation 41 of person 4, made in the app at the entry on Image 30 of Volume
+// 201.
 const C41 = { ...churchBook(41, null), entryId: 41 };
 const MADE_41: Link = { ...VISION_21, image: 30, certainty: 'hand' };
 
@@ -168,12 +170,12 @@ function dataset(options: MemoryOptions = {}) {
   );
 }
 
-// Every answer the memory API has in hand, given.
+// Gives every answer that the memory API has.
 async function settle() {
   await Bun.sleep(0);
 }
 
-// The app state over `api`, with `id` selected and their Links in.
+// The app state over `api`, with `id` selected and their Links loaded.
 async function selecting(id: number, api = dataset()) {
   const state = openAppState(api);
   state.chart.select(id);
@@ -193,7 +195,7 @@ test("open goes to the Link's Image; one to only the Volume holds anywhere in it
   expect(viewer.away.get()).toBe(false);
   viewer.open(S13);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 5]);
-  // In another Volume, it opens on the first Image.
+  // In another Volume, the viewer opens on the first Image.
   viewer.open(S12);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['201', 1]);
 });
@@ -313,7 +315,7 @@ test('picking someone in the viewer selects them, and goes on with their citatio
   state.chart.pick(ROW_21);
   expect(state.selected.id.get()).toBe(2);
   expect(viewer.source.get()).toEqual({ citation: C21, link: VISION_21 });
-  // The Selected person's own row opens at once, back on its Image.
+  // The own row of the Selected person opens immediately, back on its Image.
   viewer.show(30);
   const shown = viewer.source.get();
   expect(viewer.pick(ROW_21)).toBe(null);
@@ -401,7 +403,7 @@ test('moving off the Image of a pending Box waits on it', async () => {
   viewer.answer('discard');
   expect(viewer.pending.get()).toBe(null);
   expect(viewer.volume.get()?.id).toBe('202');
-  // Nothing pending, the Image shown is no way out.
+  // With nothing pending, the shown Image does not need an answer to leave.
   viewer.show(3);
   expect(viewer.leaving.get()).toBe(false);
   expect(viewer.image.get()).toBe(3);
@@ -506,7 +508,7 @@ test('a Discard waits to be saved, and takes the Box back where it is', async ()
   ]);
   expect(viewer.discarding.get()).toBe(false);
   expect(viewer.source.get()?.link).toEqual(onImage('201', 20));
-  // The viewer stays where the Box was.
+  // The viewer stays at the old location of the Box.
   expect(viewer.image.get()).toBe(18);
 });
 
@@ -526,7 +528,7 @@ test('a Discard needs a Box, and moving off its Image drops it', async () => {
   expect(viewer.discarding.get()).toBe(false);
   viewer.show(18);
   viewer.discard();
-  // Editing the Box instead drops it too.
+  // An edit of the Box also drops it.
   viewer.placeEntry(viewer.boxHere.get()!);
   expect(viewer.discarding.get()).toBe(false);
   expect(viewer.boxPending.get()).toBe(true);

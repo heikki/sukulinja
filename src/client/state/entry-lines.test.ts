@@ -77,7 +77,7 @@ test("a rippikirja's record gives its page number, kept as one (ADR-0039)", () =
   expect(datesRefusal('RESI', { ...NO_TYPED, page: '47b' })).toBe(
     'Page: write the page as a number.'
   );
-  // Only a page saved, the dates still start from the Transcription.
+  // When only a page is saved, the dates still start from the Transcription.
   const saved = { date: null, lifeDate: null, place: null, page: 47 };
   expect(
     editedTyped('CHR', saved, 'Matti\nRistiäiset: 3. Maalis 1795 - Juva')
@@ -97,7 +97,7 @@ test("a household line's place is its farm, village, parish and Suomi", () => {
   expect(recordTyped('RESI', line).place).toBe(
     'Tuorila, Wäisälä, Pieksämäki, Suomi'
   );
-  // A part the record doesn't give is left out.
+  // A part that the record does not give is left out.
   const village = record([
     ['Kylä', 'Häyrylä Rusthålds Tårpare Haukiwuori'],
     ['Hallintoalue', 'Haukivuori']

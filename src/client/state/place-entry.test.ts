@@ -1,8 +1,8 @@
-// Placing a Church-book reference's entry in the Scan viewer. Its Entry
-// pane is the same one Edit uses (ADR-0026, ADR-0033). Saving converts the
-// reference into an Entry for everyone who cites the record (ADR-0016),
-// then sets the Entry to what the pane says. Runs against the app's own
-// server.
+// Tests the placement of the entry of a Church-book reference in the Scan
+// viewer. Its Entry pane is the same pane as for Edit (ADR-0026, ADR-0033). A
+// save changes the reference into an Entry for all people that cite the record
+// (ADR-0016). Then it sets the Entry to the data of the pane. The tests use the
+// server of the app.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -20,12 +20,12 @@ import {
 import { NO_TYPED, openAppState } from './';
 import { recordTyped } from './entry-lines';
 
-// Juva's baptisms, under an id like Astia's own.
+// The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
-// Made-up people: a child (1) and their mother (2), who both cite the
-// child's baptism as MyHeritage gave it.
+// Made-up people: a child (1) and their mother (2). Both cite the baptism of
+// the child as MyHeritage gave it.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Juho /Esimerkki/',
@@ -47,7 +47,7 @@ beforeEach(async () => {
     GEDCOM,
     juvaAstia(undefined, { [VOLUME]: VOLUMES['juva-3'] }),
     {
-      // The child's baptism, cited by both.
+      // The baptism of the child, which both cite.
       seed({ db }) {
         const { page, text } = baptismCitation(9001, '3. Maalis 1795', 'Juho');
         for (const person of [1, 2]) {
@@ -63,7 +63,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -78,7 +78,7 @@ async function until(done: () => boolean) {
   }
 }
 
-// The child selected, open on their reference, which links the Volume.
+// The child is selected and open on their reference, which links the Volume.
 async function viewing() {
   const state = openAppState(api!);
   await state.chart.load(() => ({ rootId: 1, selectedId: 1, panned: false }));
@@ -99,7 +99,7 @@ async function linksOf(citationId: number) {
   return [];
 }
 
-// Who the Volume's citations name, by Entry, Role and what it records.
+// The people of the citations of the Volume, by Entry, Role and Event.
 async function citingNow() {
   const rows = await api!.volumeCitations({ volumeId: VOLUME });
   return rows.map((r) => ({
@@ -130,9 +130,9 @@ test("Place entry's pane names the record's people and tells its kind, as Edit's
     kind: 'place',
     image: 1,
     box: BOX,
-    // A baptism, in a Volume of baptisms, naming the child and its mother
-    // as the tree has them, its record's date. The Image's page is only
-    // counted, so it isn't offered.
+    // A baptism in a Volume of baptisms. It names the child and its mother as
+    // in the tree, with the date of its record. The page of the Image is only
+    // counted, so the pane does not offer it.
     cite: {
       event: 'CHR',
       people: BOTH,
@@ -221,7 +221,7 @@ test("the record's dates start the Entry pane, and the tree's Fact that agrees t
     place: '',
     page: ''
   });
-  // A page set on the Image by hand is sure, so the pane starts from it.
+  // A page set by hand on the Image is sure, so the pane starts from it.
   await viewer.pages.setHere([1]);
   viewer.placeEntry(BOX);
   expect(viewer.pending.get()?.cite.fields).toEqual({ ...fields, page: '1' });
@@ -261,7 +261,7 @@ test("an edited Entry's lines know the Fact it supports from another of its kind
   viewer.placeEntry(BOX);
   await viewer.save();
   const entryId = (await citingNow())[0]!.entryId!;
-  // A second Christening, made by hand since.
+  // A second Christening, which a person made by hand after that.
   served!.db().run(
     `INSERT INTO facts (scope_type, scope_id, tag, date_text, sort_order)
      VALUES ('person', 1, 'CHR', '1796', 9)`
@@ -272,7 +272,8 @@ test("an edited Entry's lines know the Fact it supports from another of its kind
     people: BOTH,
     fields: { date: '3 MAR 1795', lifeDate: null, place: null, page: null }
   };
-  // Asked anew, the one that agrees is offered; edited, it's kept.
+  // After a new request, the pane offers the agreeing Fact. After an edit, the
+  // pane keeps it.
   expect((await api!.entryOffers(asked)).offers).toMatchObject([
     { tag: 'CHR', action: 'support' }
   ]);
@@ -292,13 +293,13 @@ test('another kind of entry chosen keeps whom it names, in the Roles it has', as
       { personId: 2, role: null }
     ]
   });
-  // One named alone in a baptism is its child, with their parents.
+  // A person that is alone in a baptism is its child, with their parents.
   viewer.entryForm.drop(2);
   viewer.entryForm.setEvent('CHR');
   expect(viewer.pending.get()?.cite.people).toEqual(BOTH);
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('place-entry')).toEqual([]);
 });

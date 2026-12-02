@@ -7,34 +7,35 @@ import type { PhotoRow } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// How adding pictures from disk goes: how many of how many are in so far.
+// The progress of the add of pictures from disk: the number done and the total.
 export interface Adding {
   done: number;
   of: number;
 }
 
-// Every Photo of the dataset, as the Photos view lists them: asked for
-// once something shows them, and asked for again once a Tag is saved or
-// taken back, as that changes who's on them, or a Photo is added or
-// deleted.
+// Every Photo of the dataset, as the Photos view lists them. The state asks for
+// them at the first show. It asks again after a save or removal of a Tag,
+// because that changes their people. It also asks again after an add or delete
+// of a Photo.
 export interface Photos {
-  // Those no one is linked to or tagged in first, then the rest as the
-  // import listed them; null until they arrive.
+  // The Photos with no link or Tag come first, then the others in the import
+  // order. It is null until they come.
   all: Readable<PhotoRow[] | null | 'failed'>;
-  // Asks for them, unless they've come or are coming.
+  // Asks for them, unless they came or a request runs.
   load: () => void;
-  // As load, once they're in: null if they couldn't be had.
+  // As load, but waits for them. The result is null after a failure.
   loaded: () => Promise<PhotoRow[] | null>;
-  // Asks for them again, if they were asked for.
+  // Asks for them again, after an earlier request.
   refresh: () => void;
-  // Adds the pictures, one after another: the first new Photo, else the
-  // first the dataset had already, null when none was added.
+  // Adds the pictures one after another. The result is the first new Photo,
+  // else the first existing Photo, else null.
   add: (files: File[]) => Promise<PhotoRow | null>;
-  // While pictures are being added.
+  // The progress while the state adds pictures.
   adding: Readable<Adding | null>;
-  // Why the last pictures added weren't, each in the server's words.
+  // The reasons for the failed adds of the last pictures, in the words of the
+  // server.
   refused: Readable<string[]>;
-  // Forgets why.
+  // Forgets the reasons.
   dismiss: () => void;
 }
 
@@ -51,7 +52,7 @@ export function openPhotos(api: DatasetApi): Photos {
     const rows = await req.run(async (s) => await api.photos(s));
     if (rows === undefined) return;
     if (rows === null) asked = false;
-    // A refresh that fails keeps what was shown.
+    // A failed refresh keeps the shown Photos.
     if (rows !== null || !Array.isArray(all.get())) all.set(rows ?? 'failed');
   }
 

@@ -6,26 +6,28 @@ import type { CitationRow, VolumeCitation } from '@/common/types';
 import type { Readable, Selected } from './selected';
 import type { LinkOpen } from './source-open';
 
-// What the source's own Box is, and so what its menu offers and what
-// taking it back does:
-// - 'match': Vision's guess at the entry, to confirm, edit or discard;
-// - 'hand': a reference's Box saved by hand but not converted, as older
-//   versions left one (ADR-0040), to edit or discard;
-// - 'entry': an Entry made in the app (ADR-0026), edited in the Entry pane it
-//   was made in; deleting it deletes everyone's Citation of it.
+// The kind of the own Box of the source. The kind sets the menu items and the
+// result of a removal:
+//
+// - 'match': the Vision guess for the entry. A person can confirm, edit or
+//   discard it.
+// - 'hand': the Box of a reference that a person saved by hand but did not
+//   convert, as in older versions (ADR-0040). A person can edit or discard it.
+// - 'entry': an Entry from the app (ADR-0026). A person edits it in its Entry
+//   pane. Its delete deletes all Citations of it.
 export type SourceBox = 'match' | 'hand' | 'entry';
 
-// The source's Box, as its menu sees it.
+// The Box of the source, as its menu sees it.
 export interface EntryBox {
-  // What it is; null when the source has no Box.
+  // Its kind. It is null when the source has no Box.
   kind: Readable<SourceBox | null>;
-  // Taking it back deletes the Citation: it's one made in the app.
+  // True when a removal deletes the Citation, because the app made it.
   deletes: Readable<boolean>;
-  // Everyone citing the source's Entry, the source too; none when it
-  // cites none.
+  // All Citations of the Entry of the source, with the source. It is empty when
+  // the source cites no Entry.
   people: Readable<VolumeCitation[]>;
-  // Deletes the Citation made in the app, with everyone's in its Entry,
-  // throwing ApiError if it's refused.
+  // Deletes the Citation from the app with all Citations of its Entry. It
+  // throws ApiError for a refusal.
   deleteMade: (citation: CitationRow) => Promise<void>;
 }
 

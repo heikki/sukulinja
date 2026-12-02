@@ -5,28 +5,29 @@ import type { NewRelative, PersonName } from '@/common/types';
 import type { Chart, People } from './chart';
 import type { Selected } from './selected';
 
-// Changing the tree's people: putting someone in place as a person's
-// relative, a new person or one already in the tree, changing a person's
-// name and sex, taking them out of a family, and deleting them. Each throws ApiError if it's refused.
+// Changes the people of the tree. It puts a relative of a person in place, as a
+// new person or a person from the tree. It changes the name and sex of a
+// person, removes them from a family, and deletes them. Each action throws
+// ApiError for a refusal.
 export interface PersonEdits {
-  // Once in place, the chart has the relative: their id, for whoever
-  // asked to select them, or cite or tag them.
+  // After the add, the chart has the relative. The result is their id, so the
+  // caller can select, cite or tag them.
   addRelative: (personId: number, relative: NewRelative) => Promise<number>;
-  // Once changed, the chart and the panel read the person again.
+  // After the change, the chart and the panel read the person again.
   edit: (personId: number, name: PersonName) => Promise<void>;
-  // Once taken out of the family, the chart and the panel read the tree
+  // After the removal from the family, the chart and the panel read the tree
   // again.
   unlink: (personId: number, familyId: number) => Promise<void>;
-  // Once moved to another family, the chart and the panel read the tree
+  // After the move to another family, the chart and the panel read the tree
   // again.
   move: (personId: number, from: number, to: MoveTarget) => Promise<void>;
-  // Once deleted, the chart moves to their nearest relative if it was on
+  // After the delete, the chart moves to their nearest relative if it was on
   // them.
   remove: (personId: number) => Promise<void>;
 }
 
-// Whom the chart moves to when the person goes: a parent, else a spouse,
-// else a child, else anyone left.
+// The next person of the chart after a delete: a parent, else a spouse, else a
+// child, else any remaining person.
 export function nearestRelative(personId: number, people: People) {
   const parents = people.parentFamByPerson.get(personId);
   const spouseFams = people.spouseFamsByPerson.get(personId) ?? [];

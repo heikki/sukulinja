@@ -1,5 +1,5 @@
-// Opening a source in the Scan viewer, and Sources brought to it or not:
-// from Sources it is, from Facts it isn't.
+// Tests the open of a source in the Scan viewer, and the scroll of Sources to
+// it. An open from Sources scrolls. An open from Facts does not.
 
 import { expect, test } from 'bun:test';
 
@@ -66,8 +66,8 @@ const NONE: LinkStatus = {
   unlinked: null
 };
 
-// Matti's Citations 11 and 12 on Images 18 and 20 of one Volume, and 13
-// with no scan.
+// Citations 11 and 12 of Matti are on Images 18 and 20 of one Volume. Citation
+// 13 has no scan.
 const C11 = churchBook(11);
 const C12 = churchBook(12);
 const C13 = churchBook(13);
@@ -114,7 +114,7 @@ test('a source opened from Sources is revealed, and again when opened again', as
   v.openSource(S11, { reveal: true });
   expect(v.revealing.get()).not.toBe(first);
   expect(v.revealing.get()?.citation.id).toBe(11);
-  // Off its Link, nothing is to be revealed.
+  // Away from its Link, there is no reveal.
   await settle();
   v.show(19);
   expect(v.revealing.get()).toBeNull();
