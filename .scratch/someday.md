@@ -13,15 +13,3 @@ The duplicate check stops new copies, but two people already in the tree cannot 
 ## A Photo's title
 
 Give a Photo a title or a description, with or without tagging.
-
-## Shorten MyHeritage transcriptions
-
-A MyHeritage Transcription carries the whole household table, not just the entry the Citation is for. May fold into the Entries (ADR-0026).
-
-## UI tuning round
-
-One round of UI tuning once the big tickets are done. Noted so far: the Scan viewer's bottom bar holds too much, and the church-book search and parish layout is messy.
-
-## A kind changed in the Entry pane keeps its dates under other labels
-
-An Entry's two dates are stored as `date` and `lifeDate` whatever its kind. So a baptism changed to a burial shows its Born as Died and its Baptised as Buried, and offers _Add fact: Death_ ticked. Clearing them on a kind change would lose dates typed right when the kind was chosen wrongly; undecided.
