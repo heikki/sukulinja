@@ -3,7 +3,7 @@ import type { Relation, Sex } from '@/common/types';
 import type { FamilyIndices } from '../person-panel/family';
 import { formatName } from '../tree-view/renderer';
 
-// The relations a new person can be added as, in the card menu's order.
+// The possible relations of a new person, in the order of the card menu.
 const RELATIONS: Relation[] = [
   'father',
   'mother',
@@ -12,7 +12,7 @@ const RELATIONS: Relation[] = [
   'sibling'
 ];
 
-// What the menu and the form call each.
+// The name of each relation in the menu and the form.
 export const RELATION_LABELS: Record<Relation, string> = {
   father: 'Father',
   mother: 'Mother',
@@ -21,16 +21,16 @@ export const RELATION_LABELS: Record<Relation, string> = {
   sibling: 'Sibling'
 };
 
-// A family a child can go into: the person's as a spouse, named by the
-// other parent.
+// A possible family for a child: a family of the person as a spouse, named by
+// the other parent.
 export interface ChildFamily {
   familyId: number;
   label: string;
 }
 
-// The relations someone can be added as for the person: a father or a
-// mother while they have fewer than two parents and none of that sex, and
-// any spouse, child or sibling.
+// The possible relations of a new relative of the person. A father or a mother
+// is possible while they have fewer than two parents and none of that sex. A
+// spouse, child or sibling is always possible.
 export function addableRelations(personId: number, ix: FamilyIndices) {
   const parents = ix.parentFamByPerson.get(personId);
   const known = [parents?.husband_id, parents?.wife_id].flatMap((id) => {
@@ -47,9 +47,9 @@ export function addableRelations(personId: number, ix: FamilyIndices) {
   });
 }
 
-// The sex a new relative starts with. A father is male and a mother
-// female. A spouse is likely the opposite of the person. Anyone else
-// starts as male until changed.
+// The start sex of a new relative. A father is male and a mother is female. A
+// spouse is probably the opposite of the person. All others start as male until
+// a change.
 export function startingSex(relation: Relation, personSex: string | null): Sex {
   if (relation === 'father') return 'M';
   if (relation === 'mother') return 'F';
@@ -57,9 +57,9 @@ export function startingSex(relation: Relation, personSex: string | null): Sex {
   return 'M';
 }
 
-// The families a child of the person can go into, when there's a choice:
-// each of theirs as a spouse, named by the other parent. Empty for one or
-// none, where the server knows where the child goes.
+// The possible families of a child of the person, when there is a choice: each
+// family of the person as a spouse, named by the other parent. It is empty for
+// one or no family, because then the server knows the family of the child.
 export function childFamilies(
   personId: number,
   ix: FamilyIndices
@@ -79,9 +79,9 @@ export function childFamilies(
   });
 }
 
-// What the relative form is given for a new relative of the person, at
-// `at`: its heading, starting sex, the families a child can go into, and
-// everyone, some of whom may be the one meant.
+// The data of the relative form for a new relative of the person, at `at`: its
+// heading, the start sex, the possible families of a child, and everyone. The
+// intended person can be one of them.
 export function relativeFormProps(
   personId: number,
   relation: Relation,

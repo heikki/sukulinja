@@ -20,7 +20,7 @@ import './edit';
 import './layer';
 import './people';
 
-// ←/→ step through the Photos it was opened among.
+// ←/→ step through the Photos of the open.
 const STEPS: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
 
 function typing(e: KeyboardEvent) {
@@ -32,14 +32,16 @@ function typing(e: KeyboardEvent) {
   );
 }
 
-// The Photo viewer: a Photo of the Selected person's, or any picked in
-// the Photos view, over the chart, to pan and zoom as the Scan viewer
-// does. The Boxes of the people marked on
-// it show only while they or their rows beside it are hovered, so the
-// Photo can be looked at and zoomed bare, the Selected person's also
-// while a Tag is edited; each Box and row leads to its person. A right-click tags someone
-// there, or moves or removes a Tag (ADR-0017), or deletes the Photo. Esc backs out of a Tag
-// pending, else closes it, as its × does.
+// The Photo viewer. It shows a Photo of the Selected person, or a Photo from
+// the Photos view, over the chart. It pans and zooms as the Scan viewer does.
+//
+// - The Boxes of the marked people show only on hover of the Box or of its row.
+//   So the Photo can show without Boxes, also the Box of the Selected person
+//   during the edit of a Tag.
+// - Each Box and row goes to its person.
+// - A right-click adds a Tag there, moves or removes a Tag (ADR-0017), or
+//   deletes the Photo.
+// - Esc drops a pending Tag. Else it closes the viewer, as its × does.
 @customElement('sl-photo-viewer')
 class PhotoViewerElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -54,11 +56,11 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The Photo drawn, and its size once it's loaded.
+  // The drawn Photo, and its size after its load.
   private shown: PhotoRow | null = null;
   @state() private size: Viewport | null = null;
   @state() private failed = false;
-  // The key of the person picked out, on the Photo and in the list.
+  // The key of the highlighted person, on the Photo and in the list.
   @state() private hovered: string | null = null;
   private focusing = false;
 
@@ -70,8 +72,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     maxFit: Infinity
   });
 
-  // A region of its own, focused as it opens. Its keys work while it's
-  // open, wherever focus is.
+  // A separate region, with the focus at its open. Its keys work while it is
+  // open, with the focus at any place.
   override connectedCallback() {
     super.connectedCallback();
     this.setAttribute('role', 'region');
@@ -89,8 +91,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     return this.state.photoViewer.opened.get();
   }
 
-  // Another Photo starts loading from nothing: Photos differ in shape, so
-  // each is fitted anew.
+  // Another Photo loads from an empty state. Photos have different shapes, so
+  // each gets a new fit.
   override willUpdate() {
     const { photo } = this;
     if (photo?.id === this.shown?.id) {
@@ -106,7 +108,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   }
 
   override updated() {
-    // Kept for the next time the dataset is entered.
+    // The app keeps this for the next open of the dataset.
     ViewerMemory.viewerMoved(this.state);
     if (!this.focusing) return;
     this.focusing = false;
@@ -116,7 +118,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   private readonly onLoad = (e: Event) => {
     const img = e.target as HTMLImageElement;
     this.size = { width: img.naturalWidth, height: img.naturalHeight };
-    // Fitted once the stage has the size to fit.
+    // The fit comes after the stage has its size.
     void this.updateComplete.then(() => {
       this.stage.placeView({ fit: true, rescale: 1 });
     });
@@ -126,9 +128,9 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.failed = true;
   };
 
-  // Every key handled here is marked so, or WKWebView hands it on to
-  // macOS, which beeps at it. What lies over the viewer, a menu or a
-  // corner popover, takes Esc first and stops it.
+  // The viewer marks every key that it handles. Else WKWebView sends it to
+  // macOS, which beeps. A menu or a corner popover over the viewer gets Esc
+  // first and stops it.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     const viewer = this.state.photoViewer;
     if (e.key === 'Escape') {
@@ -143,8 +145,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.state.photoViewer.step(by);
   };
 
-  // A Tag pending, waiting to be taken back, or refused, or the Photo
-  // waiting to be deleted.
+  // A pending Tag, a Tag that waits for its removal, a refused Tag, or the
+  // Photo that waits for its delete.
   private get editing() {
     const viewer = this.state.photoViewer;
     return (
@@ -163,8 +165,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.state.chart.select(Number(e.detail));
   };
 
-  // The Photo's own menu in place of WebKit's, on the Box it's opened on,
-  // if any.
+  // The menu of the Photo in place of the WebKit menu, on the Box of the
+  // right-click, if any.
   private readonly onContextMenu = (e: MouseEvent) => {
     e.preventDefault();
     this.stage.stopMomentum();
@@ -185,7 +187,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       ?.openMenu(at, { pending, key: on?.dataset.key ?? null });
   };
 
-  // "Photo 2 of 3", of those it steps through.
+  // "Photo 2 of 3", in the Photos of the step.
   private heading(photo: PhotoRow) {
     const photos = this.state.photoViewer.among();
     const at = photos.findIndex((p) => p.id === photo.id);

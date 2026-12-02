@@ -1,8 +1,11 @@
-// Panning and zooming a picture on a stage, as the Scan viewer and the
-// Photo viewer do: a drag pans it with the chart's feel, the wheel and a
-// pinch zoom, a double-click toggles between the whole picture and 100%,
-// and the picture stays put on screen when the dock beside the viewer
-// moves the stage's edge. Out, no further than the whole picture.
+// The pan and zoom of a picture on a stage, for the Scan viewer and the Photo
+// viewer.
+//
+// - A drag pans it with the feel of the chart.
+// - The wheel and a pinch zoom it. The zoom out stops at the whole picture.
+// - A double-click toggles between the whole picture and 100%.
+// - The picture stays in place on the screen when the dock next to the viewer
+//   moves the edge of the stage.
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
@@ -16,14 +19,15 @@ import type {
 
 import { EdgeWatch } from './edge-watch';
 
-// The chart's feel (tree-view's VIEWPORT_OPTIONS), with room to zoom in to a
-// picture's detail; out, no further than the whole picture (scaleBounds).
+// The feel of the chart (VIEWPORT_OPTIONS of tree-view), with space to zoom in
+// to the detail of a picture. The zoom out stops at the whole picture
+// (scaleBounds).
 const SCALE_BOUNDS: ScaleBounds = { minScale: 0.05, maxScale: 2 };
 const WHEEL_ZOOM_K = 0.001;
-// Fitted, the picture meets the stage's edges, at 100% at most unless the
-// viewer says otherwise.
+// After a fit, the picture touches the edges of the stage. The fit is at most
+// 100%, unless the viewer gives another limit.
 const FIT = { maxScale: 1, marginPx: 0 };
-// The chart's feel.
+// The feel of the chart.
 const PANNING = {
   fling: { tauMs: 250, minV: 0.02, minReleaseV: 0.3, springMs: 60 },
   dragThresholdPx: 4,
@@ -31,28 +35,29 @@ const PANNING = {
 };
 const ORIGIN: Point = { x: 0, y: 0 };
 
-// What the viewer tells the stage.
+// The data that the viewer gives to the stage.
 export interface StageParts {
-  // The element the picture is shown on.
+  // The element that shows the picture.
   stage: () => HTMLElement | null;
-  // The picture's size in pixels; null until it's known.
+  // The size of the picture in pixels. It is null until known.
   size: () => Viewport | null;
-  // How much of the stage's foot the whole picture leaves clear, for what
-  // floats there; zoomed in, the picture's foot can rise clear of it too.
+  // The space at the foot of the stage that the whole picture leaves free, for
+  // the floating bar. After a zoom in, the foot of the picture can also move up
+  // above it.
   footRoom: () => number;
-  // How far past 100% a small picture is fitted; 1 by default.
+  // The maximum fit of a small picture past 100%. It is 1 by default.
   maxFit?: number;
 }
 
-// How the view moves when the picture shown changes: fitted anew, or
-// scaled by `rescale` to stay put on screen.
+// The change of the view when the shown picture changes: a new fit, or a scale
+// by `rescale` to stay in place on the screen.
 export interface ViewChange {
   fit: boolean;
   rescale: number;
 }
 
 export class PictureStage implements ReactiveController {
-  // Null until the picture is fitted.
+  // It is null until the fit of the picture.
   view: Transform | null = null;
   dragging = false;
 
@@ -134,7 +139,7 @@ export class PictureStage implements ReactiveController {
       : { width: stage.clientWidth, height: stage.clientHeight };
   }
 
-  // The stage, which a picture zoomed in on fills, but for its foot.
+  // The stage. A picture after a zoom in fills it, except its foot.
   private screen() {
     const size = this.stageSize();
     if (size === null) return null;
@@ -142,7 +147,7 @@ export class PictureStage implements ReactiveController {
     return { ...size, reach: { min: { x: 0, y: 0 }, max: foot } };
   }
 
-  // The whole picture, above the room left at the stage's foot.
+  // The whole picture, above the free space at the foot of the stage.
   fitted() {
     const size = this.stageSize();
     const picture = this.parts.size();
@@ -156,9 +161,9 @@ export class PictureStage implements ReactiveController {
     return fitTo(extents, ORIGIN, room, { ...FIT, maxScale });
   }
 
-  // The scale bounds, out no further than a fit of the whole picture:
-  // smaller shows nothing more. A small picture fitted past the usual
-  // furthest in can still be zoomed into as far again.
+  // The scale bounds. The zoom out stops at a fit of the whole picture, because
+  // a smaller picture shows nothing more. A small picture with a fit past the
+  // usual maximum zoom can still zoom in by the same amount again.
   private scaleBounds(): ScaleBounds {
     const fit = this.fitted();
     if (fit === null) return SCALE_BOUNDS;
@@ -166,19 +171,21 @@ export class PictureStage implements ReactiveController {
     return { minScale: fit.scale, maxScale };
   }
 
-  // A point in client coordinates, on the stage.
+  // Changes a point in client coordinates to a point on the stage.
   toStage(client: Point): Point {
     const rect = this.parts.stage()!.getBoundingClientRect();
     return { x: client.x - rect.left, y: client.y - rect.top };
   }
 
-  // At a point in client coordinates; stops a pan's glide, not a pinch's.
+  // At a point in client coordinates. It stops the glide of a pan, but not of a
+  // pinch.
   private zoomBy(factor: number, at: Point) {
     return this.panning.zoomBy(factor, this.toStage(at));
   }
 
-  // As the picture shown changes: fitted anew when asked or there's no
-  // view yet, else scaled to stay put on screen; null hides it.
+  // Gets a call when the shown picture changes. It makes a new fit on request
+  // or when there is no view. Else it scales the view to stay in place on the
+  // screen. Null hides the picture.
   placeView(change: ViewChange | null) {
     if (change === null) {
       this.setView(null);
@@ -192,7 +199,7 @@ export class PictureStage implements ReactiveController {
     }
   }
 
-  // Both glides: a new gesture takes over from either.
+  // Both glides. A new gesture stops either.
   stopMomentum() {
     this.panning.stop();
     this.pinch.cancel();
@@ -218,9 +225,10 @@ export class PictureStage implements ReactiveController {
     this.zoomBy(1 / this.view.scale, { x: e.clientX, y: e.clientY });
   };
 
-  // A Ctrl-click is the Mac's right-click: it opens a menu, not a pan.
-  // Kept from starting a selection, the press would leave focus where it
-  // was, such as in a field; it moves to the viewer, as a click does.
+  // A Ctrl-click is the right-click of the Mac. It opens a menu, not a pan. The
+  // handler stops a selection start. Then the press would leave the focus at
+  // its old place, such as in a field. So the focus moves to the viewer, as for
+  // a click.
   readonly onMouseDown = (e: MouseEvent) => {
     if (e.button !== 0 || e.ctrlKey || this.view === null) return;
     e.preventDefault();

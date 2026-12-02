@@ -16,9 +16,9 @@ import { nameField, sexField } from './fields';
 
 const SEXES = new Set<string>(['M', 'F', 'X', 'U']);
 
-// A person's name and sex being changed, in a modal: their given names,
-// surname and sex as the chart has them. Save or Enter saves; it, Cancel,
-// Esc or a press on the scrim say `closed`.
+// The change of the name and sex of a person, in a modal. It starts with the
+// given names, surname and sex from the chart. Save or Enter saves. Save,
+// Cancel, Esc or a press on the scrim send `closed`.
 @customElement('sl-name-form')
 class NameFormElement extends LitElement {
   static override styles = [
@@ -56,7 +56,7 @@ class NameFormElement extends LitElement {
     this.renderRoot.querySelector<HTMLElement>('input')?.focus();
   }
 
-  // Not while saving: a refusal would have nowhere to show.
+  // Not during a save, because a refusal would have no place to show.
   private close() {
     if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
   }
@@ -71,8 +71,7 @@ class NameFormElement extends LitElement {
     if (saved) this.close();
   }
 
-  // Enter saves and Esc closes, from any field; the rest of the keys are
-  // the field's.
+  // Enter saves and Esc closes, from any field. The other keys go to the field.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     e.stopPropagation();
     if (e.key === 'Escape') {

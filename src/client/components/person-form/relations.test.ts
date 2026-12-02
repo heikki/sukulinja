@@ -20,7 +20,7 @@ function person(id: number, given: string, sex: string | null): PersonRow {
   };
 }
 
-// Matti (1) and Liisa (2) with their son Juho (3); Matti's second family
+// Matti (1) and Liisa (2) with their son Juho (3). The second family of Matti
 // has no other parent.
 const PERSONS = [
   person(1, 'Matti', 'M'),

@@ -3,7 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 import { controlStyles, toolbarStyles } from './styles';
 
-// A viewer's one row, over its picture: what it shows.
+// The one row of a viewer, over its picture. It names the shown content.
 @customElement('sl-viewer-toolbar')
 class ViewerToolbarElement extends LitElement {
   static override styles = [controlStyles, toolbarStyles];

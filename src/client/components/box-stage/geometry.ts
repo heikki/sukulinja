@@ -1,6 +1,6 @@
-// A Box on a picture shown on a stage: where it is on screen as the view
-// pans and zooms, the Box a rectangle drawn there covers, and keeping a Box
-// on its picture. A Box is in pixels of the full-size picture.
+// The geometry of a Box on a picture on a stage. It gives the screen position
+// of a Box as the view pans and zooms, and the Box under a drawn rectangle. It
+// also keeps a Box on its picture. A Box is in pixels of the full-size picture.
 
 import type { Point, Transform, Viewport } from '@/client/pan-zoom';
 import type { Box } from '@/common/types';
@@ -13,9 +13,9 @@ export interface StageRect {
   height: number;
 }
 
-// Where a Box is on the stage, in pixels: its pixels of the picture, moved
-// as the picture is. Drawn untransformed, its outline keeps one width at
-// any zoom.
+// The position of a Box on the stage, in pixels. Its picture pixels move with
+// the picture. It draws without a transform, so its outline keeps one width at
+// all zooms.
 export function boxOnStage(box: Box, view: Transform): StageRect {
   return {
     left: view.pan.x + view.scale * box.left,
@@ -25,8 +25,8 @@ export function boxOnStage(box: Box, view: Transform): StageRect {
   };
 }
 
-// The Box a rectangle on the stage covers, in pixels of the picture:
-// `boxOnStage` undone.
+// The Box under a rectangle on the stage, in pixels of the picture. This is the
+// reverse of `boxOnStage`.
 export function boxFromStage(rect: StageRect, view: Transform): Box {
   return {
     left: (rect.left - view.pan.x) / view.scale,
@@ -36,11 +36,11 @@ export function boxFromStage(rect: StageRect, view: Transform): Box {
   };
 }
 
-// The smallest Box kept, each way, in fractions of the picture.
+// The smallest Box in each direction, in fractions of the picture.
 const MIN_BOX = 0.002;
 
-// Kept on the picture of `size`, cut at its edges, and at least MIN_BOX of
-// it each way.
+// Keeps the Box on the picture of `size`. It cuts the Box at the edges, and
+// keeps it at least MIN_BOX in each direction.
 export function clampBox(box: Box, size: Viewport): Box {
   const min = { x: MIN_BOX * size.width, y: MIN_BOX * size.height };
   const left = Math.min(Math.max(0, box.left), size.width - min.x);
@@ -56,8 +56,8 @@ export function clampBox(box: Box, size: Viewport): Box {
   return { left, top, width: right - left, height: bottom - top };
 }
 
-// The Box in whole pixels, as it's saved (GEDCOM's CROP), still on the
-// picture and at least a pixel each way.
+// The Box in whole pixels, as the save needs it (the GEDCOM CROP). It stays on
+// the picture and is at least one pixel in each direction.
 export function wholeBox(box: Box, size: Viewport): Box {
   const left = Math.min(Math.round(box.left), size.width - 1);
   const top = Math.min(Math.round(box.top), size.height - 1);
@@ -79,9 +79,10 @@ function median(values: number[]) {
     : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
 
-// A new Box centred on `at` (in pixels of the picture of `size`) and kept
-// on it, in whole pixels: as big as the picture's other Boxes are, or with
-// none, `usual` (in fractions of the picture).
+// A new Box with its centre at `at`, in pixels of the picture of `size`. It
+// stays on the picture, in whole pixels. Its size is the size of the other
+// Boxes on the picture. With no other Boxes, its size is `usual`, in fractions
+// of the picture.
 export function newBox(
   at: Point,
   others: Box[],

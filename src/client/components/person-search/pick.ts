@@ -29,15 +29,17 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Picking someone where a viewer's menu opened, for what it makes there: a
-// menu of `choices` under `heading`; then "New father…" and the rest, of
-// `relativesOf`, which open the new-relative form, a modal, and pick
-// the person it puts in the tree; then "Someone else…", which opens the
-// search of `persons` in its place. Names the person picked with `pick`,
-// and asks to `close` on Esc or a press elsewhere. With `newOne`, its
-// "New …" makes no one: the name typed is said with `pick-new`, for an
-// Entry to make them with it (ADR-0033). Presses on it stay on
-// it, so they don't pan the picture under it.
+// The pick of a person at the menu of a viewer, for the new item there.
+//
+// - A menu of `choices` under `heading` comes first.
+// - Then "New father…" and the other relations of `relativesOf`. They open the
+//   new-relative form, a modal, and pick the person that it puts in the tree.
+// - Then "Someone else…" opens the search of `persons` in its place.
+// - It sends the picked person with `pick`, and sends `close` on Esc or a press
+//   at another place.
+// - With `newOne`, its "New …" makes nobody. It sends the typed name with
+//   `pick-new`, so an Entry can make the person (ADR-0033).
+// - Presses on it stay on it, so they do not pan the picture under it.
 @customElement('sl-person-pick')
 class PersonPickElement extends SignalWatcher(LitElement) {
   static override styles = css`
@@ -62,25 +64,25 @@ class PersonPickElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) at: Point = { x: 0, y: 0 };
   @property({ attribute: false }) choices: PersonChoice[] = [];
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
-  // Whose new relative can be made and picked: the Selected person.
+  // The person for a new relative: the Selected person.
   @property({ attribute: false }) relativesOf: number | null = null;
-  // The one relation a new relative can be made as; null for any.
+  // The only possible relation of a new relative. Null allows any.
   @property({ attribute: false }) newAs: Relation | null = null;
-  // Someone new named, not made: who they'd be ("father"), and their
-  // sex, or null to ask it.
+  // A new person with a name, but not made: their relation ("father"), and
+  // their sex, or null to ask for it.
   @property({ attribute: false }) newOne: {
     label: string;
     sex: Sex | null;
   } | null = null;
-  // Whether anyone else can be searched for.
+  // True when a search for another person is possible.
   @property({ attribute: false }) search = true;
 
   @consume({ context: appState }) private readonly state!: AppState;
 
   @state() private searching = false;
-  // The relation a new person is being made as, once picked.
+  // The relation of the new person, after the pick.
   @state() private adding: Relation | null = null;
-  // Whether someone new is being named, `newOne`.
+  // True while the form names a new person, for `newOne`.
   @state() private namingNew = false;
 
   override connectedCallback() {
@@ -93,7 +95,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     window.removeEventListener('mousedown', this.onOutside);
   }
 
-  // The search takes the typing as it opens, once it has drawn its input.
+  // The search gets the typing when it opens, after the draw of its input.
   override updated(changed: Map<string, unknown>) {
     if (!changed.has('searching') || !this.searching) return;
     const search = this.renderRoot.querySelector('sl-person-search');
@@ -110,14 +112,14 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('pick', { detail: { id } }));
   }
 
-  // A press outside the search closes it, as one outside a menu does;
-  // presses on it stop there.
+  // A press outside the search closes it, as for a menu. Presses on it stop
+  // there.
   private readonly onOutside = () => {
     if (this.searching) this.close();
   };
 
-  // Esc clears what's typed, as the search does, then closes it; the
-  // viewer's Esc never sees it.
+  // Esc clears the typed text, as the search does, then closes it. The Esc
+  // handler of the viewer never gets it.
   private renderSearch() {
     return html`<div
       class="search"
@@ -142,7 +144,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
-  // The new relative's form, of `relativesOf` as `relation`.
+  // The form of the new relative of `relativesOf`, as `relation`.
   private renderNew(personId: number, relation: Relation) {
     const people = this.state.chart.people.get();
     const form = relativeFormProps(personId, relation, people);
@@ -162,7 +164,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     ></sl-relative-form>`;
   }
 
-  // The form for someone new, named, not made.
+  // The form for a new person with a name, but not made.
   private renderNewOne(newOne: { label: string; sex: Sex | null }) {
     return html`<sl-relative-form
       .heading=${`New ${newOne.label}`}
@@ -185,7 +187,8 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('pick-new', { detail: name }));
   }
 
-  // "New father…" and the rest, of `relativesOf`; or with `newOne`, it.
+  // "New father…" and the other relations of `relativesOf`. With `newOne`, only
+  // that relation.
   private newItems() {
     if (this.newOne !== null) {
       return [
@@ -244,7 +247,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
       .heading=${this.heading}
       .at=${this.at}
       @close=${() => {
-        // The menu asks to close before it runs the item chosen, which may
+        // The menu asks to close before it runs the chosen item. The item can
         // open the search instead.
         queueMicrotask(() => {
           if (!this.searching && this.adding === null && !this.namingNew) {

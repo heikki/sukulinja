@@ -2,16 +2,17 @@ import { html } from 'lit';
 
 import type { Sex } from '@/common/types';
 
-// A person's sex as the forms name it.
+// The sex of a person, as the forms name it.
 const SEXES: Array<[Sex, string]> = [
   ['M', 'Male'],
   ['F', 'Female'],
   ['U', 'Unknown']
 ];
-// GEDCOM's X, offered only to one who has it, so it isn't lost unasked.
+// The GEDCOM X. Only a person with X gets it as a choice, so a form does not
+// lose it without a request.
 const OTHER: [Sex, string] = ['X', 'Other'];
 
-// A name's field, labelled, telling `set` what's typed.
+// The field of a name, with a label. It gives the typed text to `set`.
 export function nameField(
   label: string,
   hint: string,
@@ -32,7 +33,7 @@ export function nameField(
   </label>`;
 }
 
-// The sex picked, telling `set` when another is.
+// The picked sex. It gives a new pick to `set`.
 export function sexField(sex: Sex, set: (sex: Sex) => void) {
   return html`<label>
     <span>Sex</span>

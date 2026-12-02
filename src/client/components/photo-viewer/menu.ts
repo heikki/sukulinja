@@ -2,12 +2,14 @@ import type { PhotoViewer } from '@/client/state';
 
 import type { MenuItem } from '../context-menu';
 
-// What a right-click on the Photo offers. With a Tag pending, on its Box,
-// only to discard it. Elsewhere, with nothing pending: on someone's Box,
-// their Tag's (`onBox`, their id), to edit or delete it, as a Citation's
-// Box offers, and to use it as their portrait unless it is (`portrait`).
-// Anywhere else, a new Tag for someone once the Photo is shown
-// (`canTag`), and deleting the Photo, even one that couldn't be shown.
+// The items of a right-click on the Photo.
+//
+// - With a pending Tag, on its Box: only its discard.
+// - With nothing pending, on the Box of a person (`onBox`, their id): the edit
+//   or delete of their Tag, as the Box of a Citation offers. Also the use as
+//   their portrait, unless it is already (`portrait`).
+// - At any other place: a new Tag after the Photo shows (`canTag`), and the
+//   delete of the Photo, also when it could not show.
 export function photoItems(
   viewer: PhotoViewer,
   where: {

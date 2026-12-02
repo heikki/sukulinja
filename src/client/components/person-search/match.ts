@@ -1,11 +1,11 @@
 import type { PersonRow } from '@/common/types';
 
-// How long a query has to be before anyone matches it.
+// The minimum length of a query for a match.
 const MIN_LEN = 2;
 
-// The people whose name, given names then surname, holds the query, case
-// aside, at most `max` of them, in the order given; none for a query too
-// short to say much.
+// The people with the query in their name (given names, then surname), in any
+// case. It gives at most `max` of them, in the given order. A query that is too
+// short gives none.
 export function matchPersons(
   persons: Iterable<PersonRow>,
   query: string,
@@ -24,7 +24,7 @@ export function matchPersons(
   return out;
 }
 
-// The words of a name, lower-cased.
+// The words of a name, in lower case.
 function wordsOf(text: string) {
   return text
     .toLowerCase()
@@ -32,10 +32,10 @@ function wordsOf(text: string) {
     .filter((w) => w !== '');
 }
 
-// The people whose name is like the one being typed for a new person:
-// each word typed starts a word of theirs, so "Anne" finds Anne and Marie
-// Anne but not Jeanne. At most `max`, in the order given; none until the
-// name says enough.
+// The people with a name similar to the typed name of a new person. Each typed
+// word starts a word of their name. So "Anne" finds Anne and Marie Anne, but
+// not Jeanne. It gives at most `max`, in the given order. It gives none until
+// the name is long enough.
 export function alikePersons(
   persons: Iterable<PersonRow>,
   name: string,

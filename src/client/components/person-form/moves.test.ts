@@ -29,8 +29,8 @@ const PERSONS = new Map(
   ].map((p) => [p.id, p])
 );
 
-// Matti (1) and Liisa (2) with Juho (3); Juho and Anna (4); Matti alone in
-// a second family.
+// Matti (1) and Liisa (2) with Juho (3). Juho and Anna (4). Matti alone in a
+// second family.
 const FAMILIES: FamilyRow[] = [
   { id: 1, husband_id: 1, wife_id: 2, child_ids: [3] },
   { id: 2, husband_id: 3, wife_id: 4, child_ids: [] },

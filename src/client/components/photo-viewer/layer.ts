@@ -20,9 +20,9 @@ import '../box-stage/handles';
 import '../context-menu';
 import '../person-search/pick';
 
-// Where a right-click opened its menu: on the pending Box, on someone's
-// Box, or elsewhere, and whether that Box's Photo is their portrait; and
-// whether it's the menu or the people to tag.
+// The location of the menu of a right-click: on the pending Box, on the Box of
+// a person, or at another place. It also has whether the Photo of that Box is
+// their portrait, and whether it shows the menu or the people for a Tag.
 interface Popup {
   at: Point;
   onPending: boolean;
@@ -31,12 +31,16 @@ interface Popup {
   show: 'menu' | 'pick';
 }
 
-// Tagging people over the Photo: the menu a right-click opens
-// (`openMenu`), the people a new Tag can be for, the Selected person's
-// family or found by search, and the pending Tag's Box with handles to
-// move and resize it. Presses on anything of its own stay here, so they
-// don't pan the Photo; elsewhere it pans as ever. `size` is null until the
-// Photo is shown, whose pixels Boxes are measured in.
+// The Tag layer over the Photo.
+//
+// - It has the menu of a right-click (`openMenu`).
+// - It has the possible people for a new Tag: the family of the Selected
+//   person, or a person from a search.
+// - It has the Box of the pending Tag, with handles to move and resize it.
+// - Presses on its own items stay here, so they do not pan the Photo. At other
+//   places, the Photo pans as usual.
+// - `size` is null until the Photo shows. The Boxes use the pixels of the
+//   Photo.
 @customElement('sl-photo-layer')
 class PhotoLayerElement extends SignalWatcher(LitElement) {
   static override styles = css`
@@ -59,8 +63,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
-  // Where the menu last opened, where deleting a Tag or the Photo is
-  // asked about, as the Scan viewer asks about its Box.
+  // The location of the last menu. The confirm of the delete of a Tag or the
+  // Photo shows there, as the Scan viewer asks about its Box.
   private menuAt: Point | null = null;
   private readonly asking = new Asking(this);
 
@@ -68,8 +72,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     return this.state.photoViewer;
   }
 
-  // The menu at `at` on the stage, on what `on` names: the pending Box, or
-  // the key of someone's Box. None when it has nothing to offer.
+  // The menu at `at` on the stage, on the target of `on`: the pending Box, or
+  // the key of the Box of a person. No menu opens when it has no items.
   openMenu(at: Point, on: { pending: boolean; key: string | null }) {
     const person = on.key === null ? null : Number(on.key);
     const boxed = this.photo?.people.find(
@@ -86,8 +90,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
-  // Whether the Photo is the person's portrait already, as the chart has
-  // it.
+  // True when the Photo is already the portrait of the person in the chart.
   private isPortrait(personId: number) {
     const person = this.state.chart.people.get().persons.get(personId);
     return person !== undefined && person.photo_path === this.photo?.path;
@@ -114,7 +117,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = null;
   };
 
-  // A pending Tag for the person, its Box at `at` on the stage.
+  // A pending Tag for the person, with its Box at `at` on the stage.
   private tag(at: Point, personId: number) {
     this.popup = null;
     const { view, size, photo } = this;
@@ -130,8 +133,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The Selected person's family and the search, but those marked on the
-  // Photo already.
+  // The family of the Selected person and the search, without the people that
+  // are already marked on the Photo.
   private renderPick(at: Point) {
     const left = boxedOn(this.photo?.people ?? []);
     const selected = this.state.selected.id.get();
@@ -160,7 +163,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-context-menu>`;
   }
 
-  // The pending Tag's Box, to move and resize.
+  // The Box of the pending Tag, to move and resize.
   private renderBox() {
     const { view, size } = this;
     if (view === null || size === null) return nothing;
@@ -174,8 +177,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-box-handles>`;
   }
 
-  // Deleting a Tag or the Photo, asked first as every step that takes
-  // something away is.
+  // The delete of a Tag or the Photo. It asks first, as every removal does.
   private renderAsk() {
     const { viewer } = this;
     const removing = viewer.removing.get();

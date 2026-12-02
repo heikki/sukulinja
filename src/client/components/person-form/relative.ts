@@ -17,22 +17,25 @@ import { formatDates, formatName } from '../tree-view/renderer';
 import { nameField, sexField } from './fields';
 import type { ChildFamily } from './relations';
 
-// How many people alike are offered.
+// The maximum number of similar people in the list.
 const ALIKE_MAX = 5;
 
 function stop(e: Event) {
   e.stopPropagation();
 }
 
-// A new person being added as the relation of `personId`, in a modal
-// titled `heading`: their given names, surname and sex, and, for a child
-// of someone with several families, which. People already in the tree with a name like the one typed are
-// offered first, and picking one links them instead. Add or Enter adds a
-// new person, then says who was put in place with `added`; it, Cancel,
-// Esc or a press on the scrim say `closed`. `deferred`, nothing is added:
-// whom it would add or link is said with `named`, for an Entry to make
-// with it (ADR-0033). Presses on it stay on it, so they don't pan what's
-// under it.
+// The add of a new person as the relation of `personId`, in a modal with the
+// title `heading`.
+//
+// - It asks for the given names, surname and sex. For a child of a person with
+//   many families, it also asks for the family.
+// - People in the tree with a similar name show first. A pick of one links that
+//   person instead.
+// - Add or Enter adds a new person, then sends the placed person with `added`.
+//   Add, Cancel, Esc or a press on the scrim send `closed`.
+// - With `deferred`, it adds nobody. It sends the person to add or link with
+//   `named`, so an Entry can make them (ADR-0033).
+// - Presses on it stay on it, so they do not pan the content under it.
 @customElement('sl-relative-form')
 class RelativeFormElement extends LitElement {
   static override styles = [
@@ -77,16 +80,16 @@ class RelativeFormElement extends LitElement {
 
   @property({ attribute: false }) personId = 0;
   @property({ attribute: false }) relation: Relation = 'child';
-  // Names whose relative they'll be: "Father of Juho Esimerkki".
+  // Names the relation: "Father of Juho Esimerkki".
   @property({ attribute: false }) heading = '';
   @property({ attribute: false }) sex: Sex = 'U';
-  // The families a child can go into; empty when there's no choice.
+  // The possible families of a child. It is empty when there is no choice.
   @property({ attribute: false }) families: ChildFamily[] = [];
-  // Everyone in the tree, some of whom may be the one meant.
+  // Everyone in the tree. The intended person can be one of them.
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
-  // Says whom it would add or link, adding no one.
+  // Sends the person to add or link, and adds nobody.
   @property({ attribute: false }) deferred = false;
-  // Whether the sex is asked; else it's `sex`.
+  // True when the form asks for the sex. Else the sex is `sex`.
   @property({ attribute: false }) askSex = true;
 
   @state() private given = '';
@@ -110,13 +113,13 @@ class RelativeFormElement extends LitElement {
     this.renderRoot.querySelector<HTMLElement>('input')?.focus();
   }
 
-  // Not while saving: a refusal would have nowhere to show.
+  // Not during a save, because a refusal would have no place to show.
   private close() {
     if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
   }
 
-  // People already in the tree whose name is like the one typed, to link
-  // in place of a new person: none until the name says enough.
+  // People in the tree with a name similar to the typed name, for a link in
+  // place of a new person. It is empty until the name is long enough.
   private alike() {
     const others = [...this.persons.values()].filter(
       (p) => p.id !== this.personId
@@ -124,7 +127,7 @@ class RelativeFormElement extends LitElement {
     return alikePersons(others, `${this.given} ${this.surname}`, ALIKE_MAX);
   }
 
-  // Puts the new person, or someone already in the tree, in place.
+  // Puts the new person, or a person from the tree, in place.
   private async save(who: RelativeWho) {
     if (this.deferred) {
       this.dispatchEvent(new CustomEvent('named', { detail: who }));
@@ -145,8 +148,7 @@ class RelativeFormElement extends LitElement {
     this.close();
   }
 
-  // Enter saves and Esc closes, from any field; the rest of the keys are
-  // the field's.
+  // Enter saves and Esc closes, from any field. The other keys go to the field.
   private saveNew() {
     void this.save({
       given: this.given,
@@ -186,7 +188,7 @@ class RelativeFormElement extends LitElement {
     </label>`;
   }
 
-  // Each one alike, picked to link them instead.
+  // Each similar person. A pick links them instead.
   private renderAlike(alike: PersonRow[]) {
     if (alike.length === 0) return nothing;
     return html`<div class="alike">

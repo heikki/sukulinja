@@ -5,16 +5,16 @@ import { householdsOf } from '../person-panel/family';
 import type { FamilyIndices } from '../person-panel/family';
 import { formatDates, formatName } from '../tree-view/renderer';
 
-// Someone a viewer can pick for what's under its menu, a Citation of an
-// entry or a Tag, named as the menu lists them: how they're related and
-// their years muted beside the name.
+// A person that a viewer can pick for the target of its menu: a Citation of an
+// entry or a Tag. The menu names them with their relation and their years,
+// muted next to the name.
 export interface PersonChoice {
   personId: number;
   label: string;
   muted: MenuItem['muted'];
 }
 
-// Someone named with how they're related, if it's said, and their years.
+// A person with their relation, if known, and their years.
 export function choiceOf(p: PersonRow, relation: string | null): PersonChoice {
   const dates = formatDates(p);
   return {
@@ -27,10 +27,10 @@ export function choiceOf(p: PersonRow, relation: string | null): PersonChoice {
   };
 }
 
-// The Selected person, then their family as the person panel lists it:
-// parents and siblings, then each spouse with their children, each named
-// with how they're related and their years, as names repeat in a family.
-// Those in `left` are left out.
+// The Selected person, then their family as the person panel lists it: parents
+// and siblings, then each spouse with their children. Each has their relation
+// and their years, because names repeat in a family. The list does not include
+// the people in `left`.
 export function familyChoices(
   selectedId: number,
   ix: FamilyIndices,
@@ -50,7 +50,7 @@ export function familyChoices(
   return choices;
 }
 
-// Everyone the search can find to pick: all but `left`.
+// Everyone that the search can find for a pick: all except `left`.
 export function searchable(persons: Map<number, PersonRow>, left: Set<number>) {
   return new Map([...persons].filter(([id]) => !left.has(id)));
 }

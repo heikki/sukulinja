@@ -15,9 +15,10 @@ const PAGE_STEP = 10;
 
 export type PickEvent = CustomEvent<{ id: number }>;
 
-// Find-person combobox. Focus stays in the input while the arrow keys move the
-// highlighted result (aria-activedescendant), so typing is never interrupted;
-// Enter or a click fires `pick` with the person's id and clears the query.
+// The Find person combobox. The focus stays in the input while the arrow keys
+// move the highlighted result (aria-activedescendant). So nothing stops the
+// typing. Enter or a click sends `pick` with the id of the person and clears
+// the query.
 @customElement('sl-person-search')
 class PersonSearchElement extends LitElement {
   static override styles = [
@@ -28,8 +29,8 @@ class PersonSearchElement extends LitElement {
         position: relative;
       }
 
-      /* Same height and frame as the Settings gear beside it, so the pair
-       reads as one quiet cluster rather than a form field. */
+      /* The same height and frame as the Settings gear next to it. So the
+       two look like one quiet group, not like a form field. */
       input {
         -webkit-user-select: text;
         width: 100%;
@@ -113,16 +114,17 @@ class PersonSearchElement extends LitElement {
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
 
   @state() private query = '';
-  // Resets to the top match on every query change so Enter picks the best hit.
+  // Goes back to the top match at each change of the query, so Enter picks the
+  // best match.
   @state() private active = 0;
 
   private results() {
     return matchPersons(this.persons.values(), this.query, MAX_RESULTS);
   }
 
-  // WebKit fires a mousemove when the list scrolls under a resting pointer, so
-  // hover only takes the highlight once the pointer has actually moved — else
-  // arrowing past the fold snaps back to whatever row is under the mouse.
+  // WebKit sends a mousemove when the list scrolls under a pointer at rest. So
+  // a hover moves the highlight only after a real move of the pointer. Else an
+  // arrow key past the fold would jump back to the row under the mouse.
   private pointer: Point = { x: NaN, y: NaN };
 
   private hover(e: MouseEvent, i: number) {
@@ -131,7 +133,7 @@ class PersonSearchElement extends LitElement {
     this.active = i;
   }
 
-  // Puts the cursor in the search, with any query selected to type over.
+  // Puts the cursor in the search, and selects the query for a replacement.
   focusInput() {
     const input = this.renderRoot.querySelector('input');
     input?.focus();
@@ -156,7 +158,7 @@ class PersonSearchElement extends LitElement {
       this.query = '';
       return;
     }
-    // Let focus move on, but don't leave the list hanging open behind it.
+    // Lets the focus move, but closes the list behind it.
     if (e.key === 'Tab') {
       this.query = '';
       return;
@@ -221,9 +223,9 @@ class PersonSearchElement extends LitElement {
               role="listbox"
               tabindex="-1"
               @mousedown=${(e: MouseEvent) => {
-                // Focus stays in the input, where the arrow keys are handled:
-                // clicks here don't take it, and tabindex -1 stops WebKit
-                // making the scrolling list a Tab stop.
+                // The focus stays in the input, which handles the arrow keys.
+                // Clicks here do not take it. tabindex -1 stops WebKit from
+                // making the scroll list a Tab stop.
                 e.preventDefault();
               }}
             >

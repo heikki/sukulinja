@@ -19,10 +19,10 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// At the foot of the Photo while a Tag is pending: whose it is, Cancel and
-// Save. Why a save was refused shows beside, and why choosing a portrait
-// was, with OK. Pointer and wheel input stays here, so a press
-// doesn't pan.
+// The bar at the foot of the Photo while a Tag is pending: its person, Cancel
+// and Save. The reason for a refused save shows next to it. The reason for a
+// refused portrait choice shows with OK. Pointer and wheel input stays here, so
+// a press does not pan.
 @customElement('sl-photo-edit')
 class PhotoEditElement extends SignalWatcher(LitElement) {
   static override styles = [

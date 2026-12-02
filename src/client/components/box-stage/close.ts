@@ -3,8 +3,8 @@ import { customElement } from 'lit/decorators.js';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// A × as wide as a line of 1.2 is tall, drawn at its centre, as a glyph
-// sits low in its line; with `crossStyles`.
+// A × with the width of the height of a line of 1.2. It is drawn at the centre,
+// because a glyph is low in its line. Use it with `crossStyles`.
 export const cross = html`<span class="x"
   ><svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
     <path
@@ -29,9 +29,9 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// A viewer's ×, over its picture's top right corner: a see-through bubble
-// like the Scan viewer's page, which asks the viewer to close (`close`).
-// Pointer and wheel input stays here, so a press doesn't pan.
+// The × of a viewer, over the top right corner of its picture. It is a
+// transparent bubble, like the page of the Scan viewer. It sends `close`.
+// Pointer and wheel input stays here, so a press does not pan.
 @customElement('sl-viewer-close')
 class ViewerCloseElement extends LitElement {
   static override styles = [
@@ -45,9 +45,9 @@ class ViewerCloseElement extends LitElement {
         z-index: 2;
       }
 
-      /* Laid out as the page's bubble is, an inline button on one line
-         of the same height, so the two line up in any engine: square
-         around its ×. */
+      /* The same layout as the page bubble: an inline button on one line
+         of the same height. So the two align in all engines. It is a
+         square around its ×. */
       button {
         padding: 0.3rem;
         font: inherit;

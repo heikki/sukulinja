@@ -2,13 +2,13 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// What the Scan viewer and the Photo viewer share: their controls, the
-// viewer over the chart with its stage, its toolbar, the pane beside the
-// picture, the Boxes over it, the bar floating at its foot, and Cancel and
-// Save there while a Box is pending.
+// The styles that the Scan viewer and the Photo viewer share: their controls,
+// the viewer over the chart with its stage, its toolbar, the pane next to the
+// picture, the Boxes over it, the floating bar at its foot, and Cancel and Save
+// there while a Box is pending.
 
-// A compact button, outlined on the card: the viewer's toolbar and
-// what's chosen in its panes. A step's own buttons are a modal's
+// A compact button with an outline on the card, for the toolbar of the viewer
+// and the choices in its panes. The buttons of a step use the modal style
 // (actionStyles).
 export const buttonStyles = css`
   button {
@@ -32,7 +32,7 @@ export const buttonStyles = css`
   }
 `;
 
-// Fields and links, shared by the viewer and its toolbar.
+// Fields and links, which the viewer and its toolbar share.
 const controls = css`
   .muted {
     color: var(--muted);
@@ -71,15 +71,16 @@ const controls = css`
   }
 `;
 
-// What every part of the viewer with controls takes: the shared focus ring,
-// then the controls themselves.
+// The styles of every part of the viewer with controls: the shared focus ring,
+// then the controls.
 export const controlStyles = [focusRingStyles, buttonStyles, controls];
 
-// A viewer: covers the chart, a toolbar over its body, the stage and the
-// pane beside it.
+// A viewer. It covers the chart, with a toolbar over its body, the stage and
+// the pane next to it.
 export const viewerStyles = css`
-  /* Covers the chart, not the dock: the dock still shows whose source it is.
-     Under the chart's corner (Search, the lists, Settings), which stays. */
+  /* Covers the chart, not the dock. So the dock still shows the person of
+     the source. It is under the corner of the chart (Search, the lists,
+     Settings), which stays. */
   :host {
     position: absolute;
     inset: 0;
@@ -89,11 +90,11 @@ export const viewerStyles = css`
     background: var(--bg);
     font-size: 0.875rem;
     line-height: 1.4;
-    /* Covering the chart, it's plain where focus is: no ring. */
+    /* It covers the chart, so the focus is clear without a ring. */
     outline: none;
   }
 
-  /* The picture, and the people in it beside. */
+  /* The picture, and the people in it next to it. */
   .body {
     display: flex;
     flex: 1;
@@ -114,7 +115,8 @@ export const viewerStyles = css`
     cursor: grabbing;
   }
 
-  /* Scaled around its top-left so screen = pan + scale * image pixel. */
+  /* The scale is around its top-left, so
+     screen = pan + scale * image pixel. */
   .stage img {
     position: absolute;
     top: 0;
@@ -124,7 +126,7 @@ export const viewerStyles = css`
     will-change: transform;
   }
 
-  /* Loading out of sight, or waiting for its turn to show. */
+  /* It loads out of sight, or waits for its turn to show. */
   .stage img.hidden {
     opacity: 0;
   }
@@ -188,10 +190,10 @@ export const viewerStyles = css`
   }
 `;
 
-// A viewer's one row: its title, shortened with an ellipsis where it must be. The
-// chart's corner floats over its right end, so the title lines up with the
-// corner, and the row leaves it room: the search's width, two buttons and
-// the gaps.
+// The one row of a viewer: its title, with an ellipsis when it is too long. The
+// corner of the chart floats over its right end. So the title aligns with the
+// corner, and the row leaves space for it: the width of the search, two buttons
+// and the gaps.
 export const toolbarStyles = css`
   :host {
     display: flex;
@@ -210,21 +212,21 @@ export const toolbarStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: 500;
-    /* The search field's line height, so the title's text sits level with
-       the field's; the viewer's 1.4 sets it a pixel higher. Even so it
-       reads as high, mostly small letters under its capitals: a pixel
-       lower looks centred. */
+    /* The line height of the search field, so the title text aligns with
+       the field text. The 1.4 of the viewer puts it one pixel higher. It
+       still looks high, because it is mostly small letters under its
+       capitals. One pixel lower looks centred. */
     line-height: normal;
     position: relative;
     top: 1px;
   }
 `;
 
-// A column beside the picture; collapsed, a strip with the button to bring
-// it back.
+// A column next to the picture. When collapsed, it is a strip with the button
+// that opens it again.
 export const sidePaneStyles = css`
-  /* Its width is set as it slides, to a rail as narrow as the person dock's
-     on the other side. */
+  /* The slide sets its width, down to a rail with the width of the rail of
+     the person dock on the other side. */
   :host {
     position: relative;
     flex-shrink: 0;
@@ -234,8 +236,8 @@ export const sidePaneStyles = css`
     border-left: 1px solid var(--border);
   }
 
-  /* Laid out at full width and pinned to the pane's left edge, so the list
-     slides in with the edge rather than reflowing as the pane grows. */
+  /* The layout is at full width, at the left edge of the pane. So the list
+     slides in with the edge, and does not reflow as the pane grows. */
   .content {
     position: absolute;
     top: 0;
@@ -245,7 +247,7 @@ export const sidePaneStyles = css`
     flex-direction: column;
   }
 
-  /* The whole header hides the list; the chevron marks it as a control. */
+  /* The whole header hides the list. The chevron marks it as a control. */
   button.head {
     display: flex;
     align-items: center;
@@ -267,7 +269,8 @@ export const sidePaneStyles = css`
     font-weight: 600;
   }
 
-  /* Where the closed rail's chevron is: centred in its width. */
+  /* The position of the chevron of the closed rail: in the centre of its
+     width. */
   .chevron {
     width: 2.5rem;
     color: var(--muted);
@@ -275,8 +278,8 @@ export const sidePaneStyles = css`
     text-align: center;
   }
 
-  /* Hovered as the person dock's header and rail are: a tint, the chevron
-     in accent, the text and edge as they were. */
+  /* The hover is the same as on the header and rail of the person dock: a
+     tint and the chevron in accent. The text and edge do not change. */
   button.head:hover,
   button.rail:hover {
     border-color: var(--border);
@@ -296,7 +299,7 @@ export const sidePaneStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    /* Puts the chevron where it sits in the open header. */
+    /* Puts the chevron at its position in the open header. */
     padding: 0.625rem 0 0.75rem;
     border: 0;
     border-radius: 0;
@@ -327,9 +330,9 @@ export const sidePaneStyles = css`
   }
 `;
 
-// The rows slotted into the pane: groups of people, each a button picking
-// them, the one the viewer is on marked, and the one hovered on the
-// picture highlighted.
+// The slotted rows of the pane: groups of people, each a button that picks
+// them. The row of the viewer is marked, and the row of the hovered Box on the
+// picture is highlighted.
 export const paneRowsStyles = css`
   h3 {
     margin: 1.1rem 0.75rem 0.25rem;
@@ -384,7 +387,7 @@ export const paneRowsStyles = css`
     font-weight: 500;
   }
 
-  /* As the person search shows them: muted, a size down. */
+  /* As the person search shows them: muted, one size smaller. */
   .dates {
     margin-left: 0.4em;
     color: var(--muted);
@@ -392,10 +395,9 @@ export const paneRowsStyles = css`
   }
 `;
 
-// Over the stage, letting presses through but on the marked Boxes, or with
-// `live`, on all. Red stands out on the grey scans; a viewer can tint them
-// otherwise with --box-color. Unmarked, a Box shows only when hovered or
-// `shown`.
+// Over the stage. Presses go through, except on the marked Boxes, or on all
+// Boxes with `live`. Red is clear on the grey scans. A viewer can set another
+// colour with --box-color. An unmarked Box shows only on hover or when `shown`.
 export const stageBoxesStyles = css`
   :host {
     --box: var(--box-color, var(--danger));
@@ -437,9 +439,9 @@ export const stageBoxesStyles = css`
   }
 `;
 
-// The Box not saved yet: dashed, so it reads as not saved, with its
-// handles. No stacking of its own, so the Box stacks with the viewer's
-// parts: under the nav (2), the menus over it.
+// The unsaved Box with its handles. It is dashed, so it looks unsaved. It has
+// no stacking context of its own, so the Box stacks with the parts of the
+// viewer: under the nav (2), with the menus over it.
 export const boxHandlesStyles = css`
   :host {
     position: absolute;
@@ -451,8 +453,8 @@ export const boxHandlesStyles = css`
     pointer-events: auto;
   }
 
-  /* The pending Box: red as the entries' Boxes are, but dashed, so it
-     reads as not saved yet. */
+  /* The pending Box: red as the Boxes of the entries, but dashed, so it
+     looks unsaved. */
   .box {
     position: absolute;
     z-index: 1;
@@ -520,7 +522,7 @@ export const boxHandlesStyles = css`
   }
 `;
 
-// Floating over the foot of the picture, centred, in one row.
+// The floating bar over the foot of the picture, in the centre, in one row.
 export const footBarStyles = css`
   :host {
     position: absolute;
@@ -532,8 +534,8 @@ export const footBarStyles = css`
     gap: 0.5rem;
     padding: 0.35rem 0.5rem;
     box-sizing: border-box;
-    /* Within the stage: a long row gives way where it can, as the new
-       Citation's text does. */
+    /* Within the stage. A long row shrinks where it can, as the text of
+       the new Citation does. */
     max-width: calc(100% - 2rem);
     transform: translateX(-50%);
     border: 1px solid var(--border);
@@ -545,9 +547,9 @@ export const footBarStyles = css`
   }
 `;
 
-// What's asked while a Box is pending, or a removal waits: Cancel beside
-// Save or the removal, as a modal's buttons are (actionStyles, after
-// these), and why a save was refused.
+// The question while a Box is pending, or while a removal waits. Cancel is next
+// to Save or the removal, as for the buttons of a modal (actionStyles, after
+// these). It also shows the reason for a refused save.
 export const editActionsStyles = css`
   p {
     margin: 0;

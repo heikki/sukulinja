@@ -6,27 +6,27 @@ import { easeOutCubic, reducedMotion } from '@/client/pan-zoom';
 import { RAIL_PX, SLIDE_MS } from '../side-dock';
 import { controlStyles, sidePaneStyles } from './styles';
 
-// Collapsed or not for the rest of the visit, across viewers and what they
-// show.
+// The collapsed state for the rest of the visit, for all viewers and their
+// content.
 let collapsed = false;
 
-// The open pane's width, unless it's given one.
+// The width of the open pane, when no width is given.
 const OPEN_PX = 256;
 
-// A column beside the picture, under its `heading`, holding what's slotted
-// into it, and at its foot what's slotted as `foot`. As the person dock does: the whole header hides it, and hidden,
-// a rail with the heading brings it back.
+// A column next to the picture, under its `heading`. It holds its slotted
+// content, and at its foot, the `foot` slot. As in the person dock, the whole
+// header hides it. When hidden, a rail with the heading shows it again.
 @customElement('sl-side-pane')
 class SidePaneElement extends LitElement {
   static override styles = [controlStyles, sidePaneStyles];
 
   @property() heading = '';
-  // Open, in px: as wide as the pane that takes its place, if any, so the
-  // picture beside it keeps its room.
+  // The open width in px. It is the width of the pane that replaces it, if any,
+  // so the picture next to it keeps its space.
   @property({ type: Number }) width = OPEN_PX;
 
-  // The painted width: trails `collapsed` through the slide, as the person
-  // dock's does.
+  // The painted width. It follows `collapsed` during the slide, as in the
+  // person dock.
   @state() private shown: number | null = null;
   private slide: number | null = null;
 

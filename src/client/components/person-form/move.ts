@@ -21,11 +21,11 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Moving the person out of a family, `moving` says which and as what, in
-// a modal titled `heading`: the search picks the new parent or
-// spouse, then which of their families, or a new one; Move moves them in
-// one go. Cancel, Esc or a press on the scrim say `closed`, as Move does
-// once done. Presses on it stay on it, so they don't pan the chart.
+// The move of the person out of a family, in a modal with the title `heading`.
+// `moving` gives the family and the relation. The search picks the new parent
+// or spouse, then one of their families or a new family. Move moves them in one
+// step. Cancel, Esc or a press on the scrim send `closed`, as Move does at the
+// end. Presses on it stay on it, so they do not pan the chart.
 @customElement('sl-move-form')
 class MoveFormElement extends LitElement {
   static override styles = [
@@ -49,8 +49,7 @@ class MoveFormElement extends LitElement {
   @property({ attribute: false }) moving: Moving | null = null;
   @property({ attribute: false }) heading = '';
 
-  // The new parent or spouse, once picked, and which of the places with
-  // them.
+  // The new parent or spouse after the pick, and the chosen place with them.
   @state() private otherId: number | null = null;
   @state() private choice = 0;
 
@@ -73,15 +72,15 @@ class MoveFormElement extends LitElement {
     });
   }
 
-  // Once picked, the search is gone: its family takes the focus, so the
-  // form's keys stay its own.
+  // After the pick, the search goes. Its family gets the focus, so the form
+  // keeps its keys.
   override updated(changed: Map<string, unknown>) {
     if (changed.has('otherId') && this.otherId !== null) {
       this.renderRoot.querySelector('select')?.focus();
     }
   }
 
-  // Not while saving: a refusal would have nowhere to show.
+  // Not during a save, because a refusal would have no place to show.
   private close() {
     if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
   }
@@ -102,8 +101,8 @@ class MoveFormElement extends LitElement {
     if (moved) this.close();
   }
 
-  // Esc closes; Enter moves, once someone is picked, but not the Enter
-  // that picks them in the search.
+  // Esc closes. Enter moves after a pick, but not the Enter that picks in the
+  // search.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     e.stopPropagation();
     const inSearch = e
@@ -125,7 +124,7 @@ class MoveFormElement extends LitElement {
     }
   };
 
-  // Everyone but the person, to pick the new parent or spouse from.
+  // Everyone except the person, for the pick of the new parent or spouse.
   private renderSearch() {
     const persons = new Map(this.state.chart.people.get().persons);
     persons.delete(this.personId);
@@ -138,7 +137,7 @@ class MoveFormElement extends LitElement {
     ></sl-person-search>`;
   }
 
-  // The one picked, and where with them.
+  // The picked person, and the place with them.
   private renderPicked(otherId: number) {
     const other = this.state.chart.people.get().persons.get(otherId);
     const choices = this.choices();

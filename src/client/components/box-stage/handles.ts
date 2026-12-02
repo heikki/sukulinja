@@ -7,20 +7,19 @@ import type { Box } from '@/common/types';
 import { boxFromStage, boxOnStage, clampBox, wholeBox } from './geometry';
 import { boxHandlesStyles } from './styles';
 
-// The parts of a Box a drag can take: an edge, a corner, or all of it.
+// The parts of a Box that a drag can move: an edge, a corner, or all of it.
 type Grip = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'move';
 
 const GRIPS: Grip[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
-// A drag under way: from where, and the Box it started on.
+// A drag that runs: its start point, and the Box at its start.
 interface BoxDrag {
   grip: Grip;
   from: Point;
   start: Box;
 }
 
-// The Box a drag of `grip` by `d` (in pixels of the picture of `size`)
-// gives.
+// The Box after a drag of `grip` by `d`, in pixels of the picture of `size`.
 export function dragged(start: Box, grip: Grip, d: Point, size: Viewport) {
   if (grip === 'move') {
     const left = Math.min(
@@ -46,11 +45,11 @@ export function dragged(start: Box, grip: Grip, d: Point, size: Viewport) {
   );
 }
 
-// A Box not saved yet, over the picture of `size`, with handles to move
-// and resize it. Let go, it names the Box it was dragged to, in whole
-// pixels, with `box-set`. Presses on it stay here, so they don't pan the
-// picture; Esc stops a drag before the viewer's Esc closes anything. It's
-// marked `data-own`, for a menu a right-click opens on it.
+// An unsaved Box over the picture of `size`, with handles to move and resize
+// it. After the release, it sends the new Box in whole pixels with `box-set`.
+// Presses on it stay here, so they do not pan the picture. Esc stops a drag
+// before Esc of the viewer closes something. It has `data-own`, for the menu of
+// a right-click on it.
 @customElement('sl-box-handles')
 class BoxHandlesElement extends LitElement {
   static override styles = boxHandlesStyles;
@@ -60,7 +59,7 @@ class BoxHandlesElement extends LitElement {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private drag: BoxDrag | null = null;
-  // The Box as a drag has it, before it's let go.
+  // The Box during a drag, before the release.
   @state() private live: Box | null = null;
 
   override connectedCallback() {

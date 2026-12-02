@@ -12,8 +12,8 @@ import '../ask';
 import type { Ask } from '../ask';
 import { formatName } from '../tree-view/renderer';
 
-// Asks before deleting the person, saying what goes with them, and
-// deletes them. Dispatches `closed` once done or cancelled.
+// Asks before the delete of the person, with the data that goes with them, and
+// deletes them. It sends `closed` after the delete or a cancel.
 @customElement('sl-delete-person')
 class DeletePersonElement extends LitElement {
   @consume({ context: appState }) private readonly state!: AppState;

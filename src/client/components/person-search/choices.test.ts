@@ -20,7 +20,7 @@ function person(id: number, given: string, sex: string): PersonRow {
   };
 }
 
-// Matti (1), his parents Juho (2) and Liisa (3), his sister Maria (4); his
+// Matti (1), his parents Juho (2) and Liisa (3), and his sister Maria (4). His
 // wife Anna (5) and their son Heikki (6).
 const PEOPLE = [
   person(1, 'Matti', 'M'),
@@ -48,7 +48,7 @@ const IX = {
   ])
 };
 
-// Each choice as the menu reads: relation, name, years.
+// Each choice as the menu shows it: relation, name, years.
 function labels(left: number[]) {
   return familyChoices(1, IX, new Set(left)).map((c) =>
     [c.muted?.before, c.label, c.muted?.after].filter(Boolean).join(' ')

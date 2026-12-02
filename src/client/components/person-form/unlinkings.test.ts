@@ -36,7 +36,7 @@ const PERSONS = new Map(
   ])
 );
 
-// Matti (1) and Liisa (2) with Juho (3); Matti alone in a second family.
+// Matti (1) and Liisa (2) with Juho (3). Matti alone in a second family.
 const TREE = [fam(1, 1, 2, [3]), fam(2, 1, null, [])];
 
 test('offers no unlinking that would cut someone off', () => {
@@ -48,7 +48,7 @@ test('offers no unlinking that would cut someone off', () => {
 });
 
 test('names the others in the family', () => {
-  // Juho married to Liisa too: a second way round.
+  // Juho is also married to Liisa. This makes a second path.
   const tree = { persons: PERSONS, families: [...TREE, fam(3, 3, 2, [])] };
   expect(unlinkings(3, tree)).toEqual([
     {

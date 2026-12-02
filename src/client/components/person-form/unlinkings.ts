@@ -3,7 +3,7 @@ import type { FamilyRow, PersonRow } from '@/common/types';
 
 import { formatName } from '../tree-view/renderer';
 
-// A family the person can be taken out of, as the card menu offers it.
+// A family that the person can leave, as the card menu shows it.
 export interface Unlinking {
   familyId: number;
   label: string;
@@ -21,9 +21,9 @@ function namesOf(ids: Array<number | null>, persons: Map<number, PersonRow>) {
   });
 }
 
-// What taking them out of the family is called: as a child of their
-// parents, as a spouse of the other parent, or, with none, as a parent of
-// the first child.
+// The name of the removal from the family: as a child of their parents, or as a
+// spouse of the other parent. With no other parent, it is as a parent of the
+// first child.
 function labelOf(personId: number, f: FamilyRow, tree: Tree) {
   if (f.child_ids.includes(personId)) {
     const parents = namesOf([f.husband_id, f.wife_id], tree.persons);
@@ -39,8 +39,8 @@ function labelOf(personId: number, f: FamilyRow, tree: Tree) {
   return `Remove as parent of ${child}${f.child_ids.length > 1 ? ' and others' : ''}`;
 }
 
-// The families the person can be taken out of: each they're in, unless it
-// would cut the tree in two (tree-cut.ts), which isn't offered at all.
+// The families that the person can leave: each of their families, except when
+// the removal would cut the tree in two (tree-cut.ts).
 export function unlinkings(personId: number, tree: Tree): Unlinking[] {
   return tree.families
     .filter(

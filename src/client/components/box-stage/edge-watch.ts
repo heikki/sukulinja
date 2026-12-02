@@ -1,6 +1,6 @@
-// Watches where an element's left edge is on screen as its size changes,
-// as when the dock beside it opens, closes or is resized, and reports how
-// far it moved; then that it resized.
+// Watches the left edge of an element on the screen when its size changes, as
+// when the dock next to it opens, closes or resizes. It reports the move of the
+// edge, then the resize.
 export class EdgeWatch {
   private readonly moved: (dx: number) => void;
   private readonly resized: () => void;
@@ -16,7 +16,7 @@ export class EdgeWatch {
     });
   }
 
-  // Watches `el` instead, or nothing.
+  // Watches `el` instead, or nothing for null.
   watch(el: Element | null) {
     if (el === this.el) return;
     this.observer.disconnect();

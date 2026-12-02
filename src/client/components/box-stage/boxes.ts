@@ -7,10 +7,10 @@ import type { Box } from '@/common/types';
 import { boxOnStage } from './geometry';
 import { stageBoxesStyles } from './styles';
 
-// One Box drawn over the picture, keyed as the list beside it keys its
-// rows. A `marked` one always shows, as the one the viewer is on; `faint`,
-// it waits to be taken back; `shown`, it shows too, lighter, as one just
-// found.
+// One Box over the picture. Its key is the same as the key of its row in the
+// list next to it. A `marked` Box always shows, as the Box of the viewer. A
+// `faint` Box waits for its removal. A `shown` Box also shows, lighter, as a
+// new found Box.
 export interface StageBox {
   key: string;
   box: Box;
@@ -19,17 +19,19 @@ export interface StageBox {
   shown?: boolean;
 }
 
-// A press moving further than this is a pan, not a click.
+// A press that moves further than this is a pan, not a click.
 const CLICK_SLOP_PX = 4;
 
-// Over the picture, moved with it: the Boxes, each showing while it's
-// marked or its key is `hovered`. The marked ones take the pointer, and
-// with `live` all do. Hovering one names its key with `box-hover` (null on
-// leaving), and clicking it names it with `box-pick`. A marked one is
-// marked `data-own`, for a menu a right-click opens on it, and each one
-// carries its key as `data-key`. Presses, wheels
-// and pinches carry on to the stage, so a drag starting on a Box still
-// pans.
+// The Boxes over the picture, which move with it. Each Box shows while it is
+// marked or its key is `hovered`.
+//
+// - The marked Boxes get the pointer. With `live`, all Boxes get it.
+// - A hover on a Box sends its key with `box-hover`, and null at the end. A
+//   click sends its key with `box-pick`.
+// - A marked Box has `data-own`, for the menu of a right-click on it. Each Box
+//   has its key as `data-key`.
+// - Presses, wheels and pinches continue to the stage, so a drag that starts on
+//   a Box still pans.
 @customElement('sl-stage-boxes')
 class StageBoxesElement extends LitElement {
   static override styles = stageBoxesStyles;

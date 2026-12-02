@@ -12,11 +12,10 @@ import { formatDates, formatName } from '../tree-view/renderer';
 
 import '../box-stage/side-pane';
 
-// Beside the Photo: the people it's linked to, as the import lists them,
-// or that there's no one.
-// Clicking one selects them, and the Selected person is marked. Hovering a
-// row of someone with a Box names their key with `box-hover`, and the row
-// of the Box hovered on the Photo (`hovered`) is highlighted.
+// The people of the Photo, next to it, as the import lists them, or a note for
+// none. A click on a person selects them. The Selected person is marked. A
+// hover on the row of a person with a Box sends their key with `box-hover`. The
+// row of the hovered Box on the Photo (`hovered`) is highlighted.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
