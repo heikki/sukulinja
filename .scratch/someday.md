@@ -18,10 +18,6 @@ Read the MyHeritage export again into a new dataset, then bring in the people ma
 
 Give a Photo a title or a description, with or without tagging.
 
-## A Places list with rename
-
-Villages and farms are written in old and new spellings (e.g. "Wiikari" and "Viikari"), and the app cannot rename a place. The AI assistant would then get it as one more operation. Spellings only: saying two houses are one is a research conclusion, never a rename (ADR-0024).
-
 ## Shorten MyHeritage transcriptions
 
 A MyHeritage Transcription carries the whole household table, not just the entry the Citation is for. May fold into the Entries (ADR-0026).
