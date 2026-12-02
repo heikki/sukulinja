@@ -1,27 +1,35 @@
 # Photos
 
-The pictures of a dataset and the people in them, handled much as Citations are: listed on a person, and looked at in a viewer of their own beside the **Scan viewer**, sharing its parts (`box-stage/`).
+The pictures of a dataset and the people in them. The app handles them almost as it handles Citations. A person lists them, and they have their own viewer next to the **Scan viewer**. The two viewers share parts (`box-stage/`).
 
 ## Language
 
 **Photo**:
-One picture in the dataset, as an import brings it or as added from disk in the **Photos** view: its file in the dataset's media folder, and its links to people, families, events or citations, a person's maybe with a Box. Only pictures are Photos; a PDF an import keeps isn't.
-_Avoid_: image (an **Image** is Astia's scan of a church-book page), media (also the files that aren't pictures), avatar (the portrait the chart draws from a Photo).
+One picture in the dataset. An import brings it, or the person adds it from disk in the **Photos** view. A Photo has its file in the media folder of the dataset. It has links to people, families, events or citations. A link to a person can have a Box. Only pictures are Photos. A PDF that an import keeps is not a Photo.
+_Avoid_: image (an **Image** is the Astia scan of a church-book page), media (this word also covers files that are not pictures), avatar (the portrait that the chart draws from a Photo).
 
 **Box**:
-The same term as on an Image: where, a rectangle in whole pixels of the full-size picture, as GEDCOM's `CROP` holds it. On a Photo, where a person is in it: always their **Tag**'s.
+The same term as on an Image. A Box is a rectangle in whole pixels of the full-size picture, as the GEDCOM `CROP` holds it. On a Photo, the Box shows where a person is. It is always the Box of the **Tag** of that person.
 
 **Tag**:
-A person in a Photo, with their **Box**: who and where, as a Citation is to an Image. Made, moved and taken back in the Photo viewer (ADR-0017). Every Box is a Tag: an import makes one of each person's `CROP` (ADR-0020). A person an import links to a Photo without a Box is listed on it all the same, and stays so when their Tag is taken back.
+A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation does on an Image. The person makes, moves and removes Tags in the Photo viewer (ADR-0017). Each Box is a Tag: an import makes one Tag from each `CROP` of a person (ADR-0020). An import can link a person to a Photo without a Box. The Photo lists that person all the same. The person stays in the list when the Tag is removed.
 
 **Portrait**:
-The Photo the chart and the person panel show of a person, cropped to their Box on it: their first Photo by link order. _Use as portrait_ on their Box in the Photo viewer makes it that one, by putting their Tag first.
+The Photo of a person that the chart and the person panel show, cropped to the Box of the person. It is the first Photo of the person in link order. _Use as portrait_ on the Box in the Photo viewer makes that Photo the portrait. It puts the Tag first.
 _Avoid_: profile picture, avatar.
 
 **Photo viewer**:
-Where a Photo is looked at, opened from the _Photos_ of the person panel, or from the **Photos** view with no person: panned and zoomed as the Scan viewer's scan is, the Boxes of the people in it over it, and those people beside it, each leading to their person. A right-click tags someone there, edits a Box, deletes a Tag or uses it as the person's **Portrait**, or deletes the Photo itself, with every link to it and its file. ←/→ step through the Photos it was opened among. It belongs to the Selected person as the Scan viewer does, and only one of the two is open at a time.
-_Avoid_: Photoweaver (only as Heikki's nickname for it).
+The place where the person looks at a Photo.
+
+- It opens from _Photos_ in the person panel, or from the **Photos** view with no person.
+- It pans and zooms the Photo as the Scan viewer pans and zooms a scan.
+- It shows the Boxes of the people over the Photo, and lists those people next to it. Each item in the list opens its person.
+- A right-click tags a person, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also delete the Photo with all its links and its file.
+- ←/→ go through the Photos that it opened among.
+
+It belongs to the Selected person, as the Scan viewer does. Only one of the two viewers is open at a time.
+_Avoid_: Photoweaver (only as the nickname that Heikki uses).
 
 **Photos**:
-The view of every Photo of the dataset, a tab of the corner's lists beside **Church books**: thumbnails, each with how many people are linked to or tagged in it, those with no one first, then the rest as the import listed them. Picking one opens it in the Photo viewer. _Add photos…_ adds pictures from disk, linked to no one until someone is tagged in them.
+The view of each Photo of the dataset. It is a tab of the corner lists, next to **Church books**. It shows thumbnails, each with the number of people that have a link or a Tag on it. Photos with no people come first. The others follow in the order of the import. A click on a thumbnail opens the Photo in the Photo viewer. _Add photos…_ adds pictures from disk. They have no links until the person tags someone in them.
 _Avoid_: gallery, media.

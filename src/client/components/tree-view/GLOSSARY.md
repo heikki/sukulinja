@@ -1,210 +1,280 @@
 # Sukulinja
 
-A desktop genealogy viewer that renders an **Hourglass chart** centered on a chosen person, with ancestors fanning up and descendants fanning down. This document defines the domain language used by the tree-view layout.
+A desktop genealogy viewer. It draws an **Hourglass chart** around a chosen person. Ancestors fan up and descendants fan down. This document defines the domain language of the tree-view layout.
 
 ## Language
 
 **Hourglass chart**:
-The overall layout: a **Root** with ancestors stacked above and descendants stacked below. Name is historical — multi-spouse fans and lateral relatives can widen any row.
+The full layout: a **Root**, with ancestors in rows above and descendants in rows below. The name is historical. Fans of many spouses and lateral relatives can make any row wider.
 _Avoid_: Bowtie chart, kinship chart, pedigree chart.
 
 **Root**:
-The single person the chart is built around, and the top of its layout tree. Ancestors expand upward, descendants downward. Making someone else Root re-roots the chart; a card's right-click menu calls this "Build tree from here".
+The one person that the chart is built around. Root is the top of the layout tree. Ancestors expand up, and descendants expand down. When another person becomes Root, the chart re-roots. The right-click menu of a card calls this "Build tree from here".
 _Avoid_: Focus (keyboard focus owns that word), proband, ego, center person.
 
 **Selected person**:
-The person the details dock shows, and the URL's `sel=`. Clicking a card, or a relative in the dock's Family list, selects its person without a **Relayout**; only the dock's own header and rail open and close it (ADR-0036). Build tree from here, in a card's right-click menu, or a double-click on a relative in the Family list, makes them **Root** too, as selecting someone the chart doesn't draw does (ADR-0011). Root is selected on becoming Root; afterwards the two may differ.
+The person that the details dock shows. The `sel=` of the URL holds this person.
+
+- A click on a card, or on a relative in the Family list of the dock, selects that person. This does not cause a **Relayout**.
+- Only the header and the rail of the dock open and close the dock (ADR-0036).
+- "Build tree from here" in the right-click menu of a card makes the person **Root** too. A double-click on a relative in the Family list does the same.
+- The selection of a person that the chart does not draw also makes that person Root (ADR-0011).
+
+Root becomes the Selected person when it becomes Root. After that, the two can be different people.
 _Avoid_: Active person, current person, focused person.
 
 **Selected box**:
-Which of the **Selected person**'s boxes the chart marks, with a ring — the only card marked — by **Box key**, so a person drawn more than once is marked once. A click picks the box clicked; selecting from the dock, search, a reload or Back/Forward picks the copy in view, or the one the selection's pan brings into view. A Generation **Relayout** keeps it; a Root Relayout lands on Root's only box. It isn't in the URL. The arrow keys move it by the cards on screen alone — ↑ and ↓ to the nearest card on the next row up or down, ←/→ along its row — and the Selected person follows once the keys pause; Enter makes its person Root.
+The box of the **Selected person** that the chart marks with a ring. It is the only card with a mark. The chart finds it by its **Box key**, so a person that the chart draws more than one time gets one mark.
+
+- A click selects the box that the person clicked.
+- A selection from the dock, from search, from a reload or from Back/Forward selects the copy in view. If no copy is in view, it selects the copy that the pan of the selection brings into view.
+- A Generation **Relayout** keeps the Selected box. A Root Relayout moves it to the only box of Root.
+- The URL does not hold it.
+
+The arrow keys move the Selected box among the cards on the screen only. ↑ and ↓ go to the nearest card on the next row up or down. ← and → go along the row. When the keys stop, the Selected person follows. Enter makes the person of the box Root.
 
 ### Horizontal regions
 
 **Root row**:
-The horizontal row at Root's **Generation** (Y = 0). Contains Root + full **Siblings** (each with their first marriage's spouse if any) + Root's **Spouses** (joined by **Ties**) plus any **Half-sibling** sibships beside it.
+The horizontal row at the **Generation** of Root (Y = 0). It contains these people:
+
+- Root;
+- the full **Siblings** of Root, each with the spouse of the first marriage, if there is one;
+- the **Spouses** of Root, joined by **Ties**;
+- the sibships of **Half-siblings** next to it.
+
 _Avoid_: Center row, sibship row, generation row.
 
 **Parent row**:
-The depth-1 row, just above Root row. The only row with full lateral context — Fa/Mo's non-Primary spouses (rendered as **Couples**) and **Aunts/Uncles** appear here alongside the bloodline Father and Mother. The **Bloodline footprint** is anchored at this row.
+The row at depth 1, immediately above the Root row. It is the only row with full lateral context. The non-Primary spouses of the Father and the Mother (as **Couples**) and the **Aunts/Uncles** show here, next to the bloodline Father and Mother. The **Bloodline footprint** has its anchor at this row.
 _Avoid_: Depth-1 row, parental row.
 
 **Ancestor stack**:
-The slab above Parent row, containing only the bloodline Ancestor pair at each depth (depth ≥ 2). No step-spouses, no **Aunts/Uncles**, no half-relatives — pure bloodline (ADR-0002). Bounded by **Generation limit**.
-_Avoid_: Ascendancy, pedigree, ancestor tree (that's a recursive unit).
+The block of rows above the Parent row. It contains only the bloodline Ancestor pair at each depth (depth ≥ 2). It has no step-spouses, no **Aunts/Uncles** and no half-relatives: only the bloodline (ADR-0002). The **Generation limit** sets its height.
+_Avoid_: Ascendancy, pedigree, ancestor tree (that term is a recursive unit).
 
 **Descendant stack**:
-The slab below Root row. Bloodline **Descendants** and each of their spouses (**Couples**), down to **Generation limit**.
-_Avoid_: Descendancy, descendant tree (that's a recursive unit).
+The block of rows below the Root row. It contains the bloodline **Descendants** and each of their spouses (**Couples**), down to the **Generation limit**.
+_Avoid_: Descendancy, descendant tree (that term is a recursive unit).
 
 ### Relatives
 
 **Sibling**:
-Another child in the same **Family**. Children of one Family are always full siblings; cross-Family is a **Half-sibling**.
+Another child in the same **Family**. The children of one Family are always full siblings. A child of another Family is a **Half-sibling**.
 
 **Half-sibling**:
-Shares exactly one parent with **Root**. Rendered at Root's row, hanging from the non-Primary **Child anchor** of the corresponding parent-Couple (directly under the step-parent). Only Root's own half-siblings render; half-aunts/uncles (children of step-fams that would belong above **Parent row**) are not rendered.
+A person who has exactly one parent in common with **Root**. The chart draws a half-sibling on the row of Root. It hangs from the non-Primary **Child anchor** of the Couple of that parent, directly below the step-parent. The chart draws only the half-siblings of Root. It does not draw half-aunts or half-uncles. They are the children of step-families, and their place would be above the **Parent row**.
 
 **Spouse**:
-A partner in a **Family**. Rendered (forming a **Couple** joined by a **Tie**) when paired with Root, a bloodline Ancestor, a bloodline Descendant, or a full **Sibling** of Root. A Sibling renders only their first meaningful marriage's spouse (no kids); Root and Descendants render every meaningful marriage. **Aunts/Uncles** do not render any spouses. Multiple spouses fan outward in chronological order — see **Primary spouse**.
-_Avoid_: Partner (this codebase models marriage only).
+A partner in a **Family**. The chart draws a spouse as part of a **Couple**, joined by a **Tie**. It draws the spouse of Root, of a bloodline Ancestor, of a bloodline Descendant, or of a full **Sibling** of Root.
+
+- For a Sibling, the chart draws only the spouse of the first meaningful marriage, without children.
+- For Root and for Descendants, the chart draws each meaningful marriage.
+- For **Aunts/Uncles**, the chart draws no spouses.
+
+Many spouses fan out in the order of time. See **Primary spouse**.
+_Avoid_: Partner (this codebase models only marriage).
 
 **Aunt/Uncle**:
-A full **Sibling** of Root's **Father** or **Mother**. Rendered alongside the bloodline parent at **Parent row** (in Fa or Mo's childhood FB sibship). Siblings of deeper bloodline ancestors (great-aunts/uncles and beyond) are not rendered.
-_Avoid_: Treating them as ancestors — they're collaterals.
+A full **Sibling** of the **Father** or the **Mother** of Root. The chart draws Aunts/Uncles next to the bloodline parent on the **Parent row**, in the sibship of the childhood family of the Father or the Mother. The chart does not draw the siblings of older bloodline ancestors, such as great-aunts and great-uncles.
+_Avoid_: Ancestor (Aunts/Uncles are collateral relatives).
 
 **Ancestor**:
-A blood ascendant of Root. Each has two bloodline parents above; the chart recurses through them.
+A blood ascendant of Root. Each Ancestor has two bloodline parents above. The chart recurses through them.
 
 ### Layout rules
 
 **Husband-left convention**:
-Husband on the left, wife on the right in every **Couple**. With multiple spouses, the shared partner sits at one end (left if husband, right if wife); marriages fan outward in chronological order with the **Primary spouse** adjacent. Exception: non-Primary step-spouses at **Parent row** (the **Step-fam fan**) sit on the bloodline parent's own side regardless of sex, so the convention can be violated there. The **Tie** endpoints adapt by X order, not by husband/wife role.
+In each **Couple**, the husband is on the left and the wife is on the right. With many spouses, the shared partner is at one end: on the left for a husband, on the right for a wife. The marriages fan out in the order of time, and the **Primary spouse** is adjacent. There is one exception. On the **Parent row**, the non-Primary step-spouses (the **Step-fam fan**) are on the side of the bloodline parent, whatever their sex. So the convention can break there. The ends of the **Tie** follow the X order, not the roles of husband and wife.
 
 **Primary spouse**:
-The spouse rendered adjacent to its partner when multiple spouses exist; other marriages fan outward in chronological order. The selection rule depends on context — for an **Ancestor** it's the bloodline partner; for Root and Descendants it's the most recent marriage. Pure layout role.
+When there are many spouses, the Primary spouse is adjacent to its partner. The other marriages fan out in the order of time. The rule that selects the Primary spouse depends on the context. For an **Ancestor**, it is the bloodline partner. For Root and for Descendants, it is the most recent marriage. It is only a role in the layout.
 
 **Child anchor**:
-The point a **Drop** to children originates. Primary marriage (or single-marriage **Couple**): **Tie** midpoint. Non-Primary marriage: bottom edge of the non-shared parent's box. Lone parent — including a Primary marriage whose spouse is unknown — bottom edge of their box.
+The point where a **Drop** to the children starts.
+
+- For the Primary marriage, or a **Couple** with one marriage: the middle of the **Tie**.
+- For a non-Primary marriage: the bottom edge of the box of the parent that is not shared.
+- For a lone parent: the bottom edge of the box of that parent. This includes a Primary marriage with an unknown spouse.
 
 **Root pinning**:
-Root's column sits at chart X = 0. With uneven ancestry, the ancestor pyramid drifts left or right of Root rather than re-centering. Everything above Root is positioned by propagation; Root itself is the only fixed point.
+The column of Root is at chart X = 0. When the ancestry is uneven, the ancestor pyramid moves left or right of Root. It does not center again. Propagation sets the position of each person above Root. Root is the only fixed point.
 
 **Bloodline pyramid**:
-Every parent **Drop** is purely vertical — never an L-bend. For every kid sibship at **Parent row** or above (including Parent row itself, where the sibship widens with **Aunts/Uncles**), the Tie sits off the bloodline kid's column in the direction set by the kid's sex — male ancestor's parents fan to his left, female's to her right. The kid **Bar** runs horizontally from the Tie X over to the bloodline kid's column; the bar — not the drop — does the horizontal work. The chart-root parent FB above Root row is a separate case: its Tie centres on the Root sibship's **Bar**, so the parents (and the pyramids stacked on them) shift to sit above the middle of the row and the Drop lands on the Bar's midpoint. **Root pinning** still fixes Root's own column at chart X = 0; the parents move relative to it.
+Each parent **Drop** is fully vertical, never an L-shape. This applies to each sibship of children on the **Parent row** or above. On the Parent row, the sibship also includes the **Aunts/Uncles**. The Tie is to one side of the column of the bloodline child. The sex of the child sets the direction. The parents of a male ancestor fan to his left. The parents of a female ancestor fan to her right. The **Bar** of the children goes horizontally from the X of the Tie to the column of the bloodline child. The bar does the horizontal work, not the drop.
 
-The shift magnitude grows with how many more levels are rendered above: half-slot at the topmost ancestor row, 3 × half-slot one level lower, 7 × half-slot two levels lower — the (2^n − 1) sequence. This places each Couple as close to chart center as the inter-couple spacing allows, keeps each Couple's great-grandparents centered around the Couple itself, and gives the upper pyramid enough room to keep gen+1 columns distinct.
+The parent Couple of Root, above the Root row, is a different case. Its Tie centers on the **Bar** of the sibship of Root. So the parents, and the pyramids on them, move to the middle of the row. The Drop lands on the middle of the Bar. **Root pinning** still keeps the column of Root at chart X = 0. The parents move relative to Root.
 
-That magnitude assumes the Couple's sibling subtree fans the opposite way to counterweight it. When one parent's bloodline ancestry is empty, there is no counterweight, so the shift collapses to a half-slot and the lone pyramid tucks back over its bloodline child rather than drifting off (ADR-0005). A shallow-but-nonempty sibling still gets the full shift.
+The size of the shift increases with the number of levels above. The shift is a half slot at the top ancestor row. It is 3 × half slot one level lower, and 7 × half slot two levels lower. This is the (2^n − 1) sequence. The shift puts each Couple as near to the chart center as the space between Couples allows. It keeps the great-grandparents of each Couple centered on that Couple. It also gives the upper pyramid sufficient space to keep the columns of gen+1 separate.
 
-Spouse separation inside every Couple — including the chart-root parent FB — stays fixed at one **Couple pitch**; subtree extents grow outward (away from chart center).
+That size assumes that the subtree of the sibling of the Couple fans the opposite way as a counterweight. When the bloodline ancestry of one parent is empty, there is no counterweight. Then the shift becomes a half slot, and the lone pyramid stays over its bloodline child (ADR-0005). A sibling with a small but not empty ancestry still gets the full shift.
+
+In each Couple, the distance between the spouses is one **Couple pitch**. This includes the parent Couple of Root. The extents of the subtrees grow outward, away from the chart center.
 
 **Aunts/Uncles placement**:
-At **Parent row**, **Aunts/Uncles** share the childhood FB sibship with their bloodline sibling (Father or Mother). The bloodline sibling sits at the _inward_ end of the sibship (Father at the rightmost slot of his sibship, Mother at the leftmost slot of hers); Aunts/Uncles fan outward in birth order, pushed past the **Step-fam fan** reservation so step-spouses and **Half-siblings** of Root fit between the bloodline parent and the Aunts/Uncles. The GP couple's Tie position (see **Bloodline pyramid**) is independent of the sibship width — the bar reaches out to whichever Aunt/Uncle sits farthest from the Tie.
+On the **Parent row**, the **Aunts/Uncles** are in the sibship of the childhood family, with their bloodline sibling (the Father or the Mother). The bloodline sibling is at the _inner_ end of the sibship. The Father is in the rightmost slot of his sibship, and the Mother is in the leftmost slot of hers. The Aunts/Uncles fan out in the order of birth. They go past the space for the **Step-fam fan**. So the step-spouses and the **Half-siblings** of Root fit between the bloodline parent and the Aunts/Uncles. The position of the Tie of the grandparent Couple (see **Bloodline pyramid**) does not depend on the width of the sibship. The bar goes to the Aunt or Uncle farthest from the Tie.
 
 **Bloodline footprint**:
-The chart frame anchoring the chart-root parent FB at **Parent row**: where Fa and Mo sit (their chart-X positions, centred on the sibship midpoint — see **Bloodline pyramid**) and how far the bloodline's own rows reach left and right — the union of Root's sibship at Root row and Fa/Mo's own boxes at Parent row (_not_ Aunts/Uncles, which get pushed out past the footprint). **Aunts/Uncles** and the **Step-fam fan** sit past the outer edge on each side, so the footprint is what they must clear.
+The chart frame that holds the parent Couple of Root on the **Parent row**. It sets these things:
+
+- the positions of the Father and the Mother on the chart X axis, centered on the middle of the sibship (see **Bloodline pyramid**);
+- how far the rows of the bloodline go left and right.
+
+This width covers the sibship of Root on the Root row and the boxes of the Father and the Mother on the Parent row. It does _not_ cover the Aunts/Uncles, which go past the footprint. The **Aunts/Uncles** and the **Step-fam fan** are past the outer edge on each side. So they must stay clear of the footprint.
 
 **Step-fam fan**:
-Non-Primary marriages of a bloodline **Ancestor** render at **Parent row** only (Fa's and Mo's). Ancestors above Parent row show their bloodline Couple only — earlier or later marriages are hidden. At Parent row, each parent's non-Primary marriages fan outward on that parent's own side of the chart-root parent FB — Fa's pile up past the bloodline footprint's left edge, Mo's pile up past the right edge — regardless of whether each marriage is chronologically pre- or post-bloodline. Within each side, chronologically-adjacent marriages (one step before or after the bloodline marriage) land closest to the parent, and progressively-distant marriages fan further outward. The chart-root parent FB sep stays at one **Couple pitch**.
+The chart draws the non-Primary marriages of a bloodline **Ancestor** only on the **Parent row**, for the Father and the Mother. Above the Parent row, an Ancestor shows only the bloodline Couple. The chart hides earlier and later marriages there.
+
+On the Parent row, the non-Primary marriages of each parent fan out on the side of that parent. Those of the Father go past the left edge of the bloodline footprint. Those of the Mother go past the right edge. The time of the marriage, before or after the bloodline marriage, does not change this. On each side, the marriages nearest in time to the bloodline marriage are nearest to the parent. The marriages farther in time fan farther out. The distance in the parent Couple of Root stays at one **Couple pitch**.
 
 ### Structures
 
 **Family**:
-A nuclear unit: (optional) husband + (optional) wife + zero or more children. A person is a child in at most one Family and a spouse in zero or more.
+A nuclear unit: a husband (optional), a wife (optional), and zero or more children. A person is a child in one Family at most, and a spouse in zero or more Families.
 
 **Sibship**:
-The row of children of one **Family** — full **Siblings** of each other. The horizontal layout unit between the parent **Tie**/**Drop** above and each child's **Leg** below; the **Bar** spans the row.
+The row of children of one **Family**. They are full **Siblings** of each other. The sibship is the horizontal layout unit between the parent **Tie** and **Drop** above and the **Leg** of each child below. The **Bar** goes across the row.
 
 **Couple**:
-A spouse pair drawn side-by-side, joined by a horizontal **Tie**. With only one party known, degenerates to a single person with no Tie.
+A spouse pair, side by side, joined by a horizontal **Tie**. When only one partner is known, the Couple is one person without a Tie.
 
 **Ancestor tree**:
-The bloodline ancestry above a person. At depth 1, includes lateral context (Aunts/Uncles, step-spouses, Half-siblings of Root); at depth ≥ 2, the bloodline pair only. Recurses upward through the bloodline only. Bounded by **Generation limit**.
-_Avoid_: Ancestor branch (it's a tree), ancestor line.
+The bloodline ancestry above a person. At depth 1, it includes the lateral context: Aunts/Uncles, step-spouses and the Half-siblings of Root. At depth ≥ 2, it includes only the bloodline pair. It recurses up through the bloodline only. The **Generation limit** sets its height.
+_Avoid_: Ancestor branch (it is a tree), ancestor line.
 
 **Descendant tree**:
-A person + each of their spouses (Couples) + each child's Descendant tree. Bounded by **Generation limit**.
+A person, each spouse of the person (as Couples), and the Descendant tree of each child. The **Generation limit** sets its depth.
 
 ### Connectors
 
 **Tie**:
-Horizontal segment between husband and wife inside a **Couple**, a little above the cards' bottom edge.
+The horizontal line between the husband and the wife in a **Couple**. It is a small distance above the bottom edge of the cards.
 
 **Drop**:
-Vertical line from the **Child anchor** down to the **Bar**. Top of the drop/bar/leg trio.
+The vertical line from the **Child anchor** down to the **Bar**. It is the top of the group of drop, bar and leg.
 
 **Bar**:
-Horizontal line spanning the sibship between two generations. Collapses to a point with a single child directly below the **Drop**.
+The horizontal line across the sibship between two generations. With one child directly below the **Drop**, the Bar becomes a point.
 
 **Leg**:
-Short vertical from the **Bar** to one sibling's box top. One per sibling.
+The short vertical line from the **Bar** to the top of the box of one sibling. Each sibling has one Leg.
 
 **Sibship connector**:
-A sibship's **Drop**, **Bar** and **Legs**, drawn as one path. The Drop is drawn only when it hangs from something drawn — a parent's box or a Tie; Siblings whose parents are unknown keep just their Bar and Legs, and a lone child with nothing to hang from gets no connector. Where the Bar ends in the only vertical meeting it there — an outermost Leg, or a Drop at the Bar's end (the **Bloodline pyramid**'s bends) — the line turns a rounded corner; T-junctions stay square. It is also the unit the **Transition** moves: it slides only while its parents and every kid slide.
+The **Drop**, the **Bar** and the **Legs** of a sibship, drawn as one path.
+
+- The chart draws the Drop only when it hangs from something that the chart draws: the box of a parent, or a Tie.
+- Siblings with unknown parents keep only their Bar and Legs.
+- A lone child with nothing to hang from gets no connector.
+- At the end of the Bar, the path has a rounded corner if only one vertical line meets the Bar there. That line is an outer Leg, or a Drop at the end of the Bar (the bends of the **Bloodline pyramid**).
+- T-junctions stay square.
+
+The **Transition** moves the Sibship connector as one unit. It slides only while its parents and each of its children slide.
 
 ### Layout units
 
 **Slot**:
-The horizontal unit. Each person occupies one slot; adjacent slots share their gap padding, so the gap between two boxes is one full gap. Couples sit one **Couple pitch** apart.
+The horizontal unit. Each person fills one slot. Adjacent slots share their gap padding, so the gap between two boxes is one full gap. Couples are one **Couple pitch** apart.
 
 **Couple pitch**:
-The distance between the two cards of a **Couple**: a box plus a couple gap narrower than the normal gap, so a Couple reads as one unit. A little under one **Slot**. Non-Primary spouses (other marriages, the **Step-fam fan**) keep the normal gap.
+The distance between the two cards of a **Couple**. It is one box plus a couple gap. The couple gap is narrower than the normal gap, so a Couple looks like one unit. The Couple pitch is a little less than one **Slot**. Non-Primary spouses (other marriages and the **Step-fam fan**) keep the normal gap.
 
 **Generation**:
-The unit of vertical position — a horizontal row. Root row is generation 0; above are 1↑, 2↑, …; below are 1↓, 2↓, ….
+The unit of vertical position: a horizontal row. The Root row is generation 0. The rows above are 1↑, 2↑, and so on. The rows below are 1↓, 2↓, and so on.
 
 **Depth**:
-Generations away from the root row at the current recursion step. Always ≥ 0; direction (↑ vs ↓) is implicit.
+The number of generations from the Root row at the current step of the recursion. It is always ≥ 0. The direction (↑ or ↓) is implicit.
 
 **Generation limit**:
-The maximum **Depth** rendered in each direction. Beyond it, the sub-layout becomes a single box. Labelled **Generations** for the viewer.
+The maximum **Depth** that the chart draws in each direction. Past that limit, the sub-layout becomes one box. The viewer shows the label **Generations**.
 _Avoid_: Levels.
 
 ## Rendering scope
 
-- **Root row**: Root + full **Siblings** (each with their first marriage's spouse, no kids) + Root's **Spouses** + Root's **Half-siblings** (hanging from step-fam Couples at Parent row).
-- **Parent row**: Fa and Mo, their non-Primary spouses (each as a **Couple**), and their full siblings (**Aunts/Uncles**).
-- **Ancestor stack**: the bloodline Couple at each depth — no laterals.
-- **Descendant stack**: bloodline **Descendants** + each descendant's spouses.
+- **Root row**: Root, the full **Siblings** (each with the spouse of the first marriage, without children), the **Spouses** of Root, and the **Half-siblings** of Root (which hang from the step-family Couples on the Parent row).
+- **Parent row**: the Father and the Mother, their non-Primary spouses (each as a **Couple**), and their full siblings (**Aunts/Uncles**).
+- **Ancestor stack**: the bloodline Couple at each depth, without lateral relatives.
+- **Descendant stack**: the bloodline **Descendants** and the spouses of each descendant.
 
-**Not** rendered: children of lateral relatives (no nieces/nephews, no cousins), spouses of **Aunts/Uncles**, second/third marriages of full Siblings, or any step-spouses / lateral siblings above Parent row.
+The chart does **not** draw these people:
 
-Rule of thumb: Root's bloodline up and down, with one ring of lateral context at **Parent row** only.
+- the children of lateral relatives (no nieces, nephews or cousins);
+- the spouses of **Aunts/Uncles**;
+- the second and third marriages of full Siblings;
+- step-spouses or lateral siblings above the Parent row.
+
+In short: the chart draws the bloodline of Root, up and down, with one ring of lateral context on the **Parent row** only.
 
 ## Transition
 
-Motion vocabulary for animating between two **Hourglass charts**. Distinct from the static layout language above: these name what moves, not what's drawn.
+The motion terms for the animation between two **Hourglass charts**. These terms are different from the static layout terms above. They name what moves, not what the chart draws.
 
 **Relayout**:
-A rebuild of the chart triggered by a **Root** change or a **Generation limit** change. The set of boxes and edges shifts; the **Transition** animates the difference.
-_Avoid_: rerender, redraw (those are per-frame, not per-rebuild).
+A rebuild of the chart. A change of **Root** or of the **Generation limit** starts it. The set of boxes and edges changes, and the **Transition** animates the difference.
+_Avoid_: rerender, redraw (those terms are for each frame, not for each rebuild).
 
 **Transition**:
-The animated change from the previous chart to the next across a **Relayout**, in three phases — **Leave**, **Move**, **Enter**. The **Schedule** decides their timing: a staggered out → move → in.
-_Avoid_: animation (too generic — reserve for one element's tween).
+The animated change from the previous chart to the next chart across a **Relayout**. It has three phases: **Leave**, **Move** and **Enter**. The **Schedule** sets their timing: first out, then move, then in, with overlaps.
+_Avoid_: animation (too general; use it for the tween of one element).
 
 **Move**:
-The phase animating the boxes and edges **Pairing** carries across the two charts from their old position to their new one (FLIP). Measured in screen space: the **Pin** holds **Root** fixed while everything else shifts around it. A line slides only when every box it connects slides — a Tie's spouses, or a **Sibship connector**'s parents and all its kids — so lines stay joined to their cards throughout; its path is rebuilt from the moving points each frame, so rounded corners stay round. While a Move runs, the sliders paint behind the stationary cards. When a Back/Forward step restores a different zoom, the Move also eases each card's size from the old scale to the new (scaling about its centre, so the slide still lands); edges are points and need no scaling, and the **Leave** ghosts scale the same way so they fade at their old size.
+The phase that animates the boxes and edges that **Pairing** carries across the two charts. They go from their old position to their new position (FLIP).
+
+- The phase measures in screen space. The **Pin** keeps **Root** fixed while everything else moves around it.
+- A line slides only when each box that it connects slides. For a Tie, these are the spouses. For a **Sibship connector**, these are the parents and all the children. So the lines stay joined to their cards all the time.
+- The phase builds the path of a line again from the moving points in each frame. So rounded corners stay round.
+- While a Move runs, the sliding elements paint behind the cards that do not move.
+- A Back/Forward step can restore a different zoom. Then the Move also changes the size of each card from the old scale to the new scale. It scales the card about its center, so the slide still lands correctly.
+- Edges are points and need no scaling. The **Leave** ghosts scale in the same way, so they fade at their old size.
 
 **Enter**:
-The phase fading in the next chart's boxes and edges that don't Move — new to the chart, an extra copy of a repeated person, or the arriving half of a **Jump**.
+The phase that fades in the boxes and edges of the next chart that do not Move. These are new to the chart, extra copies of a repeated person, or the arriving half of a **Jump**.
 
 **Leave**:
-The phase fading out the previous chart's boxes and edges that don't Move, as **Ghosts** — copies retained past the data, since the live elements are deleted on **Relayout**.
+The phase that fades out the boxes and edges of the previous chart that do not Move. They fade out as **Ghosts**. A Ghost is a copy that stays after the data changes, because the **Relayout** deletes the live elements.
 
 **Pairing**:
-How the Transition matches the previous chart's box and edge instances to the next's: one-to-one within a match key — the **Box key** on a Generation Relayout, the personId / base key on a Root Relayout — nearest on screen first. A person drawn more times in one chart than the other pairs what it can; the extras enter or leave. Every box and edge lands in exactly one phase (ADR-0008).
+The rule that matches the box and edge instances of the previous chart to those of the next chart. It matches one to one within a match key. On a Generation Relayout, the key is the **Box key**. On a Root Relayout, the key is the personId or the base key. The nearest instance on the screen matches first. A person can have more boxes in one chart than in the other. Then the boxes that can pair do so, and the extra boxes enter or leave. Each box and edge goes into exactly one phase (ADR-0008).
 
 **Jump**:
-A paired box whose slide would pass through another card. It doesn't Move: it leaves as a Ghost and re-enters at its new spot, and so do the lines connecting it — its **Tie**, and the **Sibship connector** it belongs to or hangs from. When slides conflict the farther traveller jumps — typically **Aunts/Uncles** switching sides of their bloodline sibling as **Root** steps between generations.
-_Avoid_: cross-fade (names the look, not the rule).
+A paired box whose slide would go through another card. It does not Move. It leaves as a Ghost and enters again at its new position. The lines that connect it do the same: its **Tie**, and the **Sibship connector** that it belongs to or hangs from. When two slides conflict, the box that travels farther jumps. Usually these are **Aunts/Uncles** that change sides of their bloodline sibling when **Root** moves between generations.
+_Avoid_: cross-fade (that term names the look, not the rule).
 
 **Pin**:
-Holds **Root** at a fixed screen pixel across a **Relayout** so the **Move** is coherent (and so Back/Forward restores the view, ADR-0004). Owned by the viewport, not the Transition. A **Nudge** may shift the pinned result when the new chart would not fit.
+The Pin keeps **Root** at a fixed screen pixel across a **Relayout**. So the **Move** is coherent, and Back/Forward restores the view (ADR-0004). The viewport owns the Pin, not the Transition. A **Nudge** can move the pinned result when the new chart does not fit.
 _Avoid_: anchor, lock.
 
 **Nudge**:
-The corrective pan applied on top of the **Pin** after a Root **Relayout**, and on top of the centred Root when a dataset first opens. On an axis where the whole chart fits the canvas, it centres the chart if any edge clips. On an axis where the chart is too large, it centres the **Comfort region** if that clips, then pulls the chart so its edge never leaves empty canvas on one side while the other side is clipped. Zero on an axis where nothing clips or leaves a gap — then the Pin stands untouched. Never changes zoom, and yields to a pan restored from the URL (ADR-0010). The survivors' **Move** carries it, so the view travels with the slide rather than jumping.
+A corrective pan on top of the **Pin** after a Root **Relayout**. It also applies on top of the centered Root when a dataset opens for the first time.
+
+- On an axis where the full chart fits the canvas, the Nudge centers the chart if an edge clips.
+- On an axis where the chart is too large, the Nudge centers the **Comfort region** if it clips. Then it pulls the chart so that its edge does not leave empty canvas on one side while the other side clips.
+- On an axis where nothing clips and there is no gap, the Nudge is zero. Then the Pin stays as it is.
+
+The Nudge never changes the zoom. A pan that the URL restores has priority over it (ADR-0010). The **Move** of the remaining boxes carries the Nudge, so the view travels with the slide and does not jump.
 _Avoid_: recenter, auto-pan, scroll.
 
 **Comfort region**:
-The rectangle a **Nudge** tries to keep on screen: the **Root row** plus the **Parent row**, or the Root row alone when Root has no parents. Padded by the canvas margin. When it is too large for an axis, Root's own column is centred on that axis and the region's extremes clip — except that the **Core** is first pulled back inside the margins when it fits.
+The rectangle that a **Nudge** tries to keep on the screen. It is the **Root row** and the **Parent row**, or only the Root row when Root has no parents. The canvas margin pads it. When it is too large for an axis, the Nudge centers the column of Root on that axis, and the ends of the region clip. But first, the Nudge pulls the **Core** back inside the margins if the Core fits.
 
 **Core**:
-The part of the **Comfort region** a **Nudge** protects when the region is too wide: Root, their **Spouses** and every **Descendant** below — or, if that is too wide, Root and their Spouses alone. Siblings and the **Parent row** are what clips instead.
+The part of the **Comfort region** that a **Nudge** protects when the region is too wide. It is Root, the **Spouses** of Root and each **Descendant** below. If that is too wide, it is only Root and the Spouses. The Siblings and the **Parent row** clip instead.
 
 **Box key**:
-A box's stable per-instance identity — the path of node ids from the chart root down to it (e.g. `p242/f68/…/p686`). Unique even under pedigree collapse (one person drawn as several boxes) and stable across a **Generation limit** **Relayout**. Edges carry the path-prefixed key plus a **base key** (the bare family-local key), shared by both copies of a collapsed **Family**.
-_Avoid_: id (ambiguous with personId).
+The stable identity of one box instance. It is the path of node ids from the chart root down to the box (for example, `p242/f68/…/p686`). It is unique also under pedigree collapse, where the chart draws one person as many boxes. It stays the same across a **Generation limit** **Relayout**. Edges carry the key with the path prefix, and also a **base key**. The base key is the bare key within the family. Both copies of a collapsed **Family** share it.
+_Avoid_: id (it can mean the personId).
 
 **Schedule**:
-The policy assigning each **Transition** phase its timing — each of the **Leave**/**Enter** fades and the **Move** slide a delay/duration/easing. The Transition's _when_, kept separate from the **Planner**'s _what_ (ADR-0006). One staggered Leave → Move → Enter, scaled by how far the farthest survivor travels: the **Move** lengthens with distance (floor and cap) so a long slide glides instead of snapping. The **Enter** fade's delay spans the whole **Move**, so newcomers appear only once the slide has landed.
-_Avoid_: timeline (implementation detail).
+The policy that gives each **Transition** phase its timing. Each fade of **Leave** and **Enter**, and the slide of **Move**, gets a delay, a duration and an easing. The Schedule is _when_ the Transition happens. The **Planner** is _what_ happens. The two stay separate (ADR-0006).
+
+- The order is Leave, then Move, then Enter, with overlaps.
+- The distance of the farthest remaining box sets the scale. The **Move** gets longer with the distance, between a minimum and a maximum. So a long slide moves smoothly and does not jump.
+- The delay of the **Enter** fade covers the full **Move**. So new boxes show only after the slide lands.
+
+_Avoid_: timeline (an implementation detail).
 
 ## Flagged ambiguities
 
-- **"Tree"** is overloaded between recursive data structures (**Ancestor tree** / **Descendant tree**) and chart regions (**Ancestor stack** / **Descendant stack**). Disambiguate by adjective.
-- A **Family** is one record but takes two roles relative to any person: the family they are a child in vs. one of the families they are a spouse in. Roles, not separate kinds.
-- **Depth** is a count from Root row in the recursion; **Parent row** / **Ancestor stack** / **Descendant stack** name spatial regions. Parent row is depth 1; the Ancestor stack starts at depth 2.
-- **"Move"** is the **Transition** phase for persisting boxes — not the file `move.ts`, nor a general verb. **"Transition"** is the chart-level choreography across a **Relayout**, not a CSS `transition`.
+- **"Tree"** has two meanings. It names recursive data structures (**Ancestor tree** and **Descendant tree**). It also names chart regions (**Ancestor stack** and **Descendant stack**). Use the adjective to show which.
+- A **Family** is one record. But for a given person, it has two roles. It is the family where the person is a child, or one of the families where the person is a spouse. These are roles, not different kinds.
+- **Depth** is a count from the Root row in the recursion. **Parent row**, **Ancestor stack** and **Descendant stack** name regions in space. The Parent row is at depth 1. The Ancestor stack starts at depth 2.
+- **"Move"** is the **Transition** phase for boxes that stay. It is not the file `move.ts`, and it is not a general verb. **"Transition"** is the animation of the full chart across a **Relayout**. It is not a CSS `transition`.

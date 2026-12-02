@@ -1,43 +1,57 @@
 # Tree
 
-The people of a dataset and the families that join them, now that the tree is worked on in the app (ADR-0021): added, linked, changed, taken out of a family and deleted from a card's menu, or as a new relative in the Scan viewer's and Photo viewer's picker.
+The people of a dataset and the families that join them. The person works on the tree in the app (ADR-0021). The menu of a card adds, links, changes and deletes people, and takes them out of a family. The picker of the Scan viewer and of the Photo viewer adds a new relative.
 
 ## Language
 
 **Person**:
-One `INDI` record: a name (given names and surname; one for now), a sex (`M`, `F`, `X` or `U`, GEDCOM 7's), a `UID` that says who they are across files (ADR-0013), and an xref no import gave when the app made them. Everyone is in a place in the **Tree**, but a new dataset's first person.
+One `INDI` record. It has these parts:
+
+- a name: given names and a surname, one name for now;
+- a sex: `M`, `F`, `X` or `U`, as GEDCOM 7 defines them;
+- a `UID` that identifies the person across files (ADR-0013);
+- an xref, which the app makes when no import gave one.
+
+Each person has a place in the **Tree**. The first person of a new dataset is the only exception.
 _Avoid_: individual, member, entry (an Entry is in a church book).
 
 **Family**:
-One `FAM` record: up to two parents and the children in it. Its first parent is its husband, the second its wife, whatever their sex, as entered (GEDCOM 7 allows two of the same). A family left with no one in it goes; one left with one person stays.
-_Avoid_: household (the person panel's list of a person's family), marriage (a **Fact** of a family).
+One `FAM` record: up to two parents and the children in it. The first parent is the husband and the second parent is the wife, as the person entered them. Their sex does not change this, and GEDCOM 7 allows two parents of the same sex. The app deletes a family with no people in it. A family with one person stays.
+_Avoid_: household (the list of the family of a person in the person panel), marriage (a **Fact** of a family).
 
 **Relative**:
-Someone put in place as a person's father, mother, spouse, child or sibling, the words the card menu and the picker use: a parent goes into the family the person is a child in, a spouse starts a new family with them, a child goes into one of their families, a sibling into their parents'. A new person, or someone already in the tree **linked** there.
+A person that the app puts in place as the father, mother, spouse, child or sibling of a person. The card menu and the picker use these words.
+
+- A parent goes into the family where the person is a child.
+- A spouse starts a new family with the person.
+- A child goes into one of the families of the person.
+- A sibling goes into the family of the parents of the person.
+
+A relative is a new person, or a person in the tree that the app **links** there.
 _Avoid_: kin, connection.
 
 **Link**:
-Someone already in the tree put in place as a person's relative, in place of a new person: what _Is it one of these?_ offers when the name typed is like someone's.
-_Avoid_: merge (two people found to be one are merged, a later feature).
+A person in the tree that the app puts in place as a relative of a person, instead of a new person. _Is it one of these?_ offers a link when the typed name is similar to the name of a person.
+_Avoid_: merge (a later feature merges two people that are one person).
 
 **Unlink**:
-A person taken out of a family, as a child or as a parent, they themself staying in the tree: _Remove as child of …_, _Remove as spouse of …_ in a card's menu.
-_Avoid_: detach, remove (alone; a person removed is **deleted**).
+The app takes a person out of a family, as a child or as a parent. The person stays in the tree. The card menu has _Remove as child of …_ and _Remove as spouse of …_.
+_Avoid_: detach, remove (alone, because the app **deletes** a removed person).
 
 **Move**:
-A person taken out of a family and put in another in one go, as a child to other parents or as a parent to another spouse: _Move to other parents…_, _Move to another spouse…_ in a card's menu, for a child linked to the wrong parents. Judged as a whole, so a move to people in the tree doesn't **Cut** it on the way.
+The app takes a person out of a family and puts the person in another family in one step. A child goes to other parents, or a parent goes to another spouse. The card menu has _Move to other parents…_ and _Move to another spouse…_. Use it for a child with links to the wrong parents. The app judges the move as a whole. So a move to people in the tree does not **Cut** the tree between the two steps.
 _Avoid_: relink, reparent.
 
 **Cut**:
-What a deletion or an **Unlink** would do if it left someone no longer connected, through families, to those they were connected to: the tree in two. One that would cut isn't in the menu, with no word why, and the server refuses it; the way out is from the outside in. A part already unconnected before doesn't count.
+A deletion or an **Unlink** cuts the tree when it disconnects a person from the people they had a connection to through families. Then the tree is in two parts. The menu does not show a step that cuts, and it does not tell why. The server refuses such a step. To delete people, start from the outside and go in. A part that had no connection before does not count.
 _Avoid_: orphan, disconnect.
 
 **Nearest relative**:
-Whom the chart moves to when the person it's on is deleted: a parent, else a spouse, else a child. The last person in a dataset can't be deleted.
+The person that the chart moves to when the app deletes the person in the middle of the chart. This is a parent, then a spouse, then a child. The app cannot delete the last person in a dataset.
 
 **Child order**:
-A family's children in the order they were born, by their birth date, or baptism when there's none, else as they were added. Only the child added, or whose date changed, moves, so an imported order stays.
-_Avoid_: sort order (the column it's kept in).
+The children of a family in the order of their birth. The app uses the birth date, or the baptism date when there is no birth date. Without dates, it uses the order of addition. Only an added child or a child with a changed date moves. So an imported order stays.
+_Avoid_: sort order (the column that keeps the order).
 
 **New dataset**:
-A dataset started from its first person, beside an import, who the chart starts from; everyone after them is a **Relative**.
+A dataset that starts from its first person, not from an import. The chart starts from this person. Each person after the first is a **Relative**.

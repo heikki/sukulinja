@@ -1,25 +1,29 @@
 # Assistant
 
-Asking Claude about the tree in the app's _Assistant_ tab (ADR-0025).
+The person asks Claude about the tree in the _Assistant_ tab of the app (ADR-0025).
 
 ## Language
 
 **Assistant**:
-Claude, asked in the corner lists' _Assistant_ tab, reading the dataset through the app's own operations. It answers, and proposes changes; it writes nothing itself.
+Claude, which the person asks in the _Assistant_ tab of the corner lists. It reads the dataset through the operations of the app. It answers and proposes changes. It writes nothing itself.
 _Avoid_: chatbot, AI (alone), agent.
 
 **Conversation**:
-The questions asked in the tab and their answers, kept in the app's memory until _New conversation_ or the app closes.
+The questions in the tab and their answers. The app keeps them in memory until _New conversation_ or until the app closes.
 _Avoid_: chat, session, thread.
 
 **Operation**:
-One thing the assistant may ask of the dataset, described once in its catalogue. A read (find people, a person, the places, the Facts at a place, the Reminders, the Changes) answers at once. A write (add or edit a Fact, a source supporting a Fact, rename a person, move them to another family, a Reminder) only proposes one of the app's own operations. Each is a tool Claude is given.
+One thing that the assistant can ask of the dataset. Its catalogue describes each operation one time. Each operation is a tool that Claude gets.
+
+- A read answers immediately. The reads find people, a person, the places, the Facts at a place, the Reminders and the Changes.
+- A write only proposes one of the operations of the app. The writes add or edit a Fact or a source that supports a Fact. They also rename a person, move a person to another family, and add or edit a Reminder.
+
 _Avoid_: function, command.
 
 **Left out**:
-Someone who may be living, whom the operations don't give: no death recorded, and born within 110 years or with no birth year. Only the person on screen is given anyway.
+A person who can be alive. The operations do not give this person. Such a person has no recorded death, and a birth within 110 years or no birth year. The operations give the person on the screen in all cases.
 _Avoid_: hidden, private, redacted.
 
 **Proposal**:
-The changes the assistant proposed in a Conversation, each with its reason, listed for the person to tick and _Apply_. Applying runs each ticked one through the app's own operation, which checks it by its rules and writes its Change, made _via assistant_ (ADR-0028).
+The changes that the assistant proposed in a Conversation, each with its reason. The person ticks them and clicks _Apply_. For each ticked change, _Apply_ runs the operation of the app. The operation checks the change against its rules and writes its Change, made _via assistant_ (ADR-0028).
 _Avoid_: suggestion, plan.
