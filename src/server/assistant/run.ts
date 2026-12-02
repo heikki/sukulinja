@@ -21,6 +21,7 @@ import {
   showNamed,
   toolsOf,
   WITHDRAW,
+  withReason,
   WRITE_OPERATIONS,
   writeNamed
 } from './operations/catalogue';
@@ -130,6 +131,10 @@ function propose(
   call: Anthropic.Beta.BetaToolUseBlock,
   tell: (event: AssistantEvent) => void
 ) {
+  if (op.strict === false) {
+    const wrong = misfit(withReason(op.input), call.input);
+    if (wrong !== null) return result(call, `Not proposed: ${wrong}.`, true);
+  }
   const { reason, ...input } = call.input as { reason: string };
   const asked = op.asks(view, input as never);
   const added = 'rejected' in asked ? asked : proposal.propose(asked, reason);

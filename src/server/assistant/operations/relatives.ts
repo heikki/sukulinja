@@ -125,6 +125,8 @@ export const addRelative = writeOperation<AddRelative>({
     ],
     additionalProperties: false
   },
+  // Its nested facts make a grammar too large for a strict tool.
+  strict: false,
   asks(view, input) {
     const anchor = anchorOf(view, input);
     if ('rejected' in anchor) return anchor;

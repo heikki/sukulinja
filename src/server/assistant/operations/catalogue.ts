@@ -78,7 +78,7 @@ export function showNamed(name: string) {
 }
 
 // A write's own fields, and the reason the user is shown with it.
-function withReason(input: InputSchema): InputSchema {
+export function withReason(input: InputSchema): InputSchema {
   return {
     ...input,
     properties: {
@@ -149,7 +149,7 @@ export function toolsOf(
       name: op.name,
       description: op.description,
       input_schema: withReason(op.input),
-      strict: true
+      ...(op.strict === false ? {} : { strict: true as const })
     })),
     ...writes.filter((op) => op.many !== undefined).map(batchTool),
     ...(writes.length === 0 ? [] : [WITHDRAW_TOOL])

@@ -66,6 +66,10 @@ export interface WriteOperation<Input = Record<string, unknown>> {
   // Its batch's label, for `count` of them proposed as one item; an
   // operation without one isn't proposed in batches.
   many?: (count: number) => string;
+  // False makes its tool not strict. A large input schema makes a grammar
+  // that the API refuses as too large. The input is then checked against
+  // the schema when it is run (fits.ts).
+  strict?: false;
 }
 
 // Operations over any input, as the catalogue keeps them; each one's own
