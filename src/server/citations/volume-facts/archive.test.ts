@@ -13,7 +13,7 @@ function volume(page: number, saved?: string): Volume {
   };
 }
 
-// An offload folder of facts files alone, and a local file of Volumes.
+// An Offload folder with only facts files, and a local file of Volumes.
 function stores(
   archived: Record<string, Volume>,
   local: Pins['volumes'],
@@ -49,17 +49,17 @@ function stores(
 test('a sync keeps each Volume whole where it was saved later, never merged', async () => {
   const { archive, kept, inFolder } = stores(
     {
-      // Later in the folder: another computer's.
+      // The copy in the folder is later. Another computer wrote it.
       a: volume(10, '2026-11-23T10:00:00.000Z'),
-      // Earlier in the folder.
+      // The copy in the folder is earlier.
       b: volume(20, '2026-11-01T00:00:00.000Z'),
-      // Only in the folder.
+      // This Volume is only in the folder.
       c: volume(30, '2026-11-02T00:00:00.000Z')
     },
     {
       a: volume(11, '2026-11-20T00:00:00.000Z'),
       b: volume(21, '2026-11-22T00:00:00.000Z'),
-      // Only here, never stamped.
+      // This Volume is only here, with no stamp.
       d: volume(40)
     }
   );
@@ -70,7 +70,7 @@ test('a sync keeps each Volume whole where it was saved later, never merged', as
   for (const id of ['a', 'b', 'c']) {
     expect(inFolder(id)).toEqual(kept.volumes[id]);
   }
-  // One never stamped is stamped as it's written.
+  // A Volume with no stamp gets a stamp when it is written.
   const { saved, ...d } = inFolder('d')!;
   expect(d).toEqual(volume(40));
   expect(saved).toBeString();

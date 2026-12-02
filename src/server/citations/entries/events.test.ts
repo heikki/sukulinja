@@ -1,5 +1,6 @@
-// What an Entry records (ADR-0033): the Event chosen in its Entry pane, whatever
-// its Volume's Book, which gives its Roles; chosen once (ADR-0037).
+// Tests the Event of an Entry (ADR-0033). A person chooses it in the Entry
+// pane, whatever the Book of the Volume. The Event gives the Roles. The choice
+// is made one time (ADR-0037).
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -25,7 +26,7 @@ function dataset() {
 
 test('an Entry records the Event chosen in its Entry pane, whatever its Volume', async () => {
   const { db, entries, changes } = dataset();
-  // A burial in the baptisms' Volume: books mix their Registers.
+  // A burial in the Volume of baptisms, because books mix their Registers.
   const rows = made(
     await entries.make(
       { ...at(3), event: 'BURI', fields: NO_FIELDS, ticked: [] },
@@ -42,7 +43,7 @@ test('an Entry records the Event chosen in its Entry pane, whatever its Volume',
       [{ personId: 4, role: null }]
     )
   ).toEqual({ rejected: 'Choose what kind of entry it is.' });
-  // Its Roles are the Event's: a burial names one person, in none.
+  // The Roles come from the Event. A burial names one person, with no Role.
   expect(
     await entries.make(
       { ...at(4), event: 'BURI', fields: NO_FIELDS, ticked: [] },
@@ -59,15 +60,15 @@ test('an Entry records the Event chosen in its Entry pane, whatever its Volume',
     })
   ).toEqual({ rejected: 'This kind of entry names one person.' });
 
-  // Its kind stays as saved (ADR-0037): another is a new Entry.
+  // The kind stays as saved (ADR-0037). Another kind makes a new Entry.
   const anew = {
     event: 'CHR' as const,
     people: [{ personId: 3, role: 'CHIL' }]
   };
   expect(await entries.edit(entryId, anew)).toEqual({ rejected: LOCKED });
 
-  // One with none is chosen once on Edit, with a Change on each of its
-  // Citations; then it stays.
+  // An Entry with no Event gets one on Edit, one time, with a Change on each of
+  // its Citations. Then the Event stays.
   db.run('UPDATE entries SET event = NULL WHERE id = ?', [entryId]);
   changes.length = 0;
   const edited = made(await entries.edit(entryId, anew));
@@ -100,7 +101,8 @@ test("an Entry made before its Event was chosen keeps what it says until it's ch
   );
   const entryId = rows[0]!.citation.entryId!;
   db.run('UPDATE entries SET event = NULL WHERE id = ?', [entryId]);
-  // Retyped as it is; who it names is checked once they change.
+  // The text is typed again with no change. The check of the names occurs only
+  // when the names change.
   made(await entries.edit(entryId, { text: 'Kaste 1795' }));
   expect(
     await entries.edit(entryId, { people: [{ personId: 1, role: 'CHIL' }] })

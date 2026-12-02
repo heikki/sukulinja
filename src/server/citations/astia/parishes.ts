@@ -1,8 +1,8 @@
-// The parishes whose church books the app finds in Astia, kept per install
-// in the data folder (parishes.json) so that every dataset uses them. A
-// parish has no name of its own: it is its Astia archive ("… seurakunnan
-// arkisto"), shown by the archive's title, and the spellings of the parish
-// that references give, each of which links into it.
+// The parishes with church books that the app finds in Astia. The data folder
+// keeps them for the install (parishes.json), so all datasets use them. A
+// parish has no name of its own. It is its Astia archive ("… seurakunnan
+// arkisto"), with the title of the archive, and the spellings of the parish
+// from references. Each spelling links into the archive.
 
 import { readFileSync } from 'node:fs';
 import { mkdir, rename } from 'node:fs/promises';
@@ -13,10 +13,10 @@ export interface Parish {
   spellings: string[];
 }
 
-// What a data folder holds before it has a parishes.json of its own: the
-// parishes looked up by hand before the app could find them. FamilySearch's
-// "Mikkeli" baptisms predate the town parish (1844) and live in the rural
-// parish's books.
+// The parishes of a data folder before it has its own parishes.json. A person
+// found these parishes by hand, before the app could find them. The
+// FamilySearch "Mikkeli" baptisms are older than the town parish (1844). They
+// are in the books of the rural parish.
 export const STARTING_PARISHES: readonly Parish[] = [
   { archiveId: '1200716382', spellings: ['Antrea'] },
   { archiveId: '1194659536', spellings: ['Hankasalmi'] },
@@ -38,29 +38,30 @@ export const STARTING_PARISHES: readonly Parish[] = [
 ];
 
 export interface Parishes {
-  // The archive the spelling links into; null for one not known.
+  // The archive that the spelling links into, or null for an unknown spelling.
   archiveOf: (spelling: string | null) => string | null;
-  // The archives of the spellings given, most given first.
+  // The archives of the given spellings. The most frequent archive is first.
   ranked: (spellings: Array<string | null>) => string[];
-  // Every parish's archive, once each, in the order they were added.
+  // The archive of every parish, one time each, in the order of addition.
   archives: () => string[];
-  // Every parish, in the order they were added.
+  // Every parish, in the order of addition.
   all: () => Parish[];
-  // The spelling links into the archive from now on, and into no other;
-  // a parish is made for an archive not among them.
+  // From now on, the spelling links into the archive and into no other archive.
+  // If the archive is not a parish, the function makes a parish for it.
   link: (spelling: string, archiveId: string) => Promise<void>;
-  // The archive joins the parishes, with no spelling yet, unless it's
-  // among them.
+  // Adds the archive to the parishes with no spelling, unless it is a parish
+  // already.
   add: (archiveId: string) => Promise<void>;
-  // The archive leaves the parishes, unless a spelling links into it;
-  // says whether it left.
+  // Removes the archive from the parishes, unless a spelling links into it. The
+  // result is true when the archive was removed.
   remove: (archiveId: string) => Promise<boolean>;
-  // Changes whenever a spelling's archive or the archives may have.
+  // The stamp changes when the archive of a spelling, or the archives, can have
+  // changed.
   stamp: () => number;
 }
 
-// Parishes read with `load` when first asked, each change saved whole
-// with `save`, one after another.
+// Parishes that `load` reads at the first request. `save` saves each change as
+// a whole file, one change after the other.
 function parishesOver(
   load: () => Parish[],
   save: (list: Parish[]) => Promise<void>
@@ -82,7 +83,7 @@ function parishesOver(
     return list!;
   }
 
-  // Applies the change to the list, and saves it.
+  // Applies the change to the list and saves the list.
   async function change(next: Parish[]) {
     index(next);
     version += 1;
@@ -151,8 +152,8 @@ function copyOf(list: readonly Parish[]) {
   }));
 }
 
-// Written whole under another name, then renamed over the file, so a
-// reader never sees half of it.
+// Writes the whole file under another name, then renames it over the file. Thus
+// a reader never sees half of it.
 async function writeJson(folder: string, path: string, value: unknown) {
   await mkdir(folder, { recursive: true });
   const part = `${path}.part`;
@@ -160,9 +161,9 @@ async function writeJson(folder: string, path: string, value: unknown) {
   await rename(part, path);
 }
 
-// The data folder's parishes: its parishes.json, or the starting ones
-// until the first change writes it. Read once, when first asked; only the
-// app changes them.
+// The parishes of the data folder: its parishes.json, or the starting parishes
+// until the first change writes the file. The module reads them one time, at
+// the first request. Only the app changes them.
 export function openParishes(folder: string): Parishes {
   const path = join(folder, 'parishes.json');
   function load() {
@@ -181,15 +182,15 @@ export function openParishes(folder: string): Parishes {
   });
 }
 
-// Parishes kept in memory only, the starting ones unless given: for tests
-// and tools that save nothing.
+// Parishes in memory only, for tests and tools that save nothing. The default
+// is the starting parishes.
 export function memoryParishes(
   list: readonly Parish[] = STARTING_PARISHES
 ): Parishes {
   return parishesOver(
     () => copyOf(list),
     async () => {
-      // Kept in memory only.
+      // Nothing to save. The parishes stay in memory only.
     }
   );
 }

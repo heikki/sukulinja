@@ -1,6 +1,6 @@
-// A marriage Entry (ADR-0033): its couple's family's Marriage offered from
-// its date and place, the couple made a family when it's saved, a new
-// spouse with them. Names are invented.
+// Tests a marriage Entry (ADR-0033). Its date and place offer the Marriage of
+// the family of the couple. The save makes the couple a family, also with a new
+// spouse. The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -33,7 +33,8 @@ function couple(groom: number, bride: number): InEntry[] {
   ];
 }
 
-// A marriage on Image `image` naming the people, its date ticked as given.
+// A marriage on Image `image` with the people. Its date line is ticked as
+// given.
 function marriage(
   people: InEntry[],
   ticked: Ticked[] = ADD,
@@ -88,9 +89,9 @@ test("a couple's Marriage is offered, added to their family and supported", asyn
       place: 'Esimerkkilä 2, Juva, Suomi'
     }
   ]);
-  // The groom's Citation supports it.
+  // The Citation of the groom supports it.
   expect(rows[0]!.citation.supports).toHaveLength(1);
-  // A second Entry of it finds it matching.
+  // A second Entry of the marriage finds that it agrees.
   expect(await entries.offers(asked)).toMatchObject([
     { tag: 'MARR', action: 'support' }
   ]);
@@ -101,7 +102,7 @@ test('two in the tree who are no couple become a family when it is saved', async
   made(await entries.make(...marriage(couple(3, 4), [])));
   expect(familyOf(db, 3, 4)).not.toBeNull();
   expect(familyFacts(db)).toEqual([]);
-  // Ticked, the new family gets the Marriage.
+  // When the line is ticked, the new family gets the Marriage.
   made(await entries.make(...marriage(couple(4, 3), ADD, [], 6)));
   expect(familyFacts(db)).toMatchObject([
     { familyId: familyOf(db, 3, 4)!.id, tag: 'MARR' }
@@ -133,7 +134,7 @@ test('editing makes no family of two in the tree, only a new bride with the groo
   const entryId = rows[0]!.citation.entryId!;
   made(await entries.edit(entryId, { people: couple(3, 4), ticked: [] }));
   expect(familyOf(db, 3, 4)).toBeNull();
-  // A couple who aren't a family get no lines in an edit.
+  // A couple that is not a family gets no lines in an edit.
   expect(
     await entries.offers({
       volumeId: 'juva-3',

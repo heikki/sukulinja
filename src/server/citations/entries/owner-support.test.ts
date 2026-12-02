@@ -1,7 +1,8 @@
-// An Entry's Citation supports only its owner's Facts (ADR-0037), whoever
-// sets it: a baptism's child's, a marriage's couple's family's by either
-// spouse's Citation, a burial's one person's. Support made before the rule
-// is still taken back. Names are invented.
+// Tests that the Citation of an Entry supports only the Facts of its owner
+// (ADR-0037), whoever sets it. The owner is the child of a baptism, the family
+// of the couple of a marriage through the Citation of either spouse, or the one
+// person of a burial. A person can still remove support from before the rule.
+// The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -23,8 +24,8 @@ afterEach(async () => {
 
 const refused = { rejected: NOT_OWNERS };
 
-// Matti (1) and Liisa (2), family 1, with their Marriage (Fact 3); Juho (3)
-// with a Birth (Fact 4).
+// Matti (1) and Liisa (2) are family 1, with their Marriage (Fact 3). Juho (3)
+// has a Birth (Fact 4).
 function dataset() {
   const d = entriesDataset(dir);
   d.db.run(`INSERT INTO facts (id, scope_type, scope_id, tag, date_text)
@@ -42,10 +43,10 @@ test("a baptism's child's Citation supports their Facts, the parents' none", asy
   );
   const [matti, liisa] = rows.map((r) => r.citation.id) as [number, number];
   expect(citations.support(matti, 1, true)).toMatchObject({ supports: [1] });
-  // Not his marriage's, nor his mother's own.
+  // Not the Facts of his marriage, and not the own Facts of his mother.
   expect(citations.support(matti, 3, true)).toEqual(refused);
   expect(citations.support(liisa, 3, true)).toEqual(refused);
-  // Nor anyone else's.
+  // Also not the Facts of other people.
   expect(citations.support(matti, 4, true)).toEqual(refused);
   expect(citations.supportRefusal(liisa, { scope: 'person', id: 2 })).toBe(
     NOT_OWNERS
@@ -53,7 +54,7 @@ test("a baptism's child's Citation supports their Facts, the parents' none", asy
   expect(citations.supportRefusal(matti, { scope: 'person', id: 1 })).toBe(
     null
   );
-  // Their own Citations, of no Entry, support as before.
+  // Their own Citations with no Entry support as before.
   expect(citations.support(2, 3, true)).toMatchObject({ supports: [3] });
   expect(citations.supportRefusal(2, { scope: 'family', id: 1 })).toBe(null);
 });
@@ -117,8 +118,8 @@ test('support made before the rule is found, and taken back with a Change', asyn
   ]);
 });
 
-// MyHeritage's record of no kind the app makes, as the import gathers it:
-// no owner known, so the person's rule.
+// A MyHeritage record of a kind that the app does not make, as the import
+// gathers it. The owner is not known, so the rule of a person Citation applies.
 test("an Entry of a kind the app doesn't make supports as a person's Citation", async () => {
   const { db, citations, entries } = dataset();
   const rows = made(

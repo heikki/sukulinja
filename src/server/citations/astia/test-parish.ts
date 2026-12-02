@@ -1,6 +1,6 @@
-// Test support: Juva's parish archive in an Astia of its own, so tests
-// resolve citations without a request going out. Two rippikirja Volumes
-// and a baptism one, of 20 Images each.
+// Test support: the parish archive of Juva in its own Astia. Thus tests resolve
+// citations without network requests. It has two rippikirja Volumes and one
+// baptism Volume, with 20 Images each.
 
 import { memoryAstia } from './memory-astia';
 import type { MemoryArchive, MemoryOptions } from './memory-astia';
@@ -14,9 +14,9 @@ export const VOLUMES = {
 };
 export const IMAGES = 20;
 
-// Juva's archive holds the Volumes, titled `title` if given; every other
-// starting parish's archive is there too, holding none of them, and the
-// `more` archives, by their ids.
+// The Juva archive holds the Volumes, with the title `title` if given. The
+// archive of every other starting parish is also there, with no Volumes. The
+// `more` archives are also there, by their ids.
 export function juvaAstia(
   title?: string,
   volumes: Record<string, string> = VOLUMES,
@@ -43,7 +43,7 @@ export function juvaAstia(
   );
 }
 
-// A rippikirja citation in the shape MyHeritage writes, of a made-up person.
+// A rippikirja citation in the MyHeritage shape, of an invented person.
 export function rippiCitation(
   record: number,
   years: string,
@@ -60,7 +60,7 @@ export function rippiCitation(
   };
 }
 
-// A baptism index citation, of a made-up person.
+// A baptism index citation of an invented person.
 export function baptismCitation(item: number, date: string, name: string) {
   return {
     page: `https://www.myheritage.fi/research/collection-30233/x?itemId=${item}`,

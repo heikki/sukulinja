@@ -1,7 +1,7 @@
-// Where an Entry (ADR-0026) is stored: its own row, with its Box, its Event
-// and its Transcription, held once however many people's Citations cite
-// it. Only this folder and `annotations.ts` know which columns an Entry
-// holds for its Citations.
+// The storage of an Entry (ADR-0026). An Entry has its own row with its Box,
+// its Event and its Transcription. The row is there one time, for any number of
+// Citations. Only this folder and `annotations.ts` know the columns that an
+// Entry holds for its Citations.
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
@@ -9,9 +9,10 @@ import { isEntryEvent } from '@/common/entry-events';
 import type { EntryEvent, EntryFields } from '@/common/entry-events';
 import type { Box } from '@/common/types';
 
-// A Citation's columns an Entry holds instead, by the Entry's name for
-// each. A Citation of an Entry leaves them empty, but for its text when
-// it says other than the Entry: a converted reference's names its person.
+// The Citation columns that an Entry holds instead, with the Entry name of
+// each. A Citation of an Entry keeps them empty. The exception is a text that
+// is different from the text of the Entry. For example, the text of a converted
+// reference names its person.
 export const HELD = [
   ['source_id', 'source_id'],
   ['page', 'page'],
@@ -38,10 +39,9 @@ const OWN = [
   'entry_id'
 ] as const;
 
-// The citations table as it reads: each Citation of an Entry with the
-// Entry's columns in its own, but for a text of its own, and its Box drawn
-// by hand. For a query's
-// FROM in place of `citations`; only writes name the table itself.
+// The citations table for reads. Each Citation of an Entry gets the Entry
+// columns in its own columns, except an own text, and its Box drawn by hand.
+// Use it in FROM instead of `citations`. Only writes name the table itself.
 export const CITATIONS_READ = `(SELECT ${OWN.map((c) => `c.${c}`).join(', ')},
   ${HELD.map(([own, held]) =>
     own === 'text'
@@ -51,8 +51,8 @@ export const CITATIONS_READ = `(SELECT ${OWN.map((c) => `c.${c}`).join(', ')},
   CASE WHEN e.id IS NULL THEN c.link_by ELSE 'hand' END AS link_by
   FROM citations c LEFT JOIN entries e ON e.id = c.entry_id)`;
 
-// Removes the Entries no Citation cites any more: removing the last of an
-// Entry's Citations removes it.
+// Removes the Entries that no Citation cites any more. Thus the removal of the
+// last Citation of an Entry removes the Entry.
 export function dropUncitedEntries(db: Database) {
   db.run(
     `DELETE FROM entries WHERE id NOT IN
@@ -60,8 +60,7 @@ export function dropUncitedEntries(db: Database) {
   );
 }
 
-// What an Entry holds: where it's cited from and what it says, and where
-// it's written.
+// The values of a new Entry: its source, its text and its location.
 export interface NewEntry {
   sourceId: number;
   page: string;
@@ -72,12 +71,12 @@ export interface NewEntry {
   image: number;
   fileId: string;
   box: Box;
-  // Never the one alike.
+  // True when the Entry must not use an Entry with the same values.
   fresh?: boolean;
 }
 
-// An Entry as stored: where it's written, the Event it records, null for
-// one that never had it chosen, and its dates and place (ADR-0033).
+// A stored Entry: its location, its Event, and its dates and place (ADR-0033).
+// The Event is null when nobody chose one.
 export interface StoredEntry {
   volumeId: string;
   volume: string;
@@ -88,8 +87,8 @@ export interface StoredEntry {
   fields: EntryFields;
 }
 
-// A person's Citation of an Entry: who they are in it, and what it says
-// for them, the Entry's words unless it has its own.
+// The Citation of a person for an Entry, with the Role of the person and the
+// text. The text is the text of the Entry, unless the Citation has its own.
 export interface EntryCitation {
   id: number;
   personId: number;
@@ -149,8 +148,8 @@ export function openEntries(db: Database) {
      WHERE c.entry_id = ? ORDER BY c.id`
   );
   const setRole = db.prepare('UPDATE citations SET role = ? WHERE id = ?');
-  // A Citation's notes and media, given to another as its Entry is
-  // replaced.
+  // Moves the notes and media of a Citation to another Citation when its Entry
+  // is replaced.
   const passNotes = db.prepare(
     "UPDATE notes SET owner_id = ?2 WHERE owner_type = 'citation' AND owner_id = ?1"
   );
@@ -169,8 +168,8 @@ export function openEntries(db: Database) {
   }
 
   return {
-    // Stores the Entry, or finds the one alike in all it holds, as
-    // `gatherEntries` makes them one, unless it's `fresh`; its id.
+    // Stores the Entry and gives its id. Without `fresh`, it uses an Entry with
+    // the same values, as `gatherEntries` does.
     create(e: NewEntry) {
       const params = {
         $sourceId: e.sourceId,
@@ -188,8 +187,8 @@ export function openEntries(db: Database) {
       return Number(insert.run(params).lastInsertRowid);
     },
 
-    // Where the Entry is written, its Box and the Event it records; null
-    // when there's no such Entry.
+    // The location, the Box and the Event of the Entry, or null when the Entry
+    // does not exist.
     entryOf(id: number) {
       const row = entryOf.get(id);
       if (row === null) return null;
@@ -204,29 +203,28 @@ export function openEntries(db: Database) {
       return entry;
     },
 
-    // The Entry the Citation cites, or null for one that cites none.
+    // The Entry that the Citation cites, or null.
     ofCitation(citationId: number) {
       return ofCitation.get(citationId)?.id ?? null;
     },
 
-    // Its Citations, in the order they were made, each with what it says.
+    // The Citations of the Entry, in the order of creation, each with its text.
     citationsOf(id: number) {
       return citing.all(id);
     },
 
-    // Moves what a Citation has of its own, its notes and media, to
-    // another Citation, its id `to`.
+    // Moves the own notes and media of a Citation to the Citation `to`.
     passOn(from: number, to: number) {
       passNotes.run(from, to);
       passMedia.run(from, to);
     },
 
-    // The person's Role in the Entry their Citation cites.
+    // Sets the Role of the person in the Entry of the Citation.
     setRole(citationId: number, role: string | null) {
       setRole.run(role, citationId);
     },
 
-    // Its dates, place and page number, as its book writes them
+    // Sets the dates, the place and the page number, as the book writes them
     // (ADR-0033, ADR-0039).
     setFields(id: number, f: EntryFields) {
       setFields.run({
@@ -238,20 +236,21 @@ export function openEntries(db: Database) {
       });
     },
 
-    // The Event the Entry records, as chosen in its Entry pane (ADR-0033).
+    // Sets the Event of the Entry, as a person chose it in the Entry pane
+    // (ADR-0033).
     setEvent(id: number, event: EntryEvent) {
       setEvent.run(event, id);
     },
 
-    // Puts what the Entry says, for every Citation of it: none keeps
-    // words of its own.
+    // Sets the text of the Entry for all its Citations. No Citation keeps its
+    // own text.
     setText(id: number, text: string | null) {
       transcribe.run(text, id);
       ownWords.run(id);
     },
 
-    // Moves the Entry to another place in its Volume, for every Citation of
-    // it: the Image, its address and the Box.
+    // Moves the Entry to another location in its Volume, for all its Citations.
+    // The location is the Image, its address and the Box.
     move(id: number, to: Omit<NewEntry, 'sourceId' | 'event' | 'text'>) {
       relocate.run({
         $id: id,

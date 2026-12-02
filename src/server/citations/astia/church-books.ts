@@ -1,6 +1,6 @@
-// The church books as the app can list them apart from any citation: a
-// parish archive's Volumes, and every Volume with something on this
-// computer, with what Storage has of them.
+// The church books that the app can list without a citation: the Volumes of a
+// parish archive, and every Volume with files on this computer. Each Volume has
+// its data from Storage.
 
 import type { ChurchBookVolume } from '@/common/types';
 
@@ -14,16 +14,15 @@ interface Sources {
 
 type Described = Pick<Volume, 'id' | 'label' | 'kind' | 'years' | 'digitized'>;
 
-// A Volume with something on this computer, with the archive holding it,
-// by its id and title, when one of the install's parishes has it, null
-// when none does.
+// A Volume with files on this computer, with the id and the title of its
+// archive. These are null when no parish of the install has the Volume.
 export type HereBook = ChurchBookVolume & {
   archiveId: string | null;
   archive: string | null;
 };
 
-// The Volume as Astia describes it, with what of it is on disk, its
-// download, and what Storage would do next with it.
+// The Volume as Astia describes it, with the part on disk, its download, and
+// the next steps of Storage.
 function bookOf(
   v: Described,
   { onDisk, download, offloaded, next }: Stored
@@ -41,7 +40,7 @@ function bookOf(
   };
 }
 
-// The Volume with what Storage has of it now.
+// The Volume with the current data of Storage.
 export async function storedNow(
   sources: Pick<Sources, 'storage'>,
   book: ChurchBookVolume
@@ -49,8 +48,8 @@ export async function storedNow(
   return bookOf(book, await sources.storage.of(book.id, book.digitized));
 }
 
-// The parish archive's Volumes in Astia's order; with `keep`, only those
-// it keeps, so Storage is asked of no others.
+// The Volumes of the parish archive in the Astia order. With `keep`, only the
+// Volumes that `keep` accepts. Thus Storage gets no question about the others.
 export async function parishBooks(
   sources: Sources,
   archiveId: string,
@@ -64,10 +63,11 @@ export async function parishBooks(
   );
 }
 
-// Every Volume with something on this computer: Images in Storage, or a
-// download this run. Those in the install's parishes come first, in
-// their order and Astia's, named as Astia lists them; any other, by its id
-// alone. A parish Astia can't be asked about names none of its Volumes.
+// Every Volume with files on this computer: Images in Storage, or a download in
+// this run. The Volumes in the parishes of the install come first, in the order
+// of the parishes and of Astia, with their Astia names. Any other Volume has
+// only its id. When Astia is not available for a parish, its Volumes have no
+// names.
 export async function installBooks(
   sources: Sources,
   parishes: string[]

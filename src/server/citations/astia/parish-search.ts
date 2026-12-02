@@ -1,40 +1,40 @@
-// Finding a parish's archive in Astia by what a reference calls the
-// parish ("Puumala", "Pieksamaki"), or by what's typed. Astia lists its
-// archives by first letter. A parish archive is titled "… seurakunnan
-// arkisto", with the name in the genitive ("Pieksämäen"). So a title
-// matches by how much of its start it shares with the name, ignoring
-// how the name spells ä and ö.
+// Finds the Astia archive of a parish from the name in a reference ("Puumala",
+// "Pieksamaki"), or from typed text. Astia lists its archives by first letter.
+// The title of a parish archive is "… seurakunnan arkisto", with the name in
+// the genitive ("Pieksämäen"). Thus a title matches by the length of the start
+// that it shares with the name. The match ignores the spelling of ä and ö.
 
 import type { Astia } from './astia';
 
-// An archive found, by its id and its title as Astia gives it.
+// A found archive, with its id and its Astia title.
 export interface FoundArchive {
   archiveId: string;
   title: string;
 }
 
-// The letters Astia lists archives under.
+// The letters of the Astia archive lists.
 const LETTERS = [
   ...['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm'],
   ...['n', 'o', 'p', 'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z'],
   ...['å', 'ä', 'ö', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 ];
 
-// A name shares at least this much of its start with a title found by it,
-// or all of itself when shorter: "Pieksämäki" and "Pieksämäen" share 7.
+// The minimum length of the shared start of a name and a found title. A shorter
+// name must share all of itself. "Pieksämäki" and "Pieksämäen" share 7.
 const MIN_SHARED = 4;
 
-// Most found are a handful; a letter or two typed would list hundreds.
+// The maximum number of found archives. Usually only a few match, but one or
+// two typed letters would match hundreds.
 const MAX_FOUND = 30;
 
 const PARISH_ARCHIVE = /seurakunnan arkisto/iu;
 
-// Whether the archive's title is a parish's.
+// True when the title is the title of a parish archive.
 export function isParishArchive(title: string) {
   return PARISH_ARCHIVE.test(title);
 }
 
-// Lower case, without the marks on ä, ö and å.
+// Makes the text lower case, without the marks on ä, ö and å.
 function fold(text: string) {
   return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
@@ -45,8 +45,8 @@ function shared(a: string, b: string) {
   return n;
 }
 
-// "Puumalan seurakunnan arkisto ( Puumalan seurakunta )" without who
-// formed it, as the archive's own title reads.
+// Removes the creator from "Puumalan seurakunnan arkisto ( Puumalan seurakunta
+// )". The result is the own title of the archive.
 function withoutCreator(title: string) {
   return title.replace(/\s*\(.*\)\s*$/u, '');
 }
@@ -60,7 +60,8 @@ function byScoreThenTitle(
     : b.score - a.score;
 }
 
-// The parish archives whose titles start most like `name`, best first.
+// The parish archives with titles that start most like `name`. The best match
+// is first.
 export async function findParishArchives(
   astia: Astia,
   name: string

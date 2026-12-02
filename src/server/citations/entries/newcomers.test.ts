@@ -1,6 +1,6 @@
-// A baptism naming someone not in the tree yet (ADR-0033): made with the
-// Entry, from their name, in its one transaction, into the family its
-// Roles say. Names are invented.
+// Tests a baptism that names a person who is not in the tree yet (ADR-0033).
+// The save makes the person from the name, in the same transaction, in the
+// family that the Roles give. The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -35,8 +35,8 @@ const MOTHER: Newcomer = {
   name: { given: 'Kaisa', surname: 'Malli', sex: 'U' }
 };
 
-// A baptism on Image 3 naming the people, making the newcomers; the
-// child's Birth from its date, ticked when `born`.
+// A baptism on Image 3 with the people and the newcomers. The date gives the
+// Birth of the child, and the line is ticked when `born` is true.
 function newBaptism(people: InEntry[], newcomers: Newcomer[], born = false) {
   const fields = { ...NO_FIELDS, lifeDate: born ? '3 MAR 1795' : null };
   const ticked = born ? [{ tag: 'BIRT', action: 'add' as const }] : [];
@@ -177,7 +177,8 @@ test('an Entry naming no one in the tree is refused, and makes no one', async ()
 
 test('a newcomer refused by the tree undoes the whole save', async () => {
   const { db, entries } = entriesDataset(dir);
-  // Juho is Matti and Liisa's child already: no room for another father.
+  // Juho is already the child of Matti and Liisa, so he cannot get another
+  // father.
   db.run(
     'INSERT INTO family_children (family_id, person_id, sort_order) VALUES (1, 3, 0)'
   );

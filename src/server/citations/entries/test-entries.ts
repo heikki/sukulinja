@@ -1,5 +1,5 @@
-// A dataset to try Entries in (ADR-0026), for the Entries' tests: four
-// people, one couple, a baptism Volume's Images to cite.
+// A dataset for the Entry tests (ADR-0026): four people, one couple, and the
+// Images of a baptism Volume to cite.
 
 import { join } from 'node:path';
 
@@ -31,8 +31,8 @@ export function at(image: number, box = BOX) {
   };
 }
 
-// A baptism there, its Event chosen in the Entry pane, its fields empty and
-// nothing ticked unless given.
+// A baptism at that location, with its Event chosen in the Entry pane. The
+// default fields are empty, and no line is ticked.
 export function baptism(
   image: number,
   box = BOX,
@@ -46,10 +46,10 @@ export function baptism(
   };
 }
 
-// Matti (1) and Liisa (2), married in family 1; Juho (3) and Kalle (4) in
-// none. Matti has a Birth (1) and a Christening (2). Each of the first
-// three has a Citation of their own, by their id. Images 1000×800 pixels.
-// Kept in `dir`.
+// Matti (1) and Liisa (2) are married in family 1. Juho (3) and Kalle (4) have
+// no family. Matti has a Birth (1) and a Christening (2). Each of the first
+// three people has an own Citation with the same id. The Images are 1000×800
+// pixels. The dataset is in `dir`.
 export function entriesDataset(dir: string) {
   const db = openDb(join(dir, 'db.sqlite'));
   db.run(`INSERT INTO persons (id, xref) VALUES (1, '@I1@'), (2, '@I2@'),
@@ -78,7 +78,8 @@ export function entriesDataset(dir: string) {
   return { db, citations, entries: citations.entries, changes };
 }
 
-// What `make` or `edit` gave, made.
+// The result of `make` or `edit`. The function fails the test when the result
+// is not a success.
 export function made(rows: VolumeCitation[] | { rejected: string } | null) {
   if (rows === null) throw new Error('not made');
   if ('rejected' in rows) throw new Error(rows.rejected);

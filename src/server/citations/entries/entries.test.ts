@@ -1,6 +1,6 @@
-// The Entry module (ADR-0026), through its interface: an Entry made with
-// everyone it names, edited as a whole or not at all, a person unnamed,
-// and the Entry removed, with the Changes each writes.
+// Tests the Entry module (ADR-0026) through its interface. The tests make an
+// Entry with all its people, and edit it as a whole or not at all. They unname
+// a person and remove the Entry. They also check the Changes of each step.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -29,15 +29,14 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// A dataset in `dir`.
 function dataset() {
   return entriesDataset(dir);
 }
 
 type Citations = ReturnType<typeof dataset>['citations'];
 
-// Who an Entry names, and where it is and what it says, as the Scan
-// viewer lists its Citations.
+// The people, the location and the text of an Entry, as the Scan viewer lists
+// its Citations.
 function shown(rows: VolumeCitation[]) {
   return rows.map((r) => ({
     personId: r.personId,
@@ -91,7 +90,7 @@ test('an Entry is made naming its people at once, one Box for all, and supports 
     { personId: 2, role: 'MOTH', text: 'Kaste 12.3.1795', image: 3, box: BOX }
   ]);
   expect(new Set(rows.map((r) => r.citation.entryId)).size).toBe(1);
-  // Nothing is supported of itself (ADR-0033).
+  // A new Entry supports nothing by itself (ADR-0033).
   expect(rows.map((r) => r.citation.supports)).toEqual([[], [], []]);
   expect(changes.map((c) => c.what.kind)).toEqual(['cite', 'cite', 'cite']);
   expect(count(db, 'entries')).toBe(1);
@@ -139,7 +138,7 @@ test('one edit moves the Box, retypes it, and names and unnames people, with a C
   ];
   expect(shown(after)).toEqual(now);
   expect(await entryNow(citations, entryId)).toEqual(now);
-  // Liisa's Citation of it is gone; her own stays.
+  // The Citation of Liisa for the Entry is gone. Her own Citation stays.
   expect(citations.ofPerson(2).map((c) => c.id)).toEqual([2]);
   expect(citations.ofPerson(2).some((c) => c.id === mother!.citation.id)).toBe(
     false
@@ -184,7 +183,7 @@ test('a Box moved or a Transcription retyped is a Change on each of its Citation
 
   made(await entries.edit(entryId, { at: at(3, MOVED) }));
   made(await entries.edit(entryId, { text: 'Kaste 1795' }));
-  // The same again, and no part at all, change nothing.
+  // The same edit again, and an edit with no parts, change nothing.
   made(await entries.edit(entryId, { at: at(3, MOVED), text: 'Kaste 1795' }));
   made(await entries.edit(entryId, {}));
   expect(changes).toEqual([
@@ -296,7 +295,7 @@ test("a Role changed keeps the person's Citation, with its notes, the owner's su
     [matti, 'CHIL'],
     [liisa, 'MOTH']
   ]);
-  // The child's Birth stays; the new Role adds nothing of itself.
+  // The Birth of the child stays. The new Role adds nothing by itself.
   expect(after[0]!.citation.supports).toEqual([1]);
   expect(after[1]!.citation.supports).toEqual([]);
   expect(
@@ -331,8 +330,8 @@ test('a move onto an Image someone it names already cites is refused, its own Ci
 
   const already = { rejected: 'Their Citations already link this Image.' };
   expect(await entries.edit(entryId, { at: at(5, MOVED) })).toEqual(already);
-  // Kalle has none there, but naming him there is refused all the same,
-  // for Liisa.
+  // Kalle has no Citation there. But the save still refuses his name, because
+  // of Liisa.
   expect(
     await entries.edit(entryId, {
       at: at(5, MOVED),
@@ -342,7 +341,7 @@ test('a move onto an Image someone it names already cites is refused, its own Ci
       ]
     })
   ).toEqual(already);
-  // On its own Image it's moved and named in as it is.
+  // On its own Image, the Entry moves, and the edit keeps its names.
   expect(
     shown(
       made(
@@ -379,14 +378,14 @@ test('unnaming the last person in an Entry removes it', async () => {
     citation: { id: child }
   });
   expect(count(db, 'entries')).toBe(1);
-  // Through `uncite` too.
+  // `uncite` also unnames.
   expect(citations.uncite(mother!)).toMatchObject({ personId: 2 });
   expect(count(db, 'entries')).toBe(0);
   expect(changes.map((c) => [c.on, c.what.kind])).toEqual([
     [{ personId: 1 }, 'uncite'],
     [{ personId: 2 }, 'uncite']
   ]);
-  // A Citation of no Entry isn't one to unname.
+  // A Citation with no Entry cannot be unnamed.
   expect(entries.unname(1)).toBeNull();
   expect(entries.unname(child!)).toBeNull();
 });

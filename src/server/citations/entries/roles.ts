@@ -1,16 +1,16 @@
-// Who is who in a baptism Entry (ADR-0026), where its Citations don't say:
-// those converted from references whose ROLE wasn't read, or made before
-// Roles were asked. The tree tells: one whose parent is in it is its
-// child, the husband and wife of a family whose child is in it its father
-// and mother. A Citation with a Role of a baptism keeps it; one the tree
-// doesn't place stays without.
+// Finds the Roles in a baptism Entry (ADR-0026) when its Citations do not give
+// them. These Citations come from references with no read ROLE, or from before
+// the app asked for Roles. The tree gives the Roles. A person with a parent in
+// the Entry is its child. The husband and the wife of the family of the child
+// are its father and mother. A Citation with a baptism Role keeps it. A
+// Citation that the tree does not place stays without a Role.
 
 import type { Database } from 'bun:sqlite';
 
 const UNPLACED = `c.entry_id = $entry AND c.scope_type = 'person'
   AND (c.role IS NULL OR c.role NOT IN ('CHIL', 'FATH', 'MOTH'))`;
 
-// Someone else citing the Entry.
+// Another person that cites the Entry.
 const IN_ENTRY = `SELECT o.scope_id FROM citations o
   WHERE o.entry_id = $entry AND o.scope_type = 'person' AND o.id <> c.id`;
 

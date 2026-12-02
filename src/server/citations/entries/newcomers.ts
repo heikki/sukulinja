@@ -1,11 +1,13 @@
-// Those an Entry names who aren't in the tree yet (ADR-0033): made with
-// it, from their name, by the Tree context's own adding of a relative, so
-// each goes into a family and has its Change. A baptism's new child goes
-// into its named parents' family, a new one when they aren't a couple;
-// its new parents go in with the child. A marriage's couple is a family
-// once it's saved: theirs, or a new one of the two, a new spouse made
-// into it. Someone it names must be in the tree already, so the tree
-// stays one piece.
+// Makes the people that an Entry names and that are not in the tree yet
+// (ADR-0033). The save makes each one from the name, with the add-relative
+// function of the Tree context. Thus each one goes into a family and gets a
+// Change.
+//
+// A new child of a baptism goes into the family of its named parents, or a new
+// family when they are not a couple. New parents go in with the child. The
+// couple of a marriage becomes a family at the save. This is their family, or a
+// new family of the two, and a new spouse goes into it. The Entry must also
+// name a person who is in the tree already, so the tree stays one piece.
 
 import type { Database } from 'bun:sqlite';
 
@@ -15,8 +17,9 @@ import type { Relation, Sex } from '@/common/types';
 
 import type { Relatives } from '../../persons/relatives';
 
-// A part refused while the Entry is saved: thrown inside its transaction,
-// which undoes it, and given back as the save's refusal.
+// An error for a refused part of a save. The code throws it inside the
+// transaction, which undoes the transaction. The save gives it back as its
+// refusal.
 export class NewcomerRefused extends Error {}
 
 const PARENTS: Partial<Record<string, Relation>> = {
@@ -24,19 +27,19 @@ const PARENTS: Partial<Record<string, Relation>> = {
   MOTH: 'mother'
 };
 
-// A parent's or a spouse's sex is their Role's.
+// The Role of a parent or a spouse gives the sex.
 const ROLE_SEX = { FATH: 'M', MOTH: 'F', HUSB: 'M', WIFE: 'F' } as const;
 
-// The name of someone new in the Role, their sex the Role's where it has
-// one.
+// The name of a new person in the Role. The sex comes from the Role, when the
+// Role gives one.
 function named(newcomer: Newcomer, role: string | null) {
   const sex = ROLE_SEX[role as keyof typeof ROLE_SEX] as Sex | undefined;
   return sex === undefined ? newcomer.name : { ...newcomer.name, sex };
 }
 
-// Why the newcomers can't be made with the Entry of the Event naming the
-// people; null when they can. Each one named once, every one named, none
-// named who isn't one, and someone in the tree named too.
+// The reason why the save cannot make the newcomers, or null. Each newcomer
+// must have one name, every newcomer must have a name, and each newcomer id
+// must be a newcomer. The Entry must also name a person in the tree.
 export function newcomersRefusal(
   event: EntryEvent | null,
   people: InEntry[],
@@ -59,22 +62,23 @@ export function newcomersRefusal(
 
 interface Placing {
   relatives: Relatives;
-  // The family the two people are a couple in, if they are.
+  // The family where the two people are a couple, or null.
   coupleOf: (a: number, b: number) => number | null;
-  // For an Entry edited, not made.
+  // True for an edit of an Entry, not a new Entry.
   editing: boolean;
 }
 
-// The id of the person put in place, or the refusal thrown.
+// The id of the new person. A refusal is thrown.
 function added(answer: ReturnType<Relatives['add']>) {
   if (answer === null) throw new NewcomerRefused('No such person.');
   if ('rejected' in answer) throw new NewcomerRefused(answer.rejected);
   return answer.id;
 }
 
-// A baptism's new child, made into its named parents' family: theirs
-// when the two in the tree are a couple or one is named alone, else a new
-// one of the first, the other in the tree joining it. Their id as made.
+// Makes the new child of a baptism in the family of its named parents. This is
+// their family when the two in the tree are a couple, or when only one parent
+// is named. Otherwise the child goes into a new family of the first parent, and
+// the other parent joins it. The result is the id of the child.
 function placeChild(
   { relatives, coupleOf }: Placing,
   child: Newcomer,
@@ -106,9 +110,9 @@ function placeChild(
   return childId;
 }
 
-// Makes a baptism's newcomers, its child first: the ids they're made
-// with, by the number that stood for them. Run inside the Entry's
-// transaction; throws NewcomerRefused.
+// Makes the newcomers of a baptism, the child first. The result maps each
+// temporary number to the new id. It runs inside the transaction of the Entry
+// and throws NewcomerRefused.
 function placeBaptism(
   placing: Placing,
   people: InEntry[],
@@ -139,10 +143,10 @@ function placeBaptism(
   return ids;
 }
 
-// Makes a marriage's couple a family: theirs if they're one, else a new
-// one of the two, a new spouse made into it. An edit makes a family only
-// with a new spouse: one of two in the tree isn't made again (ADR-0037). The ids newcomers are made
-// with, by the number that stood for them.
+// Makes the couple of a marriage a family. This is their family if they are
+// one, or a new family of the two. A new spouse goes into it. An edit makes a
+// family only with a new spouse. It does not make a family of two people in the
+// tree (ADR-0037). The result maps each temporary number to the new id.
 function placeMarriage(
   { relatives, coupleOf, editing }: Placing,
   people: InEntry[],
@@ -174,7 +178,7 @@ function placeMarriage(
   return ids;
 }
 
-// How each kind of Entry makes its people and family.
+// The function of each kind of Entry that makes its people and family.
 const PLACING: Partial<
   Record<
     string,
@@ -193,10 +197,10 @@ export function entryNewcomers(db: Database, relatives: Relatives) {
   }
 
   return {
-    // Makes the newcomers the people name in an Entry of the Event, and a
-    // marriage's couple a family, but in an edit (`placeMarriage`); gives
-    // the people with the ids they were made with. Run inside the Entry's
-    // transaction; throws NewcomerRefused.
+    // Makes the newcomers of an Entry of the Event. It also makes the couple of
+    // a marriage a family, but not in an edit (`placeMarriage`). The result
+    // gives the people with their new ids. It runs inside the transaction of
+    // the Entry and throws NewcomerRefused.
     make(
       event: EntryEvent | null,
       people: InEntry[],

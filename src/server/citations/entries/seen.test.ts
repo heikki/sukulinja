@@ -1,6 +1,6 @@
-// A save refused when the tree changed since its Entry pane's lines were
-// listed (ADR-0037): the lines come with the last Change then, which the
-// save sends back. Names are invented.
+// Tests that a save is refused when the tree changed after the Entry pane
+// listed its lines (ADR-0037). The lines come with the last Change at that
+// time, and the save sends it back. The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -36,8 +36,8 @@ test('a new Entry or an edit is refused when a Change is newer than its lines', 
   const rows = made(await entries.make({ ...baptism(3), seen }, null, CHILD));
   const entryId = rows[0]!.citation.entryId!;
 
-  // Listed again, then the tree changes (this dataset's Changes aren't
-  // written, so one is put).
+  // The lines are listed again, then the tree changes. This dataset writes no
+  // Changes, so the test adds one.
   const now = (await entries.lines({ ...asked, entryId })).seen;
   db.run(
     "INSERT INTO changes (at, what) VALUES ('2026-11-26T10:00:00Z', '{}')"
@@ -48,7 +48,7 @@ test('a new Entry or an edit is refused when a Change is newer than its lines', 
   expect(await entries.make({ ...baptism(4), seen: now }, null, CHILD)).toEqual(
     REFUSED
   );
-  // Listed after it, the edit is saved.
+  // After a new listing, the edit saves.
   const after = (await entries.lines({ ...asked, entryId })).seen;
   expect(after).toBeGreaterThan(now);
   made(await entries.edit(entryId, { text: 'Kaste', seen: after }));

@@ -1,12 +1,13 @@
-// The Volume facts as kept in the data folder's pins.local.json, read and
-// saved for every dataset. A newer Page pin replaces any on the same Image
-// or claiming one of its pages, so re-marking a page moves it, and a hand
-// one always wins over the vision model's. A pin on an Image keeps the
-// Image's Astia file id, from the Volume's list when saved; one made on
-// another filming of the Volume (filming.ts) is left out of the clashes a
-// save weighs, so it never keeps a pin for the filming now from being
-// saved. How the file is kept on disk, and saved from more than one
-// process at once, is files.ts.
+// The Volume facts in pins.local.json of the data folder. All datasets read and
+// save them.
+//
+// A newer Page pin replaces each pin on the same Image, and each pin with one
+// of its pages. Thus a new mark of a page moves the page. A hand pin always
+// wins over a pin of the vision model. A pin on an Image keeps the Astia file
+// id of the Image, from the list of the Volume at the save. A save ignores the
+// clashes with pins on another filming of the Volume (filming.ts). Thus such a
+// pin never stops a save on the current filming. files.ts keeps the file on
+// disk and handles saves from more than one process.
 
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -29,7 +30,7 @@ import { isLater, sameFacts } from './stamps';
 import { isHand } from './types';
 import type { PagePin, Pins } from './types';
 
-// Whether `entry` may replace the entries it clashes with.
+// True when `entry` can replace the entries that it clashes with.
 function overrides(entry: { by?: string }, clashing: Array<{ by?: string }>) {
   return isHand(entry) || !clashing.some(isHand);
 }
@@ -40,14 +41,15 @@ function byImage(a: PagePin, b: PagePin) {
 
 type Clash = (pin: PagePin) => (p: PagePin) => boolean;
 
-// Only a pin on the same Image: a page set there by hand, where a book may
-// have a page twice, filmed twice or numbered so.
+// A clash rule for a page set by hand. Only a pin on the same Image clashes,
+// because a book can have a page two times, filmed two times or numbered two
+// times.
 function sameImage(pin: PagePin) {
   return (p: PagePin) => p.image === pin.image;
 }
 
-// The list with the Page pin in, unless a pin it clashes with wins. Saving
-// into the Volume of `filming`, its stale pins aren't weighed.
+// The list with the Page pin, unless a clashing pin wins. The stale pins of the
+// Volume of `filming` do not count.
 function withPagePin(
   pins: PagePin[],
   pin: PagePin,
@@ -60,8 +62,8 @@ function withPagePin(
   return [...pins.filter((p) => !clashes(p)), pin].sort(byImage);
 }
 
-// The Volumes as the local file keeps them, without the Record pins left
-// there, which no dataset cites.
+// The Volumes in the local file, without the Record pins that are left there.
+// No dataset cites those Record pins.
 function readVolumes(local: LocalPins) {
   return Object.fromEntries(
     Object.entries(local.volumes).map(([id, volume]) => {
@@ -71,8 +73,8 @@ function readVolumes(local: LocalPins) {
   );
 }
 
-// One save's view of the local file, read under the lock, and the filming of the Volume it saves into, as Astia lists
-// it now.
+// The local file as one save reads it under the lock, and the current Astia
+// filming of the Volume of the save.
 interface Draft {
   local: LocalPins;
   filming: Filming;
@@ -109,7 +111,7 @@ function addPagePin(
   };
 }
 
-// A skip on the Image, where the page `pin` sets splits a run.
+// A skip on the Image, where the page of `pin` splits a skipped run.
 function endOf(filming: Filming, pin: PagePin, image: number): PagePin {
   return {
     image,
@@ -120,10 +122,9 @@ function endOf(filming: Filming, pin: PagePin, image: number): PagePin {
   };
 }
 
-// A page in a run of skipped Images splits it, the rest either side still
-// skipped: the Images either side it then skips, or null where the page
-// isn't saved, as a skip set there by hand wins over the vision model's
-// page.
+// A page in a run of skipped Images splits the run. The rest on each side stays
+// skipped. The result gives the skips on each side. It is null when the page is
+// not saved, because a hand skip there wins over a page of the vision model.
 function splitEnds(weighed: PagePin[], pin: PagePin) {
   const run = pin.pages.length === 0 ? null : runOf(weighed, pin.image);
   if (run === null) return [];
@@ -131,7 +132,7 @@ function splitEnds(weighed: PagePin[], pin: PagePin) {
   return splitSkips(weighed, pin.image);
 }
 
-// Whether the run's skips were set by hand.
+// True when a person set the skips of the run by hand.
 function skippedByHand(pins: PagePin[], run: SkippedRun) {
   return pins.some(
     (p) =>
@@ -142,14 +143,14 @@ function skippedByHand(pins: PagePin[], run: SkippedRun) {
   );
 }
 
-// A cited page, in a book of the kind.
+// A cited page, in a book of this kind.
 interface Cited {
   page: number;
   kind: BookKind | null;
 }
 
-// A volume numbered by page carries two numbers per image; the new Page pin
-// follows the ones already in that volume, or how it's counted.
+// A Volume with numbered pages has two numbers on each Image. The new Page pin
+// follows the pins in that Volume, or else the count.
 function pagesFor(draft: Draft, { page, kind }: Cited) {
   const { filming } = draft;
   const known = mergedVolumes(draft)[filming.volumeId]?.pages ?? [];
@@ -157,7 +158,7 @@ function pagesFor(draft: Draft, { page, kind }: Cited) {
   return pageNumbering(current, filming.files.length, kind).pinPages(page);
 }
 
-// The pages a Page pin for the cited page gives on `image`.
+// The pages that a Page pin for the cited page gives on `image`.
 function pagePin(
   draft: Draft,
   cited: Cited,
@@ -173,9 +174,9 @@ function pagePin(
   };
 }
 
-// The Page pins and Record ranges of a data folder, shared by its datasets,
-// saved with file ids from `astia`'s lists.
-// `saved` hears of each write, the Volumes as then saved.
+// Opens the Page pins and Record ranges of a data folder. Its datasets share
+// them. The saves use file ids from the lists of `astia`. `saved` gets each
+// write with the saved Volumes.
 export function openStore(
   folder: string,
   options: { astia: Astia; saved?: (local: LocalPins) => void }
@@ -194,8 +195,8 @@ export function openStore(
     return await fileStamp(localFile);
   }
 
-  // Each Volume changed by the write stamped with when, unless it came
-  // with a stamp of its own.
+  // Writes the file. Each changed Volume gets a stamp with the time, unless it
+  // has its own stamp.
   async function write(local: LocalPins) {
     const before = (await readLocalFile(localFile)).volumes;
     const now = new Date().toISOString();
@@ -209,7 +210,7 @@ export function openStore(
     options.saved?.(local);
   }
 
-  // One write of the local file, as `edit` changes it.
+  // One write of the local file with the changes of `edit`.
   async function saving(edit: (local: LocalPins) => void) {
     await mkdir(folder, { recursive: true });
     await withLock(lockFile, async () => {
@@ -223,7 +224,8 @@ export function openStore(
   return {
     astia,
 
-    // The local file's Volumes. Kept while the file is unchanged.
+    // The Volumes of the local file. The store keeps them while the file does
+    // not change.
     async volumes() {
       const now = await stamp();
       if (merged?.stamp !== now) {
@@ -235,14 +237,15 @@ export function openStore(
       return await merged.volumes;
     },
 
-    // Changes whenever the local file does, from this process or another.
+    // The stamp changes when the local file changes, from this process or
+    // another.
     stamp,
 
-    // The Volume's filming a save on an Image is made on.
+    // The filming of the Volume for a save on an Image.
     filmingOf: async (volumeId: string) => await filmingOf(astia, volumeId),
 
-    // A Page pin for a reference's cited page on the Image, by hand or the
-    // model's, unless a hand one there wins. One write.
+    // Saves a Page pin for the cited page of a reference on the Image, by hand
+    // or by the model, unless a hand pin there wins. This is one write.
     async savePagePin(
       filming: Filming,
       cited: Cited,
@@ -254,10 +257,11 @@ export function openStore(
       });
     },
 
-    // Page pins for the Page numbers the vision model read on the
-    // Volume's Images, each unless a hand one there wins; `replace` takes
-    // the Volume's Page pins away first, hand ones too (Heikki, 2026-11-16:
-    // the Scan viewer warns of them). One write.
+    // Saves Page pins for the page numbers that the vision model read on the
+    // Images of the Volume. A hand pin on an Image wins. `replace` first
+    // removes all Page pins of the Volume, also the hand pins (Heikki,
+    // 2026-11-16: the Scan viewer gives a warning about them). This is one
+    // write.
     async savePageReadings(
       filming: Filming,
       volume: string,
@@ -286,11 +290,12 @@ export function openStore(
       merged = null;
     },
 
-    // A hand Page pin of `pages` on the Image, as the Scan viewer sets it:
-    // a spread's two, or one, as typed; none skips the Image, and with a
-    // skip before or after it, if no pin is between, the Images between;
-    // null takes the Page pins there away, hand or the vision model's, so
-    // the Image is counted again. One write.
+    // Saves a hand Page pin of `pages` on the Image, as the Scan viewer sets
+    // it. `pages` has two pages of a spread, or one, as typed. No pages skip
+    // the Image. With a skip before or after it and no pin between, it also
+    // skips the Images between. Null removes the Page pins there, by hand or by
+    // the vision model, so the count includes the Image again. This is one
+    // write.
     async setImagePage(
       filming: Filming,
       volume: string,
@@ -326,8 +331,8 @@ export function openStore(
       merged = null;
     },
 
-    // Takes every Page pin of the Volume's filming away, hand or the
-    // vision model's: its pages counted anew as its book is numbered.
+    // Removes every Page pin of the filming of the Volume, by hand or by the
+    // vision model. Then the count uses the usual numbering of the Book.
     async clearPages(filming: Filming) {
       await saving((local) => {
         const kept = local.volumes[filming.volumeId];
@@ -337,8 +342,8 @@ export function openStore(
       });
     },
 
-    // The Volume's page numbers marked checked, or as none, or with null
-    // no longer: one mark at a time. One write.
+    // Marks the page numbers of the Volume as checked or none. Null removes the
+    // mark. A Volume has one mark at a time. This is one write.
     async markPages(volumeId: string, as: PageMark | null) {
       await saving((local) => {
         const { volumes } = local;
@@ -347,13 +352,14 @@ export function openStore(
       });
     },
 
-    // The pins as the local file keeps them.
+    // The pins in the local file.
     async kept() {
       return await readLocal();
     },
 
-    // Volumes kept elsewhere, the offload folder say, each taken whole in
-    // place of the local file's where it's later, or the file has none.
+    // Takes Volumes from another place, for example the Offload folder. Each
+    // Volume replaces the local copy as a whole when it is later, or when the
+    // file has no copy.
     async adopt(volumes: Pins['volumes']) {
       const have = (await readLocal()).volumes;
       if (!Object.entries(volumes).some(([id, v]) => isLater(v, have[id]))) {

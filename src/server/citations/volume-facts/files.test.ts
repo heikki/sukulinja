@@ -27,7 +27,7 @@ function localFile() {
   return join(dir, 'pins.local.json');
 }
 
-// A Page pin for page `page` on the Image of Volume v.
+// Saves a Page pin for page `page` on the Image of Volume v.
 async function savePage(
   facts: ReturnType<typeof open>,
   page: number,

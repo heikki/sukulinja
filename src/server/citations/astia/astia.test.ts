@@ -23,9 +23,9 @@ function file(id: string) {
   return { name: 'FILE', children: [{ name: 'URL', tagData: id }] };
 }
 
-// Astia's answers by request, after its base URL: an archive whose
-// population register holds one Volume, a series of movers it can skip,
-// and a series with another Volume.
+// The Astia answers by request path, after the base URL. The archive has a
+// population register with one Volume, a series of movers that the crawl can
+// skip, and a series with another Volume.
 const ANSWERS: Readonly<Record<string, unknown>> = {
   [`ws/aineisto/readOne.php?id=${ARCHIVE}`]: {
     titles: 'Juvan seurakunnan arkisto',
@@ -56,14 +56,15 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   }
 };
 
-// As Astia answers now: ANSWERS, unless a test re-scans a Volume.
+// The current Astia answers. They are ANSWERS, unless a test scans a Volume
+// again.
 let answers: Record<string, unknown> = {};
 let dir = '';
-// The requests that went out, after Astia's base URL.
+// The sent requests, after the base URL of Astia.
 let sent: string[] = [];
-// Statuses, or 200 bodies, to answer with, in order, before the real answer.
+// The statuses or 200 bodies that come before the real answer, in order.
 let failures: Array<number | Uint8Array<ArrayBuffer>> = [];
-// The waits Astia would have made, kept instead of waited out.
+// The waits of the client. The test keeps them and does not wait.
 let waits: number[] = [];
 
 function wait(ms: number) {
@@ -92,7 +93,7 @@ function fakeFetch(url: string) {
   );
 }
 
-// What the request failed with; it must fail.
+// The error of the request. The request must fail.
 async function failure(request: Promise<unknown>) {
   return await request
     .then(() => 'succeeded')
@@ -219,7 +220,7 @@ test('retries a failing Image briefly, then gives up', async () => {
   expect(waits).toEqual([500, 1000]);
 });
 
-// The start of the PNG Astia gives in place of an Image now and then.
+// The start of the PNG that Astia sometimes gives instead of an Image.
 const PLACEHOLDER = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 
 test("retries Astia's placeholder in place of an Image", async () => {
@@ -242,7 +243,7 @@ test("gives up on an Image that stays Astia's placeholder: it has no such file",
 
 const IMAGES_121 = 'ws/aineisto/digitoidut.php?id=121';
 
-// Astia holds Volume 121 filmed anew, with three Images.
+// Astia has a new filming of Volume 121, with three Images.
 function rescan121() {
   answers[IMAGES_121] = {
     isot: [file('121-2-f1'), file('121-2-f2'), file('121-2-f3')],
@@ -378,7 +379,7 @@ test("a request that can't reach Astia throws an AstiaError", async () => {
   expect(await astia.archiveTitle(ARCHIVE)).toBeNull();
 });
 
-// Astia's maintenance notice, a 200 in place of any answer.
+// The maintenance notice of Astia: a 200 instead of any answer.
 function notice() {
   return new TextEncoder().encode('<!DOCTYPE html><p>huoltokatko</p>');
 }

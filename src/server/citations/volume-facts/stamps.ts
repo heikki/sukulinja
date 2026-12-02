@@ -1,6 +1,7 @@
 import type { VolumePins } from './types';
 
-// Whether two of a Volume's facts say the same, whenever saved.
+// True when two copies of the facts of a Volume are the same, whatever their
+// save times.
 export function sameFacts(a: VolumePins, b: VolumePins | undefined) {
   if (b === undefined) return false;
   const { saved: _a, ...one } = a;
@@ -8,7 +9,7 @@ export function sameFacts(a: VolumePins, b: VolumePins | undefined) {
   return JSON.stringify(one) === JSON.stringify(other);
 }
 
-// Whether `a` was saved after `b`; one never stamped is the earliest.
+// True when `a` was saved after `b`. A copy with no stamp is the earliest.
 export function isLater(a: VolumePins, b: VolumePins | undefined) {
   return b === undefined || (a.saved ?? '') > (b.saved ?? '');
 }

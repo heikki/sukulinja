@@ -1,18 +1,18 @@
-// The facts kept of each Volume, shared by every dataset of a data
-// folder: its Page pins, its page numbers' mark, and the Record ranges and
-// Record pins MyHeritage's references give its film. Kept in the data
-// folder's pins.local.json (files.ts), and in the Offload folder beside
-// the Volume's Images (archive.ts).
+// The facts of each Volume, for all datasets of a data folder: its Page pins,
+// the mark of its page numbers, and the Record ranges and Record pins of its
+// film from the MyHeritage references. pins.local.json of the data folder keeps
+// them (files.ts). The Offload folder also keeps them beside the Images of the
+// Volume (archive.ts).
 
 import type { Box, PageMark, Provenance } from '@/common/types';
 
-// A pin on an Image keeps that Image's Astia file id, which tells the
-// filming it was made on: after a re-scan the Image number is another
-// page, and the pin is left out (see filming.ts).
+// A pin on an Image keeps the Astia file id of that Image, which tells its
+// filming. After a new scan, the Image number is another page, and the app
+// leaves the pin out (see filming.ts).
 export interface PagePin {
   image: number;
   pages: number[];
-  // On a pin of no pages, that it skips its own Image only, not those
+  // On a pin with no pages: the pin skips only its own Image, not the Images
   // between it and the next such pin (see common/page-numbering).
   alone?: boolean;
   note?: string;
@@ -20,43 +20,45 @@ export interface PagePin {
   fileId?: string;
 }
 
-// MyHeritage record numbers, both ends included.
+// A range of MyHeritage record numbers, with both ends.
 export interface RecordRange {
   from: number;
   to: number;
 }
 
-// A record known to be on this image, by its MyHeritage Record number.
+// A record that is on this Image, by its MyHeritage Record number.
 export interface RecordPin {
   record: number;
   image: number;
   by?: Provenance;
-  // Where on the Image the entry is, where the vision model said.
+  // The location of the entry on the Image, from the vision model.
   box?: Box;
   fileId?: string;
 }
 
-// What's known of one volume: its Page pins, the villages found in it where
-// a book is split in parts without village ranges in their labels, the
-// Record ranges on its film, and its Record pins.
+// The known data of one Volume: its Page pins, the Record ranges on its film,
+// and its Record pins. It also gives the villages that the app found in it,
+// when a book is split in parts with no village ranges in their labels.
 export interface VolumePins {
   title?: string;
   pages: PagePin[];
-  // The Volume's page numbers marked by hand: 'checked', looked over and
-  // locked until unmarked; 'none', having no page numbers, locked so, and
-  // a cited page places nothing in it.
+  // The mark that a person put on the page numbers. 'checked' means that a
+  // person checked them, and they are locked until the mark goes. 'none' means
+  // that the Volume has no page numbers. They are then locked, and a cited page
+  // places nothing in it.
   mark?: PageMark;
-  // When it last changed (ISO), for the copy in the offload folder: the
-  // later of the two is kept whole.
+  // The time of the last change (ISO), for the copy in the Offload folder. The
+  // app keeps the later of the two copies as a whole.
   saved?: string;
   villages?: string[];
   ranges?: RecordRange[];
   records?: RecordPin[];
 }
 
-// One reference known to be in a volume, and on which image when known:
-// one naming no page, found in a volume its book doesn't match, or pinned
-// to its volume alone. Kept by the reference's URL.
+// One reference that is in a Volume, with its Image when known. This is a
+// reference with no page, a reference in a Volume that its book does not match,
+// or a reference pinned only to its Volume. The key is the URL of the
+// reference.
 export interface ReferencePin {
   volumeId: string;
   volume: string;
@@ -71,9 +73,9 @@ export interface Pins {
   references: Record<string, ReferencePin>;
 }
 
-// Whether a pin was saved by hand: pins say who saved them, and a missing
-// `by` is by hand, which covers every local file written before the
-// vision model.
+// True when a person saved the pin by hand. A pin tells who saved it. A missing
+// `by` means a hand pin. This covers every local file from before the vision
+// model.
 export function isHand(pin: { by?: string }) {
   return pin.by !== 'vision';
 }

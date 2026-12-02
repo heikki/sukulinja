@@ -22,7 +22,8 @@ function three(said: string) {
 
 const AT = { volumeId: 'juva-1', volume: 'I Aa:1', image: 5 };
 
-// Every change to the Volume's page numbers: why each is refused, or null.
+// Tries every change to the page numbers of the Volume. The result gives the
+// reason for each refusal, or null.
 async function changes(
   facts: ReturnType<typeof openVolumeFacts>
 ): Promise<Array<string | null>> {

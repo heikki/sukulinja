@@ -1,6 +1,6 @@
-// A household line (ADR-0033): its one person's Residence over its
-// Volume's years at its place, a new one each Volume, one that agrees
-// supported. Names are invented.
+// Tests a household line (ADR-0033). It gives a Residence of its one person
+// over the years of the Volume, at its place. Each Volume gives a new
+// Residence. A Residence that agrees gets support. The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -26,7 +26,7 @@ const AT = { ...NO_FIELDS, place: 'Esimerkkilä 2' };
 const PLACE = 'Esimerkkilä 2, Juva, Suomi';
 const PEOPLE: InEntry[] = [{ personId: 3, role: null }];
 
-// A line of the rippikirja `volumeId` naming Juho (3).
+// A line of the rippikirja `volumeId` with Juho (3).
 function line(volumeId: string, ticked: Ticked[]) {
   const target = {
     volumeId,
@@ -54,11 +54,11 @@ test('a household line adds a Residence over its Volume, and the next Volume ano
     }
   ]);
   made(await entries.make(...line('juva-1', [{ tag: 'RESI', action: 'add' }])));
-  // Agrees now: same place, the years overlap.
+  // It agrees now: the place is the same, and the years overlap.
   expect(await entries.offers(asked('juva-1'))).toMatchObject([
     { tag: 'RESI', action: 'support' }
   ]);
-  // The next Volume is a new Residence, not the old one made longer.
+  // The next Volume gives a new Residence. It does not make the old one longer.
   expect(await entries.offers(asked('juva-2'))).toMatchObject([
     { tag: 'RESI', action: 'add', now: { date: 'BET 1797 AND 1803' } }
   ]);

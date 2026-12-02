@@ -1,13 +1,13 @@
-// An Image's size in pixels, read from its JPEG header: what a Box in
-// pixels lies within.
+// Reads the size in pixels of an Image from its JPEG header. A Box in pixels
+// must be inside this size.
 
 export interface Viewport {
   width: number;
   height: number;
 }
 
-// The start-of-frame markers, which give the size: every SOFn but DHT
-// (C4), JPG (C8) and DAC (CC).
+// The start-of-frame markers, which give the size. These are all SOFn markers
+// except DHT (C4), JPG (C8) and DAC (CC).
 function isFrame(marker: number) {
   return (
     marker >= 0xc0 &&
@@ -18,7 +18,8 @@ function isFrame(marker: number) {
   );
 }
 
-// The JPEG's width and height, or null when it isn't one or has no frame.
+// The width and the height of the JPEG, or null when the bytes are not a JPEG
+// or have no frame.
 export function jpegSize(bytes: Uint8Array): Viewport | null {
   if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

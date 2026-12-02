@@ -1,6 +1,6 @@
-// Test support: an Astia answering from archives given in the test, so
-// resolution and the Scan viewer run without a request going out. Volumes
-// are written as Astia labels them, and read the way its own are.
+// Test support: an Astia that answers from the archives of the test. Thus
+// resolution and the Scan viewer run without network requests. The test writes
+// the Volume labels as Astia does, and the code reads them as real labels.
 
 import { AstiaError, NoImageError, volumeOf } from './astia';
 import type { Astia, ImageSize } from './astia';
@@ -9,7 +9,7 @@ export interface MemoryVolume {
   id: string;
   label: string;
   images: number;
-  // Digitized unless said otherwise.
+  // The default is true.
   digitized?: boolean;
 }
 
@@ -19,18 +19,19 @@ export interface MemoryArchive {
 }
 
 export type MemoryAstia = Astia & {
-  // What was asked, in order: "volumes <archive>", "images <volume>",
-  // "peek <volume>", "refresh <volume>", "title <archive>", "bytes <file>",
-  // "list <letter>".
+  // The requests, in order: "volumes <archive>", "images <volume>", "peek
+  // <volume>", "refresh <volume>", "title <archive>", "bytes <file>", "list
+  // <letter>".
   asked: string[];
-  // Astia re-scans the Volume: it now holds `images` Images under new file
-  // ids, and has none by the old ones. Its list stays as it was until
-  // refreshed, as a cached one would.
+  // Scans the Volume again. It now has `images` Images with new file ids, and
+  // no Images with the old ids. Its list stays the same until a refresh, as a
+  // cached list would.
   rescan: (volumeId: string, images: number) => void;
 };
 
-// An Image's file id: `<volume>-f<n>` full size, `<volume>-t<n>` thumbnail,
-// with the filming between them after a re-scan (`<volume>-2-f<n>`).
+// The file id of an Image: `<volume>-f<n>` for full size, `<volume>-t<n>` for a
+// thumbnail. After a new scan, the filming number is between them
+// (`<volume>-2-f<n>`).
 export function fileId(
   volumeId: string,
   image: number,
@@ -56,15 +57,17 @@ function filmingIds(volumeId: string, { filming, images }: Filming) {
 }
 
 export interface MemoryOptions {
-  // Every request fails with an AstiaError, as when Astia is down.
+  // Every request fails with an AstiaError, as when Astia is not available.
   down?: boolean;
-  // What every Image's file holds; by default a JPEG's first two bytes,
-  // enough for what reads them but not for a page that shows them.
+  // The content of every Image file. The default is the first two bytes of a
+  // JPEG. That is enough for the code that reads them, but not for a page that
+  // shows them.
   image?: Uint8Array;
 }
 
-// The archives, by Astia id. Asking for an archive or Volume not given is
-// a mistake in the test, and throws a plain Error.
+// Makes an Astia from the archives, by Astia id. A request for an archive or a
+// Volume that the test did not give is a mistake in the test. It throws a plain
+// Error.
 export function memoryAstia(
   archives: Record<string, MemoryArchive>,
   { down = false, image = new Uint8Array([0xff, 0xd8]) }: MemoryOptions = {}
@@ -79,11 +82,11 @@ export function memoryAstia(
   const volumes = new Map(
     Object.values(archives).flatMap((a) => a.volumes.map((v) => [v.id, v]))
   );
-  // Each Volume's filming as Astia holds it, and as its list gives it.
+  // The filming of each Volume in Astia, and the filming that its list gives.
   const held = new Map<string, Filming>();
   const listed = new Map<string, Filming>();
   let refreshes = 0;
-  // The Volumes peeked at since their list was last kept.
+  // The Volumes with a peek after their last kept list.
   const peekedAt = new Set<string>();
 
   function first(volumeId: string) {
@@ -172,7 +175,7 @@ export function memoryAstia(
     },
 
     async archiveTitle(archiveId) {
-      // As over HTTP, a title Astia can't give is null.
+      // As over HTTP, a title that Astia cannot give is null.
       asked.push(`title ${archiveId}`);
       return await Promise.resolve(
         down ? null : (archives[archiveId]?.title ?? null)

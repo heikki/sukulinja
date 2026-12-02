@@ -1,5 +1,5 @@
-// Which pins a Volume's filming leaves out: every kind of pin on an
-// Image, against the filming it was made on and the one after a Re-scan.
+// Tests the pins that a filming of a Volume leaves out. Each kind of pin on an
+// Image is tested against its own filming and the filming after a Re-scan.
 
 import { describe, expect, test } from 'bun:test';
 
@@ -8,7 +8,8 @@ import { leavesOut, split, splitVolume } from './filming';
 import type { Filming } from './filming';
 import type { Pins } from './types';
 
-// Volume v of ten Images, as first filmed and as re-scanned with eight.
+// Volume v with ten Images in the first filming, and with eight after a new
+// scan.
 const FIRST: Filming = {
   volumeId: 'v',
   files: Array.from({ length: 10 }, (_, i) => fileId('v', i + 1, 'full'))
@@ -21,7 +22,7 @@ const RESCANNED: Filming = {
 interface Place {
   where: string;
   at: { image?: number; fileId?: string };
-  // Whether each filming keeps a pin saved there.
+  // True when each filming keeps a pin saved there.
   kept: { first: boolean; rescanned: boolean };
 }
 
@@ -32,7 +33,7 @@ const PLACES: Place[] = [
     kept: { first: true, rescanned: false }
   },
   {
-    // Past the re-scan's eight Images.
+    // After the eight Images of the new scan.
     where: 'on Image 9 of the first filming',
     at: { image: 9, fileId: 'v-f9' },
     kept: { first: true, rescanned: false }
@@ -59,8 +60,8 @@ const PLACES: Place[] = [
   }
 ];
 
-// Every kind of pin, saved at `at`: Page and Record pins are a Volume's
-// own, the rest name their Volume.
+// Every kind of pin, saved at `at`. Page pins and Record pins belong to a
+// Volume. The other pins name their Volume.
 function pinsAt(at: { image?: number; fileId?: string }) {
   return {
     'Page pin': { pages: [7], by: 'hand' as const, ...at },

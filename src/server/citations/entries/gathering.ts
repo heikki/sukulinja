@@ -1,6 +1,7 @@
-// Gathering the app's Citations of an Image into Entries (ADR-0026), and
-// making Entries of one entry one: run by the import and the Conversion.
-// The schema steps that did this once keep their own copies (ADR-0018).
+// Gathers the Citations of an Image that the app made into Entries (ADR-0026).
+// It also merges the Entries of one entry. The import and the Conversion run
+// it. The schema steps that did this in the past keep their own copies
+// (ADR-0018).
 
 import type { Database } from 'bun:sqlite';
 
@@ -10,9 +11,10 @@ import type { Box } from '@/common/types';
 import { placeEntryRoles } from './roles';
 import { HELD, openEntries } from './storage';
 
-// The app's Citations of an Image, not yet of an Entry: by hand, with a
-// Box, as a Conversion makes a reference one (ADR-0016). Those alike
-// in all an Entry holds are one.
+// The Citations of an Image that the app made and that cite no Entry yet. They
+// are by hand, with a Box, as a Conversion makes them from a reference
+// (ADR-0016). Citations with the same values in all Entry columns are one
+// group.
 function looseSql(ids: readonly number[] | undefined) {
   const only =
     ids === undefined ? '' : ` AND id IN (${ids.map(Number).join(', ')})`;
@@ -23,13 +25,13 @@ function looseSql(ids: readonly number[] | undefined) {
 
 const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 
-// Makes the app's Citations of an Image each cite an Entry: one alike in
-// all an Entry holds cites that one, the rest one Entry for each alike
-// group, and the Entry's columns are emptied on them; then Entries of one
-// entry are one (`mergeEntries`), and a baptism's people are placed in
-// its Roles (`placeEntryRoles`). Run by the import on them all, and by the
-// Conversion on the `ids` it converted: a reference whose conversion failed
-// stays one.
+// Makes each Citation of an Image that the app made cite an Entry. A Citation
+// with the same values as an Entry cites that Entry. The rest get one Entry for
+// each group with the same values. The Entry columns on the Citations become
+// empty. Then the function merges the Entries of one entry (`mergeEntries`). It
+// puts the people of a baptism in their Roles (`placeEntryRoles`). The import
+// runs it on all Citations. The Conversion runs it on the converted `ids`, so a
+// reference with a failed conversion stays a reference.
 export function gatherEntries(db: Database, ids?: readonly number[]) {
   const loose = looseSql(ids);
   db.run(
@@ -59,7 +61,8 @@ interface EntryRow {
   box: Box;
 }
 
-// How much two Boxes are one: their overlap over all they cover, 0 to 1.
+// The overlap of two Boxes divided by the area that they cover together, from 0
+// to 1.
 function overlapOf(a: Box, b: Box) {
   const w =
     Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left);
@@ -70,14 +73,15 @@ function overlapOf(a: Box, b: Box) {
   return both / (a.width * a.height + b.width * b.height - both);
 }
 
-// Boxes this much one are drawn round the same entry.
+// Boxes with this overlap or more are drawn round the same entry.
 const SAME_ENTRY = 0.6;
 
-// Makes Entries of one entry one (ADR-0026): those of a source, page and
-// Event on one Image whose Boxes mostly overlap, drawn apart for each
-// person before, or alike but in what they say. The first made keeps its
-// Box and words; a Citation of another keeps that one's words as its own
-// when they differ.
+// Merges the Entries of one entry (ADR-0026). These are the Entries with the
+// same source, page and Event on one Image, with Boxes that mostly overlap.
+// Earlier, a person drew a Box for each person, or the Entries were the same
+// except their text. The first Entry keeps its Box and text. A Citation of
+// another Entry keeps the text of that Entry as its own, when the texts are
+// different.
 function mergeEntries(db: Database) {
   const rows = db
     .query<EntryRow & Box, []>(
@@ -95,7 +99,7 @@ function mergeEntries(db: Database) {
     'UPDATE citations SET entry_id = ? WHERE entry_id = ?'
   );
   const drop = db.prepare('DELETE FROM entries WHERE id = ?');
-  // The keeper takes what the other says where it says nothing.
+  // The kept Entry takes the values of the other Entry where it has no value.
   const keepPage = db.prepare(
     `UPDATE entries AS k SET
        book_page = COALESCE(k.book_page, o.book_page),
@@ -119,8 +123,8 @@ function mergeEntries(db: Database) {
   }
 }
 
-// What the import read of each Entry (ADR-0033), by a citation of it: an
-// Entry gets what the first of its citations said, once they're gathered.
+// Puts the values that the import read for each Entry (ADR-0033), by a citation
+// of it. After the gathering, an Entry gets the values of its first citation.
 export function putEntryFields(db: Database, said: Map<number, EntryFields>) {
   const entryOf = db.prepare<{ id: number }, [number]>(
     'SELECT entry_id AS id FROM citations WHERE id = ? AND entry_id IS NOT NULL'
@@ -135,8 +139,8 @@ export function putEntryFields(db: Database, said: Map<number, EntryFields>) {
   }
 }
 
-// The page number each Entry's book writes on it, as the import read it
-// from a citation of it (ADR-0039).
+// Puts the page number that the book of each Entry writes on it. The import
+// read the number from a citation of the Entry (ADR-0039).
 export function putBookPages(db: Database, pages: Map<number, number>) {
   const put = db.prepare(
     `UPDATE entries SET book_page = ?

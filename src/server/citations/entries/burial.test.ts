@@ -1,6 +1,6 @@
-// A burial Entry (ADR-0033): its one person's Death from its Died, only
-// when filled, and Burial from its Buried, at its place. Names are
-// invented.
+// Tests a burial Entry (ADR-0033). Died gives the Death of its one person, only
+// when Died is filled. Buried gives the Burial, at the place of the Entry. The
+// names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';

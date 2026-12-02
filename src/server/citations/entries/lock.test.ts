@@ -1,6 +1,6 @@
-// A saved Entry's kind and owner stay as saved (ADR-0037): an edit
-// changing them is refused, and a new Entry replacing it takes the old
-// one's Citations and their support with it. Names are invented.
+// Tests that the kind and the owner of a saved Entry stay as saved (ADR-0037).
+// The save refuses an edit that changes them. A new Entry that replaces the old
+// Entry removes the old Citations and their support. The names are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -21,7 +21,7 @@ afterEach(async () => {
 
 const BORN = { date: null, lifeDate: '3 MAR 1795', place: null, page: null };
 
-// Matti's baptism, his Birth ticked, Liisa his mother.
+// The baptism of Matti, with his Birth ticked and Liisa as his mother.
 async function mattis() {
   const d = entriesDataset(dir);
   const rows = made(

@@ -1,9 +1,11 @@
-// An Entry against the tree (ADR-0033): what its dates and place would do
-// to its owner's Facts, as its Entry pane lists it (common/entry-offers), and
-// doing the lines ticked when it's saved. Its owner is whom the Facts are
-// of: a baptism's child, a burial's or a household line's one person, a
-// marriage's couple's family, through its groom (a couple not one yet has
-// no Facts, and becomes a family when the Entry is saved).
+// Compares an Entry with the tree (ADR-0033). It gives the changes that the
+// dates and the place would make to the Facts of the owner, as the Entry pane
+// lists them (common/entry-offers). At the save, it does the ticked lines.
+//
+// The owner is the person or family of the Facts. This is the child of a
+// baptism, or the one person of a burial or a household line. For a marriage,
+// it is the family of the couple, through the groom. A couple that is not a
+// family yet has no Facts. It becomes a family at the save.
 
 import type { Database } from 'bun:sqlite';
 
@@ -18,22 +20,23 @@ import type { Years } from '@/common/types';
 import type { Facts } from '../../facts/facts';
 import type { createSupport } from '../support';
 
-// Whose Facts an Entry's are: a person's own, or a family's they're a
-// spouse in (`familyId`), null for a couple not a family yet.
+// The owner of the Facts of an Entry. This is a person, or the family where the
+// person is a spouse (`familyId`). `familyId` is null for a couple that is not
+// a family yet.
 export interface Owner {
   personId: number;
   family: boolean;
   familyId: number | null;
 }
 
-// A person as the owner of their own Facts; null for none.
+// A person as the owner of the own Facts, or null for no person.
 function personOwner(personId: number | undefined): Owner | null {
   return personId === undefined
     ? null
     : { personId, family: false, familyId: null };
 }
 
-// A marriage's owner: its couple's family, through its groom.
+// The owner of a marriage: the family of the couple, through the groom.
 function coupleOwner(
   people: InEntry[],
   coupleOf: (a: number, b: number) => number | null
@@ -44,8 +47,8 @@ function coupleOwner(
   return { personId: groom, family: true, familyId: coupleOf(groom, bride) };
 }
 
-// Whom the Entry's Facts are of, of those it names; null for none.
-// `coupleOf` gives the family two are a couple in.
+// The owner of the Facts of the Entry, from its people, or null. `coupleOf`
+// gives the family where two people are a couple.
 export function ownerOf(
   event: EntryEvent | null,
   people: InEntry[],
@@ -64,16 +67,15 @@ export function ownerOf(
 interface TreeDeps {
   facts: Facts;
   support: ReturnType<typeof createSupport>;
-  // The parish of the Volume's archive, by its name, and the Volume's
-  // years, each if known.
+  // The name of the parish of the archive of the Volume, and the years of the
+  // Volume. Each is null when it is not known.
   volumeWhere: (
     volumeId: string
   ) => Promise<{ parish: string | null; years: Years | null }>;
 }
 
-// What the Entry would be: in the Volume, of the Event, naming the people,
-// with its fields.
-// `entryId` when it's an Entry being edited.
+// The Entry as it would be: the Volume, the Event, the people and the fields.
+// `entryId` is set for an edited Entry.
 export interface EntryShape {
   volumeId: string;
   entryId?: number;
@@ -82,7 +84,7 @@ export interface EntryShape {
   fields: EntryFields;
 }
 
-// The lines worked out for an Entry.
+// The calculated lines of an Entry.
 export interface Offered {
   offers: Offer[];
 }
@@ -104,13 +106,13 @@ export function entryTree(
     return couple.get(a, b)?.id ?? null;
   }
 
-  // The Facts the Entry's Citations support.
+  // The Facts that the Citations of the Entry support.
   const supportedBy = db.prepare<{ factId: number }, [number]>(
     `SELECT fc.fact_id AS factId FROM fact_citations fc
      JOIN citations c ON c.id = fc.citation_id WHERE c.entry_id = ?`
   );
-  // The owner's Facts, those the Entry being edited supports marked so: a
-  // couple not a family yet has none.
+  // The Facts of the owner. The Facts that the edited Entry supports have a
+  // mark. A couple that is not a family yet has no Facts.
   function ownFacts(owner: Owner, entryId?: number): OwnFact[] {
     const all = owner.family
       ? owner.familyId === null
@@ -130,7 +132,8 @@ export function entryTree(
     [number]
   >('SELECT type, address, value FROM facts WHERE id = ?');
 
-  // A Fact's fields, as the panel would type them, made to say `now`.
+  // The fields of a Fact with the values of `now`, as the panel would type
+  // them.
   function typed(
     now: { date: string | null; place: string | null },
     kept: { type: string | null; address: string | null; value: string | null }
@@ -144,8 +147,9 @@ export function entryTree(
     };
   }
 
-  // The Fact the line adds or changes, done, or agrees with: its id.
-  // Throws if the Facts refuse, which undoes the save around it.
+  // Adds or changes the Fact of the line, or finds the Fact that agrees, and
+  // gives its id. It throws if the Facts refuse. This undoes the save around
+  // it.
   function factOf(owner: Owner, offer: Offer) {
     if (offer.action === 'support') return offer.factId;
     if (offer.action === 'add') {
@@ -175,14 +179,14 @@ export function entryTree(
     return null;
   }
 
-  // Does one line, the Entry's Citation of its owner `cited` supporting
-  // the Fact it adds, changes or agrees with.
+  // Does one line. The Citation `cited` of the owner then supports the Fact
+  // that the line adds, changes or agrees with.
   function doLine(owner: Owner, cited: number, offer: Offer) {
     const factId = factOf(owner, offer);
     if (factId !== null) support.set(cited, factId, true);
   }
 
-  // What the Entry would do to its owner's Facts.
+  // The changes that the Entry would make to the Facts of its owner.
   async function ownersOffers(entry: EntryShape, owner: Owner) {
     const { parish, years } = await volumeWhere(entry.volumeId);
     const place = entryPlace(entry.fields, parish);
@@ -194,11 +198,11 @@ export function entryTree(
   }
 
   return {
-    // What the Entry would do to the tree as it is now.
+    // The changes that the Entry would make to the tree now.
     async offered(entry: EntryShape): Promise<Offered> {
       const owner = ownerOf(entry.event, entry.people, coupleOf);
-      // An edit makes no family (ADR-0037): a couple who aren't one have
-      // no Facts to offer, as the Entry pane says.
+      // An edit makes no family (ADR-0037). Thus a couple that is not a family
+      // has no Facts to offer. The Entry pane tells this.
       const none =
         owner === null ||
         (owner.family &&
@@ -207,22 +211,21 @@ export function entryTree(
       return { offers: none ? [] : await ownersOffers(entry, owner) };
     },
 
-    // Why the lines ticked can't be done: one the Entry doesn't offer now,
-    // as the tree or the Entry changed since it was listed. Null when they
-    // can.
+    // The reason why the ticked lines cannot be done. A line is not offered
+    // now, because the tree or the Entry changed after the listing. The result
+    // is null when the lines can be done.
     tickRefusal({ offers }: Offered, ticked: Ticked[]) {
       return ticked.every((t) => offers.some((o) => isLine(o, t)))
         ? null
         : TREE_CHANGED;
     },
 
-    // Does the lines ticked, in the order listed, each with its Changes,
-    // for the Entry of the Event naming the people as saved: the family
-    // a marriage made is its owner now. `citationOf` gives the owner's
-    // Citation of the Entry, `citations` those to take support from: a
-    // Fact it supported, its line unticked and none ticked to change it,
-    // they no longer do.
-    // Run inside the save's transaction.
+    // Does the ticked lines in the order of the list, each with its Changes,
+    // for the saved Entry. The family that a marriage made is now its owner.
+    // `citationOf` gives the Citation of the owner for the Entry. `citations`
+    // gives the Citations that lose support. They stop to support a Fact when
+    // its line is unticked and no ticked line changes it. This runs inside the
+    // transaction of the save.
     doTicked(
       saved: { event: EntryEvent | null; people: InEntry[] },
       { offers }: Offered,

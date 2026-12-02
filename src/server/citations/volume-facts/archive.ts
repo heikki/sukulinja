@@ -1,11 +1,13 @@
-// A Volume's facts, its page numbers and their marks, kept in the offload
-// folder beside its Images too, so the folder holds each Volume whole:
-// written there as they change, and at a sync each Volume's later copy
-// kept whole, the folder's taken in place of the local file's when it's
-// later (another computer's, say). Never merged. Each copy is stamped, and
-// says which archive holds the Volume, where it is in Astia and which
-// Image each file is, for anyone reading the folder: what's read back
-// leaves those out.
+// Keeps the facts of a Volume, its page numbers and their marks, also in the
+// Offload folder beside its Images. Thus the folder holds each Volume whole.
+// The module writes the facts there when they change. At a sync, it keeps the
+// later copy of each Volume whole. It takes the copy of the folder instead of
+// the local copy when the folder copy is later, for example from another
+// computer. It never merges two copies.
+//
+// Each copy has a stamp. It also tells the archive of the Volume, its location
+// in Astia and the Image of each file, for a person that reads the folder. The
+// module leaves those parts out when it reads a copy back.
 
 import { archiveAmong } from '../astia/archives';
 import { viewerUrl } from '../astia/astia';
@@ -16,23 +18,24 @@ import type { Pins } from './types';
 
 type Volume = Pins['volumes'][string];
 
-// What a copy says of its Volume for whoever reads it.
+// The data about the Volume in a copy, for a person that reads it.
 interface About {
   archive?: string;
   astia?: string;
-  // Its Images' Astia file ids, in order: the names of its Images in the
-  // folder, image 1 first.
+  // The Astia file ids of its Images, in order. These are the names of its
+  // Images in the folder, Image 1 first.
   images?: string[];
 }
 
 interface Facts {
   volumeFacts: () => Promise<Pins>;
   adoptVolumeFacts: (volumes: Pins['volumes']) => Promise<void>;
-  // What's known of the Volume to say in its copy; none, nothing.
+  // Gives the known data about the Volume for its copy. Without this function,
+  // the copy has no such data.
   about?: (volumeId: string) => Promise<About>;
 }
 
-// A copy read back: its facts, and what it says of its Volume.
+// A copy that the module read back: its facts and its data about the Volume.
 interface Archived {
   facts?: Volume;
   about: About;
@@ -52,15 +55,14 @@ function parsed(text: string | null): Archived {
       }
     };
   } catch {
-    // One cut off or edited by hand is written over.
+    // A copy that is incomplete or edited by hand gets a new write.
     return { about: {} };
   }
 }
 
-// The archive holding the Volume among the install's parishes, its first
-// Image in Astia's viewer, and its Images' file ids, as far as they're
-// known; an archive
-// already crawled, and a list of Images kept, cost no request.
+// The known data about the Volume: its archive among the parishes of the
+// install, its first Image in the Astia viewer, and the file ids of its Images.
+// A crawled archive and a kept list of Images cost no request.
 export async function describeVolume(
   astia: Astia,
   parishes: () => string[],
@@ -84,12 +86,12 @@ export async function describeVolume(
 }
 
 export function factsArchive(folder: FolderFacts, facts: Facts) {
-  // Those whose copy was told about them this run: one that can't be is
-  // asked about once.
+  // The Volumes with a copy that got its data in this run. The module asks one
+  // time about a Volume with no data.
   const told = new Set<string>();
 
-  // Its copy as written: the Volume's facts, stamped, after what's said
-  // of it.
+  // The copy as written: the data about the Volume, then the facts of the
+  // Volume with a stamp.
   function copyOf(volume: Volume, about: About) {
     const { images, ...said } = about;
     return JSON.stringify(
@@ -97,7 +99,7 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
         title: volume.title,
         ...said,
         ...volume,
-        // One never changed here is stamped as it's written.
+        // A Volume with no change here gets a stamp when it is written.
         saved: volume.saved ?? new Date().toISOString(),
         images
       },
@@ -106,8 +108,8 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
     );
   }
 
-  // Whether the folder's copy is to be written over: not when it's later,
-  // nor when it's the same and says all it can.
+  // True when the copy in the folder needs a new write. It does not when it is
+  // later, or when it is the same and has all the data.
   function stale(id: string, volume: Volume, archived: Archived) {
     const { facts: was, about } = archived;
     if (was !== undefined && isLater(was, volume)) return false;
@@ -116,7 +118,8 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
     return !whole && !told.has(id) && facts.about !== undefined;
   }
 
-  // Each Volume's facts into the folder, unless it has them, or later.
+  // Writes the facts of each Volume into the folder, unless the folder has the
+  // same facts or later facts.
   async function keep(local: Pins) {
     await Promise.all(
       Object.entries(local.volumes).map(async ([id, volume]) => {
@@ -132,8 +135,8 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
     );
   }
 
-  // One keep after another, so a later save's copy is never written over
-  // by an earlier one's.
+  // The keeps run one after the other. Thus the copy of an earlier save never
+  // writes over the copy of a later save.
   let last: Promise<void> = Promise.resolve();
   function queued(local: Pins) {
     last = last
@@ -147,7 +150,7 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
   return {
     keep: queued,
 
-    // The folder's later copies taken in, then every Volume's written out.
+    // Takes the later copies from the folder, then writes out every Volume.
     async sync() {
       const local = await facts.volumeFacts();
       const later: Pins['volumes'] = {};

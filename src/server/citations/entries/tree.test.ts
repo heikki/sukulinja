@@ -1,6 +1,6 @@
-// An Entry against the tree (ADR-0033): its dates and place offer its
-// owner's Facts, and only the lines ticked are done, in the save's one
-// transaction, each with its Change. Examples are invented.
+// Tests an Entry against the tree (ADR-0033). Its dates and place offer the
+// Facts of its owner. The save does only the ticked lines, in one transaction,
+// each with its Change. The examples are invented.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -25,7 +25,8 @@ afterEach(async () => {
 const PLACE = 'Esimerkkilä 2, Juva, Suomi';
 const AT_MAKELA = { place: 'Esimerkkilä 2' };
 
-// A baptism born and baptised on the days given, at Esimerkkilä 2 unless not.
+// A baptism with the given birth date and baptism date. The place is
+// Esimerkkilä 2, unless `at` is false.
 function fields(born: string | null, baptised: string | null, at = true) {
   const place = at ? AT_MAKELA : {};
   return { ...NO_FIELDS, ...place, lifeDate: born, date: baptised };
@@ -78,7 +79,7 @@ test('a child with no Birth or Christening is offered both, and only those ticke
   expect(row!.citation.fields).toEqual({ ...said, date: '5 MAR 1795' });
   expect(changes.map((c) => c.what.kind)).toEqual(['cite', 'fact', 'support']);
 
-  // Left unticked, the Christening is offered again on Edit.
+  // An unticked Christening line comes again on Edit.
   expect(
     await entries.offers({ ...asked, people: [{ personId: 3, role: 'CHIL' }] })
   ).toMatchObject([
@@ -117,11 +118,13 @@ test("an edit with a Fact's line unticked takes back the Entry's support; one se
     { tag: 'CHR', action: 'support', factId: christening!.id, kept: true }
   ]);
 
-  // Its text alone changed, no lines sent: both stay supported.
+  // Only the text changes, and the edit sends no lines. Both Facts keep their
+  // support.
   const [kept] = made(await entries.edit(entryId, { text: 'Kaste 1795' }));
   expect(kept!.citation.supports).toEqual([birth!.id, christening!.id]);
 
-  // The Birth's line unticked: no longer its source, with a Change.
+  // When the Birth line is unticked, the Entry is no longer its source, and a
+  // Change records this.
   const before = changes.length;
   const [edited] = made(
     await entries.edit(entryId, { ticked: [{ tag: 'CHR', action: 'support' }] })
@@ -149,7 +152,8 @@ test('nothing ticked saves the Entry with its dates alone', async () => {
 
 test('a Fact that agrees is supported; one that says less is changed only when ticked', async () => {
   const { db, entries } = entriesDataset(dir);
-  // Matti's Birth is 3 MAR 1795 and his Christening 12 MAR 1795, with no place.
+  // The Birth of Matti is 3 MAR 1795, and his Christening is 12 MAR 1795, with
+  // no place.
   const asked = {
     volumeId: 'juva-3',
     event: 'CHR' as const,

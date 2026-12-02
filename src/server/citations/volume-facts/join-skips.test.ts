@@ -22,7 +22,8 @@ async function NO_LISTS() {
   return await Promise.resolve(null);
 }
 
-// Skips on 3 and 9 apart, a page on 14, and 16–19 skipped one by one.
+// Separate skips on 3 and 9, a page on 14, and a skip on each Image from 16 to
+// 19.
 const OLD = [
   ...[3, 9].map((image) => ({ image, pages: [] })),
   { image: 14, pages: [8] },
@@ -61,7 +62,7 @@ test('a data folder migrated skips what it did, a run kept at its ends, once', a
     { image: 16, pages: [] },
     { image: 19, pages: [] }
   ]);
-  // Run again, it's left as it is.
+  // A second run changes nothing.
   expect(await joinSkipsInDataFolder(data)).toBeNull();
   expect(await pages()).toEqual(migrated);
 });
@@ -119,7 +120,8 @@ test("pins of another filming tell no skips apart, as they're not counted", asyn
       { pages: Array<{ image: number; alone?: boolean }> }
     >;
   };
-  // Nothing current between the two runs: each Image of them kept alone.
+  // No current pin is between the two runs, so each of their Images gets an
+  // `alone` skip.
   expect(
     saved.volumes[VOLUME]?.pages.map((p) => [p.image, p.alone ?? false])
   ).toEqual([

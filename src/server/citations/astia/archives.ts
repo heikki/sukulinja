@@ -1,13 +1,13 @@
-// Which Astia archive holds a Volume, and so which parish's church books
-// it's in.
+// Finds the Astia archive that holds a Volume. The archive tells the parish of
+// the Volume.
 
 import { AstiaError } from './astia';
 import type { Astia } from './astia';
 
-// The archive holding the Volume, looked for among `archives` in order; an
-// archive already crawled costs no request. Null when none holds it; an
-// archive that can't be read is passed over, and throws only if the
-// Volume isn't found elsewhere.
+// The archive that holds the Volume. The function looks in `archives` in order.
+// An archive that is already crawled costs no request. The result is null when
+// no archive holds the Volume. The function skips an archive that it cannot
+// read. It throws that error only when it finds the Volume nowhere else.
 export async function archiveAmong(
   astia: Astia,
   volumeId: string,

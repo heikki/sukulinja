@@ -1,14 +1,14 @@
-// A Volume's facts, kept for every dataset of a data folder: its Page pins,
-// its page numbers' mark, and the Record ranges MyHeritage's references
-// give its film (types.ts). Kept in the data folder (store.ts, files.ts)
-// and, while one is set, in the Offload folder beside its Images
-// (archive.ts).
+// The facts of a Volume, for all datasets of a data folder: its Page pins, the
+// mark of its page numbers, and the Record ranges of its film from the
+// MyHeritage references (types.ts). The data folder keeps them (store.ts,
+// files.ts). When an Offload folder is set, it also keeps them beside the
+// Images (archive.ts).
 //
-// Its page numbers are counted from its Page pins (common/page-numbering).
-// Marked checked, or as none, they're locked: nothing changes them until
-// unmarked. Every change to its Page pins is refused on a filming Astia
-// has replaced, then while they're locked; a mark is set or taken away
-// any time.
+// The page numbers come from the count of the Page pins
+// (common/page-numbering). A 'checked' or 'none' mark locks them, and nothing
+// changes them until a person removes the mark. The module refuses every change
+// to the Page pins on a filming that Astia replaced. It also refuses them while
+// they are locked. A person can set or remove a mark at any time.
 
 import { bookKind } from '@/common/books';
 import {
@@ -42,16 +42,17 @@ export type {
 
 interface Options {
   astia: Astia;
-  // The Offload folder's copies of each Volume's facts; none, and they're
-  // kept in the data folder only.
+  // The copies of the facts of each Volume in the Offload folder. Without this,
+  // only the data folder keeps the facts.
   offload?: FolderFacts;
-  // The archives the install's parishes are in, to say which holds a
-  // Volume in its copy.
+  // The archives of the parishes of the install. A copy uses them to tell the
+  // archive of its Volume.
   parishes?: () => string[];
 }
 
-// The Volume facts of the data folder `folder`, saved with file ids from
-// `astia`'s lists, and copied into the Offload folder as each is saved.
+// Opens the Volume facts of the data folder `folder`. The saves use file ids
+// from the lists of `astia`. Each save also copies the facts into the Offload
+// folder.
 export function openVolumeFacts(folder: string, options: Options) {
   const { astia, offload, parishes = () => [] } = options;
   const store = openStore(folder, {
@@ -76,15 +77,16 @@ export function openVolumeFacts(folder: string, options: Options) {
     return (await store.volumes())[volumeId];
   }
 
-  // Why the Volume's page numbers can't be changed now, if they can't.
+  // The reason why the page numbers of the Volume cannot change now, or null.
   async function refusal(volumeId: string) {
     if (await onOldFilming(astia, volumeId)) return OLD_FILMING;
     const mark = (await kept(volumeId))?.mark;
     return mark === undefined ? null : LOCKED[mark];
   }
 
-  // A change to the Volume's page numbers on the filming Astia lists now,
-  // unless it's refused: why it is, or what the change gives.
+  // Runs a change to the page numbers of the Volume on the current Astia
+  // filming, unless the change is refused. The result is the reason for the
+  // refusal, or the result of the change.
   async function changing<T>(
     volumeId: string,
     change: (filming: Filming) => Promise<T>
@@ -97,21 +99,22 @@ export function openVolumeFacts(folder: string, options: Options) {
   return {
     ...store,
 
-    // The Offload folder's later copies taken in, then every Volume's
-    // written out: at start, and when the folder is set.
+    // Takes the later copies from the Offload folder, then writes out every
+    // Volume. This runs at the start and when a person sets the folder.
     syncFolder: async () => {
       await archive?.sync();
     },
 
-    // What's known of the Volume's page numbers.
+    // The known state of the page numbers of the Volume.
     async numbering(volumeId: string): Promise<PageNumbering> {
       const volume = await kept(volumeId);
       return numberingOf(volume?.mark, (volume?.pages.length ?? 0) > 0);
     },
 
-    // The pages its Page pins put on each of the Volume's Images, as its
-    // estimates count them; without pins, as its books are numbered; none
-    // where it's marked as having none. Of the Volume `label` by its label.
+    // The pages on each Image of the Volume, as the estimates count them from
+    // the Page pins. Without pins, the count uses the usual numbering of the
+    // Book. A Volume with the mark 'none' has no pages. `label` is the label of
+    // the Volume.
     async pagesOn(volumeId: string, label: string): Promise<ImagePages[]> {
       const filming = await filmingOf(astia, volumeId);
       const volumes = await store.volumes();
@@ -126,16 +129,17 @@ export function openVolumeFacts(folder: string, options: Options) {
       ).pages();
     },
 
-    // Marks the Volume's page numbers checked, or as none, locking them,
-    // or with null no longer.
+    // Marks the page numbers of the Volume as checked or none, which locks
+    // them. Null removes the mark.
     mark: async (volumeId: string, as: PageMark | null) => {
       await store.markPages(volumeId, as);
     },
 
-    // Reads how the Volume, `volume` by its label, numbers its pages with
-    // `survey` (ADR-0032), told how many Images it has, and saves what it
-    // read as Page pins, `replace`-ing the Volume's vision ones: the
-    // survey with how many it pinned, or why it can't be made.
+    // Reads the page numbers of the Volume with `survey` (ADR-0032). `volume`
+    // is the label of the Volume. The survey gets the number of Images. The
+    // function saves the readings as Page pins. With `replace`, they replace
+    // the vision pins of the Volume. The result is the survey with the number
+    // of new pins, or the reason why the survey cannot run.
     async survey<
       S extends { readings: Array<{ image: number; pages: number[] }> }
     >(
@@ -156,8 +160,8 @@ export function openVolumeFacts(folder: string, options: Options) {
       return made.done ?? { rejected: 'The volume has no images.' };
     },
 
-    // Sets the Image's pages by hand, or with null takes the pinned ones
-    // away (ADR-0032): why it can't be, or nothing.
+    // Sets the pages of the Image by hand (ADR-0032). Null removes the pins
+    // there. The result is the reason for a refusal, or null.
     async setImagePage(
       at: { volumeId: string; volume: string; image: number },
       pages: number[] | null
@@ -172,8 +176,8 @@ export function openVolumeFacts(folder: string, options: Options) {
       return set.done ? null : { rejected: 'The volume has no such image.' };
     },
 
-    // Takes the Volume's Page pins away (ADR-0032): why it can't be, or
-    // nothing.
+    // Removes the Page pins of the Volume (ADR-0032). The result is the reason
+    // for a refusal, or null.
     async clearPages(volumeId: string): Promise<{ rejected: string } | null> {
       const cleared = await changing(volumeId, async (filming) => {
         await store.clearPages(filming);
