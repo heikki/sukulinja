@@ -19,25 +19,28 @@ import type { Ask } from '../ask';
 import { personFactsStyles } from './facts-styles';
 import { factLabel, factText, sourcesOf } from './helpers';
 
-// A Fact's form open, by its id, or a new one's.
+// The open form of a Fact by its id, or of a new Fact.
 type Editing = number | 'new' | null;
 
-// A Fact's menu, where it was right-clicked in the window; with `deleting`,
-// asking before it's deleted.
+// The menu of a Fact, at the right-click location in the window. With
+// `deleting`, it asks before the delete.
 interface FactMenu {
   fact: FactRow;
   at: Point;
   deleting: boolean;
 }
 
-// The person's Facts, and their marriages', from birth to death: each
-// kind, then its date, place and what else it says, dimmed while no source
-// supports it. Clicking one opens its first source in the Scan viewer, or
-// with nothing to open there, asks Sources for it as `show-source` with
-// its Citation's id. A right-click, Shift+F10 or the menu key offers
-// _Edit_, opening it in a modal, and _Delete_, asked first. _Add fact_ opens a new one's; one at a
-// time. Which sources support a Fact is set in the Entry pane
-// (ADR-0033).
+// The Facts of the person and of their marriages, from birth to death.
+//
+// - Each row has the kind, then the date, place and other values. It is dim
+//   while no source supports it.
+// - A click opens its first source in the Scan viewer. When the viewer cannot
+//   open it, the click sends `show-source` with the id of its Citation for
+//   Sources.
+// - A right-click, Shift+F10 or the menu key shows _Edit_ and _Delete_. _Edit_
+//   opens it in a modal. _Delete_ asks first.
+// - _Add fact_ opens the form of a new Fact. Only one form is open at a time.
+// - The Entry pane sets the sources that support a Fact (ADR-0033).
 @customElement('sl-person-facts')
 class PersonFactsElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, personFactsStyles];
@@ -62,8 +65,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
     this.menu = null;
   };
 
-  // The menu stays where it opened, so the rows scrolling under it close
-  // it; its question stays.
+  // The menu stays at its open location, so a scroll of the rows under it
+  // closes it. Its question stays.
   private readonly onScroll = () => {
     if (this.menu !== null && !this.menu.deleting) this.closeMenu();
   };
@@ -78,14 +81,15 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
     window.removeEventListener('scroll', this.onScroll, true);
   }
 
-  // The Fact's menu at `at` in the window, a refusal before forgotten.
+  // Opens the menu of the Fact at `at` in the window, and forgets an earlier
+  // refusal.
   private openMenu(fact: FactRow, at: Point) {
     if (this.asking.busy) return;
     this.asking.forget();
     this.menu = { fact, at, deleting: false };
   }
 
-  // The person's sources, as Sources lists them.
+  // The sources of the person, as Sources lists them.
   private sources() {
     return this.state.selected.sources.get().flatMap((g) => g.sources);
   }
@@ -119,8 +123,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
     ></sl-fact-form>`;
   }
 
-  // A Fact no source supports is dimmed, so the eye finds those that
-  // still need one.
+  // A Fact with no supporting source is dim. So the eye finds the Facts that
+  // still need a source.
   private renderFact(f: FactRow, sources: Source[]) {
     const supporting = sourcesOf(f, sources);
     const menued = this.menu?.fact.id === f.id;
@@ -134,8 +138,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
           this.openMenu(f, { x: e.clientX, y: e.clientY });
         }}
         @keydown=${(e: KeyboardEvent) => {
-          // From the keyboard, as Shift+F10 or the menu key opens it,
-          // under the row's start.
+          // From the keyboard, Shift+F10 or the menu key opens it under the
+          // start of the row.
           if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) {
             return;
           }
@@ -189,8 +193,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
       ]}
       .at=${menu.at}
       @close=${() => {
-        // The menu asks to close before its choice runs: Delete asks
-        // instead.
+        // The menu asks to close before its choice runs. Delete then asks its
+        // question.
         queueMicrotask(() => {
           if (this.menu === menu) this.menu = null;
         });

@@ -7,24 +7,24 @@ import { CROSS } from '../tree-view/renderer';
 
 export type { FamilyIndices };
 
-// One of the people in a household, and how they're related to the person
-// the panel is about.
+// One person of a household, and their relation to the person of the panel.
 export interface Relative {
   person: PersonRow;
   relation: string;
 }
 
-// A household as a church book lists it, but for the person: the parents,
-// then the children by birth.
+// A household as a church book lists it, without the person: the parents, then
+// the children by birth.
 export type Household = Relative[];
 
-// Named for their sex: "Brother", "Sister", or failing one "Sibling".
+// The name for their sex: "Brother", "Sister", or else "Sibling".
 function relative(p: PersonRow, male: string, female: string, other: string) {
   const relation = p.sex === 'M' ? male : p.sex === 'F' ? female : other;
   return { person: p, relation };
 }
 
-// By birth year, the undated last; a year's keep their recorded order.
+// Sorts by birth year, with no year last. People with the same year keep their
+// recorded order.
 function byBirth(a: Relative, b: Relative) {
   const ya = a.person.birth_year ?? Infinity;
   const yb = b.person.birth_year ?? Infinity;
@@ -44,8 +44,8 @@ function parentsOf(fam: FamilyRow, ix: FamilyIndices) {
   );
 }
 
-// The other children of the person's parents, then the children either
-// parent had in another family.
+// The other children of the parents of the person, then the children of each
+// parent in another family.
 function siblingsOf(id: number, fam: FamilyRow, ix: FamilyIndices) {
   const full = known(fam.child_ids, ix)
     .filter((p) => p.id !== id)
@@ -66,8 +66,8 @@ function siblingsOf(id: number, fam: FamilyRow, ix: FamilyIndices) {
   return [...full, ...half].toSorted(byBirth);
 }
 
-// The family the person was born into, then each they had: the two
-// households a church book would list them in.
+// The family of the birth of the person, then each of their own families. These
+// are the two households where a church book would list them.
 export function householdsOf(id: number, ix: FamilyIndices) {
   const households: Household[] = [];
   const parentFam = ix.parentFamByPerson.get(id);
@@ -91,10 +91,14 @@ export function householdsOf(id: number, ix: FamilyIndices) {
   return households;
 }
 
-// Born and died, as precisely as recorded and written as the chart's cards
-// write years: "12.3.1894 – 4.5.1965", just "12.3.1894" for the living,
-// "12.3.1894 – ✝" for a death without a date, "– 1965" without a birth, and
-// "Deceased" with neither.
+// The birth and death, with the recorded precision, in the format of the chart
+// cards.
+//
+// - "12.3.1894 – 4.5.1965".
+// - "12.3.1894" for a living person.
+// - "12.3.1894 – ✝" for a death without a date.
+// - "– 1965" without a birth.
+// - "Deceased" with neither.
 export function lifeText(p: PersonRow) {
   const born = p.birth_date === null ? '' : gedcomDate(p.birth_date);
   const died = p.death_date === null ? '' : gedcomDate(p.death_date);

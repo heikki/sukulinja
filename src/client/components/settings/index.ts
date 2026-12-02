@@ -38,7 +38,7 @@ const APPEARANCES: ReadonlyArray<{ value: Appearance; label: string }> = [
   { value: 'dark', label: 'Dark' }
 ];
 
-// A ring with eight teeth around a hub, in currentColor like the other icons.
+// A ring with eight teeth around a hub, in currentColor as the other icons.
 const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   ${svg`
     <circle cx="8" cy="8" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
@@ -52,20 +52,24 @@ const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   `}
 </svg>`;
 
-// The gear in the window's top-right corner (beside the person search inside a
-// dataset) and the popover it opens. Inside a dataset it first names the dataset
-// (`datasetName`) and links back to the chooser. Non-modal, so the chart
-// stays in view and reflows as Generations changes; a click anywhere
-// outside, the gear again, or Escape closes it. Generations is the chart's
-// Generation limit: inside a dataset the chart owns the value (`generations`)
-// and hears picks through `generations-change`; on the landing page there is
-// none and the row shows the preferred value. Every pick also becomes the
-// preference a dataset opens with. Scans on disk is the install's, kept by
-// the app: the row asks for it each time the popover opens, drawn
-// meanwhile as it last stood (known.ts). Anything that
-// would remove downloaded scans, Remove all or a cap below the space used,
-// asks to
-// confirm in a dialog first, naming how much goes.
+// The gear in the top-right corner of the window, and its popover. Inside a
+// dataset, the gear is next to the person search.
+//
+// - Inside a dataset, the popover first names the dataset (`datasetName`) and
+//   links back to the chooser.
+// - It is not modal, so the chart stays visible and reflows when Generations
+//   changes. A click outside, the gear, or Escape closes it.
+// - Generations is the Generation limit of the chart. Inside a dataset, the
+//   chart owns the value (`generations`) and gets picks through
+//   `generations-change`. The landing page has no chart, so the row shows the
+//   preferred value. Every pick also becomes the preference for the open of a
+//   dataset.
+// - Scans on disk belongs to the install, and the app keeps it. The row asks
+//   for it at each open of the popover. Until the answer comes, it shows the
+//   last value (known.ts).
+// - An action that would remove downloaded scans, Remove all or a cap below the
+//   used space, asks for a confirm in a dialog first. The dialog names the size
+//   that goes.
 @customElement('sl-settings')
 class SettingsElement extends LitElement {
   static override styles = [
@@ -99,8 +103,8 @@ class SettingsElement extends LitElement {
         width: 1rem;
         height: 1rem;
       }
-      /* Sized to its content: shrink-to-fit would otherwise measure against the
-       gear-sized host it is positioned in. */
+      /* The size of its content. Else shrink-to-fit would use the size of
+       its positioned host, which is as small as the gear. */
       .popover {
         width: max-content;
         display: grid;
@@ -109,7 +113,7 @@ class SettingsElement extends LitElement {
         gap: 0.75rem 1.25rem;
         white-space: nowrap;
       }
-      /* Lines across both columns, setting the Assistant's rows apart. */
+      /* Lines across both columns, around the rows of the Assistant. */
       .rule {
         grid-column: 1 / -1;
         align-self: stretch;
@@ -118,7 +122,7 @@ class SettingsElement extends LitElement {
         border: 0;
         border-top: 1px solid var(--border);
       }
-      /* Beside a row of lines, level with its first. */
+      /* Next to a row of lines, at the level of its first line. */
       .label.top {
         align-self: start;
       }
@@ -139,8 +143,8 @@ class SettingsElement extends LitElement {
       .dataset a:hover {
         text-decoration: underline;
       }
-      /* Under Scans on disk's sizes and as wide: a meter of the space
-       used, then what it says and Remove all at either end. */
+      /* Under the sizes of Scans on disk, with the same width: a meter of
+       the used space, then its text and Remove all at the two ends. */
       .usage {
         grid-column: 2;
         display: grid;
@@ -191,14 +195,14 @@ class SettingsElement extends LitElement {
 
   @state() private appearance: Appearance = currentAppearance();
   @state() private preferred = preferredGenerations();
-  // Null until the app answers; a string when it couldn't.
+  // It is null until the app answers, and a string after a failure.
   @state() private storage: StorageStatus | string | null = null;
-  // The removal the dialog is asking to confirm, if it's up.
+  // The removal in the confirm dialog, while it shows.
   @state() private confirming: StorageDrop | null = null;
   @state() private dropping = false;
 
-  // Closed by another popover opening, a press outside or Esc, which
-  // takes down the confirming dialog first.
+  // Gets a call when the popover closes: by the open of another popover, a
+  // press outside, or Esc. Esc closes the confirm dialog first.
   private readonly corner = new CornerPopover(this, () => {
     if (this.confirming === null) this.corner.set(false);
     else this.cancelDrop();
@@ -217,8 +221,8 @@ class SettingsElement extends LitElement {
     );
   }
 
-  // Every ask answers with Storage as it now stands; a refusal shows in
-  // its place.
+  // Every request answers with the current Storage. A refusal shows in its
+  // place.
   private async askStorage(asked: () => Promise<StorageStatus>) {
     try {
       const storage = await asked();
@@ -234,8 +238,8 @@ class SettingsElement extends LitElement {
     return this.askStorage(async () => await this.app.setStorageCap({ cap }));
   }
 
-  // A cap that keeps everything on disk is saved at once; one that would
-  // drop scans asks first.
+  // A cap that keeps everything on disk saves immediately. A cap that would
+  // remove scans asks first.
   private pickCap(cache: StorageStatus, cap: number) {
     const drop = capDrop(cache.used, cap);
     if (drop === null) void this.setCap(cap);
@@ -333,8 +337,9 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // Off or on while the Assistant is tried out (assistant-flag.ts); on, its
-  // key, model and answer style below. Lines above and below set it apart.
+  // Off or on during the trial of the Assistant (assistant-flag.ts). When on,
+  // its key, model and answer style are below. Lines above and below separate
+  // it.
   private renderAssistant() {
     const on = assistantOn.get();
     return html`
@@ -354,8 +359,8 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // Off or on for the page each Image is counted as, over the scan, for
-  // checking a page survey (page-numbers-flag.ts).
+  // Off or on for the counted page of each Image over the scan, for a check of
+  // a page survey (page-numbers-flag.ts).
   private renderPageNumbers() {
     return html`
       <span class="label">Page numbers</span>
@@ -386,8 +391,7 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // Astia's Images kept on disk: the cap to keep them under, and the space
-  // they take now.
+  // The Astia Images on disk: the cap for them, and their current space.
   private renderStorage() {
     const cache = this.storage;
     if (cache === null || typeof cache === 'string') {

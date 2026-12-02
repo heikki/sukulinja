@@ -10,10 +10,11 @@ import type { AssistantKeyStatus } from '@/common/types';
 
 import { knownOf } from './known';
 
-// Settings' Assistant row: whether the assistant has an Anthropic API key,
-// a field to give one, and Remove for the one kept. The key goes to the
-// system's credential store and is never shown again. Asked for each time
-// the row is drawn, as Settings opens, drawn meanwhile as it last stood.
+// The Assistant row of Settings. It shows if the assistant has an Anthropic API
+// key, a field for a key, and Remove for the kept key. The key goes to the
+// credential store of the system and never shows again. The row asks for the
+// status at each draw, when Settings opens. Until the answer comes, it shows
+// the last status.
 @customElement('sl-assistant-key')
 class AssistantKeyElement extends LitElement {
   static override styles = [
@@ -69,7 +70,7 @@ class AssistantKeyElement extends LitElement {
 
   private readonly asking = new Asking(this);
 
-  // Null until the app answers.
+  // It is null until the app answers.
   @state() private status: AssistantKeyStatus | null = null;
   @state() private typed = '';
 
@@ -79,7 +80,7 @@ class AssistantKeyElement extends LitElement {
     void this.ask(this.app.assistantKey);
   }
 
-  // Every ask answers with the status as it then stands.
+  // Every request answers with the current status.
   private async ask(asked: () => Promise<AssistantKeyStatus>) {
     await this.asking.run(async () => {
       const status = await asked();

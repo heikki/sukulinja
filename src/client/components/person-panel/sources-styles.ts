@@ -1,17 +1,17 @@
 import { css } from 'lit';
 
-// Sources: each a row across the panel's width, under its group's
-// heading, tinted when clicking it does something, and marked when the
-// Scan viewer shows it.
+// The styles of Sources. Each source is a row across the width of the panel,
+// under the heading of its group. It has a tint when a click on it has an
+// action. It is marked when the Scan viewer shows it.
 export const personSourcesStyles = css`
   :host {
     display: block;
   }
 
-  /* A group of sources, named as written: set apart from the sections'
-     small capitals. */
-  /* 1.2rem above each: the first's margin counts the heading's padding,
-     and the rest count the padding of the row above. */
+  /* A group of sources, with its name as written. It is different from the
+     small capitals of the sections. */
+  /* 1.2rem above each. The margin of the first includes the padding of the
+     heading. The others include the padding of the row above. */
   h4 {
     margin: 0.75rem 0 0.5rem;
     font-size: 0.85rem;
@@ -23,15 +23,15 @@ export const personSourcesStyles = css`
     margin-top: 0.35rem;
   }
 
-  /* A source, tinted across the panel's width when clicking it does
-     something. */
+  /* A source, with a tint across the width of the panel when a click on it
+     has an action. */
   .source {
     position: relative;
     margin: 0 -1.1rem;
     padding: 0.45rem 1.1rem;
   }
 
-  /* Under a group's heading, its sources step in. */
+  /* Under the heading of a group, its sources have an indent. */
   h4 ~ .source {
     padding-left: 1.85rem;
   }
@@ -44,15 +44,16 @@ export const personSourcesStyles = css`
     background: color-mix(in srgb, var(--accent) 7%, var(--card));
   }
 
-  /* The source the Scan viewer shows, marked as "People here" marks the
-     viewer's own: an accent bar at the edge on the page background. */
+  /* The source of the Scan viewer. It has the same mark as the own row in
+     "People here": an accent bar at the edge on the page background. */
   .source.viewing {
     background: var(--bg);
   }
 
-  /* The one it's open on while it shows no Image of its own, moved off
-     it or with none set: on the page background still, but without the
-     bar, so a Citation placed there is seen to be this one. */
+  /* The open source of the viewer while the viewer shows no Image of the
+     source, after a move away or with no Image. It is still on the page
+     background, but without the bar. So a Citation placed there clearly
+     belongs to this source. */
   .source.elsewhere {
     background: var(--bg);
   }
@@ -67,7 +68,7 @@ export const personSourcesStyles = css`
     background: var(--accent);
   }
 
-  /* The source's lines, and its chevron centred beside them. */
+  /* The lines of the source, and its chevron in the centre next to them. */
   .top {
     display: flex;
     align-items: center;
@@ -93,14 +94,14 @@ export const personSourcesStyles = css`
     cursor: inherit;
   }
 
-  /* A Volume's name stays on one line. */
+  /* The name of a Volume stays on one line. */
   .linked button.title {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* The whole source rings when its title has focus. */
+  /* The whole source has a ring when its title has the focus. */
   button.title:focus-visible {
     outline: none;
   }
@@ -110,7 +111,7 @@ export const personSourcesStyles = css`
     outline-offset: -2px;
   }
 
-  /* Supports none of the person's Facts yet. */
+  /* It supports no Fact of the person yet. */
   .unsupporting button.title {
     color: var(--muted);
   }
@@ -120,7 +121,7 @@ export const personSourcesStyles = css`
     font-weight: 600;
   }
 
-  /* Shows or hides what the source records. */
+  /* Shows or hides the record of the source. */
   button.fold {
     flex: none;
     width: 1.25rem;
@@ -189,7 +190,8 @@ export const personSourcesStyles = css`
     white-space: nowrap;
   }
 
-  /* The entry at the left, how its Image was found at the right. */
+  /* The entry on the left, and the find method of its Image on the
+     right. */
   .status {
     display: flex;
     align-items: center;
@@ -197,7 +199,7 @@ export const personSourcesStyles = css`
     margin-top: 0.2rem;
   }
 
-  /* Under the Volume's name, in a quieter tone. */
+  /* Under the name of the Volume, in a quieter tone. */
   .entry {
     color: var(--muted);
     font-size: 0.8rem;
@@ -215,8 +217,8 @@ export const personSourcesStyles = css`
     color: var(--muted);
   }
 
-  /* The less a Link can be trusted, the louder its chip: a Marked one stays
-     plain, a Match is orange, an Estimate red. The label still names it. */
+  /* A less certain Link has a louder chip. A Marked Link is plain, a Match
+     is orange, and an Estimate is red. The label still names it. */
   .chip[data-certainty='match'] {
     --tone: var(--caution);
   }
@@ -230,8 +232,9 @@ export const personSourcesStyles = css`
     color: var(--tone);
   }
 
-  /* Finding the parish's archive in Astia, or changing it, and deleting
-     the Citation: quiet text buttons, one to a line. */
+  /* The search for the archive of the parish in Astia, its change, and the
+     delete of the Citation. They are quiet text buttons, one on each
+     line. */
   button.delete {
     display: block;
     margin-top: 0.4rem;
@@ -247,7 +250,7 @@ export const personSourcesStyles = css`
     text-decoration: underline;
   }
 
-  /* Beside Edit text, in its row. */
+  /* Next to Edit text, in its row. */
   .actions {
     display: contents;
   }

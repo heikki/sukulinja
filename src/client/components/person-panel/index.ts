@@ -22,19 +22,19 @@ import { sectionsOpened, setSectionsOpened } from './helpers';
 import { renderPhotos } from './photos';
 import { personPanelStyles } from './styles';
 
-// Each section open or not across people and launches, as it was left;
-// at first none is.
+// The open state of each section, for all people and launches, as at the last
+// visit. At first, none is open.
 const opened = sectionsOpened();
 type Section = keyof typeof opened;
 
-// Opened or closed by its heading, or Sources by a source picked under a
-// Fact, and kept so.
+// Its heading opens or closes it. A source pick under a Fact also opens
+// Sources. The state stays.
 function setOpened(section: Section, open: boolean) {
   opened[section] = open;
   setSectionsOpened(opened);
 }
 
-// Dates as the list writes them, the cross they end with a size up.
+// Dates in the format of the list. The cross at the end is one size larger.
 function crossed(life: string) {
   if (!life.endsWith(CROSS)) return life;
   return html`${life.slice(0, -CROSS.length)}<span class="cross"
@@ -42,8 +42,8 @@ function crossed(life: string) {
     >`;
 }
 
-// A relative's row selects them, and a double-click builds the chart
-// around them.
+// The row of a relative selects them. A double-click builds the chart around
+// them.
 function renderRelative(r: Relative, chart: Chart) {
   const life = lifeText(r.person);
   return html`<button
@@ -63,25 +63,25 @@ function renderRelative(r: Relative, chart: Chart) {
   </button>`;
 }
 
-// The Selected person's family, facts, sources and Photos, beside the
-// chart. A Photo opens in the Photo viewer; the source the Scan viewer
-// shows is brought into view.
+// The family, Facts, sources and Photos of the Selected person, next to the
+// chart. A Photo opens in the Photo viewer. The panel scrolls to the source of
+// the Scan viewer.
 @customElement('sl-person-panel')
 class PersonPanelElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, personPanelStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // Whether the dock holding the panel is open.
+  // True when the dock of the panel is open.
   @property({ type: Boolean }) docked = false;
 
-  // Whose details are shown.
+  // The person of the shown details.
   private shownId: number | null = null;
-  // The open of the Scan viewer's last brought into view, as `revealing`
+  // The open of the Scan viewer that the panel last scrolled to, as `revealing`
   // gives it.
   private revealed: LinkOpen | null = null;
 
-  // Drawn again as the faces of the Photos are cropped.
+  // Draws again after the crop of the faces of the Photos.
   private avatarUnsub: (() => void) | null = null;
 
   override connectedCallback() {
@@ -97,8 +97,8 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     this.avatarUnsub = null;
   }
 
-  // Whether the sources can be seen: their section is open, and so is the
-  // dock holding the panel.
+  // True when the sources are visible: their section is open, and the dock of
+  // the panel is open.
   private sourcesShown() {
     return opened.sources && this.docked;
   }
@@ -122,7 +122,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     return this.renderRoot.querySelector('[data-section="sources"]');
   }
 
-  // Sources, opened if need be and once they've slid open.
+  // Opens Sources if necessary, and resolves after the slide.
   private async openSources() {
     if (!opened.sources) {
       setOpened('sources', true);
@@ -133,14 +133,14 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     return this.sourcesSection()?.querySelector('sl-person-sources') ?? null;
   }
 
-  // The source in the Scan viewer, scrolled to if Sources is open: the
-  // viewer doesn't open it.
+  // Scrolls to the source of the Scan viewer when Sources is open. The viewer
+  // does not open Sources.
   private async revealSource(id: number) {
     if (!opened.sources) return;
     await this.sourcesSection()?.querySelector('sl-person-sources')?.reveal(id);
   }
 
-  // A source picked under a Fact, unfolded and scrolled to.
+  // Unfolds and scrolls to a source that a person picked under a Fact.
   private async showSource(citationId: number) {
     await (await this.openSources())?.show(citationId);
   }
@@ -155,7 +155,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // Clicked again while the Photo viewer shows it, nothing happens.
+  // A click while the Photo viewer shows it does nothing.
   private renderPhotos(personId: number, photos: PhotoRow[]) {
     const { photoViewer, chart, api } = this.state;
     const shown = photoViewer.opened.get()?.id ?? null;
@@ -172,7 +172,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // A heading that shows or hides what follows it.
+  // A heading that shows or hides the content after it.
   private renderSection(
     section: Section,
     label: string,

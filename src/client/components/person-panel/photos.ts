@@ -9,10 +9,10 @@ interface Urls {
   media: (path: string) => string;
 }
 
-// What a tile shows of `p`: the person's face where their Tag marks it,
-// cropped from the photo as their portrait is, and the whole photo where
-// they have no Tag on it or the face couldn't be cropped. Nothing while
-// it's being cropped, rather than the whole photo jumping to the face.
+// The image of the tile of `p`. It is the face of the person from their Tag,
+// with the same crop as their portrait. It is the whole photo when they have no
+// Tag on it, or when the crop failed. During the crop, it shows nothing, so the
+// whole photo does not jump to the face.
 function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
   const box = p.people.find((x) => x.personId === personId)?.box ?? null;
   if (box === null) return urls.thumb(p.path);
@@ -21,9 +21,9 @@ function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
   return face === 'cropping' ? null : face.cropped;
 }
 
-// The person's Photos, as thumbnails in the order linked. Clicking one
-// opens it in the Photo viewer; the one it shows is marked, and clicking
-// it again does nothing.
+// The Photos of the person, as thumbnails in the order of their links. A click
+// opens one in the Photo viewer. The shown Photo is marked, and a click on it
+// does nothing.
 export function renderPhotos(
   photos: PhotoRow[],
   { personId, shown }: { personId: number; shown: number | null },

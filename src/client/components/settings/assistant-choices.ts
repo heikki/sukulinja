@@ -20,16 +20,16 @@ import { OFF_ON, rowStyles, segmented } from './segmented';
 const MODELS = CLAUDE_MODELS.map((m) => ({ value: m.id, label: m.label }));
 const STYLES = ANSWER_STYLES.map((s) => ({ value: s.id, label: s.label }));
 
-// Whether people who may be living are sent to Claude, said under the
-// choice.
+// The text under the choice that tells if Claude gets people who can be living.
 function livingWords(on: boolean) {
   return on ? 'Sent to Anthropic too' : 'Left out, unless selected';
 }
 
-// Settings' rows for the Assistant once it's on: which Claude answers,
-// with what it costs, how much it says, and whether people who may be
-// living go to it, and which Claude reads the scans for Vision Match
-// (assistant-choices.ts). Its rows join the Settings grid as its own.
+// The rows of Settings for the Assistant when it is on. They choose the Claude
+// model for answers, with its cost, and the length of the answers. They choose
+// if people who can be living go to Claude, and the Claude model for Vision
+// Match of the scans (assistant-choices.ts). The rows join the Settings grid as
+// its own rows.
 @customElement('sl-assistant-choices')
 class AssistantChoicesElement extends SignalWatcher(LitElement) {
   static override styles = [

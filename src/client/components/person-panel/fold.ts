@@ -3,20 +3,21 @@ import type { PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 const SLIDE_MS = 200;
-// Ease-out cubic, as the dock slides.
+// Ease-out cubic, as for the slide of the dock.
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// What a chevron shows or hides, its height sliding open and shut. Shut, it
-// stays rendered but out of the layout, so it slides shut still showing what
-// it showed, and a slide turned back midway starts from where it got to.
+// The content that a chevron shows or hides, with a slide of its height. When
+// shut, it stays rendered but out of the layout. So it shows its content during
+// the slide shut. A reversal in the middle of a slide starts from the current
+// height.
 @customElement('sl-fold')
 class FoldElement extends LitElement {
-  // flow-root keeps the content's margins inside whether or not it's
-  // clipped, so they don't jump as a slide ends.
+  // flow-root keeps the margins of the content inside, with or without a clip.
+  // So they do not jump at the end of a slide.
   static override styles = css`
     :host {
       display: flow-root;
@@ -34,10 +35,11 @@ class FoldElement extends LitElement {
   @property({ type: Boolean, reflect: true }) open = false;
 
   private slide: Animation | null = null;
-  // The height a slide starts from, taken before `open` changes the layout.
+  // The start height of a slide. The fold reads it before `open` changes the
+  // layout.
   private from: number | null = null;
 
-  // Resolves once a pending change of `open` has slid into place.
+  // Resolves after the slide of a pending change of `open` ends.
   async settled() {
     await this.updateComplete;
     await this.slide?.finished.catch(() => undefined);

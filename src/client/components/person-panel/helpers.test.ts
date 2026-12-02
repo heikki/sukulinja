@@ -63,7 +63,7 @@ const BY_HAND: LinkStatus = {
   unlinked: null
 };
 
-// A Citation of the Image, as the server gives one made in the app.
+// A Citation of the Image, as the server gives a Citation from the app.
 const OF_IMAGE: CitationRow = {
   id: 4,
   source: VOLUME,
@@ -86,7 +86,7 @@ const OF_IMAGE: CitationRow = {
 
 test('names a Citation of an Image by its Volume, whatever its text', () => {
   expect(titleText(OF_IMAGE, BY_HAND)).toBe('Pää- ja rippikirjat (1790-1796)');
-  // Its text isn't its heading, so it unfolds below.
+  // Its text is not its heading, so the text unfolds below.
   expect(headingOf(OF_IMAGE)).toBe(VOLUME);
 });
 
@@ -114,7 +114,7 @@ test("a reference's archive is found only where none is known", () => {
   expect(findsArchive(imported, BY_HAND)).toBe(false);
   const failed = { ...none, unlinked: 'astia-error' as const };
   expect(findsArchive(imported, failed)).toBe(false);
-  // A Citation of an Image has no parish's spelling to link.
+  // A Citation of an Image has no parish spelling for a link.
   expect(findsArchive(OF_IMAGE, none)).toBe(false);
 });
 

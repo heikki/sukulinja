@@ -6,9 +6,10 @@ import type {
   StorageStatus
 } from '@/common/types';
 
-// What Settings' rows last heard from the app, kept past the popover
-// closing, so each opening draws them as they last stood, at their full
-// size, while the rows ask again behind. Unset until first heard.
+// The last answers of the app to the rows of Settings. They stay after the
+// popover closes. So each open draws the rows at their last state and full
+// size, while the rows ask again in the background. Each is unset until its
+// first answer.
 export interface Known {
   storage?: StorageStatus;
   folder?: OffloadFolder | null;
@@ -26,15 +27,15 @@ export function knownOf(app: AppApi): Known {
   return k;
 }
 
-// An answer heard ahead, if the app gives one; a refusal is left for the
-// row to show when it asks.
+// Keeps an early answer, if the app gives one. The row shows a refusal when it
+// asks.
 function keep<T>(asked: Promise<T>, set: (value: T) => void) {
   void asked.then(set).catch(() => undefined);
 }
 
-// Asks for Settings' rows as the page opens, so even the popover's first
-// opening has them to show. The key only while the Assistant is on, as
-// its row is drawn only then. An answer heard first from a row stands.
+// Asks for the rows of Settings when the page opens. So the first open of the
+// popover can show them. It asks for the key only while the Assistant is on,
+// because its row draws only then. An earlier answer from a row stays.
 export function preloadSettings(app: AppApi) {
   const k = knownOf(app);
   keep(app.storage(), (s) => {

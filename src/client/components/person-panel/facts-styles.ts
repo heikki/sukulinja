@@ -1,10 +1,10 @@
 import { css } from 'lit';
 
-// Facts: each Fact one line across the panel's width, what doesn't fit
-// cut with an ellipsis, tinted when pointed at
-// and more while its menu is open, its kind in a column of its own; and
-// below them a button to add one. Its menu is fixed in the window, so the
-// panel's scrolling doesn't clip it.
+// The styles of Facts. Each Fact is one line across the width of the panel,
+// with an ellipsis for text that does not fit. It has a tint on hover, and more
+// while its menu is open. Its kind is in a separate column. Under them is a
+// button for a new Fact. Its menu is fixed in the window, so the scroll of the
+// panel does not clip it.
 export const personFactsStyles = css`
   .facts {
     display: grid;
@@ -52,7 +52,7 @@ export const personFactsStyles = css`
     text-overflow: ellipsis;
   }
 
-  /* No source supports it yet. */
+  /* No source supports the Fact yet. */
   .unsourced .text {
     color: var(--muted);
   }

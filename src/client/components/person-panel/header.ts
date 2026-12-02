@@ -15,14 +15,14 @@ import { silhouette } from '../tree-view/silhouette';
 import { factLabel } from './helpers';
 import { personHeaderStyles } from './styles';
 
-// Birth and death, or failing those the christening and burial.
+// Birth and death, or else christening and burial.
 const BORN = ['BIRT', 'CHR', 'BAPM'];
 const DIED = ['DEAT', 'BURI', 'CREM'];
 
 interface Line {
   label: string;
   text: string;
-  // No date known: "unknown", in the muted colour.
+  // No known date: "unknown", in the muted colour.
   unknown?: boolean;
 }
 
@@ -30,9 +30,9 @@ function unknownLine(label: string): Line {
   return { label, text: 'unknown', unknown: true };
 }
 
-// The date of the first of `tags` that has one; the places are left to
-// Facts. One recorded without a date, as a death often is ("DEAT Y"),
-// still says it happened, its date unknown.
+// The date of the first of `tags` with a date. Facts shows the places. A Fact
+// without a date, as a death often is ("DEAT Y"), still shows that it occurred,
+// with an unknown date.
 function lineOf(facts: FactRow[], tags: string[]): Line | null {
   let bare: Line | null = null;
   for (const tag of tags) {
@@ -45,15 +45,15 @@ function lineOf(facts: FactRow[], tags: string[]): Line | null {
   return bare;
 }
 
-// A year, or unknown for what `happened` without one.
+// A year, or unknown when it `happened` without a year.
 function yearLine(label: string, year: number | null, happened: boolean) {
   if (!happened) return null;
   return year === null ? unknownLine(label) : { label, text: String(year) };
 }
 
-// Everyone was born, so birth always has a line, unknown when nothing of it
-// is; death has one only when recorded. Until the first details arrive, the
-// years the chart knows stand in.
+// Everyone has a birth, so birth always has a line. It is unknown when nothing
+// about it is known. Death has a line only when it is recorded. Until the first
+// details come, the years from the chart show.
 function linesOf(person: PersonRow, details: PersonDetails | null) {
   const [born, died] =
     details?.id === person.id
@@ -65,7 +65,7 @@ function linesOf(person: PersonRow, details: PersonDetails | null) {
   return [born ?? unknownLine('Birth'), died];
 }
 
-// The marked face once it is cropped, the whole photo if none is marked.
+// The marked face after its crop, or the whole photo when no face is marked.
 function renderPortrait(p: PersonRow, photo: string | null) {
   return photo === null
     ? html`<svg class="portrait" viewBox="-1 -1 2 2" aria-hidden="true">
@@ -74,16 +74,15 @@ function renderPortrait(p: PersonRow, photo: string | null) {
     : html`<img class="portrait" src=${photo} alt="" />`;
 }
 
-// Clicks on the name and its form stay here: the dock's header around them
-// collapses the dock on a click.
+// Clicks on the name and its form stay here, because a click on the header of
+// the dock collapses the dock.
 function stop(e: Event) {
   e.stopPropagation();
 }
 
-// The person the dock is about, in its header: their portrait as the chart
-// draws it, their name, and when they were born and died, once the
-// Selected person's details arrive. Clicking the name changes it, and their
-// sex, in a modal.
+// The person of the dock, in its header: their portrait as the chart draws it,
+// their name, and their birth and death after the details of the Selected
+// person come. A click on the name opens a modal for the name and sex.
 @customElement('sl-person-header')
 class PersonHeaderElement extends SignalWatcher(LitElement) {
   static override styles = personHeaderStyles;
@@ -91,10 +90,10 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ attribute: false }) person: PersonRow | null = null;
-  // Their portrait as the chart's avatar cache gives it.
+  // Their portrait from the avatar cache of the chart.
   @property({ attribute: false }) photo: string | null = null;
 
-  // The person whose name is being changed.
+  // The person in the name form.
   @state() private editing: number | null = null;
 
   override render() {

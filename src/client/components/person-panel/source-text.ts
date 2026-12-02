@@ -9,10 +9,10 @@ import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { CitationRow } from '@/common/types';
 
-// What a source says, its text, and changing it: an Entry's text for
-// everyone citing it (ADR-0026), another Citation's its own. What else can
-// be done of the source (slot `actions`) sits beside Edit text, and
-// is put away while editing.
+// The text of a source, and its edit. For an Entry, the edit changes the text
+// for all its Citations (ADR-0026). For another Citation, it changes only its
+// own text. The other actions of the source (slot `actions`) are next to Edit
+// text. They hide during the edit.
 @customElement('sl-source-text')
 class SourceTextElement extends LitElement {
   static override styles = [
@@ -29,7 +29,7 @@ class SourceTextElement extends LitElement {
         overflow-wrap: anywhere;
       }
 
-      /* Edit text, and beside it what else can be done. */
+      /* Edit text, and the other actions next to it. */
       .row {
         display: flex;
         flex-wrap: wrap;
@@ -82,7 +82,7 @@ class SourceTextElement extends LitElement {
   private readonly asking = new Asking(this);
 
   @property({ attribute: false }) citation!: CitationRow;
-  // The source's heading: a text saying only that isn't shown again.
+  // The heading of the source. A text equal to the heading does not show again.
   @property() heading = '';
 
   @state() private draft: string | null = null;

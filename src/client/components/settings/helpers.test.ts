@@ -18,7 +18,7 @@ test('Clear drops everything, an empty cache nothing', () => {
     bytes: 12 * GB,
     kept: 0
   });
-  // What Offloaded Volumes keep stays.
+  // The kept data of Offloaded Volumes stays.
   expect(clearDrop({ used: 12 * GB, kept: 2 * GB })).toEqual({
     kind: 'clear',
     bytes: 10 * GB,

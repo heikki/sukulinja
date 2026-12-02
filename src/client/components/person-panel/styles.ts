@@ -2,7 +2,7 @@ import { css } from 'lit';
 
 import { silhouetteStyles } from '../tree-view/silhouette';
 
-// Label and value side by side, the labels muted in a column of their own.
+// Label and value side by side. The labels are muted, in a separate column.
 export const definitionListStyles = css`
   dl {
     display: grid;
@@ -38,14 +38,14 @@ export const personPanelStyles = css`
     padding-top: 1rem;
   }
 
-  /* The last person's view, dimmed only once the next one is slow to come,
-     so a quick change doesn't flash. */
+  /* The view of the last person. It becomes dim only when the next person
+     is slow, so a quick change does not flash. */
   .body.stale {
     opacity: 0.55;
     transition: opacity 0.15s 0.2s;
   }
 
-  /* Sections are banded across the panel's full width. */
+  /* The sections are bands across the full width of the panel. */
   section {
     margin: 0 -1.1rem;
     border-bottom: 1px solid var(--border);
@@ -64,9 +64,9 @@ export const personPanelStyles = css`
     color: var(--muted);
   }
 
-  /* A section heading that shows or hides the section, its chevron at the
-     far right as on the dock's header. It fills the heading's band, so all
-     of the band takes the hover and the click. */
+  /* A section heading that shows or hides the section. Its chevron is at
+     the far right, as on the header of the dock. It fills the band of the
+     heading, so the full band gets the hover and the click. */
   button.toggle {
     display: flex;
     align-items: center;
@@ -108,16 +108,16 @@ export const personPanelStyles = css`
     color: var(--muted);
   }
 
-  /* Each household after the first, ruled off from the one before. */
+  /* Each household after the first has a line above it. */
   .family + .family {
     margin-top: 0.5rem;
     padding-top: 0.5rem;
     border-top: 1px solid var(--border);
   }
 
-  /* A person of the household, their relation in a column of its own so
-     the names line up; tinted across the panel's width, as a source is,
-     as clicking picks them. */
+  /* A person of the household. Their relation is in a separate column, so
+     the names align. It has a tint across the width of the panel, as a
+     source does, because a click picks them. */
   .relative {
     display: flex;
     gap: 0.75rem;
@@ -162,8 +162,8 @@ export const personPanelStyles = css`
     font-size: 1.15em;
   }
 
-  /* The Photos as square thumbnails, cut to fill; the one the Photo
-     viewer shows ringed in accent. */
+  /* The Photos as square thumbnails, cut to fill. The Photo of the Photo
+     viewer has a ring in accent. */
   .photos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
@@ -200,8 +200,9 @@ export const personPanelStyles = css`
 export const personHeaderStyles = [
   silhouetteStyles,
   css`
-    /* As tall as a name over birth and death lines, so the header stands
-       the same for the living, their lines centred beside the portrait. */
+    /* The height of a name over birth and death lines. So the header has
+       the same height for the living, with their lines in the centre next
+       to the portrait. */
     :host {
       --name-size: 1.15rem;
       --name-leading: 1.3;

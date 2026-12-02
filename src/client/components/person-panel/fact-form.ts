@@ -23,7 +23,7 @@ import type { FactFields, FactRow, Marriage } from '@/common/types';
 
 import '../line-field';
 
-// What a Fact says, as the form shows it.
+// The values of a Fact, as the form shows them.
 function fieldsOf(fact: FactRow): FactFields {
   return {
     date: fact.date === null ? '' : gedcomDate(fact.date),
@@ -42,17 +42,21 @@ const BLANK: FactFields = {
   type: ''
 };
 
-// A spouse as a marriage's form names them.
+// A spouse, as the marriage form names them.
 function spouseLabel(m: Marriage) {
   return m.spouse === null ? 'with an unknown spouse' : `with ${m.spouse}`;
 }
 
-// A Fact being added or changed, in a modal: its kind
-// (picked for a new one, a marriage's spouse too when there's more than
-// one), date, place (and a residence's, or one recorded with it, address),
-// an attribute's value and an Event's type. Save or Enter saves it, and
-// it, Cancel, Esc or a press on the scrim say `closed`. Deleting is
-// Facts' menu's.
+// The add or change of a Fact, in a modal. The form has these fields:
+//
+// - The kind, which a new Fact picks. A marriage also picks the spouse when
+//   there are many.
+// - The date and the place.
+// - The address, for a residence or for a Fact with a recorded address.
+// - The value of an attribute, and the type of an Event.
+//
+// Save or Enter saves it. Save, Cancel, Esc or a press on the scrim send
+// `closed`. The menu of Facts has the delete.
 @customElement('sl-fact-form')
 class FactFormElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -61,7 +65,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
     dialogStyles,
     formDialogStyles,
     css`
-      /* A place may run to a few lines: its label stays by the first. */
+      /* A place can have a few lines. Its label stays at the first line. */
       label.lines {
         align-items: start;
       }
@@ -76,11 +80,11 @@ class FactFormElement extends SignalWatcher(LitElement) {
 
   private readonly asking = new Asking(this);
 
-  // The Fact changed; null for a new one.
+  // The changed Fact, or null for a new Fact.
   @property({ attribute: false }) fact: FactRow | null = null;
-  // Where a new marriage's Facts can go.
+  // The possible families for the Facts of a new marriage.
   @property({ attribute: false }) marriages: Marriage[] = [];
-  // The person's own Facts, so a new one isn't a second birth.
+  // The Facts of the person, so a new Fact is not a second birth.
   @property({ attribute: false }) own: FactRow[] = [];
 
   @state() private tag = ADDABLE_FACTS[0]!.tag;
@@ -98,8 +102,8 @@ class FactFormElement extends SignalWatcher(LitElement) {
     this.state.facts.loadPlaces();
   }
 
-  // A new Fact's kind is one still offered: the first, when the person's
-  // Facts change and theirs is one they now have.
+  // The kind of a new Fact must be in the list. When the Facts of the person
+  // change and they now have that kind, the form uses the first kind.
   override willUpdate() {
     if (this.fact !== null) return;
     const kinds = this.kinds();
@@ -114,8 +118,9 @@ class FactFormElement extends SignalWatcher(LitElement) {
       ?.focus();
   }
 
-  // The kinds a Fact can be added as: none the person has their one of
-  // already, and a marriage's only with a family to put it in.
+  // The possible kinds of a new Fact. A kind that the person can have only once
+  // is not in the list when they have it. A marriage kind needs a family for
+  // it.
   private kinds() {
     return addableTo(this.own).filter(
       (k) => !k.family || this.marriages.length > 0
@@ -126,7 +131,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
     return this.fact?.tag ?? this.tag;
   }
 
-  // Not while saving: a refusal would have nowhere to show.
+  // Not during a save, because a refusal would have no place to show.
   private close() {
     if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
   }
@@ -152,8 +157,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // Enter saves and Esc closes, from any field; the rest of the keys are
-  // the field's.
+  // Enter saves and Esc closes, from any field. The other keys go to the field.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     e.stopPropagation();
     if (e.key === 'Escape') {
@@ -231,7 +235,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
     </label>`;
   }
 
-  // A field that wraps and grows, as a place does, offering `suggestions`.
+  // A field that wraps and grows, as a place does, with `suggestions`.
   private renderLines(
     key: keyof FactFields,
     label: string,
