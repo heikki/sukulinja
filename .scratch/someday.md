@@ -10,6 +10,10 @@ From the add-people spec (2026-11-11): a name at birth, a married name, a farm n
 
 From the add-people spec (2026-11-11). The duplicate check keeps new copies from being made meanwhile. The AI assistant spec also waits on this operation for its duplicate finding.
 
+## Bring the people this tree lacks from another dataset
+
+Heikki, 2026-12-02: read the MyHeritage export again into a new dataset, then bring in the people made in the old dataset that MyHeritage doesn't have. A list with check boxes could choose who to leave out. Close to merging two people above. _Copy to a new dataset_ (`datasets/copy.ts`) already takes some people out, but only into a new dataset. People from the export carry MyHeritage's `uid` in both datasets, so the new people could find their relatives by it. ADR-0021 says no imports into a dataset that exists, so this needs a decision of its own.
+
 ## A Photo's title and date
 
 From the photos spec (2026-11-11): after tagging, give a Photo a title or a date.
