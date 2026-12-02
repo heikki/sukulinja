@@ -24,8 +24,8 @@ export interface OnScreen {
   living?: boolean;
 }
 
-// The install's other datasets, which the assistant may read too: their
-// names, and one's services by slug, or null for none.
+// The assistant may read the install's other datasets too. `list` gives
+// their names. `open` gives one's services by slug, or null for none.
 export interface OtherDatasets {
   list: () => Promise<Array<{ slug: string; name: string }>>;
   open: (slug: string) => DatasetServices | null;
@@ -87,8 +87,8 @@ export function openTreeView(
     return p === undefined ? `person ${id}` : nameOf(p);
   }
 
-  // Another dataset as the assistant sees it: no one on screen there, and
-  // the living left out as here. Null when there's no such dataset.
+  // This gives another dataset as the assistant sees it, or null. No one
+  // is on screen there. The living are left out there as here.
   function elsewhere(slug: string): TreeView | null {
     const there = others.open(slug);
     if (there === null) return null;

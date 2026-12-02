@@ -122,3 +122,37 @@ test('runs each step on what the change answered, and keeps the change when a st
   // The Reminder was written, so the item isn't applied again.
   expect(proposal.withdraw(1)).toBe(false);
 });
+
+test('counts the steps of an item as changes, for a large Proposal', () => {
+  const proposal = openProposal();
+  const then = Array.from({ length: LARGE }, () => ({
+    operation: 'support' as const,
+    bodyAfter: (factId: unknown) => ({ citationId: 5, factId, on: true })
+  }));
+  proposal.propose({ ...REMIND, then }, '');
+  expect(proposal.isLarge([1])).toBe(true);
+});
+
+test('refuses an item on the person of an item taken back', async () => {
+  const proposal = openProposal();
+  const adds = {
+    operation: 'addRelative' as const,
+    body: {
+      personId: 1,
+      relative: {
+        relation: 'father',
+        who: { given: 'Antti', surname: '', sex: 'M' },
+        familyId: null
+      }
+    },
+    label: 'Add Antti',
+    addsPerson: true
+  };
+  proposal.propose(adds, '');
+  proposal.propose({ ...adds, onItem: 1 }, '');
+  proposal.withdraw(1);
+  const outcomes = await proposal.apply([2], async () => {
+    await Promise.resolve();
+  });
+  expect(outcomes).toEqual([{ id: 2, refused: 'Item #1 was taken back.' }]);
+});

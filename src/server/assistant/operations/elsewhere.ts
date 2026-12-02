@@ -1,8 +1,8 @@
-// Reading the install's other datasets: which there are, the people of
-// one that this tree lacks, and one of them with their Facts and family.
-// A person from one export carries the same UID in both datasets, so the
-// tools say who each one is here. A person added in the app has no such
-// twin, and Claude judges by the people here with their name and years.
+// These operations read the install's other datasets. They list the
+// datasets, the people of one that this tree lacks, and one such person.
+// A person from one export carries the same UID in both datasets. So the
+// tools can say who each one is here. A person added in the app has no
+// such twin. For that person, Claude judges by name and years.
 
 import { factKindLabel, factWords } from '@/common/facts';
 
@@ -18,8 +18,7 @@ const MAX_LIKELY = 3;
 // How many years apart two births may be for the people to be alike.
 const NEAR_YEARS = 2;
 
-// Each person of the dataset there with a twin here, by id there: the id
-// here.
+// The map gives the id here of each person there who has a twin here.
 function twinsOf(here: TreeView, there: TreeView) {
   const byUid = new Map<string, number>();
   for (const [id, uid] of here.services.tree.uids()) byUid.set(uid, id);
@@ -31,9 +30,11 @@ function twinsOf(here: TreeView, there: TreeView) {
   return twins;
 }
 
-// Who here may be the person there: the same name, and births no more
-// than NEAR_YEARS apart, or one of them unknown.
+// The list gives the people here who may be the person there. They have
+// the same name, and their births are at most NEAR_YEARS apart, or one
+// birth is unknown. A person with no name gets no list.
 function likelyHere(here: TreeView, p: PersonRef) {
+  if (p.name === nameOf({ given: null, surname: null })) return [];
   const name = folded(p.name);
   return [...here.persons.values()]
     .filter((h) => {
@@ -48,12 +49,13 @@ function likelyHere(here: TreeView, p: PersonRef) {
     .map((h) => here.ref(h.id));
 }
 
-// The dataset there with its twins, or why it can't be read.
+// This opens the dataset there and finds its twins. It gives an error
+// when there is no such dataset.
 function opened(here: TreeView, slug: string) {
   const there = here.elsewhere(slug);
   if (there === null) return { error: 'No such other dataset.' };
   const twins = twinsOf(here, there);
-  // A person there, and who they are here, by UID; null for no twin.
+  // This names a person there, and their twin here by UID, or null.
   function ref(id: number) {
     const r = there!.ref(id);
     if (typeof r === 'string') return r;
@@ -84,7 +86,7 @@ interface Missing {
 
 export const missingPeople = readOperation<Missing>({
   name: 'missing_people',
-  description: `The people of another dataset that this tree lacks, ${PAGE} at a time from \`offset\`, with how many in all. A person from the same export has the same UID in both and isn't listed; each relative listed says who they are here (\`here\`), or null for no twin. A person added by hand has no twin by UID, so each listed one comes with \`likelyHere\`: people here with the same name and births at most ${NEAR_YEARS} years apart. Judge from those, and from other_person and person, whether they are here already. People who may be living are left out and only counted.`,
+  description: `The people of another dataset that this tree lacks, ${PAGE} at a time from \`offset\`, with how many in all. A person with the same UID in both (both datasets made from one export that gives UIDs, as MyHeritage's does) isn't listed; each relative listed says who they are here (\`here\`), or null for no twin. A person added by hand has no twin by UID, so each listed one comes with \`likelyHere\`: people here with the same name and births at most ${NEAR_YEARS} years apart. Judge from those, and from other_person and person, whether they are here already. People who may be living are left out and only counted.`,
   input: {
     type: 'object',
     properties: {

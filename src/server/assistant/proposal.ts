@@ -161,6 +161,9 @@ export function openProposal() {
   function inputOf(part: Part) {
     if (part.onItem === null) return part.input;
     const on = items.find((p) => p.item.id === part.onItem);
+    if (on?.done === 'withdrawn') {
+      throw new Refusal(409, `Item #${part.onItem} was taken back.`);
+    }
     if (on?.person === null || on?.person === undefined) {
       throw new Refusal(
         409,
@@ -242,8 +245,10 @@ export function openProposal() {
     // Whether applying these takes a copy of the dataset first: they make
     // more than LARGE changes.
     isLarge(ids: number[]) {
-      const parts = ids.reduce((n, id) => n + (open(id)?.parts.length ?? 0), 0);
-      return parts > LARGE;
+      const changes = ids
+        .flatMap((id) => open(id)?.parts ?? [])
+        .reduce((n, part) => n + 1 + part.then.length, 0);
+      return changes > LARGE;
     },
 
     // Runs the open items among `ids`, in the Proposal's order. An item of
