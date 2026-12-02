@@ -5,12 +5,14 @@
 import { ApiError } from '@/client/dataset-api';
 import type { AnyOperation, Shown } from '@/common/operations';
 
-// It reads the named data again. Each part reads at most once.
+// It reads the named data again. One call reads each named part once.
 export type Reread = (shown: ReadonlySet<Shown>) => Promise<void>;
 
 // The client calls the API as usual. After a write succeeds, the call waits
 // for `reread`, and then it gives the answer of the write. A failed read keeps
-// the old data, and the write still counts as done.
+// the old data, and the write still counts as done. So a caller does not send
+// the write again. An error that is not an ApiError is a bug, and the wrapper
+// reports it.
 export function rereading<Api extends object>(
   api: Api,
   table: Record<string, AnyOperation>,
@@ -27,7 +29,7 @@ export function rereading<Api extends object>(
       return async (...args: unknown[]) => {
         const out: unknown = await value.apply(target, args);
         await reread(new Set(changes)).catch((err: unknown) => {
-          if (!(err instanceof ApiError)) throw err;
+          if (!(err instanceof ApiError)) reportError(err);
         });
         return out;
       };

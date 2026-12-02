@@ -77,7 +77,7 @@ export const TREE_OPERATIONS = {
         ? { personId, relative: read }
         : null;
     },
-    ['tree']
+    ['tree', 'person']
   ),
 
   editPerson: writes<{ personId: number; name: PersonName }, undefined>(

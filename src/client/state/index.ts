@@ -99,7 +99,8 @@ export function openAppState(
   async function reread(shown: ReadonlySet<Shown>) {
     if (shown.has('photos')) photos.refresh();
     if (shown.has('reminders')) reminders.reload();
-    await Promise.all([
+    // Each read ends before the first failure goes on.
+    const reads = await Promise.allSettled([
       shown.has('tree')
         ? chart.relinked()
         : shown.has('cards')
@@ -107,6 +108,10 @@ export function openAppState(
           : null,
       shown.has('person') ? selected.refresh() : null
     ]);
+    for (const read of reads) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the read's own error
+      if (read.status === 'rejected') throw read.reason;
+    }
   }
 
   return {
