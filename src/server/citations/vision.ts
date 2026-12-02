@@ -240,5 +240,3 @@ export function openVision({ readers, image, readings, facts }: Options) {
 
   return { findAllOnImage, surveyPages, locateVolume };
 }
-
-export type Vision = ReturnType<typeof openVision>;

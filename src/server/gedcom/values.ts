@@ -51,7 +51,7 @@ export function enumeration(
 
 // GEDCOM 5.5.1 names a calendar with an escape (`@#DJULIAN@ 1 JAN 1700`).
 // GEDCOM 7 names it with a word (`JULIAN 1 JAN 1700`).
-export const CALENDARS: Array<[string, string]> = [
+const CALENDARS: Array<[string, string]> = [
   ['@#DGREGORIAN@', 'GREGORIAN'],
   ['@#DJULIAN@', 'JULIAN'],
   ['@#DHEBREW@', 'HEBREW'],

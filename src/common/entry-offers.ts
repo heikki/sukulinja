@@ -20,7 +20,7 @@ export interface OwnFact {
   supported?: boolean;
 }
 
-export interface FactSays {
+interface FactSays {
   date: string | null;
   place: string | null;
 }

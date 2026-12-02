@@ -61,7 +61,7 @@ export interface PendingDeps {
   pageAt?: (box: Box) => string;
 }
 
-export interface Pending {
+interface Pending {
   change: Readable<PendingChange | null>;
   newEntry: (box: Box) => void;
   // For a source with an Entry, the Entry gets an edit and its Box moves here.

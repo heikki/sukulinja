@@ -18,7 +18,7 @@ interface BoxDrag {
 }
 
 // The Box after a drag of `grip` by `d`, in pixels of the picture of `size`.
-export function dragged(start: Box, grip: Grip, d: Point, size: Viewport) {
+function dragged(start: Box, grip: Grip, d: Point, size: Viewport) {
   if (grip === 'move') {
     const left = Math.min(
       Math.max(0, start.left + d.x),

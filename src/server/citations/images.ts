@@ -14,13 +14,13 @@ import { openDatasetArchives } from './dataset-archives';
 // The size of the full-size Image in pixels, or null when it is not known.
 export type ImageSizeOf = (at: ImageRef) => Promise<Viewport | null>;
 
-export function unknownSize() {
+function unknownSize() {
   return Promise.resolve(null);
 }
 
 // Gives a Box in whole pixels with a width and height above zero. When the size
 // of the Image is known, the Box stays inside it.
-export function onImage(box: Box, size: Viewport | null) {
+function onImage(box: Box, size: Viewport | null) {
   const { left, top, width, height } = box;
   return (
     [left, top, width, height].every(Number.isInteger) &&

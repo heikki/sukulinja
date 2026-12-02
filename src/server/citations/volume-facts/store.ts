@@ -362,5 +362,3 @@ export function openStore(
     }
   };
 }
-
-export type Store = ReturnType<typeof openStore>;

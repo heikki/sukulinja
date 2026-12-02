@@ -14,7 +14,7 @@ import { deletePersonHeld } from '../datasets/records';
 import { createTree } from '../tree';
 import { leaveFamily } from './membership';
 
-export type DeleteAnswer = { id: number } | { rejected: string } | null;
+type DeleteAnswer = { id: number } | { rejected: string } | null;
 
 export function createDeletion(
   db: Database,

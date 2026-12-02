@@ -51,7 +51,7 @@ export interface DiscardDone {
 // A citation row as a port reads it. It has the page of its reference (its
 // original page, or its page), its text, and its Annotation. It also has its
 // imported role, because a port can read the source record from it.
-export interface ReferenceRow {
+interface ReferenceRow {
   page: string | null;
   text: string | null;
   role: string | null;

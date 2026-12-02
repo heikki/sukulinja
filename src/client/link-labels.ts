@@ -16,7 +16,7 @@ const CERTAINTY: Record<Certainty, { name: string; heading: string } | null> = {
 };
 
 // The result is null for a Link placed by hand.
-export function certaintyName(certainty: Certainty) {
+function certaintyName(certainty: Certainty) {
   return CERTAINTY[certainty]?.name ?? null;
 }
 

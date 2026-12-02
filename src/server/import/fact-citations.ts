@@ -22,7 +22,7 @@ function linesOf(node: GedNode): unknown {
 }
 
 // The citation as written, to find the twin of a copy.
-export function citationKey(sour: GedNode) {
+function citationKey(sour: GedNode) {
   return JSON.stringify([
     sour.value ?? null,
     sour.children.filter((c) => REPEATED.has(c.tag)).map(linesOf)

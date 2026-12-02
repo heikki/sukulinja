@@ -77,5 +77,3 @@ export function openConversations() {
     }
   };
 }
-
-export type Conversations = ReturnType<typeof openConversations>;

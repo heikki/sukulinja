@@ -74,7 +74,7 @@ export type Certainty = 'hand' | 'match' | 'estimated';
 
 // The basis of an estimate: the Page pins of the Volume, or the usual numbering
 // of the Book.
-export type EstimateBasis = 'pins' | 'numbering';
+type EstimateBasis = 'pins' | 'numbering';
 
 // The source of a pin: a person saved it by hand, or the vision model saved it.
 export type Provenance = 'hand' | 'vision';

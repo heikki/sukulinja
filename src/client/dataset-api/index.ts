@@ -25,7 +25,7 @@ export type {
 
 // Each call to the app rejects with ApiError when it fails, and with the reason
 // of the signal after `signal` aborts.
-export interface DatasetFiles {
+interface DatasetFiles {
   // It is null when there is no new scan.
   volumeRescan: (
     volumeId: string,

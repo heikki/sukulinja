@@ -21,11 +21,11 @@ export const PUBLISHER = 'Kansallisarkisto, Astia';
 // The title of the source of a Volume: the title of the archive, then the
 // label, as for a cited book of an archive (ADR-0019). When the archive is not
 // known, the title is only the label.
-export function volumeSourceTitle(volume: string, archive: string | null) {
+function volumeSourceTitle(volume: string, archive: string | null) {
   return archive === null ? volume : `${archive}, ${volume}`;
 }
 
-export interface NewEntryAt {
+interface NewEntryAt {
   volumeId: string;
   // The label of the Volume and the title of its archive. They give the title
   // of its source.

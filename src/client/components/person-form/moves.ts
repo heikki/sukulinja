@@ -14,7 +14,7 @@ export interface Moving {
   label: string;
 }
 
-export interface MoveChoice {
+interface MoveChoice {
   to: MoveTarget;
   label: string;
 }

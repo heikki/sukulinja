@@ -33,7 +33,7 @@ export interface ExpectedEntry {
 // A parish where the app looks for an Expected entry. `parish` is the name in
 // the first spelling of the parishes ("Pieksämäki"). If there is no such name,
 // it is the title of the archive.
-export interface LookedParish extends ChurchBookArchive {
+interface LookedParish extends ChurchBookArchive {
   parish: string;
 }
 

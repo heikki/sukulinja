@@ -36,7 +36,7 @@ export function citingHere(
   return citingImage(others, image, editing);
 }
 
-export interface Entering {
+interface Entering {
   editing?: number | null;
   joining?: string | null;
 }

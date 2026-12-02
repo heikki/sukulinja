@@ -44,12 +44,12 @@ const READ_AT_ONCE = 4;
 // survey gives up at that location.
 const BESIDE = [1, -1, 2, -2];
 
-export interface PageReading {
+interface PageReading {
   image: number;
   pages: number[];
 }
 
-export interface Survey {
+interface Survey {
   readings: PageReading[];
   reads: number;
   // It is false when the survey used all its reads first, or read nothing.

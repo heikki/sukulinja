@@ -29,7 +29,7 @@ const PANNING = {
 };
 const ORIGIN: Point = { x: 0, y: 0 };
 
-export interface StageParts {
+interface StageParts {
   stage: () => HTMLElement | null;
   // The size of the picture in pixels. It is null until known.
   size: () => Viewport | null;

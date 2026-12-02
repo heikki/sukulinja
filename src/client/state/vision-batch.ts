@@ -14,7 +14,7 @@ import type {
 
 import type { Readable } from './selected';
 
-export interface ImageAt {
+interface ImageAt {
   volumeId: string;
   image: number;
 }
@@ -52,7 +52,7 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionSurvey) {
   return { model, readings, cached, dollars, seconds };
 }
 
-export type BatchAsks = Pick<
+type BatchAsks = Pick<
   DatasetApi,
   'findAllOnImage' | 'surveyPages' | 'locateVolume' | 'discard'
 >;

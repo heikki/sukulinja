@@ -111,5 +111,3 @@ export function openOn(db: Database, sources: OnSources) {
     }
   };
 }
-
-export type Ons = ReturnType<typeof openOn>;

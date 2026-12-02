@@ -5,7 +5,7 @@
 import type { AppApi } from './app';
 import type { Call } from './memory';
 
-export interface CannedAppApi extends AppApi {
+interface CannedAppApi extends AppApi {
   calls: Call[];
 }
 

@@ -17,7 +17,7 @@ import { joinAsChild, leaveFamily } from './membership';
 import { plainName } from './names';
 import { createRecords } from './records';
 
-export type MoveAnswer = { id: number } | { rejected: string } | null;
+type MoveAnswer = { id: number } | { rejected: string } | null;
 
 function rejected(words: string) {
   return { rejected: words };
@@ -163,5 +163,3 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
     }
   };
 }
-
-export type Move = ReturnType<typeof createMove>;

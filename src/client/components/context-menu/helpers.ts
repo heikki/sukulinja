@@ -1,13 +1,13 @@
 import type { Point } from '@/client/pan-zoom';
 
-export interface Box {
+interface Box {
   left: number;
   top: number;
   width: number;
   height: number;
 }
 
-export function windowBox(): Box {
+function windowBox(): Box {
   return {
     left: 0,
     top: 0,

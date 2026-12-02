@@ -21,7 +21,7 @@ export const POLL_FIRST_MS = 250;
 export const POLL_MS = 2000;
 
 // Runs `then` after `ms`. The returned function cancels it.
-export type Wait = (ms: number, then: () => void) => () => void;
+type Wait = (ms: number, then: () => void) => () => void;
 
 function realWait(ms: number, then: () => void) {
   const timer = setTimeout(then, ms);
@@ -71,7 +71,7 @@ export interface Volumes {
   clearPages: (book: VolumesRow) => Promise<void>;
 }
 
-export interface VolumesDeps {
+interface VolumesDeps {
   api: Pick<DatasetApi, 'volumesView' | 'unlistBook'>;
   app: Pick<
     AppApi,

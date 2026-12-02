@@ -29,7 +29,7 @@ export type { PendingAt, PendingChange } from './pending-change';
 export type { EntryEdit, PendingCite } from './pending-entry';
 export type { ImageOpen, LinkOpen } from './source-open';
 
-export interface VolumeShown {
+interface VolumeShown {
   id: string;
   label: string;
 }
@@ -150,7 +150,7 @@ export interface Viewer {
 }
 
 // This object handles a Re-scan of the shown Volume.
-export interface ViewerFilming {
+interface ViewerFilming {
   // The viewer asks about it when the Volume shows. It asks again when an Image
   // of it fails, if the first question got no answer.
   rescan: Readable<Rescan | null>;
@@ -167,7 +167,7 @@ export interface ViewerFilming {
 
 // `opening` gets a call at each open, so the Photo viewer can close.
 // `tree` gives the people and families of the tree, for the names in an Entry.
-export type ViewerHooks = Partial<Pick<PendingDeps, 'tree'>> & {
+type ViewerHooks = Partial<Pick<PendingDeps, 'tree'>> & {
   opening?: () => void;
 };
 

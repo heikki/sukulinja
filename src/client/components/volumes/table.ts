@@ -33,7 +33,7 @@ export const BRING_BACK_ICON = swapIcon(AWAY_ICON, WHOLE_ICON);
 // A line that leaves the list.
 export const UNLIST_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16" /><path d="M4 12h9" /><path d="M4 18h9" /><path d="M16 15h5" /></svg>`;
 
-export interface BookTable {
+interface BookTable {
   books: VolumesRow[];
   // True when its Cited column counts the Citations of every dataset. Else it
   // counts the Citations of this dataset.

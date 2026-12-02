@@ -29,7 +29,7 @@ export interface OtherDatasets {
   open: (slug: string) => DatasetServices | null;
 }
 
-export const NO_OTHERS: OtherDatasets = {
+const NO_OTHERS: OtherDatasets = {
   list: async () => await Promise.resolve([]),
   open: () => null
 };

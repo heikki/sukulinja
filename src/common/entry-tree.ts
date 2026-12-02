@@ -19,7 +19,7 @@ type ParentRole = 'FATH' | 'MOTH';
 //   the child in the tree. `theirs` is the parent in the tree, or null.
 // - 'unnamed-parent': the tree gives the child a parent, and the baptism does
 //   not name that parent in that Role.
-export type Difference =
+type Difference =
   | { kind: 'not-couple'; groom: number; bride: number }
   | {
       kind: 'other-parent';

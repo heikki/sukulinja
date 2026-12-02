@@ -112,7 +112,7 @@ export async function addRelative(
 
 // The locations of the lines of the church book page of the fixture, as
 // fractions of the Image: its first four lines, and the column of names.
-export const PAGE_LINES = [0.171, 0.238, 0.305, 0.372];
+const PAGE_LINES = [0.171, 0.238, 0.305, 0.372];
 const NAME_COLUMN = 0.27;
 
 // A right-click on the line of the shown Image, as a person does it: on the

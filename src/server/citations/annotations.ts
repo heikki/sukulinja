@@ -102,7 +102,7 @@ function linkOf(row: Row): CitationLink | null {
 }
 
 // A column that an older schema did not have reads as empty.
-export function annotationOf(row: Row): Annotation {
+function annotationOf(row: Row): Annotation {
   return { link: linkOf(row) };
 }
 

@@ -231,5 +231,3 @@ export function openFolder(settingsFile: string) {
     }
   };
 }
-
-export type Folder = ReturnType<typeof openFolder>;

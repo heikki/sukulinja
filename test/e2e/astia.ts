@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 
 import { juvaAstia, VOLUMES } from '@/server/citations/testing';
 
-export const BAPTISMS = '1000003';
+const BAPTISMS = '1000003';
 
 // The invented parish that no dataset cites. A search in Astia finds it by its
 // name.

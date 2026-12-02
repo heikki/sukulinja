@@ -46,11 +46,11 @@ export interface NumberedPin {
   alone?: boolean;
 }
 
-export interface PagePlace {
+interface PagePlace {
   image: number;
 }
 
-export type Placing =
+type Placing =
   // The count from the Page pins. Each run that reaches the page gives one
   // place. When no run reaches it, `places` is empty.
   | { from: 'pins'; places: PagePlace[] }
@@ -58,7 +58,7 @@ export type Placing =
   // null after the end of the Volume.
   | { from: 'numbering'; image: number | null };
 
-export interface PageNumbering {
+interface PageNumbering {
   place: (page: number) => Placing;
   // An Image with a pin shows the pages of the pin, with `by` of the pin. Other
   // Images show counted pages, with `by` null. An Image without a page, or an

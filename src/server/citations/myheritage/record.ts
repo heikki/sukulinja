@@ -16,7 +16,7 @@ import {
 import type { BookKind, Years } from '../text';
 
 // MyHeritage collections that cite Finnish church books.
-export const RIPPI_COLLECTION = '10509';
+const RIPPI_COLLECTION = '10509';
 export const BAPTISM_COLLECTION = '30233';
 const CHURCH_COLLECTIONS = new Set([
   RIPPI_COLLECTION,

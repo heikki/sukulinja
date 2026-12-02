@@ -4,7 +4,7 @@ export type CornerList =
   'reminders' | 'changes' | 'volumes' | 'photos' | 'assistant';
 
 // The Assistant tab shows only when the Assistant is on (assistant-flag.ts).
-export const TABS: Array<CornerTab & { id: CornerList }> = [
+const TABS: Array<CornerTab & { id: CornerList }> = [
   { id: 'volumes', label: 'Volumes' },
   { id: 'photos', label: 'Photos' },
   { id: 'reminders', label: 'Reminders' },

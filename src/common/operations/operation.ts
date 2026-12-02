@@ -8,7 +8,7 @@
 // Any other value gives null, and the server then answers 400 with `expects`.
 type Reader<In> = (body: Record<string, unknown>) => In | null;
 
-export type AnswerKind = 'json' | 'lines';
+type AnswerKind = 'json' | 'lines';
 
 // The data of the client that a write can change. After the write, the app
 // state reads each part again (client/state/refresh.ts).

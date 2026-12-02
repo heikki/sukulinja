@@ -37,7 +37,7 @@ export function lineKey(line: Offer) {
   return `${line.tag} ${line.action}${fact}`;
 }
 
-export function typedOf(fields: EntryFields | null): TypedFields {
+function typedOf(fields: EntryFields | null): TypedFields {
   const { date, lifeDate, place, page } = fields ?? NO_FIELDS;
   return {
     date: date === null ? '' : gedcomDate(date),
@@ -104,7 +104,7 @@ export function recordTyped(
 
 // Reads the "Label: value" lines of a Transcription back as its fields. A
 // converted reference writes its record into these lines (ADR-0016).
-export function textRecord(text: string): RecordView {
+function textRecord(text: string): RecordView {
   const fields = text.split('\n').flatMap((line) => {
     const at = line.indexOf(': ');
     if (at <= 0) return [];
@@ -168,10 +168,7 @@ export function datesRefusal(event: EntryEvent | null, typed: TypedFields) {
     : null;
 }
 
-export function tickedOf(
-  offers: Offer[],
-  ticks: Record<string, boolean>
-): Ticked[] {
+function tickedOf(offers: Offer[], ticks: Record<string, boolean>): Ticked[] {
   return offers.flatMap((o) =>
     o.action !== 'two' && (ticks[lineKey(o)] ?? tickedFirst(o))
       ? [tickedLine(o)]
@@ -179,7 +176,7 @@ export function tickedOf(
   );
 }
 
-export interface LinesAsked {
+interface LinesAsked {
   volumeId: string;
   entryId?: number;
   event: EntryEvent | null;

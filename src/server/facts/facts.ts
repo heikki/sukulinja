@@ -30,7 +30,7 @@ interface FactRecord {
   value: string | null;
 }
 
-export type FactAnswer = { id: number } | { rejected: string } | null;
+type FactAnswer = { id: number } | { rejected: string } | null;
 
 function rejected(words: string) {
   return { rejected: words };

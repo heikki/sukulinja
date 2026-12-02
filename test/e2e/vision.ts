@@ -4,7 +4,7 @@
 
 import type { SpendingReader, VisionReaders } from '@/server/citations';
 
-export const BOX = { left: 0.1, top: 0.2, width: 0.4, height: 0.05 };
+const BOX = { left: 0.1, top: 0.2, width: 0.4, height: 0.05 };
 
 export function findsOn(
   on: number,

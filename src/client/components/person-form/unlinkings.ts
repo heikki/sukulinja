@@ -3,7 +3,7 @@ import type { FamilyRow, PersonRow } from '@/common/types';
 
 import { formatName } from '../tree-view/renderer';
 
-export interface Unlinking {
+interface Unlinking {
   familyId: number;
   label: string;
 }

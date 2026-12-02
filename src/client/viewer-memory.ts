@@ -14,7 +14,7 @@ const YEAR_S = 365 * 24 * 60 * 60;
 // person again before the view opens. The view is a source of the person, on
 // its Link or in a search for one. Or it is an Image, after a move away from a
 // Link. Or it is a Photo.
-export type ViewerKept = { personId: number } & (
+type ViewerKept = { personId: number } & (
   | { kind: 'citation'; citationId: number }
   | { kind: 'image'; volumeId: string; volume: string; image: number }
   | { kind: 'photo'; photoId: number }
@@ -42,7 +42,7 @@ function isKept(v: unknown): v is ViewerKept {
 }
 
 // The result is null when both are closed or no one is selected.
-export function viewerNow(state: AppState): ViewerKept | null {
+function viewerNow(state: AppState): ViewerKept | null {
   const personId = state.selected.id.get();
   if (personId === null) return null;
   const photo = state.photoViewer.opened.get();

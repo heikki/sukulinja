@@ -31,7 +31,7 @@ function first(pin: NumberedPin) {
 
 // The pace of the run in pages on each Image. It is one number on each spread,
 // unless the pins show another pace.
-export function pace(run: NumberedPin[]) {
+function pace(run: NumberedPin[]) {
   const [a, b] = [run[0]!, run.at(-1)!];
   if (a === b) return a.pages.length;
   return (first(b) - first(a)) / (b.image - a.image);

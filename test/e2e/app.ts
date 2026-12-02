@@ -21,7 +21,7 @@ import { DatasetRegistry } from '@/server/datasets/registry';
 
 import { fixtureAstia } from './astia';
 
-export interface App {
+interface App {
   page: Page;
   // The folders of the datasets and the exports of the app. The close removes
   // both.
@@ -41,7 +41,7 @@ async function sharedBrowser() {
   return await launched;
 }
 
-export interface AppOptions {
+interface AppOptions {
   // The answers of Claude to the assistant, in order. With this, a key is set.
   assistant?: ModelAnswer[];
   // The reader of the scans for Vision Match. With this, a key is set.
@@ -54,7 +54,7 @@ async function noVision(): ReturnType<VisionReaders> {
   return await Promise.reject(new Error('no vision model in this test'));
 }
 
-export async function openApp({
+async function openApp({
   assistant,
   vision,
   downloads

@@ -64,7 +64,7 @@ export function boxOf(row: VolumeCitation) {
   return row.link.precision === 'entry' ? row.link.box : null;
 }
 
-export interface Entry {
+interface Entry {
   key: string;
   box: Box;
   rows: VolumeCitation[];

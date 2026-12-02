@@ -77,7 +77,7 @@ export function avatarHref(
 // 'cropping' before that, and 'failed' after a failure. The cache does not try
 // a failed photo again until a reload. So a broken photo cannot start a loop of
 // fetches and repaints. onAvatarReady runs as each face is ready.
-export type Face = { cropped: string } | 'cropping' | 'failed';
+type Face = { cropped: string } | 'cropping' | 'failed';
 
 export function faceHref(photo: string, crop: PhotoCrop): Face {
   const { left, top, width, height } = crop;

@@ -4,7 +4,7 @@
 
 import type { PersonRow } from '@/common/types';
 
-export const LIVING_YEARS = 110;
+const LIVING_YEARS = 110;
 
 export function mayBeLiving(
   p: Pick<PersonRow, 'died' | 'birth_year' | 'death_year'>,

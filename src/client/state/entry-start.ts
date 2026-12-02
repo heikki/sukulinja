@@ -22,7 +22,7 @@ export interface StartAt {
   box: Box;
 }
 
-export interface EntryStart {
+interface EntryStart {
   event: EntryEvent | null;
   people: InEntry[];
   fields: TypedFields;

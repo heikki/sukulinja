@@ -60,7 +60,7 @@ export function dropUncitedEntries(db: Database) {
   );
 }
 
-export interface NewEntry {
+interface NewEntry {
   sourceId: number;
   page: string;
   event: string | null;

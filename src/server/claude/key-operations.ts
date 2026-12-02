@@ -22,7 +22,7 @@ export async function keyStatus(store: KeyStore): Promise<AssistantKeyStatus> {
   return { source: fromEnv ? 'environment' : null };
 }
 
-export type KeyOperations = Pick<
+type KeyOperations = Pick<
   AppOperations,
   'assistantKey' | 'setAssistantKey' | 'removeAssistantKey'
 >;

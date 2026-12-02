@@ -34,7 +34,7 @@ export interface Person {
   named?: EntryName[];
 }
 
-export interface Unreadable {
+interface Unreadable {
   unreadable: true;
 }
 

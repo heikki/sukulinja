@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { mkdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export interface Parish {
+interface Parish {
   archiveId: string;
   spellings: string[];
 }

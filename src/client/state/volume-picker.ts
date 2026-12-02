@@ -41,7 +41,7 @@ export interface VolumePicker {
   removeParish: (parish: ChurchBookArchive) => Promise<void>;
 }
 
-export interface VolumePickerDeps {
+interface VolumePickerDeps {
   api: Pick<
     DatasetApi,
     'archives' | 'bookList' | 'listBook' | 'personBooks' | 'volumeChoices'

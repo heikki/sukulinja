@@ -14,7 +14,7 @@ function two(n: number) {
 }
 
 // The current time as the GEDCOM CHAN writes it: "11 NOV 2026" and "21:51:02".
-export function changeStamp(now = new Date()) {
+function changeStamp(now = new Date()) {
   return {
     date: `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`,
     time: `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`

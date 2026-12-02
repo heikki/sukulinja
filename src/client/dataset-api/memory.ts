@@ -44,7 +44,7 @@ import type {
 import { ApiError, NOT_RESPONDING } from './';
 import type { DatasetApi } from './';
 
-export interface MemoryVolume {
+interface MemoryVolume {
   images: number;
   citations: VolumeCitation[];
   // The fake counts its pages from them as the app does.

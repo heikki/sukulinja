@@ -5,7 +5,7 @@
 import type { Point, Transform, Viewport } from '@/client/pan-zoom';
 import type { Box } from '@/common/types';
 
-export interface StageRect {
+interface StageRect {
   left: number;
   top: number;
   width: number;

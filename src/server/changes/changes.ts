@@ -27,7 +27,7 @@ interface ChangeRow extends OnRow {
   via: ChangeVia | null;
 }
 
-export type ChangeTarget = OnTarget | { personId: number; photoId: number };
+type ChangeTarget = OnTarget | { personId: number; photoId: number };
 
 export interface NewChange {
   on: ChangeTarget | null;

@@ -85,7 +85,7 @@ export interface Astia {
 
 // The title is followed by the creator of the archive: "Puumalan seurakunnan
 // arkisto ( Puumalan seurakunta )".
-export interface ListedArchive {
+interface ListedArchive {
   id: string;
   title: string;
 }

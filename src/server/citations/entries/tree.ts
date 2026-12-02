@@ -23,7 +23,7 @@ import type { createSupport } from '../support';
 // The owner of the Facts of an Entry. This is a person, or the family where the
 // person is a spouse (`familyId`). `familyId` is null for a couple that is not
 // a family yet.
-export interface Owner {
+interface Owner {
   personId: number;
   family: boolean;
   familyId: number | null;
@@ -47,7 +47,7 @@ function coupleOwner(
 }
 
 // `coupleOf` gives the family where two people are a couple.
-export function ownerOf(
+function ownerOf(
   event: EntryEvent | null,
   people: InEntry[],
   coupleOf: (a: number, b: number) => number | null
@@ -72,7 +72,7 @@ interface TreeDeps {
 }
 
 // `entryId` is set for an edited Entry.
-export interface EntryShape {
+interface EntryShape {
   volumeId: string;
   entryId?: number;
   event: EntryEvent | null;

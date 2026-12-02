@@ -20,7 +20,7 @@ export const NO_SPEND: Spend = {
   dollars: 0
 };
 
-export interface Usage {
+interface Usage {
   input_tokens: number;
   output_tokens: number;
   cache_creation_input_tokens?: number | null;

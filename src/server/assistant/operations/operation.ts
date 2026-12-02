@@ -22,7 +22,7 @@ export interface InputSchema {
   [key: string]: unknown;
 }
 
-export interface ReadOperation<Input = Record<string, unknown>> {
+interface ReadOperation<Input = Record<string, unknown>> {
   name: string;
   // For Claude: its answer, and when to use it.
   description: string;
@@ -54,7 +54,7 @@ export interface LaterStep {
   bodyAfter: (answer: unknown) => Record<string, unknown>;
 }
 
-export interface WriteOperation<Input = Record<string, unknown>> {
+interface WriteOperation<Input = Record<string, unknown>> {
   name: string;
   // For Claude: its change, and when to use it.
   description: string;
@@ -81,12 +81,12 @@ export function writeOperation<Input>(op: WriteOperation<Input>) {
   return op as unknown as AnyWriteOperation;
 }
 
-export interface Shown {
+interface Shown {
   on: ShowOn;
   label: string;
 }
 
-export interface ShowOperation<Input = Record<string, unknown>> {
+interface ShowOperation<Input = Record<string, unknown>> {
   name: string;
   // For Claude: its view, and when to use it.
   description: string;

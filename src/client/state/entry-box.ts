@@ -15,7 +15,7 @@ import type { LinkOpen } from './source-open';
 //   convert, as in older versions (ADR-0040). A person can edit or discard it.
 // - 'entry': an Entry from the app (ADR-0026). A person edits it in its Entry
 //   pane. Its delete deletes all Citations of it.
-export type SourceBox = 'match' | 'hand' | 'entry';
+type SourceBox = 'match' | 'hand' | 'entry';
 
 export interface EntryBox {
   // It is null when the source has no Box.

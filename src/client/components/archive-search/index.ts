@@ -10,7 +10,7 @@ import type { ChurchBookArchive } from '@/common/types';
 
 const PAUSE_MS = 300;
 
-export type ArchiveChosenEvent = CustomEvent<ChurchBookArchive>;
+type ArchiveChosenEvent = CustomEvent<ChurchBookArchive>;
 
 @customElement('sl-archive-search')
 class ArchiveSearchElement extends LitElement {

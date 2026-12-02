@@ -6,7 +6,7 @@ import { ApiError } from '@/client/dataset-api';
 import type { AnyOperation, Shown } from '@/common/operations';
 
 // It reads the named data again. One call reads each named part once.
-export type Reread = (shown: ReadonlySet<Shown>) => Promise<void>;
+type Reread = (shown: ReadonlySet<Shown>) => Promise<void>;
 
 // The client calls the API as usual. After a write succeeds, the call waits
 // for `reread`, and then it gives the answer of the write. A failed read keeps

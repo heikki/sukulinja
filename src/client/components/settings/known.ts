@@ -10,7 +10,7 @@ import type {
 // popover closes. So each open draws the rows at their last state and full
 // size, while the rows ask again in the background. Each is unset until its
 // first answer.
-export interface Known {
+interface Known {
   storage?: StorageStatus;
   folder?: OffloadFolder | null;
   key?: AssistantKeyStatus;

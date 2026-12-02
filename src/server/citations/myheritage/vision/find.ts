@@ -18,7 +18,7 @@ import type { EntryReading, Person, Reader } from './reader';
 // The result of the search. `links` gives the Links of the reference after the
 // search. `missed` is null when the search saved a Match. Otherwise it gives
 // the reason.
-export interface Found {
+interface Found {
   resolution: LinkResolution;
   missed: string | null;
 }

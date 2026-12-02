@@ -95,7 +95,7 @@ export interface EntryAsked {
   newcomers?: Newcomer[];
 }
 
-export function entryAtOf(value: unknown): EntryAt | null {
+function entryAtOf(value: unknown): EntryAt | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
   const { volumeId, image, fileId } = fields;
@@ -121,7 +121,7 @@ function pageOf(value: unknown) {
 
 // Each field is a string or null, and the page is a number or null. When the
 // value is left out, the result has no fields.
-export function entryFieldsOf(value: unknown): EntryFields | null {
+function entryFieldsOf(value: unknown): EntryFields | null {
   if (value === undefined) return NO_FIELDS;
   const fields = fieldsOf(value);
   if (fields === null) return null;
@@ -160,7 +160,7 @@ function newcomersOf(value: unknown) {
 }
 
 // A value that is left out gives none.
-export function tickedListOf(value: unknown) {
+function tickedListOf(value: unknown) {
   return value === undefined ? [] : listOf(value, tickedOf);
 }
 

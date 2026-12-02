@@ -75,7 +75,7 @@ interface FolderOptions {
   sizeOf?: ImageSizeOf;
 }
 
-export function scanFolder(
+function scanFolder(
   folder: string,
   { astia, parishes = memoryParishes(), sizeOf }: FolderOptions
 ) {
@@ -151,7 +151,7 @@ export const CITED = [150, 160, 12, 50, 250, 450, 650, 800, 5000, null].map(
   (r) => ref(r).url
 );
 
-export const BASE: Pins['volumes'] = {
+const BASE: Pins['volumes'] = {
   a: {
     title: 'I Aa:1',
     pages: [{ image: 10, pages: [20], fileId: 'a-f10' }],

@@ -43,7 +43,7 @@ type Shown = Omit<ChurchBookVolume, 'next'>;
 
 // The result is null when it is not known, as for an offload before the app
 // recorded it.
-export function awayText(away: NonNullable<Away>) {
+function awayText(away: NonNullable<Away>) {
   if (away.images === 0) return null;
   return `${away.images} Images, ${formatBytes(away.bytes)}`;
 }

@@ -125,7 +125,7 @@ export function writePng(raw: Raw) {
 }
 
 // A part of an image, in pixels from its top left.
-export interface PixelBox {
+interface PixelBox {
   left: number;
   top: number;
   width: number;

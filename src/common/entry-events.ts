@@ -35,7 +35,7 @@ export const NO_FIELDS: EntryFields = {
 };
 
 // For example, "Born" gives a Birth.
-export interface EntryDate {
+interface EntryDate {
   key: 'date' | 'lifeDate';
   tag: string;
   label: string;

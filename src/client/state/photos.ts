@@ -7,7 +7,7 @@ import type { PhotoRow } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-export interface Adding {
+interface Adding {
   done: number;
   of: number;
 }

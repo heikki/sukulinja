@@ -10,7 +10,7 @@ const STAGES: Record<LifeStage, string> = {
   death: 'Burial'
 };
 
-export interface FitLine {
+interface FitLine {
   // "Baptism 1796 · Pieksämäki": the expected entry, its years and the parish
   // of the nearest Volume. A "~" comes before a lifetime range that ends at the
   // last year of a Fact.

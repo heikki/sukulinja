@@ -18,7 +18,7 @@ function overlaps(a: Years, b: Years) {
 }
 
 // When its span has gaps, the function uses its ranges.
-export function covers(volume: Volume, years: Years) {
+function covers(volume: Volume, years: Years) {
   if (volume.years === null) return false;
   const ranges = volume.parts.length > 0 ? volume.parts : [volume.years];
   return ranges.some((r) => overlaps(r, years));

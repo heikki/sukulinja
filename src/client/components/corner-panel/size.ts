@@ -9,7 +9,7 @@ export interface PanelSize {
 const COOKIE = 'sl-corner-size';
 const YEAR_S = 365 * 24 * 60 * 60;
 
-export const DEFAULT_SIZE: PanelSize = { width: 576, height: 576 };
+const DEFAULT_SIZE: PanelSize = { width: 576, height: 576 };
 const MIN: PanelSize = { width: 320, height: 280 };
 
 export function fitted(size: PanelSize, room: PanelSize): PanelSize {

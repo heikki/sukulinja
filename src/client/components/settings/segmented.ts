@@ -47,7 +47,7 @@ export const rowStyles = css`
   }
 `;
 
-export interface Choice<T> {
+interface Choice<T> {
   value: T;
   label: string;
 }

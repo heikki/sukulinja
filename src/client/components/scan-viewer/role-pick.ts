@@ -18,14 +18,14 @@ export function rolePickLabel(event: EntryEvent | null, role: string | null) {
 // the tree, or the children of the named parents. No other person is possible
 // from a search, but a new person is. The result is null for other Events, or
 // when nobody that it depends on is named yet. Then any person is possible.
-export interface RoleChoices {
+interface RoleChoices {
   choices: PersonChoice[];
 }
 
 // A new person for the Role, made with the Entry (ADR-0033): their relation in
 // it ("father"), and their sex. The Role gives the sex of a parent. The form
 // asks for the sex of a child (null).
-export interface NewOne {
+interface NewOne {
   label: string;
   sex: Sex | null;
 }
@@ -43,11 +43,11 @@ const NEW_ONES: Partial<Record<string, Partial<Record<string, NewOne>>>> = {
 };
 
 // The result is null for all other Roles.
-export function newOneFor(event: EntryEvent | null, role: string | null) {
+function newOneFor(event: EntryEvent | null, role: string | null) {
   return NEW_ONES[event ?? '']?.[role ?? ''] ?? null;
 }
 
-export function roleChoices(
+function roleChoices(
   event: EntryEvent | null,
   role: string | null,
   named: InEntry[],

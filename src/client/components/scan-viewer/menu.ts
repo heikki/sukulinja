@@ -76,7 +76,7 @@ function volumeItems(viewer: Viewer, chooseVolume: () => void): MenuItem[] {
     : [{ label: 'Change Volume…', run: chooseVolume }];
 }
 
-export interface VisionFind {
+interface VisionFind {
   model: string;
   run: () => void;
   runVolume: () => void;
@@ -121,7 +121,7 @@ function placedLines(viewer: Viewer) {
   return lines.length === 0 ? undefined : lines;
 }
 
-export function sourceName(viewer: Viewer) {
+function sourceName(viewer: Viewer) {
   const source = viewer.source.get();
   if (source === null) return null;
   const { citation, link } = source;

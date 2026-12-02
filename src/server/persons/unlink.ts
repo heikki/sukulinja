@@ -13,7 +13,7 @@ import { createTree } from '../tree';
 import { leaveFamily } from './membership';
 import { plainName } from './names';
 
-export type UnlinkAnswer = { id: number } | { rejected: string } | null;
+type UnlinkAnswer = { id: number } | { rejected: string } | null;
 
 export function createUnlink(
   db: Database,
@@ -61,5 +61,3 @@ export function createUnlink(
     }
   };
 }
-
-export type Unlink = ReturnType<typeof createUnlink>;

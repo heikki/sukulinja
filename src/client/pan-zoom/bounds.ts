@@ -15,7 +15,7 @@ import type { Extents, Point, ScaleBounds, Viewport } from './transform';
 
 // The distance that the edges of the content can come inside the screen. `min`
 // is for the left and top edges, and `max` is for the right and bottom edges.
-export interface Reach {
+interface Reach {
   min: Point;
   max: Point;
 }

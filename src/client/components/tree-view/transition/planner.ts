@@ -38,13 +38,13 @@ export interface FirstScreen {
   edges: Map<string, Point[]>;
 }
 
-export interface BoxMove {
+interface BoxMove {
   key: string;
   from: Point;
   to: Point;
 }
 
-export interface EdgeMove {
+interface EdgeMove {
   key: string;
   kind: LineKind;
   local: Point[];

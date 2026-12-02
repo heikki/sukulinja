@@ -102,5 +102,3 @@ export function openPersonBooks({
     }
   };
 }
-
-export type PersonBooks = ReturnType<typeof openPersonBooks>;

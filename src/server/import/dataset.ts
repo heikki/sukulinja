@@ -37,7 +37,7 @@ interface MyHeritageSummary {
 // It is the text of a GEDCOM, with no access to its local media. MyHeritage
 // photos come from their URLs in all cases. Or it is a GEDZIP with a GEDCOM and
 // its media.
-export type ImportSource = { gedcom: string } | { gedzip: Uint8Array };
+type ImportSource = { gedcom: string } | { gedzip: Uint8Array };
 
 export interface ImportRequest {
   slug: string;

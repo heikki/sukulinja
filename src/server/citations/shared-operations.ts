@@ -30,7 +30,7 @@ interface Sources {
   folderSet?: () => void;
 }
 
-export type SharedOperations = Pick<
+type SharedOperations = Pick<
   AppOperations,
   | 'parishes'
   | 'findParishArchives'

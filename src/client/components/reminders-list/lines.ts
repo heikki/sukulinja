@@ -6,7 +6,7 @@ import type { On, Reminder } from '@/common/types';
 import { headerOf } from './header';
 
 // The target is null when the click goes nowhere.
-export interface OnLine {
+interface OnLine {
   text: string;
   to: On | null;
 }

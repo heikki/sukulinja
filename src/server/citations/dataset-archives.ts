@@ -10,7 +10,7 @@ import { AstiaError } from './astia/astia';
 import type { Astia } from './astia/astia';
 import type { Parishes } from './astia/parishes';
 
-export interface CitedBooks {
+interface CitedBooks {
   parishes: Array<string | null>;
   volumes: string[];
 }
@@ -57,5 +57,3 @@ export function openDatasetArchives(astia: Astia, parishes: Parishes) {
     return [...ranked, ...new Set(more)];
   };
 }
-
-export type DatasetArchives = ReturnType<typeof openDatasetArchives>;

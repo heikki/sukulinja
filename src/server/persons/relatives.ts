@@ -14,7 +14,7 @@ import { joinAsChild } from './membership';
 import { plainName, refusedName } from './names';
 import { createRecords } from './records';
 
-export type RelativeAnswer = { id: number } | { rejected: string } | null;
+type RelativeAnswer = { id: number } | { rejected: string } | null;
 
 interface FamilyRecord {
   id: number;

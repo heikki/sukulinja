@@ -21,7 +21,7 @@ import { factWords } from '@/common/facts';
 
 import type { NewChange } from '../changes/changes';
 
-export interface SupportedFact {
+interface SupportedFact {
   id: number;
   tag: string;
   type: string | null;

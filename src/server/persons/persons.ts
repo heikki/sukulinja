@@ -9,7 +9,7 @@ import type { NewChange } from '../changes/changes';
 import { touchRecord } from '../datasets/records';
 import { gedcomName, plainName, refusedName } from './names';
 
-export type PersonAnswer = { id: number } | { rejected: string } | null;
+type PersonAnswer = { id: number } | { rejected: string } | null;
 
 interface NameRecord {
   id: number;
@@ -126,5 +126,3 @@ export function createPersons(
     }
   };
 }
-
-export type Persons = ReturnType<typeof createPersons>;

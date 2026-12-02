@@ -6,7 +6,7 @@
 
 import type { Astia } from './astia';
 
-export interface FoundArchive {
+interface FoundArchive {
   archiveId: string;
   title: string;
 }
