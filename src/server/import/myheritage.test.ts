@@ -30,8 +30,8 @@ function node(
   return n;
 }
 
-// An OBJE block in MyHeritage 5.5.1 shape: FORM and _POSITION are siblings of
-// FILE, not children of it.
+// An OBJE block in the MyHeritage 5.5.1 form. FORM and _POSITION are siblings
+// of FILE, not its children.
 function obje(file: string, ...extra: GedNode[]): GedNode {
   return node(1, 'OBJE', undefined, [
     node(2, 'FORM', 'jpg'),
@@ -230,7 +230,8 @@ describe('photoNameOf', () => {
 
   test('keeps an mhcache photo at the part after its token', () => {
     expect(photoNameOf(photo('tok1'))).toBe('012/345/6789/abc_def.jpg');
-    // The next export's token differs; the photo's name doesn't.
+    // The token of the next export is different, but the name of the photo is
+    // the same.
     expect(photoNameOf(photo('tok2'))).toBe(photoNameOf(photo('tok1')));
   });
 
@@ -238,7 +239,7 @@ describe('photoNameOf', () => {
     const name = photoNameOf('https://x/photo.JPG');
     expect(name).toMatch(/^[0-9a-f]{16}\.jpg$/u);
     expect(photoNameOf('https://y/photo.JPG')).not.toBe(name);
-    // A tail that isn't plain path segments is hashed too.
+    // A tail that is not plain path segments also gets a hash.
     expect(
       photoNameOf('https://sites-cf.mhcache.com/e/1/t/a%20b/c.jpg')
     ).toMatch(/^[0-9a-f]{16}\.jpg$/u);
@@ -255,8 +256,8 @@ describe('convertMyHeritage', () => {
     await rm(stagingDir, { recursive: true, force: true });
   });
 
-  // Fetches a photo by writing its URL as its bytes, and keeps the URLs
-  // asked for; a URL with "dead" in it fails.
+  // Fetches a photo and writes its URL as its bytes. It keeps the requested
+  // URLs. A URL with "dead" in it fails.
   function fakeDownload() {
     const tried: string[] = [];
     async function download(url: string, dest: string) {
@@ -277,7 +278,7 @@ describe('convertMyHeritage', () => {
     const { tried, download } = fakeDownload();
     const result = await convertMyHeritage([root], { stagingDir, download });
 
-    // The cutout OBJE is stripped, so its URL is never downloaded.
+    // The cutout OBJE is removed, so its URL is never downloaded.
     expect(tried.sort()).toEqual(['https://x/dead.jpg', 'https://x/photo.jpg']);
     expect(result.stripped).toBe(1);
     expect(result).toMatchObject({ downloaded: 1 });
@@ -285,8 +286,9 @@ describe('convertMyHeritage', () => {
 
     const files = root.children.map((o) => findChild(o, 'FILE')!.value);
     expect(files).toContain(photoNameOf('https://x/photo.jpg'));
-    expect(files).toContain('https://x/dead.jpg'); // failure kept remote
-    // A failed download leaves nothing under its name.
+    // A failed download keeps its remote URL.
+    expect(files).toContain('https://x/dead.jpg');
+    // A failed download leaves no file under its name.
     const dead = Bun.file(join(stagingDir, photoNameOf('https://x/dead.jpg')));
     expect(await dead.exists()).toBe(false);
   });

@@ -1,17 +1,17 @@
-// Which lines of a GEDCOM an import stored, so the rest can be listed
-// (ADR-0013).
+// Records the lines of a GEDCOM that an import stored, so the import can list
+// the other lines (ADR-0013).
 
 import { findChild, findChildren } from '../gedcom/parser';
 import type { GedNode } from '../gedcom/parser';
 
-// A kind of line the import couldn't store, by its path from the record
-// (`INDI.BIRT.CAUS`), and how many there were.
+// A kind of line that the import could not store, by its path from the record
+// (`INDI.BIRT.CAUS`), with its count.
 export interface Unstored {
   path: string;
   count: number;
 }
 
-// Reads lines, remembering each one it reads.
+// Reads lines and records each line that it reads.
 export function lineReader() {
   const used = new Set<GedNode>();
   function take(node: GedNode, tag: string) {
@@ -37,12 +37,11 @@ export function lineReader() {
   };
 }
 
-// Records that say nothing about the tree: the header is written afresh on
-// export.
+// Records with no data about the tree. The export writes a new header.
 const SKIPPED_RECORDS = new Set(['HEAD', 'TRLR']);
 
-// Every standard line not in `used`, by path. Below a line that wasn't
-// stored, nothing more is counted.
+// Every standard line that is not in `used`, by path. The count stops below a
+// line that was not stored.
 function unstoredLines(roots: GedNode[], used: Set<GedNode>): Unstored[] {
   const counts = new Map<string, number>();
   function count(path: string) {
@@ -68,8 +67,8 @@ function unstoredLines(roots: GedNode[], used: Set<GedNode>): Unstored[] {
 
 export type LineReader = ReturnType<typeof lineReader>;
 
-// A line with no value and nothing under it but program-specific lines:
-// GEDCOM 7 has no such structure, and it says nothing.
+// True for a line with no value and only program-specific lines under it.
+// GEDCOM 7 has no such structure, and it has no data.
 export function isEmptyLine(node: GedNode): boolean {
   return (
     (node.value ?? '') === '' &&

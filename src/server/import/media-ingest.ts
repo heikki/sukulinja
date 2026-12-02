@@ -7,8 +7,9 @@ import type { GedNode } from '../gedcom/parser';
 import { isInside } from '../inside';
 import { runPool } from './pool';
 
-// Each worker reads a whole file into memory to hash it, so keep the in-flight
-// count well under the OS file-handle limit and bounded in memory.
+// Each worker reads a whole file into memory for its hash. So the number of
+// open files stays well below the file-handle limit of the system, and the
+// memory use has a limit.
 const DEFAULT_CONCURRENCY = 8;
 
 type SkipReason = 'absolute' | 'missing';
@@ -41,9 +42,9 @@ async function storeFile(
 
 const WIN_ABS_RE = /^[A-Za-z]:[\\/]/u;
 
-// The file these FILEs name under `sourceDir`, if there is one. A FILE that
-// climbs out of it names nothing: an uploaded GEDCOM mustn't copy files from
-// elsewhere on the disk into a dataset.
+// The file under `sourceDir` that these FILEs name, if it exists. A FILE that
+// goes out of `sourceDir` names nothing. An uploaded GEDCOM must not copy files
+// from other places on the disk into a dataset.
 async function existing(sourceDir: string, relpaths: string[]) {
   const inside = relpaths
     .flatMap(localPaths)
@@ -54,8 +55,8 @@ async function existing(sourceDir: string, relpaths: string[]) {
 }
 
 export async function ingest(input: IngestInput): Promise<IngestResult> {
-  // What the GEDCOM import (import/gedcom.ts) keeps, so every file copied
-  // gets a media row.
+  // The files that the GEDCOM import (import/gedcom.ts) keeps. So every copied
+  // file gets a media row.
   const refs = storedPaths(input.roots);
   const resolved = new Map<string, string>();
   const skipped: IngestSkipped[] = [];

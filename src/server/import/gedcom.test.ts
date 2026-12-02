@@ -4,9 +4,9 @@ import { openDb } from '../datasets/db';
 import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from './gedcom';
 
-// MyHeritage-shaped: a source record, a citation pointing at it whose TEXT
-// runs over CONC lines and raw lines without a level number, and an inline
-// citation with no source record.
+// A file in the MyHeritage form: a source record, and a citation that points to
+// it. The TEXT of the citation goes over CONC lines and raw lines without a
+// level number. There is also an inline citation with no source record.
 const GEDCOM = [
   '0 HEAD',
   '0 @S1@ SOUR',
@@ -53,7 +53,7 @@ test('imports source records and person citations as recorded', () => {
     {
       title: 'Suomalaiset rippi- ja lastenkirjat, 1657-1915',
       page: 'https://www.myheritage.fi/research/collection-10509/x?itemId=1',
-      // MyHeritage's 4 is GEDCOM's best, 3.
+      // The MyHeritage 4 is the best GEDCOM value, 3.
       quality: 3,
       text: [
         'Jane DoeKirja: ',
@@ -242,7 +242,8 @@ test('keeps the pictures of an OBJE record nothing points at, with no link', () 
     n: 0
   });
   expect(stats.media).toBe(2);
-  // A source's photo isn't linked to no one; its case is one of its own.
+  // A photo of a source has a link, so it is not a Photo with no link. It is a
+  // separate case.
   expect(stats.unstored).toEqual([
     { path: 'OBJE', count: 2 },
     { path: 'OBJE.FILE', count: 1 },
@@ -405,7 +406,7 @@ test('stores what other programs write: change dates, map, citations and media o
     longitude: 'E2.35',
     agency: 'Parish'
   });
-  // The shared note is stored once, pointed at from the name and the person.
+  // The shared note is stored one time. The name and the person point to it.
   expect(db.query('SELECT text FROM shared_notes').all()).toEqual([
     { text: 'A shared note' }
   ]);
@@ -429,7 +430,8 @@ test('stores what other programs write: change dates, map, citations and media o
     { scope_type: 'shared_note', text: null },
     { scope_type: 'name', text: null },
     { scope_type: 'note', text: null },
-    // A Fact's citation is its person's, and supports it (ADR-0022).
+    // The citation of a Fact belongs to its person and supports the Fact
+    // (ADR-0022).
     { scope_type: 'person', text: 'Baptised' }
   ]);
   expect(

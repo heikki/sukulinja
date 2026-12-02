@@ -1,24 +1,24 @@
-// Port of the MyHeritage GEDCOM converter (formerly the standalone fix.py).
+// The MyHeritage GEDCOM converter. It replaces the old standalone fix.py.
 //
-// A raw MyHeritage 5.5.1 export references every image as an `mhcache.com`
-// URL whose token changes with every export, carries MyHeritage-private
-// bloat, and marks face rectangles with a private `2 _POSITION x1 y1 x2 y2` tag that no
-// other app understands. This module transforms such an export in place so the
-// existing media-ingest + GEDCOM import pipeline can consume it:
+// A raw MyHeritage 5.5.1 export names every image with an `mhcache.com` URL.
+// The token of the URL changes with every export. The export also has much
+// private MyHeritage data. It marks face rectangles with a private `2 _POSITION
+// x1 y1 x2 y2` tag that no other app knows. This module changes such an export
+// in place, so the media ingest and the GEDCOM import can read it:
 //
-//   - turn the photos MyHeritage parks under its synthetic "Unassociated
-//     photos" person into OBJE records nothing points at: Photos linked to
-//     no one, not a person in the tree
-//   - gather every referenced image into a staging dir, copied from the
-//     dataset's earlier import where it's there, else downloaded, and rewrite
-//     the FILE value to the photo's name (failed downloads keep the remote URL
-//     so a re-run retries them)
-//   - drop face-cutout and profile-photo OBJE blocks (each person keeps the
-//     parent photo with their face rectangle, converted to CROP below)
-//   - strip MyHeritage-private metadata and prune the empty leaves it leaves
-//   - move each OBJE's FORM under its FILE as a MIME type, and convert
-//     `_POSITION x1 y1 x2 y2` to a standard `CROP { TOP, LEFT, WIDTH, HEIGHT }`
-//   - cite a baptism index entry by its bare number, whoever's citation it is
+// - It changes the photos under the made-up "Unassociated photos" person into
+//   OBJE records with no pointer to them. These are Photos with no link, not a
+//   person in the tree.
+// - It gathers every image into a staging folder. It copies an image from the
+//   earlier import of the dataset when it exists there, else it downloads it.
+//   It changes the FILE value to the name of the photo. A failed download keeps
+//   the remote URL, so the next run tries it again.
+// - It drops the OBJE blocks of face cutouts and profile photos. Each person
+//   keeps the parent photo with their face rectangle, which becomes a CROP.
+// - It removes the private MyHeritage data and the empty leaves after it.
+// - It moves the FORM of each OBJE under its FILE as a MIME type. It changes
+//   `_POSITION x1 y1 x2 y2` to a standard `CROP { TOP, LEFT, WIDTH, HEIGHT }`.
+// - It cites a baptism index entry by its bare number, for every citation.
 
 import { createHash } from 'node:crypto';
 import { mkdir, rename, rm } from 'node:fs/promises';
@@ -33,15 +33,16 @@ import { runPool } from './pool';
 
 const REFERER = 'https://www.myheritage.com/';
 const UA = 'Mozilla/5.0';
-// Per-attempt wall-clock deadline. mhcache.com rate-limits bursts by accepting
-// the connection, sending headers, then stalling the body — so this must be a
-// hard timeout the worker honours even if the body read ignores an abort.
+// The time limit of one attempt. mhcache.com limits bursts in this way: it
+// accepts the connection and sends headers, then stops the body. So the worker
+// must have a hard timeout, even when the body read ignores an abort.
 const TIMEOUT_MS = 20_000;
 const RETRIES = 1;
 const DEFAULT_CONCURRENCY = 4;
 
-// Keyed `<level>\t<tag>` — the same tag means different things at different
-// depths, so drops are level-specific (mirrors fix.py's (level, tag) keys).
+// The key is `<level>\t<tag>`, because the same tag has different meanings at
+// different levels. So each drop is for one level, as the (level, tag) keys of
+// fix.py were.
 const DROP_TAGS = new Set([
   '1\t_UPD',
   '1\t_TYPE',
@@ -52,23 +53,25 @@ const DROP_TAGS = new Set([
   '2\t_PLACE',
   '2\t_DATE',
   '2\tEMAIL',
-  // Only meaningful while their sibling cutout OBJE still exists, and the
-  // cutouts are stripped.
+  // These have a meaning only while their sibling cutout OBJE exists, and the
+  // converter removes the cutouts.
   '2\t_PRIM_CUTOUT',
   '2\t_PARENTPHOTO',
   '2\t_PHOTO_RIN'
 ]);
 
-// The fixed ID of the "Unassociated photos" person: a bucket for photos nobody
-// is tagged in, not someone in the tree.
+// The fixed ID of the "Unassociated photos" person. It holds the photos with no
+// Tag, and it is not a person in the tree.
 const UNASSOCIATED_PHOTOS_XREF = '@I88888888@';
 
-// The transforms below recurse through children arrays and reassign each loop
-// variable's `.children` (loop vars, not function parameters, so eslint's
-// no-param-reassign stays satisfied) while still mutating the caller's tree.
+// The transforms below go through the children arrays recursively. They set the
+// `.children` of each loop variable, not of a function parameter. So the eslint
+// rule no-param-reassign accepts them, and they still change the tree of the
+// caller.
 
-// A face cut from a photo: MyHeritage's own cutout, or a profile photo
-// someone cropped and uploaded by hand, which says nothing of where from.
+// True for a face from a photo: a MyHeritage cutout, or a profile photo that a
+// person cropped and uploaded by hand. A profile photo does not tell its
+// origin.
 function isCutout(obje: GedNode): boolean {
   return obje.children.some(
     (c) =>
@@ -84,9 +87,9 @@ function shiftLevels(node: GedNode, by: number): GedNode {
   };
 }
 
-// The "Unassociated photos" person goes, and each of its OBJEs becomes a
-// record of its own, which nothing points at. Run once its MyHeritage-private
-// tags are dropped: they're keyed by the level they have under a person.
+// Removes the "Unassociated photos" person. Each of its OBJEs becomes a
+// separate record with no pointer to it. Run this after the drop of the private
+// MyHeritage tags, because their keys use their level under a person.
 export function unparkUnassociatedPhotos(roots: GedNode[]) {
   const i = roots.findIndex(
     (r) => r.tag === 'INDI' && r.xref === UNASSOCIATED_PHOTOS_XREF
@@ -143,7 +146,7 @@ export function dropTags(roots: GedNode[], dropSet: Set<string>) {
   return dropped;
 }
 
-// Bottom-up: drop children with no value and no surviving children.
+// Drops children with no value and no remaining children, from the bottom up.
 export function pruneEmptyLeaves(roots: GedNode[]) {
   let pruned = 0;
   function visit(children: GedNode[]): GedNode[] {
@@ -211,12 +214,12 @@ export function transformObjes(roots: GedNode[]): void {
   for (const r of roots) walk(r);
 }
 
-// MyHeritage's baptism index numbers each entry, and gives each person it
-// names their own address for it: the number with "-" for the child, "-F"
-// or "-M" for a parent, sometimes with the site (`s`) and the person in the
-// tree (`indId`) it was saved from. Older exports give everyone the bare
-// number, which opens the same entry. Cited by the bare number alone, every
-// Citation of the entry is of one reference, so a Conversion on one is on all.
+// The MyHeritage baptism index gives a number to each entry. Each person in the
+// entry gets their own address: the number with "-" for the child, or "-F" or
+// "-M" for a parent. Sometimes the address also has the site (`s`) and the
+// person in the tree (`indId`). Older exports give everyone the bare number,
+// which opens the same entry. With the bare number, every Citation of the entry
+// is of one reference. So a Conversion on one is on all.
 function entryPage(page: string) {
   if (collectionOf(page) !== BAPTISM_COLLECTION || !URL.canParse(page)) {
     return page;
@@ -259,11 +262,11 @@ export function collectFileUrls(roots: GedNode[]) {
   return out;
 }
 
-// A photo's name: what its FILE is rewritten to, which the media row keeps
-// as its original path. An
-// mhcache.com URL is `/e/1/<token>/<tail>`: the token changes with every
-// export, the tail stays and names the photo. Any other URL, or a tail that
-// isn't plain path segments, is named by a hash of the whole URL.
+// The name of a photo. The converter writes it into its FILE, and the media row
+// keeps it as its original path. An mhcache.com URL is `/e/1/<token>/<tail>`.
+// The token changes with every export, but the tail stays and names the photo.
+// Any other URL, or a tail that is not plain path segments, gets a hash of the
+// whole URL as its name.
 const SAFE_SEGMENT = /^[A-Za-z0-9._-]+$/u;
 
 export function photoNameOf(url: string) {
@@ -280,16 +283,16 @@ export function photoNameOf(url: string) {
   return `${hash}${extname(pathname).toLowerCase()}`;
 }
 
-// Fetches `url` into `dest`, and says 'ok' or why not.
+// Fetches `url` into `dest`. The result is 'ok' or the reason for a failure.
 export type Downloader = (url: string, dest: string) => Promise<string>;
 
-// Settle `task`, but give up after `ms` and throw instead. This is the part
-// that actually frees a stuck pool worker: `AbortController` alone isn't enough
-// because a stalled response-body read doesn't reliably observe the abort, so we
-// stop waiting on the promise regardless of whether the read ever unblocks.
+// Waits for `task`, but stops after `ms` and throws. This frees a stuck pool
+// worker. `AbortController` alone is not sufficient, because a stuck body read
+// does not always see the abort. So the function stops the wait on the promise,
+// whether the read continues or not.
 async function withTimeout<T>(task: Promise<T>, ms: number): Promise<T> {
-  // Either side that loses the race keeps running; swallow its eventual
-  // settlement so a late rejection isn't reported as an unhandled rejection.
+  // The side that loses the race keeps running. This catch stops a late
+  // rejection from becoming an unhandled rejection.
   task.catch(() => undefined);
   const ac = new AbortController();
   const timeout = (async (): Promise<never> => {
@@ -300,7 +303,8 @@ async function withTimeout<T>(task: Promise<T>, ms: number): Promise<T> {
   try {
     return await Promise.race([task, timeout]);
   } finally {
-    ac.abort(); // cancels the pending delay when the task wins
+    // Cancels the pending delay when the task wins.
+    ac.abort();
   }
 }
 
@@ -322,8 +326,8 @@ async function downloadDefault(url: string, dest: string): Promise<string> {
   let last = 'fail';
   /* eslint-disable no-await-in-loop -- retries are inherently sequential; each attempt must finish before the next */
   for (let attempt = 0; attempt <= RETRIES; attempt += 1) {
-    // Signal the abort as a courtesy (frees the socket when honoured); the
-    // withTimeout race is what guarantees the worker moves on either way.
+    // The abort frees the socket when the read honours it. The withTimeout race
+    // makes sure that the worker continues in all cases.
     const controller = new AbortController();
     try {
       const status = await withTimeout(
@@ -347,8 +351,9 @@ function rewriteLocalPaths(
   succeeded: Set<string>,
   names: Map<string, string>
 ): void {
-  // Iterate children (loop variables, not the recursion parameter) so the
-  // value rewrite doesn't trip no-param-reassign. FILE nodes are never roots.
+  // Goes through the children as loop variables, not as the recursion
+  // parameter. So the value change does not break no-param-reassign. FILE nodes
+  // are never roots.
   function visit(children: GedNode[]): void {
     for (const c of children) {
       if (c.tag === 'FILE' && c.value !== undefined && succeeded.has(c.value)) {
@@ -361,12 +366,12 @@ function rewriteLocalPaths(
 }
 
 function noop(): void {
-  /* default logger: discard messages */
+  // The default logger drops the messages.
 }
 
 interface MyHeritageOptions {
-  // Where the photos are gathered, each at its name (see photoNameOf). Pass
-  // it as the ingest sourceDir so the rewritten FILE values resolve.
+  // The folder of the gathered photos, each at its name (see photoNameOf). Give
+  // it to the ingest as sourceDir, so the changed FILE values resolve.
   stagingDir: string;
   concurrency?: number;
   download?: Downloader;
@@ -378,12 +383,12 @@ interface MyHeritageResult {
   dropped: number;
   pruned: number;
   urls: number;
-  // Photos downloaded.
+  // The number of downloaded photos.
   downloaded: number;
   failed: string[];
 }
 
-// Detect a raw MyHeritage export so callers can branch without a flag.
+// True for a raw MyHeritage export. So callers can branch without a flag.
 export function isMyHeritageExport(roots: GedNode[]): boolean {
   const head = roots.find((r) => r.tag === 'HEAD');
   if (head === undefined) return false;
@@ -392,8 +397,8 @@ export function isMyHeritageExport(roots: GedNode[]): boolean {
   return collectFileUrls(roots).some((u) => u.includes('mhcache.com'));
 }
 
-// Downloads one photo: written under `.part`, and renamed into place only
-// once whole, so a failed or stalled download never leaves a file that
+// Downloads one photo. The function writes it under `.part` and renames it only
+// when it is whole. So a failed or stuck download never leaves a file that
 // looks like the photo.
 async function fetchInto(download: Downloader, url: string, dest: string) {
   await mkdir(dirname(dest), { recursive: true });
@@ -407,8 +412,8 @@ async function fetchInto(download: Downloader, url: string, dest: string) {
   }
 }
 
-// Each photo into the staging dir, by one fetch however many URLs name
-// it. Says which URLs it has, and which failed.
+// Puts each photo into the staging folder with one fetch, for any number of
+// URLs that name it. The result tells the received URLs and the failed URLs.
 async function gatherPhotos(
   names: Map<string, string>,
   options: MyHeritageOptions
@@ -446,7 +451,7 @@ async function gatherPhotos(
   return { succeeded, failed, downloaded };
 }
 
-// MyHeritage's id for a person or family is GEDCOM 7's UID, kept as written.
+// The MyHeritage id of a person or family becomes the GEDCOM 7 UID, as written.
 export function standardUids(roots: GedNode[]) {
   for (const root of roots) {
     for (const child of root.children) {

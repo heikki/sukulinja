@@ -1,6 +1,6 @@
-// A GEDCOM's media in the database: each linked to what holds it (a
-// person, a family, an event or a citation), and the Photos linked to no
-// one kept on their own. A person's CROP makes their link their Tag
+// Imports the media of a GEDCOM into the database. Each media file gets a link
+// to its holder: a person, a family, an event or a citation. The Photos with no
+// link are kept alone. The CROP of a person makes their link their Tag
 // (ADR-0020, ADR-0038).
 
 import { mediaRefsOf, objectsOf } from '../gedcom/media-refs';
@@ -17,9 +17,9 @@ export type MediaResolver = (originalRelpath: string) => string | null;
 
 type MediaScope = Scope | 'fact' | 'citation';
 
-// The media one line holds, the one marked primary first: GEDCOM 7 takes
-// the first as the preferred one. Its OBJEs are numbered in that order too,
-// as an export writes them.
+// The media of one line, with the primary one first. GEDCOM 7 takes the first
+// as the preferred one. The OBJEs also get numbers in that order, as an export
+// writes them.
 function primaryFirst(refs: MediaRef[]) {
   const ordered = [
     ...refs.filter((r) => r.primary),
@@ -35,7 +35,7 @@ function primaryFirst(refs: MediaRef[]) {
 interface MediaLinker {
   sql: ImportStatements;
   lines: LineReader;
-  // Called for each media row and each link written.
+  // Gets a call for each written media row and link.
   count: (kind: 'media' | 'mediaLinks') => void;
   resolve: MediaResolver;
   records: ObjectRecords;
@@ -95,11 +95,11 @@ export function mediaLinker({
     return Number(res.lastInsertRowid);
   }
 
-  // A media row for the stored file, which files with the same content
-  // share, and a link to it from what holds it. A person's Box makes the
-  // link their Tag (ADR-0020), the first in the Photo only, as a person is
-  // tagged once in it. Null when the file couldn't be stored, which the
-  // media ingest reports.
+  // Writes a media row for the stored file and a link to it from its holder.
+  // Files with the same content share the row. The Box of a person makes the
+  // link their Tag (ADR-0020). Only the first Box in the Photo counts, because
+  // a person has one Tag in a Photo. The result is null when the store of the
+  // file failed. The media ingest reports that failure.
   function importMediaLink(
     ref: MediaRef & { objectOrder: number },
     { scope, scopeId }: { scope: MediaScope; scopeId: number }
@@ -128,7 +128,7 @@ export function mediaLinker({
     for (const side of ['TOP', 'LEFT', 'HEIGHT', 'WIDTH']) take(crop, side);
   }
 
-  // The lines mediaRefsOf reads.
+  // Marks the lines that mediaRefsOf reads.
   function markMediaLines(link: GedNode, files: GedNode) {
     use(link);
     use(files);
@@ -141,9 +141,9 @@ export function mediaLinker({
     }
   }
 
-  // An OBJE record's notes are kept once, with the first link to it.
+  // The notes of an OBJE record are kept one time, with the first link to it.
   const noted = new Set<GedNode>();
-  // A person is tagged once in a Photo, by "<media>:<person>".
+  // A person has one Tag in a Photo, by "<media>:<person>".
   const tags = new Set<string>();
 
   function takeTag(mediaId: number, personId: number) {
@@ -153,7 +153,7 @@ export function mediaLinker({
     return true;
   }
 
-  // An OBJE's notes go with the first of its files that was stored.
+  // The notes of an OBJE go with its first stored file.
   function importMediaLinks(
     holder: GedNode,
     scope: MediaScope,
@@ -176,8 +176,8 @@ export function mediaLinker({
     });
   }
 
-  // A media row for each stored file of a Photo linked to no one, and no
-  // link. Its record's other lines, a TITL or NOTE, have nowhere to go.
+  // Writes a media row with no link for each stored file of a Photo with no
+  // link. The other lines of its record, a TITL or NOTE, have no place to go.
   function importUnlinkedPhotos(photos: UnlinkedPhoto[]) {
     for (const { record, files } of photos) {
       use(record);

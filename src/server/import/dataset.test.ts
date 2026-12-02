@@ -17,13 +17,13 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// A photo as MyHeritage links it: the token changes with every export.
+// A photo link as MyHeritage writes it. The token changes with every export.
 function photo(token: string, name: string) {
   return `https://sites-cf.mhcache.com/e/1/${token}/1/2/3/${name}.jpg`;
 }
 
-// A MyHeritage export: a photo with its face marked, an OBJE with two
-// FILEs, and a family's photo.
+// A MyHeritage export: a photo with a marked face, an OBJE with two FILEs, and
+// a photo of a family.
 function gedcom(token = 'tok1') {
   return [
     '0 HEAD',
@@ -48,8 +48,8 @@ function gedcom(token = 'tok1') {
   ].join('\n');
 }
 
-// Each photo's bytes are its name, so no two share a stored file; the URLs
-// fetched are kept.
+// The bytes of each photo are its name, so no two photos share a stored file.
+// The test keeps the fetched URLs.
 let fetched: string[] = [];
 async function fakeDownload(url: string, dest: string) {
   fetched.push(url);
@@ -184,8 +184,8 @@ test('a download that throws fails the import and leaves nothing behind', async 
   expect(await readdir(root)).toEqual([]);
 });
 
-// A GEDZIP of a person with a photo, a photo whose name has a space, and a
-// FILE whose entry would land outside the folder it's unpacked into.
+// A GEDZIP with a person with a photo, a photo with a space in its name, and a
+// FILE with an entry that would go outside the unpack folder.
 function gedzip(entries: Record<string, string> = {}) {
   const text = [
     '0 HEAD',

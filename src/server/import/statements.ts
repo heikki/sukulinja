@@ -1,17 +1,18 @@
-// The statements an import writes a dataset's database with.
+// The statements that an import uses to write the database of a dataset.
 
 import type { Database } from 'bun:sqlite';
 
-// What a Fact, a Citation or a Media link of a GEDCOM record belongs to.
+// The owner of a Fact, a Citation or a Media link of a GEDCOM record.
 export type Scope = 'person' | 'family';
 
 type Value = string | number | null;
 
-// A row's values as an insert binds them: one for each column, by its name.
+// The values of a row as an insert binds them: one for each column, by its
+// name.
 type Bindings<C extends string> = { [K in C as `$${K}`]: Value };
 
-// An insert naming each column once: its value is bound by the column's
-// name, so a column left out or misspelt doesn't typecheck.
+// An insert that names each column one time. The name of the column binds its
+// value. So a missing or misspelt column fails the typecheck.
 function insertInto<const C extends readonly string[]>(
   db: Database,
   table: string,

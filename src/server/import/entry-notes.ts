@@ -1,8 +1,8 @@
-// Reading back what an Entry says from the NOTEs the export wrote on each
-// of its citations (gedcom/entry-notes.ts, ADR-0033). The NOTEs read are
-// taken off the citation, so its own notes are read without them; once
-// the citations are gathered into Entries, each Entry gets what its
-// citations said.
+// Reads the fields of an Entry back from the NOTEs that the export wrote on
+// each of its citations (gedcom/entry-notes.ts, ADR-0033). The module removes
+// the read NOTEs from the citation, so its own notes do not include them. After
+// the import gathers the citations into Entries, each Entry gets the fields of
+// its citations.
 
 import { NO_FIELDS } from '@/common/entry-events';
 import type { EntryFields } from '@/common/entry-events';
@@ -13,12 +13,12 @@ import type { GedNode } from '../gedcom/parser';
 import type { LineReader } from './unstored';
 
 export function entryNotesReader({ use }: LineReader) {
-  // What each citation said, by its id.
+  // The Entry fields of each citation, by its id.
   const said = new Map<number, EntryFields>();
 
   return {
-    // What the citation's NOTEs say of its Entry, taken off it; null for
-    // nothing.
+    // Reads the Entry fields from the NOTEs of the citation and removes them.
+    // The result is null when there are none.
     read(sour: GedNode): EntryFields | null {
       const fields: EntryFields = { ...NO_FIELDS };
       let any = false;
@@ -33,12 +33,11 @@ export function entryNotesReader({ use }: LineReader) {
       return any ? fields : null;
     },
 
-    // The citation stored as `citationId` said these.
+    // Keeps the fields of the citation stored as `citationId`.
     keep(citationId: number, fields: EntryFields | null) {
       if (fields !== null) said.set(citationId, fields);
     },
 
-    // What each citation said, by its id.
     said: () => said
   };
 }

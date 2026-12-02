@@ -1,6 +1,6 @@
-// Reading a citation's Annotation back from a GEDZIP the export wrote
-// (gedcom/astia-links.ts). The lines it reads are taken off the citation, so its
-// notes and media are read without them.
+// Reads the Annotation of a citation back from a GEDZIP of the export
+// (gedcom/astia-links.ts). The module removes the read lines from the citation,
+// so its notes and media do not include them.
 
 import type { Annotation, CitationLink } from '../citations';
 import { astiaImageOf, noFileLinkOf, UNCHECKED } from '../gedcom/astia-links';
@@ -55,8 +55,8 @@ export function annotationReader(roots: GedNode[], lines: LineReader) {
     return { left: left!, top: top!, width: width!, height: height! };
   }
 
-  // The Annotation the citation's lines give, with those lines taken off
-  // it.
+  // The Annotation from the lines of the citation. The function removes those
+  // lines from the citation.
   return function readAnnotation(sour: GedNode): Annotation {
     const taken = new Set<GedNode>();
     const object = findChildren(sour, 'OBJE').find((o) =>

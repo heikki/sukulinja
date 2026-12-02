@@ -1,5 +1,6 @@
-// A person's or family's events and attributes, each a fact row with its
-// place and address; and the addresses of repositories and submitters.
+// Imports the events and attributes of a person or family, each as a fact row
+// with its place and address. It also imports the addresses of repositories and
+// submitters.
 
 import type { GedNode } from '../gedcom/parser';
 import { EVENTS } from '../gedcom/tags';
@@ -17,7 +18,7 @@ type Importer<O extends string> = (
 interface FactImporter {
   sql: ImportStatements;
   lines: LineReader;
-  // Called for each fact written.
+  // Gets a call for each written fact.
   count: () => void;
   importNotes: Importer<'fact' | 'place'>;
   importCitations: Importer<'fact'>;
@@ -34,7 +35,7 @@ export function factImporter({
 }: FactImporter) {
   const { take, takeValue } = lines;
 
-  // An ADDR's lines, by the address columns they're kept in.
+  // The lines of an ADDR, by their address columns.
   function addressParts(addr: GedNode) {
     return {
       $line1: takeValue(addr, 'ADR1'),
@@ -62,7 +63,7 @@ export function factImporter({
     });
   }
 
-  // An event's PLAC: its name, where it is on the map, and its notes.
+  // The PLAC of an event: its name, its map position, and its notes.
   function readPlace(node: GedNode) {
     const plac = take(node, 'PLAC');
     const map = plac === undefined ? undefined : take(plac, 'MAP');
@@ -74,8 +75,8 @@ export function factImporter({
     };
   }
 
-  // An event's ADDR, its parts kept and its lines joined for showing.
-  // MyHeritage records residences this way rather than with PLAC.
+  // The ADDR of an event. The function keeps its parts and joins its lines for
+  // display. MyHeritage records residences this way, not with PLAC.
   function readAddress(node: GedNode) {
     const addr = take(node, 'ADDR');
     if (addr === undefined) return null;
@@ -87,8 +88,8 @@ export function factImporter({
     return { text, parts, shown: lines.length === 0 ? null : lines.join(', ') };
   }
 
-  // An event with nothing more to say is GEDCOM 7's `BIRT Y`: it happened.
-  // An empty attribute says nothing and isn't kept.
+  // An event with no other data is the GEDCOM 7 `BIRT Y`: the event happened.
+  // An empty attribute has no data, so the import does not keep it.
   function importFacts(
     root: GedNode,
     scope: Scope,

@@ -43,9 +43,10 @@ export interface ImportStats {
   sources: number;
   citations: number;
   notes: number;
-  // People and families the file gave no UID, who were given a new one.
+  // The people and families with no UID in the file, which got a new UID.
   newUids: number;
-  // Standard lines left out; program-specific `_` lines aren't counted.
+  // The standard lines that the import left out. The count does not include
+  // program-specific `_` lines.
   unstored: Unstored[];
 }
 
@@ -103,12 +104,12 @@ export function importGedcom(
     unstored: []
   };
 
-  // Each line stored, so that what's left can be listed.
+  // Records each stored line, so the import can list the other lines.
   const lines = lineReader();
   const { take, takeAll, takeValue } = lines;
 
-  // An enumeration line's value: its PHRASE where GEDCOM 7 gives one for
-  // what the enumeration can't name.
+  // The value of an enumeration line. It is the PHRASE when GEDCOM 7 gives one
+  // for a value that the enumeration does not have.
   function enumValue(node: GedNode | undefined) {
     if (node === undefined) return null;
     return takeValue(node, 'PHRASE') ?? node.value ?? null;
@@ -141,19 +142,18 @@ export function importGedcom(
   const factSours = factCitations(db, lines.use);
   const readAnnotation = annotationReader(roots, lines);
   const entryNotes = entryNotesReader(lines);
-  // The book page each citation's PAGE text named (ADR-0039), by its id.
+  // The book page from the PAGE text of each citation (ADR-0039), by its id.
   const bookPages = new Map<number, number>();
 
-  // A record's UID, or a new one: only a UID says reliably who is who from
-  // one file to the next (ADR-0013).
+  // The UID of a record, or a new UID. Only a UID reliably identifies a person
+  // from one file to the next (ADR-0013).
   function uidOf(root: GedNode) {
     const uid = takeValue(root, 'UID');
     if (uid === null) stats.newUids += 1;
     return uid ?? crypto.randomUUID();
   }
 
-  // When a record was last changed, as the file says, by the columns it's
-  // kept in.
+  // The time of the last change of a record from the file, by its columns.
   function changeOf(root: GedNode) {
     const chan = take(root, 'CHAN');
     const date = chan === undefined ? undefined : take(chan, 'DATE');
@@ -176,8 +176,8 @@ export function importGedcom(
     }
   }
 
-  // The records others point at come first, so a pointer always finds its
-  // target: people, families, sources, repositories and shared notes.
+  // The records that others point to come first, so a pointer always finds its
+  // target. These are people, families, sources, repositories and shared notes.
   function createRecord(root: GedNode): void {
     if (!hasXref(root)) return;
     if (root.tag === 'INDI') {
@@ -293,8 +293,8 @@ export function importGedcom(
     importNotes(root, 'source', sourceId);
   }
 
-  // Notes, written out or pointing at a shared note, each with its own
-  // citations when it's written out.
+  // Imports notes, written out or as a pointer to a shared note. A written-out
+  // note gets its own citations.
   function importNotes(node: GedNode, owner: NoteOwner, ownerId: number) {
     let order = 0;
     const notes = node.children.filter(
@@ -351,7 +351,7 @@ export function importGedcom(
     stats.names += 1;
   }
 
-  // GEDCOM 7 requires an association's ROLE; a bare OTHER says nothing.
+  // GEDCOM 7 requires the ROLE of an association. A bare OTHER has no data.
   function relationOf(role: GedNode | undefined) {
     const value = enumValue(role);
     return value === 'OTHER' ? null : value;
@@ -380,11 +380,11 @@ export function importGedcom(
     }
     importFacts(root, 'person', personId, PERSON_FACT_TAGS);
 
-    // A person's families are read from the FAM records' HUSB, WIFE and
-    // CHIL, so these pointers back say nothing more.
+    // The import reads the families of a person from the HUSB, WIFE and CHIL of
+    // the FAM records. So these back pointers have no more data.
     takeAll(root, 'FAMC');
     takeAll(root, 'FAMS');
-    // RIN repeats the record's xref.
+    // RIN repeats the xref of the record.
     takeAll(root, 'RIN');
 
     importAssociations(root, personId);
@@ -428,9 +428,9 @@ export function importGedcom(
     importMediaLinks(root, 'family', familyId);
   }
 
-  // A citation either points to a source record (`SOUR @S1@`) or describes
-  // its source inline (`SOUR <text>`); the inline text stands in for DATA/TEXT
-  // when there is none.
+  // A citation points to a source record (`SOUR @S1@`), or it describes its
+  // source inline (`SOUR <text>`). When there is no DATA/TEXT, the inline text
+  // replaces it.
   function readCitation(sour: GedNode) {
     const pointer = isPointer(sour.value);
     const data = take(sour, 'DATA');
@@ -446,7 +446,7 @@ export function importGedcom(
     };
   }
 
-  // One citation stored on its holder: its id.
+  // Stores one citation on its holder and gives its id.
   function importCitation(
     sour: GedNode,
     scope: CitationScope,
@@ -456,7 +456,7 @@ export function importGedcom(
     const annotation = readAnnotation(sour);
     const said = entryNotes.read(sour);
     const c = readCitation(sour);
-    // A Citation of an Image's PAGE text gives back its page (ADR-0019).
+    // The PAGE text of a Citation of an Image gives back its page (ADR-0019).
     const page = pageOf(c.page, annotation.link);
     const citationId = citationRows.insert(
       { scopeType: scope, scopeId, sortOrder, ...c, page },
@@ -471,8 +471,8 @@ export function importGedcom(
     return citationId;
   }
 
-  // A Fact's citations wait for every record, to become support of its
-  // owner's (ADR-0022).
+  // The citations of a Fact wait for every record. Then they become support by
+  // the citations of its owner (ADR-0022).
   function importCitations(
     holder: GedNode,
     scope: CitationScope,
@@ -498,12 +498,12 @@ export function importGedcom(
     factSours.fold((sour, owner, sortOrder) =>
       importCitation(sour, owner.scope, owner.id, sortOrder)
     );
-    // The app's Citations of one entry, alike, cite one Entry (ADR-0026).
+    // The Citations of the app for one entry cite one Entry (ADR-0026).
     gatherEntries(db);
     putEntryFields(db, entryNotes.said());
-    // After the fields, which say no page: the PAGE gives it.
+    // This comes after the fields, which have no page. The PAGE gives the page.
     putBookPages(db, bookPages);
-    // An Entry's Citation supports only its owner's Facts (ADR-0037).
+    // A Citation of an Entry supports only the Facts of its owner (ADR-0037).
     dropUnownedSupport(db);
   });
 
