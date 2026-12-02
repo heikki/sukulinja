@@ -1,9 +1,9 @@
-// Its name is its route: POST /d/<slug>/api/<name> on a dataset, or POST
-// /api/<name> for all datasets (app.ts). `read` reads the request. The type of
-// the answer goes with the operation. The HTTP adapters of the client
-// (client/dataset-api) ask with it. The server (server/operations.ts) answers
-// with it. Every request is a JSON object. An operation with no input sends
-// `{}`.
+// An operation, defined one time for the client and the server. Its name is its
+// route: POST /d/<slug>/api/<name> on a dataset, or POST /api/<name> for all
+// datasets (app.ts). `read` reads the request. The type of the answer goes with
+// the operation. The HTTP adapters of the client (client/dataset-api) ask with
+// it. The server (server/operations.ts) answers with it. Every request is a
+// JSON object. An operation with no input sends `{}`.
 
 // Any other value gives null, and the server then answers 400 with `expects`.
 type Reader<In> = (body: Record<string, unknown>) => In | null;

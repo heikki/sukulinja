@@ -213,7 +213,8 @@ export function createFacts(
       }));
     },
 
-    // The result is null when the person does not exist.
+    // Adds the Fact to the person, or to one of their families, and gives its
+    // id. The result is null when the person does not exist.
     add(personId: number, fact: NewFact): FactAnswer {
       if (personExists.get(personId) === null) return null;
       const refused = refusal(personId, fact);
@@ -251,6 +252,7 @@ export function createFacts(
       })();
     },
 
+    // Changes the fields of the Fact: its date, place, address, value and type.
     // The result is null when the Fact is not of the person or their family.
     edit(personId: number, factId: number, fields: FactFields): FactAnswer {
       const f = factOf.get(factId, personId);

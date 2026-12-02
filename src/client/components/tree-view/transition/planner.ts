@@ -23,7 +23,8 @@ import type { Box, DrawnLine, EmitOutput, LineKind, Point } from '../emit';
 // Generation is a change of levels (the same Root, with a match by unique key).
 export type RelayoutKind = 'root' | 'generation';
 
-// It returns null before the viewport can map it.
+// Maps a chart-local point to a screen pixel under the *current* viewport (pan,
+// extents and scale). It returns null before the viewport can map it.
 export type ToScreen = (p: Point) => Point | null;
 
 interface CardSize {

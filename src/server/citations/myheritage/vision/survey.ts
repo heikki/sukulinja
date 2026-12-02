@@ -52,7 +52,8 @@ interface PageReading {
 interface Survey {
   readings: PageReading[];
   reads: number;
-  // It is false when the survey used all its reads first, or read nothing.
+  // True when every two neighbouring readings agree. It is false when the
+  // survey used all its reads first, or read nothing.
   settled: boolean;
 }
 

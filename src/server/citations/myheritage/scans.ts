@@ -1,3 +1,4 @@
+// Resolves the Astia Links of the MyHeritage Church-book references on demand.
 // It also saves each location of a reference: a Conversion, a Match or a
 // Discard. First you open it for a data folder, whose Page pins and Record
 // ranges all datasets share. Then you open it for a dataset, whose citations

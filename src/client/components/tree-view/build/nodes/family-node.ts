@@ -41,7 +41,8 @@ export interface ChildAnchor {
   kind: 'tie-midpoint' | 'box-bottom';
 }
 
-// It returns null when the slot is empty or its PersonNode is upstream.
+// Returns the owned PersonNode, after it sets its offset. It returns null when
+// the slot is empty or its PersonNode is upstream.
 function placeOwned(slot: PersonSlot | null, y: number) {
   if (slot === null) return null;
   const { node, localX } = slot;

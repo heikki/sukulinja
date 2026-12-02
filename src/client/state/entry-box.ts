@@ -24,7 +24,8 @@ export interface EntryBox {
   deletes: Readable<boolean>;
   // It is empty when the source cites no Entry.
   people: Readable<VolumeCitation[]>;
-  // It throws ApiError for a refusal.
+  // Deletes the Citation from the app with all Citations of its Entry. It
+  // throws ApiError for a refusal.
   deleteMade: (citation: CitationRow) => Promise<void>;
 }
 

@@ -27,7 +27,7 @@ interface FlingHandlers {
   onTick: (dx: number, dy: number) => void;
   // The result is the actual move.
   coast: (dx: number, dy: number) => Point;
-  // A cancel does not call it.
+  // Gets a call when both axes are at rest. A cancel does not call it.
   onEnd: () => void;
 }
 

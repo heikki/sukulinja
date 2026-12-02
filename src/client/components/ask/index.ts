@@ -46,8 +46,8 @@ class AskElement extends LitElement {
         left: 0;
       }
 
-      /* The dialog         puts it in the centre and gives it only the width it
-         needs. */
+      /* The same card that a modal uses (dialog-styles.ts). The dialog
+         puts it in the centre and gives it only the width it needs. */
       dialog.dialog {
         width: max-content;
         max-width: min(22rem, calc(100vw - 2rem));

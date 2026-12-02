@@ -1,6 +1,6 @@
-// It unpacks a GEDZIP and parses the GEDCOM. It changes a MyHeritage export and
-// downloads its remote media. Then it ingests the media and writes the SQLite
-// database of the new dataset.
+// The import pipeline that the registry runs. It unpacks a GEDZIP and parses
+// the GEDCOM. It changes a MyHeritage export and downloads its remote media.
+// Then it ingests the media and writes the SQLite database of the new dataset.
 
 import type { Database } from 'bun:sqlite';
 import { rm } from 'node:fs/promises';

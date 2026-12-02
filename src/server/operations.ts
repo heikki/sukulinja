@@ -99,6 +99,7 @@ async function answerOf(op: AnyOperation, out: unknown) {
     : Response.json(value);
 }
 
+// Answers the operation of the table that a request names, with its handler.
 // The result is null for a path that names no operation. The type makes sure
 // that every operation has a handler. `path` is the part of the request path
 // after the base.

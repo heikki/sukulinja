@@ -96,8 +96,9 @@ export const APP_OPERATIONS = {
     '{ volumeId }',
     volumeOf
   ),
-  // It also stops the download. The app gets no other Image until a person
-  // brings the Volume back.
+  // Removes from the disk every Image of the Volume that no Citation of a
+  // dataset links to. It also stops the download. The app gets no other Image
+  // until a person brings the Volume back.
   offload: answers<{ volumeId: string }, undefined>(
     'Offloading',
     '{ volumeId }',

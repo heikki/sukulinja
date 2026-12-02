@@ -80,7 +80,8 @@ export function createReminders(db: Database, sources: OnSources) {
       return await Promise.all(all.all().map(reminderOf));
     },
 
-    // The result is null when its person is not in the dataset.
+    // Writes a Reminder on the target, or on nothing for null. The result is
+    // null when its person is not in the dataset.
     async add(text: string, target: ReminderTarget | null) {
       const kept = textOf(text);
       if (kept === '') return { rejected: NO_TEXT };
@@ -92,7 +93,8 @@ export function createReminders(db: Database, sources: OnSources) {
       return await reminderOf(byId.get(id)!);
     },
 
-    // The result is null when the Reminder does not exist.
+    // Changes its text, or marks it done or open again. The result is null when
+    // the Reminder does not exist.
     async change(id: number, change: ReminderChange) {
       const row = byId.get(id);
       if (row === null) return null;

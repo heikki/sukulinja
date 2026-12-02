@@ -1,4 +1,6 @@
-// It also imports the addresses of repositories and submitters.
+// Imports the events and attributes of a person or family, each as a fact row
+// with its place and address. It also imports the addresses of repositories and
+// submitters.
 
 import type { GedNode } from '../gedcom/parser';
 import { EVENTS } from '../gedcom/tags';

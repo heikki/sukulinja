@@ -139,7 +139,9 @@ export function entryTree(
     };
   }
 
-  // It throws if the Facts refuse. This undoes the save around it.
+  // Adds or changes the Fact of the line, or finds the Fact that agrees, and
+  // gives its id. It throws if the Facts refuse. This undoes the save around
+  // it.
   function factOf(owner: Owner, offer: Offer) {
     if (offer.action === 'support') return offer.factId;
     if (offer.action === 'add') {

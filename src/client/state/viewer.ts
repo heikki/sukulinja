@@ -133,8 +133,10 @@ export interface Viewer {
   // A move away from the Image drops it.
   discarding: Readable<boolean>;
   discard: () => void;
-  // It also drops a requested Discard and a refused Confirm.
+  // Drops the pending change and goes back to the Link. It also drops a
+  // requested Discard and a refused Confirm.
   cancel: () => void;
+  // Removes the Box and continues with the remaining Link on the shown Image.
   // It throws ApiError for a refusal. For a Citation from the app, it deletes
   // the Citation with its whole Entry, and the viewer closes.
   confirmDiscard: () => Promise<void>;

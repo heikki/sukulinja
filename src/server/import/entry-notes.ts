@@ -16,6 +16,7 @@ export function entryNotesReader({ use }: LineReader) {
   const said = new Map<number, EntryFields>();
 
   return {
+    // Reads the Entry fields from the NOTEs of the citation and removes them.
     // The result is null when there are none.
     read(sour: GedNode): EntryFields | null {
       const fields: EntryFields = { ...NO_FIELDS };

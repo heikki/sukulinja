@@ -47,8 +47,8 @@ export function boxOf(value: unknown): Box | null {
   return { left, top, width, height };
 }
 
-// The result is null when the value is not a list, or when an item is not
-// valid.
+// Reads each item of a list. The result is null when the value is not a list,
+// or when an item is not valid.
 export function listOf<T>(value: unknown, read: (v: unknown) => T | null) {
   if (!Array.isArray(value)) return null;
   const items = value.map(read);

@@ -29,7 +29,8 @@ export function onLabel(on: On, persons: Map<number, PersonRow>) {
   return imageLabel(on.volume, on.image);
 }
 
-// The app cannot go there.
+// True when the target is an Image from an earlier filming. The app cannot go
+// there.
 export function isStale(on: ChangeOn) {
   return on.kind === 'image' && on.stale;
 }

@@ -380,7 +380,9 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return { people, to, event };
   }
 
-  // The result is null when a named person is not a person.
+  // Checks the edit as a whole, as the Entry would be after it: the people, the
+  // fields and the ticked lines. The result is null when a named person is not
+  // a person.
   async function checked(
     entryId: number,
     entry: StoredEntry,

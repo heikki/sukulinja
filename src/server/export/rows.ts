@@ -1,4 +1,5 @@
-// It groups each kind of row by its owner, in the stored order.
+// Reads the whole database of a dataset for export. It groups each kind of row
+// by its owner, in the stored order.
 
 import type { Database } from 'bun:sqlite';
 

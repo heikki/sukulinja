@@ -30,12 +30,15 @@ export interface Selected {
   sources: Readable<SourceGroup[]>;
   // For the current Selected person, it resolves after their data comes.
   select: (id: number) => Promise<void>;
-  // It throws ApiError for a refusal.
+  // Saves a Conversion and gives the new Links of the reference. It throws
+  // ApiError for a refusal.
   convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
-  // It throws ApiError for a refusal.
+  // Deletes one of their Citations and reads their details again. It throws
+  // ApiError for a refusal.
   uncite: (citationId: number) => Promise<void>;
-  // It throws ApiError for a refusal.
+  // Writes the text of one of their Citations and reads their details again. It
+  // throws ApiError for a refusal.
   retext: (citationId: number, text: string | null) => Promise<void>;
   // It resolves after the Links come.
   relink: () => Promise<void>;

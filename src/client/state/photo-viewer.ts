@@ -31,7 +31,8 @@ export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
   among: () => PhotoRow[];
-  // It does nothing while a Tag is pending or waits for its removal.
+  // Moves to the Photo before or after. It does nothing while a Tag is pending
+  // or waits for its removal.
   step: (by: 1 | -1) => void;
   close: () => void;
   selected: (id: number) => void;
@@ -43,10 +44,12 @@ export interface PhotoViewer {
   edit: (personId: number) => void;
   setBox: (box: Box) => void;
   untag: (personId: number) => void;
-  // It does nothing while a Tag is pending.
+  // Asks for the delete of the shown Photo. It does nothing while a Tag is
+  // pending.
   askDelete: () => void;
   cancel: () => void;
-  // It throws ApiError for a refusal.
+  // Saves the pending Tag, removes the requested Tag, or deletes the Photo. It
+  // throws ApiError for a refusal.
   save: () => Promise<void>;
   choosePortrait: (personId: number) => Promise<void>;
   refused: Readable<string | null>;

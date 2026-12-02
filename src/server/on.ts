@@ -85,8 +85,8 @@ export function openOn(db: Database, sources: OnSources) {
       return { ...NOTHING, person_id: target.personId };
     },
 
-    // The result is null for no target. When the Citation is gone, the target
-    // is its person.
+    // Describes the target of a row. The result is null for no target. When the
+    // Citation is gone, the target is its person.
     async describe(row: OnRow): Promise<On | null> {
       const { volume_id: volumeId, volume, image, file_id: fileId } = row;
       if (volumeId !== null) {

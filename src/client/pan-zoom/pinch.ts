@@ -42,7 +42,8 @@ interface PinchHandlers {
   // when the view is at its zoom limit. Then a glide or an easing ends there,
   // so the view is at rest immediately.
   onZoom: (factor: number, at: Point) => boolean;
-  // A cancel does not call it.
+  // Gets a call at the end of the pinch and its easing. A cancel does not call
+  // it.
   onEnd?: () => void;
 }
 

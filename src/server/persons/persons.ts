@@ -1,5 +1,6 @@
-// Only the first name changes. More names are a later feature. Each change is a
-// Change on the person and sets their CHAN to now.
+// Changes the name and sex of a person. Only the first name changes. More names
+// are a later feature. Each change is a Change on the person and sets their
+// CHAN to now.
 
 import type { Database } from 'bun:sqlite';
 

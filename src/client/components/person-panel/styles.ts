@@ -161,7 +161,8 @@ export const personPanelStyles = css`
     font-size: 1.15em;
   }
 
-  /* The Photo of the Photo     viewer has a ring in accent. */
+  /* The Photos as square thumbnails, cut to fill. The Photo of the Photo
+     viewer has a ring in accent. */
   .photos {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));

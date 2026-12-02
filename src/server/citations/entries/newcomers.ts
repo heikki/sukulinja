@@ -192,9 +192,10 @@ export function entryNewcomers(db: Database, relatives: Relatives) {
   }
 
   return {
-    // It also makes the couple of a marriage a family, but not in an edit
-    // (`placeMarriage`). The result gives the people with their new ids. It
-    // runs inside the transaction of the Entry and throws NewcomerRefused.
+    // Makes the newcomers of an Entry of the Event. It also makes the couple of
+    // a marriage a family, but not in an edit (`placeMarriage`). The result
+    // gives the people with their new ids. It runs inside the transaction of
+    // the Entry and throws NewcomerRefused.
     make(
       event: EntryEvent | null,
       people: InEntry[],

@@ -604,8 +604,9 @@ export function createCitations<R extends BookRef>(
     // Makes, edits and removes an Entry, and unnames a person in it (ADR-0026).
     entries,
 
-    // The result is null when the Citation does not exist. For a Citation of an
-    // Entry, the function unnames the person in the Entry.
+    // Deletes a Citation and gives it as it was, with its person. The result is
+    // null when the Citation does not exist. For a Citation of an Entry, the
+    // function unnames the person in the Entry.
     uncite(citationId: number) {
       return entries.unname(citationId) ?? removeCitation(citationId);
     },

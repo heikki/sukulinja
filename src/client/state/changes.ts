@@ -12,7 +12,7 @@ export interface Changes {
   all: Readable<Change[] | null | 'failed'>;
   // Asks for them again, and keeps the last ones until the new ones come.
   load: () => void;
-  // It throws an ApiError when the app fails.
+  // Removes every Change. It throws an ApiError when the app fails.
   clear: () => Promise<void>;
 }
 

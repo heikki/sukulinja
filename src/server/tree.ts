@@ -1,5 +1,6 @@
-// It has every person with their years and portrait, and every family with its
-// children. person-details.ts gives the panel data of one person.
+// The family tree of a dataset as the chart draws it. It has every person with
+// their years and portrait, and every family with its children.
+// person-details.ts gives the panel data of one person.
 
 import type { Database } from 'bun:sqlite';
 

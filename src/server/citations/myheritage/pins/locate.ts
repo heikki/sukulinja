@@ -230,9 +230,9 @@ async function locate(
   };
 }
 
-// A Volume with Page pins that do not reach the cited page is not the cited
-// Volume. Split Volumes often continue one page sequence (I: 1–600, II:
-// 601–1200). This rule wins over the village guess.
+// Picks the Volumes to link. A Volume with Page pins that do not reach the
+// cited page is not the cited Volume. Split Volumes often continue one page
+// sequence (I: 1–600, II: 601–1200). This rule wins over the village guess.
 function pickVolumes(located: Located[], places: string[], pins: Pins) {
   const reachable = located.filter((l) => l.overran !== true);
   const pool = reachable.length > 0 ? reachable : located;

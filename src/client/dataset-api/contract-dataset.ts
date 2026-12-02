@@ -1,6 +1,7 @@
-// It has a couple and their child, two church-book references of Matti, and the
-// file of a Photo. Astia has the first Juva rippikirja, under an id in the
-// Astia form.
+// Test support: the dataset of the contract tests, served by the server of the
+// app. It has a couple and their child, two church-book references of Matti,
+// and the file of a Photo. Astia has the first Juva rippikirja, under an id in
+// the Astia form.
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

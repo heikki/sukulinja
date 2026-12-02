@@ -14,7 +14,8 @@ export function isoDate(date: string) {
   );
 }
 
-// The result is null for other text, for example a date of another calendar.
+// Reads a GEDCOM date: "[day] [month] year", for example "3 MAR 1761". The
+// result is null for other text, for example a date of another calendar.
 function gedcomDay(text: string) {
   const m =
     /^(?:(?:(?<day>\d{1,2}) )?(?<name>[A-Z]{3}) )?(?<year>\d{3,4})$/.exec(text);

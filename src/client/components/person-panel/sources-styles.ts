@@ -41,8 +41,8 @@ export const personSourcesStyles = css`
     background: color-mix(in srgb, var(--accent) 7%, var(--card));
   }
 
-  /* It has the same mark as the own row in     "People here": an accent bar at
-     the edge on the page background. */
+  /* The source of the Scan viewer. It has the same mark as the own row in
+     "People here": an accent bar at the edge on the page background. */
   .source.viewing {
     background: var(--bg);
   }

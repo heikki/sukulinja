@@ -22,7 +22,9 @@ export function viewerOnward(selected: Selected, viewer: Moves) {
   // for its Links after the viewer moves to another view.
   let moves = 0;
 
-  // The result is null when no open is possible.
+  // Opens a Citation of the Selected person as the panel does: at its Link, or
+  // in a search through the Volumes of its parish. The result is null when no
+  // open is possible.
   function citationOpen(citationId: number): LinkOpen | null {
     const source = selected.sources
       .get()

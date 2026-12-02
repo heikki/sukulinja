@@ -26,9 +26,11 @@ interface PanningHost {
   content: (view: Transform) => Extents | null;
   screen: () => Screen | null;
   scaleBounds: () => ScaleBounds;
-  // It is null until known.
+  // The view of all the content, at the maximum zoom out. It is null until
+  // known.
   fit: () => Transform | null;
-  // A cancel does not call it.
+  // Gets a call when a gesture is at rest: after a release or the end of a
+  // zoom, and after all motion from it stops. A cancel does not call it.
   onRest?: () => void;
 }
 

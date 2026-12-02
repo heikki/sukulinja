@@ -100,8 +100,8 @@ export interface Chart {
   // Opens the Photo in the Photo viewer, after the pending change of the Scan
   // viewer is handled and the Scan viewer is closed.
   openPhoto: (photo: PhotoRow, from?: PhotosFrom) => void;
-  // It throws ApiError for a refusal. A new Citation opens there, with its
-  // person selected.
+  // Saves the pending change of the Scan viewer. It throws ApiError for a
+  // refusal. A new Citation opens there, with its person selected.
   save: () => Promise<void>;
   // After the change of the Scan viewer is handled, Root and the Selected
   // person come from `read`. `stay` runs when the edit continues.

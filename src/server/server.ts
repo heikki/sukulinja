@@ -44,9 +44,9 @@ interface ApiHandlers {
 }
 
 interface DatasetHandlers {
-  // The assistant of another dataset reads them.
+  // The services of the dataset. The assistant of another dataset reads them.
   services: DatasetServices;
-  // The rest of the app writes into them.
+  // The Changes of the dataset. The rest of the app writes into them.
   changes: Changes;
   route: (req: Request, rest: string) => Promise<Response | null>;
 }
@@ -120,21 +120,27 @@ function createDatasetHandlers(
 }
 
 export interface ApiOptions {
-  // By default, it uses HTTP and keeps answers in the data folder.
+  // The Astia client. By default, it uses HTTP and keeps answers in the data
+  // folder.
   astia?: Astia;
-  // By default, it is the Downloads folder of the user.
+  // The folder for exports. By default, it is the Downloads folder of the user.
   exportDir?: string;
-  // It also makes the missing thumbnails of its Photos.
+  // When true, each opened dataset asks Astia in the background for the data
+  // that its references resolve against. It also makes the missing thumbnails
+  // of its Photos.
   warmUp?: boolean;
-  // By default, it is the credential store of the system.
+  // The store of the API key of the assistant. By default, it is the credential
+  // store of the system.
   keyStore?: KeyStore;
-  // By default, it is Claude.
+  // The model of the assistant for a key. By default, it is Claude.
   assistantModel?: AssistantDeps['model'];
-  // By default, it is Claude with the key of the assistant.
+  // The vision model of the Scan viewer. By default, it is Claude with the key
+  // of the assistant.
   vision?: VisionReaders;
-  // By default, the pace is slow.
+  // The pace of church book downloads from Astia. By default, the pace is slow.
   downloads?: DownloadOptions;
-  // It is not set in a browser.
+  // The folder picker of the app, for the offload folder. It is not set in a
+  // browser.
   chooseFolder?: () => Promise<string | null>;
 }
 
@@ -171,8 +177,9 @@ export function createApi(
     changed: changedIn
   });
 
-  // It does not write into a dataset that an older version built. An undo of
-  // the first import since then puts such a dataset back.
+  // Writes a Change into the dataset of the slug. It does not write into a
+  // dataset that an older version built. An undo of the first import since then
+  // puts such a dataset back.
   function changedIn(slug: string, change: NewChange) {
     const db = tryOpen(slug);
     if (db !== null) changed(db, change);

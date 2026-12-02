@@ -263,8 +263,8 @@ export function pageNumbering(
   return { place, pages, pinPages };
 }
 
-// It also counts the Images that a person set by hand. A page survey removes
-// those.
+// Counts the Images of a Volume with read or set pages. It also counts the
+// Images that a person set by hand. A page survey removes those.
 export function pageCounts(images: ImagePages[]) {
   return {
     pinned: images.filter((p) => p.by !== null).length,

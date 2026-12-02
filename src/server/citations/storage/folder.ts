@@ -1,9 +1,9 @@
-// It is an archive of every Image that the app fetches while the folder is
-// attached. It has the same layout as Storage (`<volumeId>/<fileId>.jpg`). An
-// offload moves the Images that a Volume does not keep into it. The app removes
-// only two kinds of files from it. These are the Images of an old filming after
-// a switch to a new scan, and the Images of a Volume that a person removes for
-// good.
+// The Offload folder, for example on an external drive. It is an archive of
+// every Image that the app fetches while the folder is attached. It has the
+// same layout as Storage (`<volumeId>/<fileId>.jpg`). An offload moves the
+// Images that a Volume does not keep into it. The app removes only two kinds of
+// files from it. These are the Images of an old filming after a switch to a new
+// scan, and the Images of a Volume that a person removes for good.
 //
 // The folder also keeps the facts of a Volume beside its Images (`facts.json`):
 // its page numbers and their marks. Thus the folder holds the whole Volume. The

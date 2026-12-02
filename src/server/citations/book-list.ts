@@ -1,7 +1,8 @@
-// It has every Volume that its Citations link into, and the Volumes that a
-// person added by hand (`listed_books`). Each Volume has its archive. The disk
-// files, the download and the page numbers of a Volume belong to the install,
-// and all datasets share them. Only the list of Volumes belongs to the dataset.
+// The Book list of a dataset: the church books of the dataset, in one view. It
+// has every Volume that its Citations link into, and the Volumes that a person
+// added by hand (`listed_books`). Each Volume has its archive. The disk files,
+// the download and the page numbers of a Volume belong to the install, and all
+// datasets share them. Only the list of Volumes belongs to the dataset.
 
 import type { Database } from 'bun:sqlite';
 

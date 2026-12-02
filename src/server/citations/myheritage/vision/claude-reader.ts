@@ -367,8 +367,9 @@ export function claudeReader(options: ClaudeReaderOptions): ClaudeReader {
     spent.set(model, addSpend(spent.get(model) ?? NO_SPEND, model, usage));
   }
 
-  // It also gives the size of the Image that the model saw. The model sees the
-  // whole Image, or each of the `regions` in turn.
+  // Gives the parsed answer, or null for a refusal or an answer with the wrong
+  // shape. It also gives the size of the Image that the model saw. The model
+  // sees the whole Image, or each of the `regions` in turn.
   async function ask(
     question: Question,
     at: ImageRef,

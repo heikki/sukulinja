@@ -1,3 +1,6 @@
+// The settings of the install, in `settings.local.json` of the data folder: the
+// cap of Storage and the Offload folder.
+
 // The result is empty when the file is missing or not readable.
 export async function readSettings(file: string) {
   const none: Record<string, unknown> = {};
