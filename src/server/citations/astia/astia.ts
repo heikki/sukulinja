@@ -109,7 +109,6 @@ export class AstiaError extends Error {
   override name = 'AstiaError';
 }
 
-// The message to the person when a request to Astia fails.
 export const ASTIA_FAILED = "Astia couldn't be reached or gave no answer.";
 
 // Astia had no file with the requested id. The cause is a short error that

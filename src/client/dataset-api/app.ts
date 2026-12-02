@@ -9,7 +9,6 @@ import type { AppOperations } from '@/common/operations';
 import { clientOf } from './ask';
 import type { ClientOf, FetchOptions } from './ask';
 
-// One method for each operation, by its name.
 export type AppApi = ClientOf<AppOperations>;
 
 export function openAppApi({

@@ -20,7 +20,6 @@ afterAll(() => {
   rmSync(root, { recursive: true, force: true });
 });
 
-// The operations on the parishes.
 function parishOperations(parishes: ReturnType<typeof memoryParishes>) {
   const storage = openStorage({
     astia: ASTIA,

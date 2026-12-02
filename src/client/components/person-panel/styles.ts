@@ -45,7 +45,6 @@ export const personPanelStyles = css`
     transition: opacity 0.15s 0.2s;
   }
 
-  /* The sections are bands across the full width of the panel. */
   section {
     margin: 0 -1.1rem;
     border-bottom: 1px solid var(--border);

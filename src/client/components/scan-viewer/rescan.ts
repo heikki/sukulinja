@@ -67,7 +67,6 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
 
   private readonly asking = new Asking(this);
 
-  // The people of the dataset, for the names of the citations.
   private get persons() {
     return this.state.chart.people.get().persons;
   }

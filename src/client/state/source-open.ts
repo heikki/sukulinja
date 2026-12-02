@@ -63,7 +63,6 @@ export function revealingOf(
   });
   return {
     revealing,
-    // Gets each open when it shows.
     opened(at: LinkOpen, reveal: boolean) {
       quiet.set(reveal ? null : at);
     }

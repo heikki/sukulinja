@@ -7,7 +7,6 @@ import { CROSS } from '../tree-view/renderer';
 
 export type { FamilyIndices };
 
-// One person of a household, and their relation to the person of the panel.
 export interface Relative {
   person: PersonRow;
   relation: string;

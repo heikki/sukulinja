@@ -55,7 +55,6 @@ export function imageOf(row: VolumeCitation) {
   return 'image' in row.link ? row.link.image : null;
 }
 
-// The Images that the rows of the Volume link, in order, each one time.
 export function citedImages(rows: VolumeCitation[]) {
   const images = new Set<number>();
   for (const row of rows) {
@@ -65,13 +64,10 @@ export function citedImages(rows: VolumeCitation[]) {
   return [...images].toSorted((a, b) => a - b);
 }
 
-// The location of the entry of a row on its Image, when its Link is at the
-// entry.
 export function boxOf(row: VolumeCitation) {
   return row.link.precision === 'entry' ? row.link.box : null;
 }
 
-// A marked entry on an Image, by the shared recordKey of its Citations.
 export interface Entry {
   key: string;
   box: Box;

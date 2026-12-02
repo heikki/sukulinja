@@ -34,7 +34,6 @@ export function linkItems(
   open: {
     chooseVolume: () => void;
     placeBox: () => void;
-    // The Box of the source, for an adjustment, as its Entry pane does.
     editBox: () => void;
     cite: () => void;
     remind: () => void;

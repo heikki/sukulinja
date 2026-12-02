@@ -70,7 +70,6 @@ class CornerPanelElement extends LitElement {
         opacity: 1;
       }
 
-      /* The tabs. All except the active tab are muted. */
       .tabs {
         display: flex;
         gap: 1rem;
@@ -97,8 +96,6 @@ class CornerPanelElement extends LitElement {
         color: var(--fg);
       }
 
-      /* The list of the active tab fills the remaining space, and
-         scrolls. */
       .content {
         display: flex;
         flex: 1;
@@ -112,7 +109,6 @@ class CornerPanelElement extends LitElement {
 
   @property() active = '';
 
-  // The current size, and during a drag, the size of the drag.
   @state() private size = panelSize();
   @state() private dragged: PanelSize | null = null;
 

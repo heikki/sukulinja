@@ -16,8 +16,6 @@ export interface Moving {
   label: string;
 }
 
-// A possible target of the move with a picked person, as the move form shows
-// it.
 export interface MoveChoice {
   to: MoveTarget;
   label: string;

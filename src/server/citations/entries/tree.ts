@@ -84,7 +84,6 @@ export interface EntryShape {
   fields: EntryFields;
 }
 
-// The calculated lines of an Entry.
 export interface Offered {
   offers: Offer[];
 }

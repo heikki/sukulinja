@@ -21,7 +21,6 @@ export interface Exchange {
   reading: string[];
   shown: string[];
   ended: AssistantTurnEnd | null;
-  // The reason for a failure, if any.
   failed: string | null;
 }
 
@@ -39,13 +38,10 @@ export interface ProposedItem extends ProposalItem {
 // window.
 export interface Assistant {
   exchanges: Readable<Exchange[]>;
-  // True while the assistant answers a question.
   busy: Readable<boolean>;
   // The spend of the conversation. It is null before the first question.
   spend: Readable<Spend | null>;
-  // Its proposed items, in order.
   proposal: Readable<ProposedItem[]>;
-  // True while the app applies the ticked items.
   applying: Readable<boolean>;
   // The reason that the whole apply failed, or the path of the copy of the
   // dataset before a large Proposal. It is null for neither.
@@ -57,14 +53,11 @@ export interface Assistant {
     seen: { personId: number | null; onChart: number[] },
     choice?: AssistantChoice
   ) => Promise<void>;
-  // Sets or clears the tick of an item for the apply.
   tick: (id: number, ticked: boolean) => void;
   // Applies the ticked items that still wait. Each refused item gives its
   // reason.
   apply: () => Promise<void>;
-  // Stops the answer to the current question.
   stop: () => void;
-  // Forgets the conversation and starts a new one.
   restart: () => Promise<void>;
 }
 
@@ -74,10 +67,7 @@ export function openAssistant(
     applied: shown = () => undefined,
     show = () => undefined
   }: {
-    // Runs after an apply of a Proposal changed something, to show the new
-    // tree.
     applied?: () => void;
-    // Moves the view to the target of the assistant.
     show?: (on: ShowOn) => void;
   } = {}
 ): Assistant {
@@ -92,7 +82,6 @@ export function openAssistant(
   let conversation: string | null = null;
   let abort: AbortController | null = null;
 
-  // The current exchange, after `change`.
   function update(change: (e: Exchange) => Exchange) {
     const all = exchanges.get();
     const last = all.at(-1);

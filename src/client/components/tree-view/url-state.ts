@@ -95,7 +95,6 @@ export function buildHash(view: BuildView): string {
     : `#/person/${view.rootId}?${parts.join('&')}`;
 }
 
-// Root and the Selected person from the URL.
 export function urlView(parsed: ParsedView): UrlView {
   return {
     rootId: parsed.rootId,

@@ -52,7 +52,6 @@ export function openFolder(settingsFile: string) {
   }
 
   return {
-    // The set folder and whether it is attached, or null for no folder.
     async status(): Promise<OffloadFolder | null> {
       const folder = await path();
       return folder === null

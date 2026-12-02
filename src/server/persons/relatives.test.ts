@@ -77,7 +77,6 @@ function add(personId: number, adding: Partial<Adding>) {
   });
 }
 
-// Puts a person from the tree in place.
 function link(
   personId: number,
   relation: Relation,

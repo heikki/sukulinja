@@ -44,7 +44,6 @@ function downloadLine(download: DownloadStatus, onDisk: VolumeOnDisk) {
 // The offload data of an Offloaded Volume. It is null for other Volumes.
 type Away = ChurchBookVolume['offloaded'];
 
-// A Volume as a row or the picker shows it, without its steps.
 type Shown = Omit<ChurchBookVolume, 'next'>;
 
 // The number of Images that an offload removed from the disk, and their size.

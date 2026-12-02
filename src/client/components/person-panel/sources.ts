@@ -91,7 +91,6 @@ function renderStatus(status: LinkStatus | null, entry: string | null) {
   </div>`;
 }
 
-// The record of the source and its actions: for its archive, and its delete.
 function renderDetails(body: unknown) {
   return html` <div class="record">${body}</div> `;
 }
@@ -102,7 +101,6 @@ function isFiled(status: LinkStatus | null) {
   return status !== null && (status.link !== null || status.browse !== null);
 }
 
-// Under its archive (`filed`), the location of the reference in its Volume.
 function filedEntry(c: CitationRow, filed: boolean) {
   return filed ? c.referenceEntry : null;
 }
@@ -146,8 +144,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // True when the sources are visible: their section is open, and the dock of
-  // the panel is open.
   @property({ type: Boolean }) shown = false;
 
   // The source that shows in full. The others show only their heading and
@@ -159,8 +155,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
   @state() private finding: number | null = null;
   private readonly linking = new Asking(this);
 
-  // The source in the delete question, the delete, and the reason for a
-  // failure.
   @state() private asking: number | null = null;
   private readonly deletion = new Asking(this);
 
@@ -193,7 +187,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     this.focusOnClose();
   }
 
-  // Scrolls to the source.
   async reveal(citationId: number) {
     await this.updateComplete;
     this.renderRoot
@@ -223,7 +216,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     if (title instanceof HTMLElement) title.focus({ preventScroll: true });
   }
 
-  // True when the viewer is open on the source and not away from its Link.
   private showing(c: CitationRow) {
     const { viewer } = this.state;
     return viewer.source.get()?.citation.id === c.id && !viewer.away.get();
@@ -279,8 +271,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     if (deleted) this.asking = null;
   }
 
-  // The delete of the Citation of the source. It asks first, as every removal
-  // does.
   private renderDelete(c: CitationRow) {
     const ask: Ask = {
       title: 'Delete citation?',

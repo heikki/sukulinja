@@ -105,7 +105,6 @@ export function openVolumeFacts(folder: string, options: Options) {
       await archive?.sync();
     },
 
-    // The known state of the page numbers of the Volume.
     async numbering(volumeId: string): Promise<PageNumbering> {
       const volume = await kept(volumeId);
       return numberingOf(volume?.mark, (volume?.pages.length ?? 0) > 0);

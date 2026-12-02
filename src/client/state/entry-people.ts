@@ -11,20 +11,17 @@ import { otherSpouseOf } from '@/common/families';
 
 import type { People } from './chart';
 
-// The people and families of the tree, with only the data that naming needs.
 export type FamilyIndices = Pick<
   People,
   'persons' | 'parentFamByPerson' | 'spouseFamsByPerson'
 >;
 
-// No people, as before the tree loads.
 export const NO_PEOPLE: FamilyIndices = {
   persons: new Map(),
   parentFamByPerson: new Map(),
   spouseFamsByPerson: new Map()
 };
 
-// The father and mother of the person in the tree, as a baptism names them.
 export function parentsOf(personId: number, ix: FamilyIndices): InEntry[] {
   const family = ix.parentFamByPerson.get(personId);
   if (family === undefined) return [];
@@ -56,7 +53,6 @@ export function treeOf(ix: FamilyIndices): TreeOf {
   };
 }
 
-// The Role of the person in a marriage by their sex, when the sex is known.
 function spouseRole(sex: string | null) {
   if (sex === 'M') return 'HUSB';
   return sex === 'F' ? 'WIFE' : null;

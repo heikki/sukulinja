@@ -26,7 +26,6 @@ const SLUG = 'juva';
 interface ServedOptions {
   // Writes into the dataset and its media folder before the server starts.
   seed?: (staging: { db: Database; mediaDir: string }) => Promise<void> | void;
-  // Answers the turns of the assistant.
   assistant?: Model;
 }
 
@@ -55,7 +54,6 @@ export async function servedDataset(
   // route and its input.
   const asked = new Set<string>();
 
-  // The server over `over`, and its client.
   function servedOver(over: MemoryAstia) {
     const answer = createStaticFetch({
       api: createApi(registry, {
@@ -78,7 +76,6 @@ export async function servedDataset(
     ...servedOver(astia),
     servedOver,
     asked,
-    // The stored dataset.
     db: () => registry.open(SLUG),
     async close() {
       await rm(root, { recursive: true, force: true });

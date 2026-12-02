@@ -38,7 +38,6 @@ export function pageWork(
       await api.markPages({ ...at(book), as });
       if (shown(book)) await viewer.pages.load(book.id);
     },
-    // The vision model `model` surveys the Volume.
     async survey(book: VolumesRow, model: ClaudeModel) {
       if (show(book)) await viewer.surveyPagesByVision(model);
     },

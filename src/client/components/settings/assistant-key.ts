@@ -70,7 +70,6 @@ class AssistantKeyElement extends LitElement {
 
   private readonly asking = new Asking(this);
 
-  // It is null until the app answers.
   @state() private status: AssistantKeyStatus | null = null;
   @state() private typed = '';
 

@@ -94,7 +94,6 @@ export function scanFolder(
   });
 }
 
-// The Scans of a dataset on a data folder.
 export function scansOf(
   folder: string,
   db: ReturnType<typeof openDb>,

@@ -54,7 +54,6 @@ export interface MemoryVolume {
   // The new Astia scan of it, until the switch. It has its Image count and the
   // pins that the switch leaves out.
   rescan?: { images: number; stale: StalePin[] };
-  // The title of its archive.
   archive?: string;
 }
 
@@ -86,7 +85,6 @@ export interface MemoryDataset {
   changes?: Change[];
   // The places in the Facts.
   places?: string[];
-  // The archives of the church books.
   archives?: ChurchBookArchive[];
   bookList?: ListedBook[];
   // The church books that should hold each person, by person id.
@@ -117,7 +115,6 @@ export interface Call {
 export type MemoryDatasetApi = DatasetApi & {
   // Every call, in order. The addresses of Images and Photos are not calls.
   calls: Call[];
-  // The inputs of the calls with that name, in order.
   inputsOf: (name: keyof DatasetApi) => unknown[];
 };
 

@@ -16,7 +16,6 @@ export class EdgeWatch {
     });
   }
 
-  // Watches `el` instead, or nothing for null.
   watch(el: Element | null) {
     if (el === this.el) return;
     this.observer.disconnect();

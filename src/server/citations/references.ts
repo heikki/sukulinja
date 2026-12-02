@@ -102,7 +102,6 @@ export interface References<R extends BookRef = BookRef> {
     ref: R,
     at: BoxAt
   ) => Promise<{ resolution: LinkResolution; done: DiscardDone } | Refused>;
-  // The Volumes that can hold the reference.
   volumeChoices: (ref: R) => Promise<VolumeChoices>;
   // Looks for every reference of `refs` on the Image `at` in one search. It
   // saves the Matches that it confirms (ADR-0029). For each reference in order,

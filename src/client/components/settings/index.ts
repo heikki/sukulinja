@@ -197,7 +197,6 @@ class SettingsElement extends LitElement {
   @state() private preferred = preferredGenerations();
   // It is null until the app answers, and a string after a failure.
   @state() private storage: StorageStatus | string | null = null;
-  // The removal in the confirm dialog, while it shows.
   @state() private confirming: StorageDrop | null = null;
   @state() private dropping = false;
 
@@ -391,7 +390,6 @@ class SettingsElement extends LitElement {
     `;
   }
 
-  // The Astia Images on disk: the cap for them, and their current space.
   private renderStorage() {
     const cache = this.storage;
     if (cache === null || typeof cache === 'string') {

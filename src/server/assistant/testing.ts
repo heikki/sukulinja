@@ -22,7 +22,6 @@ export function answer(
   };
 }
 
-// A tool call in an answer.
 export function call(id: string, name: string, input: Record<string, unknown>) {
   return { type: 'tool_use', id, name, input };
 }

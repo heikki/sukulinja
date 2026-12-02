@@ -72,10 +72,8 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // True when the dock of the panel is open.
   @property({ type: Boolean }) docked = false;
 
-  // The person of the shown details.
   private shownId: number | null = null;
   // The open of the Scan viewer that the panel last scrolled to, as `revealing`
   // gives it.
@@ -122,7 +120,6 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     return this.renderRoot.querySelector('[data-section="sources"]');
   }
 
-  // Opens Sources if necessary, and resolves after the slide.
   private async openSources() {
     if (!opened.sources) {
       setOpened('sources', true);
@@ -172,7 +169,6 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // A heading that shows or hides the content after it.
   private renderSection(
     section: Section,
     label: string,

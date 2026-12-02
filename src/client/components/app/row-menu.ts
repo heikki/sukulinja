@@ -23,7 +23,6 @@ const MENU_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   `}
 </svg>`;
 
-// An open menu: its dataset, and the corner in the host that it opens from.
 export interface RowMenu {
   dataset: DatasetInfo;
   at: Point;

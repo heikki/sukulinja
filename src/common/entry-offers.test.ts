@@ -76,7 +76,6 @@ test('a Fact that agrees but says less is supported, and its change offered unti
     });
     expect(tickedFirst(change!)).toBe(false);
   }
-  // An Entry with a place.
   expect(
     entryOffers('CHR', { fields: BAPTISM, place: PLACE }, [
       birth('3 MAR 1761', null)

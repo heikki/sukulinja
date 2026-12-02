@@ -1,4 +1,3 @@
-// The file name of a GEDCOM or a GEDZIP without its extension.
 export function withoutExtension(name: string) {
   return name.replace(/\.(?:ged(?:com)?|gdz)$/iu, '');
 }

@@ -92,7 +92,6 @@ export function clearAsk(pinned: number) {
   return `Takes away the page numbers read or set on ${images(pinned)} of this Volume.`;
 }
 
-// The menu, or its question with Cancel and the step.
 export function renderPagesMenu(
   menu: PagesMenu | null,
   on: PagesActions,

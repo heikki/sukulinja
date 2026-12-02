@@ -60,8 +60,6 @@ export const appApi = createContext<AppApi>(Symbol('app-api'));
 
 export interface AppState {
   api: DatasetApi;
-  // The calls outside a dataset, which all datasets share: the parishes, the
-  // church books, Storage and the key of the assistant.
   app: AppApi;
   selected: Selected;
   // The view of the Scan viewer. It depends on `selected`, but `selected` does
@@ -69,22 +67,15 @@ export interface AppState {
   viewer: Viewer;
   // The Photo in the Photo viewer. Only one viewer is open at a time.
   photoViewer: PhotoViewer;
-  // Every Photo, as the Photos view lists them.
   photos: Photos;
-  // The view of the Volumes tab, and the actions of its rows.
   volumes: Volumes;
   // The people, Root, and the selection of a person. A selection moves
   // `selected`, then the viewer.
   chart: Chart;
-  // The Reminders of the dataset.
   reminders: Reminders;
-  // The actions in the app on the dataset.
   changes: Changes;
-  // Adds, changes and deletes the Facts of the Selected person.
   facts: Facts;
-  // Adds people to the tree as relatives of a person, and changes them.
   personEdits: PersonEdits;
-  // The conversation with the assistant.
   assistant: Assistant;
 }
 

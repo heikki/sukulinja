@@ -59,7 +59,6 @@ export interface VolumeOpen {
 class VolumePickerElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, volumePickerStyles];
 
-  // Its name and its purpose.
   @property() heading = 'Add volumes';
   @property() subtitle = "to this tree's list, or open one straight away";
 

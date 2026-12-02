@@ -30,20 +30,17 @@ export function filmingOf(api: DatasetApi, shownId: () => string | undefined) {
     known.set(answer.found);
   }
 
-  // Nothing is known, as before the first shown Volume.
   function forget() {
     req.stop();
     answered.clear();
     switched();
   }
 
-  // The shown Volume is on the new Astia filming.
   function switched() {
     rescan.set(null);
     known.set(null);
   }
 
-  // Asks the question again, as after Not now.
   function askAgain() {
     rescan.set(known.get());
   }

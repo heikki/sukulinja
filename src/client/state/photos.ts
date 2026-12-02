@@ -7,7 +7,6 @@ import type { PhotoRow } from '@/common/types';
 import { Latest } from './latest';
 import type { Readable } from './selected';
 
-// The progress of the add of pictures from disk: the number done and the total.
 export interface Adding {
   done: number;
   of: number;
@@ -30,12 +29,10 @@ export interface Photos {
   // Adds the pictures one after another. The result is the first new Photo,
   // else the first existing Photo, else null.
   add: (files: File[]) => Promise<PhotoRow | null>;
-  // The progress while the state adds pictures.
   adding: Readable<Adding | null>;
   // The reasons for the failed adds of the last pictures, in the words of the
   // server.
   refused: Readable<string[]>;
-  // Forgets the reasons.
   dismiss: () => void;
 }
 

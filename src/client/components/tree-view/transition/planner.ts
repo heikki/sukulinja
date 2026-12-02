@@ -27,7 +27,6 @@ export type RelayoutKind = 'root' | 'generation';
 // extents and scale). It returns null before the viewport can map it.
 export type ToScreen = (p: Point) => Point | null;
 
-// The footprint of a card on the screen, in screen pixels.
 interface CardSize {
   width: number;
   height: number;
@@ -64,7 +63,6 @@ export interface MovePlan {
   edges: EdgeMove[];
 }
 
-// The instance keys of the boxes and edges of the next chart that fade in.
 export interface EnterPlan {
   boxKeys: Set<string>;
   edgeKeys: Set<string>;

@@ -69,7 +69,6 @@ export async function openJuvaVolume(page: Page, volume: string) {
   await page.keyboard.press('Escape');
 }
 
-// Opens the details dock by its rail, if it is not open.
 export async function openDock(page: Page) {
   const rail = page.locator('sl-side-dock:not([open]) .rail');
   if ((await rail.count()) > 0) await rail.click();

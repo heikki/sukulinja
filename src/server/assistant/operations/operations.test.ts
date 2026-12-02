@@ -83,7 +83,6 @@ async function run(
   return await op.run(view, input as never);
 }
 
-// The answer, read as an object.
 async function read(
   name: string,
   input: unknown,

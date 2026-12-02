@@ -14,7 +14,6 @@ export interface GlideHandle {
 }
 
 interface GlideHandlers {
-  // Gets a call at each frame with the part of the pan for that frame.
   onTick: (dx: number, dy: number) => void;
   // Gets a call after the full pan. A cancel does not call it.
   onEnd: () => void;

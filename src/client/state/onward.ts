@@ -2,7 +2,6 @@ import type { Selected } from './selected';
 import { viewerOpening } from './source-open';
 import type { LinkOpen } from './source-open';
 
-// The moves of the Scan viewer that the next Citation needs.
 interface Moves {
   openNow: (source: LinkOpen) => void;
   open: (source: LinkOpen) => void;
@@ -55,7 +54,6 @@ export function viewerOnward(selected: Selected, viewer: Moves) {
     noted = { personId, source };
   }
 
-  // As the `toCitation` of Viewer.
   function toCitation(personId: number, citationId: number) {
     if (personId === selected.id.get()) {
       void openCitation(personId, citationId, { newPerson: false });
@@ -65,7 +63,6 @@ export function viewerOnward(selected: Selected, viewer: Moves) {
     return personId;
   }
 
-  // Gets a call after the selection of `id`.
   function selectedNow(id: number) {
     const going = noted?.personId === id ? noted : null;
     noted = null;
@@ -74,7 +71,6 @@ export function viewerOnward(selected: Selected, viewer: Moves) {
     else void openCitation(id, going.citationId, { newPerson: true });
   }
 
-  // Gets a call when the viewer moves.
   function moved() {
     moves++;
   }

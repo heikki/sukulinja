@@ -168,7 +168,6 @@ export function openSupport(db: Database) {
       return mayOf.get(citationId, of.scope, of.id) !== null;
     },
 
-    // True when the Citation cites an Entry.
     ofEntry(citationId: number) {
       return entryOf.get(citationId) !== null;
     },

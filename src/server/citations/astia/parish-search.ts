@@ -6,7 +6,6 @@
 
 import type { Astia } from './astia';
 
-// A found archive, with its id and its Astia title.
 export interface FoundArchive {
   archiveId: string;
   title: string;
@@ -29,7 +28,6 @@ const MAX_FOUND = 30;
 
 const PARISH_ARCHIVE = /seurakunnan arkisto/iu;
 
-// True when the title is the title of a parish archive.
 export function isParishArchive(title: string) {
   return PARISH_ARCHIVE.test(title);
 }

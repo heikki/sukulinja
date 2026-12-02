@@ -90,7 +90,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
-  // True when the Photo is already the portrait of the person in the chart.
   private isPortrait(personId: number) {
     const person = this.state.chart.people.get().persons.get(personId);
     return person !== undefined && person.photo_path === this.photo?.path;
@@ -117,7 +116,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = null;
   };
 
-  // A pending Tag for the person, with its Box at `at` on the stage.
   private tag(at: Point, personId: number) {
     this.popup = null;
     const { view, size, photo } = this;
@@ -163,7 +161,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-context-menu>`;
   }
 
-  // The Box of the pending Tag, to move and resize.
   private renderBox() {
     const { view, size } = this;
     if (view === null || size === null) return nothing;
@@ -177,7 +174,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-box-handles>`;
   }
 
-  // The delete of a Tag or the Photo. It asks first, as every removal does.
   private renderAsk() {
     const { viewer } = this;
     const removing = viewer.removing.get();

@@ -57,7 +57,6 @@ export type DatasetApi = ClientOf<Operations> & DatasetFiles;
 // number.
 const switches = new Map<string, number>();
 
-// The API of the dataset `slug`, over HTTP.
 export function openDatasetApi(
   slug: string,
   {

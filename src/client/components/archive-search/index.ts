@@ -111,7 +111,6 @@ class ArchiveSearchElement extends LitElement {
 
   @property() error: string | null = null;
 
-  // The found archives for the typed text. It is null during the search.
   @state() private found: ChurchBookArchive[] | 'failed' | null = null;
 
   private typed = '';

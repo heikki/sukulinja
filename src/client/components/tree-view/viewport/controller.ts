@@ -97,7 +97,6 @@ export class ViewportController implements ReactiveController {
   private _pendingPan: Point | null = null;
   private _pendingScale: number | null = null;
 
-  // Drags and flings, within the bounds, and zooms.
   private readonly panning: Panning;
   // A pinch is at rest after its easing stops, as for a wheel burst.
   private readonly pinch = new Pinch({
@@ -538,7 +537,6 @@ export class ViewportController implements ReactiveController {
     return { ...size, reach: { min: half, max: half } };
   }
 
-  // The view of the whole chart, in the centre.
   private fitView() {
     const extents = this.measurements.chartExtents();
     const size = this.measurements.canvasSize();

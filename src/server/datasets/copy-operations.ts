@@ -16,7 +16,6 @@ interface CopyFrom {
   // The slug of the dataset, and its current people and families.
   slug: string;
   tree: Parameters<typeof copyRefused>[0];
-  // Writes a Change into the dataset of the slug.
   changed: (slug: string, change: NewChange) => void;
 }
 

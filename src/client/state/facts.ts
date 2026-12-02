@@ -14,7 +14,6 @@ export interface Facts {
   // The places in the Facts of the dataset, with the most named first, for
   // suggestions in the form. It is empty until they come.
   places: Readable<string[]>;
-  // Asks for them when a form opens.
   loadPlaces: () => void;
   add: (fact: NewFact) => Promise<void>;
   edit: (factId: number, fields: FactFields) => Promise<void>;
@@ -34,7 +33,6 @@ export function openFacts(
     if (all !== undefined && all !== null) places.set(all);
   }
 
-  // The Selected person. The panel shows the Facts of this person.
   function person() {
     const id = selected.id.get();
     if (id === null) throw new Error('no one is selected');

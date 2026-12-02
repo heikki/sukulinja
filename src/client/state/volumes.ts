@@ -45,12 +45,10 @@ export interface Volumes {
   // The last view from the app. It is null until the first view comes. It is
   // 'failed' when no view came. A later failed request keeps the shown view.
   view: Readable<VolumesView | 'failed' | null>;
-  // True when only the Volumes of the Book list show.
   treeOnly: Readable<boolean>;
   setTreeOnly: (treeOnly: boolean) => void;
   // True while an action runs. Only one runs at a time.
   busy: Readable<boolean>;
-  // The reason for the refusal of the last action, in the words of the app.
   refused: Readable<string | null>;
   // The space that an offload of each Volume would free, by its id. It is null
   // during the request, and when it cannot be known. Each new view forgets the
@@ -70,15 +68,11 @@ export interface Volumes {
   startDownload: (volumeId: string) => Promise<void>;
   stopDownload: (volumeId: string) => Promise<void>;
   offload: (volumeId: string) => Promise<void>;
-  // Removes all of the Volume from the disk and from the offload folder.
   remove: (volumeId: string) => Promise<void>;
-  // Removes the Volume from the Book list.
   unlist: (volumeId: string) => Promise<void>;
   // Asks for the space that an offload of the Volume would free, one time for
   // each view.
   askFrees: (volumeId: string) => Promise<void>;
-  // The number of Images of the Volume with pages set by hand, and with pages
-  // read or set.
   pageCounts: (book: VolumesRow) => Promise<{ byHand: number; pinned: number }>;
   // The page numbers menu: it marks, surveys or clears them.
   markPages: (book: VolumesRow, as: PageMark | null) => Promise<void>;

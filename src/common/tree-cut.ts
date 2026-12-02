@@ -59,7 +59,6 @@ function joined(families: readonly FamilyRow[], ends: number[]) {
   return ends.every((id) => seen.has(id));
 }
 
-// The other members of the family `from`, without the person.
 function othersIn(
   families: readonly FamilyRow[],
   personId: number,

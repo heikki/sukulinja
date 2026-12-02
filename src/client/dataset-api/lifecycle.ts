@@ -15,7 +15,6 @@ import type { FetchOptions } from './ask';
 
 // The callbacks of an import on the page while it runs.
 export interface ImportHooks {
-  // Gets each step of the import.
   progress: (message: string) => void;
 }
 

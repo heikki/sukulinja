@@ -57,7 +57,6 @@ interface Drag {
   start: Point;
   last: Point;
   moved: boolean;
-  // The total move of the view.
   travel: Point;
   // The last two samples, for the release velocity. Older samples could add
   // noise from changes of direction.

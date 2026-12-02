@@ -78,7 +78,6 @@ function recordPlace(event: EntryEvent | null, record: RecordView) {
   return given.length === 0 ? '' : [...given, 'Suomi'].join(', ');
 }
 
-// The page number in the record of a rippikirja ("Sivu: 12"), or ''.
 function recordPage(record: RecordView) {
   const sivu = record.fields.find((f) => f.label === 'Sivu')?.value ?? '';
   return /^\s*0*(?<n>[1-9]\d{0,5})\s*$/.exec(sivu)?.groups?.n ?? '';
@@ -189,10 +188,8 @@ export function tickedOf(
   );
 }
 
-// The key of a request for lines: the Entry in its Volume.
 export interface LinesAsked {
   volumeId: string;
-  // The Entry of the edit, if any.
   entryId?: number;
   event: EntryEvent | null;
   people: InEntry[];
@@ -207,9 +204,7 @@ export function entryLines(api: DatasetApi) {
   const offers = signal<Offer[]>([]);
   const latest = new Latest();
   let last = '';
-  // The shown lines, by their request key.
   let shown: { key: string; lines: EntryLines } | null = null;
-  // The request key of the lines that did not come yet.
   let coming: {
     key: string;
     lines: Promise<EntryLines | null | undefined>;
@@ -243,7 +238,6 @@ export function entryLines(api: DatasetApi) {
     });
   }
 
-  // No pending Entry means no lines.
   function clear() {
     latest.stop();
     last = '';

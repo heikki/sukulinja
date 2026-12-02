@@ -29,7 +29,6 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-// Runs each statement of the SQL.
 function runAll(db: Database, sql: string) {
   for (const stmt of sql.split(';').map((s) => s.trim())) {
     if (stmt !== '') db.run(stmt);

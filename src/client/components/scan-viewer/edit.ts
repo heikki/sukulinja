@@ -32,7 +32,6 @@ class ScanEditElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @state() private saving = false;
-  // The words of the server for a refused save.
   @state() private refused: string | null = null;
 
   override connectedCallback() {
@@ -104,7 +103,6 @@ class ScanEditElement extends SignalWatcher(LitElement) {
       : this.renderActions();
   }
 
-  // The reason for a refused save, and the question.
   private renderAsking(asking: unknown) {
     return html`
       ${

@@ -245,7 +245,6 @@ export function openCitations(root: string, options: Options) {
         return urls;
       }
       return {
-        // The operations on the Citations of the dataset.
         operations: citationOperations(citations, {
           switchFilming: switchTo,
           findAllOnImage: async (citationIds, at, model) =>
@@ -282,7 +281,6 @@ export function openCitations(root: string, options: Options) {
         booksFor: async (life: PersonLife) => await personBooks.booksFor(life),
         // The Citations of the person, as the panel lists them.
         ofPerson: (personId: number) => citations.ofPerson(personId),
-        // A Citation by its id, with its person.
         citationOf: (citationId: number) => citations.ofId(citationId),
         // The reason that the Citation cannot support a Fact of the scope
         // (ADR-0037).

@@ -7,7 +7,6 @@ export function listed(all: Reminder[], showDone: boolean) {
   return showDone ? [...open, ...all.filter((r) => r.done !== null)] : open;
 }
 
-// The number of open Reminders. It is null until they come.
 export function openCount(all: Reminder[] | null | 'failed') {
   return Array.isArray(all) ? all.filter((r) => r.done === null).length : null;
 }

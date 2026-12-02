@@ -70,7 +70,6 @@ interface EntryDeps<R> {
   // Makes the people that the Entry names and that are not in the tree yet.
   newcomers: ReturnType<typeof entryNewcomers>;
   changed: (change: NewChange) => void;
-  // A Citation as the Scan viewer lists it.
   listed: (citationId: number) => Promise<VolumeCitation>;
   // Removes a Citation with its support and notes, and writes its Change. The
   // result is the removed Citation, or null when there is none.

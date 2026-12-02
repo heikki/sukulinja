@@ -19,7 +19,6 @@ import { createTree } from '../tree';
 import { openDb } from './db';
 import { deleteCitations, deleteFamily, deletePersonHeld } from './records';
 
-// The ids from a query.
 function idsOf(db: Database, sql: string) {
   return new Set(
     db

@@ -53,22 +53,16 @@ export interface EntryEdit {
   image?: number;
 }
 
-// Changes the pending Entry, as the Entry pane does.
 export interface EntryForm {
   // The people that cannot be named in it. These are people with a Citation
   // that links its Image and is not of the current Entry, because the server
   // refuses them. Named people are also in it. But a named person with no Role,
   // in a Book with Roles, can still get one.
   notNamable: Readable<Set<number>>;
-  // Chooses its Event, with its people in its Roles as the tree places them
-  // (withEvent).
   setEvent: (event: EntryEvent) => void;
   setText: (text: string) => void;
   setField: (key: keyof TypedFields, text: string) => void;
-  // Sets the box of a line, by lineKey.
   setTick: (key: string, on: boolean) => void;
-  // The changes of its fields to the current tree, for the list in its Entry
-  // pane.
   offers: Readable<Offer[]>;
   setInEntry: (person: InEntry) => void;
   // Names a person that is not in the tree, by their name. The save makes the
@@ -76,26 +70,18 @@ export interface EntryForm {
   nameNew: (name: PersonName) => number;
   setPeople: (people: InEntry[]) => void;
   drop: (personId: number) => void;
-  // Unlocks its kind or owner after a press of its Change….
   unlock: (lock: Lock) => void;
   // True when the save makes a new Entry, because its kind or owner changed.
   anew: Readable<boolean>;
 }
 
-// The data that the save of the pending Entry needs from the viewer.
 interface SaveDeps {
   api: DatasetApi;
   selected: Selected;
-  // The file id of Image `n` of the shown Volume, in the Astia list. It is null
-  // until the list comes.
   fileOf: (n: number) => string | null;
-  // Reads the citations of the Volume again.
   reload: (volumeId: string) => Promise<void>;
-  // The citations of the Volume. It is null until they come.
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  // Gets a call after a saved Entry can have made people or Facts.
   treeChanged: () => void;
-  // The people and families of the tree, for the names in an Entry.
   tree: () => FamilyIndices;
 }
 
@@ -123,7 +109,6 @@ function editedId(change: PendingChange): { entryId?: number } {
   return { entryId: change.editing.entryId };
 }
 
-// Throws ApiError for a date in the Entry pane that cannot be read.
 function refuseDates(cite: PendingCite) {
   const wrong = datesRefusal(cite.event, cite.fields);
   if (wrong !== null) throw new ApiError(wrong);
@@ -150,7 +135,6 @@ export function pendingEntry(
 ) {
   const lines = entryLines(api);
 
-  // The lines for the current form of the pending Entry.
   function refresh() {
     const now = pending.get();
     if (now === null) {
@@ -199,7 +183,6 @@ export function pendingEntry(
     }));
   }
 
-  // Its typed text.
   function setText(text: string) {
     change(() => ({ text }));
   }
@@ -320,7 +303,6 @@ export function pendingEntry(
     };
   }
 
-  // The new location of the Box, if it moved.
   function movedTo(change: EditedEntry) {
     const { volumeId, image, box, editing } = change;
     const sameImage = editing.image === undefined || editing.image === image;
@@ -393,7 +375,6 @@ export function pendingEntry(
     });
   }
 
-  // Names these people in it, in place of its old people.
   function setPeople(people: InEntry[]) {
     change(() => ({ people }));
   }

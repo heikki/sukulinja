@@ -22,7 +22,6 @@ class NewDatasetElement extends LitElement {
   static override styles = [formStyles, dialogStyles, formDialogStyles];
 
   @property({ attribute: false }) lifecycle!: LifecycleApi;
-  // The existing datasets. Their names are in use.
   @property({ attribute: false }) datasets: DatasetInfo[] = [];
 
   @state() private name = '';

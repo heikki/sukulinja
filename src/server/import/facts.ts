@@ -18,7 +18,6 @@ type Importer<O extends string> = (
 interface FactImporter {
   sql: ImportStatements;
   lines: LineReader;
-  // Gets a call for each written fact.
   count: () => void;
   importNotes: Importer<'fact' | 'place'>;
   importCitations: Importer<'fact'>;

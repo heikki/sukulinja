@@ -46,7 +46,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The drawing while the shown Image comes, and its frame.
   private readonly arrival = new ImageArrival(this, {
     imageUrl: (volumeId, image, retry) =>
       this.state.api.imageUrl(volumeId, image, retry),
@@ -70,7 +69,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     size: () => this.frame?.size ?? null,
     footRoom: () => this.navRoom()
   });
-  // The key of the highlighted entry, on the scan and in the list.
   @state() private hovered: string | null = null;
 
   // The target of the last open. A new source or Image moves the focus here
@@ -222,7 +220,6 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The blurred thumbnail at `transform`. It is hidden without a transform.
   private renderThumb(transform: string | null) {
     const { thumb } = this.arrival;
     if (thumb === null) return nothing;

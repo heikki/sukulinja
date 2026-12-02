@@ -32,7 +32,6 @@ export const treeViewStyles = css`
     gap: 0.75rem;
   }
 
-  /* The chart, and the details panel of the Selected person next to it. */
   .main {
     flex: 1;
     display: flex;

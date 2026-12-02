@@ -2,7 +2,6 @@ import { html } from 'lit';
 
 import type { Sex } from '@/common/types';
 
-// The sex of a person, as the forms name it.
 const SEXES: Array<[Sex, string]> = [
   ['M', 'Male'],
   ['F', 'Female'],
@@ -12,7 +11,6 @@ const SEXES: Array<[Sex, string]> = [
 // lose it without a request.
 const OTHER: [Sex, string] = ['X', 'Other'];
 
-// The field of a name, with a label. It gives the typed text to `set`.
 export function nameField(
   label: string,
   hint: string,
@@ -33,7 +31,6 @@ export function nameField(
   </label>`;
 }
 
-// The picked sex. It gives a new pick to `set`.
 export function sexField(sex: Sex, set: (sex: Sex) => void) {
   return html`<label>
     <span>Sex</span>

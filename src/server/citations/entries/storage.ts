@@ -203,7 +203,6 @@ export function openEntries(db: Database) {
       return entry;
     },
 
-    // The Entry that the Citation cites, or null.
     ofCitation(citationId: number) {
       return ofCitation.get(citationId)?.id ?? null;
     },
@@ -219,7 +218,6 @@ export function openEntries(db: Database) {
       passMedia.run(from, to);
     },
 
-    // Sets the Role of the person in the Entry of the Citation.
     setRole(citationId: number, role: string | null) {
       setRole.run(role, citationId);
     },

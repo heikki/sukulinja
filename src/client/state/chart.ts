@@ -20,11 +20,8 @@ import type { PhotosFrom, PhotoViewer } from './photo-viewer';
 import type { Readable, Selected } from './selected';
 import type { Viewer } from './viewer';
 
-// The people of the dataset, with the parent Family and spouse Families of
-// each.
 export interface People {
   persons: Map<number, PersonRow>;
-  // Every family, as the server lists them.
   families: readonly FamilyRow[];
   parentFamByPerson: Map<number, FamilyRow>;
   spouseFamsByPerson: Map<number, FamilyRow[]>;
@@ -38,11 +35,8 @@ export interface UrlView {
   panned: boolean;
 }
 
-// The actions of the chart element when the chart moves.
 export interface ChartView {
-  // True when the chart draws the person now.
   draws: (id: number) => boolean;
-  // All people that it draws now, each one time.
   drawn: () => number[];
   // Shows the whole card of the person, clear of the dock. It uses `at`, the
   // clicked card, else the card that needs the shortest move.
@@ -76,13 +70,10 @@ export interface Chart {
   // Empty until the people load.
   people: Readable<People>;
   loading: Readable<boolean>;
-  // The reason for a failed load of the people, in the words of the app.
   error: Readable<string | null>;
   root: Readable<number | null>;
   // Attaches the chart element. The returned detach forgets it.
   attach: (view: ChartView) => () => void;
-  // All people that the chart draws now, each one time. It is empty while there
-  // is no chart.
   drawn: () => number[];
   // Loads the people, then starts from Root and the Selected person in the URL.
   // `read` gives them after the load.
@@ -109,8 +100,6 @@ export interface Chart {
   // Selects a person on the chart, as a step with an arrow key does. The dock
   // and the view do not change.
   step: (id: number) => void;
-  // Centres the chart on the person, pinned at `pin` on screen, and selects
-  // them.
   makeRoot: (id: number, pin?: Point | null) => void;
   // Selects a person from the Scan viewer. The Scan viewer continues with their
   // citation.
@@ -144,8 +133,6 @@ function latestRead() {
   };
 }
 
-// The parent Family of each person, and their spouse Families in the given
-// order.
 function familiesByPerson(families: FamilyRow[]) {
   const parentFamByPerson = new Map<number, FamilyRow>();
   const spouseFamsByPerson = new Map<number, FamilyRow[]>();
@@ -181,7 +168,6 @@ export function openChart(
     return id !== null && people.get().persons.has(id);
   }
 
-  // The Selected person, as the dock and the viewer see it.
   function choose(id: number) {
     if (id === selected.id.get()) return;
     void selected.select(id);
@@ -246,7 +232,6 @@ export function openChart(
     people.set(next);
   }
 
-  // The current people and their families.
   async function readPeople() {
     const reads = [personReads.start(), familyReads.start()] as const;
     const [persons, families] = await Promise.all([

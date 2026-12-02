@@ -9,7 +9,6 @@ function nameOf(state: AppState, personId: number) {
   return person === undefined ? 'Someone' : formatName(person);
 }
 
-// A person, as a header: their name.
 export function personHeader(state: AppState, personId: number) {
   return [nameOf(state, personId)];
 }

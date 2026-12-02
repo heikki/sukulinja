@@ -251,7 +251,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     this.viewport.restoreViewportDeferred(parsed.pan, nextZoom);
   }
 
-  // The keys of the chart, when no element with its own keys is open.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (this.keysElsewhere()) return;
     const key = chartKeyFrom(e);
@@ -367,7 +366,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     return this.state.chart.root.get();
   }
 
-  // The persons and families of the chart.
   private get indices() {
     return { ...this.state.chart.people.get(), levels: this.gen };
   }

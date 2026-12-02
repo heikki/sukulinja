@@ -29,7 +29,6 @@ export function fileIdOf(url: string | undefined) {
     : (/[?&]fileId=(?<id>[^&]+)/.exec(url)?.groups?.id ?? null);
 }
 
-// The Link in the Volume `volumeId`, among the new Links of a reference.
 export function placedIn(resolved: LinkResolution, volumeId: string) {
   const links = 'links' in resolved ? resolved.links : [];
   return links.find((l) => l.volumeId === volumeId) ?? null;

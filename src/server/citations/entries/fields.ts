@@ -6,7 +6,6 @@ import { gedcomDate, typedDate } from '@/common/dates';
 import { eventDates } from '@/common/entry-events';
 import type { EntryEvent, EntryFields } from '@/common/entry-events';
 
-// The trimmed field, or null when it is empty.
 function said(value: string | null) {
   const kept = value?.trim() ?? '';
   return kept === '' ? null : kept;

@@ -103,7 +103,6 @@ const list = css`
     line-height: 1rem;
   }
 
-  /* A toggle under the list, such as the show of the done items. */
   button.toggle {
     margin-right: auto;
     padding: 0;

@@ -84,12 +84,9 @@ function renderOutdated(d: DatasetInfo) {
 class AppElement extends LitElement {
   static override styles = [focusRingStyles, dialogStyles, appStyles];
 
-  // The datasets as a whole: the list, the import, the export and the delete.
   private readonly lifecycle = openLifecycleApi();
 
   @state() private datasets: DatasetInfo[] | null = null;
-  // The reason for the failed load of the dataset list, in the words of the
-  // app.
   @state() private datasetsError: string | null = null;
   @state() private readonly slug: string | null = currentSlug();
   // The API outside of a dataset. Every page provides it for Settings, also the
@@ -114,19 +111,14 @@ class AppElement extends LitElement {
     markModal(this, () => this.pendingImport !== null);
   }
 
-  // The menu of a row: its dataset, and the corner that it opens from.
   @state() private menu: RowMenu | null = null;
-  // The current export, in the words of the note.
   @state() private exporting: string | null = null;
-  // The location of the last export, or the reason for its failure.
   @state() private exportNote: ExportNote | null = null;
   @state() private importNameInput = '';
   @state() private importing = false;
   @state() private importStatus: string | null = null;
   @state() private importError: string | null = null;
-  // True when the New dataset dialog is open.
   @state() private creating = false;
-  // A dataset action that waits for a confirm, or that runs.
   @state() private confirming: Confirming | null = null;
 
   override connectedCallback() {

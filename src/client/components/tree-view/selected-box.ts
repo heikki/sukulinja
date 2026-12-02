@@ -82,7 +82,6 @@ export class SelectedBox {
     return next;
   }
 
-  // Selects the person of the waiting step now.
   flush() {
     if (this.timer === null) return;
     this.cancel();

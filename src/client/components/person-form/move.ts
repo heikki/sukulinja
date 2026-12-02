@@ -49,7 +49,6 @@ class MoveFormElement extends LitElement {
   @property({ attribute: false }) moving: Moving | null = null;
   @property({ attribute: false }) heading = '';
 
-  // The new parent or spouse after the pick, and the chosen place with them.
   @state() private otherId: number | null = null;
   @state() private choice = 0;
 
@@ -137,7 +136,6 @@ class MoveFormElement extends LitElement {
     ></sl-person-search>`;
   }
 
-  // The picked person, and the place with them.
   private renderPicked(otherId: number) {
     const other = this.state.chart.people.get().persons.get(otherId);
     const choices = this.choices();

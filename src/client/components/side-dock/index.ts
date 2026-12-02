@@ -7,7 +7,6 @@ import { easeOutCubic, reducedMotion } from '@/client/pan-zoom';
 
 import { sideDockStyles } from './styles';
 
-// The width of the closed dock.
 export const RAIL_PX = 40;
 const MIN_PX = 260;
 const MAX_PX = 640;

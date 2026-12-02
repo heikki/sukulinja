@@ -99,7 +99,6 @@ interface NoteRow {
   shared_note_id: number | null;
 }
 
-// A stored media file.
 export interface MediaRow {
   file_path: string;
   format: string | null;
@@ -235,7 +234,6 @@ export function readExportRows(db: Database) {
       ),
       (r) => ownerKey(r.scope_type, r.scope_id)
     ),
-    // The Photos with no link.
     unlinkedMedia: all<MediaRow>(
       `SELECT file_path, format, original_path FROM media m
        WHERE NOT EXISTS (SELECT 1 FROM media_links ml WHERE ml.media_id = m.id)

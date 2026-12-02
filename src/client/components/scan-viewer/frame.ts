@@ -57,8 +57,6 @@ export function frameForFull(frame: Frame | null, full: Viewport) {
 
 export type Loading = 'loading' | 'shown' | 'failed';
 
-// The progress of the shown Image: its thumbnail after its load, and if the
-// full Image fades in over it.
 interface Arrival {
   thumb: Viewport | null;
   loading: Loading;

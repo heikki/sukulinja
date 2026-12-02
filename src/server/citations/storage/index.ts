@@ -127,7 +127,6 @@ export function openStorage({
       ];
     },
 
-    // Every unfinished download in this run.
     downloads: () => downloads.list(),
 
     // Downloads the Volume, or continues the download. An Offloaded Volume
@@ -168,7 +167,6 @@ export function openStorage({
       await cache.remove(volumeId);
     },
 
-    // The space on disk, the cap, and the offered caps.
     status: async () => await cache.status(),
     // Sets the cap and makes the cache fit it at once.
     setCap: async (bytes: number) => {

@@ -142,7 +142,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         text-decoration: underline;
       }
 
-      /* Its label is over it, with the width of the pane. */
       label.text {
         display: grid;
         gap: 0.3rem;
@@ -216,7 +215,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     this.viewer.entryForm.drop(personId);
   }
 
-  // The saved state of the edited Entry, during an edit.
   private saved() {
     const pending = this.viewer.pending.get();
     return pending?.kind === 'edit' ? pending.editing : null;
@@ -250,7 +248,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     if (role !== null) this.choose(e, role);
   }
 
-  // Its person in an owner Role: as saved, with Change…, while locked.
   private renderOwner(role: string | null, personId: number) {
     if (this.lockedOwner(role) !== personId) return this.renderPerson(personId);
     return html`<span class="name">${this.nameOf(personId)}</span>
@@ -259,7 +256,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       })}`;
   }
 
-  // A new choice of its Event, with its people after the change.
   private chooseEvent(event: EntryEvent) {
     this.viewer.entryForm.setEvent(event);
   }
@@ -316,7 +312,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
-  // A row for each Role, with its person or a button for a choice.
   private renderRoles(roles: readonly EntryRole[]) {
     return roles.map(({ role, label }) => {
       const named = this.shown.people.find((p) => p.role === role);
@@ -390,7 +385,6 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       );
   }
 
-  // A parent with a remove button, or an add button with a pick over the scan.
   private renderParent({ role, personId, named }: ParentRow) {
     if (personId !== null && named) return this.renderPerson(personId);
     return html`<button

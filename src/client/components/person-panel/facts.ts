@@ -81,15 +81,12 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
     window.removeEventListener('scroll', this.onScroll, true);
   }
 
-  // Opens the menu of the Fact at `at` in the window, and forgets an earlier
-  // refusal.
   private openMenu(fact: FactRow, at: Point) {
     if (this.asking.busy) return;
     this.asking.forget();
     this.menu = { fact, at, deleting: false };
   }
 
-  // The sources of the person, as Sources lists them.
   private sources() {
     return this.state.selected.sources.get().flatMap((g) => g.sources);
   }

@@ -43,7 +43,6 @@ export function streams<In, Line>(
   return { answer: 'lines', doing, expects, read };
 }
 
-// An operation with no input.
 export function asksNothing<Out>(
   doing: string
 ): Operation<Nothing, Out, 'json'> {

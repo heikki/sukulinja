@@ -383,7 +383,6 @@ interface MyHeritageResult {
   dropped: number;
   pruned: number;
   urls: number;
-  // The number of downloaded photos.
   downloaded: number;
   failed: string[];
 }

@@ -56,11 +56,9 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The drawn Photo, and its size after its load.
   private shown: PhotoRow | null = null;
   @state() private size: Viewport | null = null;
   @state() private failed = false;
-  // The key of the highlighted person, on the Photo and in the list.
   @state() private hovered: string | null = null;
   private focusing = false;
 

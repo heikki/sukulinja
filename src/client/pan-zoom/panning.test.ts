@@ -89,7 +89,6 @@ function contentAt(t: Transform) {
   };
 }
 
-// The pan that centres the content at `scale`.
 function centred(scale: number): Point {
   return {
     x: (SCREEN.width * (1 - scale)) / 2,

@@ -112,7 +112,6 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // Counts the seconds during the search.
   private timer: ReturnType<typeof setInterval> | null = null;
 
   override connectedCallback() {

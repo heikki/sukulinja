@@ -33,7 +33,6 @@ function nameWords(fullText: string, sex: string | null) {
   return word === undefined ? name : `${name}, ${word}`;
 }
 
-// True when the name and sex did not change.
 function unchanged(
   before: NameRecord | null,
   sex: string | null,

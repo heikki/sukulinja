@@ -14,13 +14,11 @@ import type {
 
 import type { Readable } from './selected';
 
-// The location of a batch search: an Image of a Volume.
 export interface ImageAt {
   volumeId: string;
   image: number;
 }
 
-// The cost of a search.
 export type Took = VisionTook;
 
 // Vision Match of every estimate on an Image (ADR-0029). It asks one question
@@ -52,12 +50,10 @@ function surveyedOf({ pinned, settled, readings, cached }: VisionSurvey) {
   return { pinned, settled, readBefore: readings > 0 && cached === readings };
 }
 
-// The cost of a page survey.
 function tookOf({ model, readings, cached, dollars, seconds }: VisionSurvey) {
   return { model, readings, cached, dollars, seconds };
 }
 
-// The calls of a batch to the server.
 export type BatchAsks = Pick<
   DatasetApi,
   'findAllOnImage' | 'surveyPages' | 'locateVolume' | 'discard'
@@ -78,7 +74,6 @@ interface Scope {
   image: number | null;
 }
 
-// The data of the Scan viewer that a batch reads.
 interface Shown {
   volume: Readable<{ id: string; label: string } | null>;
   image: Readable<number>;
@@ -285,7 +280,6 @@ export function visionBatching(
   };
 }
 
-// The location of the Match of a try, or null.
 export function matchAt(tried: VisionTry): ImageAt | null {
   if (tried.missed !== null || !('links' in tried.links)) return null;
   const match = tried.links.links.find((l) => l.certainty === 'match');

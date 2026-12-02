@@ -67,7 +67,6 @@ export function openConversations() {
       conversation.busy = true;
       return conversation;
     },
-    // Adds the spend of a turn.
     spent(id: string, spend: Spend) {
       const conversation = kept.get(id);
       if (conversation !== undefined) conversation.spend = spend;

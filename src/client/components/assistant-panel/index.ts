@@ -52,7 +52,6 @@ function renderExchange(
   `;
 }
 
-// The text of the tab before the first question.
 function intro(living: boolean) {
   const whoGoes = living
     ? 'people who may be living go too, as chosen in Settings.'
@@ -65,7 +64,6 @@ function intro(living: boolean) {
   </p>`;
 }
 
-// The new datasets from the applied items, each with an open link.
 function opened(items: ProposedItem[]) {
   return items.map((p) =>
     p.opens === undefined || p.state !== 'applied'
@@ -128,7 +126,6 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
         font-size: 0.85em;
         font-style: italic;
       }
-      /* The moves of the view by the answer, each on a quiet line. */
       .shown {
         color: var(--muted);
         font-size: 0.85em;
@@ -323,7 +320,6 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
     </li>`;
   }
 
-  // The Proposal of the answer.
   private renderItems(exchange: number) {
     const { assistant } = this.state;
     const items = assistant.proposal

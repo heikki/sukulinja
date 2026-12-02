@@ -215,7 +215,6 @@ export const MIGRATIONS: Migration[] = [
   { to: 18, up: marksAreConversions }
 ];
 
-// The version at the end of the steps.
 export function latestOf(steps: Migration[]) {
   return steps.at(-1)?.to ?? OLDEST_MIGRATED;
 }

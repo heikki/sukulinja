@@ -30,7 +30,6 @@ export abstract class LayoutNode {
 
   abstract readonly children: readonly LayoutNode[];
 
-  // The reach of the own box of this node from its pivot.
   abstract readonly selfHalfWidth: number;
 
   private cachedExtents: Extents | null = null;

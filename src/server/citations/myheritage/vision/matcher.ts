@@ -32,7 +32,6 @@ export interface Match {
   box: Fractions;
 }
 
-// The reason why a search confirmed no Match.
 export type MissReason =
   | 'name not found'
   | 'unreadable'

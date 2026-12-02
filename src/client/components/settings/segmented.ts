@@ -8,7 +8,6 @@ export const rowStyles = css`
     font-size: 0.85rem;
     color: var(--muted);
   }
-  /* A note under the choice of a row, such as the cost of the model. */
   .hint {
     margin-top: -0.5rem;
     font-size: 0.75rem;

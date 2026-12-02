@@ -27,9 +27,7 @@ export interface StartAt {
 export interface EntryStart {
   event: EntryEvent | null;
   people: InEntry[];
-  // The fields from its record, in the form of the Entry pane.
   fields: TypedFields;
-  // The transcription of its record, as the text of the Entry.
   text: string;
 }
 

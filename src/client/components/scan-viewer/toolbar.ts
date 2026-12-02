@@ -9,7 +9,6 @@ import type { AppState } from '@/client/state';
 
 import '../box-stage/toolbar';
 
-// The one row of the Scan viewer: the archive and the shown Volume.
 @customElement('sl-scan-toolbar')
 class ScanToolbarElement extends SignalWatcher(LitElement) {
   static override styles = css`

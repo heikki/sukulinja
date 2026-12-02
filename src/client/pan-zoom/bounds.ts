@@ -25,7 +25,6 @@ export interface Screen extends Viewport {
   reach?: Reach;
 }
 
-// One axis of a screen.
 interface Axis {
   size: number;
   reach: { min: number; max: number };
@@ -55,7 +54,6 @@ function stretch(raw: number, give: number) {
   return Math.sign(raw) * shown;
 }
 
-// The reverse of `stretch`.
 function unstretch(shown: number, give: number) {
   const raw = (give / STRETCH) * (1 / (1 - Math.abs(shown) / give) - 1);
   return Math.sign(shown) * raw;
@@ -84,7 +82,6 @@ function axisRange(min: number, max: number, axis: Axis) {
   };
 }
 
-// The distance of the content past its bounds on one axis.
 function axisOvershoot(min: number, max: number, axis: Axis) {
   const { lo, hi } = axisRange(min, max, axis);
   return min - Math.min(hi, Math.max(lo, min));

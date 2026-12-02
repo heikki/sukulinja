@@ -40,15 +40,12 @@ export interface BookTable {
   everyTree: boolean;
   // The marked Volume of the Scan viewer, if any.
   shown: string | null;
-  // The buttons at the end of the row of each Volume.
   acts: (book: VolumesRow) => TemplateResult[];
   open: (book: VolumesRow) => void;
   // Its menu. A right-click on its row opens it.
   menu: (book: VolumesRow, e: MouseEvent) => void;
 }
 
-// The number of Citations of the dataset, or of every dataset, that link into
-// it.
 function citedCell(book: VolumesRow, everyTree: boolean) {
   const cited = citedOf(book, everyTree);
   return cited === 0 ? html`<span class="count">–</span>` : cited;
@@ -120,7 +117,6 @@ export function renderBookTable(table: BookTable) {
   </div>`;
 }
 
-// An icon button at the end of a row.
 export function actButton(
   label: string,
   icon: unknown,
@@ -191,7 +187,6 @@ export function pinUnderHead(root: ShadowRoot | null) {
   );
 }
 
-// A note under the table, or nothing.
 export function renderRefused(refused: string | null) {
   return refused === null ? nothing : html`<p class="refused">${refused}</p>`;
 }

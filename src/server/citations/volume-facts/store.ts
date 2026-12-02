@@ -352,7 +352,6 @@ export function openStore(
       });
     },
 
-    // The pins in the local file.
     async kept() {
       return await readLocal();
     },

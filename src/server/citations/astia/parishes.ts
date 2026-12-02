@@ -83,7 +83,6 @@ function parishesOver(
     return list!;
   }
 
-  // Applies the change to the list and saves the list.
   async function change(next: Parish[]) {
     index(next);
     version += 1;

@@ -27,7 +27,6 @@ const WHEEL_ZOOM_K = 0.001;
 // After a fit, the picture touches the edges of the stage. The fit is at most
 // 100%, unless the viewer gives another limit.
 const FIT = { maxScale: 1, marginPx: 0 };
-// The feel of the chart.
 const PANNING = {
   fling: { tauMs: 250, minV: 0.02, minReleaseV: 0.3, springMs: 60 },
   dragThresholdPx: 4,
@@ -35,9 +34,7 @@ const PANNING = {
 };
 const ORIGIN: Point = { x: 0, y: 0 };
 
-// The data that the viewer gives to the stage.
 export interface StageParts {
-  // The element that shows the picture.
   stage: () => HTMLElement | null;
   // The size of the picture in pixels. It is null until known.
   size: () => Viewport | null;
@@ -45,7 +42,6 @@ export interface StageParts {
   // the floating bar. After a zoom in, the foot of the picture can also move up
   // above it.
   footRoom: () => number;
-  // The maximum fit of a small picture past 100%. It is 1 by default.
   maxFit?: number;
 }
 
@@ -57,7 +53,6 @@ export interface ViewChange {
 }
 
 export class PictureStage implements ReactiveController {
-  // It is null until the fit of the picture.
   view: Transform | null = null;
   dragging = false;
 
@@ -147,7 +142,6 @@ export class PictureStage implements ReactiveController {
     return { ...size, reach: { min: { x: 0, y: 0 }, max: foot } };
   }
 
-  // The whole picture, above the free space at the foot of the stage.
   fitted() {
     const size = this.stageSize();
     const picture = this.parts.size();
@@ -171,7 +165,6 @@ export class PictureStage implements ReactiveController {
     return { minScale: fit.scale, maxScale };
   }
 
-  // Changes a point in client coordinates to a point on the stage.
   toStage(client: Point): Point {
     const rect = this.parts.stage()!.getBoundingClientRect();
     return { x: client.x - rect.left, y: client.y - rect.top };

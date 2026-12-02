@@ -11,7 +11,6 @@ export interface Unstored {
   count: number;
 }
 
-// Reads lines and records each line that it reads.
 export function lineReader() {
   const used = new Set<GedNode>();
   function take(node: GedNode, tag: string) {

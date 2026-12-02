@@ -1,6 +1,5 @@
 import type { Point } from '@/client/pan-zoom';
 
-// A rectangle in the window.
 export interface Box {
   left: number;
   top: number;

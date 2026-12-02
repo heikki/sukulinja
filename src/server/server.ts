@@ -189,7 +189,6 @@ export function createApi(
     if (db !== null) changed(db, change);
   }
 
-  // Writes a Change into the dataset of the Database.
   function changed(db: Database, change: NewChange) {
     handlersOf(db).changes.add(change);
   }

@@ -9,13 +9,11 @@ import type { EntryEvent } from '@/common/entry-events';
 import { offerWords, tickedFirst } from '@/common/entry-offers';
 import type { Offer } from '@/common/entry-offers';
 
-// The typed value of a field.
 export interface FieldDetail {
   key: keyof TypedFields;
   text: string;
 }
 
-// The ticked state of the box of a line, by lineKey.
 export interface TickDetail {
   key: string;
   on: boolean;

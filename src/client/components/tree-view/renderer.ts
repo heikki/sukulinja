@@ -98,21 +98,17 @@ export function renderEdge(line: DrawnLine, isNew: boolean, ghost = false) {
 // a parameter, and does not import them from here.
 export const card = { boxW: 110, boxH: 140 };
 
-// The size of the card and the gaps and line offsets of the chart, in px.
 export const dims: Readonly<Dims> = {
   ...card,
   // Between two cards side by side, and between the two cards of a Couple.
   gapX: 26,
   coupleGap: 16,
-  // Between two rows of cards.
   gapY: 70,
-  // The distance of a Tie above the bottom edge of the cards.
   tieLift: 28,
   // The distance between the Tie of a non-Primary spouse and the Primary Tie.
   tieOffset: 6
 };
 
-// Half the size of a card, in each direction from its centre.
 export const cardHalf = { x: card.boxW / 2, y: card.boxH / 2 };
 
 const avatarR = 28;

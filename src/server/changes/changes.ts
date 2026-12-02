@@ -28,7 +28,6 @@ interface ChangeRow extends OnRow {
   via: ChangeVia | null;
 }
 
-// The target of a new Change.
 export type ChangeTarget = OnTarget | { personId: number; photoId: number };
 
 // A Change as the app writes it: its action, and its target, if any.

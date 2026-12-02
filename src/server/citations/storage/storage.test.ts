@@ -79,7 +79,6 @@ async function offload(volumeId: string, images: number[]) {
   await storage.volumes.offload(volumeId);
 }
 
-// Sets an attached Offload folder.
 async function attachFolder() {
   const away = join(dir, 'ssd');
   await mkdir(away, { recursive: true });

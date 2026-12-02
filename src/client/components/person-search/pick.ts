@@ -74,13 +74,11 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     label: string;
     sex: Sex | null;
   } | null = null;
-  // True when a search for another person is possible.
   @property({ attribute: false }) search = true;
 
   @consume({ context: appState }) private readonly state!: AppState;
 
   @state() private searching = false;
-  // The relation of the new person, after the pick.
   @state() private adding: Relation | null = null;
   // True while the form names a new person, for `newOne`.
   @state() private namingNew = false;
@@ -144,7 +142,6 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
-  // The form of the new relative of `relativesOf`, as `relation`.
   private renderNew(personId: number, relation: Relation) {
     const people = this.state.chart.people.get();
     const form = relativeFormProps(personId, relation, people);
@@ -164,7 +161,6 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     ></sl-relative-form>`;
   }
 
-  // The form for a new person with a name, but not made.
   private renderNewOne(newOne: { label: string; sex: Sex | null }) {
     return html`<sl-relative-form
       .heading=${`New ${newOne.label}`}

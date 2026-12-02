@@ -25,7 +25,6 @@ const DONE = '.skips-joined';
 // lists of the data folder. The result is null when no list is cached.
 type FilesOf = (volumeId: string) => Promise<string[] | null>;
 
-// The cached Astia lists of the data folder.
 export function cachedFiles(dataFolder: string): FilesOf {
   const astia = openAstia(join(dataFolder, '.astia-cache'));
   return async (volumeId) => await astia.cachedImages(volumeId);

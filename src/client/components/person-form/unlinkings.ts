@@ -3,7 +3,6 @@ import type { FamilyRow, PersonRow } from '@/common/types';
 
 import { formatName } from '../tree-view/renderer';
 
-// A family that the person can leave, as the card menu shows it.
 export interface Unlinking {
   familyId: number;
   label: string;

@@ -6,7 +6,6 @@ import { ApiError } from '@/client/dataset-api';
 import type { LifecycleApi } from '@/client/dataset-api/lifecycle';
 import type { DatasetInfo } from '@/common/types';
 
-// The export, in the words of the menu and the note.
 export const EXPORT_FORMAT = {
   name: 'GEDZIP',
   detail: 'GEDCOM 7 with photos'

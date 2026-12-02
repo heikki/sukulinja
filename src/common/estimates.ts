@@ -5,7 +5,6 @@
 
 import type { VolumeCitation } from './types';
 
-// The estimates on the Image.
 export function estimatesOn(rows: VolumeCitation[], image: number) {
   const byRecord = new Map<string, VolumeCitation>();
   for (const row of rows) {

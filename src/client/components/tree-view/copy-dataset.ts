@@ -37,7 +37,6 @@ class CopyDatasetElement extends LitElement {
     markModal(this);
   }
 
-  // All people of the chart, by id.
   @property({ attribute: false }) personIds: number[] = [];
 
   @state() private name = '';

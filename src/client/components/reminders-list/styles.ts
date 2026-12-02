@@ -21,7 +21,6 @@ export const reminderStyles = css`
     white-space: nowrap;
   }
 
-  /* A line that goes to its target: the person, or the Citation or Image. */
   button.go {
     padding: 0;
     border: 0;

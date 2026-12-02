@@ -83,14 +83,9 @@ class CardMenuElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) menu: CardMenu | null = null;
   @property({ attribute: false }) rootId: number | null = null;
 
-  // The relation of the new person, after the pick.
   @state() private adding: Relation | null = null;
-  // The move out of a family, after the pick: the form for the target.
   @state() private moving: Moving | null = null;
-  // The delete, after the pick: the dialog with the question.
   @state() private deleting = false;
-  // The copy of the chart as a new dataset, after the pick: the dialog for its
-  // name.
   @state() private copying = false;
   // The removal from a family, after the pick. A refusal shows its reason in
   // place of the menu.

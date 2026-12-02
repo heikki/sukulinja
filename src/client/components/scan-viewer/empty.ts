@@ -26,7 +26,6 @@ class ScanEmptyElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) unlinked!: UnlinkedResolution;
   @property({ attribute: false }) cited: CitedBook | null = null;
 
-  // The location of the request of the Volume picker, while it is open.
   @state() private choosing: Point | null = null;
 
   override connectedCallback() {

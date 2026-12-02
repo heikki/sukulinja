@@ -72,7 +72,6 @@ export class ImageArrival implements ReactiveController {
   // The thumbnail of the shown Image, after it replaces the last Image. It
   // shows blurred until the full Image comes.
   thumb: { url: string; size: Viewport } | null = null;
-  // The full Image during its fade in over the thumbnail.
   fading = false;
   // The drawn full Image, after its load and decode. The last Image stays until
   // the next is ready.
@@ -177,7 +176,6 @@ export class ImageArrival implements ReactiveController {
     );
   }
 
-  // Starts the request of the full Image, unless it already runs.
   private load() {
     const { volumeId } = this;
     const url =

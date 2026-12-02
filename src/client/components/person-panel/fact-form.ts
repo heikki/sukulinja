@@ -23,7 +23,6 @@ import type { FactFields, FactRow, Marriage } from '@/common/types';
 
 import '../line-field';
 
-// The values of a Fact, as the form shows them.
 function fieldsOf(fact: FactRow): FactFields {
   return {
     date: fact.date === null ? '' : gedcomDate(fact.date),
@@ -42,7 +41,6 @@ const BLANK: FactFields = {
   type: ''
 };
 
-// A spouse, as the marriage form names them.
 function spouseLabel(m: Marriage) {
   return m.spouse === null ? 'with an unknown spouse' : `with ${m.spouse}`;
 }
@@ -82,7 +80,6 @@ class FactFormElement extends SignalWatcher(LitElement) {
 
   // The changed Fact, or null for a new Fact.
   @property({ attribute: false }) fact: FactRow | null = null;
-  // The possible families for the Facts of a new marriage.
   @property({ attribute: false }) marriages: Marriage[] = [];
   // The Facts of the person, so a new Fact is not a second birth.
   @property({ attribute: false }) own: FactRow[] = [];
@@ -235,7 +232,6 @@ class FactFormElement extends SignalWatcher(LitElement) {
     </label>`;
   }
 
-  // A field that wraps and grows, as a place does, with `suggestions`.
   private renderLines(
     key: keyof FactFields,
     label: string,

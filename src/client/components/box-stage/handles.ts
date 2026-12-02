@@ -7,12 +7,10 @@ import type { Box } from '@/common/types';
 import { boxFromStage, boxOnStage, clampBox, wholeBox } from './geometry';
 import { boxHandlesStyles } from './styles';
 
-// The parts of a Box that a drag can move: an edge, a corner, or all of it.
 type Grip = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw' | 'move';
 
 const GRIPS: Grip[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
-// A drag that runs: its start point, and the Box at its start.
 interface BoxDrag {
   grip: Grip;
   from: Point;
@@ -59,7 +57,6 @@ class BoxHandlesElement extends LitElement {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private drag: BoxDrag | null = null;
-  // The Box during a drag, before the release.
   @state() private live: Box | null = null;
 
   override connectedCallback() {

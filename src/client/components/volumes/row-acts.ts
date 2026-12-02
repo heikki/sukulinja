@@ -26,7 +26,6 @@ export interface RowActions {
   unlist: (book: VolumesRow) => void;
 }
 
-// The next action of the trash button, from the view.
 type TrashStep = NonNullable<VolumesRow['steps']['trash']>;
 
 // The Storage move button and the trash button, each in its place.

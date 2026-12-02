@@ -29,7 +29,6 @@ class SourceTextElement extends LitElement {
         overflow-wrap: anywhere;
       }
 
-      /* Edit text, and the other actions next to it. */
       .row {
         display: flex;
         flex-wrap: wrap;

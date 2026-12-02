@@ -120,8 +120,6 @@ class PhotosListElement extends SignalWatcher(LitElement) {
     if (first !== null) this.state.chart.openPhoto(first, 'all');
   }
 
-  // Add photos…, or the progress of the add, and the reasons for each failed
-  // add.
   private renderAdd() {
     const photos = this.state.photos;
     const adding = photos.adding.get();

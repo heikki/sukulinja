@@ -3,7 +3,6 @@ import type { Relation, Sex } from '@/common/types';
 import type { FamilyIndices } from '../person-panel/family';
 import { formatName } from '../tree-view/renderer';
 
-// The possible relations of a new person, in the order of the card menu.
 const RELATIONS: Relation[] = [
   'father',
   'mother',
@@ -12,7 +11,6 @@ const RELATIONS: Relation[] = [
   'sibling'
 ];
 
-// The name of each relation in the menu and the form.
 export const RELATION_LABELS: Record<Relation, string> = {
   father: 'Father',
   mother: 'Mother',

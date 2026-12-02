@@ -28,7 +28,6 @@ interface Split<T> {
   stale: T[];
 }
 
-// The current Astia filming of the Volume.
 export async function filmingOf(astia: Astia, volumeId: string) {
   const filming: Filming = {
     volumeId,

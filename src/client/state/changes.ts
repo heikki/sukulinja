@@ -9,7 +9,6 @@ import type { Readable } from './selected';
 // The Changes of the dataset. The app writes them with each action, so the
 // state asks for them again each time a view shows them.
 export interface Changes {
-  // Every Change, newest first. It is null until they come.
   all: Readable<Change[] | null | 'failed'>;
   // Asks for them again, and keeps the last ones until the new ones come.
   load: () => void;

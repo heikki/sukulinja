@@ -22,7 +22,6 @@ const DIED = ['DEAT', 'BURI', 'CREM'];
 interface Line {
   label: string;
   text: string;
-  // No known date: "unknown", in the muted colour.
   unknown?: boolean;
 }
 
@@ -93,7 +92,6 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
   // Their portrait from the avatar cache of the chart.
   @property({ attribute: false }) photo: string | null = null;
 
-  // The person in the name form.
   @state() private editing: number | null = null;
 
   override render() {

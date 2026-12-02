@@ -635,7 +635,6 @@ export type ReminderOn = Exclude<On, { kind: 'citation' }>;
 // The target of a new Reminder. Null gives it no target.
 export type ReminderTarget = Exclude<OnTarget, { citationId: number }>;
 
-// The target of a new item.
 export type OnTarget =
   | { personId: number }
   | { citationId: number }

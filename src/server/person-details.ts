@@ -7,7 +7,6 @@ import type { CitationRow, FactRow, PersonDetails } from '@/common/types';
 
 import { createPhotos } from './photos';
 
-// The source of the Citations of the person.
 interface CitationsOf {
   ofPerson: (personId: number) => CitationRow[];
 }

@@ -70,7 +70,6 @@ export function setSectionsOpened(opened: Record<string, boolean>) {
   document.cookie = `${SECTIONS_COOKIE}=${on.join('.')}; path=/; max-age=${YEAR_S}; samesite=lax`;
 }
 
-// True when the details dock was open at the last visit, so it opens again.
 export function detailsOpen() {
   return document.cookie.split('; ').includes(`${OPEN_COOKIE}=on`);
 }

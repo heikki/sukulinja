@@ -1,6 +1,5 @@
 import type { PersonRow } from '@/common/types';
 
-// The minimum length of a query for a match.
 const MIN_LEN = 2;
 
 // The people with the query in their name (given names, then surname), in any
@@ -24,7 +23,6 @@ export function matchPersons(
   return out;
 }
 
-// The words of a name, in lower case.
 function wordsOf(text: string) {
   return text
     .toLowerCase()

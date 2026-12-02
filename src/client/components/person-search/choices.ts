@@ -14,7 +14,6 @@ export interface PersonChoice {
   muted: MenuItem['muted'];
 }
 
-// A person with their relation, if known, and their years.
 export function choiceOf(p: PersonRow, relation: string | null): PersonChoice {
   const dates = formatDates(p);
   return {

@@ -606,7 +606,6 @@ export function openCache({
       }
     },
 
-    // Removes the Images of the Volume and its folder.
     async remove(volumeId: string) {
       await rm(join(dir, volumeId), { recursive: true, force: true });
     },

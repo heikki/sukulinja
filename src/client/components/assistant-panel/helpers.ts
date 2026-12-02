@@ -53,7 +53,6 @@ export function settledWords(items: readonly ProposedItem[]) {
   return `Changes: ${said.join(', ')}`;
 }
 
-// The words of the Apply button, for the number of ticked items.
 export function applyWords(ticked: number, applying: boolean) {
   if (applying) return 'Applying…';
   if (ticked === 0) return 'Apply';

@@ -33,7 +33,6 @@ export function entryNotesReader({ use }: LineReader) {
       return any ? fields : null;
     },
 
-    // Keeps the fields of the citation stored as `citationId`.
     keep(citationId: number, fields: EntryFields | null) {
       if (fields !== null) said.set(citationId, fields);
     },

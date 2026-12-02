@@ -31,7 +31,6 @@ export const personSourcesStyles = css`
     padding: 0.45rem 1.1rem;
   }
 
-  /* Under the heading of a group, its sources have an indent. */
   h4 ~ .source {
     padding-left: 1.85rem;
   }
@@ -94,7 +93,6 @@ export const personSourcesStyles = css`
     cursor: inherit;
   }
 
-  /* The name of a Volume stays on one line. */
   .linked button.title {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -121,7 +119,6 @@ export const personSourcesStyles = css`
     font-weight: 600;
   }
 
-  /* Shows or hides the record of the source. */
   button.fold {
     flex: none;
     width: 1.25rem;
@@ -199,7 +196,6 @@ export const personSourcesStyles = css`
     margin-top: 0.2rem;
   }
 
-  /* Under the name of the Volume, in a quieter tone. */
   .entry {
     color: var(--muted);
     font-size: 0.8rem;
@@ -250,7 +246,6 @@ export const personSourcesStyles = css`
     text-decoration: underline;
   }
 
-  /* Next to Edit text, in its row. */
   .actions {
     display: contents;
   }

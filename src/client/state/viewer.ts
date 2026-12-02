@@ -30,7 +30,6 @@ export type { PendingAt, PendingChange } from './pending-change';
 export type { EntryEdit, PendingCite } from './pending-entry';
 export type { ImageOpen, LinkOpen } from './source-open';
 
-// The shown Volume.
 export interface VolumeShown {
   id: string;
   label: string;
@@ -49,17 +48,13 @@ export interface Viewer {
   // The open target: a source, or an Image with no source. It is null while the
   // viewer is closed. Each open makes a new object, also for the shown target.
   opened: Readable<LinkOpen | ImageOpen | null>;
-  // The open source, or null.
   source: Readable<LinkOpen | null>;
   volume: Readable<VolumeShown | null>;
   image: Readable<number>;
   // The length of the Astia list of the Images of the Volume. It is null until
   // it comes, and after a failure.
   count: Readable<number | null>;
-  // The file id of the shown Image, in the Astia list. It is null until the
-  // list comes.
   fileIdHere: () => string | null;
-  // The citations of the Volume. It is null until they come.
   citations: Readable<VolumeCitation[] | null | 'failed'>;
   // The title of the archive of the Volume, for any type of open. It is null
   // until it is known, and after a failure.
@@ -90,9 +85,7 @@ export interface Viewer {
   // Moves to an Image of a Volume with no source. The people next to the scan
   // show as usual. Only new Citations and Reminders are possible.
   openImage: (at: ImageOpen) => void;
-  // Moves to Image `n` of the shown Volume.
   show: (n: number) => void;
-  // Moves to the source with a Link before or after, in the order of the panel.
   step: (by: 1 | -1) => void;
   // Picks a person in the viewer. The result is their id when they are not the
   // Selected person, so the picker can ask for them.
@@ -103,11 +96,8 @@ export interface Viewer {
   // person. Until then, the view does not change. The result is their id when
   // they are not the Selected person, so the caller can ask for them.
   toCitation: (personId: number, citationId: number) => number | null;
-  // The chart calls this after the selection of `id`.
   selected: (id: number) => void;
-  // Confirms a Match at its Box. It throws ApiError for a refusal.
   confirm: (row: Pick<VolumeCitation, 'citation' | 'link'>) => Promise<void>;
-  // Confirms the Match of the source, as the menu of its Box asks.
   confirmSource: () => Promise<void>;
   // The state of the confirm. A refusal stays until the source, the Image or
   // the Box changes.
@@ -137,7 +127,6 @@ export interface Viewer {
   // The unsaved change: a Conversion, a new Entry, or an edit of the Entry of
   // the source.
   pending: Readable<PendingChange | null>;
-  // A move away from the source that waits for `answer`.
   leaving: Readable<boolean>;
   // Shows the Volume, without a change to the Link of the source. In the own
   // Volume of the Link, it shows the Image of the Link. With no Link, the first
@@ -154,8 +143,6 @@ export interface Viewer {
   // As `setBox`, with the Entry pane of an edited Entry (placeSource). On the
   // own Box of the source, it adjusts the Box as its Entry pane does.
   placeEntry: (box: Box) => void;
-  // Puts a new Entry at the Box on the shown Image, as a pending change
-  // (entry-start).
   newEntry: (box: Box) => void;
   // Changes the pending Entry. `notNamable` gives the people that cannot be
   // named in it. `setText` sets its text. `setInEntry` names a person in a Role
@@ -165,7 +152,6 @@ export interface Viewer {
   // Starts the edit of the Entry of the source, which the app made. Its people,
   // text and Box become pending, as for a new Entry.
   editEntry: () => void;
-  // The Box of the source: its kind, which sets its menu items, and its Entry.
   entry: EntryBox;
   // Deletes a Citation of the Selected person, as _Sources_ does (ADR-0021).
   // The viewer closes when it shows that Citation. Else the viewer reads the
@@ -180,7 +166,6 @@ export interface Viewer {
   // A Discard of the Box of the Link on the shown Image, which waits for a
   // save. A move away from the Image drops it.
   discarding: Readable<boolean>;
-  // Asks for the removal of the Box of the Link on the shown Image.
   discard: () => void;
   // Drops the pending change and goes back to the Link. It also drops a
   // requested Discard and a refused Confirm.
@@ -206,9 +191,7 @@ export interface Viewer {
   // question or from a kept result. Its Images that are not on disk cannot
   // load, and it is read-only.
   oldFilming: Readable<boolean>;
-  // Shows the question about the old filming again, as after Not now.
   askAgain: () => void;
-  // Gets a call when an Image of the shown Volume failed to load.
   imageFailed: () => Promise<void>;
   // Switches the shown Volume to the new Astia filming. It throws ApiError for
   // a failure. Its Images, citations and the Links reload, and the viewer
@@ -239,7 +222,6 @@ export function openViewer(
   const volume = signal<VolumeShown | null>(null);
   const image = signal(1);
   const count = signal<number | null>(null);
-  // The Astia viewer address of each Image of the Volume.
   let files: string[] = [];
   const citations = signal<VolumeCitation[] | null | 'failed'>(null);
   const pages = volumePagesOf(api, { volume, image }, loadCitations);
@@ -258,7 +240,6 @@ export function openViewer(
   // The move away that waits for an answer, and the action for a continued
   // edit.
   let held: { go: () => void; stay?: () => void } | null = null;
-  // The entry location on the shown Image, from the pending change or the Link.
   const boxHere = computed(() => {
     const shown = volume.get();
     if (shown === null) return null;
@@ -324,8 +305,6 @@ export function openViewer(
     image.set(clampImage(image.get(), files.length));
   }
 
-  // The citations of the Volume, and the pages that its Page pins put on its
-  // Images.
   async function loadCitations(volumeId: string) {
     const [rows] = await Promise.all([
       citationsReq.run(
@@ -361,7 +340,6 @@ export function openViewer(
     void filming.ask(id);
   }
 
-  // No Volume data, as before the first choice.
   function showNoVolume() {
     filming.forget();
     volumeReq.stop();
@@ -572,7 +550,6 @@ export function openViewer(
     await reloadShown();
   }
 
-  // Runs after the confirm of a Match in the shown Volume.
   async function confirm(row: Pick<VolumeCitation, 'citation' | 'link'>) {
     const shown = volume.get();
     if (shown === null || oldFilming.get()) return;
@@ -647,7 +624,6 @@ export function openViewer(
     confirmSource: confirmation.run,
     confirming: confirmation.status,
     pages,
-    // The loaded width of the shown Image.
     setImageWidth(width: number | null) {
       imageWidth.set(width);
     },

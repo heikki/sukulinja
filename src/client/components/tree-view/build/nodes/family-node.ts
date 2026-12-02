@@ -56,9 +56,7 @@ interface FamilyNodeArgs {
   husband: AdultSlot;
   wife: AdultSlot;
   kids: readonly PersonSlot[];
-  // The semantic position of the Couple Tie. emit changes it to a pixel y.
   tieKind: TieKind;
-  // The start of the sibship Drop in the local frame.
   childAnchor: ChildAnchor;
 }
 

@@ -146,7 +146,6 @@ class LineFieldElement extends LitElement {
     return true;
   }
 
-  // The height of its lines.
   override updated(changed: PropertyValues) {
     if (!changed.has('value') && !changed.has('placeholder')) return;
     const field = this.renderRoot.querySelector('textarea');

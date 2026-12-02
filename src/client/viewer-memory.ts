@@ -131,7 +131,6 @@ export class ViewerMemory {
   private reopened = false;
   private reopening = false;
 
-  // Each time the viewers show a new view.
   static viewerMoved(state: AppState) {
     const now = viewerNow(state);
     if (now !== null) keepViewer(now);

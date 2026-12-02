@@ -17,7 +17,6 @@ const JPEG_QUALITY = 80;
 // The content of media and thumbnails gives their names, so they never change.
 export const FOREVER = 'public, max-age=31536000, immutable';
 
-// The folder of the thumbnails of the media in `mediaDir`.
 export function thumbsDirOf(mediaDir: string) {
   return join(dirname(mediaDir), 'thumbs');
 }

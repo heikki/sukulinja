@@ -32,7 +32,6 @@ import './picker';
 
 export type VolumeOpenEvent = CustomEvent<VolumeOpen>;
 
-// The reason for no table, at the place of the table.
 function renderEmpty(why: string) {
   return html`<div class="table"><p class="empty">${why}</p></div>`;
 }
@@ -139,13 +138,10 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
   @state() private filter = '';
 
-  // True when the Volume picker is open.
   @state() private picking = false;
 
-  // The menu of the page numbers of a Volume, or its question, while open.
   @state() private pagesMenu: PagesMenu | null = null;
 
-  // The Volume with a removal that waits for a confirm.
   @state() private confirming: VolumesRow | null = null;
 
   // The shown Volume of the last scroll. So the tab scrolls to it one time at
@@ -294,7 +290,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The view after its load.
   private loaded() {
     return typeof this.view === 'object' ? this.view : null;
   }

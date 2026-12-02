@@ -30,43 +30,32 @@ export type PhotosFrom = 'person' | 'all';
 // saves immediately. A delete of the Photo also asks first. Then the viewer
 // shows the next Photo, else the Photo before, else it closes.
 export interface PhotoViewer {
-  // The shown Photo. It is null while the viewer is closed.
   opened: Readable<PhotoRow | null>;
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
-  // The Photos for the steps, in the order of their list.
   among: () => PhotoRow[];
   // Moves to the Photo before or after. It does nothing while a Tag is pending
   // or waits for its removal.
   step: (by: 1 | -1) => void;
   close: () => void;
-  // The chart calls this after the selection of `id`.
   selected: (id: number) => void;
 
-  // The pending Tag, if any.
   pending: Readable<PendingTag | null>;
   // The person of the Tag that waits for its removal, until a confirm or
   // cancel.
   removing: Readable<number | null>;
   // True while the shown Photo waits for its delete, until a confirm or cancel.
   deleting: Readable<boolean>;
-  // Starts a pending new Tag for the person at `box`.
   tagFor: (personId: number, box: Box) => void;
-  // Starts a pending move of the Tag of the person.
   edit: (personId: number) => void;
-  // Sets the Box of the pending Tag during the drag.
   setBox: (box: Box) => void;
-  // Asks for the removal of the Tag of the person.
   untag: (personId: number) => void;
   // Asks for the delete of the shown Photo. It does nothing while a Tag is
   // pending.
   askDelete: () => void;
-  // Drops the pending Tag, or the requested removal or delete.
   cancel: () => void;
   // Saves the pending Tag, removes the requested Tag, or deletes the Photo. It
   // throws ApiError for a refusal.
   save: () => Promise<void>;
-  // Makes the shown Photo the portrait of the person, cropped to the Box of
-  // their Tag.
   choosePortrait: (personId: number) => Promise<void>;
   // The reason for the refusal of the portrait choice, until the next action.
   refused: Readable<string | null>;
@@ -75,7 +64,6 @@ export interface PhotoViewer {
 export function openPhotoViewer(
   api: DatasetApi,
   selected: Selected,
-  // Reads again after a save or removal of a Tag.
   photos: Photos,
   // Gets a call after a save or removal of a Tag, a portrait choice, or a
   // delete of a Photo of the person, because these can change the portrait of

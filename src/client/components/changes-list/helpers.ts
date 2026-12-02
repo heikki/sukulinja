@@ -8,7 +8,6 @@ function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-// The location in a Volume: its Image, or only the Volume.
 function inVolume(volume: string, image: number | null) {
   return image === null ? volumeTitle(volume) : imageLabel(volume, image);
 }
@@ -93,7 +92,6 @@ function personDetail(what: PersonChange) {
   return what.of === '' ? null : `of ${what.of}`;
 }
 
-// The action of a Change, in a few words.
 export function doneLabel(what: ChangeWhat) {
   switch (what.kind) {
     case 'convert':
@@ -265,7 +263,6 @@ export function byDay(changes: Change[], now = new Date()) {
   return days;
 }
 
-// The time in its day, as hours and minutes.
 export function timeLabel(at: string) {
   return new Date(at).toLocaleTimeString('en-GB', {
     hour: '2-digit',

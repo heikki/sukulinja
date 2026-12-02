@@ -11,7 +11,6 @@ import { focusRingStyles } from '@/client/focus-ring';
 // no popup, as Find person changes into its field.
 @customElement('sl-corner-button')
 class CornerButtonElement extends LitElement {
-  // The focus on the element goes to its button.
   static override shadowRootOptions = {
     ...LitElement.shadowRootOptions,
     delegatesFocus: true

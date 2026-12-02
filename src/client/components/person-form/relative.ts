@@ -17,7 +17,6 @@ import { formatDates, formatName } from '../tree-view/renderer';
 import { nameField, sexField } from './fields';
 import type { ChildFamily } from './relations';
 
-// The maximum number of similar people in the list.
 const ALIKE_MAX = 5;
 
 function stop(e: Event) {
@@ -85,7 +84,6 @@ class RelativeFormElement extends LitElement {
   @property({ attribute: false }) sex: Sex = 'U';
   // The possible families of a child. It is empty when there is no choice.
   @property({ attribute: false }) families: ChildFamily[] = [];
-  // Everyone in the tree. The intended person can be one of them.
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
   // Sends the person to add or link, and adds nobody.
   @property({ attribute: false }) deferred = false;
@@ -127,7 +125,6 @@ class RelativeFormElement extends LitElement {
     return alikePersons(others, `${this.given} ${this.surname}`, ALIKE_MAX);
   }
 
-  // Puts the new person, or a person from the tree, in place.
   private async save(who: RelativeWho) {
     if (this.deferred) {
       this.dispatchEvent(new CustomEvent('named', { detail: who }));
@@ -148,7 +145,6 @@ class RelativeFormElement extends LitElement {
     this.close();
   }
 
-  // Enter saves and Esc closes, from any field. The other keys go to the field.
   private saveNew() {
     void this.save({
       given: this.given,

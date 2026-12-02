@@ -50,7 +50,6 @@ export function volumePagesOf(
     // True when an Image has read or set pages. Then a locate of the estimates
     // of the Volume needs no survey first.
     numbered: numbered as Readable<boolean>,
-    // The number of Images with read or set pages.
     pinned: pinned as Readable<number>,
     // The number of Images with pages set by hand. A page survey removes them.
     byHand: byHand as Readable<number>,

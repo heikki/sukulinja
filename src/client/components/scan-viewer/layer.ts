@@ -68,7 +68,6 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) view: Transform | null = null;
   @property({ attribute: false }) frame: Frame | null = null;
   @property({ type: Boolean }) canEdit = false;
-  // The people of the dataset, for the names of the citations.
   private get persons() {
     return this.state.chart.people.get().persons;
   }
@@ -85,7 +84,6 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   // the removal or the confirm of the Box shows there. Null puts it in the
   // centre.
   private boxMenuAt: Point | null = null;
-  // The removal of the Box, and the words of the server for a refusal.
   @state() private discardBusy = false;
   @state() private discardRefused: string | null = null;
 
@@ -209,13 +207,11 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     } else this.viewer.entryForm.setInEntry({ personId, role });
   }
 
-  // The Event of the pending Entry, if chosen.
   private eventNow() {
     const pending = this.viewer.pending.get();
     return pending === null ? null : pending.cite.event;
   }
 
-  // The current people of the pending Entry.
   private namedNow() {
     const pending = this.viewer.pending.get();
     return pending === null ? [] : pending.cite.people;
@@ -323,7 +319,6 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     ></sl-ask>`;
   }
 
-  // The pending Box, to move and resize.
   private renderBox() {
     const { view, frame } = this;
     if (frame === null || !this.editable) return nothing;

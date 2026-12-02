@@ -15,7 +15,6 @@ import { placedIn } from './places';
 import type { Readable, Selected } from './selected';
 import type { ImageOpen, LinkOpen } from './source-open';
 
-// The location of a pending Box: on an Image of a Volume.
 export interface PendingAt {
   volumeId: string;
   volume: string;
@@ -42,7 +41,6 @@ export type PendingChange =
   | (PendingAt & { kind: 'new'; cite: PendingCite })
   | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
 
-// The data that the pending change needs from its viewer.
 export interface PendingDeps {
   api: DatasetApi;
   selected: Selected;
@@ -51,15 +49,10 @@ export interface PendingDeps {
   // when no Image shows. It is also null while the Volume is read-only, on a
   // filming that Astia replaced.
   placeable: () => { volumeId: string; volume: string; image: number } | null;
-  // The file id of Image `n` of the shown Volume. It is null until the list
-  // comes.
   fileOf: (n: number) => string | null;
-  // Reads the citations of the Volume again.
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
-  // Gets a call after a saved Entry can have made people or Facts.
   treeChanged: () => void;
-  // The people and families of the tree, for the names in an Entry.
   tree: () => FamilyIndices;
   // Gets a call when a Box is placed. The viewer drops other requests for the
   // Image.
@@ -74,7 +67,6 @@ export interface PendingDeps {
 
 export interface Pending {
   change: Readable<PendingChange | null>;
-  // A new Entry at the Box, with the start from entry-start.ts.
   newEntry: (box: Box) => void;
   // The entry of the source at the Box on the shown Image. For a source with an
   // Entry, the Entry gets an edit and its Box moves here. For a Church-book
@@ -92,11 +84,8 @@ export interface Pending {
     rows: VolumeCitation[],
     from?: { image: number; box: Box }
   ) => void;
-  // Moves the pending Box. The change keeps its kind.
   moveBox: (box: Box) => void;
-  // Changes the people and words of a new or edited Entry.
   form: EntryForm;
-  // Removes the pending change.
   drop: () => void;
   // Cancels the change. After a Conversion, the viewer goes back to the Link of
   // the source. Any other change stays on the Image.
@@ -111,7 +100,6 @@ export interface Pending {
   ) => Promise<void>;
 }
 
-// The kind of a pending change, at any location.
 type Kind =
   | { kind: 'place'; cite: PendingCite; named: number[]; recordKey: string }
   | { kind: 'new'; cite: PendingCite }
@@ -187,7 +175,6 @@ export function pendingChange(deps: PendingDeps): Pending {
     tree: deps.tree
   });
 
-  // The location of a new Box, for the start of its Entry pane.
   function startAt(box: Box): StartAt | null {
     const at = placeable();
     if (at === null) return null;

@@ -5,7 +5,6 @@
 import type { Point, Transform, Viewport } from '@/client/pan-zoom';
 import type { Box } from '@/common/types';
 
-// A rectangle on the stage, in pixels.
 export interface StageRect {
   left: number;
   top: number;

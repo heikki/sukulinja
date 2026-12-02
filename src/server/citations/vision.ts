@@ -71,7 +71,6 @@ function dollarsOf(spend: Record<string, Spend>) {
   );
 }
 
-// Adds the costs of two searches.
 function plus(a: VisionTook | null, b: VisionTook): VisionTook {
   if (a === null) return b;
   return {

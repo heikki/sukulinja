@@ -32,7 +32,6 @@ interface CenteredFamilyArgs {
   husband: PersonNode | null;
   wife: PersonNode | null;
   kids: readonly PersonSlot[];
-  // The family-local X of the Tie. The default is 0.
   tieXLocal?: number;
   // The distance between the two adults, in slot units (see couplePitch).
   couplePitch: number;

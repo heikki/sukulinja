@@ -62,7 +62,6 @@ export function newcomersRefusal(
 
 interface Placing {
   relatives: Relatives;
-  // The family where the two people are a couple, or null.
   coupleOf: (a: number, b: number) => number | null;
   // True for an edit of an Entry, not a new Entry.
   editing: boolean;

@@ -20,7 +20,6 @@ export interface Dims {
   // Couple looks like one unit.
   coupleGap: number;
   gapY: number;
-  // The distance of a Tie above the bottom edge of the cards.
   tieLift: number;
   tieOffset: number;
 }

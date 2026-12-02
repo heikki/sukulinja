@@ -12,7 +12,6 @@ interface RetextDeps {
     entryId: number,
     edit: EntryEdit
   ) => Promise<object | { rejected: string } | null>;
-  // One Citation of a person, with its person.
   ofId: (
     citationId: number
   ) => { personId: number; citation: CitationRow } | null;

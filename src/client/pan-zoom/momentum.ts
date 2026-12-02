@@ -15,7 +15,6 @@ export interface MomentumHandle {
 }
 
 interface MomentumHandlers {
-  // Gets a call at each RAF with the pan delta of the frame.
   onTick: (dx: number, dy: number) => void;
   // Gets a call when the velocity decays below minV. A cancel does not call it,
   // because the new gesture sends its own settle event.

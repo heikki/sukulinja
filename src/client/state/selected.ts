@@ -24,14 +24,10 @@ export interface Selected {
   // come with their Links, or until `grace` ends. So the panel changes one
   // time, not with each Link in the stream.
   details: Readable<PersonDetails | null>;
-  // The words of the app when the load of the details failed.
   error: Readable<string | null>;
   // By citation id.
   links: Readable<Map<number, LinkResolution>>;
-  // True while the Links still come.
   pending: Readable<boolean>;
-  // The sources of the details in the order of the panel, each with its link
-  // status.
   sources: Readable<SourceGroup[]>;
   // Resolves after their details and Links come, or when the next selection
   // replaces it. For the current Selected person, it resolves after their data
@@ -130,7 +126,6 @@ export function openSelected(
     }
   }
 
-  // The details and Links of the selection, while they come.
   let loading: Promise<void> = Promise.resolve();
 
   async function select(next: number) {

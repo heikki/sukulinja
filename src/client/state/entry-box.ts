@@ -17,7 +17,6 @@ import type { LinkOpen } from './source-open';
 //   pane. Its delete deletes all Citations of it.
 export type SourceBox = 'match' | 'hand' | 'entry';
 
-// The Box of the source, as its menu sees it.
 export interface EntryBox {
   // Its kind. It is null when the source has no Box.
   kind: Readable<SourceBox | null>;

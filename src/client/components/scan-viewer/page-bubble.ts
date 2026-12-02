@@ -21,7 +21,6 @@ const HOW = {
   hand: 'Set on this Image by hand'
 };
 
-// The text of the bubble about the pages of the Image.
 function nameOf({ pages, skipped }: ImagePages) {
   if (pages.length === 1) return `page ${pages[0]}`;
   if (pages.length > 1) return `pages ${pages[0]}–${pages.at(-1)}`;

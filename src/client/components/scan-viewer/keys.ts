@@ -2,8 +2,6 @@
 
 import { clampImage } from '@/client/state/places';
 
-// A move through the Images of the Volume: a step of a number of Images, or to
-// one end.
 export type ImageMove = -10 | -1 | 1 | 10 | 'first' | 'last';
 
 interface Step {

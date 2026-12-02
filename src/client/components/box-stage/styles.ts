@@ -32,7 +32,6 @@ export const buttonStyles = css`
   }
 `;
 
-// Fields and links, which the viewer and its toolbar share.
 const controls = css`
   .muted {
     color: var(--muted);
@@ -71,8 +70,6 @@ const controls = css`
   }
 `;
 
-// The styles of every part of the viewer with controls: the shared focus ring,
-// then the controls.
 export const controlStyles = [focusRingStyles, buttonStyles, controls];
 
 // A viewer. It covers the chart, with a toolbar over its body, the stage and
@@ -90,11 +87,9 @@ export const viewerStyles = css`
     background: var(--bg);
     font-size: 0.875rem;
     line-height: 1.4;
-    /* It covers the chart, so the focus is clear without a ring. */
     outline: none;
   }
 
-  /* The picture, and the people in it next to it. */
   .body {
     display: flex;
     flex: 1;
@@ -222,8 +217,6 @@ export const toolbarStyles = css`
   }
 `;
 
-// A column next to the picture. When collapsed, it is a strip with the button
-// that opens it again.
 export const sidePaneStyles = css`
   /* The slide sets its width, down to a rail with the width of the rail of
      the person dock on the other side. */

@@ -46,7 +46,6 @@ export const sideDockStyles = css`
     flex: 1;
   }
 
-  /* The content scrolls under the fixed header. */
   slot:not([name])::slotted(*) {
     flex: 1;
     min-height: 0;
