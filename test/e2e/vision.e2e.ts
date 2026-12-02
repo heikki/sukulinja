@@ -65,6 +65,8 @@ test('a located estimate is confirmed', async () => {
         .click();
       // Its page numbers are not checked, so it asks first.
       await page.getByRole('button', { name: 'Locate', exact: true }).click();
+      // Before the Match comes, the button of Matti selects his Estimate.
+      await people.getByText('Matches', { exact: true }).waitFor();
       await people.getByRole('button', { name: /Matti Esimerkki/ }).click();
 
       // Confirm opens the card of an Entry next to the scan. Discard asks at
