@@ -1,8 +1,8 @@
-// Moving a person from a family to another, as a child to other parents or
-// as a parent to another spouse, in one go: a child linked to the wrong
-// parents is put right without cutting the tree on the way. Judged on the
-// result (tree-cut.ts); the family left is dealt with as membership.ts
-// says. A Change on the person, and both families' CHAN brought up to now.
+// Moves a person from one family to another in one step: a child to other
+// parents, or a parent to another spouse. So a person can correct a child with
+// the wrong parents, and the tree is not cut during the correction. The check
+// uses the result (tree-cut.ts). membership.ts handles the old family. The move
+// writes a Change on the person and sets the CHAN of both families to now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -23,16 +23,16 @@ function rejected(words: string) {
   return { rejected: words };
 }
 
-// The place free for a parent: the husband's, else the wife's; null when
-// both are taken.
+// The free place for a parent: the husband place, else the wife place. The
+// result is null when both are taken.
 function freeSlot(f: FamilyRow) {
   if (f.husband_id === null) return 'husband_id' as const;
   if (f.wife_id === null) return 'wife_id' as const;
   return null;
 }
 
-// Why the person can't go into the family there is as a child, or as a
-// parent; null when they can.
+// The reason that the person cannot go into the existing family as a child or
+// as a parent. The result is null when they can.
 function refusedFamily(
   families: readonly FamilyRow[],
   personId: number,
@@ -54,8 +54,8 @@ function refusedFamily(
     : null;
 }
 
-// Why the person can't go into a new family with `otherId`; null when
-// they can.
+// The reason that the person cannot go into a new family with `otherId`. The
+// result is null when they can.
 function refusedPerson(
   families: readonly FamilyRow[],
   personId: number,
@@ -88,7 +88,8 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
       .join(' and ');
   }
 
-  // Why the move can't be made; null when it can.
+  // The reason for a refusal of the move. The result is null when the move is
+  // possible.
   function refused(
     families: readonly FamilyRow[],
     personId: number,
@@ -104,8 +105,8 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
     return refusedFamily(families, personId, target, asParent);
   }
 
-  // A new family with `otherId` as a parent, a woman in the wife's place:
-  // with the person as the other parent, or as its child.
+  // A new family with `otherId` as a parent, with a woman in the wife place.
+  // The person is the other parent, or its child.
   function newFamily(personId: number, otherId: number, asParent: boolean) {
     const otherIsWife = personOf.get(otherId)?.sex === 'F';
     const partner = asParent ? personId : null;
@@ -114,7 +115,7 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
       : records.family(otherId, partner);
   }
 
-  // Puts the person in the target, as a child or a parent: the family.
+  // Puts the person in the target as a child or a parent, and gives the family.
   function join(
     families: readonly FamilyRow[],
     personId: number,
@@ -137,8 +138,9 @@ export function createMove(db: Database, changed: (change: NewChange) => void) {
   }
 
   return {
-    // Moves the person out of the family `from` to `to`, as what they were
-    // in `from`: their id. Null when they aren't in `from`.
+    // Moves the person from the family `from` to `to`, with the same role as in
+    // `from`. It gives their id. The result is null when they are not in
+    // `from`.
     move(personId: number, from: number, to: MoveTarget): MoveAnswer {
       const families = tree.families();
       const old = families.find((f) => f.id === from);

@@ -1,6 +1,6 @@
-// Changing a person: their name and sex. Only the first name is changed;
-// more names are a later feature. Each is a Change on the person, and
-// brings their CHAN up to now.
+// Changes the name and sex of a person. Only the first name changes. More names
+// are a later feature. Each change is a Change on the person and sets their
+// CHAN to now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -26,14 +26,14 @@ const SEX_WORDS: Record<string, string> = {
   X: 'other'
 };
 
-// A name and sex as a Change reads them: "Matti Virtanen, male".
+// A name and sex as a Change shows them: "Matti Virtanen, male".
 function nameWords(fullText: string, sex: string | null) {
   const name = plainName(fullText);
   const word = sex === null ? undefined : SEX_WORDS[sex];
   return word === undefined ? name : `${name}, ${word}`;
 }
 
-// Whether the name and sex are what they were.
+// True when the name and sex did not change.
 function unchanged(
   before: NameRecord | null,
   sex: string | null,
@@ -71,8 +71,8 @@ export function createPersons(
     `INSERT INTO names (person_id, full_text, given, surname, sort_order)
      VALUES (?, ?, ?, ?, 0)`
   );
-  // The given name and surname pieces an import kept say what the name
-  // does, so they follow it; none is added where there was none.
+  // The given name and surname pieces from an import repeat the name, so they
+  // follow it. The function adds no piece where there was none.
   const setPiece = db.prepare<null, [string, number, string]>(
     'UPDATE name_pieces SET value = ? WHERE name_id = ? AND tag = ?'
   );
@@ -85,8 +85,8 @@ export function createPersons(
     else setPiece.run(value, nameId, tag);
   }
 
-  // Writes the person's first name, keeping a suffix it had, or gives them
-  // one when they had none.
+  // Writes the first name of the person and keeps its suffix. When the person
+  // has no name, the function adds one.
   function writeName(personId: number, given: string, surname: string) {
     const name = firstName.get(personId);
     const g = given === '' ? null : given;
@@ -102,7 +102,8 @@ export function createPersons(
   }
 
   return {
-    // Changes the person's name and sex. Null when there's no such person.
+    // Changes the name and sex of the person. The result is null when the
+    // person does not exist.
     edit(personId: number, name: PersonName): PersonAnswer {
       const person = sexOf.get(personId);
       if (person === null) return null;

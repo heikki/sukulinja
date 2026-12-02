@@ -1,5 +1,5 @@
-// Making a person or family record in the app: a new xref past every one an
-// import gave, a new UID (ADR-0013), and the record's CHAN set to now.
+// Makes a person or family record in the app. It gets a new xref after all
+// import xrefs, a new UID (ADR-0013), and a CHAN of now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -12,8 +12,8 @@ type Table = 'persons' | 'families';
 
 const LETTER: Record<Table, string> = { persons: 'I', families: 'F' };
 
-// `@I<n>@` or `@F<n>@`, n one past the largest a record of the table has,
-// so it can't be one an import gave.
+// `@I<n>@` or `@F<n>@`, where n is one more than the largest n in the table. So
+// it cannot be an xref from an import.
 function nextXref(db: Database, table: Table) {
   const letter = LETTER[table];
   const row = db
@@ -45,7 +45,8 @@ export function createRecords(db: Database) {
   );
 
   return {
-    // A new person with one name, given names and surname, empty for none.
+    // A new person with one name: given names and surname. An empty string
+    // means none.
     person(name: { given: string; surname: string }, sex: Sex) {
       const { id } = insertPerson.get(
         nextXref(db, 'persons'),
@@ -62,7 +63,7 @@ export function createRecords(db: Database) {
       return id;
     },
 
-    // A new family of the two parents, either or both of them null.
+    // A new family of the two parents. One or both of them can be null.
     family(husbandId: number | null, wifeId: number | null) {
       const { id } = insertFamily.get(
         nextXref(db, 'families'),

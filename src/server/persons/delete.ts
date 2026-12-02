@@ -1,8 +1,9 @@
-// Deleting a person, imported or added (ADR-0021): their names, Facts,
-// Citations, Tags and notes go with them, and their places in families
-// (membership.ts says what becomes of each family). Their Reminders go
-// too; their Changes stay, on nothing, naming them. Nothing that would cut
-// the tree in two is done (tree-cut.ts), and the last person stays.
+// Deletes a person, imported or added (ADR-0021). Their names, Facts,
+// Citations, Tags and notes go with them. Their places in families also go, and
+// membership.ts decides the result for each family. Their Reminders also go.
+// Their Changes stay with no target, and they name the person. The module
+// refuses a delete that would cut the tree in two (tree-cut.ts). The last
+// person always stays.
 
 import type { Database } from 'bun:sqlite';
 
@@ -28,7 +29,8 @@ export function createDeletion(
   );
   const deleteRow = db.prepare('DELETE FROM persons WHERE id = ?');
 
-  // Why the person can't be deleted; null when they can.
+  // The reason that the person cannot be deleted. The result is null when the
+  // delete is possible.
   function refused(personId: number) {
     if (count.get()!.n <= 1) return "The last person can't be deleted.";
     if (deleteCuts(tree.families(), personId)) {
@@ -38,14 +40,15 @@ export function createDeletion(
   }
 
   return {
-    // Deletes the person: their id. Null when there's no such person.
+    // Deletes the person and gives their id. The result is null when the person
+    // does not exist.
     remove(personId: number): DeleteAnswer {
       if (exists.get(personId) === null) return null;
       const why = refused(personId);
       if (why !== null) return { rejected: why };
       db.transaction(() => {
-        // Written while they're here, so it names them; it's left on
-        // nothing as they go.
+        // The Change is written while the person exists, so it names them.
+        // After the delete, it has no target.
         changed({
           on: { personId },
           what: { kind: 'person', did: 'delete' }

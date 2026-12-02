@@ -1,7 +1,7 @@
-// Reading a GEDZIP (FamilySearch GEDCOM 7.0, chapter 4): one zip holding the
-// dataset as `gedcom.ged` and every local file it names, each entry at the path
-// its FILE gives. Unpacked into a folder, the media resolve against that folder
-// as they would beside a `.ged`.
+// Reads and writes a GEDZIP (FamilySearch GEDCOM 7.0, chapter 4). It is one zip
+// with the dataset as `gedcom.ged` and every local file that it names. Each
+// entry is at the path of its FILE. After an unpack into a folder, the media
+// resolve against that folder, as next to a `.ged`.
 
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -12,16 +12,16 @@ const GEDCOM_ENTRY = 'gedcom.ged';
 
 class GedzipError extends Error {}
 
-// An entry can be written under the folder only if its name can't climb out
-// of it: names in an archive are untrusted.
+// An entry can be written under the folder only if its name cannot go out of
+// the folder. Names in an archive are untrusted.
 function isSafe(name: string) {
   return (
     name !== '' && !name.startsWith('/') && !name.split('/').includes('..')
   );
 }
 
-// Folders, the dataset itself, and the `__MACOSX/` copies Finder's Compress
-// adds aren't media.
+// Folders, the dataset itself, and the `__MACOSX/` copies from the Compress
+// command of Finder are not media.
 function isMedia(name: string) {
   return (
     name !== GEDCOM_ENTRY &&
@@ -45,16 +45,17 @@ function entryNames(zip: Uint8Array) {
   return names;
 }
 
-// One entry at a time, so a large archive isn't inflated into memory whole.
+// Inflates one entry at a time, so a large archive does not go into memory as a
+// whole.
 function entry(zip: Uint8Array, name: string) {
   const bytes = unzipSync(zip, { filter: (f) => f.name === name })[name];
   if (bytes === undefined) throw new GedzipError(`can't read ${name}`);
   return bytes;
 }
 
-// Writes the archive's media under `dir`, and returns its GEDCOM's text and
-// the media written, by entry name. An entry named to escape `dir` isn't
-// written, so a FILE naming it is missing.
+// Writes the media of the archive under `dir`. It returns the GEDCOM text and
+// the written media, by entry name. The function does not write an entry with a
+// name that goes out of `dir`, so a FILE with that name is missing.
 export async function unpackGedzip(zip: Uint8Array, dir: string) {
   const names = entryNames(zip);
   if (!names.includes(GEDCOM_ENTRY)) {
@@ -72,8 +73,8 @@ export async function unpackGedzip(zip: Uint8Array, dir: string) {
   return { text, files };
 }
 
-// A GEDZIP of a GEDCOM's text and its media, by entry name. Photos are
-// stored as they are, since JPEGs don't shrink.
+// Makes a GEDZIP of a GEDCOM text and its media, by entry name. Photos are
+// stored with no compression, because JPEGs do not get smaller.
 export function packGedzip(text: string, media: Map<string, Uint8Array>) {
   const files: Record<string, [Uint8Array, { level: 0 | 6 }]> = {
     [GEDCOM_ENTRY]: [new TextEncoder().encode(text), { level: 6 }]

@@ -6,8 +6,9 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createDeletion } from './delete';
 
-// Made-up people in a chain: Matti (1) and Liisa (2) with Juho (3), who
-// married Anna (4) and had Kalle (5). Kalle holds a bit of everything.
+// Made-up people in a chain. Matti (1) and Liisa (2) have Juho (3). Juho
+// married Anna (4), and they had Kalle (5). Kalle has a small part of all kinds
+// of data.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',

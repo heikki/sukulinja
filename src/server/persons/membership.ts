@@ -1,7 +1,7 @@
-// A person joining a family as a child, in birth order, or leaving one, as
-// a parent or a child: a family left with no one in it goes, with what it
-// held; one left with someone stays, its CHAN brought up to now. A spouse
-// leaving takes their Citations' support of its Facts (ADR-0022).
+// A person joins a family as a child, in birth order, or leaves a family as a
+// parent or a child. When no one is left in a family, the family goes with its
+// data. When someone is left, the family stays and its CHAN goes to now. When a
+// spouse leaves, their Citations stop the support of its Facts (ADR-0022).
 
 import type { Database } from 'bun:sqlite';
 

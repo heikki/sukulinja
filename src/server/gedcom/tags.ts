@@ -1,6 +1,6 @@
-// Which GEDCOM lines the import reads, by tag.
+// The GEDCOM lines that the import reads, by tag.
 
-// GEDCOM 7's individual and family events and attributes.
+// The GEDCOM 7 events and attributes of individuals.
 export const PERSON_FACT_TAGS = new Set([
   'ADOP',
   'BAPM',
@@ -41,6 +41,7 @@ export const PERSON_FACT_TAGS = new Set([
   'FACT'
 ]);
 
+// The GEDCOM 7 events and attributes of families.
 export const FAMILY_FACT_TAGS = new Set([
   'ANUL',
   'CENS',
@@ -58,7 +59,7 @@ export const FAMILY_FACT_TAGS = new Set([
   'FACT'
 ]);
 
-// The facts that are events rather than attributes (GEDCOM 7's enumset-EVEN).
+// The facts that are events, not attributes (the GEDCOM 7 enumset-EVEN).
 export const EVENTS = new Set([
   'ADOP',
   'ANUL',
@@ -96,8 +97,8 @@ export const EVENTS = new Set([
 
 export const NAME_PIECE_TAGS = ['NPFX', 'GIVN', 'NICK', 'SPFX', 'SURN', 'NSFX'];
 
-// Header lines kept in `meta`, for export to write back: what the file says
-// about the tree, not about the program that wrote it.
+// The header lines that `meta` keeps, so the export can write them back. They
+// are about the tree, not about the program that wrote the file.
 export const HEADER_META: Array<[string[], string]> = [
   [['NOTE'], 'header_note'],
   [['COPR'], 'copyright'],

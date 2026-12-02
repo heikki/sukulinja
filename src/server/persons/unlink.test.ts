@@ -6,9 +6,9 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createUnlink } from './unlink';
 
-// Made-up people: Matti (1) and Liisa (2) with Juho (3), who married
-// Liisa's sister Anna (4) in a family with a marriage; Liisa is also
-// alone in a family of her own (F3).
+// Made-up people. Matti (1) and Liisa (2) have Juho (3). Juho married Anna (4),
+// the sister of Liisa, in a family with a marriage. Liisa is also alone in her
+// own family (F3).
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -80,7 +80,7 @@ test('a family left with no one goes, with what it held', () => {
 });
 
 test('with another way round, they leave the family, which stays', () => {
-  // Juho's wife Anna a daughter of Matti and Liisa too.
+  // Anna, the wife of Juho, is also a daughter of Matti and Liisa.
   db.run('INSERT INTO family_children (family_id, person_id) VALUES (1, 4)');
   expect(unlinking.unlink(3, 1)).toEqual({ id: 3 });
   expect(count('family_children WHERE family_id = 1')).toBe(1);

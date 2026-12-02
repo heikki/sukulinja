@@ -1,12 +1,12 @@
-// Writing GEDCOM 7 text: the inverse of parseGedcom. A line's level comes
-// from where it sits in the tree; a value over several lines continues on
-// CONT lines; every line ends in CRLF.
+// Writes GEDCOM 7 text: the reverse of parseGedcom. The level of a line comes
+// from its position in the tree. A value with many lines continues on CONT
+// lines. Every line ends in CRLF.
 
 export interface OutLine {
   tag: string;
   xref?: string;
   value?: string;
-  // A value that points at a record, written as is.
+  // True for a value that points to a record. The writer writes it as it is.
   pointer?: boolean;
   children: OutLine[];
 }
@@ -25,12 +25,12 @@ export function pointer(tag: string, xref: string, children: OutLine[] = []) {
   return { tag, value: xref, pointer: true, children };
 }
 
-// The line for a value, or none when there's no value.
+// The line for a value, or no line when there is no value.
 export function optional(tag: string, value: string | null) {
   return value === null || value === '' ? [] : [line(tag, value)];
 }
 
-// A value's lines start with @ written as @@ (GEDCOM 7, 1.3.3).
+// An @ at the start of a line of a value is written @@ (GEDCOM 7, 1.3.3).
 function escape(text: string) {
   return text.startsWith('@') ? `@${text}` : text;
 }

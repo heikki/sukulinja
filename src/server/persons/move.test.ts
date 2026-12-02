@@ -6,9 +6,9 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createMove } from './move';
 
-// Made-up people: Matti (1) and Liisa (2) with Juho (3, 1780) and Anna (4,
-// 1790); Juho and Maria (5) with Kalle (6), born 1785, linked there by
-// mistake: he is Matti and Liisa's son.
+// Made-up people. Matti (1) and Liisa (2) have Juho (3, 1780) and Anna (4,
+// 1790). Juho and Maria (5) have Kalle (6), born 1785. That link is an error,
+// because Kalle is the son of Matti and Liisa.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -100,7 +100,7 @@ test('a spouse moved to someone else starts a family with them', () => {
 });
 
 test('an emptied family goes', () => {
-  // Kalle also alone in a family of no parents.
+  // Kalle is also alone in a family with no parents.
   db.run("INSERT INTO families (id, xref, uid) VALUES (3, '@F3@', 'x')");
   db.run('INSERT INTO family_children (family_id, person_id) VALUES (3, 6)');
   expect(moving.move(6, 3, { familyId: 1 })).toEqual({ id: 6 });

@@ -1,22 +1,23 @@
-// A person's name as the app writes it: GEDCOM's form, the form it reads
-// as, and what a typed one can't be.
+// The name of a person as the app writes it: the GEDCOM form, the readable
+// form, and the rules for a typed name.
 
 import type { PersonName, Sex } from '@/common/types';
 
 const SEXES = new Set<Sex>(['M', 'F', 'X', 'U']);
 
-// A name as GEDCOM writes it, the surname between slashes: "Matti
+// A name as GEDCOM writes it, with the surname between slashes: "Matti
 // /Virtanen/", "Matti //", "/Virtanen/".
 export function gedcomName(given: string, surname: string) {
   return `${given} /${surname}/`.trim();
 }
 
-// A name as it reads, without GEDCOM's slashes.
+// A readable name, without the GEDCOM slashes.
 export function plainName(fullText: string) {
   return fullText.replaceAll('/', ' ').replaceAll(/\s+/g, ' ').trim();
 }
 
-// Why a typed name and sex can't be stored; null when they can.
+// The reason that a typed name and sex cannot be stored. The result is null
+// when they can.
 export function refusedName(name: PersonName) {
   if (name.given.trim() === '' && name.surname.trim() === '') {
     return { rejected: 'Write a name.' };

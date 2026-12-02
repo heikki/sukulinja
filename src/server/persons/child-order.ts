@@ -1,14 +1,14 @@
-// A family's children in the order they were born: by their birth date,
-// or their baptism date when there's no birth, else in the order they
-// were added. Only the child added, or whose date changed, is moved, so
-// an imported order stays as it was until then.
+// The children of a family in birth order: by their birth date, or their
+// baptism date when there is no birth. Else they keep the order of their add.
+// Only a new child, or a child with a changed date, moves. So an imported order
+// stays until then.
 
 import type { Database } from 'bun:sqlite';
 
 import { dateOrder } from '@/common/dates';
 
-// The facts whose date says when someone was born, the first that has
-// one counting.
+// The facts with a date that tells the birth. The first fact with a date
+// counts.
 export const BIRTH_TAGS = ['BIRT', 'CHR', 'BAPM'];
 
 interface Child {
@@ -16,13 +16,14 @@ interface Child {
   date: string | null;
 }
 
-// When the child was born, as dateOrder gives it; null when unknown.
+// The birth of the child, as dateOrder gives it. The result is null when it is
+// not known.
 function bornOf(child: Child) {
   return child.date === null ? null : dateOrder(child.date);
 }
 
-// The children with `id` moved: before the first sibling born later, or
-// last when their birth isn't known.
+// The children with `id` moved: before the first sibling with a later birth, or
+// last when the birth is not known.
 function placed(children: Child[], id: number) {
   const child = children.find((c) => c.person_id === id);
   if (child === undefined) return children;
@@ -41,8 +42,8 @@ function placed(children: Child[], id: number) {
 
 export function createChildOrder(db: Database) {
   const tags = BIRTH_TAGS.map((t) => `'${t}'`).join(', ');
-  // A family's children as they're ordered, with the date of each one's
-  // birth, or baptism when there's none.
+  // The children of a family in their order, with the birth date of each. When
+  // there is no birth, the date is the baptism.
   const childrenOf = db.prepare<Child, [number]>(
     `SELECT fc.person_id, (
        SELECT f.date_text FROM facts f
@@ -69,10 +70,10 @@ export function createChildOrder(db: Database) {
   }
 
   return {
-    // Puts the child in their place among the family's children.
+    // Puts the child in their place among the children of the family.
     place,
-    // Puts the person in their place in each family they're a child in,
-    // once their birth date is known, changed or gone.
+    // Puts the person in their place in each family where they are a child,
+    // after their birth date becomes known, changes or goes.
     placeEverywhere(personId: number) {
       for (const f of familiesOf.all(personId)) place(f.family_id, personId);
     }

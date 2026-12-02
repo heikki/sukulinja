@@ -6,9 +6,9 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createRelatives } from './relatives';
 
-// Made-up people: Matti (1) and Liisa (2), with Juho (3), born 1780, Anna
-// (4), with no date, and Kalle (5), baptised 1790, in the order an import
-// gave.
+// Made-up people: Matti (1) and Liisa (2) have Juho (3), born 1780, Anna (4),
+// with no date, and Kalle (5), baptised 1790. The children are in the import
+// order.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -64,7 +64,7 @@ function facts() {
   return createFacts(db, () => undefined);
 }
 
-// A new child of Liisa, born on `date` when it's given.
+// A new child of Liisa, born on `date` when it is given.
 function addChild(date?: string) {
   const answer = relatives().add(LIISA, {
     relation: 'child',

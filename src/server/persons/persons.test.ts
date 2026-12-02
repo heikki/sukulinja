@@ -9,8 +9,8 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createPersons } from './persons';
 
-// Made-up people: Matti (1), whose name has its pieces and a suffix, and
-// Liisa (2), with a second name.
+// Made-up people: Matti (1) has a name with its pieces and a suffix. Liisa (2)
+// has a second name.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/ Jr.',

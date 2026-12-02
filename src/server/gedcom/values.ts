@@ -1,11 +1,11 @@
-// Values GEDCOM 7 writes differently from GEDCOM 5.5.1: enumerations with a
-// PHRASE for what they can't name, calendars, and languages. The import
-// stores them the GEDCOM 7 way, so a dataset reads the same whichever
-// version it came from.
+// The values that GEDCOM 7 writes differently from GEDCOM 5.5.1: enumerations
+// with a PHRASE for a value with no name, calendars, and languages. The import
+// stores them in the GEDCOM 7 form. So a dataset reads the same from both
+// versions.
 
 import { FAMILY_FACT_TAGS, PERSON_FACT_TAGS } from './tags';
 
-// A citation's EVEN names an event or attribute.
+// The EVEN of a citation names an event or attribute.
 export const EVENT_TYPES = new Set([...PERSON_FACT_TAGS, ...FAMILY_FACT_TAGS]);
 
 export const ROLES = new Set([
@@ -36,8 +36,9 @@ export const NAME_TYPES = new Set([
   'OTHER'
 ]);
 
-// How an enumeration line writes a stored value: as itself when the
-// enumeration has it, else as `other` with the value as its PHRASE.
+// Writes a stored value on an enumeration line. When the enumeration has the
+// value, the line has the value. Else the line has `other`, with the value as
+// its PHRASE.
 export function enumeration(
   value: string,
   allowed: Set<string>,
@@ -48,8 +49,8 @@ export function enumeration(
     : { payload: other, phrase: value };
 }
 
-// GEDCOM 5.5.1 escapes name a calendar (`@#DJULIAN@ 1 JAN 1700`); GEDCOM 7
-// names it with a word (`JULIAN 1 JAN 1700`).
+// GEDCOM 5.5.1 names a calendar with an escape (`@#DJULIAN@ 1 JAN 1700`).
+// GEDCOM 7 names it with a word (`JULIAN 1 JAN 1700`).
 export const CALENDARS: Array<[string, string]> = [
   ['@#DGREGORIAN@', 'GREGORIAN'],
   ['@#DJULIAN@', 'JULIAN'],
@@ -93,14 +94,14 @@ export function languageTag(language: string) {
   return LANGUAGE_TAGS[language] ?? language;
 }
 
-// GEDCOM rates a citation 0–3. MyHeritage writes 4 for its best, which is
-// taken as GEDCOM's best (ADR-0013).
+// GEDCOM rates a citation 0–3. MyHeritage writes 4 for its best rating, and the
+// import reads it as the best GEDCOM rating (ADR-0013).
 export function gedcom7Quality(quality: number | null) {
   if (quality === null) return null;
   return Math.min(Math.max(quality, 0), 3);
 }
 
-// An age with no unit, as MyHeritage writes one (`48`), is in years.
+// An age with no unit, as MyHeritage writes it (`48`), is in years.
 export function gedcom7Age(age: string | null) {
   if (age === null) return null;
   return /^\d+$/.test(age.trim()) ? `${age.trim()}y` : age;

@@ -1,13 +1,13 @@
-// Which media a dataset keeps: those a person or family has, and the
-// Photos linked to no one. The one rule both the copying into a dataset's
-// media/ (import/media-ingest.ts) and the rows in its database
-// (import/gedcom.ts) follow, so the two can't disagree.
+// The media that a dataset keeps: the media of a person or family, and the
+// Photos with no link. The copy into the media/ folder of a dataset
+// (import/media-ingest.ts) and the rows in its database (import/gedcom.ts) both
+// use this one rule. So the two cannot disagree.
 //
-// Read: each OBJE under a person or family, at any depth (on the record,
-// its events, its citations), one reference per FILE. An OBJE is written
-// out where it's used (GEDCOM 5.5.1, MyHeritage), or points at an OBJE
-// record that holds the FILEs (GEDCOM 7), and the link then holds its CROP
-// and TITL.
+// The module reads each OBJE under a person or family, at any depth (on the
+// record, its events, its citations). It makes one reference for each FILE. An
+// OBJE is either written out where it is used (GEDCOM 5.5.1, MyHeritage), or
+// points to an OBJE record with the FILEs (GEDCOM 7). In the second case, the
+// link has its CROP and TITL.
 
 import { extname } from 'node:path';
 
@@ -17,8 +17,8 @@ import type { GedNode } from './parser';
 
 const POINTER_RE = /^@[^@]+@$/;
 
-// A FILE's FORM as GEDCOM 7 writes it: a MIME type. GEDCOM 5.5.1 gives the
-// file's extension instead.
+// The FORM of a FILE as GEDCOM 7 writes it: a MIME type. GEDCOM 5.5.1 gives the
+// file extension.
 const FORM_MIME: Record<string, string> = {
   jpg: 'image/jpeg',
   jpeg: 'image/jpeg',
@@ -40,10 +40,10 @@ export function mimeOf(form: string | null) {
   return FORM_MIME[form.toLowerCase()] ?? form;
 }
 
-// The OBJE records of a file, by xref, for the links that point at them.
+// The OBJE records of a file by xref, for the links that point to them.
 export type ObjectRecords = Map<string, GedNode>;
 
-// An Astia Image a Conversion links is no media of the dataset's
+// An Astia Image from a Conversion is not media of the dataset
 // (import/links.ts).
 function isAstiaImage(record: GedNode) {
   const file = findChild(record, 'FILE');
@@ -64,10 +64,10 @@ export function objectRecords(roots: GedNode[]): ObjectRecords {
 }
 
 export interface MediaRef {
-  // The FILE as the GEDCOM gives it: where to copy from, and the original
-  // path kept on the media row.
+  // The FILE as the GEDCOM gives it. It is the source of the copy, and the
+  // media row keeps it as the original path.
   path: string;
-  // The FILE's FORM, as a MIME type.
+  // The FORM of the FILE, as a MIME type.
   format: string | null;
   crop: {
     top: number | null;
@@ -77,9 +77,9 @@ export interface MediaRef {
   };
   primary: boolean;
   title: string | null;
-  // Among the references of the line holding them.
+  // The position among the references of their line.
   order: number;
-  // Which of its OBJE lines it's from: one OBJE may give several FILEs.
+  // The index of its OBJE line. One OBJE can give many FILEs.
   object: number;
 }
 
@@ -102,9 +102,9 @@ function cropOf(holder: GedNode) {
   };
 }
 
-// The OBJE lines directly under one line, and for each the OBJE holding
-// its FILEs: itself when written out, else the record it points at. A
-// pointer to no record gives nothing.
+// The OBJE lines directly under one line. For each, it gives the OBJE with its
+// FILEs: the line itself when it is written out, else the record that it points
+// to. A pointer to no record gives nothing.
 export function objectsOf(holder: GedNode, records: ObjectRecords) {
   return findChildren(holder, 'OBJE').flatMap((link) => {
     if (!POINTER_RE.test(link.value ?? '')) return [{ link, files: link }];
@@ -113,8 +113,8 @@ export function objectsOf(holder: GedNode, records: ObjectRecords) {
   });
 }
 
-// The media references written directly under one line: a record, an
-// event or a citation.
+// The media references directly under one line: a record, an event or a
+// citation.
 export function mediaRefsOf(holder: GedNode, records: ObjectRecords) {
   const refs: MediaRef[] = [];
   objectsOf(holder, records).forEach(({ link, files }, object) => {
@@ -126,8 +126,8 @@ export function mediaRefsOf(holder: GedNode, records: ObjectRecords) {
       refs.push({
         path,
         format: mimeOf(childValue(file, 'FORM')),
-        // MyHeritage puts a face's CROP under the FILE; GEDCOM 7 on the
-        // link.
+        // MyHeritage puts the CROP of a face under the FILE. GEDCOM 7 puts it
+        // on the link.
         crop: cropOf(findChild(file, 'CROP') === undefined ? link : file),
         primary,
         title: linkTitle ?? childValue(file, 'TITL'),
@@ -153,8 +153,8 @@ function allMediaRefs(roots: GedNode[]) {
   return refs;
 }
 
-// A Photo linked to no one: an OBJE record nothing points at, and those of
-// its FILEs that are pictures.
+// A Photo with no link: an OBJE record with no pointer to it, and its FILEs
+// that are pictures.
 export interface UnlinkedPhoto {
   record: GedNode;
   files: Array<{ file: GedNode; path: string; format: string | null }>;
@@ -165,9 +165,9 @@ function isPicture(path: string, format: string | null) {
   return mime?.startsWith('image/') === true;
 }
 
-// Every OBJE record no OBJE line points at, with the FILEs that are
-// pictures; a record with none isn't a Photo. One a source record points at
-// is linked, if not to a person.
+// Every OBJE record with no OBJE line that points to it, with its FILEs that
+// are pictures. A record with no pictures is not a Photo. A record that a
+// source record points to has a link, although not to a person.
 export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
   const pointed = new Set<string>();
   function walk(node: GedNode) {
@@ -194,7 +194,7 @@ export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
     .filter((photo) => photo.files.length > 0);
 }
 
-// The FILEs an import copies into the dataset.
+// The FILEs that an import copies into the dataset.
 export function storedPaths(roots: GedNode[]) {
   return [
     ...allMediaRefs(roots).map((r) => r.path),
@@ -202,8 +202,8 @@ export function storedPaths(roots: GedNode[]) {
   ];
 }
 
-// The local paths a FILE may name: as written, and percent-decoded, since
-// GEDCOM 7 writes a FILE as a URL (`photo%201.jpg` for `photo 1.jpg`).
+// The possible local paths of a FILE: as written, and percent-decoded. GEDCOM 7
+// writes a FILE as a URL (`photo%201.jpg` for `photo 1.jpg`).
 export function localPaths(file: string) {
   try {
     const decoded = decodeURIComponent(file);

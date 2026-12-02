@@ -1,8 +1,8 @@
-// Putting someone in place as a person's relative, now that the tree is
-// worked on in the app (ADR-0021): a new person, or someone already in the
-// tree linked. They go into the family the relation says, made when there's
-// none, so no one is added with no place in the tree. Each is a Change on
-// the relative, and brings the records it touched up to now in their CHAN.
+// Puts a relative of a person in place, because a person edits the tree in the
+// app (ADR-0021). The relative is a new person, or a linked person from the
+// tree. They go into the family of the relation. When there is no such family,
+// the module makes it. So no person gets no place in the tree. Each action is a
+// Change on the relative, and sets the CHAN of the changed records to now.
 
 import type { Database } from 'bun:sqlite';
 
@@ -22,10 +22,9 @@ interface FamilyRecord {
   wife_id: number | null;
 }
 
-// Where the relative goes as the relation of the person, worked out
-// before anything is written: into a family the person has, in a parent's
-// place or as a child, or into a new family, with the person in it as
-// what.
+// The place of the relative, found before any write. The relative goes into a
+// family of the person, in a parent place or as a child. Or the relative goes
+// into a new family, and the Plan gives the role of the person in it.
 type Plan =
   | { into: number; as: 'husband' | 'wife' | 'child' }
   | {
@@ -56,8 +55,8 @@ export function createRelatives(
   const nameOf = db.prepare<{ full_text: string }, [number]>(
     'SELECT full_text FROM names WHERE person_id = ? ORDER BY sort_order LIMIT 1'
   );
-  // The family the person is a child in, as the chart draws it: of
-  // several, the last.
+  // The family where the person is a child, as the chart draws it. When there
+  // are many, it is the last.
   const parentFamilyOf = db.prepare<FamilyRecord, [number]>(
     `SELECT f.id, f.husband_id, f.wife_id FROM families f
      JOIN family_children fc ON fc.family_id = f.id
@@ -82,10 +81,10 @@ export function createRelatives(
     joinAsChild(db, familyId, personId);
   }
 
-  // A family's first parent is its husband, the second its wife, whatever
-  // their sex (GEDCOM 7 allows two of the same): a father takes the
-  // husband's place when it's free, a mother the wife's, else whichever
-  // is. Null when both are taken.
+  // The first parent of a family is its husband, and the second is its wife,
+  // whatever their sex. GEDCOM 7 allows two of the same sex. A father takes the
+  // husband place when it is free, and a mother takes the wife place. Else the
+  // parent takes the free place. The result is null when both are taken.
   function parentSlot(f: FamilyRecord, relation: 'father' | 'mother') {
     const preferred = relation === 'father' ? 'husband' : 'wife';
     const other = relation === 'father' ? 'wife' : 'husband';
@@ -94,8 +93,8 @@ export function createRelatives(
     return null;
   }
 
-  // A parent goes into the person's parents' family, in the place free,
-  // or into a new one of only them.
+  // A parent goes into the free place of the family of the parents of the
+  // person. Else the parent goes into a new family with only them.
   function asParent(person: Person, relation: 'father' | 'mother'): Placed {
     const parents = parentFamilyOf.get(person.id);
     if (parents === null) {
@@ -108,7 +107,7 @@ export function createRelatives(
     return { into: parents.id, as: slot };
   }
 
-  // A spouse starts a new family with the person, a woman in the wife's
+  // A spouse starts a new family with the person, with a woman in the wife
   // place.
   function asSpouse(person: Person): Placed {
     return person.sex === 'F'
@@ -116,8 +115,8 @@ export function createRelatives(
       : { husband: 'person', wife: 'relative', children: [] };
   }
 
-  // A sibling goes into the person's parents' family, or a new one with
-  // no parents.
+  // A sibling goes into the family of the parents of the person, or into a new
+  // family with no parents.
   function asSibling(person: Person): Placed {
     const parents = parentFamilyOf.get(person.id);
     return parents === null
@@ -125,8 +124,8 @@ export function createRelatives(
       : { into: parents.id, as: 'child' };
   }
 
-  // A child goes into the family picked, or the person's one family, or a
-  // new one of only the person, as when it's asked for.
+  // A child goes into the chosen family, or into the one family of the person.
+  // Else, or on request, the child goes into a new family with only the person.
   function asChild(person: Person, familyId: number | null | 'new'): Placed {
     const alone: Placed =
       person.sex === 'F'
@@ -146,7 +145,7 @@ export function createRelatives(
     return alone;
   }
 
-  // The Plan for the relative, or why they can't go anywhere.
+  // The Plan for the relative, or the reason that they cannot go anywhere.
   function plan(person: Person, relative: NewRelative): Placed {
     switch (relative.relation) {
       case 'father':
@@ -161,7 +160,7 @@ export function createRelatives(
     }
   }
 
-  // Carries out the plan for the relative: the family it put them in.
+  // Does the plan for the relative, and gives their family.
   function apply(p: Plan, personId: number, relativeId: number) {
     if ('into' in p) {
       if (p.as === 'child') addChild(p.into, relativeId);
@@ -179,9 +178,9 @@ export function createRelatives(
     return familyId;
   }
 
-  // Why someone already in the tree can't be put in the place the plan
-  // says; null when they can. A child or sibling can have no other
-  // parents, and no one is put where they already are.
+  // The reason that a person from the tree cannot go into the place of the
+  // plan. The result is null when they can. A child or sibling cannot have
+  // other parents. No person goes into a place where they already are.
   function refusedLink(
     person: Person,
     relativeId: number,
@@ -208,8 +207,8 @@ export function createRelatives(
       : null;
   }
 
-  // The Plan for the relative, a new person or `linked`, or why it can't
-  // be carried out.
+  // The Plan for the relative, a new person or `linked`, or the reason for a
+  // refusal.
   function placing(
     person: Person,
     relative: NewRelative,
@@ -226,7 +225,7 @@ export function createRelatives(
     return refusedLink(person, linked.id, relative.relation, placed) ?? placed;
   }
 
-  // The relative's id: one already in the tree, or a new person's.
+  // The id of the relative: an existing person, or a new person.
   function idOfWho(who: RelativeWho) {
     if ('personId' in who) return who.personId;
     return records.person(
@@ -236,9 +235,9 @@ export function createRelatives(
   }
 
   return {
-    // Puts the relative in place as the relation of the person: the
-    // relative's id, a new person's made here. Null when there's no such
-    // person, or no such relative to link.
+    // Puts the relative in place as the relation of the person, and gives the
+    // id of the relative. The function makes a new person when necessary. The
+    // result is null when the person or the relative to link does not exist.
     add(personId: number, relative: NewRelative): RelativeAnswer {
       const person = personOf.get(personId);
       const { who } = relative;

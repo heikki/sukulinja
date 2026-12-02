@@ -11,9 +11,9 @@ import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createRelatives } from './relatives';
 
-// Made-up people: Matti (1) and Liisa (2), married, with their son Juho
-// (3), and Anna (4), in no family. Matti's xref is past the others', as
-// an import may give.
+// Made-up people: Matti (1) and Liisa (2) are married and have their son Juho
+// (3). Anna (4) is in no family. The xref of Matti is after the others, as an
+// import can give.
 const GEDCOM = [
   '0 @I7@ INDI',
   '1 NAME Matti /Esimerkki/',
@@ -60,7 +60,7 @@ interface Adding {
   familyId: number | null;
 }
 
-// A new person put in place, a child named Uusi Esimerkki unless said.
+// Puts a new person in place. By default, it is a child named Uusi Esimerkki.
 function add(personId: number, adding: Partial<Adding>) {
   const { relation, given, surname, sex, familyId } = {
     relation: 'child',
@@ -77,7 +77,7 @@ function add(personId: number, adding: Partial<Adding>) {
   });
 }
 
-// Someone already in the tree put in place.
+// Puts a person from the tree in place.
 function link(
   personId: number,
   relation: Relation,

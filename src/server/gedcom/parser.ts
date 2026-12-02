@@ -43,8 +43,8 @@ export function parseGedcom(text: string): GedNode[] {
     stack.length = level + 1;
   }
 
-  // MyHeritage writes raw newlines inside TEXT values, so some lines carry no
-  // level number. They continue the deepest open value, as a CONT would.
+  // MyHeritage writes raw newlines inside TEXT values, so some lines have no
+  // level number. They continue the deepest open value, as a CONT does.
   function appendStray(raw: string): void {
     const node = stack.at(-1);
     if (node === undefined) return;
@@ -83,8 +83,8 @@ function isVersion7(roots: GedNode[]) {
   return vers?.value?.startsWith('7') === true;
 }
 
-// A value's @ is written @@: everywhere in it in GEDCOM 5.5.1, and only at
-// the start of each line in GEDCOM 7.
+// An @ in a value is written @@. GEDCOM 5.5.1 does this everywhere in the
+// value. GEDCOM 7 does it only at the start of each line.
 function unescapeAts(roots: GedNode[]) {
   const v7 = isVersion7(roots);
   function unescape(value: string) {

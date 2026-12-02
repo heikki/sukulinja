@@ -1,5 +1,5 @@
-// A NAME's given name, surname and suffix, as `Given /Surname/ Suffix`
-// writes them.
+// The given name, surname and suffix of a NAME, in the form `Given /Surname/
+// Suffix`.
 
 const NAME_RE = /^(?<given>[^/]*)\/(?<surname>[^/]*)\/(?<suffix>.*)$/;
 
