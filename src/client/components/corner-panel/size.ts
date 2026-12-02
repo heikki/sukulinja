@@ -1,6 +1,6 @@
-// The corner lists' popover's size, as it was last dragged to. Kept in a
-// cookie for the reason appearance.ts gives: the app's origin changes
-// every launch, and cookies are scoped by host alone.
+// The size of the popover of the corner lists, from the last drag. A cookie
+// keeps it, for the reason in appearance.ts. The origin of the app changes at
+// each launch, and the scope of a cookie is only the host.
 
 export interface PanelSize {
   width: number;
@@ -13,8 +13,8 @@ const YEAR_S = 365 * 24 * 60 * 60;
 export const DEFAULT_SIZE: PanelSize = { width: 576, height: 576 };
 const MIN: PanelSize = { width: 320, height: 280 };
 
-// The size within what fits: at least the smallest, at most the window
-// leaves room for beside and under the corner.
+// The size within the possible range: at least the smallest size, and at most
+// the space in the window next to and under the corner.
 export function fitted(size: PanelSize, room: PanelSize): PanelSize {
   return {
     width: Math.round(
@@ -26,7 +26,7 @@ export function fitted(size: PanelSize, room: PanelSize): PanelSize {
   };
 }
 
-// "512x576" as a size; null for anything else.
+// Reads "512x576" as a size. The result is null for all other text.
 export function readSize(raw: string | undefined): PanelSize | null {
   const m = /^(?<w>\d+)x(?<h>\d+)$/u.exec(raw ?? '');
   if (m?.groups === undefined) return null;

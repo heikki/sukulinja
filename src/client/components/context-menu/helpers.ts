@@ -17,19 +17,20 @@ export function windowBox(): Box {
   };
 }
 
-// The element `el` is positioned in; null for one fixed in the window.
+// The positioned parent element of `el`. The result is null for an element that
+// is fixed in the window.
 export function positionedIn(el: HTMLElement): Element | null {
   if (getComputedStyle(el).position === 'fixed') return null;
   return el.offsetParent;
 }
 
-// Where `inside` is in the window now: the window itself for null.
+// The current rectangle of `inside` in the window. For null, it is the window.
 export function boxOf(inside: Element | null): Box {
   return inside?.getBoundingClientRect() ?? windowBox();
 }
 
-// Where `el`, at `at` in `box`, goes in the window: moved in from any edge
-// of `box` it would cross.
+// The position in the window for `el` at `at` in `box`. It moves in from each
+// edge of `box` that it would cross.
 export function keptInside(el: HTMLElement, box: Box, at: Point): Point {
   const x = Math.min(at.x, box.width - el.offsetWidth - 4);
   const y = Math.min(at.y, box.height - el.offsetHeight - 4);

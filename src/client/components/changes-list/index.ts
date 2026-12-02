@@ -16,10 +16,11 @@ import { byDay, doneLabel, leadsTo, timeLabel, whereLabel } from './helpers';
 
 export type ChangePickEvent = CustomEvent<ChangeOn>;
 
-// Every Change made to the dataset, newest first, by day: when, what was
-// done (and whether via the assistant), and whom and where. Clicking one that leads somewhere picks where
-// (`pick`); one on nothing is shown but can't be picked. Clear forgets them
-// all, once asked. A tab of the corner panel.
+// Every Change of the dataset, newest first, by day. Each row has the time, the
+// action (and if the assistant did it), the person and the location. A click on
+// a Change with a target sends `pick`. A Change on nothing shows, but a pick is
+// not possible. Clear forgets all of them, after a confirm. This is a tab of
+// the corner panel.
 @customElement('sl-changes-list')
 class ChangesListElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -42,8 +43,8 @@ class ChangesListElement extends SignalWatcher(LitElement) {
         margin-bottom: 0.25rem;
       }
 
-      /* Scrolls between the heading and the panel's foot, its rows reaching
-         out to the panel's edges as a list's do. */
+      /* Scrolls between the heading and the foot of the panel. Its rows go
+         to the edges of the panel, as the rows of a list do. */
       .days {
         flex: 1;
         min-height: 0;
@@ -68,7 +69,8 @@ class ChangesListElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // Asking before clearing: open, clearing, or refused in the app's words.
+  // The confirm before Clear: open, running, or refused in the words of the
+  // app.
   @state() private asking: null | 'open' | 'clearing' | { refused: string } =
     null;
 

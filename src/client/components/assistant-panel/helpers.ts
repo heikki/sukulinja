@@ -1,7 +1,7 @@
 import type { ProposedItem } from '@/client/state';
 import type { AssistantTurnEnd, Spend } from '@/common/types';
 
-// What's said under an answer that didn't end as answered.
+// The text under an answer that did not end normally.
 export function endNote(ended: AssistantTurnEnd | null) {
   switch (ended) {
     case 'declined':
@@ -15,7 +15,7 @@ export function endNote(ended: AssistantTurnEnd | null) {
   }
 }
 
-// What the conversation has cost so far, in cents under a dollar.
+// The cost of the conversation until now. Below one dollar, it is in cents.
 export function spendWords(spend: Spend | null) {
   if (spend === null) return null;
   if (spend.dollars === null) return `${spend.calls} requests`;
@@ -27,8 +27,8 @@ export function spendWords(spend: Spend | null) {
       : `$${dollars.toFixed(2)} so far`;
 }
 
-// What became of an item of the Proposal, said under it; null while it
-// waits.
+// The result of an item of the Proposal, under the item. It is null while the
+// item waits.
 export function stateWords(state: ProposedItem['state']) {
   if (state === 'open') return null;
   if (state === 'applied') return 'Applied';
@@ -36,8 +36,8 @@ export function stateWords(state: ProposedItem['state']) {
   return `Not applied: ${state.refused}`;
 }
 
-// What a settled box of items says while folded: how many were applied,
-// refused or taken back, as "Changes: 2 applied, 1 not applied".
+// The text of a settled, folded box of items: the numbers of applied, refused
+// and removed items, as "Changes: 2 applied, 1 not applied".
 export function settledWords(items: readonly ProposedItem[]) {
   function count(state: string) {
     return items.filter(
@@ -53,15 +53,16 @@ export function settledWords(items: readonly ProposedItem[]) {
   return `Changes: ${said.join(', ')}`;
 }
 
-// The Apply button's words, for how many items are ticked.
+// The words of the Apply button, for the number of ticked items.
 export function applyWords(ticked: number, applying: boolean) {
   if (applying) return 'Applying…';
   if (ticked === 0) return 'Apply';
   return ticked === 1 ? 'Apply 1 change' : `Apply ${ticked} changes`;
 }
 
-// What the bar applying the Proposal says: why applying failed, where the
-// dataset was copied first, or how many changes wait; null for nothing.
+// The text of the bar that applies the Proposal: the reason for a failure, the
+// location of the first copy of the dataset, or the number of waiting changes.
+// It is null when there is no text.
 export function barWords(
   note: { failed: string } | { backup: string } | null,
   waiting: number

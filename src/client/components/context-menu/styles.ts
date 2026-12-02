@@ -2,8 +2,9 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// Over everything: it opens in the top layer. A popover's own margin, inset,
-// overflow and colours are put back to the menu's.
+// The menu is over everything, because it opens in the top layer. The styles
+// replace the margin, inset, overflow and colours of a popover with the values
+// of the menu.
 const menu = css`
   :host {
     position: absolute;
@@ -63,7 +64,7 @@ const menu = css`
     margin-right: 0.3em;
   }
 
-  /* As the person search shows years: a size down. */
+  /* One size smaller, as the person search shows years. */
   .after {
     margin-left: 0.4em;
     font-size: 0.85em;

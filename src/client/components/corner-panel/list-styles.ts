@@ -2,11 +2,14 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// What a corner panel's tab lists, in the shadow root of the element
-// slotted in: rows that scroll between the panel's tabs and the list's
-// actions, each a button with its text and what it's on, a note when
-// there's nothing to list, a link-like toggle under the list, and the
-// foot a tab ends with, the same in each.
+// The list styles of a tab of the corner panel, in the shadow root of the
+// slotted element.
+//
+// - Rows scroll between the tabs of the panel and the actions of the list. Each
+//   row is a button with its text and its target.
+// - A note shows when the list is empty.
+// - A toggle like a link is under the list.
+// - Each tab ends with the same foot.
 const list = css`
   :host {
     display: flex;
@@ -88,8 +91,8 @@ const list = css`
     gap: 0.5rem;
   }
 
-  /* Under what scrolls, set off by a line, at the tab's bottom: one line
-     high whatever it holds, so every tab's foot sits alike. */
+  /* At the bottom of the tab, under the scroll area, after a line. It is
+     always one line high, so the foot of every tab is at the same place. */
   .foot {
     margin-top: auto;
     display: flex;
@@ -100,7 +103,7 @@ const list = css`
     line-height: 1rem;
   }
 
-  /* A toggle under the list, such as showing the done ones. */
+  /* A toggle under the list, such as the show of the done items. */
   button.toggle {
     margin-right: auto;
     padding: 0;

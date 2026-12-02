@@ -5,16 +5,16 @@ import type { On, Reminder } from '@/common/types';
 
 import { headerOf } from './header';
 
-// One line of what a Reminder is on, and where clicking it goes; null for
-// nowhere.
+// One line of a target of a Reminder, and the target of a click on it. The
+// target is null when the click goes nowhere.
 export interface OnLine {
   text: string;
   to: On | null;
 }
 
-// What a Reminder is on, a line each: the person's name, going to them,
-// then an Image, going to it; an Image from an earlier filming goes
-// nowhere. None for one on nothing.
+// The targets of a Reminder, one line for each: the name of the person, which
+// goes to them, then an Image, which goes to it. An Image from an earlier
+// filming goes nowhere. A Reminder on nothing has none.
 export function onLines(state: AppState, reminder: Reminder): OnLine[] {
   const { on } = reminder;
   if (on === null) return [];
@@ -26,8 +26,8 @@ export function onLines(state: AppState, reminder: Reminder): OnLine[] {
   return [{ text: header[0] ?? '', to: about }, image];
 }
 
-// The lines, each that goes somewhere a button asking to (`go`, bubbling
-// out of the list).
+// The lines. Each line with a target is a button that sends `go`, which bubbles
+// out of the list.
 export function renderLines(lines: OnLine[], stale: boolean) {
   return html`<div class="lines">
     ${lines.map(({ text, to }) => {

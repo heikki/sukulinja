@@ -10,8 +10,8 @@ export const sideDockStyles = css`
     border-right: 1px solid var(--border);
   }
 
-  /* Laid out at full width and pinned to the dock's right edge, so the content
-     slides in with the edge rather than reflowing as the dock grows. */
+  /* The layout is at full width, at the right edge of the dock. So the
+     content slides in with the edge, and does not reflow as the dock grows. */
   .content {
     position: absolute;
     top: 0;
@@ -21,7 +21,7 @@ export const sideDockStyles = css`
     flex-direction: column;
   }
 
-  /* The whole header collapses the dock; the chevron marks it as a control. */
+  /* The whole header collapses the dock. The chevron marks it as a control. */
   .header {
     display: flex;
     align-items: flex-start;

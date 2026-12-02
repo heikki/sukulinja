@@ -7,26 +7,29 @@ import { easeOutCubic, reducedMotion } from '@/client/pan-zoom';
 
 import { sideDockStyles } from './styles';
 
-// The closed dock's width.
+// The width of the closed dock.
 export const RAIL_PX = 40;
 const MIN_PX = 260;
 const MAX_PX = 640;
-// How long the dock takes to open or close; a pan made alongside it takes
-// as long, eased alike, so the two move in step.
+// The duration of the open or close of the dock. A pan at the same time has the
+// same duration and easing, so the two move together.
 export const SLIDE_MS = 200;
 
 export type OpenChangeEvent = CustomEvent<boolean>;
 export type WidthChangeEvent = CustomEvent<number>;
 
-// A collapsible column at the chart's left edge. Open, it shows a header
-// (the `header` slot, or the `heading`; clicked to collapse) over its
-// scrolling content, at `width` with a resize edge; collapsed, a slim rail
-// showing the `heading`, clicked to open. Only these open and close it. The
-// header holds a button, its chevron, for the keyboard, rather than being
-// one: a field in the slot would press it with every Space typed. The dock
-// animates its own width between the two, so it is controlled: it asks via
-// `open-change` / `width-change` (on drag release) and the host sets
-// `open` / `width` back.
+// A collapsible column at the left edge of the chart.
+//
+// - When open, it shows a header over its scroll content, at `width` with a
+//   resize edge. The header is the `header` slot or the `heading`. A click on
+//   it collapses the dock.
+// - When collapsed, it is a narrow rail with the `heading`. A click opens it.
+// - Only these actions open and close it.
+// - The header holds a button, its chevron, for the keyboard. The header is not
+//   a button itself, because each Space in a field in the slot would press it.
+// - The dock animates its own width between the two states, so it is
+//   controlled. It sends `open-change` and `width-change` (at drag release),
+//   and the host sets `open` and `width` back.
 @customElement('sl-side-dock')
 class SideDockElement extends LitElement {
   static override styles = [focusRingStyles, sideDockStyles];
@@ -35,7 +38,8 @@ class SideDockElement extends LitElement {
   @property({ type: Number }) width = 380;
   @property() heading = '';
 
-  // The painted width: trails `open` through the slide, `width` through a drag.
+  // The painted width. It follows `open` during the slide, and `width` during a
+  // drag.
   @state() private shown = RAIL_PX;
   @state() private dragWidth: number | null = null;
 
@@ -45,9 +49,9 @@ class SideDockElement extends LitElement {
     return this.open ? (this.dragWidth ?? this.width) : RAIL_PX;
   }
 
-  // Its width at once, before its first update: the chart beside it
-  // measures where its canvas starts in the same update that adds the
-  // dock, and a dock widening after would push a restored view aside.
+  // Sets its width immediately, before its first update. The chart next to it
+  // measures the start of its canvas in the same update that adds the dock. A
+  // later widening of the dock would push a restored view to the side.
   override connectedCallback() {
     super.connectedCallback();
     this.style.width = `${this.target}px`;
@@ -75,7 +79,7 @@ class SideDockElement extends LitElement {
     const start = performance.now();
     const step = (now: number) => {
       const t = Math.min(1, (now - start) / SLIDE_MS);
-      // Whole pixels, so the canvas origin and the held pan move in step.
+      // Whole pixels, so the canvas origin and the held pan move together.
       this.shown = Math.round(from + (to - from) * easeOutCubic(t));
       this.slide = t < 1 ? requestAnimationFrame(step) : null;
     };

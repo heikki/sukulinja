@@ -13,15 +13,15 @@ import '../corner-panel/button';
 import '../person-search';
 
 const MORPH_MS = 200;
-// Ease-out cubic, as the dock and the folds slide.
+// Ease-out cubic, as for the slide of the dock and the folds.
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';
 
-// The chart corner's Find person: a magnifier button beside the lists and
-// Settings that turns into the search field when clicked or on ⌘F (Ctrl+F
-// elsewhere), and back once someone is picked, Esc is pressed on an empty
-// query, or focus moves elsewhere in the window. The field itself, and its
-// results, are the person search's; this keeps only whether it shows, and
-// grows the field out of the button's width and shrinks it back into it.
+// Find person in the corner of the chart. It is a magnifier button next to the
+// lists and Settings. A click or ⌘F (Ctrl+F on other systems) changes it into
+// the search field. It changes back after a pick, after Esc on an empty query,
+// or when the focus moves to another place in the window. The person search
+// owns the field and its results. This element keeps only the show state, and
+// grows the field from the width of the button and back.
 @customElement('sl-find-person')
 class FindPersonElement extends LitElement {
   static override styles = css`
@@ -33,7 +33,8 @@ class FindPersonElement extends LitElement {
       width: min(280px, 40vw);
     }
 
-    /* Mid-morph the field's results would squeeze with it: clip them. */
+    /* During the morph, the results of the field would squeeze with it.
+       So the clip hides them. */
     sl-person-search[morphing] {
       overflow: hidden;
     }
@@ -43,11 +44,12 @@ class FindPersonElement extends LitElement {
 
   @state() private open = false;
 
-  // The running grow or shrink, so one turned back midway starts from where
-  // it got to; and the button's width, which the field grows from.
+  // The current grow or shrink, so a reversal in the middle starts from the
+  // current width. Also the width of the button, which is the start of the
+  // grow.
   private morph: Animation | null = null;
   private closing = false;
-  // Counts shows and hides, so a show finds out one came after it.
+  // Counts shows and hides, so a show can find a later show or hide.
   private turn = 0;
   private buttonWidth = 0;
 
@@ -61,9 +63,9 @@ class FindPersonElement extends LitElement {
     document.removeEventListener('keydown', this.onDocumentKeydown);
   }
 
-  // ⌘F opens the search in place of the browser's find-in-page, which can't
-  // see into the chart's SVG anyway, closing a corner popover open. Under a
-  // modal it does nothing: that's to be answered first.
+  // ⌘F opens the search in place of the find-in-page of the browser, which
+  // cannot search the SVG of the chart. It closes an open corner popover. Under
+  // a modal, it does nothing, because the modal needs an answer first.
   private readonly onDocumentKeydown = (e: KeyboardEvent) => {
     if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
     if (e.key.toLowerCase() !== 'f') return;
@@ -82,7 +84,7 @@ class FindPersonElement extends LitElement {
     const button = this.renderRoot.querySelector('sl-corner-button');
     if (button !== null) this.buttonWidth = button.offsetWidth;
     const from = this.search()?.offsetWidth ?? this.buttonWidth;
-    // Turns a shrink back before it can put the button back.
+    // Reverses a shrink before the shrink can show the button again.
     this.morph?.cancel();
     const turn = ++this.turn;
     this.closing = false;
@@ -91,7 +93,7 @@ class FindPersonElement extends LitElement {
     const search = this.search();
     if (search === null) return;
     await search.updateComplete;
-    // A hide while it rendered has its own shrink running: leave it be.
+    // A hide during the render has its own shrink, so this does nothing.
     if (turn !== this.turn) return;
     search.focusInput();
     void this.morphTo(search, from, search.offsetWidth);
@@ -108,7 +110,7 @@ class FindPersonElement extends LitElement {
         search.offsetWidth,
         this.buttonWidth
       );
-      // A ⌘F midway turned it back open.
+      // A ⌘F in the middle opened it again.
       if (!done) return;
       this.closing = false;
     }
@@ -118,10 +120,12 @@ class FindPersonElement extends LitElement {
     this.renderRoot.querySelector('sl-corner-button')?.focus();
   }
 
-  // Slides the field's width between two widths, resolving true once there
-  // and false if another morph took over. Its own CSS width holds after.
+  // Slides the width of the field between two widths. It resolves true at the
+  // end, and false when another morph replaces it. After it, the CSS width of
+  // the field applies.
   private async morphTo(search: HTMLElement, from: number, to: number) {
-    // Callers read `from` before this, as cancelling snaps a morph back.
+    // Callers read `from` before this call, because a cancel puts a morph back
+    // to its start.
     this.morph?.cancel();
     this.morph = null;
     const slides = !reducedMotion() && from > 0 && from !== to;
@@ -136,7 +140,7 @@ class FindPersonElement extends LitElement {
     if (!done) return false;
     this.morph = null;
     search.toggleAttribute('morphing', false);
-    // Held at the end only to cover the swap back to the button.
+    // The end state stays only to cover the swap back to the button.
     if (this.closing) return true;
     morph.cancel();
     return true;
@@ -147,15 +151,15 @@ class FindPersonElement extends LitElement {
     this.dispatchEvent(new CustomEvent('pick', { detail: e.detail }));
   };
 
-  // The search clears a query on Esc and lets an empty one's Esc through.
+  // The search clears a query on Esc, and lets Esc through on an empty query.
   private readonly onKeydown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
     e.preventDefault();
     void this.hide(true);
   };
 
-  // Leaving the window keeps the field and what's typed in it; a click or
-  // Tab elsewhere on the page puts the button back.
+  // A move out of the window keeps the field and its text. A click or Tab at
+  // another place on the page shows the button again.
   private readonly onFocusOut = (e: FocusEvent) => {
     if (!document.hasFocus()) return;
     const to = e.relatedTarget;

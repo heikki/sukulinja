@@ -10,14 +10,14 @@ import type { PhotoRow } from '@/common/types';
 import { cornerListStyles } from '../corner-panel/list-styles';
 import { peopleLine } from './helpers';
 
-// Asks for the dataset's Photos as it opens, and has the browser fetch and
-// decode their thumbnails, so even the tab's first opening draws them at
-// once. Each is a few kilobytes, kept by the browser's cache.
+// Asks for the Photos of the dataset when it opens. The browser gets and
+// decodes their thumbnails. So the first open of the tab draws them
+// immediately. Each thumbnail is a few kilobytes, in the cache of the browser.
 export function preloadPhotos({ photos, api }: AppState) {
   void photos.loaded().then((rows) => {
     for (const p of rows ?? []) {
       const img = new Image();
-      // Behind what the app itself asks for.
+      // After the requests of the app.
       img.fetchPriority = 'low';
       img.src = api.photoThumbUrl(p.path);
       void img.decode().catch(() => undefined);
@@ -25,13 +25,12 @@ export function preloadPhotos({ photos, api }: AppState) {
   });
 }
 
-// Every Photo of the dataset as thumbnails, those no one is linked to or
-// tagged in first, each with how many people are on it. Picking one opens
-// it in the Photo viewer with no person, to step through them all there;
-// the one it shows is marked. _Add photos…_ under them picks pictures
-// from disk, added as Photos linked to no one, and opens the first in the
-// Photo viewer to tag people in. A tab of the corner panel, as the Church
-// books are.
+// Every Photo of the dataset as thumbnails, each with the number of its people.
+// Photos with no link or Tag come first. A pick opens the Photo in the Photo
+// viewer with no person, for a step through all of them. The list marks the
+// shown Photo. _Add photos…_ under them picks pictures from disk. It adds them
+// as Photos with no link, and opens the first in the Photo viewer for Tags.
+// This is a tab of the corner panel, as the Church books are.
 @customElement('sl-photos-list')
 class PhotosListElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -45,8 +44,9 @@ class PhotosListElement extends SignalWatcher(LitElement) {
         flex: 1;
         min-height: 0;
         overflow-y: auto;
-        /* Room for the shown one's ring, the tiles still as far under
-           the tabs as the Volumes tab's bar, and down to the foot's line. */
+        /* Space for the ring of the shown Photo. The tiles stay as far
+           under the tabs as the bar of the Volumes tab, and go down to the
+           line of the foot. */
         margin: 0.1rem -0.25rem 0;
         padding: 0.25rem;
       }
@@ -120,7 +120,8 @@ class PhotosListElement extends SignalWatcher(LitElement) {
     if (first !== null) this.state.chart.openPhoto(first, 'all');
   }
 
-  // Add photos…, or how adding goes, and why any wasn't added.
+  // Add photos…, or the progress of the add, and the reasons for each failed
+  // add.
   private renderAdd() {
     const photos = this.state.photos;
     const adding = photos.adding.get();

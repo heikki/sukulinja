@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
-// A Reminder's row and the form writing a new one: its text, the muted
-// lines of what it's on, and small light buttons under it.
+// The row of a Reminder and the form of a new Reminder: its text, the muted
+// lines of its targets, and small light buttons under it.
 export const reminderStyles = css`
   :host {
     display: block;
@@ -21,7 +21,7 @@ export const reminderStyles = css`
     white-space: nowrap;
   }
 
-  /* A line that goes where it says: the person, or the Citation or Image. */
+  /* A line that goes to its target: the person, or the Citation or Image. */
   button.go {
     padding: 0;
     border: 0;

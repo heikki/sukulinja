@@ -51,7 +51,7 @@ function change(what: ChangeWhat, extra: Partial<Change> = {}): Change {
 
 test('says what each was', () => {
   expect(doneLabel(CONVERT)).toBe('Placed the entry');
-  // Older ones, from before every Conversion was at the entry.
+  // Older Changes, from the time before every Conversion was at the entry.
   expect(doneLabel({ ...CONVERT, at: 'image' })).toBe('Placed on the Image');
   expect(doneLabel({ ...CONVERT, at: 'volume', image: null })).toBe(
     'Placed in the Volume'

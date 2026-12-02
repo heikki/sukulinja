@@ -26,15 +26,19 @@ import '../photos-list';
 import '../reminders-list';
 import '../volumes';
 
-// Beside Settings: one button opening a popover of the Reminders, the
-// Changes, the Volumes, the Photos and, when it's turned on, the
-// Assistant, a tab each, as Settings opens its own; only one popover is open at a time. It opens on the tab last
-// shown, and a Reminder being drafted, as from the Scan viewer's menu,
-// opens it on the Reminders. Only the open tab's list is drawn. A line of
-// a Reminder goes where it says; picking a Change goes where it was done.
-// Picking a Volume opens it in the Scan viewer on its first Image, and
-// picking a Photo opens it in the Photo viewer. The popover stays open
-// through all of these, to go on down the list.
+// One button next to Settings. It opens a popover with a tab for each of the
+// Reminders, the Changes, the Volumes, the Photos, and the Assistant when it is
+// on. Settings opens its own popover. Only one popover is open at a time.
+//
+// - The popover opens on the last shown tab. A new Reminder draft, as from the
+//   menu of the Scan viewer, opens it on the Reminders.
+// - Only the list of the open tab draws.
+// - A line of a Reminder goes to its target. A pick of a Change goes to its
+//   location.
+// - A pick of a Volume opens it in the Scan viewer on its first Image. A pick
+//   of a Photo opens it in the Photo viewer.
+// - The popover stays open after all of these, so a person can continue down
+//   the list.
 @customElement('sl-corner-lists')
 class CornerListsElement extends SignalWatcher(LitElement) {
   static override styles = css`
@@ -48,11 +52,12 @@ class CornerListsElement extends SignalWatcher(LitElement) {
 
   @state() private tab: CornerList = 'volumes';
 
-  // Whether a Reminder was being drafted at the last update, so one just
-  // started opens the Reminders.
+  // True when a Reminder draft was open at the last update. So a new draft
+  // opens the Reminders.
   private drafted = false;
 
-  // Closed by another popover opening, a press outside or Esc.
+  // Gets a call when the popover closes: by the open of another popover, a
+  // press outside, or Esc.
   private readonly corner = new CornerPopover(this);
 
   override connectedCallback() {

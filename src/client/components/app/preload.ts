@@ -4,11 +4,11 @@ import type { AppState } from '@/client/state';
 import { preloadPhotos } from '../photos-list';
 import { preloadSettings } from '../settings/known';
 
-// Everything asked for ahead, as a page opens, so a popover or tab opened
-// the first time draws at once, at its full size, rather than growing as
-// answers arrive: Settings' rows on every page, the chooser's too, and a
-// dataset's Volumes and Photos inside one. Each keeps what it heard where
-// its screen looks first, and the screen still asks again as it opens.
+// Asks for data early, when a page opens. So a popover or tab draws immediately
+// at its full size at the first open, and does not grow as answers come. Every
+// page, also the chooser, asks for the rows of Settings. Each dataset asks for
+// its Volumes and Photos. Each answer goes where its screen looks first. The
+// screen still asks again when it opens.
 export function preload(app: AppApi, dataset: AppState | null) {
   preloadSettings(app);
   if (dataset === null) return;

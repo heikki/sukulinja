@@ -42,10 +42,10 @@ const TRASH_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   `}
 </svg>`;
 
-// The dataset's app state, provided by `host` over the install's `app`.
-// Given the slug rather than reading the host's: the app build sets
-// undecorated fields before decorated ones, so `slug` isn't set yet when
-// this runs.
+// The app state of the dataset, which `host` provides over the `app` of the
+// install. The function gets the slug as a parameter. The app build sets
+// undecorated fields before decorated fields, so `slug` of the host is not set
+// yet when this runs.
 function provideDataset(
   host: ReactiveElement,
   slug: string | null,
@@ -67,8 +67,8 @@ function renderLink(d: DatasetInfo) {
   `;
 }
 
-// A database that doesn't open: an older version's that migrations don't
-// reach (ADR-0018), or a newer version's.
+// A database that does not open: from an older version that the migrations do
+// not reach (ADR-0018), or from a newer version.
 function renderOutdated(d: DatasetInfo) {
   return html`
     <div class="outdated">
@@ -84,22 +84,23 @@ function renderOutdated(d: DatasetInfo) {
 class AppElement extends LitElement {
   static override styles = [focusRingStyles, dialogStyles, appStyles];
 
-  // The datasets as a whole: listing, importing, exporting, deleting.
+  // The datasets as a whole: the list, the import, the export and the delete.
   private readonly lifecycle = openLifecycleApi();
 
   @state() private datasets: DatasetInfo[] | null = null;
-  // Why the dataset list didn't load, in the app's words.
+  // The reason for the failed load of the dataset list, in the words of the
+  // app.
   @state() private datasetsError: string | null = null;
   @state() private readonly slug: string | null = currentSlug();
-  // What's asked outside any dataset, provided on every page, the chooser
-  // too, for Settings; the dataset's state is built over the same one.
+  // The API outside of a dataset. Every page provides it for Settings, also the
+  // chooser. The state of the dataset uses the same API.
   private readonly app = new ContextProvider(this, {
     context: appApi,
     initialValue: openAppApi()
   });
-  // The dataset shown: its state, built over one API from its slug, and
-  // provided to the screens below. A provider rather than `@provide`, whose
-  // field can't be null, since the chooser has no dataset to provide.
+  // The state of the shown dataset, over one API from its slug. It goes to the
+  // screens below. This is a provider, not `@provide`, because the field of
+  // `@provide` cannot be null. The chooser has no dataset.
   private readonly provider = provideDataset(
     this,
     currentSlug(),
@@ -107,25 +108,25 @@ class AppElement extends LitElement {
   );
   @state() private pendingImport: File | null = null;
 
-  // The import's dialog, while it's up, is a modal.
+  // The dialog of the import is a modal while it shows.
   constructor() {
     super();
     markModal(this, () => this.pendingImport !== null);
   }
 
-  // A row's menu: its dataset, and the corner it drops from.
+  // The menu of a row: its dataset, and the corner that it opens from.
   @state() private menu: RowMenu | null = null;
-  // What's being exported, in the note's words.
+  // The current export, in the words of the note.
   @state() private exporting: string | null = null;
-  // Where the last export was saved, or why it failed.
+  // The location of the last export, or the reason for its failure.
   @state() private exportNote: ExportNote | null = null;
   @state() private importNameInput = '';
   @state() private importing = false;
   @state() private importStatus: string | null = null;
   @state() private importError: string | null = null;
-  // Whether the New dataset dialog is open.
+  // True when the New dataset dialog is open.
   @state() private creating = false;
-  // A dataset action waiting to be confirmed, or running.
+  // A dataset action that waits for a confirm, or that runs.
   @state() private confirming: Confirming | null = null;
 
   override connectedCallback() {
@@ -145,8 +146,8 @@ class AppElement extends LitElement {
     }
   }
 
-  // Import a GEDCOM, whose local media can't come along (MyHeritage photos
-  // still download server-side), or a GEDZIP carrying its media.
+  // Imports a GEDCOM or a GEDZIP. A GEDCOM cannot bring its local media, but
+  // the server still downloads MyHeritage photos. A GEDZIP has its media.
   private readonly onImportFileClick = () => {
     this.renderRoot.querySelector<HTMLInputElement>('#file-input')?.click();
   };
@@ -179,8 +180,9 @@ class AppElement extends LitElement {
     const file = this.pendingImport;
     if (file === null) return;
     const name = this.importNameInput.trim();
-    // Send the readable name; the server keeps it for display and derives the
-    // slug. Guard against names that slugify to nothing (e.g. only punctuation).
+    // Sends the readable name. The server keeps it for display and makes the
+    // slug from it. A name that gives an empty slug (for example, only
+    // punctuation) stops here.
     if (name === '' || slugFromFilename(name) === '') return;
     void this.importFile(file, name);
   };
@@ -271,8 +273,8 @@ class AppElement extends LitElement {
     const file = this.pendingImport;
     if (file === null) return nothing;
     const slug = slugFromFilename(this.importNameInput);
-    // Names that slugify alike share a folder, and an import only makes a
-    // new dataset (ADR-0021), so a name taken is refused here already.
+    // Names with the same slug share a folder, and an import only makes a new
+    // dataset (ADR-0021). So the dialog refuses a name that is in use.
     const taken = this.datasets?.find((d) => d.slug === slug);
     return html`
       <div class="overlay" @click=${this.cancelImport}>
@@ -402,8 +404,8 @@ class AppElement extends LitElement {
 
   private renderScreen() {
     if (this.provider !== null) return this.renderDatasetView();
-    // Settings renders before the dataset list arrives, so it's there from
-    // the first paint rather than popping in over a blank page.
+    // Settings renders before the dataset list comes. So it shows from the
+    // first paint, and does not appear suddenly over a blank page.
     return html`<sl-settings></sl-settings>${this.renderLanding()}`;
   }
 
@@ -431,8 +433,9 @@ class AppElement extends LitElement {
     `;
   }
 
-  // The name goes to the Settings popover, beside its link back to the
-  // chooser; the window's title names the dataset too (src/server/index.ts).
+  // The name goes to the Settings popover, next to its link back to the
+  // chooser. The title of the window also names the dataset
+  // (src/server/index.ts).
   private renderDatasetView() {
     const listed = this.datasets?.find((d) => d.slug === this.slug);
     return html`

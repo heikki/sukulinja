@@ -6,11 +6,11 @@ import type { Point } from '@/client/pan-zoom';
 import { boxOf, keptInside, positionedIn } from './helpers';
 import { contextMenuStyles } from './styles';
 
-// One thing the menu offers, with muted text beside its label when it has
-// some: who someone is to the Selected person before, their years after;
-// and with `detail`, what it acts on, muted below. Each of its lines is a
-// line of its own.
-// `hover` hears when it's pointed at or focused, and when that ends.
+// One item of the menu. It can have muted text next to its label: the relation
+// to the Selected person before the label, and the years after it. `detail`
+// gives the target of the item, muted below. Each line of it is a separate
+// line. `hover` gets a call when the pointer or the focus comes onto the item,
+// and when it goes.
 export interface MenuItem {
   label: string;
   muted?: { before?: string; after?: string };
@@ -23,14 +23,17 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// What a right-click offers, drawn in the page in place of WebKit's own
-// menu, at `at` in the element it's positioned in and kept inside it, under
-// its `heading` when it has one; with `alignRight`, `at` is its top-right
-// corner, for a menu dropping from a button's right edge. Presses on it stay on it, so they don't pan
-// what's under it. A choice, Esc or a press anywhere else asks to `close`.
-// ↑/↓ move between the items; a step it asks first asks with sl-ask.
-// It opens in the top layer, over everything in the window: a menu in the
-// dock isn't left under the Scan or Photo viewer beside it.
+// The menu of a right-click, drawn in the page in place of the WebKit menu.
+//
+// - It is at `at` in its positioned parent element, and stays inside it. It has
+//   a `heading` when one is given.
+// - With `alignRight`, `at` is its top-right corner, for a menu that opens from
+//   the right edge of a button.
+// - Presses on it stay on it, so they do not pan the content under it.
+// - A choice, Esc or a press at any other place sends `close`.
+// - ↑/↓ move between the items. A step that needs a confirm asks with sl-ask.
+// - It opens in the top layer, over everything in the window. So a menu in the
+//   dock is not under the Scan or Photo viewer next to it.
 @customElement('sl-context-menu')
 class ContextMenuElement extends LitElement {
   static override styles = contextMenuStyles;
@@ -58,9 +61,9 @@ class ContextMenuElement extends LitElement {
     window.removeEventListener('blur', this.close);
   }
 
-  // What `at` is measured from and the menu is kept inside: the element it's
-  // positioned in, or the window; read before it leaves for the top layer,
-  // where it's positioned in the window.
+  // The reference of `at`, and the area that holds the menu: its positioned
+  // parent element, or the window. The menu reads it before it moves to the top
+  // layer. In the top layer, its position is relative to the window.
   private inside: Element | null = null;
 
   override firstUpdated() {
@@ -93,8 +96,9 @@ class ContextMenuElement extends LitElement {
     if (!e.composedPath().includes(this)) this.close();
   };
 
-  // Every key handled is marked so, or what's under the menu acts on Esc and
-  // the arrows too, and WKWebView hands them on to macOS, which beeps.
+  // The menu marks every key that it handles. Else the element under the menu
+  // also acts on Esc and the arrows, and WKWebView sends the keys to macOS,
+  // which beeps.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     const buttons = this.buttons();
     const at = buttons.findIndex((b) => b === this.shadowRoot?.activeElement);

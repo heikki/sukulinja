@@ -1,5 +1,5 @@
-// A dataset row's menu on the chooser: its export, behind a button so the
-// row shows only its name and what it most needs.
+// The menu of a dataset row on the chooser. It holds the export behind a
+// button, so the row shows only its name and its most important actions.
 
 import { html, nothing, svg } from 'lit';
 
@@ -23,7 +23,7 @@ const MENU_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   `}
 </svg>`;
 
-// An open menu: its dataset, and the corner it drops from in the host.
+// An open menu: its dataset, and the corner in the host that it opens from.
 export interface RowMenu {
   dataset: DatasetInfo;
   at: Point;
@@ -49,16 +49,17 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Opens the menu under the button's right edge, in `host`'s coordinates, or
-// closes it if it's this row's. The button keeps its press from the open
-// menu, which would close on it and then open again on the click.
+// Opens the menu under the right edge of the button, in the coordinates of
+// `host`. Or it closes the menu of this row. The button stops its press from
+// the open menu. Else the menu would close on the press and open again on the
+// click.
 export function menuButton(
   d: DatasetInfo,
   menu: RowMenu | null,
   host: HTMLElement,
   set: (menu: RowMenu | null) => void
 ) {
-  // An outdated dataset won't open, so it can't be exported.
+  // An outdated dataset does not open, so an export is not possible.
   if (d.outdated !== null) return nothing;
   const open = menu?.dataset.slug === d.slug;
   return html`<button

@@ -1,25 +1,25 @@
 import { css } from 'lit';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-// Says which corner popover just opened, so any other closes.
+// Names the corner popover that opened, so all others close.
 const OPENED = 'corner-popover-open';
 
-// Every corner popover's host on the page, so a press on another's button
-// is left to that button: its click opens that popover and, through
-// OPENED, closes this one at the same moment, not a press earlier.
+// The host of every corner popover on the page. So a press on the button of
+// another popover goes to that button. Its click opens that popover. Through
+// OPENED, it closes this popover at the same moment, not at the earlier press.
 const hosts = new Set<HTMLElement>();
 
-// Closes whichever corner popover is open, as ⌘F's search opening does,
-// dropping what was being written in it as a press outside does.
+// Closes the open corner popover, as the open of the ⌘F search does. It drops
+// the text in it, as a press outside does.
 export function closeCornerPopovers() {
   window.dispatchEvent(new CustomEvent(OPENED, { detail: null }));
 }
 
-// Whether a popover hanging from a button in the chart's top-right corner,
-// as Settings' does, is open: only one is at a time, and a press outside
-// its host or Esc closes it, though a press on another corner popover's
-// host waits for that one to open. `escape` may take Esc for something open
-// inside it first.
+// The open state of a popover that hangs from a button in the top-right corner
+// of the chart, as the popover of Settings does. Only one is open at a time. A
+// press outside its host or Esc closes it. A press on the host of another
+// corner popover waits for the open of that popover. `escape` can use Esc first
+// for an open item inside it.
 export class CornerPopover implements ReactiveController {
   private listening = false;
   private shown = false;
@@ -82,10 +82,10 @@ export class CornerPopover implements ReactiveController {
     this.set(false);
   };
 
-  // The popover lies over everything else, the Scan viewer too, so Esc is
-  // its alone: heard on the document, it's stopped before the viewer's on
-  // the window. Marked handled, or WKWebView hands it on to macOS, which
-  // beeps.
+  // The popover is over everything else, also the Scan viewer. So only the
+  // popover gets Esc. The popover gets it on the document and stops it before
+  // the viewer gets it on the window. The popover marks it as handled. Else
+  // WKWebView sends it to macOS, which beeps.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     e.preventDefault();
@@ -94,8 +94,8 @@ export class CornerPopover implements ReactiveController {
   };
 }
 
-// The popover's card, dropped just under its button with the arrow up to
-// it, sharing the button's right edge; the host is positioned around the
+// The card of the popover, just under its button, with an arrow up to it. It
+// has the same right edge as the button. The host is positioned around the
 // button.
 export const popoverStyles = css`
   .popover {
@@ -111,9 +111,9 @@ export const popoverStyles = css`
     box-shadow: 0 8px 24px var(--shadow);
   }
 
-  /* The arrow up to the button: a square turned 45° on the top edge,
-     centred under the button. Only its outer two sides carry the border, so
-     it reads as part of the popover's outline. */
+  /* The arrow up to the button: a square turned 45° on the top edge, in
+     the centre under the button. Only its two outer sides have the border,
+     so it looks like a part of the outline of the popover. */
   .popover::before {
     content: '';
     position: absolute;

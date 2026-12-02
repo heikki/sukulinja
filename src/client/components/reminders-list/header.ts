@@ -14,14 +14,14 @@ export function personHeader(state: AppState, personId: number) {
   return [nameOf(state, personId)];
 }
 
-// An Image, as a header: its Volume, named as the Scan viewer names it,
-// and number.
+// An Image, as a header: its Volume, with the name from the Scan viewer, and
+// its number.
 export function imageHeader(at: { volume: string; image: number }) {
   return [`${volumeTitle(at.volume)} · Image ${at.image}`];
 }
 
-// What a Reminder is on, as its lines head it: the person's name, then
-// the Volume and Image; none for one on nothing.
+// The targets of a Reminder, as the header lines: the name of the person, then
+// the Volume and Image. A Reminder on nothing has none.
 export function headerOf(state: AppState, reminder: Reminder) {
   const { on } = reminder;
   if (on === null) return [];

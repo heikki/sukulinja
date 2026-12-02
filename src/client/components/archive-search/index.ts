@@ -8,15 +8,15 @@ import type { AppState } from '@/client/state';
 import { typing } from '@/client/typing';
 import type { ChurchBookArchive } from '@/common/types';
 
-// How long typing pauses before Astia's list is looked through.
+// The pause in typing before a search through the Astia list.
 const PAUSE_MS = 300;
 
 export type ArchiveChosenEvent = CustomEvent<ChurchBookArchive>;
 
-// Finding a parish's archive in Astia: a name, `name` to start with, and
-// the parish archives whose titles start most like it. Choosing one says
-// so (`archive-chosen`); Cancel says `cancel`. While `busy`, nothing can
-// be chosen; `error` says why the last choice failed.
+// Finds the archive of a parish in Astia. It has a name field that starts with
+// `name`, and the parish archives with the most similar title starts. A choice
+// sends `archive-chosen`, and Cancel sends `cancel`. While `busy`, no choice is
+// possible. `error` gives the reason for the failure of the last choice.
 @customElement('sl-archive-search')
 class ArchiveSearchElement extends LitElement {
   static override styles = [
@@ -111,7 +111,7 @@ class ArchiveSearchElement extends LitElement {
 
   @property() error: string | null = null;
 
-  // The archives found for what's typed; null while looking.
+  // The found archives for the typed text. It is null during the search.
   @state() private found: ChurchBookArchive[] | 'failed' | null = null;
 
   private typed = '';

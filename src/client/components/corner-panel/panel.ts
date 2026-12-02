@@ -15,7 +15,7 @@ export interface CornerTab {
 
 export type TabPickEvent = CustomEvent<string>;
 
-// Two strokes in the corner, the way a resizable corner is marked.
+// Two strokes in the corner, the usual mark of a resizable corner.
 const GRIP = html`<svg
   width="14"
   height="14"
@@ -29,12 +29,12 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// The popover the corner's lists button opens, hanging from it as
-// Settings' does: headed by its `tabs`, the `active` one's content slotted
-// in. Picking another tab asks for it (`tab`). Its bottom-left corner
-// drags it bigger or smaller, and it opens at that size next time.
-// Presses and wheel turns on it stay here, so the chart under it doesn't
-// pan.
+// The popover of the lists button in the corner. It hangs from the button, as
+// the popover of Settings does. Its `tabs` are at the top, and the content of
+// the `active` tab is slotted in. A pick of another tab sends `tab`. A drag of
+// its bottom-left corner makes it bigger or smaller, and the next open uses
+// that size. Presses and wheel turns on it stay here, so the chart under it
+// does not pan.
 @customElement('sl-corner-panel')
 class CornerPanelElement extends LitElement {
   static override styles = [
@@ -49,7 +49,7 @@ class CornerPanelElement extends LitElement {
         box-sizing: border-box;
       }
 
-      /* Hangs from the right, so it grows to the left and down. */
+      /* It hangs from the right, so it grows to the left and down. */
       .resize {
         position: absolute;
         left: 2px;
@@ -70,7 +70,7 @@ class CornerPanelElement extends LitElement {
         opacity: 1;
       }
 
-      /* The tabs, muted but the active one. */
+      /* The tabs. All except the active tab are muted. */
       .tabs {
         display: flex;
         gap: 1rem;
@@ -97,7 +97,8 @@ class CornerPanelElement extends LitElement {
         color: var(--fg);
       }
 
-      /* What the active tab lists fills the rest, scrolling itself. */
+      /* The list of the active tab fills the remaining space, and
+         scrolls. */
       .content {
         display: flex;
         flex: 1;
@@ -111,7 +112,7 @@ class CornerPanelElement extends LitElement {
 
   @property() active = '';
 
-  // The size it's at, and while it's dragged, the size dragged to.
+  // The current size, and during a drag, the size of the drag.
   @state() private size = panelSize();
   @state() private dragged: PanelSize | null = null;
 
@@ -141,7 +142,7 @@ class CornerPanelElement extends LitElement {
     window.addEventListener('pointerup', up);
   };
 
-  // The size it's drawn at, the window perhaps holding it smaller.
+  // The drawn size. A small window can make it smaller.
   private shownSize() {
     const box = this.renderRoot.querySelector('.popover');
     if (box === null) return this.dragged ?? this.size;

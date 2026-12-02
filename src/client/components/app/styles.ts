@@ -1,16 +1,16 @@
 import { css } from 'lit';
 
 export const appStyles = css`
-  /* A full-height column, so the chooser and empty screens can sit centred
-     while their content is short. */
+  /* A full-height column, so the chooser and empty screens can be in the
+     centre while their content is short. */
   :host {
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100vh;
   }
-  /* No bar: Settings floats in the top-right corner, where the chart keeps
-     it too (tree-view styles), and the window's title names the app. */
+  /* There is no bar. Settings floats in the top-right corner, as on the
+     chart (tree-view styles). The title of the window names the app. */
   sl-settings {
     position: absolute;
     top: 0.75rem;
@@ -32,9 +32,9 @@ export const appStyles = css`
     color: var(--muted);
     margin: 0 0 1.5rem;
   }
-  /* Padding, not margin, for the breathing room: auto margins centre it and
-     fall to zero once the list outgrows the window. The extra bottom padding
-     lifts it above true centre, where it reads as centred. */
+  /* Padding, not margin, gives the space. Auto margins centre the list and
+     become zero when the list is taller than the window. The extra bottom
+     padding moves it above the true centre, where it looks centred. */
   .page {
     width: 100%;
     max-width: 32rem;
@@ -69,8 +69,8 @@ export const appStyles = css`
     background: var(--card);
     overflow: hidden;
   }
-  /* The buttons stay on one line, and go under the name together when
-     there isn't room beside it. */
+  /* The buttons stay on one line. When there is no room next to the name,
+     they go under it together. */
   ul.chooser li {
     display: flex;
     flex-wrap: wrap;
@@ -228,14 +228,14 @@ export const appStyles = css`
   .import-dialog {
     max-width: 32rem;
   }
-  /* Names the picked file, ellipsised so a long one keeps to one line. */
+  /* Names the picked file. An ellipsis keeps a long name on one line. */
   .import-dialog h2 {
     margin-bottom: 1.25rem;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* One line, so the dialog holds its height as progress messages stream. */
+  /* One line, so the dialog keeps its height while progress messages come. */
   .import-dialog .status {
     overflow: hidden;
     text-overflow: ellipsis;

@@ -1,5 +1,5 @@
-// The chooser's dialogs: a failure note, and the dataset actions asked to
-// confirm first (sl-ask): deleting a dataset.
+// The dialogs of the chooser: a failure note, and the dataset actions that need
+// a confirm first (sl-ask). The delete of a dataset is such an action.
 
 import { html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
@@ -13,8 +13,9 @@ import '../ask';
 
 import type { Ask } from '../ask';
 
-// A dialog's failure: what failed, then the server's message, which can be a
-// long raw path or stack line — hence wrapped anywhere and scrollable.
+// The failure of a dialog: the failed action, then the message of the server.
+// The message can be a long raw path or stack line. So it wraps at any
+// character and can scroll.
 export function errorNote(title: string, message: string | null) {
   if (message === null) return nothing;
   return html`
@@ -61,7 +62,7 @@ export interface Confirming {
   error: string | null;
 }
 
-// Runs a confirmed action; why it failed, or null.
+// Runs a confirmed action. The result is the reason for a failure, or null.
 export async function runAction(api: LifecycleApi, c: Confirming) {
   try {
     await ACTIONS[c.action].run(api, c.dataset);

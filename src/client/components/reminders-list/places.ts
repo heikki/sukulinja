@@ -3,8 +3,8 @@ import type { ReminderPlaces } from '@/client/state/reminders';
 
 import { imageHeader, personHeader } from './header';
 
-// What a Reminder written now can be on: the Selected person, and the
-// Image the Scan viewer shows once Astia lists its file. Null with
+// The possible targets of a new Reminder: the Selected person, and the Image of
+// the Scan viewer after Astia lists its file. The result is null when there are
 // neither.
 export function placesHere(state: AppState): ReminderPlaces | null {
   const personId = state.selected.id.get();

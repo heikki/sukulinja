@@ -24,8 +24,8 @@ import {
   stateWords
 } from './helpers';
 
-// One question and its answer, as far as it has come, with where it moved
-// the view and what it proposed.
+// One question and its answer until now, with its moves of the view and its
+// Proposal.
 function renderExchange(
   e: Exchange,
   running: boolean,
@@ -52,17 +52,7 @@ function renderExchange(
   `;
 }
 
-// The Assistant tab: the conversation with Claude about the tree, newest
-// at the bottom, and a field to ask in. Each question goes with the
-// Selected person, the one on screen. While it's answered it shows what
-// it's reading, then the answer as it's written; Stop ends it. Enter asks,
-// Shift+Enter starts a new line. Each change it proposes is listed under
-// the answer, ticked, with its reason; while any wait, a bar above the
-// field applies the ticked ones through the app's own operations, and
-// each one refused says why. Once none of an answer's items wait, its box
-// folds to a line saying what became of them. New conversation forgets
-// this one, Proposal and all.
-// What the tab says before anything is asked.
+// The text of the tab before the first question.
 function intro(living: boolean) {
   const whoGoes = living
     ? 'people who may be living go too, as chosen in Settings.'
@@ -75,7 +65,7 @@ function intro(living: boolean) {
   </p>`;
 }
 
-// The new datasets the applied items made, each to open.
+// The new datasets from the applied items, each with an open link.
 function opened(items: ProposedItem[]) {
   return items.map((p) =>
     p.opens === undefined || p.state !== 'applied'
@@ -86,6 +76,19 @@ function opened(items: ProposedItem[]) {
   );
 }
 
+// The Assistant tab: the conversation with Claude about the tree, with the
+// newest at the bottom, and a field for questions.
+//
+// - Each question goes with the Selected person, who is on the screen.
+// - During the answer, the tab shows what Claude reads, then the answer as
+//   Claude writes it. Stop ends it.
+// - Enter asks, and Shift+Enter starts a new line.
+// - The tab lists each proposed change under the answer, ticked, with its
+//   reason. While some wait, a bar above the field applies the ticked changes
+//   through the operations of the app. Each refused change gives its reason.
+// - When no item of an answer waits, its box folds to a line with their
+//   results.
+// - New conversation forgets this conversation and its Proposal.
 @customElement('sl-assistant-panel')
 class AssistantPanelElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -125,7 +128,7 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
         font-size: 0.85em;
         font-style: italic;
       }
-      /* Where the answer moved the view: a quiet line each. */
+      /* The moves of the view by the answer, each on a quiet line. */
       .shown {
         color: var(--muted);
         font-size: 0.85em;
@@ -157,7 +160,7 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
       .items .what {
         overflow-wrap: anywhere;
       }
-      /* A few of a batch's changes, as examples of the rest. */
+      /* Some changes of a batch, as examples of the others. */
       .items .example {
         display: block;
         padding-left: 0.6rem;
@@ -194,8 +197,8 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
         color: var(--muted);
         text-decoration: line-through;
       }
-      /* Once nothing in it waits, the box folds to a line saying what
-         became of it. */
+      /* When nothing in it waits, the box folds to one line with its
+         result. */
       .settled {
         padding: 0.35rem 0.6rem;
         border: 1px solid var(--border);
@@ -320,7 +323,7 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
     </li>`;
   }
 
-  // What the exchange's answer proposed.
+  // The Proposal of the answer.
   private renderItems(exchange: number) {
     const { assistant } = this.state;
     const items = assistant.proposal
@@ -343,8 +346,8 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
       ${opened(items)}`;
   }
 
-  // Applying what's ticked, while anything waits; then what applying
-  // last said, if anything.
+  // Applies the ticked items while some wait. Then it shows the last result of
+  // the apply, if any.
   private renderApplyBar() {
     const { assistant } = this.state;
     const items = assistant.proposal.get();

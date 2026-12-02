@@ -1,12 +1,12 @@
-// Exporting a dataset as its GEDZIP. Saved by the server, since the app's
-// web view can't hand a download to the user: into Downloads, which the
-// note names.
+// The export of a dataset as its GEDZIP. The server saves it into Downloads,
+// because the web view of the app cannot give a download to the user. The note
+// names the folder.
 
 import { ApiError } from '@/client/dataset-api';
 import type { LifecycleApi } from '@/client/dataset-api/lifecycle';
 import type { DatasetInfo } from '@/common/types';
 
-// The export as the menu and the note word it.
+// The export, in the words of the menu and the note.
 export const EXPORT_FORMAT = {
   name: 'GEDZIP',
   detail: 'GEDCOM 7 with photos'

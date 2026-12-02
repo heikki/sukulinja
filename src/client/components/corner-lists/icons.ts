@@ -1,7 +1,7 @@
 import { html, svg } from 'lit';
 
-// The lists button's icon, in currentColor like the gear beside it: a
-// short list, each line ticked off by a dot.
+// The icon of the lists button, in currentColor like the gear next to it. It is
+// a short list with a dot before each line.
 export const LISTS_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
   ${svg`
     <path

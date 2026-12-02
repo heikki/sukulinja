@@ -8,11 +8,11 @@ import { suggestionsFor } from './suggest';
 
 const MAX_SUGGESTIONS = 8;
 
-// One line of text, as a form's place: it wraps and grows as long as what's
-// written, and offers the `suggestions` that hold the words typed, below it,
-// while typing. Arrows go through them, Enter or a click takes one, Esc
-// puts them away; otherwise Enter and Esc are the form's. It says `input`
-// as its value changes, a newline never being part of it.
+// One line of text, as for the place of a form. It wraps and grows with its
+// text. During typing, it shows the `suggestions` that hold the typed words,
+// below it. The arrows go through them, Enter or a click takes one, and Esc
+// hides them. Else Enter and Esc go to the form. It sends `input` when its
+// value changes. The value never has a newline.
 @customElement('sl-line-field')
 class LineFieldElement extends LitElement {
   static override shadowRootOptions = {
@@ -78,15 +78,15 @@ class LineFieldElement extends LitElement {
 
   @property() value = '';
   @property() placeholder = '';
-  // Its name, as the form's label says it: the textarea is in the shadow
-  // root, out of the label's reach.
+  // Its name, as the label of the form gives it. The textarea is in the shadow
+  // root, where the label cannot reach it.
   @property() label = '';
   @property({ attribute: false }) suggestions: readonly string[] = [];
 
-  // Whether the suggestions are out: from typing until one is taken, Esc,
-  // or the field is left.
+  // True when the suggestions show: from the typing until a pick, Esc, or a
+  // move out of the field.
   @state() private suggesting = false;
-  // The suggestion the arrows are on; -1 for none, so Enter is the form's.
+  // The suggestion of the arrows. It is -1 for none, so Enter goes to the form.
   @state() private active = -1;
 
   private shown() {
@@ -120,13 +120,13 @@ class LineFieldElement extends LitElement {
       e.preventDefault();
       e.stopPropagation();
     } else if (e.key === 'Enter') {
-      // No newline; the form's Enter saves.
+      // No newline. Enter of the form saves.
       e.preventDefault();
     }
   };
 
-  // Whether the key was the suggestions': Enter on one takes it, Esc puts
-  // them away, the arrows go through them.
+  // True when the key was for the suggestions. Enter on one takes it, Esc hides
+  // them, and the arrows go through them.
   private steer(key: string) {
     const shown = this.shown();
     if (shown.length === 0) return false;
@@ -146,7 +146,7 @@ class LineFieldElement extends LitElement {
     return true;
   }
 
-  // As tall as its lines.
+  // The height of its lines.
   override updated(changed: PropertyValues) {
     if (!changed.has('value') && !changed.has('placeholder')) return;
     const field = this.renderRoot.querySelector('textarea');
@@ -181,7 +181,7 @@ class LineFieldElement extends LitElement {
               class="suggestions"
               role="listbox"
               @mousedown=${(e: MouseEvent) => {
-                // Focus stays in the field, where the keys are handled.
+                // The focus stays in the field, which handles the keys.
                 e.preventDefault();
               }}
             >

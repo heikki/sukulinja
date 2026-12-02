@@ -4,10 +4,9 @@ import './index';
 
 import type { Ask } from './index';
 
-// Asked before a way out of anything being edited and not saved yet, as
-// the app's other steps are, without naming what changed: Cancel (as Esc
-// or a press outside it does) keeps on editing, Discard drops the changes
-// and goes on.
+// Asks before a move away from an unsaved edit, as for the other steps of the
+// app. It does not name the changes. Cancel (also Esc or a press outside)
+// continues the edit. Discard drops the changes and continues the move.
 export function renderLeaveAsk({
   keep,
   discard

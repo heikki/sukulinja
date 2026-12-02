@@ -3,15 +3,15 @@ import { customElement, property } from 'lit/decorators.js';
 
 import { focusRingStyles } from '@/client/focus-ring';
 
-// One of the icon buttons in the chart's top-right corner, beside Settings,
-// that opens a panel over the chart and closes it again: the icon is its
-// content, `label` names it, and `expanded` says its panel is open. Its
-// owner keeps whether it's open, and clicks on it reach the owner as they
-// would on any button. `popup` is what it opens, for assistive tech; empty
-// when it opens nothing that pops up, as Find person turns into its field.
+// One of the icon buttons in the top-right corner of the chart, next to
+// Settings. It opens and closes a panel over the chart. The icon is its
+// content, and `label` names it. `expanded` is true when its panel is open. The
+// owner keeps the open state, and gets its clicks as for any button. `popup`
+// names its target for assistive technology. It is empty when the button opens
+// no popup, as Find person changes into its field.
 @customElement('sl-corner-button')
 class CornerButtonElement extends LitElement {
-  // Focusing the element focuses its button.
+  // The focus on the element goes to its button.
   static override shadowRootOptions = {
     ...LitElement.shadowRootOptions,
     delegatesFocus: true

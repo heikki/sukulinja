@@ -14,12 +14,13 @@ import { listed } from './helpers';
 import './add';
 import './row';
 
-// The only place Reminders are: every open one, newest first, each with
-// what it's on, a line going to each (`go`, from its row); Show done adds
-// the done ones, dimmed. Each is edited, done or deleted in its row. A new
-// one, started from a card's menu or the Scan viewer's, or on nothing from
-// Add reminder under the list, is written at the top. A tab of the corner
-// panel; leaving it drops the draft.
+// The only place of the Reminders. It shows every open Reminder, newest first,
+// each with its targets. Each target is a line that goes to it (`go`, from its
+// row). Show done adds the done Reminders, dim. Each row has its edit, done and
+// delete. A new Reminder starts at the top. It comes from the menu of a card or
+// of the Scan viewer, or from Add reminder under the list for a Reminder on
+// nothing. This is a tab of the corner panel. A move out of the tab drops the
+// draft.
 @customElement('sl-reminders-list')
 class RemindersListElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -88,7 +89,7 @@ class RemindersListElement extends SignalWatcher(LitElement) {
     return html`<sl-reminder-add .places=${places}></sl-reminder-add>`;
   }
 
-  // Starts one on nothing; gone while one is being written.
+  // Starts a Reminder on nothing. It does not show while a draft is open.
   private renderAdd() {
     if (this.state.reminders.drafting.get() !== null) return nothing;
     return html`<button

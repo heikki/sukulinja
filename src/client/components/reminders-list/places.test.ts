@@ -59,7 +59,8 @@ const AT_18: Link = {
   certainty: 'hand'
 };
 
-// On Image 18: Matti's 11 and 13, and Maija's 12. Matti's 14 is on 19.
+// On Image 18: references 11 and 13 of Matti, and 12 of Maija. Reference 14 of
+// Matti is on Image 19.
 const ROWS: VolumeCitation[] = [
   { personId: 1, citation: churchBook(11), link: AT_18 },
   {

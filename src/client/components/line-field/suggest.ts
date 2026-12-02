@@ -1,6 +1,6 @@
-// The suggestions for what's typed in a line field: those holding each of
-// its words, in any case, in the order given (the most used first), and
-// none that is what's typed already.
+// The suggestions for the text of a line field. Each holds all of its words, in
+// any case. They stay in the given order, with the most used first. A
+// suggestion that is equal to the text is not included.
 export function suggestionsFor(
   typed: string,
   choices: readonly string[],

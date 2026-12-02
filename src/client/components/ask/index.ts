@@ -6,9 +6,10 @@ import { focusRingStyles } from '@/client/focus-ring';
 import { markModal } from '@/client/modals';
 import type { Point } from '@/client/pan-zoom';
 
-// A step asked first: its title, what it does (text, or a template for a
-// word in bold) unless the title says it all, and the step's button, coloured by `tone`: red where it
-// takes away what can't be got back, else the accent.
+// A step that needs a confirm first. It has a title and a text about the step
+// (text, or a template for a word in bold). The text is optional when the title
+// is sufficient. The button of the step has the colour of `tone`: red when the
+// step removes data permanently, else the accent.
 export interface Ask {
   title: string;
   text?: unknown;
@@ -20,29 +21,33 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Asks before a step, a modal over everything: Cancel and the step side by
-// side, Cancel focused so Enter alone never takes it. Without `at`, centred
-// in the window over a scrim; with `at`, where the menu that asked was, in
-// the element the ask is positioned in and kept inside it, nothing dimmed.
-// `cancel` is asked for by Cancel, Esc or a press outside it, which goes
-// no further; `confirm` by the step. While `busy` names what's being done,
-// on the step, neither is offered; `refused` says why the last step wasn't
-// taken. ←/→ move between the buttons, and Tab keeps to them.
+// Asks before a step, as a modal over everything.
+//
+// - Cancel and the step are side by side. Cancel has the focus, so Enter alone
+//   never does the step.
+// - Without `at`, the ask is in the centre of the window over a scrim. With
+//   `at`, it is at the location of the menu that asked, inside its positioned
+//   element, and nothing is dim.
+// - Cancel, Esc or a press outside send `cancel`. That press goes no further.
+//   The step button sends `confirm`.
+// - While `busy` names the current work on the step button, neither button is
+//   available. `refused` gives the reason for the failure of the last step.
+// - ←/→ move between the buttons, and Tab stays on them.
 @customElement('sl-ask')
 class AskElement extends LitElement {
   static override styles = [
     focusRingStyles,
     dialogStyles,
     css`
-      /* Where the menu was is measured from the element it's in. */
+      /* The location of the menu is relative to its parent element. */
       :host {
         position: absolute;
         top: 0;
         left: 0;
       }
 
-      /* The same card as a modal uses (dialog-styles.ts). The dialog
-         centres it and makes it only as wide as it needs. */
+      /* The same card that a modal uses (dialog-styles.ts). The dialog
+         puts it in the centre and gives it only the width it needs. */
       dialog.dialog {
         width: max-content;
         max-width: min(22rem, calc(100vw - 2rem));
@@ -64,20 +69,20 @@ class AskElement extends LitElement {
         background: none;
       }
 
-      /* The card's own padding, inside the dialog, so a press on it is
-         never a press on the backdrop. */
+      /* The padding of the card, inside the dialog. So a press on the card
+         is never a press on the backdrop. */
       .card {
         padding: 0.9rem 1rem;
         outline: none;
       }
 
-      /* With no text under it, the title keeps the room the text's
-         paragraph leaves above the buttons. */
+      /* With no text under it, the title keeps the space that the text
+         paragraph gives above the buttons. */
       dialog h2.alone {
         margin-bottom: 1.2rem;
       }
 
-      /* The app's words, which can be a long raw path. */
+      /* The words of the app, which can be a long raw path. */
       dialog p.refused {
         max-height: 6.5rem;
         overflow-y: auto;
@@ -121,7 +126,8 @@ class AskElement extends LitElement {
       dialog.showModal();
       this.buttons()[0]?.focus();
     }
-    // Its buttons off while busy, focus stays in it, so its keys are its.
+    // While its buttons are off during busy, the focus stays in it. So it still
+    // gets its keys.
     if (this.busy !== null) {
       this.renderRoot.querySelector<HTMLElement>('.card')?.focus();
     }
@@ -131,8 +137,9 @@ class AskElement extends LitElement {
     dialog.style.top = `${at.y}px`;
   }
 
-  // Where the menu was in the element this is positioned in, moved in from
-  // any edge of it the ask would cross, in the window; null when centred.
+  // The location of the menu in the positioned element of the ask. The ask
+  // moves in from each edge that it would cross in the window. It is null in
+  // the centre.
   private placed(dialog: HTMLDialogElement): Point | null {
     const { at } = this;
     const box = this.offsetParent?.getBoundingClientRect();
@@ -156,19 +163,19 @@ class AskElement extends LitElement {
     this.dispatchEvent(new CustomEvent('confirm'));
   };
 
-  // Presses outside the card land on the dialog itself, over its backdrop.
+  // A press outside the card goes to the dialog itself, over its backdrop.
   private readonly onClick = (e: MouseEvent) => {
     if (e.target === this.dialog) this.cancel();
   };
 
-  // Esc as the dialog hears it: asked for, as by Cancel, not closed.
+  // Esc in the dialog sends a request, as Cancel does, and does not close it.
   private readonly onCancel = (e: Event) => {
     e.preventDefault();
     this.cancel();
   };
 
-  // Closed by the browser all the same, as it may on a second Esc: shown
-  // again while busy, else taken as Cancel.
+  // The browser can close it anyway, as on a second Esc. While busy, it shows
+  // again. Else the close counts as Cancel.
   private readonly onClose = () => {
     if (!this.isConnected || this.ask === null) return;
     if (this.busy === null) this.cancel();
@@ -179,9 +186,9 @@ class AskElement extends LitElement {
     if (this.at !== null) this.cancel();
   };
 
-  // Every key handled is marked so, or what's under it acts on Esc and the
-  // arrows too, a popover it opens from closes, and WKWebView hands them on
-  // to macOS, which beeps.
+  // The ask marks every key that it handles. Else the element under it also
+  // acts on Esc and the arrows, the popover under it closes, and WKWebView
+  // sends the keys to macOS, which beeps.
   private readonly onKeyDown = (e: KeyboardEvent) => {
     const buttons = this.buttons();
     const at = buttons.findIndex((b) => b === this.shadowRoot?.activeElement);
