@@ -1,6 +1,6 @@
-// A vision model for the e2e tests, so Vision Match runs without one: it
-// reads the page numbers `pagesOf` gives an Image if any, and
-// finds everyone it's asked about on the Image `on`, at BOX.
+// A vision model for the e2e tests, so Vision Match runs without a real model.
+// It reads the page numbers that `pagesOf` gives an Image, if any. It finds
+// every requested person on the Image `on`, at BOX.
 
 import type { SpendingReader, VisionReaders } from '@/server/citations';
 

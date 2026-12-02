@@ -1,6 +1,10 @@
-// Entries made, edited and deleted in the Scan viewer (ADR-0026, ADR-0033):
-// a baptism whose date is corrected, the change offered to the tree but
-// taken only when ticked, and a Fact it supported let go when unticked; a marriage naming the couple; and a deletion.
+// Entries that the Scan viewer makes, edits and deletes (ADR-0026, ADR-0033).
+//
+// - A baptism with a corrected date. The tree gets the change only when its box
+//   is ticked. A Fact that the baptism supported stops when its box is
+//   unticked.
+// - A marriage that names the couple.
+// - A delete.
 
 import { Database } from 'bun:sqlite';
 import { afterAll, test } from 'bun:test';
@@ -31,7 +35,7 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await page.getByLabel('Baptised').fill('5.3.1795');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-    // The book says the 6th: the Christening's change is offered, unticked.
+    // The book gives the 6th. The change of the Christening shows, unticked.
     const entry = page.locator('[data-own]');
     await entry.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
@@ -42,7 +46,7 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await change.waitFor();
     if (await change.isChecked()) throw new Error('a change starts unticked');
     await change.check();
-    // The Birth it supports is kept as a source unless unticked.
+    // The Birth that it supports keeps it as a source, unless unticked.
     const keep = page.getByLabel('Source for: Birth 3.3.1795');
     if (!(await keep.isChecked())) throw new Error('a source starts kept');
     await keep.uncheck();
@@ -50,14 +54,15 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await change.waitFor({ state: 'detached' });
 
-    // Unticked, it no longer is: offered again as a match.
+    // After the untick, it is not a source. It shows again as a match.
     await entry.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
     await page.getByLabel('Source for: Birth 3.3.1795').waitFor();
     if ((await page.locator('li[data-kept]').count()) !== 1) {
       throw new Error('only the Christening is still a kept source');
     }
-    // While it's edited, the arrows don't step off the Image, nor ask to.
+    // During the edit, the arrows do not step away from the Image, and do not
+    // ask.
     await page.locator('sl-scan-viewer').focus();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
@@ -68,7 +73,7 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     if (await page.getByText('Discard unsaved changes?').isVisible()) {
       throw new Error('an arrow asked to save the box');
     }
-    // A way out asks first, as other steps are asked; Keep editing stays.
+    // A move away asks first, as other steps do. Keep editing stays.
     await page.getByRole('button', { name: 'Next image' }).click();
     const ask = page.getByRole('alertdialog', {
       name: 'Discard unsaved changes?'
@@ -79,8 +84,8 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await ask.waitFor({ state: 'detached' });
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
 
-    // The couple's marriage on the next page. Matti, a man, starts as its
-    // groom; his wife is chosen as the bride.
+    // The marriage of the couple on the next page. Matti, a man, starts as its
+    // groom. The test chooses his wife as the bride.
     await page.getByRole('button', { name: 'Next image' }).click();
     await rightClickLine(page, 2, 3);
     await page.getByRole('menuitem', { name: 'New entry' }).click();
@@ -93,17 +98,17 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     await people.getByText('Liisa Keksitty').waitFor();
     await shot(page, 'entries-marriage');
 
-    // Deleted, it no longer names Liisa.
+    // After the delete, it does not name Liisa.
     await entry.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Delete entry' }).click();
-    // It names others too, so the viewer asks first.
+    // It also names other people, so the viewer asks first.
     await page
       .getByText('The entry and all 2 citations of it are deleted.')
       .waitFor();
     await page.getByRole('button', { name: 'Delete', exact: true }).click();
     await people.getByText('Liisa Keksitty').waitFor({ state: 'detached' });
 
-    // The tree took the corrected Christening.
+    // The tree has the corrected Christening.
     await page.keyboard.press('Escape');
     await openSection(page, 'Facts');
     const events = page.locator('sl-person-panel');
@@ -126,12 +131,12 @@ test("a baptism's kind and child show as saved, and changing them saves a new en
     const entry = page.locator('[data-own]');
     await entry.click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
-    // Its kind and child as saved, each with Change….
+    // Its saved kind and child, each with Change….
     await page.getByRole('button', { name: 'Change kind' }).waitFor();
     await page.getByRole('button', { name: /^Change Matti/ }).waitFor();
     await shot(page, 'entry-lock-locked');
 
-    // Another kind saves a new entry in place of the old one.
+    // Another kind saves a new entry in place of the old entry.
     await page.getByRole('button', { name: 'Change kind' }).click();
     await page.getByLabel('Kind of entry').selectOption({ label: 'Burial' });
     await shot(page, 'entry-lock-kind');
@@ -158,8 +163,8 @@ test("a marriage's couple unlinked in the tree is said so, and offered no Marria
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('sl-scan-people').getByText('Liisa Keksitty').waitFor();
 
-    // The couple unlinked in the tree, as elsewhere in the app (the chart
-    // offers no unlinking that cuts the tree in two).
+    // The couple without a link in the tree, as at other places in the app. The
+    // chart has no unlink that cuts the tree in two.
     const [dbPath] = await Array.fromAsync(
       new Bun.Glob('*/db.sqlite').scan({ cwd: dataDir, absolute: true })
     );

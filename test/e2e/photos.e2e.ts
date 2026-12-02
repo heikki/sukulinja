@@ -1,6 +1,6 @@
-// Photos added to a dataset and the people in them tagged: the first
-// Photo someone is tagged in is their portrait, until another is chosen;
-// a tag and a Photo can be deleted.
+// Photos added to a dataset, with Tags for their people. The first Photo with a
+// Tag of a person is their portrait, until a person chooses another. A Tag and
+// a Photo can be deleted.
 
 import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
@@ -17,8 +17,8 @@ const PHOTOS = [
   resolve(import.meta.dir, '../../resources/icon.iconset/icon_256x256.png')
 ];
 
-// The Photo the Photos list names by who is in it, once the viewer shows
-// it: those `people`, or no one.
+// The Photo that the Photos list names by its people, after the viewer shows
+// it: the `people`, or nobody.
 async function openPhoto(page: Page, label: string, people: string[]) {
   await openList(page, 'Photos');
   await page.getByRole('button', { name: label }).click();
@@ -32,7 +32,8 @@ async function openPhoto(page: Page, label: string, people: string[]) {
   }
 }
 
-// A right-click on the Photo shown, once it's drawn, `x` and `y` across it.
+// A right-click on the shown Photo after its draw, at `x` and `y` as fractions
+// of its size.
 async function rightClickPhoto(page: Page, x: number, y: number) {
   const viewer = page.getByRole('region', { name: 'Photo viewer' });
   const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
@@ -44,7 +45,7 @@ async function rightClickPhoto(page: Page, x: number, y: number) {
   });
 }
 
-// Someone tagged on the Photo shown, chosen from those the menu offers.
+// A Tag on the shown Photo for a person from the menu.
 async function tag(page: Page, x: number, y: number, who: string) {
   await rightClickPhoto(page, x, y);
   await page.getByRole('menuitem', { name: 'Tag someone here…' }).click();
@@ -53,7 +54,7 @@ async function tag(page: Page, x: number, y: number, who: string) {
   await page.getByText(/^Tagging /).waitFor({ state: 'detached' });
 }
 
-// The portrait shown in the person's box, once it's drawn.
+// The portrait in the box of the person, after its draw.
 async function portraitOf(page: Page, name: string) {
   const portrait = boxOf(page, name).locator('image.avatar-img');
   await portrait.waitFor();
@@ -65,20 +66,20 @@ test('people are tagged in photos, one their portrait', async () => {
     await newTree(page);
     expect(await boxOf(page, 'Matti').locator('image').count()).toBe(0);
 
-    // Both added at once; the first one opens.
+    // The test adds both at once. The first opens.
     await openList(page, 'Photos');
     const chooser = page.waitForEvent('filechooser');
     await page.getByRole('button', { name: 'Add photos…' }).click();
     await (await chooser).setFiles(PHOTOS);
     await page.getByText('Photo 1 of 2').waitFor();
 
-    // Tagged in the first, it's his portrait.
+    // With his Tag in the first Photo, it is his portrait.
     await tag(page, 0.3, 0.3, 'Matti Esimerkki');
     const people = page.getByRole('region', { name: 'Photo viewer' });
     await people.getByRole('button', { name: /Matti Esimerkki/ }).waitFor();
     await shot(page, 'photos-tagged');
 
-    // His father tagged as he's added, from the same menu.
+    // His father gets a Tag during his add, from the same menu.
     await rightClickPhoto(page, 0.7, 0.3);
     await page.getByRole('menuitem', { name: 'Tag someone here…' }).click();
     await page.getByRole('menuitem', { name: 'New father…' }).click();
@@ -93,7 +94,7 @@ test('people are tagged in photos, one their portrait', async () => {
     expect(first).not.toBeNull();
     await boxOf(page, 'Juho').locator('image.avatar-img').waitFor();
 
-    // In the other, the portrait isn't his until it's chosen.
+    // The other Photo is not his portrait until a person chooses it.
     await openPhoto(page, 'Photo, no one', []);
     await tag(page, 0.5, 0.5, 'Matti Esimerkki');
     await page.locator('[data-key]').click({ button: 'right' });
@@ -109,7 +110,7 @@ test('people are tagged in photos, one their portrait', async () => {
       'Delete'
     ]);
 
-    // His tag taken off it, then the other Photo deleted.
+    // The test removes his Tag from it, then deletes the other Photo.
     await page.getByRole('menuitem', { name: 'Delete' }).click();
     const untag = page.getByRole('alertdialog', { name: 'Delete tag?' });
     await untag.waitFor();
@@ -153,7 +154,7 @@ test("the person panel's Photos show the person's face", async () => {
     await page.keyboard.press('Escape');
     await viewer.waitFor({ state: 'detached' });
 
-    // Cropped to his tag, as his portrait is.
+    // The crop is his Tag, as for his portrait.
     await boxOf(page, 'Matti').click();
     await openSection(page, 'Photos');
     const tile = page.locator('sl-person-panel button.photo img');

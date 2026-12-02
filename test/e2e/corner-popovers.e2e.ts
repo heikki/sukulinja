@@ -1,5 +1,5 @@
-// Settings and the corner's lists, switched from one to the other: the
-// open one closes as the other opens, on the click, not a press earlier.
+// A switch between Settings and the lists of the corner. The open popover
+// closes when the other opens, on the click, not on the earlier press.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -27,12 +27,12 @@ test('a press on the other corner button switches popovers at once', async () =>
     await lists.waitFor();
     await settings.waitFor({ state: 'detached' });
 
-    // And back.
+    // And back again.
     await page.getByRole('button', { name: 'Settings' }).click();
     await settings.waitFor();
     await lists.waitFor({ state: 'detached' });
 
-    // A press anywhere else still closes on the press.
+    // A press at any other place still closes on the press.
     await page.mouse.move(400, 400);
     await page.mouse.down();
     await settings.waitFor({ state: 'detached' });

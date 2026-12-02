@@ -1,5 +1,5 @@
-// A new tree, built the way ADR-0033 starts one: from its first person,
-// whose baptism in the church book is the first Entry and names the
+// A new tree, with the start from ADR-0033. It starts from its first person.
+// Their baptism in the church book is the first Entry, and it names the
 // parents.
 
 import { afterAll, expect, test } from 'bun:test';
@@ -14,11 +14,11 @@ test("a tree grows from its first person's baptism", async () => {
     await newTree(page);
     expect(await page.locator('[data-box-key]').count()).toBe(1);
 
-    // The baptism book, from the parish's archive in the Volume picker.
+    // The baptism book, from the archive of the parish in the Volume picker.
     await openJuvaVolume(page, 'Syntyneiden ja kastettujen luettelot');
     await page.getByText('No one in the tree is linked here.').waitFor();
 
-    // The first line of its first page, his baptism.
+    // His baptism, on the first line of its first page.
     await page
       .getByRole('img', { name: 'Image 1' })
       .click({ button: 'right', position: { x: 250, y: 118 } });
@@ -33,14 +33,15 @@ test("a tree grows from its first person's baptism", async () => {
     await page.getByLabel('Born').fill('3.3.1795');
     await page.getByLabel('Baptised').fill('5.3.1795');
     await page.getByLabel('Place').fill('Esimerkkilä 2');
-    // What the Entry offers the tree, ticked to be taken.
+    // The changes of the Entry to the tree, ticked for the save.
     const birth = page.getByLabel('Add fact: Birth 3.3.1795 · Esimerkkilä 2');
     expect(await birth.isChecked()).toBe(true);
     await shot(page, 'new-tree-entry');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.getByRole('button', { name: 'Juho Esimerkki' }).waitFor();
 
-    // The father is in the tree, and the child's Birth came from the Entry.
+    // The father is in the tree, and the Birth of the child came from the
+    // Entry.
     await page.keyboard.press('Escape');
     const boxes = page.locator('[data-box-key]');
     await boxes.nth(1).waitFor();

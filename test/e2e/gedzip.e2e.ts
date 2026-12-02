@@ -1,5 +1,5 @@
-// A dataset exported as its GEDZIP (ADR-0013) comes back whole when the
-// file is imported: the tree's one copy outside the app.
+// A dataset exported as its GEDZIP (ADR-0013) comes back complete after an
+// import of the file. The GEDZIP is the one copy of the tree outside the app.
 
 import { afterAll, expect, test } from 'bun:test';
 import { join, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { importTree, openList } from './steps';
 
 afterAll(closeBrowser);
 
-// How many photos the dataset's Photos list holds.
+// The number of photos in the Photos list of the dataset.
 async function photosOf(page: Page, slug: string) {
   await page.goto(new URL(`/d/${slug}/`, page.url()).toString());
   await openList(page, 'Photos');
@@ -20,7 +20,7 @@ async function photosOf(page: Page, slug: string) {
   return await photos.count();
 }
 
-// The demo the app ships, with its photos.
+// The demo of the app, with its photos.
 const DEMO = resolve(import.meta.dir, '../../resources/demo/bourbon.gdz');
 
 test('an exported GEDZIP imports back as the same tree', async () => {

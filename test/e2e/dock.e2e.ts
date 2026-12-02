@@ -1,7 +1,6 @@
-// The details dock opens and closes only from its own header and rail:
-// not on a select, not on Space, and not on a Space typed in its header.
-// It and its sections are left open or closed as they were, across a
-// reload.
+// Only its own header and rail open and close the details dock. A selection,
+// Space, and a Space typed in its header do not. The dock and its sections keep
+// their open state across a reload.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -15,12 +14,12 @@ test('only the dock opens and closes itself', async () => {
     await newTree(page);
     const open = page.locator('sl-side-dock[open]');
 
-    // Selecting leaves it closed, and Space on the chart does nothing.
+    // A selection leaves it closed, and Space on the chart does nothing.
     await boxOf(page, 'Matti').click();
     await page.keyboard.press(' ');
     expect(await open.count()).toBe(0);
 
-    // Space typed into the name form in its header keeps it open.
+    // A Space typed into the name form in its header keeps it open.
     await openDock(page);
     await page.getByTitle('Change the name').click();
     await page.getByLabel('Given names').pressSequentially(' Juhani');
@@ -30,8 +29,8 @@ test('only the dock opens and closes itself', async () => {
     expect(await open.count()).toBe(1);
     await page.keyboard.press('Escape');
 
-    // It's open again after a reload, as it was left, and so are its
-    // sections, as Facts once opened.
+    // It is open again after a reload, as before. Its sections are also as
+    // before, so Facts is open.
     const panel = page.locator('sl-person-panel');
     await panel.getByRole('button', { name: 'Facts', expanded: false }).click();
     await page.reload();
@@ -40,7 +39,7 @@ test('only the dock opens and closes itself', async () => {
       .getByRole('button', { name: 'Facts', expanded: true })
       .waitFor();
 
-    // Its header's button closes it, and it stays closed after a reload.
+    // The button of its header closes it, and it stays closed after a reload.
     await page.getByRole('button', { name: 'Hide the details' }).click();
     await page.locator('sl-side-dock:not([open])').waitFor();
     await page.reload();
@@ -53,7 +52,7 @@ test('the chart is where it was left beside the open dock', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
     await openDock(page);
-    // Dragged once the dock has slid open, and let settle.
+    // A drag after the dock slid open, then a wait for the settle.
     await page.waitForTimeout(500);
     const canvas = await page.locator('.canvas').boundingBox();
     if (canvas === null) throw new Error("the chart isn't shown");

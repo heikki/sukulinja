@@ -1,7 +1,8 @@
-// Astia for the e2e tests, so that they run where astia.narc.fi can't be
-// reached and never depend on it: Juva's parish archive as the unit tests
-// have it, under ids the app's routes take, its pages a picture of an
-// invented church book page; and an invented parish's, to be found.
+// Astia for the e2e tests. So they run where astia.narc.fi is not available,
+// and never depend on it. It has the parish archive of Juva as in the unit
+// tests, under ids that the routes of the app accept. Its pages are a picture
+// of an invented church book page. It also has the archive of an invented
+// parish, for a search.
 
 import { resolve } from 'node:path';
 
@@ -9,7 +10,8 @@ import { juvaAstia, VOLUMES } from '@/server/citations/testing';
 
 export const BAPTISMS = '1000003';
 
-// The invented parish no dataset cites, found in Astia by its name.
+// The invented parish that no dataset cites. A search in Astia finds it by its
+// name.
 const KEKSITTY = {
   title: 'Keksityn seurakunnan arkisto',
   volumes: [

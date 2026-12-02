@@ -80,7 +80,7 @@ function visionSaved(record: number, fileId?: string) {
   other.close();
 }
 
-// ---------------------------------------------------------------- a person's
+// ------------------------------------------------------- data of a person
 
 const RIPPI =
   'https://www.myheritage.fi/research/collection-10509/x?itemId=1&action=showRecord';
@@ -304,7 +304,7 @@ test('a Conversion needs a church-book Citation and an Image in the Volume', asy
   ).toEqual({ rejected: "That Volume isn't in this tree's church books." });
 });
 
-// ---------------------------------------------------------------- a Volume's
+// ------------------------------------------------------- data of a Volume
 
 function imageOf(r: VolumeCitation) {
   return 'image' in r.link ? r.link.image : null;

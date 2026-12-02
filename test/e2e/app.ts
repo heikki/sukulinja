@@ -1,9 +1,9 @@
-// The app as an e2e test opens it: served to a headless Chromium from a
-// data folder of its own, empty, with nothing reaching outside this
-// machine. Astia answers from fixtureAstia, Claude from the test's script
-// (the assistant has no key without one), and exports go to a folder
-// beside the data folder. The models are always the test's: a key in the environment
-// must not reach Claude from a test.
+// The app for an e2e test. It serves a headless Chromium from its own empty
+// data folder, and nothing goes outside this machine. Astia answers from
+// fixtureAstia. Claude answers from the script of the test, and without a
+// script the assistant has no key. Exports go to a folder next to the data
+// folder. The models always come from the test, because a key in the
+// environment must not reach Claude from a test.
 
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -23,8 +23,8 @@ import { fixtureAstia } from './astia';
 
 export interface App {
   page: Page;
-  // Where the app keeps its datasets, and saves its exports; both removed
-  // on close.
+  // The folders of the datasets and the exports of the app. The close removes
+  // both.
   dataDir: string;
   exportDir: string;
   close: () => Promise<void>;
@@ -32,9 +32,9 @@ export interface App {
 
 let launched: Promise<Browser> | null = null;
 
-// One Chromium for the run, each app in a window of its own. With
-// SUKULINJA_E2E_HEADED set, its windows show, each step a moment apart, to
-// watch a test run.
+// One Chromium for the run, with each app in its own window. With
+// SUKULINJA_E2E_HEADED set, its windows show, with a short pause between steps.
+// So a person can watch a test run.
 async function sharedBrowser() {
   const headed = process.env.SUKULINJA_E2E_HEADED !== undefined;
   launched ??= chromium.launch(headed ? { headless: false, slowMo: 200 } : {});
@@ -42,11 +42,11 @@ async function sharedBrowser() {
 }
 
 export interface AppOptions {
-  // What Claude answers the assistant, in turn; with it, a key is set.
+  // The answers of Claude to the assistant, in order. With this, a key is set.
   assistant?: ModelAnswer[];
-  // What reads the scans for Vision Match; with it, a key is set.
+  // The reader of the scans for Vision Match. With this, a key is set.
   vision?: VisionReaders;
-  // Downloads paced as given; an Image a second by default.
+  // The pace of the downloads. The default is one Image each second.
   downloads?: DownloadOptions;
 }
 
@@ -63,7 +63,8 @@ export async function openApp({
   const dataDir = join(root, 'data');
   const exportDir = join(root, 'exports');
   await mkdir(exportDir);
-  // The folder the app's folder picker gives, as if chosen.
+  // The folder that the folder picker of the app gives, as if a person chose
+  // it.
   const offloadDir = join(root, 'offload');
   await mkdir(offloadDir);
   const { model } = scripted(assistant ?? []);
@@ -85,7 +86,7 @@ export async function openApp({
     viewport: { width: 1280, height: 800 }
   });
   const page = await context.newPage();
-  // A step that waits longer than this has failed: nothing here is slow.
+  // A step that waits longer than this failed, because nothing here is slow.
   page.setDefaultTimeout(5000);
   await page.goto(server.url.toString());
   return {
@@ -100,15 +101,15 @@ export async function openApp({
   };
 }
 
-// A screenshot of the page as it is, for a person to look at, into the
-// folder SUKULINJA_E2E_SHOTS names; none without it.
+// Saves a screenshot of the current page for a person, into the folder of
+// SUKULINJA_E2E_SHOTS. Without that variable, it saves nothing.
 export async function shot(page: Page, name: string) {
   const dir = process.env.SUKULINJA_E2E_SHOTS;
   if (dir === undefined) return;
   await page.screenshot({ path: join(dir, `${name}.png`) });
 }
 
-// Runs `steps` in an app of its own, closed after whatever happened.
+// Runs `steps` in its own app, and closes the app after any result.
 export async function withApp(
   steps: (app: App) => Promise<void>,
   options: AppOptions = {}

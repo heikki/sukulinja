@@ -1,5 +1,5 @@
-// The Scan viewer and the Photo viewer open again on a reload as they
-// were left, and stay closed once closed.
+// The Scan viewer and the Photo viewer open again after a reload, as before.
+// After a close, they stay closed.
 
 import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';

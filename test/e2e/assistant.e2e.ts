@@ -1,5 +1,5 @@
-// The assistant, with Claude's answers scripted: what it proposes is
-// listed, and written to the tree only when applied (ADR-0028).
+// Tests the assistant with a script for the answers of Claude. The app lists
+// the Proposal, and writes it to the tree only after an apply (ADR-0028).
 
 import { afterAll, test } from 'bun:test';
 
@@ -40,7 +40,7 @@ test('a fact the assistant proposes is added once applied', async () => {
       await page.getByRole('button', { name: 'Apply 1 change' }).click();
       await page.keyboard.press('Escape');
 
-      // His box in the tree now gives the year.
+      // His box in the tree now shows the year.
       await page.locator('[data-box-key]').getByText('1795').waitFor();
       await shot(page, 'assistant-applied');
     },

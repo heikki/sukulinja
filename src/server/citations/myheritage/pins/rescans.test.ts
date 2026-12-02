@@ -60,7 +60,7 @@ const LOCAL = {
   }
 };
 
-// What v1's re-scan leaves out of LOCAL.
+// The items of LOCAL that the new scan of v1 leaves out.
 const STALE: StalePin[] = [
   { kind: 'page', by: 'hand', image: 2, pages: [3, 4] },
   {

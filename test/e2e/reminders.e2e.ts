@@ -1,6 +1,5 @@
-// Reminders written on a person and on nothing, and worked through, and
-// the Changes list of what was done, which leads back to the person and
-// can be cleared.
+// Reminders on a person and on nothing, and their completion. Also the Changes
+// list of the actions, which goes back to the person and can be cleared.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -14,7 +13,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await newTree(page);
     await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
 
-    // On Juho, from his box.
+    // A Reminder on Juho, from his box.
     await fromBox(page, 'Juho', 'Add reminder…');
     await page.getByLabel('New reminder').fill('Find his baptism');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
@@ -28,7 +27,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await list.getByRole('button', { name: 'Save', exact: true }).click();
     await list.getByText('Find his birth').waitFor();
 
-    // Done, it's hidden until asked for.
+    // After done, it is hidden until a request.
     await list.getByRole('button', { name: 'Done', exact: true }).click();
     await list.getByText('Find his birth').waitFor({ state: 'detached' });
     await list.getByRole('button', { name: 'Show done (1)' }).click();
@@ -36,7 +35,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await list.getByRole('button', { name: 'Delete', exact: true }).click();
     await list.getByText('Find his birth').waitFor({ state: 'detached' });
 
-    // On nothing, from the list itself.
+    // A Reminder on nothing, from the list itself.
     await list.getByRole('button', { name: 'Add reminder…' }).click();
     await shot(page, 'reminders-add-on-nothing');
     await page.getByLabel('New reminder').fill('Order the Juva books');
@@ -44,7 +43,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await list.getByText('Order the Juva books').waitFor();
     await shot(page, 'reminders-on-nothing');
 
-    // What was done, newest first; a Change leads to its person.
+    // The actions, newest first. A Change goes to its person.
     await page.getByRole('tab', { name: 'Changes' }).click();
     const changes = page.locator('sl-changes-list');
     await changes.getByText('Started the dataset').waitFor();

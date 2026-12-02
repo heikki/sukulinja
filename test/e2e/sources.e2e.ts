@@ -1,7 +1,6 @@
-// A source in the person panel's Sources: its Citation deleted, asked
-// first as every step that takes something away is, and clicked again
-// while the Scan viewer shows it, nothing changes: the viewer's × closes
-// it.
+// A source in the Sources section of the person panel. The delete of its
+// Citation asks first, as every removal does. A click while the Scan viewer
+// shows it changes nothing. The × of the viewer closes it.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -23,7 +22,7 @@ test("a source's citation is deleted after asking", async () => {
       .click();
     const remove = page.getByRole('button', { name: 'Delete citation' });
 
-    // Cancelled, nothing goes.
+    // After Cancel, nothing goes.
     await remove.click();
     const ask = page.getByRole('alertdialog', { name: 'Delete citation?' });
     await ask.waitFor();

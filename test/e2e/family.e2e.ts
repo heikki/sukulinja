@@ -1,5 +1,5 @@
-// A family built from the menu on the boxes in the tree: relatives added,
-// one moved to other parents, one deleted.
+// A family from the menu on the boxes in the tree. The test adds relatives,
+// moves one to other parents and deletes one.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -14,7 +14,7 @@ test('relatives are added, moved and deleted from their boxes', async () => {
     await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
     await addRelative(page, 'Matti', 'Add mother…', ['Maria', 'Malli']);
     await addRelative(page, 'Matti', 'Add spouse…', ['Liisa', 'Keksitty']);
-    // A daughter: a new child starts as a son.
+    // A daughter. A new child starts as a son.
     await fromBox(page, 'Matti', 'Add child…');
     await page.getByLabel('Given names').fill('Anna');
     await page.getByLabel('Surname').fill('Esimerkki');
@@ -24,7 +24,7 @@ test('relatives are added, moved and deleted from their boxes', async () => {
     await addRelative(page, 'Matti', 'Add sibling…', ['Pekka', 'Esimerkki']);
     expect(await page.locator('[data-box-key]').count()).toBe(6);
 
-    // Pekka was Matti's son, not his brother.
+    // Pekka was the son of Matti, not his brother.
     await fromBox(page, 'Pekka', 'Move to other parents…');
     const move = page.getByRole('dialog');
     await move.getByRole('combobox').fill('Matti');

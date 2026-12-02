@@ -1,6 +1,6 @@
-// Vision Match in the Scan viewer (ADR-0029), with a vision model that
-// finds the person on the Image asked: a MyHeritage export's estimate is
-// located, and undone.
+// Vision Match in the Scan viewer (ADR-0029), with a vision model that finds
+// the person on the requested Image. The test locates the estimate of a
+// MyHeritage export, and undoes it.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -10,7 +10,8 @@ import { findsOn } from './vision';
 
 afterAll(closeBrowser);
 
-// Matti's rippikirja reference gives page 12, so he's estimated on Image 12.
+// The rippikirja reference of Matti gives page 12, so his Estimate is on Image
+// 12.
 test('an estimate is located on its Image, and undone', async () => {
   await withApp(
     async ({ page }) => {
@@ -28,7 +29,7 @@ test('an estimate is located on its Image, and undone', async () => {
       await page
         .getByRole('menuitem', { name: /^Locate estimates on this Image/ })
         .click();
-      // Its page numbers not checked, it asks first.
+      // Its page numbers are not checked, so it asks first.
       await page.getByRole('alertdialog').waitFor();
       await shot(page, 'vision-unchecked-asked');
       await page.getByRole('button', { name: 'Locate', exact: true }).click();
@@ -44,8 +45,8 @@ test('an estimate is located on its Image, and undone', async () => {
   );
 });
 
-// Confirmed, the Match is a Citation of the Image (ADR-0016), its Entry
-// edited or deleted from then on.
+// After the confirm, the Match is a Citation of the Image (ADR-0016). From then
+// on, its Entry can be edited or deleted.
 test('a located estimate is confirmed', async () => {
   await withApp(
     async ({ page }) => {
@@ -62,12 +63,12 @@ test('a located estimate is confirmed', async () => {
       await page
         .getByRole('menuitem', { name: /^Locate estimates on this Image/ })
         .click();
-      // Its page numbers not checked, it asks first.
+      // Its page numbers are not checked, so it asks first.
       await page.getByRole('button', { name: 'Locate', exact: true }).click();
       await people.getByRole('button', { name: /Matti Esimerkki/ }).click();
 
-      // Confirm opens an Entry's card beside the scan, and Discard asks
-      // where the menu was; both backed out of.
+      // Confirm opens the card of an Entry next to the scan. Discard asks at
+      // the location of the menu. The test cancels both.
       const own = page.locator('[data-own]');
       await own.click({ button: 'right' });
       await page.getByRole('menuitem', { name: 'Confirm' }).click();

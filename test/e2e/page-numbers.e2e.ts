@@ -1,7 +1,7 @@
-// A Volume's page numbers (ADR-0032), shown where Settings asks for them:
-// read by a page survey, counted between, corrected by hand, cleared and
-// marked checked, those from its row's right-click menu in the Volumes
-// tab.
+// The page numbers of a Volume (ADR-0032), when Settings turns them on. A page
+// survey reads them, and the Images between are counted. The test corrects them
+// by hand. The right-click menu of the row in the Volumes tab clears them and
+// marks them as checked.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -13,8 +13,8 @@ import { findsOn } from './vision';
 
 afterAll(closeBrowser);
 
-// Picks the step from the menu of the shown Volume's page numbers; where
-// the menu was, for its question to be asked in the same place.
+// Picks the step from the menu of the page numbers of the shown Volume. The
+// result is the location of the menu, where its question shows.
 async function fromPagesMenu(page: Page, step: string, shotAs?: string) {
   await openList(page, 'Volumes');
   const list = page.locator('sl-volumes-list');
@@ -47,7 +47,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await openJuvaVolume(page, 'Pää- ja rippikirjat (1790-1796)');
       const bubble = page.locator('sl-scan-page');
 
-      // Each Image's page is read six past its number.
+      // The reading gives each Image the page six after its number.
       await page.getByRole('img', { name: 'Image 1' }).waitFor();
       await fromPagesMenu(page, 'Survey page numbers');
       await page.getByText(/^Page numbers read on \d+ Images/).waitFor();
@@ -55,7 +55,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await bubble.getByRole('button', { name: /^page 7/ }).waitFor();
       await shot(page, 'page-numbers-surveyed');
 
-      // A press on the scan lets go of a field over it.
+      // A press on the scan blurs a field over it.
       const scan = page.getByRole('img', { name: 'Image 1' });
       const field = page.getByRole('spinbutton', { name: 'Image' });
       const typed = bubble.getByRole('textbox', { name: 'Page' });
@@ -68,7 +68,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await typed.waitFor({ state: 'detached' });
       await page.getByRole('button', { name: 'Close', exact: true }).click();
 
-      // Image 2 is counted from those read, then set by hand.
+      // Image 2 is counted from the read pages, then set by hand.
       await page.getByRole('button', { name: 'Next image' }).click();
       await bubble.getByRole('button', { name: '≈ page 8' }).click();
       await bubble.getByLabel('Page').fill('20');
@@ -77,8 +77,8 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await bubble.getByRole('button', { name: 'Take away this page' }).click();
       await bubble.getByRole('button', { name: '≈ page 8' }).waitFor();
 
-      // Asked first, nothing under the question is pressed: a press outside
-      // only takes it down.
+      // During the question, a press outside does not press the item under it.
+      // It only closes the question.
       await fromPagesMenu(page, 'Clear page numbers');
       await page.getByRole('alertdialog').waitFor();
       const photos = await page
@@ -92,7 +92,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
           .getAttribute('aria-selected')
       ).toBe('true');
 
-      // Cleared, the Images are counted from the first again.
+      // After the clear, the Images are counted from the first again.
       const menuAt = await fromPagesMenu(
         page,
         'Clear page numbers',
@@ -111,8 +111,8 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await page.keyboard.press('Escape');
       await bubble.getByRole('button', { name: '≈ page 2' }).waitFor();
 
-      // Image 2 left out of the counting, then the page numbers marked
-      // checked: locked, and nothing shown on it.
+      // Image 2 does not count. Then the page numbers are marked as checked.
+      // They are locked, and nothing shows on Image 2.
       await bubble.getByRole('button', { name: '≈ page 2' }).click();
       await bubble.getByLabel('Page').fill('');
       await page.keyboard.press('Enter');
@@ -132,7 +132,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
   );
 });
 
-// Sets the shown Image's page, or with '' none.
+// Sets the page of the shown Image, or no page with ''.
 async function setPage(page: Page, typed: string) {
   const bubble = page.locator('sl-scan-page');
   await bubble.getByRole('button').first().click();
@@ -140,7 +140,7 @@ async function setPage(page: Page, typed: string) {
   await page.keyboard.press('Enter');
 }
 
-// Steps the Scan viewer from Image 1 to the Image, and on from there.
+// Steps the Scan viewer from Image 1 to the Image, and then onward.
 function stepper(page: Page) {
   let at = 1;
   return async (image: number) => {
@@ -181,7 +181,8 @@ test('two Images set to have no page number skip those between', async () => {
       .waitFor();
     await shot(page, 'skipped-run-end');
 
-    // Between its ends, an Image is counted skipped; after them, counted on.
+    // Between its ends, an Image counts as skipped. After them, the count
+    // continues.
     await toImage(4);
     await bubble
       .getByRole('button', { name: '≈ skipped · images 2–6' })
@@ -190,7 +191,8 @@ test('two Images set to have no page number skip those between', async () => {
     await toImage(7);
     await bubble.getByRole('button', { name: '≈ page 2' }).waitFor();
 
-    // A page set between splits the run, the Images beside it skipped.
+    // A page set between them splits the run. The Images next to it are
+    // skipped.
     await toImage(4);
     await setPage(page, '2');
     await bubble.getByRole('button', { name: 'page 2' }).waitFor();

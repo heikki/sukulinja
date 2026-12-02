@@ -1,11 +1,11 @@
-// Checks a gedcom.ged against GEDCOM 7's rules with @domorium/validator,
-// which carries the specification's schemas, so nothing is fetched.
+// Checks a gedcom.ged against the rules of GEDCOM 7 with @domorium/validator.
+// The validator has the schemas of the specification, so nothing is fetched.
 
 import { GedcomDocument } from '@domorium/validator';
 
-// The problems the validator finds. A tag GEDCOM 7 doesn't allow where it
-// stands is only a warning there (VAL001), but the standard forbids it, so
-// it counts; other warnings don't.
+// The problems that the validator finds. A tag at a position where GEDCOM 7
+// does not allow it is only a warning there (VAL001). But the standard forbids
+// it, so it counts. Other warnings do not count.
 export function gedcom7Errors(text: string) {
   return new GedcomDocument()
     .createDocument(text)

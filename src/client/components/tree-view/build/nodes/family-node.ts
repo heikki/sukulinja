@@ -35,7 +35,7 @@ export type TieKind = 'centered' | 'nonprimary-left' | 'nonprimary-right';
 // The semantic position of the Child anchor (see GLOSSARY.md). The kind gives
 // y. x is the local pivot of the Drop.
 //   tie-midpoint  → Couple Tie midpoint (primary / centered marriages)
-//   box-bottom    → bottom edge of an adult's box (non-primary, lone parent)
+//   box-bottom    → bottom edge of the box of an adult (non-primary, lone parent)
 export interface ChildAnchor {
   x: number;
   kind: 'tie-midpoint' | 'box-bottom';

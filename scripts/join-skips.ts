@@ -1,10 +1,11 @@
-// Run once by hand, with the app closed, before the version where two
-// Images set to have no page skip those between first opens its data:
+// Run this one time by hand, with the app closed. Run it before the first open
+// of the data by the version where two Images with no page skip the Images
+// between them:
 //
 //   bun scripts/join-skips.ts [<data folder>]
 //
-// The data folder is the installed app's by default; the Offload folder
-// is the one its settings name, if any, and must be attached.
+// The default data folder is the folder of the installed app. The Offload
+// folder is the folder in its settings, if any. That folder must be attached.
 // See src/server/citations/volume-facts/join-skips.ts.
 
 import { homedir } from 'node:os';

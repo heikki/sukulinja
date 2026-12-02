@@ -1,8 +1,11 @@
-// The Volumes: a parish no source cites found in Astia from the Volume
-// picker, one of its Volumes added to the Book list, downloaded and
-// stopped there, removed from disk among all the books, and taken off;
-// another tree's books under All trees; and the picker offering first the
-// Volumes the Selected person's Facts fit.
+// The Volumes.
+//
+// - The Volume picker finds a parish in Astia that no source cites.
+// - One of its Volumes goes on the Book list. Its download starts and stops. It
+//   is removed from disk among all the books, and then removed from the list.
+// - The books of another tree show under All trees.
+// - The picker first shows the Volumes that the Facts of the Selected person
+//   fit.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -18,7 +21,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     const list = page.locator('sl-volumes-list');
     await list.getByText('No sources here cite a Volume yet.').waitFor();
 
-    // Found by its name in the picker, its archive opens there.
+    // The picker finds it by its name, and its archive opens there.
     await list.getByRole('button', { name: 'Add volumes…' }).click();
     const picker = page.getByRole('dialog', { name: 'Add volumes' });
     await picker
@@ -28,7 +31,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     await picker
       .getByRole('button', { name: 'Keksityn seurakunnan arkisto' })
       .click();
-    // One of the install's other parishes can be removed again.
+    // A remove of another parish of the install is possible.
     await picker.getByRole('button', { name: 'Remove parish' }).waitFor();
     await shot(page, 'volumes-picker-other');
     await picker
@@ -38,7 +41,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     await shot(page, 'volumes-picker');
     await picker.getByRole('button', { name: 'Close' }).click();
 
-    // On the list, downloaded an Image a second, until it's stopped.
+    // On the list, it downloads one Image each second, until the stop.
     const book = list.getByRole('row').filter({ hasText: 'I Aa:1' });
     await book.getByText('1800–1810').waitFor();
     await book.getByRole('button', { name: 'Download' }).click();
@@ -48,7 +51,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     await book.getByRole('button', { name: 'Download' }).waitFor();
     await book.getByText(/^\d+%$/).waitFor();
 
-    // Opened in the Scan viewer, it's marked as the one shown.
+    // After the open in the Scan viewer, it is marked as the shown Volume.
     await book.getByRole('cell', { name: 'I Aa:1' }).click();
     await openList(page, 'Volumes');
     await list
@@ -56,14 +59,14 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
       .waitFor();
     await shot(page, 'volumes-shown');
 
-    // Nothing else is on this computer, so all the books are the tree's
-    // and aren't offered apart. Its page numbers are marked checked, for
-    // every tree, and with no offload folder its trash button takes it off the disk,
-    // asked first.
+    // Nothing else is on this computer. So all the books belong to the tree,
+    // and there is no separate choice. Its page numbers are marked as checked,
+    // for every tree. With no offload folder, its trash button removes it from
+    // the disk, after a question.
     expect(await list.getByRole('button', { name: 'This tree' }).count()).toBe(
       0
     );
-    // Marked as having none first, then checked instead.
+    // First marked as none, then as checked.
     const pages = book.getByRole('cell').nth(4);
     await pages.click({ button: 'right' });
     await shot(page, 'volumes-pages-menu');
@@ -76,7 +79,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     await page
       .getByRole('menuitem', { name: 'Unmark no page numbers' })
       .click();
-    // Done, as a row's menu waits while anything is being done.
+    // Wait for the end, because the menu of a row waits while an action runs.
     await book
       .getByText('None', { exact: true })
       .waitFor({ state: 'detached' });
@@ -90,7 +93,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
     const ask = page.getByRole('alertdialog', { name: 'Remove I Aa:1?' });
     await ask.getByRole('button', { name: 'Remove' }).click();
 
-    // Cited by nothing, the same button then takes it off the list.
+    // With no Citations, the same button then removes it from the list.
     await book.getByRole('button', { name: 'Remove from the list' }).click();
     await list.getByText('No sources here cite a Volume yet.').waitFor();
   });
@@ -102,7 +105,8 @@ test("the picker offers the Volumes the Selected person's Facts fit", async () =
     await openList(page, 'Volumes');
     await page.getByRole('button', { name: 'Add volumes…' }).click();
 
-    // Born in Juva in 1780, Matti is in its rippikirja of his childhood.
+    // Matti was born in Juva in 1780, so he is in its rippikirja of his
+    // childhood.
     const fits = page
       .getByRole('dialog', { name: 'Add volumes' })
       .getByRole('region', { name: 'Fits Matti Esimerkki' });
@@ -113,7 +117,7 @@ test("the picker offers the Volumes the Selected person's Facts fit", async () =
       .waitFor();
     await shot(page, 'volumes-fits');
 
-    // A parish picked, its Volumes scroll up past what fits him.
+    // After the pick of a parish, its Volumes scroll up past his fits.
     await page
       .getByRole('dialog', { name: 'Add volumes' })
       .getByRole('button', { name: 'Juvan seurakunnan arkisto' })
@@ -133,8 +137,8 @@ test("the picker offers the Volumes the Selected person's Facts fit", async () =
 
 test('the This tree / All trees choice is kept as the tab closes and opens', async () => {
   await withApp(async ({ page }) => {
-    // A Volume partly downloaded for one tree is on this computer, off
-    // another's Book list.
+    // A Volume with a partial download for one tree is on this computer, but
+    // not on the Book list of another tree.
     await newTree(page);
     await openList(page, 'Volumes');
     const list = page.locator('sl-volumes-list');
@@ -167,7 +171,7 @@ test('the This tree / All trees choice is kept as the tab closes and opens', asy
     );
     await allPressed.waitFor();
 
-    // Kept past the Photos tab and past the lists closed.
+    // The state stays after the Photos tab and after a close of the lists.
     await openList(page, 'Photos');
     await openList(page, 'Volumes');
     await allPressed.waitFor();
@@ -179,7 +183,8 @@ test('the This tree / All trees choice is kept as the tab closes and opens', asy
 
 test("All trees shows every tree's books, cited by every tree", async () => {
   await withApp(async ({ page }) => {
-    // One tree cites Juva's Volumes; another, made after it, cites none.
+    // One tree cites the Volumes of Juva. Another tree, made after it, cites
+    // none.
     await importTree(page, 'myheritage-export.ged', 'Toinen suku');
     await page.goto(new URL('/', page.url()).toString());
     await newTree(page);
@@ -187,13 +192,13 @@ test("All trees shows every tree's books, cited by every tree", async () => {
     const list = page.locator('sl-volumes-list');
     await list.getByText('No sources here cite a Volume yet.').waitFor();
 
-    // Under All trees, the other tree's Volumes, with its Citations.
+    // Under All trees, the Volumes of the other tree, with its Citations.
     await list.getByRole('button', { name: 'All trees' }).click();
     const rows = list.locator('tr.book');
     await rows.first().waitFor();
     const cited = await list.locator('tr.book td:nth-child(4)').allInnerTexts();
     expect(cited.some((c) => Number(c) > 0)).toBe(true);
-    // None of them is this tree's to take off.
+    // None of them is on the list of this tree, so none can be removed from it.
     expect(
       await list.getByRole('button', { name: 'Remove from the list' }).count()
     ).toBe(0);

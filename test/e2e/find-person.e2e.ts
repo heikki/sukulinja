@@ -1,6 +1,6 @@
-// Find person in the chart's corner: a button that turns into the search
-// field, and back once someone is picked or Esc is pressed. ⌘F closes a
-// corner popover open, and under a modal does nothing.
+// Find person in the corner of the chart: a button that changes into the search
+// field, and back after a pick or Esc. ⌘F closes an open corner popover, and
+// does nothing under a modal.
 
 import { afterAll, expect, test } from 'bun:test';
 
@@ -26,8 +26,8 @@ test('the corner search opens from its button and selects whom it finds', async 
     await button.waitFor();
     expect(await field.count()).toBe(0);
 
-    // ⌘F opens it with the cursor in it. Esc clears the query, Esc again
-    // puts the button back, focused, so Enter opens it again.
+    // ⌘F opens it with the cursor in it. Esc clears the query. A second Esc
+    // shows the button again, with the focus, so Enter opens it again.
     await page.keyboard.press('ControlOrMeta+f');
     await page.keyboard.type('Matti');
     await page.getByRole('option', { name: 'Matti Esimerkki' }).waitFor();
@@ -56,7 +56,7 @@ test('⌘F closes a corner popover, but waits under a modal', async () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Find person' }).waitFor();
 
-    // The Volume picker, a modal over the lists: ⌘F leaves both be.
+    // The Volume picker is a modal over the lists, so ⌘F changes neither.
     await openList(page, 'Volumes');
     await page.getByRole('button', { name: 'Add volumes…' }).click();
     const picker = page.getByRole('dialog', { name: 'Add volumes' });
@@ -66,7 +66,7 @@ test('⌘F closes a corner popover, but waits under a modal', async () => {
     expect(await field.count()).toBe(0);
     expect(await picker.isVisible()).toBe(true);
 
-    // Once it's gone, ⌘F closes the lists for the search.
+    // After the picker closes, ⌘F closes the lists for the search.
     await page.keyboard.press('Escape');
     await picker.waitFor({ state: 'detached' });
     const lists = page.getByRole('tab', { name: 'Volumes' });

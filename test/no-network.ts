@@ -1,7 +1,7 @@
-// Preloaded into every `bun test` run (bunfig.toml): a request past this
-// machine fails the test that makes it. Tests answer for Astia and Claude
-// themselves, and where the network is open (CI, a cloud session that may
-// reach Astia) a test that reached out would otherwise still pass.
+// Every `bun test` run loads this first (bunfig.toml). A request outside this
+// machine fails its test. Tests answer for Astia and Claude themselves. Where
+// the network is open (CI, or a cloud session that can reach Astia), a test
+// with an outside request would else still pass.
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '0.0.0.0']);
 

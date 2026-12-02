@@ -1,5 +1,6 @@
-// Facts in the person panel's Facts: added, refused when the date can't
-// be read, offered a place already written, edited and deleted.
+// Facts in the Facts section of the person panel. The test adds a Fact, gets a
+// refusal for an unreadable date, gets an earlier place as a suggestion, edits
+// a Fact and deletes it.
 
 import { afterAll, test } from 'bun:test';
 
@@ -10,7 +11,8 @@ import { newTree, openJuvaVolume, openSection } from './steps';
 
 afterAll(closeBrowser);
 
-// The fact's menu, and one of its items; with `name`, a shot of it open.
+// The menu of the Fact and one of its items. With `name`, it saves a screenshot
+// of the open menu.
 async function factMenu(page: Page, row: string, item: string, name = '') {
   const panel = page.locator('sl-person-panel');
   await panel.getByRole('button', { name: row }).click({ button: 'right' });
@@ -39,14 +41,14 @@ test('a fact is added, edited and deleted in Facts', async () => {
     });
     await birth.waitFor();
 
-    // A date the form can't read is refused, and the form stays.
+    // The form refuses a date that it cannot read, and stays open.
     await panel.getByRole('button', { name: 'Add fact' }).click();
     await panel
       .getByRole('dialog')
       .getByLabel('Kind')
       .selectOption({ label: 'Death' });
     await panel.getByLabel('Date').fill('31.2.1850x');
-    // The place written before is offered, and taken.
+    // The earlier place shows as a suggestion, and the test takes it.
     await panel.getByLabel('Place').fill('Esim');
     await panel.getByRole('option', { name: 'Esimerkkilä, Juva' }).click();
     await panel.getByRole('button', { name: 'Save' }).click();
@@ -72,7 +74,7 @@ test('a fact is added, edited and deleted in Facts', async () => {
     });
     await edited.waitFor();
 
-    // The keyboard opens it too, and Esc closes it.
+    // The keyboard also opens it, and Esc closes it.
     await edited.focus();
     await page.keyboard.press('Shift+F10');
     await panel.getByRole('menuitem', { name: 'Edit' }).waitFor();
@@ -81,7 +83,7 @@ test('a fact is added, edited and deleted in Facts', async () => {
       state: 'detached'
     });
 
-    // Delete is the menu's, asked first; Cancel keeps it.
+    // Delete is in the menu and asks first. Cancel keeps the Fact.
     await factMenu(page, 'Birth 4.3.1795 · Esimerkkilä, Juva', 'Delete');
     const ask = panel.getByRole('alertdialog');
     await ask.getByText('Delete birth?').waitFor();
@@ -98,8 +100,8 @@ test('a fact is added, edited and deleted in Facts', async () => {
   });
 });
 
-// The dock beside the Scan viewer: a fact's menu, dropping over the viewer,
-// is over it and takes the press.
+// The dock next to the Scan viewer. The menu of a Fact opens over the viewer,
+// and gets the press.
 test("a fact's menu is over the Scan viewer beside the dock", async () => {
   await withApp(async ({ page }) => {
     await newTree(page);

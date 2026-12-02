@@ -1,5 +1,5 @@
-// A new dataset copied from the people on the chart: from a box's menu,
-// or proposed by the assistant and applied.
+// A new dataset as a copy of the people on the chart: from the menu of a box,
+// or from a Proposal of the assistant after an apply.
 
 import { afterAll, expect, test } from 'bun:test';
 

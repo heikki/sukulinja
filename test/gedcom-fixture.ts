@@ -1,5 +1,5 @@
-// A tree in GEDCOM 5.5.1 the way MyHeritage and other programs write it,
-// with media and a photo linked to no one, for the export tests.
+// A tree in GEDCOM 5.5.1, as MyHeritage and other programs write it, with media
+// and a photo with no link, for the export tests.
 
 import type { DatasetRegistry } from '@/server/datasets/registry';
 import { packGedzip } from '@/server/gedcom/gedzip';
@@ -89,7 +89,7 @@ const FIXTURE = [
   ''
 ].join('\r\n');
 
-// Imports the fixture into `slug`, its GEDCOM changed by `edit` first.
+// Imports the fixture into `slug`, after `edit` changes its GEDCOM.
 export async function importGedcomFixture(
   registry: DatasetRegistry,
   slug: string,

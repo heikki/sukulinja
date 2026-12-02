@@ -1,12 +1,12 @@
-// Everything a dataset's database says about its tree, with row ids
-// replaced by what each row belongs to (a person's xref, "its second
-// note"…), so two imports of the same tree compare equal.
+// All data about the tree in the database of a dataset. Each row id is replaced
+// by the owner of the row (the xref of a person, "its second note"…). So two
+// imports of the same tree compare as equal.
 
 import type { Database } from 'bun:sqlite';
 
 type Row = Record<string, unknown> & { id?: number };
 
-// Columns that say how an import found something, not what the tree holds.
+// Columns about the method of an import, not about the data of the tree.
 const LEFT_OUT: Record<string, string[]> = {
   media: ['original_path']
 };
@@ -37,7 +37,7 @@ export function treeSnapshot(db: Database) {
     return index.get(table)!.get(id as number);
   }
 
-  // Each kind of owner by what it is under, recursively.
+  // Each kind of owner by its parent, recursively.
   function keyOf(type: string, id: unknown): string {
     function r(table: string) {
       return row(table, id);
