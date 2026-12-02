@@ -1,4 +1,4 @@
-// The dataset the page is in, by the slug in its path; null on the
+// The dataset of the page, by the slug in its path. The result is null on the
 // chooser.
 
 const DATASET_RE = /^\/d\/(?<slug>[a-z0-9][a-z0-9_-]*)(?=\/|$)/u;

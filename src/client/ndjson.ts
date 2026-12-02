@@ -1,6 +1,6 @@
-// Read a newline-delimited JSON stream, each event as its line completes.
-// Events arrive parsed but unchecked; callers know their shape. Stopping
-// early cancels the stream.
+// Reads a newline-delimited JSON stream, and gives each event when its line is
+// complete. The events are parsed but not checked, because callers know their
+// shape. An early stop cancels the stream.
 export async function* readNdjson(body: ReadableStream<Uint8Array>) {
   const reader = body.getReader();
   const decoder = new TextDecoder();

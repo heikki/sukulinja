@@ -1,6 +1,6 @@
-// What the Scan viewer or the Photo viewer was left open on, in a dataset,
-// so entering it again opens them as they were (ADR-0036). Kept in a
-// cookie, one per dataset, for the reason appearance.ts gives.
+// The last open view of the Scan viewer or the Photo viewer in a dataset. So
+// the next entry into the dataset opens them as they were (ADR-0036). A cookie
+// for each dataset keeps it, for the reason in appearance.ts.
 
 import { currentSlug } from '@/client/current-slug';
 import { goTo } from '@/client/on';
@@ -10,9 +10,10 @@ import type { ChangeOn } from '@/common/types';
 const COOKIE_PREFIX = 'sl-viewer-';
 const YEAR_S = 365 * 24 * 60 * 60;
 
-// With whom selected it was open, which entering the dataset must select
-// again for it to open: a source of theirs, on its Link or looking for
-// one; an Image, as one moved off a Link to is; or a Photo.
+// The selected person at that time. An entry into the dataset must select that
+// person again before the view opens. The view is a source of the person, on
+// its Link or in a search for one. Or it is an Image, after a move away from a
+// Link. Or it is a Photo.
 export type ViewerKept = { personId: number } & (
   | { kind: 'citation'; citationId: number }
   | { kind: 'image'; volumeId: string; volume: string; image: number }
@@ -40,8 +41,8 @@ function isKept(v: unknown): v is ViewerKept {
   );
 }
 
-// What the viewers show now; null with both closed, or with no one
-// selected.
+// The current view of the viewers. The result is null when both are closed or
+// no one is selected.
 export function viewerNow(state: AppState): ViewerKept | null {
   const personId = state.selected.id.get();
   if (personId === null) return null;
@@ -81,7 +82,7 @@ function keptViewer(): ViewerKept | null {
   }
 }
 
-// The cookie last written, so it's written only when it changes.
+// The last written cookie, so the module writes it only when it changes.
 let written: string | null = null;
 
 function keepViewer(kept: ViewerKept | null) {
@@ -96,13 +97,13 @@ function keepViewer(kept: ViewerKept | null) {
       : `${name}=${encodeURIComponent(value)}; path=/; max-age=${YEAR_S}; samesite=lax`;
 }
 
-// Forgotten with its dataset, so another of the same name doesn't open
-// it.
+// Forgets the view with its dataset, so another dataset with the same name does
+// not open it.
 export function forgetViewer(slug: string) {
   document.cookie = `${COOKIE_PREFIX}${slug}=; path=/; max-age=0; samesite=lax`;
 }
 
-// Where to go to open it again, as a Change goes to what it's on.
+// The target to open it again, as a Change goes to its target.
 function keptOn(kept: ViewerKept): ChangeOn {
   if (kept.kind === 'citation') {
     return { ...kept, source: null, reference: null };
@@ -122,15 +123,15 @@ function keptOn(kept: ViewerKept): ChangeOn {
   return kept;
 }
 
-// Kept as the viewers and the selection change: by the viewers as they
-// move, and by the chart on each update. Once the chart is first drawn,
-// what was kept opens again, if the person it was open with is the one
-// selected; until it has, it isn't forgotten.
+// The module keeps the view when the viewers and the selection change. The
+// viewers save it when they move, and the chart saves it on each update. After
+// the first draw of the chart, the kept view opens again when its person is
+// selected. Until then, the module does not forget it.
 export class ViewerMemory {
   private reopened = false;
   private reopening = false;
 
-  // Each time the viewers show something new.
+  // Each time the viewers show a new view.
   static viewerMoved(state: AppState) {
     const now = viewerNow(state);
     if (now !== null) keepViewer(now);

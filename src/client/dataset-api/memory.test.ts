@@ -46,7 +46,7 @@ function dataset() {
   });
 }
 
-// What the call failed with; it must fail. An ApiError gives its words.
+// The error of the call. The call must fail. An ApiError gives its words.
 async function failure(call: Promise<unknown>) {
   return await call
     .then(() => 'succeeded')

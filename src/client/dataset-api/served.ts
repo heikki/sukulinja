@@ -1,8 +1,8 @@
-// Test support: the Dataset API over the app's own server, in-process, so
-// the routes and answers the client expects, and the app state that
-// writes the dataset, run on the server's own rules rather than a copy of
-// them. One dataset, "juva", of the GEDCOM given, in a folder of its own;
-// Astia answers from memory.
+// Test support: the Dataset API over the server of the app, in-process. So the
+// routes and answers that the client expects, and the app state that writes the
+// dataset, use the rules of the server, not a copy of them. There is one
+// dataset, "juva", from the given GEDCOM, in its own folder. Astia answers from
+// memory.
 
 import type { Database } from 'bun:sqlite';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -24,13 +24,13 @@ export const ORIGIN = 'http://localhost';
 const SLUG = 'juva';
 
 interface ServedOptions {
-  // Writes into the dataset, and its media folder, before it's served.
+  // Writes into the dataset and its media folder before the server starts.
   seed?: (staging: { db: Database; mediaDir: string }) => Promise<void> | void;
-  // Answers the assistant's turns.
+  // Answers the turns of the assistant.
   assistant?: Model;
 }
 
-// The operation a request to the dataset asks, by the path of its URL.
+// The operation of a request to the dataset, by the path of its URL.
 function operationOf(path: string) {
   const prefix = `/d/${SLUG}/api/`;
   if (!path.startsWith(prefix)) return null;
@@ -50,12 +50,12 @@ export async function servedDataset(
   await seed?.(staging);
   await staging.commit();
 
-  // The name of every operation the client asked the server, whether the
-  // server answered it or refused it. Either way the route and its input
-  // were read.
+  // The name of every operation that the client called on the server. This
+  // includes answered and refused calls. In both cases, the server read the
+  // route and its input.
   const asked = new Set<string>();
 
-  // The server over `over`, and the client asking it.
+  // The server over `over`, and its client.
   function servedOver(over: MemoryAstia) {
     const answer = createStaticFetch({
       api: createApi(registry, {
@@ -78,7 +78,7 @@ export async function servedDataset(
     ...servedOver(astia),
     servedOver,
     asked,
-    // The dataset as stored.
+    // The stored dataset.
     db: () => registry.open(SLUG),
     async close() {
       await rm(root, { recursive: true, force: true });

@@ -2,12 +2,13 @@ import { css, html } from 'lit';
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 
-// Dialogs a press started on their backdrop: only a press both started
-// and ended there closes one, so a drag out of a field doesn't.
+// The dialogs with a press that started on their backdrop. Only a press that
+// starts and ends there closes a dialog. So a drag out of a field does not
+// close it.
 const pressedOutside = new WeakSet<Element>();
 
-// Shown as a modal once drawn and on the page: over everything, in the top
-// layer, the rest of the window inert under it.
+// Shows the dialog as a modal after it is drawn and on the page. It is over
+// everything, in the top layer, and the rest of the window is inert under it.
 function showModal(el: Element | undefined) {
   if (!(el instanceof HTMLDialogElement)) return;
   queueMicrotask(() => {
@@ -15,10 +16,10 @@ function showModal(el: Element | undefined) {
   });
 }
 
-// A form in a modal: a scrim over the window and a card on it, titled,
-// its fields, then its buttons, as New dataset's. A press on the scrim
-// asks to `close`, as Cancel and Esc do; presses on the card stay there.
-// `keydown` hears the card's keys.
+// A form in a modal: a scrim over the window and a card on it, with a title,
+// its fields, then its buttons, as in New dataset. A press on the scrim sends
+// `close`, as Cancel and Esc do. Presses on the card stay there. `keydown` gets
+// the keys of the card.
 export function formDialog(form: {
   title: string;
   close: () => void;
@@ -53,17 +54,17 @@ export function formDialog(form: {
   </dialog>`;
 }
 
-// The form's own look, after `formStyles` and `dialogStyles`: its fields on
-// the card itself, spaced out, a note among them muted, a refusal red, and
-// the buttons a little below. An Entry's panel on the scan is laid out to
-// match (scan-viewer/entry-form.ts).
+// The own look of the form, after `formStyles` and `dialogStyles`. Its fields
+// are on the card with space between them. A note among them is muted, a
+// refusal is red, and the buttons are a little below. The panel of an Entry on
+// the scan has the same layout (scan-viewer/entry-form.ts).
 export const formDialogStyles = css`
   :host {
     display: contents;
   }
 
-  /* Roomier than a modal that only asks: a form has room to breathe. The
-     card's padding is inside the dialog, so a press on it is never a
+  /* More space than a modal that only asks, because a form needs space. The
+     padding of the card is inside the dialog, so a press on it is never a
      press on the backdrop. */
   dialog.dialog {
     max-width: min(26rem, calc(100vw - 2rem));
@@ -99,7 +100,7 @@ export const formDialogStyles = css`
     padding: 0.35rem 0.5rem;
   }
 
-  /* Room kept for the chevron (selectStyles). */
+  /* Space for the chevron (selectStyles). */
   .dialog select {
     padding-right: 1.6rem;
   }

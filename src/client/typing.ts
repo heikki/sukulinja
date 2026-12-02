@@ -1,5 +1,5 @@
-// Whether a key is pressed while typing in a field, where it's the field's
-// alone, not a shortcut for what's under it.
+// True when a key is pressed in a text field. Then the key belongs only to the
+// field and is not a shortcut for the view under it.
 export function typing(e: KeyboardEvent) {
   const on = e.composedPath()[0];
   return (
@@ -9,8 +9,8 @@ export function typing(e: KeyboardEvent) {
   );
 }
 
-// A keydown listener for a field: what's typed in it stays the field's, and
-// doesn't reach the page's shortcuts.
+// A keydown listener for a field. Keys in the field stay in the field and do
+// not reach the shortcuts of the page.
 export function keepTyping(e: KeyboardEvent) {
   if (typing(e)) e.stopPropagation();
 }

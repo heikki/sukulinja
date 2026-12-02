@@ -1,9 +1,9 @@
 import { css } from 'lit';
 
-// Focus rings show once focus is moved from the keyboard, with Tab, and go
-// again when the pointer is used: keys that act on what's shown, such as
-// the Scan viewer's arrows, never draw one. Each component with controls
-// takes `focusRingStyles`; the document's own come from styles.css.
+// Focus rings show after the keyboard moves the focus with Tab. They go when
+// the user uses the pointer. Keys that act on the view, such as the arrows of
+// the Scan viewer, never show a ring. Each component with controls uses
+// `focusRingStyles`. The rings of the document come from styles.css.
 export const focusRingStyles = css`
   :focus-visible {
     outline: var(--focus-ring);

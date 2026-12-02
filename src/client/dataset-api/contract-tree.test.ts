@@ -1,7 +1,7 @@
-// The fetch adapter against the app's own server, in-process, for the
-// tree's own edits. A relative is added, and a person is taken out of a
-// family, moved, deleted or renamed, or refused with the reason why.
-// People are also copied as a new dataset.
+// Tests the fetch adapter against the server of the app, in-process, for the
+// edits of the tree. The tests add a relative. They remove a person from a
+// family, and move, delete or rename a person, or get a refusal with its
+// reason. They also copy people as a new dataset.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -21,7 +21,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -29,7 +29,7 @@ afterEach(async () => {
   await served?.close();
 });
 
-// What the call failed with; it must fail. An ApiError gives its words.
+// The error of the call. The call must fail. An ApiError gives its words.
 async function failure(call: Promise<unknown>) {
   return await call
     .then(() => 'succeeded')
@@ -213,7 +213,7 @@ describe("the tree's edits", () => {
   });
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('contract-tree')).toEqual([]);
 });

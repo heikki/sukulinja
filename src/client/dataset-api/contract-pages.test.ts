@@ -1,6 +1,6 @@
-// A Volume's page numbers, as the app's server sets them, marks them and
-// locks them. The memory fake counts a Volume's pages from its pins the
-// same way the server does.
+// Tests the page numbers of a Volume, as the server of the app sets, marks and
+// locks them. The memory fake counts the pages of a Volume from its pins in the
+// same way as the server.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
@@ -12,7 +12,7 @@ import { askedTally } from './contract-coverage';
 import { memoryDatasetApi } from './memory';
 import { servedDataset } from './served';
 
-// Under an id like Astia's own. The app's routes take only ids like those.
+// This uses an id in the Astia form. The routes of the app take only such ids.
 const VOLUME = '201';
 
 let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
@@ -27,7 +27,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -122,7 +122,7 @@ test('two Images set to have no page skip those between, and a page set there sp
   ]);
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('contract-pages')).toEqual([]);
 });

@@ -1,5 +1,5 @@
-// A Link's words, shared by the person panel and the Scan viewer: its
-// name, and for a reference with none, why.
+// The words of a Link, which the person panel and the Scan viewer share: its
+// name, and the reason for a reference with no Link.
 
 import type {
   BookKind,
@@ -9,41 +9,42 @@ import type {
   Unlinked
 } from '@/common/types';
 
-// Only a Link still to confirm is named, and headed in the Scan viewer in
-// the plural: one placed by hand is an Entry, the end of the way, and says
-// nothing.
+// Only a Link that needs a confirm gets a name, and a plural heading in the
+// Scan viewer. A Link placed by hand is an Entry, the last step, so it has no
+// name.
 const CERTAINTY: Record<Certainty, { name: string; heading: string } | null> = {
   hand: null,
   match: { name: 'Match', heading: 'Matches' },
   estimated: { name: 'Estimate', heading: 'Estimates' }
 };
 
-// Who says where a Link points, by name; null for one placed by hand.
+// The name of the source of the location of a Link. The result is null for a
+// Link placed by hand.
 export function certaintyName(certainty: Certainty) {
   return CERTAINTY[certainty]?.name ?? null;
 }
 
-// The heading over the Links of a Certainty; null for those placed by
-// hand, listed first under none.
+// The heading over the Links of a Certainty. The result is null for Links
+// placed by hand, which come first with no heading.
 export function certaintyHeading(certainty: Certainty) {
   return CERTAINTY[certainty]?.heading ?? null;
 }
 
-// A Link's name: who says so, however far down it points; null for one
-// placed by hand.
+// The name of a Link: the name of its source, at any depth. The result is null
+// for a Link placed by hand.
 export function linkLabel(link: LinkTarget) {
   return certaintyName(link.certainty);
 }
 
-// A Volume's name without the archive's code for it ("I Aa:8"), which the
-// archive's name stands in for: "Pää- ja rippikirjat (1783-1790)".
+// The name of a Volume without the archive code ("I Aa:8"), because the name of
+// the archive replaces it: "Pää- ja rippikirjat (1783-1790)".
 export function volumeTitle(label: string) {
   return label.replace(/^[IVX]+\s+[A-Za-z]+:\s*\d+[a-z]?\s+/u, '');
 }
 
-// Why a reference has no Link: it couldn't be looked for ("No scan"), it
-// was looked for in the parish's books and not found, or Astia failed and
-// it may be found later.
+// The reason that a reference has no Link. A search was not possible ("No
+// scan"). Or the search in the books of the parish found nothing. Or Astia
+// failed, and a later search can find it.
 const UNLINKED: Record<Unlinked, { label: string; hint: string }> = {
   'unparsed': {
     label: 'No scan',
@@ -92,9 +93,9 @@ function yearsText({ from, to }: { from: number; to: number }) {
   return from === to ? `${from}` : `${from}–${to}`;
 }
 
-// What's missing for a reference whose parish's books were looked through,
-// naming its parish, Book and years: "Mikkeli has no baptism Volume for
-// 1779." Without them, the reason's hint.
+// The missing data for a reference after a search of the books of its parish.
+// It names the parish, Book and years: "Mikkeli has no baptism Volume for
+// 1779." Without them, it is the hint of the reason.
 export function missingText(reason: Unlinked, cited: CitedBook | null) {
   if (cited === null) return unlinkedHint(reason);
   const { parish, kind, years } = cited;

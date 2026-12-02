@@ -1,5 +1,6 @@
-// The lifecycle adapter against the app's own server, in-process: a
-// dataset's whole life, from upload to delete, as the chooser asks for it.
+// Tests the lifecycle adapter against the server of the app, in-process. The
+// tests follow the whole life of a dataset, from upload to delete, as the
+// chooser asks for it.
 
 import { Database } from 'bun:sqlite';
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -45,14 +46,14 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// What the call failed with; it must fail. An ApiError gives its words.
+// The error of the call. The call must fail. An ApiError gives its words.
 async function failure(call: Promise<unknown>) {
   return await call
     .then(() => 'succeeded')
     .catch((err: unknown) => (err instanceof ApiError ? err.message : err));
 }
 
-// Hooks that keep each step the import takes.
+// Hooks that keep each step of the import.
 function recording() {
   const steps: string[] = [];
   const hooks: ImportHooks = {
@@ -70,8 +71,8 @@ async function upload(name = 'Tree', file = 'tree.ged') {
   );
 }
 
-// Makes the dataset look as one an older version built, as the app finds
-// it when it starts.
+// Makes the dataset look as if an older version built it, as the app finds it
+// when it starts.
 function outdate(slug: string) {
   const db = new Database(join(root, 'data', slug, 'db.sqlite'));
   db.run('PRAGMA user_version = 0');
@@ -105,13 +106,13 @@ test("an import doesn't replace a dataset, as its tree is edited in the app", as
   const refused =
     "There's a dataset named Tree already. Import this under another name.";
   expect(await failure(upload('Tree', 'again.ged'))).toBe(refused);
-  // Nor one an older version built: it's deleted first.
+  // The same is true when an older version built it. The app deletes it first.
   outdate('tree');
   expect(await failure(upload('Tree', 'again.ged'))).toBe(refused);
   expect((await api.list()).map((d) => d.outdated)).toEqual(['older']);
 });
 
-// What each of the dataset's Changes did, newest first.
+// The action of each Change of the dataset, newest first.
 async function changesDone(slug: string) {
   const res = await serve!(
     new Request(`http://localhost/d/${slug}/api/changes`, {

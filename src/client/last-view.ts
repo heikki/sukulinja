@@ -1,5 +1,5 @@
-// The app reopens where it was left (src/server/app/last-view.ts): the page puts
-// its URL to the server once it has stayed there a moment.
+// The app opens again on the last view (src/server/app/last-view.ts). The page
+// sends its URL to the server after it stays there for a short time.
 
 const SETTLE_MS = 1000;
 
@@ -9,7 +9,7 @@ export function reportView() {
   if (timer !== null) clearTimeout(timer);
   timer = setTimeout(() => {
     timer = null;
-    // A view that fails to save only reopens an older one.
+    // When the save of a view fails, the app only opens an older view.
     fetch('/last-view', {
       method: 'PUT',
       body: location.pathname + location.search + location.hash

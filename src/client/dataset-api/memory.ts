@@ -1,14 +1,14 @@
-// Test support: a Dataset API answering from values the test gives, so app
-// state runs without a server. It keeps no copy of the app's rules. A read
-// answers from the dataset given. Unknown people, Volumes and Conversions
-// are refused with an ApiError in the server's words. Any other call
-// answers with what the test gave for its name, or with undefined. Tests
-// of the app's rules ask the app's own server instead (served.ts).
+// Test support: a Dataset API that answers from values that the test gives. So
+// the app state runs without a server. It keeps no copy of the rules of the
+// app. A read answers from the given dataset. Unknown people, Volumes and
+// Conversions get an ApiError in the words of the server. Any other call
+// answers with the value that the test gave for its name, or with undefined.
+// Tests of the rules of the app use the server of the app (served.ts).
 //
-// Two reads do more than look up. A Volume's pages are counted from its
-// pins by the app's own page numbering (common/page-numbering), not by a
-// copy of it. Switching a Volume's filming puts Astia's re-scan in its
-// place, as Astia does.
+// Two reads do more than a look-up. The page numbering of the app
+// (common/page-numbering) counts the pages of a Volume from its pins, not a
+// copy of it. A switch of the filming of a Volume puts the new Astia scan in
+// its place, as Astia does.
 
 import { bookKind } from '@/common/books';
 import { OPERATIONS } from '@/common/operations';
@@ -47,14 +47,14 @@ import type { DatasetApi } from './';
 export interface MemoryVolume {
   images: number;
   citations: VolumeCitation[];
-  // Its Page pins. Its pages are counted from them as the app counts them.
+  // Its Page pins. The fake counts its pages from them as the app does.
   pins?: NumberedPin[];
-  // Its page numbers marked checked, or as none.
+  // Its page numbers marked as checked, or as none.
   mark?: PageMark;
-  // Astia's re-scan of it, until it is switched to. It has its Image count
-  // and the pins that switching leaves out.
+  // The new Astia scan of it, until the switch. It has its Image count and the
+  // pins that the switch leaves out.
   rescan?: { images: number; stale: StalePin[] };
-  // The title of the archive it is in.
+  // The title of its archive.
   archive?: string;
 }
 
@@ -63,73 +63,73 @@ export interface MemoryDataset {
   families?: FamilyRow[];
   // By person id.
   details?: Record<number, PersonDetails>;
-  // Each person's references, by person id, in the order they resolve.
+  // The references of each person by person id, in the order of their
+  // resolution.
   links?: Record<number, CitationLinks[]>;
   // By Volume id.
   volumes?: Record<string, MemoryVolume>;
-  // What saving a Conversion answers, by citation id.
+  // The answer of a Conversion save, by citation id.
   conversions?: Record<number, CitationLinks>;
-  // What a Discard answers, by citation id.
+  // The answer of a Discard, by citation id.
   discards?: Record<number, CitationLinks>;
-  // What looking for every estimate on an Image at once answers.
+  // The answer of a search for all estimates on an Image.
   visionPage?: VisionPageTry;
-  // What a page survey answers.
+  // The answer of a page survey.
   survey?: VisionSurvey;
-  // What locating a Volume's estimates says, line by line.
+  // The lines of a locate of the estimates of a Volume.
   locating?: VolumeLocating[];
-  // The Volumes each reference can be put in, by citation id.
+  // The Volumes that can hold each reference, by citation id.
   choices?: Record<number, VolumeChoices>;
   // Newest first.
   reminders?: Reminder[];
   // Newest first.
   changes?: Change[];
-  // The places Facts name.
+  // The places in the Facts.
   places?: string[];
-  // The archives the church books are in.
+  // The archives of the church books.
   archives?: ChurchBookArchive[];
   bookList?: ListedBook[];
-  // The church books each person should be in, by person id.
+  // The church books that should hold each person, by person id.
   books?: Record<number, BookSuggestion[]>;
   // By Photo id.
   photos?: Record<number, PhotoRow>;
-  // What the assistant tells of each turn asked, in turn.
+  // The events of the assistant for each turn, in order.
   assistant?: AssistantEvent[][];
-  // What each Proposal applied did, in turn.
+  // The result of each applied Proposal, in order.
   applied?: Applied[];
 }
 
 export interface MemoryOptions {
-  // Every call fails, as when the app can't be reached.
+  // Every call fails, as when the app does not answer.
   down?: boolean;
-  // What a call answers, by its name. It wins over the dataset given.
-  // A test may also set a call's answer later, as `api.persons = …`.
+  // The answer of a call, by its name. It wins over the given dataset. A test
+  // can also set the answer of a call later, as `api.persons = …`.
   answers?: Partial<DatasetApi>;
 }
 
-// One call that was made. It has the call's name and the input it was
-// given. A call that takes nothing has no input.
+// One call. It has the name of the call and its input. A call with no input has
+// no input field.
 export interface Call {
   name: string;
   input: unknown;
 }
 
 export type MemoryDatasetApi = DatasetApi & {
-  // Every call made, in order. The addresses of Images and Photos aren't
-  // calls.
+  // Every call, in order. The addresses of Images and Photos are not calls.
   calls: Call[];
-  // The inputs of the calls made by that name, in order.
+  // The inputs of the calls with that name, in order.
   inputsOf: (name: keyof DatasetApi) => unknown[];
 };
 
 type Given = (...args: unknown[]) => unknown;
 
-// An Image's address, as Astia's viewer gives it.
+// The address of an Image, as the Astia viewer gives it.
 function viewerUrl(volumeId: string, fileId: string) {
   return `memory:viewer/?fileId=${fileId}&aineistoId=${volumeId}`;
 }
 
-// The pages the Volume's Page pins put on its Images, `label` by its
-// label, counted by the app's own page numbering.
+// The pages that the Page pins of the Volume put on its Images. `label` is its
+// label. The page numbering of the app counts them.
 function pagesOf(v: MemoryVolume, label: string): VolumePages {
   const pins = v.pins ?? [];
   const numbering = numberingOf(v.mark, pins.length > 0);
@@ -145,7 +145,7 @@ function found<T>(value: T | undefined, missing: string) {
   return value;
 }
 
-// The reads, answered from the dataset given.
+// The reads, answered from the given dataset.
 function readsOf(data: MemoryDataset): Partial<DatasetApi> {
   const turns = [...(data.assistant ?? [])];
   const applies = [...(data.applied ?? [])];
@@ -219,7 +219,7 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
         rescan === undefined ? null : { cached: images, ...rescan }
       );
     },
-    // Astia's new filming takes the old one's place, as switching does.
+    // The new Astia filming replaces the old filming, as a switch does.
     switchFilming: async ({ volumeId }) => {
       const shown = volume(volumeId);
       if (shown.rescan !== undefined) {
@@ -246,7 +246,7 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
   };
 }
 
-// The addresses of Images and Photos. They aren't calls.
+// The addresses of Images and Photos. They are not calls.
 const ADDRESSES: Pick<
   DatasetApi,
   'imageUrl' | 'thumbUrl' | 'mediaUrl' | 'photoThumbUrl'
@@ -275,8 +275,8 @@ export function memoryDatasetApi(
   const given = copied as Record<string, Given | undefined>;
   const addresses = ADDRESSES as Record<string, Given>;
 
-  // Answered a turn later, as over HTTP. An abort meanwhile wins, as
-  // `settled` makes it win there.
+  // The answer comes one turn later, as over HTTP. An abort during that time
+  // wins, as `settled` makes it win there.
   async function answer(give: Given | undefined, args: unknown[]) {
     const signal = args.find((a) => a instanceof AbortSignal);
     try {
@@ -292,7 +292,8 @@ export function memoryDatasetApi(
     }
   }
 
-  // Each line comes a turn later, as streamed. An abort meanwhile wins.
+  // Each line comes one turn later, as in a stream. An abort during that time
+  // wins.
   async function* lines(give: Given | undefined, args: unknown[]) {
     const signal = args.find((a) => a instanceof AbortSignal);
     await Promise.resolve();
@@ -314,7 +315,7 @@ export function memoryDatasetApi(
     get(_, name): unknown {
       if (name === 'calls') return calls;
       if (name === 'inputsOf') return inputsOf;
-      // Not a promise, so `then` isn't one of its calls.
+      // The object is not a promise, so `then` is not one of its calls.
       if (typeof name !== 'string' || name === 'then') return undefined;
       if (name in addresses) return addresses[name];
       const give = given[name] ?? reads[name];
@@ -324,7 +325,7 @@ export function memoryDatasetApi(
         return streamed(name) ? lines(give, args) : answer(give, args);
       };
     },
-    // A test may set what a call answers from then on.
+    // A test can set the answer of a call from then on.
     set(_, name, value): boolean {
       if (typeof name !== 'string') return false;
       given[name] = value as Given;

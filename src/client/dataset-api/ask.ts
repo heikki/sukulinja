@@ -1,5 +1,5 @@
-// Asking the app over HTTP, shared by its adapters: a request's answer or
-// its refusal as an ApiError, and an operation table's calls
+// Calls to the app over HTTP, which all adapters share. A request gives its
+// answer, or its refusal as an ApiError. An operation table gives its calls
 // (common/operations).
 
 import { readNdjson } from '@/client/ndjson';
@@ -10,8 +10,8 @@ import type {
   OutputOf
 } from '@/common/operations';
 
-// A request the app answered with an error, or couldn't be reached for. Its
-// words are for the person using the app. Anything else thrown is a bug.
+// A request that the app answered with an error, or a request that could not
+// reach the app. Its words are for the user. Any other error is a bug.
 export class ApiError extends Error {
   override name = 'ApiError';
 }
@@ -19,18 +19,19 @@ export class ApiError extends Error {
 export const NOT_RESPONDING = 'The app is not responding.';
 
 export interface FetchOptions {
-  // How a request is sent; the global fetch by default.
+  // The function that sends a request. By default, it is the global fetch.
   fetch?: (req: Request) => Promise<Response>;
-  // Prefixed to every URL; none in the app, whose pages share its origin.
+  // The prefix of every URL. The app has none, because its pages share its
+  // origin.
   origin?: string;
 }
 
 type Send = (req: Request) => Promise<Response>;
 
-// After `signal` aborts, a call rejects with the signal's reason, whatever
-// it failed with and even if its answer came, so a caller can tell
-// superseded from failed. Checked here as well as by `fetch`, since a
-// `fetch` given in tests may not watch the signal.
+// After `signal` aborts, a call rejects with the reason of the signal. This
+// occurs for any failure, and also when the answer came. So a caller can tell a
+// superseded call from a failed call. This function also checks the signal,
+// because a test `fetch` can ignore the signal.
 export async function settled<T>(
   signal: AbortSignal | undefined,
   run: () => T
@@ -46,8 +47,8 @@ export async function settled<T>(
   }
 }
 
-// Sends a request: the answer, if it's not an error. `what` names the
-// request when the app gives no words of its own.
+// Sends a request and gives the answer, when it is not an error. `what` names
+// the request when the app gives no words.
 export function asker(send: Send) {
   return async function ask(what: string, url: string, init: RequestInit = {}) {
     const req = new Request(url, init);
@@ -62,23 +63,23 @@ export function asker(send: Send) {
 
 type Table = Record<string, AnyOperation>;
 
-// What asking an operation gives. It is the answer, or the lines of the
-// answer as they come.
+// The result of an operation call: the answer, or the lines of the answer when
+// they come.
 type Asked<O> = O extends { answer: 'lines' }
   ? AsyncGenerator<OutputOf<O>, void, undefined>
   : Promise<OutputOf<O>>;
 
-// One method for each of the table's operations, by its name. The method
-// takes the operation's input and an abort signal. An operation that takes
-// nothing takes only the signal. Each call rejects with ApiError when it
-// fails, and with the signal's reason once the signal aborts.
+// One method for each operation of the table, by its name. The method takes the
+// input of the operation and an abort signal. An operation with no input takes
+// only the signal. Each call rejects with ApiError when it fails, and with the
+// reason of the signal after the signal aborts.
 export type ClientOf<T extends Table> = {
   [N in keyof T]: [InputOf<T[N]>] extends [Nothing]
     ? (signal?: AbortSignal) => Asked<T[N]>
     : (input: InputOf<T[N]>, signal?: AbortSignal) => Asked<T[N]>;
 };
 
-// Asks the table's operations at `base`. Each one is posted to
+// Calls the operations of the table at `base`. Each call is a POST to
 // <base>/<name>.
 export function clientOf<T extends Table>(
   table: T,
@@ -133,7 +134,7 @@ export function clientOf<T extends Table>(
     } catch (err) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the abort's own reason
       if (signal?.aborted === true) throw signal.reason;
-      // A line that isn't JSON is a bug. A stream that is cut off isn't.
+      // A line that is not JSON is a bug. A cut stream is not a bug.
       if (err instanceof SyntaxError) throw err;
       throw new ApiError(NOT_RESPONDING, { cause: err });
     }
@@ -152,8 +153,8 @@ export function clientOf<T extends Table>(
   return client as ClientOf<T>;
 }
 
-// Whether a call was made with only a signal, or with nothing. That is how
-// an operation that takes nothing is called.
+// True when a call has only a signal, or nothing. An operation with no input
+// gets such a call.
 function takesNothing(args: unknown[]) {
   return args[0] === undefined || args[0] instanceof AbortSignal;
 }

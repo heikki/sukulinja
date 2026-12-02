@@ -1,6 +1,7 @@
-// Whether the Scan viewer shows the page an Image is counted as (ADR-0032):
-// off unless picked in Settings, for checking a page survey by stepping
-// through a Volume. Kept in a cookie for the reason appearance.ts gives.
+// True when the Scan viewer shows the counted page of an Image (ADR-0032). It
+// is off unless the user turns it on in Settings. It helps to check a page
+// survey with steps through a Volume. A cookie keeps it, for the reason in
+// appearance.ts.
 
 import { signal } from '@lit-labs/signals';
 

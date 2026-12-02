@@ -1,14 +1,14 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-// Every modal up over the window, so a shortcut for what's under them, as
-// ⌘F's search, waits until they're gone.
+// Every open modal over the window. A shortcut for the view under them, such as
+// the ⌘F search, waits until they are gone.
 const up = new Set<Modal>();
 
 export function modalUp() {
   return up.size > 0;
 }
 
-// Marks `host` a modal while `shown`, by default for as long as it's on the
+// Marks `host` as a modal while `shown`. By default, this is while it is on the
 // page.
 export function markModal(
   host: ReactiveControllerHost,
@@ -18,8 +18,8 @@ export function markModal(
 }
 
 class Modal implements ReactiveController {
-  // An update can still land once the host is gone, as one waiting on a
-  // load does: that mustn't put it back.
+  // An update can still come after the host is gone, for example after a load.
+  // That update must not add it back.
   private connected = false;
 
   constructor(private readonly shown: () => boolean) {}

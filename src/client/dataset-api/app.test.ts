@@ -1,6 +1,6 @@
-// The app-wide adapter against the app's own server, in-process: what
-// it's asked is answered, and what's refused reaches the page as the
-// server's own words.
+// Tests the app-wide adapter against the server of the app, in-process. The
+// server answers each call. A refusal reaches the page in the words of the
+// server.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';

@@ -1,7 +1,7 @@
-// Test support: the dataset the contract tests ask, served by the app's
-// own server. It holds a couple and their child, two church-book
-// references of Matti's, and a Photo's file. Astia has Juva's first
-// rippikirja, under an id like Astia's own.
+// Test support: the dataset of the contract tests, served by the server of the
+// app. It has a couple and their child, two church-book references of Matti,
+// and the file of a Photo. Astia has the first Juva rippikirja, under an id in
+// the Astia form.
 
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -13,7 +13,7 @@ import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
 
 import { servedDataset } from './served';
 
-// Answers every question the same, as Claude would without asking a tool.
+// Answers every question in the same way, as Claude does without a tool call.
 async function cannedAssistant(
   ...[, onText]: Parameters<Model>
 ): ReturnType<Model> {
@@ -28,10 +28,10 @@ async function cannedAssistant(
   });
 }
 
-// Juva's first rippikirja, under an id like Astia's own. The app's routes
-// take only ids like those.
+// The first Juva rippikirja, under an id in the Astia form. The routes of the
+// app take only such ids.
 export const VOLUME = '201';
-// Where a Conversion puts the record's entry.
+// The location where a Conversion puts the entry of the record.
 export const BOX = { left: 10, top: 10, width: 100, height: 20 };
 export const AT = { volumeId: VOLUME, image: 7, box: BOX };
 
@@ -61,7 +61,8 @@ export async function contractDataset() {
         `INSERT INTO citations (scope_type, scope_id, page, text, sort_order)
          VALUES ('person', 1, ?, ?, ?)`
       );
-      // One in the Volume Astia has, one in a later Volume it doesn't.
+      // One reference is in the Volume that Astia has, and one is in a later
+      // Volume that Astia does not have.
       const kept = rippiCitation(5001, '1790 - 1796', 12);
       const later = rippiCitation(5002, '1797 - 1803', 3);
       insert.run(kept.page, kept.text, 0);

@@ -1,12 +1,12 @@
-// The viewer's appearance choice: 'system' follows the OS, 'light' / 'dark' pin
-// it. Pinned, it sits on <html data-theme>, which sets `color-scheme` and so
-// every `light-dark()` colour token (styles.css).
+// The appearance choice of the viewer. 'system' follows the OS, and 'light' or
+// 'dark' fix it. A fixed choice is on <html data-theme>. That attribute sets
+// `color-scheme`, and so every `light-dark()` colour token (styles.css).
 //
-// It's kept in a cookie rather than localStorage: the app's server takes a new
-// port each launch, which makes a new origin — and origin-keyed storage — each
-// time, while cookies are scoped by host alone. The inline script in index.html
-// reads the same cookie before first paint, so the page never flashes the
-// other theme.
+// A cookie keeps the choice, not localStorage. The server of the app gets a new
+// port at each launch, so each launch has a new origin and new origin-keyed
+// storage. Cookies use only the host. The inline script in index.html reads the
+// same cookie before the first paint, so the page never shows the other theme
+// for a moment.
 
 export type Appearance = 'system' | 'light' | 'dark';
 

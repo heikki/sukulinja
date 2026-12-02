@@ -1,6 +1,6 @@
-// The viewer's Generations (the chart's Generation limit): a preference, not
-// view state, so it stays out of the URL (ADR-0004). Any pick in Settings
-// updates it. Kept in a cookie for the reason appearance.ts gives.
+// The Generations of the viewer (the Generation limit of the chart). It is a
+// preference, not view state, so it is not in the URL (ADR-0004). Each choice
+// in Settings updates it. A cookie keeps it, for the reason in appearance.ts.
 
 const DEFAULT_GENERATIONS = 2;
 export const MAX_GENERATIONS = 5;

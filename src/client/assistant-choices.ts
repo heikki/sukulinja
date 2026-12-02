@@ -1,6 +1,7 @@
-// The assistant's model, answer style and whether the living go to it,
-// and the model Vision Match reads the scans with (ADR-0029), as chosen in
-// Settings, each in a cookie for the reason appearance.ts gives.
+// The choices in Settings for the assistant: its model, its answer style, and
+// the choice to send the living to it. Also the model that Vision Match reads
+// the scans with (ADR-0029). Each is in a cookie, for the reason in
+// appearance.ts.
 
 import { signal } from '@lit-labs/signals';
 
@@ -42,7 +43,7 @@ function storedStyle() {
 
 export const assistantModel = signal<ClaudeModel>(storedModel(MODEL_COOKIE));
 export const visionModel = signal<ClaudeModel>(storedModel(VISION_COOKIE));
-// Off unless the person turned it on.
+// Off unless the user turned it on.
 export const includeLiving = signal(cookie(LIVING_COOKIE) === 'on');
 export const answerStyle = signal<AnswerStyle>(storedStyle());
 

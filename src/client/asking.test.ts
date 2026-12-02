@@ -5,7 +5,7 @@ import type { ReactiveControllerHost } from 'lit';
 import { Asking } from './asking';
 import { ApiError } from './dataset-api';
 
-// A host counting the updates it's asked for.
+// A host that counts its update requests.
 function host() {
   const counted = { updates: 0 };
   const h: ReactiveControllerHost = {

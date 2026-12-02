@@ -2,9 +2,9 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 import { ApiError } from '@/client/dataset-api';
 
-// A component asking the app: one ask at a time (`busy`), and why the
-// last was refused (`refused`), in the app's words. Anything else thrown
-// is a bug, and is thrown on.
+// A component that calls the app. Only one call runs at a time (`busy`).
+// `refused` keeps the reason for the last refusal, in the words of the app. Any
+// other error is a bug, and the controller throws it again.
 export class Asking implements ReactiveController {
   private running = false;
   private words: string | null = null;
@@ -21,13 +21,14 @@ export class Asking implements ReactiveController {
     return this.words;
   }
 
-  // A refusal goes with the host: shown again, it starts afresh.
+  // A refusal goes with the host. When the host shows again, it starts with no
+  // refusal.
   hostDisconnected() {
     this.words = null;
   }
 
-  // Runs `ask` unless one is running: true once it's done, false when it's
-  // refused or another was running.
+  // Runs `ask` unless a call runs. The result is true when it is done. It is
+  // false after a refusal, or when another call was running.
   async run(ask: () => Promise<unknown>) {
     if (this.running) return false;
     this.running = true;
@@ -46,7 +47,7 @@ export class Asking implements ReactiveController {
     }
   }
 
-  // Forgets why the last ask was refused.
+  // Forgets the reason for the last refusal.
   forget() {
     if (this.words === null) return;
     this.words = null;

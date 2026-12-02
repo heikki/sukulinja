@@ -1,6 +1,6 @@
-// Whether the Assistant is turned on: off unless picked in Settings, while
-// it's still being tried out. Off, there's no Assistant tab and no key row.
-// Kept in a cookie for the reason appearance.ts gives.
+// True when the Assistant is on. It is off unless the user turns it on in
+// Settings, because it is still a trial. When it is off, there is no Assistant
+// tab and no key row. A cookie keeps it, for the reason in appearance.ts.
 
 import { signal } from '@lit-labs/signals';
 

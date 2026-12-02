@@ -1,5 +1,5 @@
-// The fetch adapter against the app's own server, in-process: the routes
-// and answers the client expects are the ones the server gives.
+// Tests the fetch adapter against the server of the app, in-process. The routes
+// and answers that the client expects are the routes and answers of the server.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -23,7 +23,7 @@ beforeEach(async () => {
   ({ api, serve } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -31,7 +31,7 @@ afterEach(async () => {
   await served?.close();
 });
 
-// What the call failed with; it must fail. An ApiError gives its words.
+// The error of the call. The call must fail. An ApiError gives its words.
 async function failure(call: Promise<unknown>) {
   return await call
     .then(() => 'succeeded')
@@ -57,7 +57,7 @@ describe('the answers', () => {
   test("a person's Links, one line per church-book reference", async () => {
     const lines = [];
     for await (const line of api.personLinks({ personId: 1 })) lines.push(line);
-    // In the order they resolve.
+    // In the order of their resolution.
     lines.sort((a, b) => a.citationId - b.citationId);
     expect(lines.map((l) => l.citationId)).toEqual([1, 2]);
     expect(lines[0]).toHaveProperty('links');
@@ -108,8 +108,8 @@ describe('the answers', () => {
   });
 
   test("a Discard takes a Match's Box back to the estimate, once", async () => {
-    // As Vision Match saves one: a Conversion would convert the
-    // reference to a Citation of its Image instead (ADR-0016).
+    // As Vision Match saves it. A Conversion would change the reference to a
+    // Citation of its Image (ADR-0016).
     served!.db().run(
       `UPDATE citations SET link_volume_id = ?, link_volume = ?,
          link_image = 7, link_file_id = ?, link_box_left = 100,
@@ -337,7 +337,7 @@ describe('the answers', () => {
     expect(await status(api.imageUrl(VOLUME, 2, 3))).toBe(200);
     expect(await status(api.thumbUrl(VOLUME, 2))).toBe(200);
     expect(await status(api.mediaUrl('photo.jpg'))).toBe(200);
-    // Switched to a re-scan, a Volume's Images are at new URLs.
+    // After a switch to a new scan, the Images of a Volume are at new URLs.
     const before = api.imageUrl(VOLUME, 2, 0);
     await api.switchFilming({ volumeId: VOLUME, volume: 'Volume' });
     expect(api.imageUrl(VOLUME, 2, 0)).not.toBe(before);
@@ -356,7 +356,7 @@ describe('the assistant', () => {
     expect(events[2]).toMatchObject({ type: 'done', ended: 'answered' });
     const id = (events[0] as { id: string }).id;
     await api.forgetConversation({ id });
-    // Asked only by POST, as every operation is.
+    // The call uses only POST, as every operation does.
     expect(await status(`${ORIGIN}/d/juva/api/forgetConversation`)).toBe(405);
   });
 });
@@ -438,12 +438,12 @@ describe('aborting', () => {
   });
 });
 
-// The operations asked of the served dataset in other files.
+// The operations that other files call on the served dataset.
 const ELSEWHERE = new Set<string>(Object.values(ASKED_ELSEWHERE).flat());
 
-// Each operation is asked of the server at least once, here or in one of
-// the files that contract-coverage.ts names. This test runs last, after
-// every other test here asked.
+// The server gets at least one call of each operation, here or in one of the
+// files of contract-coverage.ts. This test runs last, after all other tests
+// here.
 describe('every operation', () => {
   test('is asked of the server', () => {
     const missing = Object.keys(OPERATIONS).filter(

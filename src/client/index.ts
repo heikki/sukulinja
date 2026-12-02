@@ -3,18 +3,18 @@ import { quietUnhandledKeys } from './quiet-keys';
 
 import './components/app';
 
-// Electrobun's preload wraps these to turn a URL write made with ⌘ held (or
-// just let go) into a new window, which the app would open in the browser;
-// the chart writes its URL on every card click and pan, so a ⌘-click would.
-// The prototype's own versions sit under the wrappers.
+// The Electrobun preload wraps these. It changes a URL write with ⌘ held (or
+// just released) into a new window, which the app would open in the browser.
+// The chart writes its URL on every card click and pan, so a ⌘-click would open
+// a window. The own versions of the prototype are under the wrappers.
 delete (history as Partial<History>).pushState;
 delete (history as Partial<History>).replaceState;
 
 trackFocusRings();
 quietUnhandledKeys();
 
-// The app draws its own menus where it has any; WebKit's has nothing for
-// it but copy and paste in a text field, so it's kept only there.
+// The app draws its own menus. The WebKit menu is only useful for copy and
+// paste in a text field, so the app keeps it only there.
 window.addEventListener('contextmenu', (e) => {
   const [target] = e.composedPath();
   if (

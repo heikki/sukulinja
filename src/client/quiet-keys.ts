@@ -1,10 +1,10 @@
-// WKWebView hands a key the page leaves alone on to macOS, which beeps: with
-// no field focused, every key typed beeps. Keys with nothing to do there are
-// marked handled. Left alone: anything typed in a field, ⌘ and Ctrl
-// shortcuts (the app menu's), Tab, Space and Enter on a button or link, and
-// the keys that scroll, where there's something to scroll.
+// WKWebView gives a key that the page does not handle to macOS, which beeps. So
+// with no focused field, every key beeps. This module marks keys with no action
+// as handled. It does not touch these keys: keys in a field, ⌘ and Ctrl
+// shortcuts (of the app menu), Tab, Space and Enter on a button or link, and
+// the scroll keys when there is something to scroll.
 
-// Which way each scrolling key moves.
+// The direction of each scroll key.
 const SCROLLS: Record<string, 'x' | 'y'> = {
   'ArrowUp': 'y',
   'ArrowDown': 'y',
@@ -19,7 +19,7 @@ const SCROLLS: Record<string, 'x' | 'y'> = {
 
 const PRESSES = new Set([' ', 'Enter']);
 
-// What a key is pressed on: a field typed in, a button or link it may
+// The target of a key: a field for text, a button or link that the key can
 // press, or anything else.
 export type KeyTarget = 'field' | 'control' | 'other';
 
@@ -29,7 +29,7 @@ interface KeyPress {
   ctrlKey: boolean;
 }
 
-// `scrolls` says whether there's something the key's way to scroll.
+// `scrolls` tells if there is something to scroll in the direction of the key.
 export function quiets(
   press: KeyPress,
   on: KeyTarget,
@@ -58,8 +58,8 @@ export function targetOf(target: EventTarget | undefined): KeyTarget {
     : 'other';
 }
 
-// Whether `at` scrolls that way: it has room, and the page or its overflow
-// lets it.
+// True when `at` scrolls in that direction: it has space, and the page or its
+// overflow allows it.
 function scrollsWay(at: Element, axis: 'x' | 'y') {
   const style = getComputedStyle(at);
   const overflow = axis === 'x' ? style.overflowX : style.overflowY;
@@ -75,8 +75,8 @@ function scrollsWay(at: Element, axis: 'x' | 'y') {
   );
 }
 
-// Up from `from` through shadow roots' hosts, an element that scrolls that
-// way: what WebKit would scroll with the key.
+// Finds an element that scrolls in that direction, up from `from` through the
+// hosts of shadow roots. WebKit would scroll this element with the key.
 function scrollerFrom(from: EventTarget | null, axis: 'x' | 'y') {
   let at = from instanceof Element ? from : null;
   while (at !== null) {
@@ -88,7 +88,7 @@ function scrollerFrom(from: EventTarget | null, axis: 'x' | 'y') {
 }
 
 export function quietUnhandledKeys() {
-  // With nothing focused, WebKit scrolls what was last pressed on.
+  // With no focus, WebKit scrolls the last pressed element.
   let pressedOn: EventTarget | null = null;
   window.addEventListener(
     'pointerdown',

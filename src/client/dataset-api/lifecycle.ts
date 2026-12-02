@@ -1,6 +1,6 @@
-// What the chooser asks the app about its datasets as a whole: listing
-// them, starting one, importing, exporting and deleting. The Dataset
-// API's twin for the registry's verbs, and where their route strings live.
+// The calls of the chooser to the app about whole datasets: list, start,
+// import, export and delete. This is the twin of the Dataset API for the verbs
+// of the registry. It also has their route strings.
 
 import { readNdjson } from '@/client/ndjson';
 import type {
@@ -13,9 +13,9 @@ import type {
 import { ApiError, asker, NOT_RESPONDING } from './ask';
 import type { FetchOptions } from './ask';
 
-// What an import asks of the page while it runs.
+// The callbacks of an import on the page while it runs.
 export interface ImportHooks {
-  // Each step, as the import takes it.
+  // Gets each step of the import.
   progress: (message: string) => void;
 }
 
@@ -29,7 +29,7 @@ export interface LifecycleApi {
   ) => Promise<DatasetInfo>;
   // Starts a new dataset named `name` with its first person.
   create: (fields: PersonName & { name: string }) => Promise<DatasetInfo>;
-  // Saves the dataset's GEDZIP into Downloads.
+  // Saves the GEDZIP of the dataset into Downloads.
   exportAs: (slug: string) => Promise<ExportSaved>;
   remove: (slug: string) => Promise<void>;
 }
@@ -41,7 +41,7 @@ export function openLifecycleApi({
   const ask = asker(send);
   const datasets = `${origin}/datasets`;
 
-  // The import's outcome, from its events.
+  // The outcome of the import, from its events.
   async function outcome(body: ReadableStream<Uint8Array>, on: ImportHooks) {
     try {
       for await (const raw of readNdjson(body)) {
@@ -51,7 +51,7 @@ export function openLifecycleApi({
         else return event.info;
       }
     } catch (err) {
-      // A line that isn't JSON is a bug; a stream cut off isn't.
+      // A line that is not JSON is a bug. A cut stream is not a bug.
       if (err instanceof ApiError || err instanceof SyntaxError) throw err;
       throw new ApiError(NOT_RESPONDING, { cause: err });
     }

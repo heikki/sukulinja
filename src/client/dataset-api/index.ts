@@ -1,9 +1,9 @@
-// What a dataset's screens ask the app. Each of the dataset's operations
-// (common/operations) is a method by its name, and it takes the
-// operation's input. A few things that aren't operations are written here
-// by hand. They are the addresses of Images and Photos, adding a Photo,
-// and a Volume's re-scan. `openDatasetApi` asks over HTTP.
-// `memoryDatasetApi` (memory.ts) answers from values a test gives.
+// The calls of the screens of a dataset to the app. Each operation of the
+// dataset (common/operations) is a method by its name, and it takes the input
+// of the operation. This file also has a few calls that are not operations.
+// They are the addresses of Images and Photos, the add of a Photo, and the new
+// scan of a Volume. `openDatasetApi` calls over HTTP. `memoryDatasetApi`
+// (memory.ts) answers from values that a test gives.
 
 import { OPERATIONS } from '@/common/operations';
 import type { Operations } from '@/common/operations';
@@ -24,40 +24,40 @@ export type {
   ConversionTarget
 } from '@/common/operations';
 
-// What the screens ask besides the dataset's operations. Each call that
-// asks the app rejects with ApiError when it fails, and with the signal's
-// reason once `signal` aborts.
+// The calls of the screens other than the operations of the dataset. Each call
+// to the app rejects with ApiError when it fails, and with the reason of the
+// signal after `signal` aborts.
 export interface DatasetFiles {
-  // Astia's re-scan of the Volume not yet switched to, and what switching
-  // leaves out. It is null when there's none.
+  // The new Astia scan of the Volume before the switch, and the data that the
+  // switch leaves out. It is null when there is no new scan.
   volumeRescan: (
     volumeId: string,
     signal?: AbortSignal
   ) => Promise<Rescan | null>;
-  // An Image as the app serves and caches it. A new `retry` makes a failed
-  // load ask again.
+  // An Image as the app serves and caches it. A new `retry` makes a failed load
+  // ask again.
   imageUrl: (volumeId: string, n: number, retry: number) => string;
-  // Astia's 250px thumbnail of an Image.
+  // The 250px Astia thumbnail of an Image.
   thumbUrl: (volumeId: string, n: number) => string;
-  // A Photo's file, as the dataset stores it.
+  // The file of a Photo, as the dataset stores it.
   mediaUrl: (storedPath: string) => string;
-  // A Photo's thumbnail, for a tile. It is a few hundred pixels across.
+  // The thumbnail of a Photo, for a tile. It is a few hundred pixels wide.
   photoThumbUrl: (storedPath: string) => string;
-  // Adds a picture from disk as a Photo linked to no one. It answers with
-  // the Photo, or with the one the dataset has of the same file. A file
-  // that isn't a picture is refused.
+  // Adds a picture from disk as a Photo with no link. It answers with the
+  // Photo, or with the existing Photo of the same file. The app refuses a file
+  // that is not a picture.
   addPhoto: (file: File) => Promise<AddedPhoto>;
 }
 
 export type DatasetApi = ClientOf<Operations> & DatasetFiles;
 
-// How many times each Volume was switched to a re-scan while the app is
-// open, for every dataset: an Image's URL carries it, as the webview keeps
-// what it showed by URL alone, and a re-scan puts another photograph at
-// the same number.
+// The number of switches to a new scan for each Volume while the app is open,
+// for every dataset. The URL of an Image has this number. The webview keeps its
+// images by URL only, and a new scan puts another photograph at the same
+// number.
 const switches = new Map<string, number>();
 
-// The dataset `slug`, over HTTP.
+// The API of the dataset `slug`, over HTTP.
 export function openDatasetApi(
   slug: string,
   {
@@ -68,7 +68,7 @@ export function openDatasetApi(
   const dataset = `${origin}/d/${slug}`;
   const astia = `${origin}/astia/volumes`;
 
-  // The Volume's Image by number, as the filming it's on now has it.
+  // The Image of the Volume by number, in the current filming.
   function imageAt(volumeId: string, n: number, query: Record<string, string>) {
     const filming = switches.get(volumeId);
     const params = new URLSearchParams({
@@ -85,7 +85,7 @@ export function openDatasetApi(
   return {
     ...client,
 
-    // Astia's, not the dataset's: shared by every dataset.
+    // This belongs to Astia, not to the dataset. Every dataset shares it.
     async volumeRescan(volumeId, signal) {
       return await settled(signal, async () => {
         const url = `${astia}/${volumeId}/rescan`;
@@ -94,8 +94,8 @@ export function openDatasetApi(
       });
     },
 
-    // An Image's address names the filming it is on, so switching changes
-    // every Image's address.
+    // The address of an Image names its filming, so a switch changes the
+    // address of every Image.
     async switchFilming(at, signal) {
       const urls = await client.switchFilming(at, signal);
       const { volumeId } = at;
@@ -113,7 +113,7 @@ export function openDatasetApi(
 
     photoThumbUrl: (storedPath) => `${dataset}/thumbs/${storedPath}`,
 
-    // The file goes as a form, not as an operation's JSON.
+    // The file goes as a form, not as the JSON of an operation.
     async addPhoto(file) {
       const body = new FormData();
       body.append('file', file);

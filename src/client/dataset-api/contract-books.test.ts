@@ -1,6 +1,6 @@
-// The fetch adapter against the app's own server, in-process, for the
-// dataset's church books. These are its Book list and Volumes, the Volumes
-// a reference can be put in, and the vision model's work on a Volume.
+// Tests the fetch adapter against the server of the app, in-process, for the
+// church books of the dataset. These are its Book list and Volumes, the Volumes
+// that can hold a reference, and the work of the vision model on a Volume.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -19,7 +19,7 @@ beforeEach(async () => {
   ({ api } = served);
 });
 
-// What this file's served datasets were asked, over all its tests.
+// The calls to the served datasets of this file, over all its tests.
 const tally = askedTally();
 
 afterEach(async () => {
@@ -27,7 +27,7 @@ afterEach(async () => {
   await served?.close();
 });
 
-// What the call failed with. It must fail. An ApiError gives its words.
+// The error of the call. The call must fail. An ApiError gives its words.
 async function failure(call: Promise<unknown>) {
   return await call
     .then(() => 'succeeded')
@@ -103,7 +103,7 @@ describe("the vision model's work", () => {
   });
 });
 
-// This test runs last, after every other test here asked.
+// This test runs last, after all other tests here.
 test('asks the operations the contract test counts on it for', () => {
   expect(tally.missing('contract-books')).toEqual([]);
 });

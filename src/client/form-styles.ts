@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
-// A dropdown drawn as a text field is, not as the system's own control,
-// which WebKit draws shorter and in its own colours whatever the padding
-// and border: its own chevron at the end instead, in the muted colour.
+// A dropdown drawn as a text field, not as the system control. WebKit draws the
+// system control shorter and in its own colours, whatever the padding and
+// border. This dropdown has its own chevron at the end, in the muted colour.
 export const selectStyles = css`
   select {
     appearance: none;
@@ -18,9 +18,9 @@ export const selectStyles = css`
   }
 `;
 
-// A small form, as an Event's in the panel or a new person's on the chart:
-// its fields labelled on the left, the buttons at the end, a refusal in
-// red above them.
+// A small form, such as the form of an Event in the panel or of a new person on
+// the chart. The labels of its fields are on the left. The buttons are at the
+// end, and a refusal is in red above them.
 const form = css`
   :host {
     display: block;
