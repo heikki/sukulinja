@@ -16,7 +16,7 @@ let now = 0;
 let frames: FrameRequestCallback[] = [];
 let zooms: Array<{ factor: number; at: Point }> = [];
 let ended = 0;
-// The zoom past which the view is out of bounds.
+// The view is out of bounds past this zoom.
 let limit = Infinity;
 
 function pinch() {
@@ -41,7 +41,7 @@ function gesture(type: string, scale: number, t: number) {
   return e;
 }
 
-// Only the fields a pinch reads; tests have no DOM to make a real one.
+// Only the fields that a pinch reads. The tests have no DOM for a real event.
 function wheel(init: Partial<WheelEvent>) {
   const e: Partial<WheelEvent> = {
     deltaY: 0,
@@ -57,7 +57,7 @@ function zoomed() {
   return zooms.reduce((product, z) => product * z.factor, 1);
 }
 
-// Runs the glide's frames 16ms apart until it stops.
+// Runs the frames of the glide 16 ms apart until it stops.
 function runFrames() {
   for (let i = 0; i < 1000 && frames.length > 0; i++) {
     const next = frames.shift()!;
@@ -109,7 +109,8 @@ test('glides on after a quick pinch, slowing to a stop', () => {
   expect(ended).toBe(0);
   runFrames();
   expect(ended).toBe(1);
-  // ×1.5 by hand, then a glide capped near ×1.4 (frames add a little).
+  // A pinch of ×1.5, then a glide with a limit near ×1.4. The frames add a
+  // small amount.
   expect(zoomed()).toBeGreaterThan(1.6);
   expect(zoomed()).toBeLessThan(1.5 * 1.45);
   const steps = zooms.slice(2).map((z) => z.factor);
@@ -126,7 +127,7 @@ test('a glide that carries the view out of bounds ends there', () => {
   runFrames();
   expect(ended).toBe(1);
   expect(frames).toHaveLength(0);
-  // It stops on the first step past 1.6, well short of a full glide.
+  // It stops at the first step past 1.6, well before the end of a full glide.
   expect(zoomed()).toBeGreaterThan(1.6);
   expect(zoomed()).toBeLessThan(1.8);
 });
@@ -165,17 +166,17 @@ test('eases a ctrl+wheel pinch to exactly its zoom, then ends', () => {
   expect(p.wheel(wheel({ deltaY: -10 }))).toBe(false);
   expect(p.wheel(wheel({ deltaY: -10, ctrlKey: true }))).toBe(true);
   p.wheel(wheel({ deltaY: -500, ctrlKey: true }));
-  // Nothing lands until a frame: the zoom trails the deltas.
+  // Nothing applies until a frame. The zoom comes after the deltas.
   expect(zooms).toHaveLength(0);
   frames.shift()!((now += 16));
   const first = zoomed();
   expect(first).toBeGreaterThan(1);
   expect(first).toBeLessThan(Math.exp(0.35));
   runFrames();
-  // -10 then -500, held to -25: 0.1 + 0.25 of log-zoom, no more.
+  // -10, then -500 with a limit of -25: 0.1 + 0.25 of log-zoom, and no more.
   expect(zoomed()).toBeCloseTo(Math.exp(0.1 + 0.25), 10);
   expect(ended).toBe(1);
-  // Each step smaller than the last, bar the sliver that lands at the end.
+  // Each step is smaller than the last, except the small remainder at the end.
   const steps = zooms.slice(0, -1).map((z) => z.factor);
   expect(steps.every((f, i) => i === 0 || f <= steps[i - 1]!)).toBe(true);
 });

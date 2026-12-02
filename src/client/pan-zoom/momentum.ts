@@ -1,7 +1,8 @@
-// Momentum pan: exponential-decay velocity drives a RAF loop that calls
-// onTick with the per-frame pan delta. Returns null if the release velocity
-// is below the minimum (no flick → no glide); otherwise returns a handle
-// the caller invokes to interrupt the animation (new drag, wheel, re-root).
+// Momentum pan. A velocity with exponential decay drives a RAF loop. The loop
+// calls onTick with the pan delta of each frame. The result is null when the
+// release velocity is below the minimum, because a slow release has no glide.
+// Else the result is a handle that stops the animation, for a new drag, a wheel
+// or a re-root.
 
 export interface MomentumOptions {
   tauMs: number;
@@ -14,10 +15,10 @@ export interface MomentumHandle {
 }
 
 interface MomentumHandlers {
-  // Called per RAF with the pan delta for this frame.
+  // Gets a call at each RAF with the pan delta of the frame.
   onTick: (dx: number, dy: number) => void;
-  // Called when velocity decays below minV. NOT called on explicit cancel —
-  // a new gesture is settling separately and will fire its own settle event.
+  // Gets a call when the velocity decays below minV. A cancel does not call it,
+  // because the new gesture sends its own settle event.
   onEnd: () => void;
 }
 
@@ -29,7 +30,7 @@ export function startMomentumPan(
 ): MomentumHandle | null {
   if (Math.hypot(vx, vy) < options.minReleaseV) return null;
   let raf: number | null = null;
-  // Cancelled, perhaps by onTick itself.
+  // The handle cancelled it, possibly from onTick.
   let stopped = false;
   let lastT = performance.now();
   let velX = vx;

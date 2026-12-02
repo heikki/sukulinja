@@ -1,32 +1,35 @@
-// Trackpad pinch, as either engine reports it, turned into zoom at the
-// pointer that eases out on release. WebKit (Safari, the app's WKWebView)
-// fires gesture events whose `scale` runs from 1, then an end: the release
-// starts a glide, as momentum pan eases a flick. Chromium fires ctrl+wheel
-// with small deltas and no end: the zoom follows the deltas a little behind,
-// so when they stop it eases into place with no release to wait for.
+// Changes a trackpad pinch from either engine into a zoom at the pointer. The
+// zoom slows to a stop after the release.
+//
+// - WebKit (Safari, the WKWebView of the app) sends gesture events with a
+//   `scale` from 1, then an end. The release starts a glide, as momentum pan
+//   does for a flick.
+// - Chromium sends ctrl+wheel with small deltas and no end. The zoom follows
+//   the deltas with a small delay. So when they stop, it slows into place with
+//   no release.
 
 import { startMomentumPan } from './momentum';
 import type { MomentumHandle, MomentumOptions } from './momentum';
 import type { Point } from './transform';
 
 export interface PinchOptions {
-  // Log-zoom per unit of a ctrl+wheel's deltaY.
+  // The log-zoom for each unit of deltaY of a ctrl+wheel.
   wheelK: number;
-  // The largest ctrl+wheel step, so a mouse's ctrl+wheel (deltas near 100)
-  // doesn't leap.
+  // The largest ctrl+wheel step. So a ctrl+wheel of a mouse (deltas near 100)
+  // does not jump.
   maxWheelDelta: number;
-  // How far a ctrl+wheel pinch's zoom trails its deltas: each frame closes
-  // the gap by 1 - e^(-frame / wheelEaseMs).
+  // The delay of the zoom of a ctrl+wheel pinch after its deltas. Each frame
+  // closes the gap by 1 - e^(-frame / wheelEaseMs).
   wheelEaseMs: number;
-  // The glide, its velocity in log-zoom per ms.
+  // The glide, with its velocity in log-zoom per ms.
   momentum: MomentumOptions;
-  // About the most a glide adds, as a zoom factor: a glide adds about
-  // release speed × tauMs, and a quick pinch would otherwise fly to the
-  // zoom limit.
+  // The approximate maximum that a glide adds, as a zoom factor. A glide adds
+  // about release speed × tauMs. Without this limit, a fast pinch would go to
+  // the zoom limit.
   maxGlide: number;
 }
 
-// The feel the chart and the Scan viewer share.
+// The feel that the chart and the Scan viewer share.
 const PINCH_OPTIONS: PinchOptions = {
   wheelK: 0.01,
   maxWheelDelta: 25,
@@ -36,11 +39,12 @@ const PINCH_OPTIONS: PinchOptions = {
 };
 
 interface PinchHandlers {
-  // Zoom by `factor` around `at`, in client coordinates; false where the
-  // view is at its zoom limit, which ends a glide or an easing there so the
-  // view is at rest at once.
+  // Zooms by `factor` around `at`, in client coordinates. The result is false
+  // when the view is at its zoom limit. Then a glide or an easing ends there,
+  // so the view is at rest immediately.
   onZoom: (factor: number, at: Point) => boolean;
-  // The pinch and its easing are over. Not called on cancel.
+  // Gets a call at the end of the pinch and its easing. A cancel does not call
+  // it.
   onEnd?: () => void;
 }
 
@@ -50,7 +54,7 @@ interface GestureEvent extends UIEvent {
   clientY: number;
 }
 
-// A ctrl+wheel pinch's remaining zoom below this lands at once.
+// A remaining zoom of a ctrl+wheel pinch below this applies immediately.
 const EASE_DONE = 1e-4;
 
 interface Sample {
@@ -59,14 +63,16 @@ interface Sample {
 }
 
 export class Pinch {
-  // The gesture's scale as last applied, so each change zooms by the step.
+  // The last applied scale of the gesture, so each change zooms by the step.
   private gestureScale = 1;
-  // Log-zoom so far this pinch; the last two samples give the release speed.
+  // The log-zoom of this pinch until now. The last two samples give the release
+  // speed.
   private log = 0;
   private samples: Sample[] = [];
   private at: Point = { x: 0, y: 0 };
   private glide: MomentumHandle | null = null;
-  // A ctrl+wheel pinch's log-zoom not yet applied, and its easing frame.
+  // The log-zoom of a ctrl+wheel pinch that is not applied yet, and its easing
+  // frame.
   private aim = 0;
   private easing: number | null = null;
   private lastFrame = 0;
@@ -76,7 +82,7 @@ export class Pinch {
     private readonly options: PinchOptions = PINCH_OPTIONS
   ) {}
 
-  // preventDefault keeps WebKit from zooming the page instead.
+  // preventDefault stops a zoom of the page by WebKit.
   readonly onGestureStart = (e: Event) => {
     e.preventDefault();
     this.begin();
@@ -96,7 +102,7 @@ export class Pinch {
     this.release();
   };
 
-  // Takes a ctrl+wheel as a pinch step; false for a plain wheel.
+  // Uses a ctrl+wheel as a pinch step. The result is false for a plain wheel.
   wheel(e: WheelEvent) {
     if (!e.ctrlKey) return false;
     this.glide?.cancel();
@@ -111,7 +117,7 @@ export class Pinch {
     return true;
   }
 
-  // Stops a pinch, its glide or its easing, for a gesture that takes over.
+  // Stops a pinch, its glide or its easing, for a new gesture.
   cancel() {
     this.glide?.cancel();
     this.glide = null;
@@ -120,7 +126,7 @@ export class Pinch {
     this.aim = 0;
   }
 
-  // One frame of a ctrl+wheel pinch closing on its aim.
+  // One frame of a ctrl+wheel pinch as it moves to its target.
   private readonly ease = (now: number) => {
     const dt = Math.max(0, now - this.lastFrame);
     this.lastFrame = now;
@@ -153,7 +159,7 @@ export class Pinch {
     this.handlers.onZoom(Math.exp(dlog), this.at);
   }
 
-  // One axis of momentum pan carries the log-zoom.
+  // One axis of momentum pan moves the log-zoom.
   private release() {
     const [prev, last] = this.samples;
     const dt = prev === undefined || last === undefined ? 0 : last.t - prev.t;

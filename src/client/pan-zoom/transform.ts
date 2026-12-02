@@ -1,11 +1,12 @@
-// Pure geometry for a pan + zoom transform over some content: the tree-view's
-// chart, or a scan in the Scan viewer. No DOM, no Lit. The component holds
-// `{ pan, scale }` state and dispatches to these helpers. In the chart, the
-// SVG maps `chart → SVG-pixel` via its viewBox (so `viewBoxOrigin =
-// extents.min - margin`) and the surrounding .pan div applies
-// `translate(pan) scale(scale)` to that SVG; an image's origin is 0,0.
+// Pure geometry for a pan and zoom transform over content: the chart of the
+// tree view, or a scan in the Scan viewer. This module has no DOM and no Lit.
+// The component keeps the `{ pan, scale }` state and calls these helpers.
 //
-// Therefore: screen = pan + scale * (chart - viewBoxOrigin).
+// In the chart, the viewBox of the SVG maps `chart → SVG-pixel`, so
+// `viewBoxOrigin = extents.min - margin`. The .pan div around it applies
+// `translate(pan) scale(scale)` to that SVG. The origin of an image is 0,0.
+//
+// So: screen = pan + scale * (chart - viewBoxOrigin).
 
 import { holdScale } from './bounds';
 
@@ -50,9 +51,9 @@ export function chartToScreen(
   };
 }
 
-// Given a known scale, return the pan that makes chartPoint land at
-// screenPoint. Used by both the wheel-zoom anchor-preservation and the
-// existing pin-on-re-root behavior.
+// Gives the pan that puts chartPoint at screenPoint, for a known scale. The
+// wheel zoom uses it to keep its anchor. The re-root also uses it to keep a
+// card in place.
 export function pinChartPointAtScreen(
   scale: number,
   chartPoint: Point,
@@ -65,9 +66,9 @@ export function pinChartPointAtScreen(
   };
 }
 
-// Return the Transform that fits `extents` into `viewport`, centered, with
-// `marginPx` breathing room on each side. Scale is capped at `maxScale` so
-// small charts don't get blown up past 1:1.
+// Gives the Transform that fits `extents` into `viewport`, in the centre, with
+// `marginPx` of space on each side. The scale has a limit of `maxScale`, so
+// small charts do not grow past 1:1.
 export function fitTo(
   extents: Extents,
   viewBoxOrigin: Point,
@@ -94,13 +95,15 @@ export function fitTo(
   return { pan, scale };
 }
 
-// Cursor-anchored zoom. Returns a new Transform with scale multiplied by
-// `factor` and pan adjusted so the chart point currently under cursorScreen
-// remains under cursorScreen at the new scale. The scale stops at `bounds`
-// (bounds.ts), and from outside them (as a fit to a huge chart can be) it
-// goes no further out. viewBoxOrigin cancels in the math (the chart point under
-// cursor is the same before and after at the same vbo), so it isn't a
-// parameter here.
+// A zoom with the cursor as anchor. It gives a new Transform with the scale
+// multiplied by `factor`. It adjusts the pan, so the chart point under
+// cursorScreen stays there at the new scale.
+//
+// The scale stops at `bounds` (bounds.ts). From outside them (as after a fit to
+// a very large chart), it goes no further out.
+//
+// viewBoxOrigin cancels out in the math, because the chart point under the
+// cursor is the same before and after. So it is not a parameter here.
 export function zoomAt(
   t: Transform,
   cursorScreen: Point,
@@ -114,10 +117,10 @@ export function zoomAt(
   };
 }
 
-// `t` scaled by `ratio` about `at` on screen, which stays put.
+// Scales `t` by `ratio` about `at` on the screen, which stays in place.
 export function zoomAround(t: Transform, at: Point, ratio: number): Transform {
-  // Substituting (chart - vbo) = (cursor - pan) / scale into the pin formula:
-  // newPan = cursor - (newScale / oldScale) * (cursor - oldPan)
+  // Put (chart - vbo) = (cursor - pan) / scale into the pin formula:
+  //   newPan = cursor - (newScale / oldScale) * (cursor - oldPan)
   return {
     scale: t.scale * ratio,
     pan: {

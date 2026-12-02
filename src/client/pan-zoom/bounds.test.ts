@@ -30,7 +30,7 @@ describe('overshoot', () => {
   });
 
   test('how far larger content has uncovered the screen', () => {
-    // Its left edge 50 px in; its bottom edge 100 px up.
+    // Its left edge is 50 px inside, and its bottom edge is 100 px up.
     expect(overshoot(content(50, -400, 1200, 900), VIEW)).toEqual({
       x: 50,
       y: -100
@@ -39,14 +39,15 @@ describe('overshoot', () => {
 });
 
 describe('overshoot with a reach', () => {
-  // Edges may come in as far as the middle.
+  // The edges can come in as far as the middle.
   const REACHING = {
     ...VIEW,
     reach: { min: { x: 400, y: 300 }, max: { x: 400, y: 300 } }
   };
 
   test('larger content may uncover as much of the screen as it overflows', () => {
-    // 1000 wide overflows the 800 by 200: its left edge may come 200 in.
+    // A width of 1000 is 200 more than 800, so its left edge can come 200
+    // inside.
     expect(overshoot(content(200, 0, 1000, 600), REACHING).x).toBe(0);
     expect(overshoot(content(250, 0, 1000, 600), REACHING).x).toBe(50);
     expect(overshoot(content(-450, 0, 1000, 600), REACHING).x).toBe(-50);
@@ -62,7 +63,7 @@ describe('overshoot with a reach', () => {
   });
 
   test('only at the edges it is given', () => {
-    // Only the bottom edge, 100 px up.
+    // Only the bottom edge moves, 100 px up.
     const foot = {
       ...VIEW,
       reach: { min: { x: 0, y: 0 }, max: { x: 0, y: 100 } }
@@ -82,7 +83,7 @@ describe('coastWithin', () => {
   });
 
   test('slows near a bound and never passes it', () => {
-    // 40 px of room to the right.
+    // There are 40 px of room to the right.
     const near = coastWithin({ x: 30, y: 0 }, content(360, 150), VIEW).x;
     expect(near).toBeGreaterThan(0);
     expect(near).toBeLessThan(30);
@@ -108,7 +109,7 @@ describe('dragWithin', () => {
   });
 
   test('stretches the part of a move past the bounds', () => {
-    // 100 px of room to the right, then 100 px past it.
+    // There are 100 px of room to the right, then a move of 100 px past it.
     const move = dragWithin({ x: 200, y: 0 }, content(300, 150), VIEW);
     expect(move.x).toBeGreaterThan(100);
     expect(move.x).toBeLessThan(200);

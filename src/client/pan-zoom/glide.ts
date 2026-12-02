@@ -1,5 +1,5 @@
-// A pan eased over a fixed time, as the details dock slides: bringing a
-// selected card into view, in step with the dock opening beside it.
+// A pan with easing over a fixed time, as the details dock slides. It moves a
+// selected card into view while the dock opens next to it.
 
 export function easeOutCubic(t: number) {
   return 1 - (1 - t) ** 3;
@@ -14,9 +14,9 @@ export interface GlideHandle {
 }
 
 interface GlideHandlers {
-  // Called per frame with that frame's share of the pan.
+  // Gets a call at each frame with the part of the pan for that frame.
   onTick: (dx: number, dy: number) => void;
-  // Called once the whole pan has been made; not on cancel.
+  // Gets a call after the full pan. A cancel does not call it.
   onEnd: () => void;
 }
 

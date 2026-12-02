@@ -1,16 +1,20 @@
-// A pan let go. It coasts as momentum does, slowing exponentially, and
-// eases out to rest at its bounds (bounds.ts) rather than passing them. Let
-// go already past them, as a drag stretches, it springs back, critically
-// damped so it comes back without wobbling; its speed outward is dropped,
-// so it goes no further past them. Each axis goes its own way: a flick into
-// the top edge stops there and still coasts sideways.
+// A pan after its release. It coasts as momentum does and slows exponentially.
+// It slows to stop at its bounds (bounds.ts) and does not pass them.
+//
+// When the release is already past the bounds, as after a stretched drag, the
+// pan springs back. The spring is critically damped, so it comes back without a
+// wobble. The fling drops the outward speed, so the pan goes no further past
+// the bounds.
+//
+// Each axis moves independently. A flick into the top edge stops there, but
+// still coasts to the side.
 
 import type { MomentumOptions } from './momentum';
 import type { Point } from './transform';
 
 export interface FlingOptions extends MomentumOptions {
-  // The spring's time constant: a bounce from the bound peaks this long
-  // after it starts, and is back within about seven of them.
+  // The time constant of the spring. A bounce from the bound peaks after this
+  // time. It comes back within about seven times this time.
   springMs: number;
 }
 
@@ -19,22 +23,22 @@ export interface FlingHandle {
 }
 
 interface FlingHandlers {
-  // How far the content is past its bounds now (`overshoot`).
+  // The current distance of the content past its bounds (`overshoot`).
   over: () => Point;
-  // Moves by a frame of springing back.
+  // Moves by one frame of the spring back.
   onTick: (dx: number, dy: number) => void;
-  // Moves by a frame of coasting, easing it to rest at the bounds; how far
-  // it moved.
+  // Moves by one frame of the coast, and slows it to stop at the bounds. The
+  // result is the actual move.
   coast: (dx: number, dy: number) => Point;
-  // Called once both axes are at rest; not on cancel.
+  // Gets a call when both axes are at rest. A cancel does not call it.
   onEnd: () => void;
 }
 
-// Closer than this to the bound is at it.
+// A distance to the bound that is less than this counts as at the bound.
 const REST_PX = 0.5;
 
-// A spring back to the bound: from how far past it, at what speed, and how
-// long ago.
+// A spring back to the bound: its start distance past the bound, its speed, and
+// its start time.
 interface Spring {
   from: number;
   v: number;
@@ -48,23 +52,24 @@ class AxisFling {
     return this.spring === null && !this.resting;
   }
 
-  // A coast of `asked` that the bounds let move only `moved`: stopped at
-  // one, it rests there.
+  // A coast of `asked` that the bounds limit to `moved`. When a bound stops it,
+  // it stays at rest there.
   coasted(asked: number, moved: number) {
     if (asked !== 0 && moved === 0) this.resting = true;
   }
 
   private spring: Spring | null = null;
-  // The spring's distance past the bound as last moved to.
+  // The distance of the spring past the bound after the last move.
   private x = 0;
 
   constructor(
-    // The coasting speed, px/ms.
+    // The coast speed, in px/ms.
     private v: number,
     private readonly options: FlingOptions
   ) {}
 
-  // One frame of `dt` ms, starting `over` past the bound; how far it moves.
+  // Runs one frame of `dt` ms from `over` past the bound. The result is the
+  // move.
   step(dt: number, over: number) {
     if (this.resting) return 0;
     if (this.spring === null && Math.abs(over) > REST_PX) {
@@ -94,7 +99,7 @@ class AxisFling {
     const x = (s.from + b * s.t) * decay;
     const v = (s.v - w * b * s.t) * decay;
     const last = this.x;
-    // Thrown back past the bound: inside, it coasts on.
+    // The spring moved it back inside the bound, so it continues as a coast.
     if (Math.sign(x) !== Math.sign(s.from)) {
       this.spring = null;
       this.v = v;
@@ -111,8 +116,8 @@ class AxisFling {
   }
 }
 
-// A frame's moves, `d`: springing back as they are, coasting eased to the
-// bounds. An axis whose coast the bounds stop comes to rest there.
+// The moves `d` of a frame. A spring back moves as it is. A coast slows near
+// the bounds. When the bounds stop the coast of an axis, that axis stops there.
 function move(x: AxisFling, y: AxisFling, d: Point, handlers: FlingHandlers) {
   const coast = { x: x.coasting ? d.x : 0, y: y.coasting ? d.y : 0 };
   if (d.x !== coast.x || d.y !== coast.y) {
@@ -124,8 +129,8 @@ function move(x: AxisFling, y: AxisFling, d: Point, handlers: FlingHandlers) {
   y.coasted(coast.y, moved.y);
 }
 
-// Null where there's nothing to do: let go too slowly to coast, and within
-// bounds.
+// The result is null when there is no motion: the release was too slow for a
+// coast, and the view is within the bounds.
 export function startFling(
   v: Point,
   options: FlingOptions,

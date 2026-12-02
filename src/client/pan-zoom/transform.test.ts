@@ -121,8 +121,8 @@ describe('zoomAt bounds', () => {
   });
 
   test('far below minScale, a zoom further out stays put', () => {
-    // fitTo can produce sub-minScale scales for huge charts. Wheeling out
-    // from there must not snap scale UP to minScale.
+    // fitTo can give a scale below minScale for very large charts. A wheel zoom
+    // out from there must not set the scale up to minScale.
     const t: Transform = { pan: { x: 5, y: 5 }, scale: 0.1 };
     const next = zoomAt(t, { x: 100, y: 100 }, 0.5, BOUNDS);
     expect(next.scale).toBe(0.1);
@@ -172,7 +172,8 @@ describe('fitTo', () => {
     const viewport: Viewport = { width: 800, height: 600 };
     const t = fitTo(extents, vbo, viewport, OPTS);
     const c = projectCorners(extents, vbo, t);
-    // Content corners are inside viewport with at least marginPx breathing room
+    // The corners of the content are inside the viewport, with at least
+    // marginPx of space.
     expect(c.tl.x).toBeGreaterThanOrEqual(OPTS.marginPx - 1e-6);
     expect(c.tl.y).toBeGreaterThanOrEqual(OPTS.marginPx - 1e-6);
     expect(c.br.x).toBeLessThanOrEqual(viewport.width - OPTS.marginPx + 1e-6);

@@ -39,7 +39,8 @@ afterEach(() => {
   g.performance = real.performance;
 });
 
-// Content whose bound sits at `bound` on each axis: past it is over.
+// Content with its bound at `bound` on each axis. A position past it is an
+// overshoot.
 function flingFrom(at: Point, v: Point, bound: Point = { x: 500, y: 500 }) {
   const pos = { ...at };
   let peak = { ...at };
@@ -58,7 +59,7 @@ function flingFrom(at: Point, v: Point, bound: Point = { x: 500, y: 500 }) {
   const handle = startFling(v, OPTIONS, {
     over,
     onTick: moveBy,
-    // Within bounds a coast stops at them.
+    // Within the bounds, a coast stops at them.
     coast: (dx, dy) => {
       const moved = {
         x: pos.x > bound.x ? dx : Math.min(dx, bound.x - pos.x),
@@ -82,7 +83,7 @@ test('nothing to do when let go slowly within bounds', () => {
 
 test('within bounds it coasts as momentum does', () => {
   const { pos, ended } = flingFrom({ x: 0, y: 0 }, { x: 1, y: 0 });
-  // An exponential decay's whole travel is about v · tau.
+  // The full travel of an exponential decay is about v · tau.
   expect(pos.x).toBeGreaterThan(200);
   expect(pos.x).toBeLessThan(300);
   expect(ended()).toBe(true);

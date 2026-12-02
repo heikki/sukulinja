@@ -1,22 +1,26 @@
-// Where a view may go. Content small enough to fit on screen stays wholly
-// on it; content larger covers it, though each edge may come inside it as
-// far as the screen's reach, or as far as the content overflows it, if less,
-// so the bounds loosen as it zooms in from a fit. Its scale stays within its
-// bounds. A drag past the content's bounds stretches like a rubber band and,
-// once let go, springs back (fling.ts); a fling eases out to them instead. A
-// zoom goes wherever it takes the content, but stops dead at the scale
-// bounds, or a wheel eases out to them.
+// The limits of a view.
+//
+// - Content that fits on the screen stays fully on it.
+// - Larger content covers the screen. Each edge can come inside the screen by
+//   the reach of the screen, or by the overflow of the content when that is
+//   less. So the bounds become looser as the view zooms in from a fit.
+// - The scale stays within its bounds.
+// - A drag past the bounds of the content stretches like a rubber band. After
+//   the release, the view springs back (fling.ts). A fling slows to stop at the
+//   bounds.
+// - A zoom moves the content to any place, but stops sharply at the scale
+//   bounds. A wheel zoom slows to stop at them.
 
 import type { Extents, Point, ScaleBounds, Viewport } from './transform';
 
-// How far inside the screen content's edges may come, those at its least
-// (left, top) and its most (right, bottom).
+// The distance that the edges of the content can come inside the screen. `min`
+// is for the left and top edges, and `max` is for the right and bottom edges.
 export interface Reach {
   min: Point;
   max: Point;
 }
 
-// A screen content is kept within; with no reach, larger content fills it.
+// The screen that holds the content. With no reach, larger content fills it.
 export interface Screen extends Viewport {
   reach?: Reach;
 }
@@ -41,26 +45,25 @@ function axes(screen: Screen) {
   };
 }
 
-// How much of a drag past the bounds the view follows at first; it gives
-// less the further out it is.
+// The part of a drag past the bounds that the view follows at first. The part
+// becomes smaller as the view goes further out.
 const STRETCH = 0.55;
 
-// A drag's `raw` overshoot as shown, at most `give`.
+// The shown overshoot for a `raw` overshoot of a drag. It is at most `give`.
 function stretch(raw: number, give: number) {
   const shown = give * (1 - 1 / ((STRETCH * Math.abs(raw)) / give + 1));
   return Math.sign(raw) * shown;
 }
 
-// `stretch` undone.
+// The reverse of `stretch`.
 function unstretch(shown: number, give: number) {
   const raw = (give / STRETCH) * (1 / (1 - Math.abs(shown) / give) - 1);
   return Math.sign(shown) * raw;
 }
 
-// The overshoot shown after a drag that, followed exactly, would take it
-// from `over` (as shown) to `raw`: further out it stretches, back in it
-// follows. Already as far out as `give` (as a zoom can leave it), it goes
-// no further.
+// The shown overshoot after a drag from `over` (as shown) to `raw` (as followed
+// exactly). Further out, the view stretches. Back in, it follows the drag. When
+// the overshoot is already at `give` (as after a zoom), it goes no further.
 function stretched(over: number, raw: number, give: number) {
   const from = Math.sign(raw) === Math.sign(over) ? over : 0;
   if (Math.abs(raw) <= Math.abs(from)) return raw;
@@ -68,9 +71,10 @@ function stretched(over: number, raw: number, give: number) {
   return stretch(unstretch(from, give) + raw - from, give);
 }
 
-// Along one axis: where content from `min` to `max` may start. Fitting,
-// anywhere that keeps it on screen; larger, anywhere that keeps the screen
-// covered but for the reach its overflow allows at either edge.
+// The possible start positions on one axis for content from `min` to `max`.
+// Content that fits can start at any position that keeps it on the screen.
+// Larger content can start at any position that keeps the screen covered, less
+// the reach that its overflow allows at each edge.
 function axisRange(min: number, max: number, axis: Axis) {
   const spare = axis.size - (max - min);
   const over = Math.max(0, -spare);
@@ -80,14 +84,14 @@ function axisRange(min: number, max: number, axis: Axis) {
   };
 }
 
-// Along one axis: how far the content is past its bounds.
+// The distance of the content past its bounds on one axis.
 function axisOvershoot(min: number, max: number, axis: Axis) {
   const { lo, hi } = axisRange(min, max, axis);
   return min - Math.min(hi, Math.max(lo, min));
 }
 
-// How far `content`, on screen, is past its bounds in `view`: positive where
-// it has gone right or down of them.
+// The distance of `content` on the screen past its bounds in `view`. The value
+// is positive when the content went right or down of them.
 export function overshoot(content: Extents, view: Screen): Point {
   const { x, y } = axes(view);
   return {
@@ -96,8 +100,9 @@ export function overshoot(content: Extents, view: Screen): Point {
   };
 }
 
-// How far content follows a drag of `delta`: all of it within its bounds,
-// stretched past them, giving at most the screen's size.
+// The move of the content for a drag of `delta`. Within its bounds, the content
+// follows all of the drag. Past them, it stretches, by at most the size of the
+// screen.
 export function dragWithin(
   delta: Point,
   content: Extents,
@@ -115,9 +120,10 @@ export function dragWithin(
   };
 }
 
-// The scale a zoom from `scale` toward `target` comes to: all of it within
-// `bounds`, none of it past them. From past them already (as a fit to a huge
-// chart can be), back in it follows and further out it stays put.
+// The result scale of a zoom from `scale` toward `target`. Within `bounds`, the
+// zoom goes all the way. Past them, it does not go. When the scale is already
+// past the bounds (as after a fit to a very large chart), a zoom back in
+// follows, and a zoom further out does not move.
 export function holdScale(scale: number, target: number, bounds: ScaleBounds) {
   const { minScale, maxScale } = bounds;
   if (target > maxScale) return Math.max(maxScale, Math.min(scale, target));
@@ -129,28 +135,30 @@ export function withinScale(scale: number, bounds: ScaleBounds) {
   return Math.min(bounds.maxScale, Math.max(bounds.minScale, scale));
 }
 
-// Closer than this to its bound, an easing arrives there.
+// When an easing is closer than this to its bound, it stops at the bound.
 const ARRIVED = { log: 1e-3, px: 0.5 };
-// How far from its bound an easing begins: within a quarter more zoom of
-// its limit, and within an eighth of the view of an edge.
+// The distance from its bound where an easing starts. For a zoom, it is a
+// quarter of zoom from the limit. For a pan, it is an eighth of the view from
+// an edge.
 const EASE_LOG = Math.log(1.25);
 const EASE_SHARE = 1 / 8;
 
-// How far inside a bound something `room` inside it is after a move of
-// `step` toward it (negative: away). Within `ease` of the bound it closes
-// only a share of what's left, so it slows to rest at the bound instead of
-// crossing it. Already past, it goes no further, only back.
+// The new distance inside a bound, after a move of `step` toward it from `room`
+// inside it. A negative `step` moves away. Within `ease` of the bound, the move
+// closes only a part of the remaining distance. So it slows to stop at the
+// bound and does not cross it. When it is already past the bound, it can only
+// go back.
 function easeToward(room: number, step: number, ease: number) {
   if (room <= 0) return step > 0 ? room : room - step;
-  // Distances within `ease` stretched out, so a constant step closes less
-  // and less of them.
+  // This stretches the distances within `ease`. So a constant step closes less
+  // of them each time.
   const out = room >= ease ? room : ease + ease * Math.log(room / ease);
   const moved = out - step;
   return moved >= ease ? moved : ease * Math.exp((moved - ease) / ease);
 }
 
-// The scale a wheel zoom by `factor` from `scale` comes to, easing out to
-// a limit of `bounds` rather than past it.
+// The result scale of a wheel zoom by `factor` from `scale`. It slows to stop
+// at a limit of `bounds`, and does not go past it.
 export function easeScale(scale: number, factor: number, bounds: ScaleBounds) {
   const max = Math.log(bounds.maxScale);
   const min = Math.log(bounds.minScale);
@@ -164,8 +172,8 @@ export function easeScale(scale: number, factor: number, bounds: ScaleBounds) {
   return room < ARRIVED.log ? bounds.minScale : Math.exp(min + room);
 }
 
-// Along one axis: how far content follows a coast of `delta`, easing out to
-// its bound in the last eighth of the view rather than passing it.
+// The move of the content on one axis for a coast of `delta`. In the last
+// eighth of the view, it slows to stop at its bound, and does not pass it.
 function axisCoast(min: number, max: number, axis: Axis, delta: number) {
   if (delta === 0) return 0;
   const { lo, hi } = axisRange(min, max, axis);
@@ -176,8 +184,8 @@ function axisCoast(min: number, max: number, axis: Axis, delta: number) {
   return Math.sign(delta) * (room - left);
 }
 
-// How far content on screen follows a coast of `delta`: all of it well
-// within its bounds, slowing to rest at them.
+// The move of the content on the screen for a coast of `delta`. Well within its
+// bounds, it follows all of the coast. Near them, it slows to stop at them.
 export function coastWithin(
   delta: Point,
   content: Extents,

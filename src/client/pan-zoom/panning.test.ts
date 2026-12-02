@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { Panning } from './panning';
 import type { Point, Transform } from './transform';
 
-// Bun has no DOM: frames and timers run when the test says.
+// Bun has no DOM, so the test runs the frames and timers.
 let frames: FrameRequestCallback[] = [];
 let timers: Array<() => void> = [];
 let now = 0;
@@ -51,8 +51,8 @@ afterEach(() => {
 const BOUNDS = { minScale: 0.5, maxScale: 2 };
 const SCREEN = { width: 800, height: 600 };
 
-// Content the screen's size at scale 1, its top left at `pan`: larger it
-// must fill the screen, smaller stay wholly on it.
+// Content with the size of the screen at scale 1, with its top left at `pan`.
+// Larger, it must fill the screen. Smaller, it must stay fully on the screen.
 function setup(pan: Point, scale = 1) {
   let view: Transform = { pan: { ...pan }, scale };
   let rests = 0;
@@ -89,7 +89,7 @@ function contentAt(t: Transform) {
   };
 }
 
-// The pan centring content at `scale`.
+// The pan that centres the content at `scale`.
 function centred(scale: number): Point {
   return {
     x: (SCREEN.width * (1 - scale)) / 2,
@@ -97,7 +97,7 @@ function centred(scale: number): Point {
   };
 }
 
-// Wheel steps `gap` ms apart, frames running between them.
+// Wheel steps with `gap` ms between them, and frames between the steps.
 function scroll(panning: Panning, factors: number[], gap: number, at = MID) {
   for (const factor of factors) {
     panning.wheel(factor, at);
@@ -112,9 +112,10 @@ function scroll(panning: Panning, factors: number[], gap: number, at = MID) {
 const MID = { x: 400, y: 300 };
 
 test('a pinch turns about the pointer, however far that carries the content', () => {
-  // 1200 × 900, its right and bottom edges on the screen's.
+  // The content is 1200 × 900. Its right and bottom edges are on the edges of
+  // the screen.
   const { view, panning } = setup({ x: -400, y: -300 }, 1.5);
-  // Out around the top left, uncovering the screen's right.
+  // A zoom out around the top left shows the right side of the screen.
   panning.zoomBy(0.8, { x: 0, y: 0 });
   expect(contentAt(view()).max.x).toBeCloseTo(640, 6);
 });
@@ -134,12 +135,12 @@ test('a zoom ending rests where it is, out of bounds or not', () => {
 });
 
 test('a drag let go with the content left past the bounds springs it back', () => {
-  // As a zoom can leave it: 100 px off the screen's right.
+  // The content is 100 px from the right of the screen, as after a zoom.
   const { view, panning } = setup({ x: 100, y: 0 });
   panning.start({ x: 0, y: 0 });
   now += 100;
   panning.move({ x: -10, y: 0 });
-  // Back in, it follows the pointer.
+  // A zoom back in follows the pointer.
   expect(view().pan.x).toBe(90);
   now += 100;
   panning.move({ x: -10, y: 0 });
@@ -149,7 +150,7 @@ test('a drag let go with the content left past the bounds springs it back', () =
 });
 
 test('a drag past an edge stretches, and let go springs back', () => {
-  // 1200 wide, 200 px of it off each side.
+  // The content is 1200 wide, with 200 px of it outside each side.
   const { view, panning } = setup(centred(1.5), 1.5);
   panning.start({ x: 0, y: 0 });
   now += 100;
@@ -197,13 +198,13 @@ test('a wheel zoom eases out to maxScale, never past it', () => {
 
 test("a trackpad's momentum slows to rest at the limit", () => {
   const { view, panning } = setup(centred(1.7), 1.7);
-  // Smaller and smaller steps, unevenly so.
+  // The steps become smaller, but not evenly.
   const steps = [1.06, 1.05, 1.055, 1.03, 1.035, 1.015, 1.018, 1.006, 1.007];
   for (const factor of steps) {
     const before = view().scale;
     scroll(panning, [factor], 16);
     expect(view().scale).toBeLessThanOrEqual(BOUNDS.maxScale);
-    // Each step gains less of its zoom as the limit nears.
+    // Each step gets less of its zoom as the limit comes nearer.
     expect(view().scale / before).toBeLessThanOrEqual(factor);
   }
   runTimers();
@@ -211,11 +212,11 @@ test("a trackpad's momentum slows to rest at the limit", () => {
 });
 
 test('a wheel zoom past the bounds goes on, and stays once it stops', () => {
-  // Its right and bottom edges on the screen's: zooming out around the top
-  // left uncovers them.
+  // Its right and bottom edges are on the edges of the screen. A zoom out
+  // around the top left shows the space past them.
   const { view, panning, rests } = setup({ x: -400, y: -300 }, 1.5);
   scroll(panning, [0.95, 0.95, 0.95], 16, { x: 0, y: 0 });
-  // Nothing holds it back meanwhile: it turns about the pointer alone.
+  // Nothing stops it during the zoom. It turns only about the pointer.
   expect(contentAt(view()).max.x).toBeCloseTo(800 * 0.95 ** 3, 6);
   expect(rests()).toBe(0);
   runTimers();
@@ -248,19 +249,19 @@ test('a wheel zoom turns about the pointer', () => {
 });
 
 test('a scroll reaching a limit rests at once, its momentum spent', () => {
-  // Its right and bottom edges on the screen's.
+  // Its right and bottom edges are on the edges of the screen.
   const { view, panning, rests } = setup({ x: -400, y: -300 }, 1.5);
-  // Out around the top left, past the edges, down to minScale.
+  // A zoom out around the top left goes past the edges, down to minScale.
   for (let i = 0; i < 60 && view().scale > BOUNDS.minScale; i++) {
     panning.wheel(0.9, { x: 0, y: 0 });
   }
   expect(view().scale).toBe(BOUNDS.minScale);
-  // The next step has nothing to zoom: it rests without waiting for the
-  // wheel to stop.
+  // The next step has nothing to zoom. The view stops without a wait for the
+  // end of the wheel.
   panning.wheel(0.95, { x: 0, y: 0 });
   expect(timers).toHaveLength(0);
   expect(rests()).toBe(1);
-  // Momentum running on changes nothing.
+  // Continued momentum changes nothing.
   const at = view();
   for (const factor of [0.97, 0.98, 0.99]) {
     panning.wheel(factor, { x: 0, y: 0 });
@@ -270,8 +271,8 @@ test('a scroll reaching a limit rests at once, its momentum spent', () => {
   expect(rests()).toBe(1);
 });
 
-// A screen whose size the test changes, and its fit of content the screen's
-// starting size at scale 1.
+// A screen that the test resizes, and its fit of content with the start size of
+// the screen at scale 1.
 function resizable(pan: Point, scale: number) {
   let screen = { ...SCREEN };
   let view: Transform = { pan, scale };
@@ -302,7 +303,7 @@ function resizable(pan: Point, scale: number) {
       zoomSettleMs: 200
     }
   );
-  // As a ResizeObserver reports the screen's first size.
+  // As a ResizeObserver gives the first size of the screen.
   panning.keepWithin();
   return {
     view: () => view,
@@ -316,10 +317,11 @@ function resizable(pan: Point, scale: number) {
 }
 
 test('a screen growing past content zoomed in brings it back within bounds', () => {
-  // 1200 × 900 on 800 × 600, its right and bottom edges on the screen's.
+  // The content is 1200 × 900 on 800 × 600. Its right and bottom edges are on
+  // the edges of the screen.
   const { view, resize } = resizable({ x: -400, y: -300 }, 1.5);
   expect(resize(1000, 600)).toBe(true);
-  // It still fills the wider screen.
+  // The content still fills the wider screen.
   expect(contentAt(view()).max.x).toBeCloseTo(1000, 6);
   expect(contentAt(view()).min.x).toBeLessThanOrEqual(1e-6);
 });
