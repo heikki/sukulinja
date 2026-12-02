@@ -76,18 +76,23 @@ interface Shown {
   citations: Readable<VolumeCitation[] | null | 'failed'>;
 }
 
-// The search of the Scan viewer with the vision model (ADR-0029). The Volume
-// search does its page survey first (ADR-0032).
+// This object runs Vision Match in the Scan viewer (ADR-0029).
 export interface VisionSearch {
+  // It holds the estimates on the shown Image.
   estimates: Readable<VolumeCitation[]>;
-  // One for each record, by Image.
+  // It holds the estimates in the shown Volume by Image, one for each record.
   estimatesInVolume: Readable<Array<{ image: number; rows: VolumeCitation[] }>>;
   // It stays for its Image or Volume while that shows, until a forget.
   batch: Readable<VisionBatch | null>;
+  // It searches for the estimates on the shown Image.
   findAll: (model: ClaudeModel) => Promise<void>;
+  // It surveys the pages first, and then it searches for the estimates in the
+  // shown Volume (ADR-0032).
   findAllInVolume: (model: ClaudeModel) => Promise<void>;
+  // It only surveys the pages of the shown Volume. It makes no Match.
   surveyPages: (model: ClaudeModel) => Promise<void>;
-  // It removes every Match of the last search.
+  // It removes every Match of the kept search. After a survey, it removes
+  // nothing.
   undo: () => Promise<void>;
   forget: () => void;
 }

@@ -149,7 +149,7 @@ export interface Viewer {
   filming: ViewerFilming;
 }
 
-// A new scan of the shown Volume by Astia.
+// This object handles a Re-scan of the shown Volume.
 export interface ViewerFilming {
   // The viewer asks about it when the Volume shows. It asks again when an Image
   // of it fails, if the first question got no answer.
