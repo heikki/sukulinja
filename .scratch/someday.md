@@ -18,10 +18,6 @@ Heikki, 2026-12-02: read the MyHeritage export again into a new dataset, then br
 
 From the photos spec (2026-11-11): give a Photo a title or a date. Heikki, 2026-12-02: a title or a description alone may be enough, and it should not wait on tagging.
 
-## Add a Photo from a person's panel
-
-From the photos spec (2026-11-11): add a picture from the person panel's _Photos_ section, linked to that person.
-
 ## Download every Volume of a Book at once
 
 Left out of offline download (2026-11-09): download a whole parish or Book at once. The Settings list could take "Download every Volume of this Book".
