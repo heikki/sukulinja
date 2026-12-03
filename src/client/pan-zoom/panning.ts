@@ -8,12 +8,13 @@ import {
   dragWithin,
   easeScale,
   overshoot,
-  withinScale
+  withinScale,
+  zoomAt
 } from './bounds';
 import type { Screen } from './bounds';
 import { startFling } from './fling';
 import type { FlingHandle, FlingOptions } from './fling';
-import { zoomAround, zoomAt } from './transform';
+import { zoomAround } from './transform';
 import type { Extents, Point, ScaleBounds, Transform } from './transform';
 
 interface PanningHost {

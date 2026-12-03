@@ -11,7 +11,14 @@
 // - A zoom moves the content to any place, but stops sharply at the scale
 //   bounds. A wheel zoom slows to stop at them.
 
-import type { Extents, Point, ScaleBounds, Viewport } from './transform';
+import { zoomAround } from './transform';
+import type {
+  Extents,
+  Point,
+  ScaleBounds,
+  Transform,
+  Viewport
+} from './transform';
 
 // The distance that the edges of the content can come inside the screen. `min`
 // is for the left and top edges, and `max` is for the right and bottom edges.
@@ -121,6 +128,28 @@ export function holdScale(scale: number, target: number, bounds: ScaleBounds) {
   if (target > maxScale) return Math.max(maxScale, Math.min(scale, target));
   if (target < minScale) return Math.min(minScale, Math.max(scale, target));
   return target;
+}
+
+// A zoom with the cursor as anchor. It gives a new Transform with the scale
+// multiplied by `factor`. It adjusts the pan, so the chart point under
+// cursorScreen stays there at the new scale.
+//
+// The scale stops at `bounds` (holdScale). From outside them (as after a fit to
+// a very large chart), it goes no further out.
+//
+// viewBoxOrigin cancels out in the math, because the chart point under the
+// cursor is the same before and after. So it is not a parameter here.
+export function zoomAt(
+  t: Transform,
+  cursorScreen: Point,
+  factor: number,
+  bounds: ScaleBounds
+): Transform {
+  const newScale = holdScale(t.scale, t.scale * factor, bounds);
+  return {
+    ...zoomAround(t, cursorScreen, newScale / t.scale),
+    scale: newScale
+  };
 }
 
 export function withinScale(scale: number, bounds: ScaleBounds) {

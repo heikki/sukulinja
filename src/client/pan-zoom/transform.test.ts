@@ -1,11 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import {
-  chartToScreen,
-  fitTo,
-  pinChartPointAtScreen,
-  zoomAt
-} from './transform';
+import { zoomAt } from './bounds';
+import { chartToScreen, fitTo, pinChartPointAtScreen } from './transform';
 import type {
   Extents,
   FitOptions,

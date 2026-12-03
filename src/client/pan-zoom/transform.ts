@@ -8,8 +8,6 @@
 //
 // So: screen = pan + scale * (chart - viewBoxOrigin).
 
-import { holdScale } from './bounds';
-
 export interface Point {
   x: number;
   y: number;
@@ -92,28 +90,6 @@ export function fitTo(
     viewBoxOrigin
   );
   return { pan, scale };
-}
-
-// A zoom with the cursor as anchor. It gives a new Transform with the scale
-// multiplied by `factor`. It adjusts the pan, so the chart point under
-// cursorScreen stays there at the new scale.
-//
-// The scale stops at `bounds` (bounds.ts). From outside them (as after a fit to
-// a very large chart), it goes no further out.
-//
-// viewBoxOrigin cancels out in the math, because the chart point under the
-// cursor is the same before and after. So it is not a parameter here.
-export function zoomAt(
-  t: Transform,
-  cursorScreen: Point,
-  factor: number,
-  bounds: ScaleBounds
-): Transform {
-  const newScale = holdScale(t.scale, t.scale * factor, bounds);
-  return {
-    ...zoomAround(t, cursorScreen, newScale / t.scale),
-    scale: newScale
-  };
 }
 
 export function zoomAround(t: Transform, at: Point, ratio: number): Transform {
