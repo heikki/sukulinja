@@ -10,11 +10,7 @@ import type {
 
 import { groupSources } from './sources';
 import type { SourceGroup } from './sources';
-
-// A signal as its readers see it. Only the verbs of the store change it.
-export interface Readable<T> {
-  get: () => T;
-}
+import type { Readable } from './store';
 
 // All show together after all of them come.
 export interface Selected {

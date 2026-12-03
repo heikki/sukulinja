@@ -11,7 +11,8 @@ import type { Point } from '@/client/pan-zoom';
 import type { PhotoRow, VolumeCitation } from '@/common/types';
 
 import type { PhotosFrom, PhotoViewer } from './photo-viewer';
-import type { Readable, Selected } from './selected';
+import type { Selected } from './selected';
+import type { Readable } from './store';
 import type { Tree } from './tree';
 import type { Viewer } from './viewer';
 

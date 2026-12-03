@@ -11,7 +11,7 @@ import type {
   Spend
 } from '@/common/types';
 
-import type { Readable } from './selected';
+import type { Readable } from './store';
 
 export interface Exchange {
   question: string;

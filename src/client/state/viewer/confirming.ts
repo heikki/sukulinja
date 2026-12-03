@@ -3,7 +3,7 @@ import { signal } from '@lit-labs/signals';
 import { ApiError } from '@/client/dataset-api';
 import type { VolumeCitation } from '@/common/types';
 
-import type { Readable } from '../selected';
+import type { Readable } from '../store';
 import type { LinkOpen } from './source-open';
 
 export type Confirming = 'saving' | { refused: string };

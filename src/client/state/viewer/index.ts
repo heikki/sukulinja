@@ -3,9 +3,10 @@ import { computed, signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/dataset-api';
 import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/common/types';
 
-import { Latest } from '../latest';
-import type { Readable, Selected } from '../selected';
+import type { Selected } from '../selected';
 import type { Source } from '../sources';
+import { Latest } from '../store';
+import type { Readable } from '../store';
 import { confirmingSource } from './confirming';
 import type { Confirming } from './confirming';
 import { entryBox } from './entry-box';

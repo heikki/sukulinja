@@ -11,7 +11,7 @@ import type {
   VolumesView
 } from '@/common/types';
 
-import type { Readable } from './selected';
+import type { Readable } from './store';
 import type { PageWork } from './viewer/page-work';
 
 // The interval of new requests for the Volumes while one downloads. The first

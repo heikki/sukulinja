@@ -5,7 +5,8 @@ import type { DatasetApi } from '@/client/dataset-api';
 import type { Box, PhotoRow } from '@/common/types';
 
 import type { Photos } from './photos';
-import type { Readable, Selected } from './selected';
+import type { Selected } from './selected';
+import type { Readable } from './store';
 
 // `moving` is true for an edit of their Tag, not a new Tag.
 export interface PendingTag {

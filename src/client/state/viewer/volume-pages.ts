@@ -4,8 +4,8 @@ import type { DatasetApi } from '@/client/dataset-api';
 import { isLocked, pageCounts } from '@/common/page-numbering';
 import type { ImagePages, PageNumbering, VolumePages } from '@/common/types';
 
-import { Latest } from '../latest';
-import type { Readable } from '../selected';
+import { Latest } from '../store';
+import type { Readable } from '../store';
 
 // The pages that the Page pins of the shown Volume put on its Images
 // (ADR-0032), so the Scan viewer can show the pages of the shown Image. It also

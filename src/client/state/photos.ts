@@ -4,8 +4,8 @@ import { ApiError } from '@/client/dataset-api';
 import type { DatasetApi } from '@/client/dataset-api';
 import type { PhotoRow } from '@/common/types';
 
-import { Latest } from './latest';
-import type { Readable } from './selected';
+import { Latest } from './store';
+import type { Readable } from './store';
 
 interface Adding {
   done: number;

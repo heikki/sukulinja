@@ -15,7 +15,8 @@ import type {
   VolumeCitation
 } from '@/common/types';
 
-import type { Readable, Selected } from '../selected';
+import type { Selected } from '../selected';
+import type { Readable } from '../store';
 import type { FamilyIndices } from '../tree';
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
 import type { TypedFields } from './entry-lines';
