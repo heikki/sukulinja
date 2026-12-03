@@ -10,7 +10,7 @@ export const appStyles = css`
     min-height: 100vh;
   }
   /* There is no bar. Settings floats in the top-right corner, as on the
-     chart (tree-view styles). The title of the window names the app. */
+     chart (dataset-screen styles). The title of the window names the app. */
   sl-settings {
     position: absolute;
     top: 0.75rem;

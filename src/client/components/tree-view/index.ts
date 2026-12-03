@@ -165,7 +165,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       screen instanceof ShadowRoot &&
       screen.host instanceof ReactiveElement
     ) {
-      await screen.host.updateComplete;
+      // A failed update of the screen must not stop the updates of the chart.
+      await screen.host.updateComplete.catch(() => undefined);
     }
     await super.scheduleUpdate();
   }
@@ -302,8 +303,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       this.viewport.panReady &&
       !this.viewport.hasPendingViewport
     ) {
-      // Silent. The Generations handler writes the URL itself after the change
-      // applies.
+      // Silent. updated() writes the URL after the pin applies.
       this.viewport.beginReroot(this.viewport.chartToScreen({ x: 0, y: 0 }), {
         silent: true
       });
@@ -325,13 +325,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   override updated(changed: PropertyValues<this>) {
-    // After a change of Generations, the URL gets the pan. The write waits for
-    // the silent pin of the change, which can start one more render.
-    if (changed.get('gen') !== undefined) {
-      void this.updateComplete.then(() => {
-        this.writeUrl();
-      });
-    }
+    const genChanged = changed.get('gen') !== undefined;
     if (this.state.chart.loading.get() || this.rootId === null) return;
     this.viewerMemory.chartDrawn(this.state);
     this.viewport.attachCanvas(this.queryCanvas());
@@ -344,6 +338,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     // no recorded move.
     const deferred = this.viewport.hasPendingViewport;
     this.viewport.applyPendingViewport();
+    // After a change of Generations, the URL gets the pan that the pin set.
+    if (genChanged) this.writeUrl();
     if (!deferred) this.transition.settle();
   }
 

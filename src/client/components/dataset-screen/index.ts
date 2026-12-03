@@ -49,10 +49,17 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
     return this.state.tree.people.get().persons;
   }
 
-  // The chart shows a Root. Until then, there is no person for the dock.
+  // The chart shows a Root. Until then, there is no person for the dock. The
+  // chart draws nothing for a Root that is not in the Tree (buildChart).
   private chartShown() {
     const { loading, error, root } = this.state.chart;
-    return error.get() === null && !loading.get() && root.get() !== null;
+    const id = root.get();
+    return (
+      error.get() === null &&
+      !loading.get() &&
+      id !== null &&
+      this.persons.has(id)
+    );
   }
 
   // Search, the lists (Volumes, Photos, Reminders, Changes) and Settings. They
