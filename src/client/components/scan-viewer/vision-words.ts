@@ -1,5 +1,5 @@
-import { matchAt } from '@/client/state/vision-batch';
-import type { Surveyed, Took } from '@/client/state/vision-batch';
+import { matchAt } from '@/client/state/viewer/vision-batch';
+import type { Surveyed, Took } from '@/client/state/viewer/vision-batch';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
 import type { VisionTry } from '@/common/types';
 

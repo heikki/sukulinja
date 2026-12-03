@@ -20,7 +20,7 @@ import type { Offer, Ticked } from '@/common/entry-offers';
 import type { EntryLines } from '@/common/operations';
 import type { Box, RecordView } from '@/common/types';
 
-import { Latest } from './latest';
+import { Latest } from '../latest';
 
 // Dates are in the form of the app ("3.3.1761"), and '' means none.
 export type TypedFields = Record<keyof EntryFields, string>;

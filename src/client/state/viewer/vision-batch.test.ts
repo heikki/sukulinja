@@ -9,7 +9,7 @@ import type {
   VisionTry
 } from '@/common/types';
 
-import { openAppState } from '.';
+import { openAppState } from '../';
 import { missedOf } from './vision-batch';
 
 const ESTIMATE: Link = {

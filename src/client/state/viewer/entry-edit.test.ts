@@ -16,7 +16,7 @@ import {
   VOLUMES
 } from '@/server/citations/testing';
 
-import { openAppState } from './';
+import { openAppState } from '../';
 
 // The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';

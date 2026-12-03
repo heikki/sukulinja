@@ -1,4 +1,4 @@
-import type { Selected } from './selected';
+import type { Selected } from '../selected';
 import { viewerOpening } from './source-open';
 import type { LinkOpen } from './source-open';
 

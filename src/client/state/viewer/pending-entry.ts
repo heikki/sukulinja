@@ -11,12 +11,12 @@ import type { Offer } from '@/common/entry-offers';
 import type { Newcomer } from '@/common/operations';
 import type { Box, PersonName, VolumeCitation } from '@/common/types';
 
+import type { Readable, Selected } from '../selected';
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import { withEvent } from './entry-people';
 import type { FamilyIndices } from './entry-people';
 import type { PendingChange } from './pending-change';
-import type { Readable, Selected } from './selected';
 
 // An unsaved Entry (ADR-0026), new or a changed Entry of the source. It has:
 //

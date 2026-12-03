@@ -1,4 +1,4 @@
-import type { FamilyIndices } from '@/client/state/entry-people';
+import type { FamilyIndices } from '@/client/state/viewer/entry-people';
 import { gedcomDate } from '@/common/dates';
 import type { FamilyRow, PersonRow } from '@/common/types';
 

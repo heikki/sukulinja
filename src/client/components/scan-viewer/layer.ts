@@ -10,7 +10,7 @@ import { ApiError } from '@/client/dataset-api';
 import type { Point, Transform } from '@/client/pan-zoom';
 import { appState } from '@/client/state';
 import type { AppState, LinkOpen } from '@/client/state';
-import { withChild } from '@/client/state/entry-people';
+import { withChild } from '@/client/state/viewer/entry-people';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
 import type { Box, PersonName } from '@/common/types';
 

@@ -5,8 +5,8 @@ import { customElement } from 'lit/decorators.js';
 
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
-import { missedOf } from '@/client/state/vision-batch';
-import type { VisionBatch } from '@/client/state/vision-batch';
+import { missedOf } from '@/client/state/viewer/vision-batch';
+import type { VisionBatch } from '@/client/state/viewer/vision-batch';
 import type { VisionTry } from '@/common/types';
 
 type Done = Exclude<VisionBatch, { searching: unknown }>;

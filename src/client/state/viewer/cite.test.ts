@@ -11,7 +11,7 @@ import { NO_FIELDS } from '@/common/entry-events';
 import type { CitationRow, Link } from '@/common/types';
 import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
 
-import { openAppState } from './';
+import { openAppState } from '../';
 
 // The first Juva rippikirja, under an id in the Astia form.
 const VOLUME = '201';

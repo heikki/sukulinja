@@ -5,7 +5,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { appState } from '@/client/state';
 import type { AppState, ImageOpen, LinkOpen } from '@/client/state';
-import { foundKeys } from '@/client/state/vision-batch';
+import { foundKeys } from '@/client/state/viewer/vision-batch';
 import { ViewerMemory } from '@/client/viewer-memory';
 
 import { PictureStage } from '../box-stage/stage';

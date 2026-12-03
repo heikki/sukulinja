@@ -12,7 +12,7 @@ import type {
   VolumeLocating
 } from '@/common/types';
 
-import type { Readable } from './selected';
+import type { Readable } from '../selected';
 
 interface ImageAt {
   volumeId: string;

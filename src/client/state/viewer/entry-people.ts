@@ -9,7 +9,7 @@ import type { EntryEvent } from '@/common/entry-events';
 import type { TreeOf } from '@/common/entry-tree';
 import { otherSpouseOf } from '@/common/families';
 
-import type { People } from './tree';
+import type { People } from '../tree';
 
 export type FamilyIndices = Pick<
   People,

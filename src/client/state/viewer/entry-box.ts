@@ -3,7 +3,7 @@ import { computed } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/dataset-api';
 import type { CitationRow, VolumeCitation } from '@/common/types';
 
-import type { Readable, Selected } from './selected';
+import type { Readable, Selected } from '../selected';
 import type { LinkOpen } from './source-open';
 
 // The kind of the own Box of the source. The kind sets the menu items and the

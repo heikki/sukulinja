@@ -17,7 +17,7 @@ import {
   VOLUMES
 } from '@/server/citations/testing';
 
-import { NO_TYPED, openAppState } from './';
+import { NO_TYPED, openAppState } from '../';
 import { recordTyped } from './entry-lines';
 
 // The Juva baptisms, under an id in the Astia form.

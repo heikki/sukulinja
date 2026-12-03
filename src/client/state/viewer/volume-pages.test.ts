@@ -4,9 +4,9 @@ import { memoryDatasetApi } from '@/client/dataset-api/memory';
 import { servedDataset } from '@/client/dataset-api/served';
 import { juvaAstia, VOLUMES } from '@/server/citations/testing';
 
-import { openAppState } from '.';
-import { openSelected } from './selected';
-import { openViewer } from './viewer';
+import { openAppState } from '../';
+import { openSelected } from '../selected';
+import { openViewer } from './';
 import { surePages } from './volume-pages';
 
 test("tells the pages the Volume's Page pins put on the Image shown", async () => {

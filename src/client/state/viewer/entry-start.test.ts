@@ -3,7 +3,7 @@
 
 import { expect, test } from 'bun:test';
 
-import { recordTyped } from '@/client/state/entry-lines';
+import { recordTyped } from '@/client/state/viewer/entry-lines';
 import { plainRecord } from '@/common/record-text';
 import type {
   CitationRow,

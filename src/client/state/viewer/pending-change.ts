@@ -4,6 +4,7 @@ import type { DatasetApi, InEntry } from '@/client/dataset-api';
 import type { EntryEvent } from '@/common/entry-events';
 import type { Box, CitationRow, VolumeCitation } from '@/common/types';
 
+import type { Readable, Selected } from '../selected';
 import { NO_TYPED } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import type { FamilyIndices } from './entry-people';
@@ -12,7 +13,6 @@ import type { StartAt } from './entry-start';
 import { pendingEntry } from './pending-entry';
 import type { EntryEdit, EntryForm, PendingCite } from './pending-entry';
 import { placedIn } from './places';
-import type { Readable, Selected } from './selected';
 import type { ImageOpen, LinkOpen } from './source-open';
 
 export interface PendingAt {

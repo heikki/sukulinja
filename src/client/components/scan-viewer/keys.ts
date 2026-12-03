@@ -1,4 +1,4 @@
-import { clampImage } from '@/client/state/places';
+import { clampImage } from '@/client/state/viewer/places';
 
 export type ImageMove = -10 | -1 | 1 | 10 | 'first' | 'last';
 
