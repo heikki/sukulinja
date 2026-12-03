@@ -15,9 +15,9 @@ function sourceFiles(dir: string): string[] {
 
 const files = new Set(sourceFiles(SRC));
 
-// An import with "type" does not run, so it cannot make a cycle at run time.
+// Imports with "type" count too, because they tie the modules together.
 const IMPORT =
-  /^(?:import|export)\s+(?!type\s)(?:[^'";]*?\sfrom\s+)?['"](?<spec>[^'"]+)['"]/gm;
+  /^(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?['"](?<spec>[^'"]+)['"]/gm;
 
 function resolved(from: string, spec: string) {
   if (!spec.startsWith('@/') && !spec.startsWith('.')) return null;
@@ -83,6 +83,40 @@ function cycles(graph: Map<string, Set<string>>) {
   return found;
 }
 
+// The known cycles. Each goes only through imports with "type". Most are types
+// that refer to each other. Remove a cycle from this list when it is gone. Do
+// not add a cycle to it.
+const KNOWN = [
+  ['server/citations/myheritage', 'server/citations/references.ts'],
+  [
+    'server/citations/myheritage/references.ts',
+    'server/citations/myheritage/scans.ts',
+    'server/citations/myheritage/vision'
+  ],
+  [
+    'common/types/books.ts',
+    'common/types/citations.ts',
+    'common/types/entries.ts',
+    'common/types/page-numbering.ts',
+    'common/types/photos.ts',
+    'common/types/tree.ts'
+  ],
+  [
+    'common/page-numbering/index.ts',
+    'common/page-numbering/runs.ts',
+    'common/page-numbering/unnumbered.ts'
+  ],
+  [
+    'client/components/tree-view/build/nodes/family-node.ts',
+    'client/components/tree-view/build/nodes/person-node.ts'
+  ],
+  ['client/pan-zoom/bounds.ts', 'client/pan-zoom/transform.ts'],
+  [
+    'client/state/viewer/pending-change.ts',
+    'client/state/viewer/pending-entry.ts'
+  ]
+];
+
 test('no two folders or files import each other, also through others', () => {
-  expect(cycles(edges())).toEqual([]);
+  expect(cycles(edges())).toEqual(KNOWN);
 });
