@@ -93,6 +93,9 @@ test('a located estimate is confirmed', async () => {
       await people.getByText('Matches', { exact: true }).waitFor({
         state: 'detached'
       });
+      // The Box stays in its edit until the save ends. A right-click before
+      // that gets the menu of the edit.
+      await card.waitFor({ state: 'detached' });
       await own.click({ button: 'right' });
       expect(await page.getByRole('menuitem').allInnerTexts()).toEqual([
         'Edit',
