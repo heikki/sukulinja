@@ -17,6 +17,12 @@ export interface People {
   spouseFamsByPerson: Map<number, FamilyRow[]>;
 }
 
+// The maps of People that a walk from one person to their relatives needs.
+export type FamilyIndices = Pick<
+  People,
+  'persons' | 'parentFamByPerson' | 'spouseFamsByPerson'
+>;
+
 export interface Tree {
   // Empty until the first read.
   people: Readable<People>;

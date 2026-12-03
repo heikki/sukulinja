@@ -10,10 +10,10 @@ import { citingHere } from '@/common/entries/naming';
 import { plainRecord } from '@/common/record-text';
 import type { Box, CitationRow, VolumeCitation } from '@/common/types';
 
+import type { FamilyIndices } from '../tree';
 import { NO_TYPED, recordTyped } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import { placingPeople, startingPeople } from './entry-people';
-import type { FamilyIndices } from './entry-people';
 
 export interface StartAt {
   volume: string;

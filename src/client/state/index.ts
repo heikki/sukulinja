@@ -39,7 +39,7 @@ import type { Volumes } from './volumes';
 export type { Assistant, Exchange, ProposedItem } from './assistant';
 export type { Changes } from './changes';
 export type { Chart, ChartView, UrlView } from './chart';
-export type { People, Tree } from './tree';
+export type { FamilyIndices, People, Tree } from './tree';
 export type { Facts } from './facts';
 export type { Selected } from './selected';
 export { lineKey, NO_TYPED } from './viewer/entry-lines';

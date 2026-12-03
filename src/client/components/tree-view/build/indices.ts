@@ -3,6 +3,7 @@
 // below use that shape. The build/ files use them to filter known persons,
 // present children and meaningful spouse fams.
 
+import { otherSpouseOf } from '@/common/families';
 import type { FamilyRow, PersonRow } from '@/common/types';
 
 export interface LayoutIndices {
@@ -22,10 +23,6 @@ export interface LayoutIndices {
 export function couplePitch(ix: LayoutIndices) {
   return ix.couplePitch ?? 1;
 }
-
-import { otherSpouseOf } from '@/common/families';
-
-export { otherSpouseOf };
 
 export function isPersonKnown(
   personId: number | null,

@@ -9,12 +9,7 @@ import type { EntryEvent } from '@/common/entries/events';
 import type { TreeOf } from '@/common/entries/tree';
 import { otherSpouseOf } from '@/common/families';
 
-import type { People } from '../tree';
-
-export type FamilyIndices = Pick<
-  People,
-  'persons' | 'parentFamByPerson' | 'spouseFamsByPerson'
->;
+import type { FamilyIndices } from '../tree';
 
 export const NO_PEOPLE: FamilyIndices = {
   persons: new Map(),

@@ -1,8 +1,8 @@
 // The area where the chart must keep Root visible, from its boxes.
 
+import { otherSpouseOf } from '@/common/families';
 import type { FamilyRow } from '@/common/types';
 
-import { otherSpouseOf } from './build/indices';
 import type { Box, Extents } from './emit';
 import { card, dims } from './renderer';
 import type { Comfort } from './viewport';

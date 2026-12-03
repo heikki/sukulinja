@@ -16,8 +16,10 @@ import './fold';
 import './header';
 import './sources';
 
-import { householdsOf, lifeText } from './family';
-import type { Household, Relative } from './family';
+import { householdsOf } from '@/client/state/households';
+import type { Household, Relative } from '@/client/state/households';
+
+import { lifeText } from './life';
 import { renderPhotos } from './photos';
 import { personPanelStyles } from './styles';
 

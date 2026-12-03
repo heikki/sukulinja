@@ -5,9 +5,9 @@ import type { EntryEvent } from '@/common/entries/events';
 import type { Box, CitationRow, VolumeCitation } from '@/common/types';
 
 import type { Readable, Selected } from '../selected';
+import type { FamilyIndices } from '../tree';
 import { NO_TYPED } from './entry-lines';
 import type { TypedFields } from './entry-lines';
-import type { FamilyIndices } from './entry-people';
 import { newStart, placeStart } from './entry-start';
 import type { StartAt } from './entry-start';
 import { pendingEntry } from './pending-entry';

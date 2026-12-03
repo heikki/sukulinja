@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { CROSS } from '@/client/person-labels';
 import type { FamilyRow, PersonRow } from '@/common/types';
 
-import { householdsOf, lifeText } from './family';
+import { householdsOf } from './households';
 
 function yearOf(date: string | null) {
   return date === null ? null : Number(/\d{4}/.exec(date)?.[0]);
@@ -126,25 +125,5 @@ describe('householdsOf', () => {
   test('leaves out a household with no one else known', () => {
     const ix = indices([person(3, 'F')], [family(10, 1, 2, [3])]);
     expect(householdsOf(3, ix)).toEqual([]);
-  });
-});
-
-describe('lifeText', () => {
-  test('writes birth and death as precisely as recorded', () => {
-    expect(lifeText(person(1, 'M', '12 MAR 1894', '1965'))).toBe(
-      '12.3.1894 – 1965'
-    );
-    expect(lifeText(person(1, 'M', '12 MAR 1894'))).toBe('12.3.1894');
-    expect(lifeText(person(1, 'M', null, 'ABT 1965'))).toBe('– n. 1965');
-    expect(lifeText(person(1, 'M'))).toBe('');
-  });
-
-  test('writes a death without a date as a cross', () => {
-    const died = { ...person(1, 'M', '12 MAR 1894'), died: true };
-    expect(lifeText(died)).toBe(`12.3.1894 – ${CROSS}`);
-  });
-
-  test('writes a death with neither date as "Deceased"', () => {
-    expect(lifeText({ ...person(1, 'M'), died: true })).toBe('Deceased');
   });
 });
