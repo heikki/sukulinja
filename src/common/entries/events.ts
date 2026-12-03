@@ -5,27 +5,14 @@
 // previous Entry in the Volume, and only after that from the Book.
 
 import { bookKind } from '../books';
-import type { BookKind, Box, VolumeCitation } from '../types';
-
-export type EntryEvent = 'CHR' | 'MARR' | 'BURI' | 'RESI';
-
-export interface EntryRole {
-  role: string;
-  label: string;
-}
-
-// The values of an Entry, as its book writes them (ADR-0033). `date` is the
-// date of the Event. `lifeDate` is the date of the birth or the death before
-// it, for example Born for a baptism or Died for a burial. Both are GEDCOM
-// dates. `place` is the place as the book writes it ("Pyhäjärvi 2"). `page` is
-// the page number that the book writes there (ADR-0039). Null means that the
-// Entry does not give the value.
-export interface EntryFields {
-  date: string | null;
-  lifeDate: string | null;
-  place: string | null;
-  page: number | null;
-}
+import type {
+  BookKind,
+  Box,
+  EntryEvent,
+  EntryFields,
+  EntryRole,
+  VolumeCitation
+} from '../types';
 
 export const NO_FIELDS: EntryFields = {
   date: null,

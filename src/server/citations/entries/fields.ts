@@ -4,7 +4,7 @@
 
 import { gedcomDate, typedDate } from '@/common/dates';
 import { eventDates } from '@/common/entries/events';
-import type { EntryEvent, EntryFields } from '@/common/entries/events';
+import type { EntryEvent, EntryFields } from '@/common/types';
 
 function said(value: string | null) {
   const kept = value?.trim() ?? '';

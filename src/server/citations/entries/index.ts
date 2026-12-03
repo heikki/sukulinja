@@ -10,7 +10,6 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { EntryEvent, EntryFields } from '@/common/entries/events';
 import { changesLock, LOCKED, TREE_CHANGED } from '@/common/entries/lock';
 import {
   ALREADY_LINKED,
@@ -23,11 +22,15 @@ import type {
   EntryAt,
   EntryEdit,
   EntryLines,
-  EntryTarget,
-  InEntry,
-  Newcomer
+  EntryTarget
 } from '@/common/operations';
-import type { VolumeCitation } from '@/common/types';
+import type {
+  EntryEvent,
+  EntryFields,
+  InEntry,
+  Newcomer,
+  VolumeCitation
+} from '@/common/types';
 
 import { lastChange } from '../../changes/changes';
 import type { NewChange } from '../../changes/changes';
@@ -42,13 +45,14 @@ import type { entryNewcomers } from './newcomers';
 import { openEntries } from './storage';
 import type { EntryCitation, StoredEntry } from './storage';
 import type { entryTree, Offered } from './tree';
+export type { InEntry } from '@/common/types';
 
 export { CITATIONS_READ, dropUncitedEntries } from './storage';
 export { gatherEntries, putBookPages, putEntryFields } from './gathering';
 export { entryTree } from './tree';
 export { entryNewcomers } from './newcomers';
 
-export type { EntryAt, EntryEdit, InEntry } from '@/common/operations';
+export type { EntryAt, EntryEdit } from '@/common/operations';
 
 interface Refused {
   rejected: string;

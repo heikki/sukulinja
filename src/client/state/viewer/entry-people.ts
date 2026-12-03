@@ -5,9 +5,9 @@
 
 import type { InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
 import type { TreeOf } from '@/common/entries/tree';
 import { otherSpouseOf } from '@/common/families';
+import type { EntryEvent } from '@/common/types';
 
 import type { FamilyIndices } from '../tree';
 

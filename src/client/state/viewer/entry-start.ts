@@ -5,10 +5,14 @@
 
 import type { InEntry } from '@/client/dataset-api';
 import { firstGuess } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
 import { citingHere } from '@/common/entries/naming';
 import { plainRecord } from '@/common/record-text';
-import type { Box, CitationRow, VolumeCitation } from '@/common/types';
+import type {
+  Box,
+  CitationRow,
+  EntryEvent,
+  VolumeCitation
+} from '@/common/types';
 
 import type { FamilyIndices } from '../tree';
 import { NO_TYPED, recordTyped } from './entry-lines';

@@ -10,6 +10,7 @@ import type { AddedPhoto, Rescan } from '@/common/types';
 
 import { asker, clientOf, settled } from './ask';
 import type { ClientOf, FetchOptions } from './ask';
+export type { InEntry } from '@/common/types';
 
 export { ApiError, NOT_RESPONDING } from './ask';
 export type { FetchOptions } from './ask';
@@ -19,7 +20,6 @@ export type {
   EntryAt,
   EntryEdit,
   EntryTarget,
-  InEntry,
   ConversionTarget
 } from '@/common/operations';
 

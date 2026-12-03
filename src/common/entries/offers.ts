@@ -5,11 +5,12 @@
 // that change start unticked. The module calculates the lines again from the
 // Entry and the tree each time, so it stores nothing.
 
+import type { EntryEvent, EntryFields } from '@/common/types';
+
 import { dateSpan, gedcomDate } from '../dates';
 import { factKindLabel, factShown, placeShown, samePlace } from '../facts';
 import type { Years } from '../types';
 import { eventDates } from './events';
-import type { EntryEvent, EntryFields } from './events';
 
 // `supported` is true when the edited Entry is already a source of the Fact.
 export interface OwnFact {

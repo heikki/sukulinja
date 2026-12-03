@@ -5,6 +5,7 @@ import type {
   ChurchBookArchive,
   CitationLinks,
   CitationRow,
+  InEntry,
   PageMark,
   PageNumbering,
   VisionPageTry,
@@ -17,13 +18,7 @@ import type {
 } from '@/common/types';
 
 import { entryAskedOf, entryEditOf, entryTargetOf, inEntryOf } from './entries';
-import type {
-  EntryAsked,
-  EntryEdit,
-  EntryLines,
-  EntryTarget,
-  InEntry
-} from './entries';
+import type { EntryAsked, EntryEdit, EntryLines, EntryTarget } from './entries';
 import { answers, asksNothing, streams, writes } from './operation';
 import {
   boxOf,

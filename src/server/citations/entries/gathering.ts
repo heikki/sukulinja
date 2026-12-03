@@ -5,8 +5,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { EntryFields } from '@/common/entries/events';
-import type { Box } from '@/common/types';
+import type { Box, EntryFields } from '@/common/types';
 
 import { placeEntryRoles } from './roles';
 import { HELD, openEntries } from './storage';

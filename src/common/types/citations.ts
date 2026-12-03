@@ -1,5 +1,5 @@
-import type { EntryEvent, EntryFields } from '../entries/events';
 import type { BookKind, Years } from './books';
+import type { EntryEvent, EntryFields } from './entries';
 
 export interface CitationRow {
   id: number;

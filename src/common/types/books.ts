@@ -1,4 +1,4 @@
-import type { PageNumbering } from '../page-numbering/types';
+import type { PageNumbering } from './page-numbering';
 import type {
   DownloadStatus,
   StorageStatus,

@@ -6,7 +6,7 @@
 // Entry. A citation has one DATA DATE, but a baptism has two dates.
 
 import { ENTRY_EVENTS } from '@/common/entries/events';
-import type { EntryFields } from '@/common/entries/events';
+import type { EntryFields } from '@/common/types';
 
 // The fields in a NOTE. The page number is in the PAGE (ADR-0039).
 type Key = Exclude<keyof EntryFields, 'page'>;

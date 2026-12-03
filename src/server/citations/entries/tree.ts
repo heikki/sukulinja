@@ -10,12 +10,10 @@
 import type { Database } from 'bun:sqlite';
 
 import { gedcomDate } from '@/common/dates';
-import type { EntryEvent, EntryFields } from '@/common/entries/events';
 import { TREE_CHANGED } from '@/common/entries/lock';
 import { entryOffers, entryPlace, isLine } from '@/common/entries/offers';
 import type { Offer, OwnFact, Ticked } from '@/common/entries/offers';
-import type { InEntry } from '@/common/operations';
-import type { Years } from '@/common/types';
+import type { EntryEvent, EntryFields, InEntry, Years } from '@/common/types';
 
 import type { Facts } from '../../facts/facts';
 import type { createSupport } from '../support';

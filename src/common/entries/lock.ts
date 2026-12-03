@@ -1,3 +1,4 @@
+import type { EntryEvent, InEntry } from '@/common/types';
 // The kind and the owner of a saved Entry stay as saved (ADR-0037). The server
 // refuses an edit with this rule. The Entry pane uses the same rule to save a
 // new Entry. Thus the two cannot become different.
@@ -6,9 +7,6 @@
 // groom and the bride of a marriage, or the one person of a burial or a
 // household line. An edit can fill an empty kind, or an empty Role of the
 // owner, one time. After that, it also stays.
-
-import type { InEntry } from '../operations';
-import type { EntryEvent } from './events';
 
 export interface Named {
   event: EntryEvent | null;

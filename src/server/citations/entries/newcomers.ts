@@ -11,9 +11,13 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { EntryEvent } from '@/common/entries/events';
-import type { InEntry, Newcomer } from '@/common/operations';
-import type { Relation, Sex } from '@/common/types';
+import type {
+  EntryEvent,
+  InEntry,
+  Newcomer,
+  Relation,
+  Sex
+} from '@/common/types';
 
 import type { Relatives } from '../../persons/relatives';
 

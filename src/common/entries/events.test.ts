@@ -4,8 +4,7 @@
 import { expect, test } from 'bun:test';
 
 import { bookEvent, firstGuess } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
-import type { VolumeCitation } from '@/common/types';
+import type { EntryEvent, VolumeCitation } from '@/common/types';
 
 const BAPTISMS = 'I C:3 Syntyneiden ja kastettujen luettelot (1790-1810)';
 

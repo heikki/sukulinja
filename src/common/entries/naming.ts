@@ -3,9 +3,7 @@
 // Thus the two cannot become different.
 
 import { eventRoles } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
-import type { InEntry } from '@/common/operations';
-import type { VolumeCitation } from '@/common/types';
+import type { EntryEvent, InEntry, VolumeCitation } from '@/common/types';
 
 export const ALREADY_LINKED = 'Their Citations already link this Image.';
 

@@ -8,23 +8,11 @@ export type * from './books';
 export type * from './changes';
 export type * from './citations';
 export type * from './datasets';
+export type * from './entries';
 export type * from './facts';
+export type * from './page-numbering';
 export type * from './photos';
 export type * from './reminders';
 export type * from './storage';
 export type * from './tree';
-
-export type {
-  VisionPageTry,
-  VisionSurvey,
-  VisionTook,
-  VisionTry,
-  VolumeLocating
-} from '../vision';
-
-export type {
-  ImagePages,
-  PageMark,
-  PageNumbering,
-  VolumePages
-} from '../page-numbering/types';
+export type * from './vision';

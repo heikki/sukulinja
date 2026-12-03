@@ -8,9 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { NO_FIELDS } from '@/common/entries/events';
-import type { EntryFields } from '@/common/entries/events';
 import type { Ticked } from '@/common/entries/offers';
-import type { InEntry } from '@/common/operations';
+import type { EntryFields, InEntry } from '@/common/types';
 
 import { baptism, entriesDataset, made } from './test-entries';
 

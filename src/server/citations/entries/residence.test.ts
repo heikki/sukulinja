@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { NO_FIELDS } from '@/common/entries/events';
 import type { Ticked } from '@/common/entries/offers';
-import type { InEntry } from '@/common/operations';
+import type { InEntry } from '@/common/types';
 
 import { fileId } from '../astia/memory-astia';
 import { BOX, entriesDataset, made } from './test-entries';

@@ -18,7 +18,6 @@ import {
   eventRoles,
   isEntryEvent
 } from '@/common/entries/events';
-import type { EntryEvent, EntryRole } from '@/common/entries/events';
 import { ownerRoles } from '@/common/entries/lock';
 import { differenceWords, treeDifferences } from '@/common/entries/tree';
 
@@ -28,6 +27,7 @@ import type { FieldDetail, TickDetail } from './entry-fields';
 
 import './edit';
 import './entry-fields';
+import type { EntryEvent, EntryRole } from '@/common/types';
 
 // The Change… of a saved kind or owner (ADR-0037).
 function changeButton(what: string, onPress: (e: MouseEvent) => void) {

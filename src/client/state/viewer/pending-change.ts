@@ -1,8 +1,12 @@
 import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi, InEntry } from '@/client/dataset-api';
-import type { EntryEvent } from '@/common/entries/events';
-import type { Box, CitationRow, VolumeCitation } from '@/common/types';
+import type {
+  Box,
+  CitationRow,
+  EntryEvent,
+  VolumeCitation
+} from '@/common/types';
 
 import type { Readable, Selected } from '../selected';
 import type { FamilyIndices } from '../tree';

@@ -2,8 +2,7 @@ import type { InEntry } from '@/client/dataset-api';
 import type { FamilyIndices } from '@/client/state';
 import { parentsOf } from '@/client/state/viewer/entry-people';
 import { eventRoles } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
-import type { Sex } from '@/common/types';
+import type { EntryEvent, Sex } from '@/common/types';
 
 import { choiceOf, familyChoices } from '../../person-pick/choices';
 import type { PersonChoice } from '../../person-pick/choices';

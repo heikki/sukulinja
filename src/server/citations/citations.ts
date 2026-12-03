@@ -12,10 +12,10 @@
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
 import { isEntryEvent } from '@/common/entries/events';
-import type { EntryFields } from '@/common/entries/events';
 import type { ConversionTarget } from '@/common/operations';
 import type {
   CitationRow,
+  EntryFields,
   Link,
   VolumeCitation,
   VolumeContents

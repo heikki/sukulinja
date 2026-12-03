@@ -4,9 +4,14 @@
 // read each part from the body of a request.
 
 import { isEntryEvent, NO_FIELDS } from '@/common/entries/events';
-import type { EntryEvent, EntryFields } from '@/common/entries/events';
 import type { Offer, Ticked } from '@/common/entries/offers';
-import type { Box, PersonName } from '@/common/types';
+import type {
+  Box,
+  EntryEvent,
+  EntryFields,
+  InEntry,
+  Newcomer
+} from '@/common/types';
 
 import {
   boxOf,
@@ -25,14 +30,6 @@ export interface EntryAt {
   image: number;
   fileId: string;
   box: Box;
-}
-
-// A person that the Entry names and that is not in the tree yet (ADR-0033). The
-// save makes the person from the name. Until then, `personId` is below zero and
-// stands for the person in InEntry.
-export interface Newcomer {
-  personId: number;
-  name: PersonName;
 }
 
 // An entry made in the app (ADR-0033). `event` is the Event that the person
@@ -58,13 +55,6 @@ export interface EntryTarget extends EntryAt {
 export interface EntryLines {
   offers: Offer[];
   seen: number;
-}
-
-// The Role is one of the Roles of its Event, or none. A `personId` below zero
-// is a Newcomer.
-export interface InEntry {
-  personId: number;
-  role: string | null;
 }
 
 // An Entry as it must be after an edit. A part that the edit leaves out stays

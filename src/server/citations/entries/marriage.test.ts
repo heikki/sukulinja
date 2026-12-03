@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { NO_FIELDS } from '@/common/entries/events';
 import type { Ticked } from '@/common/entries/offers';
-import type { InEntry, Newcomer } from '@/common/operations';
+import type { InEntry, Newcomer } from '@/common/types';
 
 import { at, entriesDataset, made } from './test-entries';
 

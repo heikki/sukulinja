@@ -1,7 +1,7 @@
 // The results and the costs of the questions to the vision model (ADR-0029,
 // ADR-0032), as the operations report them.
 
-import type { CitationLinks } from './types';
+import type { CitationLinks } from './citations';
 
 // The result of a Vision Match of one reference (ADR-0029). `links` gives the
 // Links after the try. `missed` is null when the try saved a Match. Otherwise

@@ -5,9 +5,9 @@ import { lineKey } from '@/client/state';
 import type { TypedFields } from '@/client/state';
 import { typedDate } from '@/common/dates';
 import { eventDates } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
 import { offerWords, tickedFirst } from '@/common/entries/offers';
 import type { Offer } from '@/common/entries/offers';
+import type { EntryEvent } from '@/common/types';
 
 export interface FieldDetail {
   key: keyof TypedFields;

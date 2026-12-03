@@ -14,11 +14,10 @@ import {
   typedDate
 } from '@/common/dates';
 import { eventDates, NO_FIELDS } from '@/common/entries/events';
-import type { EntryEvent, EntryFields } from '@/common/entries/events';
 import { tickedFirst, tickedLine } from '@/common/entries/offers';
 import type { Offer, Ticked } from '@/common/entries/offers';
 import type { EntryLines } from '@/common/operations';
-import type { Box, RecordView } from '@/common/types';
+import type { Box, EntryEvent, EntryFields, RecordView } from '@/common/types';
 
 import { Latest } from '../latest';
 

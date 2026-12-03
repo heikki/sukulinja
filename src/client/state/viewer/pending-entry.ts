@@ -4,12 +4,16 @@ import type { Signal } from '@lit-labs/signals';
 import { ApiError } from '@/client/dataset-api';
 import type { DatasetApi, InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entries/events';
-import type { EntryEvent } from '@/common/entries/events';
 import { changesLock, TREE_CHANGED } from '@/common/entries/lock';
 import { citingHere } from '@/common/entries/naming';
 import type { Offer } from '@/common/entries/offers';
-import type { Newcomer } from '@/common/operations';
-import type { Box, PersonName, VolumeCitation } from '@/common/types';
+import type {
+  Box,
+  EntryEvent,
+  Newcomer,
+  PersonName,
+  VolumeCitation
+} from '@/common/types';
 
 import type { Readable, Selected } from '../selected';
 import type { FamilyIndices } from '../tree';
