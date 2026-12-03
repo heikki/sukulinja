@@ -12,11 +12,11 @@ import { appState } from '@/client/state';
 import type { AppState, ChartView } from '@/client/state';
 import { ViewerMemory } from '@/client/viewer-memory';
 
+import { cardMenuAt } from '../person-form/card-menu';
+import type { CardMenu } from '../person-form/card-menu';
 import { SLIDE_MS } from '../side-dock';
 import { buildChart } from './build';
 import type { EmitOutput, Extents, Point } from './build/emit';
-import { cardMenuAt } from './card-menu';
-import type { CardMenu } from './card-menu';
 import { comfortOf, coreIds } from './comfort';
 import { chartKeyFrom } from './keys';
 import type { ChartKey } from './keys';

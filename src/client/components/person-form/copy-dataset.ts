@@ -10,7 +10,7 @@ import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
 import { formStyles } from '@/client/ui/form-styles';
 import { markModal } from '@/client/ui/modals';
 
-import { nameField } from '../person-form/fields';
+import { nameField } from './fields';
 
 // It asks for the name and tells what goes. After the copy, the app goes to the
 // dataset. Cancel, Esc or a press outside send `closed`.

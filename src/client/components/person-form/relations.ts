@@ -41,6 +41,28 @@ export function addableRelations(personId: number, ix: FamilyIndices) {
   });
 }
 
+// The menu items for a new relative of the person, as "Add father…" or "New
+// father…". `only` keeps one relation. `run` gets the picked relation.
+export function relativeItems(
+  personId: number,
+  ix: FamilyIndices,
+  menu: {
+    verb: 'Add' | 'New';
+    run: (relation: Relation) => void;
+    only?: Relation | null;
+  }
+) {
+  const { verb, run, only = null } = menu;
+  return addableRelations(personId, ix)
+    .filter((r) => only === null || r === only)
+    .map((relation) => ({
+      label: `${verb} ${RELATION_LABELS[relation].toLowerCase()}…`,
+      run: () => {
+        run(relation);
+      }
+    }));
+}
+
 // A father is male and a mother is female. A spouse is probably the opposite of
 // the person. All others start as male until a change.
 export function startingSex(relation: Relation, personSex: string | null): Sex {

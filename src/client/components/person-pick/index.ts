@@ -14,11 +14,7 @@ import type {
   Sex
 } from '@/common/types';
 
-import {
-  addableRelations,
-  RELATION_LABELS,
-  relativeFormProps
-} from '../person-form/relations';
+import { relativeFormProps, relativeItems } from '../person-form/relations';
 import type { PersonChoice } from './choices';
 
 import '../context-menu';
@@ -194,15 +190,13 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     const of = this.relativesOf;
     if (of === null) return [];
     const people = this.state.tree.people.get();
-    const relations = addableRelations(of, people).filter(
-      (r) => this.newAs === null || r === this.newAs
-    );
-    return relations.map((relation) => ({
-      label: `New ${RELATION_LABELS[relation].toLowerCase()}…`,
-      run: () => {
+    return relativeItems(of, people, {
+      verb: 'New',
+      only: this.newAs,
+      run: (relation) => {
         this.adding = relation;
       }
-    }));
+    });
   }
 
   override render() {

@@ -4,30 +4,25 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { ApiError } from '@/client/dataset-api';
+import type { Point } from '@/client/pan-zoom';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { deleteCuts } from '@/common/tree-cut';
 import type { FamilyRow, Relation } from '@/common/types';
 
 import type { MenuItem } from '../context-menu';
-import { movings } from '../person-form/moves';
-import type { Moving } from '../person-form/moves';
-import {
-  addableRelations,
-  RELATION_LABELS,
-  relativeFormProps
-} from '../person-form/relations';
-import { unlinkings } from '../person-form/unlinkings';
+import { movings } from './moves';
+import type { Moving } from './moves';
+import { relativeFormProps, relativeItems } from './relations';
+import { unlinkings } from './unlinkings';
 
 import '../context-menu';
-import '../person-form/delete';
-import '../person-form/move';
-import '../person-form/relative';
+import './delete';
+import './move';
+import './relative';
 import './copy-dataset';
 
 import { formatName } from '@/client/person-labels';
-
-import type { Point } from './build/emit';
 
 // True when a delete of the person is possible. The person must not be the last
 // person, and the delete must not cut the tree in two (tree-cut.ts).
@@ -142,12 +137,12 @@ class CardMenuElement extends SignalWatcher(LitElement) {
           });
         }
       },
-      ...addableRelations(menu.personId, people).map((relation) => ({
-        label: `Add ${RELATION_LABELS[relation].toLowerCase()}…`,
-        run: () => {
+      ...relativeItems(menu.personId, people, {
+        verb: 'Add',
+        run: (relation) => {
           this.adding = relation;
         }
-      })),
+      }),
       ...unlinkings(menu.personId, people).map(({ familyId, label }) => ({
         label,
         run: () => {

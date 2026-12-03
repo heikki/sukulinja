@@ -2,7 +2,12 @@ import { expect, test } from 'bun:test';
 
 import type { FamilyRow, PersonRow } from '@/common/types';
 
-import { addableRelations, childFamilies, startingSex } from './relations';
+import {
+  addableRelations,
+  childFamilies,
+  relativeItems,
+  startingSex
+} from './relations';
 
 function person(id: number, given: string, sex: string | null): PersonRow {
   return {
@@ -66,6 +71,29 @@ test('offers a parent only while there is a place, and not one of a sex there is
     'child',
     'sibling'
   ]);
+});
+
+test('names each new relative with the verb, and runs with its relation', () => {
+  const picked: string[] = [];
+  const items = relativeItems(3, indices([[3, FIRST]]), {
+    verb: 'New',
+    run: (r) => {
+      picked.push(r);
+    }
+  });
+  expect(items.map((i) => i.label)).toEqual([
+    'New spouse…',
+    'New child…',
+    'New sibling…'
+  ]);
+  items[1]?.run();
+  expect(picked).toEqual(['child']);
+  const only = relativeItems(1, indices([]), {
+    verb: 'Add',
+    run: () => undefined,
+    only: 'mother'
+  });
+  expect(only.map((i) => i.label)).toEqual(['Add mother…']);
 });
 
 test('a new parent’s sex is known, a spouse’s likely the other’s, else a man', () => {
