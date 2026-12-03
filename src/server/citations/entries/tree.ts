@@ -2,10 +2,9 @@
 // dates and the place would make to the Facts of the owner, as the Entry pane
 // lists them (common/entries/offers). At the save, it does the ticked lines.
 //
-// The owner is the person or family of the Facts. This is the child of a
-// baptism, or the one person of a burial or a household line. For a marriage,
-// it is the family of the couple, through the groom. A couple that is not a
-// family yet has no Facts. It becomes a family at the save.
+// The owner is the person or family of the Facts (common/entries/owner). For a
+// marriage, it is the family of the couple, through the groom. A couple that
+// is not a family yet has no Facts. It becomes a family at the save.
 
 import type { Database } from 'bun:sqlite';
 
@@ -13,6 +12,7 @@ import { gedcomDate } from '@/common/dates';
 import { TREE_CHANGED } from '@/common/entries/lock';
 import { entryOffers, entryPlace, isLine } from '@/common/entries/offers';
 import type { Offer, OwnFact, Ticked } from '@/common/entries/offers';
+import { entryOwner } from '@/common/entries/owner';
 import type { EntryEvent, EntryFields, InEntry, Years } from '@/common/types';
 
 import type { Facts } from '../../facts/facts';
@@ -27,37 +27,17 @@ interface Owner {
   familyId: number | null;
 }
 
-function personOwner(personId: number | undefined): Owner | null {
-  return personId === undefined
-    ? null
-    : { personId, family: false, familyId: null };
-}
-
-// The owner of a marriage: the family of the couple, through the groom.
-function coupleOwner(
-  people: InEntry[],
-  coupleOf: (a: number, b: number) => number | null
-): Owner | null {
-  const groom = people.find((p) => p.role === 'HUSB')?.personId;
-  const bride = people.find((p) => p.role === 'WIFE')?.personId;
-  if (groom === undefined || bride === undefined) return null;
-  return { personId: groom, family: true, familyId: coupleOf(groom, bride) };
-}
-
 // `coupleOf` gives the family where two people are a couple.
 function ownerOf(
   event: EntryEvent | null,
   people: InEntry[],
   coupleOf: (a: number, b: number) => number | null
 ): Owner | null {
-  if (event === 'CHR') {
-    return personOwner(people.find((p) => p.role === 'CHIL')?.personId);
-  }
-  if (event === 'MARR') return coupleOwner(people, coupleOf);
-  const [only, ...more] = people;
-  return event !== null && more.length === 0
-    ? personOwner(only?.personId)
-    : null;
+  const owner = entryOwner({ event, people });
+  if (owner === null) return null;
+  const [personId, bride] = owner as [number, number | undefined];
+  if (bride === undefined) return { personId, family: false, familyId: null };
+  return { personId, family: true, familyId: coupleOf(personId, bride) };
 }
 
 interface TreeDeps {

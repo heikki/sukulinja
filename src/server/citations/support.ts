@@ -3,21 +3,23 @@
 // - The Citation of a person supports the Facts of the person and of their
 //   marriages.
 // - The Citation of a family supports the Facts of the family.
-// - The Citation of an Entry supports only the Facts of its owner (ADR-0037).
-//   The owner of a baptism is the child. The owner of a marriage is the family
-//   of the couple, through the Citation of either spouse. The owner of a burial
-//   or a household line is its one person.
+// - The Citation of an Entry supports only the Facts of its owner (ADR-0037,
+//   common/entries/owner). For a marriage, these are the Facts of the family
+//   of the couple, through the Citation of either spouse.
 // - An Entry with no kind has no known owner. Its Citation uses the person rule
 //   until a person chooses the kind. An Entry of a kind that the app does not
 //   make, such as the MyHeritage 'Record', also uses the person rule.
 //
-// This is the only place of the rule. The Entry pane, the assistant and the
-// import all use it. The Citation does not move. Support is a separate row,
+// This is the only place of the rule of support. The Entry pane, the
+// assistant and the import all use it. The Citation does not move. Support is a separate row,
 // which goes with the Fact or the Citation.
 
 import type { Database } from 'bun:sqlite';
 
+import { isEntryEvent } from '@/common/entries/events';
+import { entryOwner } from '@/common/entries/owner';
 import { factWords } from '@/common/facts';
+import type { InEntry } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
 
@@ -39,50 +41,91 @@ export interface FactScope {
 export const NOT_OWNERS =
   "An entry's source supports only the facts of whom the entry is about: a baptism's child, a marriage's couple, a burial's or household line's one person.";
 
-// The query joins the Entry `e`, if any. The Citation of a person can support
-// the Facts of the person, or of a family where they are a spouse. The Citation
-// of a family can support the Facts of the family. The Citation of an Entry can
-// support only the Facts of its owner.
-function maySupport(t: string, s: string) {
-  const own = `(c.scope_type = 'person' AND ${t} = 'person' AND ${s} = c.scope_id)`;
-  function spouse(also = '') {
-    return `(c.scope_type = 'person' AND ${t} = 'family'
-    AND EXISTS (SELECT 1 FROM families fam WHERE fam.id = ${s}
-      AND c.scope_id IN (fam.husband_id, fam.wife_id) ${also}))`;
-  }
-  const couple = `AND EXISTS (SELECT 1 FROM citations o
-    WHERE o.entry_id = c.entry_id AND o.id <> c.id
-      AND o.role IN ('HUSB', 'WIFE')
-      AND o.scope_id IN (fam.husband_id, fam.wife_id))`;
-  const alone = `(SELECT COUNT(*) FROM citations o
-    WHERE o.entry_id = c.entry_id) = 1`;
-  return `(
-    ((c.entry_id IS NULL OR e.event IS NULL
-        OR e.event NOT IN ('CHR', 'MARR', 'BURI', 'RESI')) AND (${own} OR ${spouse()}
-      OR (c.scope_type = 'family' AND ${t} = 'family' AND ${s} = c.scope_id)))
-    OR (e.event = 'CHR' AND c.role = 'CHIL' AND ${own})
-    OR (e.event = 'MARR' AND c.role IN ('HUSB', 'WIFE') AND ${spouse(couple)})
-    OR (e.event IN ('BURI', 'RESI') AND ${own} AND ${alone})
-  )`;
+// The scope of a Citation, and the kind and people of its Entry, if any.
+interface Cited {
+  scopeType: string;
+  scopeId: number;
+  entryId: number | null;
+  event: string | null;
 }
 
-const CITATION = 'citations c LEFT JOIN entries e ON e.id = c.entry_id';
+// The rule of support as a function of the database. `of` is the scope of the
+// Fact. The Citation of a person can support the Facts of the person, or of a
+// family where they are a spouse. The Citation of a family can support the
+// Facts of the family. The Citation of an Entry can support only the Facts of
+// its owner (common/entries/owner).
+function supportRule(db: Database) {
+  const citation = db.prepare<Cited, [number]>(
+    `SELECT c.scope_type AS scopeType, c.scope_id AS scopeId,
+       c.entry_id AS entryId, e.event
+     FROM citations c LEFT JOIN entries e ON e.id = c.entry_id
+     WHERE c.id = ?`
+  );
+  const named = db.prepare<InEntry, [number]>(
+    `SELECT scope_id AS personId, role FROM citations
+     WHERE entry_id = ? AND scope_type = 'person' ORDER BY id`
+  );
+  const spouses = db.prepare<
+    { husband: number | null; wife: number | null },
+    [number]
+  >('SELECT husband_id AS husband, wife_id AS wife FROM families WHERE id = ?');
+
+  function spousesOf(familyId: number) {
+    const family = spouses.get(familyId);
+    return family === null ? [] : [family.husband, family.wife];
+  }
+
+  // The owner of a kind that the app makes. Another kind, such as the
+  // MyHeritage 'Record', and no kind use the person rule.
+  function ownerRule(c: Cited, of: FactScope) {
+    if (c.entryId === null || !isEntryEvent(c.event)) return null;
+    const owner = entryOwner({ event: c.event, people: named.all(c.entryId) });
+    if (owner === null || c.scopeType !== 'person') return false;
+    if (!owner.includes(c.scopeId)) return false;
+    if (c.event !== 'MARR') return of.scope === 'person' && of.id === c.scopeId;
+    const couple = spousesOf(of.id);
+    return of.scope === 'family' && owner.every((p) => couple.includes(p));
+  }
+
+  return function may(citationId: number, of: FactScope) {
+    const c = citation.get(citationId);
+    if (c === null) return false;
+    const owned = ownerRule(c, of);
+    if (owned !== null) return owned;
+    if (c.scopeType === 'family') {
+      return of.scope === 'family' && of.id === c.scopeId;
+    }
+    if (of.scope === 'person') return of.id === c.scopeId;
+    return spousesOf(of.id).includes(c.scopeId);
+  };
+}
 
 // Finds support that the rule does not allow: a Citation of an Entry that
 // supports a Fact of another person. A change of Role or kind before ADR-0037
 // can make it. The import can also make it when it folds the copy of a Fact
 // into the Citation of an Entry.
 export function unownedSupport(db: Database) {
+  const may = supportRule(db);
   return db
-    .query<{ citationId: number; factId: number }, []>(
-      `SELECT fc.citation_id AS citationId, fc.fact_id AS factId
-       FROM fact_citations fc JOIN facts f ON f.id = fc.fact_id,
-         ${CITATION}
-       WHERE c.id = fc.citation_id AND c.entry_id IS NOT NULL
-         AND NOT ${maySupport('f.scope_type', 'f.scope_id')}
+    .query<
+      {
+        citationId: number;
+        factId: number;
+        scope: 'person' | 'family';
+        id: number;
+      },
+      []
+    >(
+      `SELECT fc.citation_id AS citationId, fc.fact_id AS factId,
+         f.scope_type AS scope, f.scope_id AS id
+       FROM fact_citations fc JOIN facts f ON f.id = fc.fact_id
+         JOIN citations c ON c.id = fc.citation_id
+       WHERE c.entry_id IS NOT NULL
        ORDER BY fc.citation_id, fc.fact_id`
     )
-    .all();
+    .all()
+    .filter(({ citationId, scope, id }) => !may(citationId, { scope, id }))
+    .map(({ citationId, factId }) => ({ citationId, factId }));
 }
 
 // The import makes such support when it folds the copy of a citation into a
@@ -97,21 +140,21 @@ export function dropUnownedSupport(db: Database) {
 }
 
 export function openSupport(db: Database) {
+  const may = supportRule(db);
   const FACT = `f.id, f.tag, f.type, f.date_text AS date, f.place,
        f.address, f.value`;
-  const ownFact = db.prepare<SupportedFact, [number, number]>(
-    `SELECT ${FACT} FROM ${CITATION} JOIN facts f ON f.id = ?2
-     WHERE c.id = ?1 AND ${maySupport('f.scope_type', 'f.scope_id')}`
+  const fact = db.prepare<
+    SupportedFact & { scope: 'person' | 'family'; scopeId: number },
+    [number]
+  >(
+    `SELECT ${FACT}, f.scope_type AS scope, f.scope_id AS scopeId
+     FROM facts f WHERE f.id = ?`
   );
   // The Fact, when the Citation supports it, allowed or not. So the app can
   // remove support from before the rule as usual.
   const supportedFact = db.prepare<SupportedFact, [number, number]>(
     `SELECT ${FACT} FROM fact_citations fc JOIN facts f ON f.id = fc.fact_id
      WHERE fc.citation_id = ?1 AND fc.fact_id = ?2`
-  );
-  const mayOf = db.prepare<{ n: number }, [number, string, number]>(
-    `SELECT 1 AS n FROM ${CITATION}
-     WHERE c.id = ?1 AND ${maySupport('?2', '?3')}`
   );
   const has = db.prepare<{ n: number }, [number, number]>(
     'SELECT 1 AS n FROM fact_citations WHERE fact_id = ? AND citation_id = ?'
@@ -129,8 +172,11 @@ export function openSupport(db: Database) {
 
   return {
     // The Fact, when the Citation can support it. Else the result is null.
-    factFor(citationId: number, factId: number) {
-      return ownFact.get(citationId, factId);
+    factFor(citationId: number, factId: number): SupportedFact | null {
+      const found = fact.get(factId);
+      if (found === null) return null;
+      const { scope, scopeId, ...words } = found;
+      return may(citationId, { scope, id: scopeId }) ? words : null;
     },
 
     supportedFact(citationId: number, factId: number) {
@@ -138,7 +184,7 @@ export function openSupport(db: Database) {
     },
 
     mayOf(citationId: number, of: FactScope) {
-      return mayOf.get(citationId, of.scope, of.id) !== null;
+      return may(citationId, of);
     },
 
     ofEntry(citationId: number) {

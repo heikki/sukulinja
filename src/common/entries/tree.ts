@@ -5,7 +5,7 @@
 // conclusions. The app corrects neither, because it cannot know which one is
 // wrong.
 
-import type { Named } from './lock';
+import type { Named } from './owner';
 
 export interface TreeOf {
   couple: (a: number, b: number) => boolean;

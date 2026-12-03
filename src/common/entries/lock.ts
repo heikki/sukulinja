@@ -1,32 +1,12 @@
-import type { EntryEvent, InEntry } from '@/common/types';
 // The kind and the owner of a saved Entry stay as saved (ADR-0037). The server
 // refuses an edit with this rule. The Entry pane uses the same rule to save a
 // new Entry. Thus the two cannot become different.
 //
-// The owner is the person or people of its Facts: the child of a baptism, the
-// groom and the bride of a marriage, or the one person of a burial or a
-// household line. An edit can fill an empty kind, or an empty Role of the
-// owner, one time. After that, it also stays.
+// The owner is in common/entries/owner. An edit can fill an empty kind, or an
+// empty Role of the owner, one time. After that, it also stays.
 
-export interface Named {
-  event: EntryEvent | null;
-  people: InEntry[];
-}
-
-// The Roles of the owner, each with the person in it. There are none for an
-// Entry with no kind. There are also none for a burial or a household line from
-// before the rule that allows more names.
-export function ownerRoles({ event, people }: Named) {
-  function inRole(role: string) {
-    return { role, personId: people.find((p) => p.role === role)?.personId };
-  }
-  if (event === 'CHR') return [inRole('CHIL')];
-  if (event === 'MARR') return [inRole('HUSB'), inRole('WIFE')];
-  const [only, ...more] = people;
-  return event === null || more.length > 0
-    ? []
-    : [{ role: null, personId: only?.personId }];
-}
+import { ownerRoles } from './owner';
+import type { Named } from './owner';
 
 // True when the Entry `now` has another kind or owner than the Entry `saved`.
 // Then the save makes a new Entry.

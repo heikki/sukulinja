@@ -18,7 +18,7 @@ import {
   eventRoles,
   isEntryEvent
 } from '@/common/entries/events';
-import { ownerRoles } from '@/common/entries/lock';
+import { ownerRoles } from '@/common/entries/owner';
 import { differenceWords, treeDifferences } from '@/common/entries/tree';
 
 import { buttonStyles } from '../../box-stage/styles';
