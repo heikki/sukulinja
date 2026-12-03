@@ -1,0 +1,203 @@
+import { signal } from '@lit-labs/signals';
+
+import { ApiError } from '@/client/shared/data/dataset-api';
+import type { DatasetApi } from '@/client/shared/data/dataset-api';
+import type { Box, PhotoRow } from '@/common/types';
+
+import type { Photos } from './photos';
+import type { Selected } from './selected';
+import type { Readable } from './store';
+
+// `moving` is true for an edit of their Tag, not a new Tag.
+export interface PendingTag {
+  personId: number;
+  box: Box;
+  moving: boolean;
+}
+
+// From the panel, the steps go through the Photos of the Selected person. From
+// the Photos view, they go through all Photos.
+export type PhotosFrom = 'person' | 'all';
+
+// The view of the Photo viewer: a Photo of the Selected person, or any Photo
+// from the Photos view, with no person. As the Scan viewer, it belongs to the
+// Selected person (ADR-0011). A selection of a person in the Photo keeps it
+// open, because the Photo is also theirs. Any other selection closes it.
+//
+// People get Tags in it (ADR-0017, ADR-0020). A person places a Tag, then saves
+// or drops it. A removal of a Tag asks first. The portrait choice for a Tag
+// saves immediately. A delete of the Photo also asks first. Then the viewer
+// shows the next Photo, else the Photo before, else it closes.
+export interface PhotoViewer {
+  opened: Readable<PhotoRow | null>;
+  open: (photo: PhotoRow, from?: PhotosFrom) => void;
+  among: () => PhotoRow[];
+  // Moves to the Photo before or after. It does nothing while a Tag is pending
+  // or waits for its removal.
+  step: (by: 1 | -1) => void;
+  close: () => void;
+  selected: (id: number) => void;
+
+  pending: Readable<PendingTag | null>;
+  removing: Readable<number | null>;
+  deleting: Readable<boolean>;
+  tagFor: (personId: number, box: Box) => void;
+  edit: (personId: number) => void;
+  setBox: (box: Box) => void;
+  untag: (personId: number) => void;
+  // Asks for the delete of the shown Photo. It does nothing while a Tag is
+  // pending.
+  askDelete: () => void;
+  cancel: () => void;
+  // Saves the pending Tag, removes the requested Tag, or deletes the Photo. It
+  // throws ApiError for a refusal.
+  save: () => Promise<void>;
+  choosePortrait: (personId: number) => Promise<void>;
+  refused: Readable<string | null>;
+}
+
+export function openPhotoViewer(
+  api: DatasetApi,
+  selected: Selected,
+  photos: Photos
+): PhotoViewer {
+  const opened = signal<PhotoRow | null>(null);
+  const pending = signal<PendingTag | null>(null);
+  const removing = signal<number | null>(null);
+  const deleting = signal(false);
+  const from = signal<PhotosFrom>('person');
+  const refused = signal<string | null>(null);
+
+  function among() {
+    if (from.get() === 'person') return selected.details.get()?.photos ?? [];
+    const all = photos.all.get();
+    return Array.isArray(all) ? all : [];
+  }
+
+  function show(photo: PhotoRow | null) {
+    pending.set(null);
+    removing.set(null);
+    deleting.set(false);
+    refused.set(null);
+    opened.set(photo);
+  }
+
+  function close() {
+    show(null);
+  }
+
+  function tagOf(personId: number) {
+    return opened
+      .get()
+      ?.people.find((p) => p.personId === personId && p.box !== null);
+  }
+
+  function saved(photo: PhotoRow) {
+    if (opened.get()?.id === photo.id) show(photo);
+  }
+
+  async function remove(photo: PhotoRow) {
+    const list = among();
+    const at = list.findIndex((p) => p.id === photo.id);
+    const next = at === -1 ? null : (list[at + 1] ?? list[at - 1] ?? null);
+    await api.deletePhoto({ photoId: photo.id });
+    if (opened.get()?.id === photo.id) show(next);
+  }
+
+  return {
+    opened,
+    open(photo, at = 'person') {
+      from.set(at);
+      show(photo);
+    },
+    among,
+    step(by) {
+      if (pending.get() !== null || removing.get() !== null) return;
+      if (deleting.get()) return;
+      const shown = opened.get();
+      const list = among();
+      const at = list.findIndex((p) => p.id === shown?.id);
+      const next = at === -1 ? undefined : list[at + by];
+      if (next !== undefined) show(next);
+    },
+    close,
+    selected(id) {
+      const shown = opened.get();
+      if (shown?.people.some((p) => p.personId === id) !== true) close();
+    },
+
+    pending,
+    removing,
+    deleting,
+    tagFor(personId, box) {
+      removing.set(null);
+      deleting.set(false);
+      refused.set(null);
+      pending.set({ personId, box, moving: false });
+    },
+    edit(personId) {
+      const box = opened
+        .get()
+        ?.people.find((p) => p.personId === personId)?.box;
+      if (box === undefined || box === null) return;
+      removing.set(null);
+      deleting.set(false);
+      refused.set(null);
+      pending.set({ personId, box, moving: true });
+    },
+    setBox(box) {
+      const was = pending.get();
+      if (was !== null) pending.set({ ...was, box });
+    },
+    untag(personId) {
+      if (tagOf(personId) === undefined) return;
+      pending.set(null);
+      deleting.set(false);
+      refused.set(null);
+      removing.set(personId);
+    },
+    askDelete() {
+      if (opened.get() === null || pending.get() !== null) return;
+      removing.set(null);
+      refused.set(null);
+      deleting.set(true);
+    },
+    cancel() {
+      pending.set(null);
+      removing.set(null);
+      deleting.set(false);
+      refused.set(null);
+    },
+    async save() {
+      const photo = opened.get();
+      if (photo === null) return;
+      const tag = pending.get();
+      const gone = removing.get();
+      if (tag !== null) {
+        saved(
+          await api.tag({
+            photoId: photo.id,
+            personId: tag.personId,
+            box: tag.box
+          })
+        );
+      } else if (gone !== null) {
+        saved(await api.untag({ photoId: photo.id, personId: gone }));
+      } else if (deleting.get()) {
+        await remove(photo);
+      }
+    },
+    async choosePortrait(personId) {
+      const photo = opened.get();
+      if (photo === null || tagOf(personId) === undefined) return;
+      refused.set(null);
+      try {
+        saved(await api.choosePortrait({ photoId: photo.id, personId }));
+      } catch (err) {
+        if (!(err instanceof ApiError)) throw err;
+        refused.set(err.message);
+      }
+    },
+    refused
+  };
+}

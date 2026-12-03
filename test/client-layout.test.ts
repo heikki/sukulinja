@@ -1,0 +1,75 @@
+import { expect, test } from 'bun:test';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, normalize, relative } from 'node:path';
+
+// The client keeps its screens in a tree of folders under client/app. The tree
+// follows the components on the screen. A part is a folder whose index.ts
+// registers a component. A part can hold more parts, as a component holds
+// other components. Code that two or more parts use goes to client/shared.
+//
+// This test checks the tree. A file in a part imports only from its own part,
+// from the parts under it and from client/shared. A file in client/shared does
+// not import from client/app. Only client/index.ts starts the app.
+
+const SRC = join(import.meta.dir, '..', 'src');
+const APP = join(SRC, 'client', 'app');
+const START = join(SRC, 'client', 'index.ts');
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const path = join(dir, e.name);
+    if (e.isDirectory()) return sourceFiles(path);
+    return e.name.endsWith('.ts') ? [path] : [];
+  });
+}
+
+const IMPORT =
+  /^(?:import|export)\s+(?:[^'";]*?\sfrom\s+)?['"](?<spec>[^'"]+)['"]/gm;
+
+function resolved(from: string, spec: string) {
+  if (!spec.startsWith('@/') && !spec.startsWith('.')) return null;
+  const base = spec.startsWith('@/')
+    ? join(SRC, spec.slice(2))
+    : normalize(join(dirname(from), spec));
+  return (
+    [`${base}.ts`, join(base, 'index.ts'), base].find((p) => existsSync(p)) ??
+    null
+  );
+}
+
+function isPart(dir: string) {
+  const index = join(dir, 'index.ts');
+  return (
+    existsSync(index) && readFileSync(index, 'utf8').includes('@customElement(')
+  );
+}
+
+// The part of a file in client/app is the nearest folder above it that is a
+// part.
+function partOf(file: string) {
+  let dir = dirname(file);
+  while (dir.startsWith(APP) && !isPart(dir)) dir = dirname(dir);
+  return dir;
+}
+
+function within(path: string, dir: string) {
+  return path === dir || path.startsWith(`${dir}/`);
+}
+
+function wrongImports() {
+  const wrong: string[] = [];
+  for (const from of sourceFiles(join(SRC, 'client'))) {
+    for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
+      const to = resolved(from, m.groups?.spec ?? '');
+      if (to === null || !within(to, APP)) continue;
+      const ok =
+        from === START || (within(from, APP) && within(to, partOf(from)));
+      if (!ok) wrong.push(`${relative(SRC, from)} -> ${relative(SRC, to)}`);
+    }
+  }
+  return wrong.toSorted();
+}
+
+test('each part imports only its own parts and client/shared', () => {
+  expect(wrongImports()).toEqual([]);
+});

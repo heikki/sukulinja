@@ -1,7 +1,7 @@
-import { trackFocusRings } from './ui/focus-ring';
-import { quietUnhandledKeys } from './ui/quiet-keys';
+import { trackFocusRings } from './shared/ui/focus-ring';
+import { quietUnhandledKeys } from './shared/ui/quiet-keys';
 
-import './components/app';
+import './app';
 
 // The Electrobun preload wraps these. It changes a URL write with ⌘ held (or
 // just released) into a new window, which the app would open in the browser.

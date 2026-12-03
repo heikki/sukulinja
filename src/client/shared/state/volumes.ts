@@ -1,0 +1,233 @@
+import { signal } from '@lit-labs/signals';
+
+import { ApiError } from '@/client/shared/data/dataset-api';
+import type { DatasetApi } from '@/client/shared/data/dataset-api';
+import type { AppApi } from '@/client/shared/data/dataset-api/app';
+import type { ClaudeModel } from '@/common/assistant-choices';
+import type {
+  DownloadStatus,
+  PageMark,
+  VolumesRow,
+  VolumesView
+} from '@/common/types';
+
+import type { Readable } from './store';
+import type { PageWork } from './viewer/page-work';
+
+// The interval of new requests for the Volumes while one downloads. The first
+// request comes soon, so a short download shows as done immediately. After
+// that, each wait is two times the last, up to POLL_MS.
+export const POLL_FIRST_MS = 250;
+export const POLL_MS = 2000;
+
+// Runs `then` after `ms`. The returned function cancels it.
+type Wait = (ms: number, then: () => void) => () => void;
+
+function realWait(ms: number, then: () => void) {
+  const timer = setTimeout(then, ms);
+  return () => {
+    clearTimeout(timer);
+  };
+}
+
+// While this is true, the open tab asks for the Volumes again.
+export function downloading(rows: Array<{ download: DownloadStatus | null }>) {
+  return rows.some(
+    (v) => v.download?.state === 'queued' || v.download?.state === 'downloading'
+  );
+}
+
+// The state of the Volumes view for one dataset. It lives while the dataset is
+// open. The app makes the tab again at each open. So the tab shows the last
+// view immediately, and the This tree / All trees choice stays.
+export interface Volumes {
+  // It is null until the first view comes. It is 'failed' when no view came. A
+  // later failed request keeps the shown view.
+  view: Readable<VolumesView | 'failed' | null>;
+  treeOnly: Readable<boolean>;
+  setTreeOnly: (treeOnly: boolean) => void;
+  // Only one runs at a time.
+  busy: Readable<boolean>;
+  refused: Readable<string | null>;
+  // It is null during the request, and when it cannot be known. Each new view
+  // forgets the old answers.
+  frees: Readable<Map<string, number | null>>;
+  // It keeps an existing view, and a failure shows nothing.
+  preload: () => Promise<void>;
+  load: () => Promise<void>;
+  // The state asks for the view, and asks again while a Volume downloads.
+  open: () => Promise<void>;
+  // The requests stop, and the state forgets the last refusal.
+  close: () => void;
+  startDownload: (volumeId: string) => Promise<void>;
+  stopDownload: (volumeId: string) => Promise<void>;
+  offload: (volumeId: string) => Promise<void>;
+  remove: (volumeId: string) => Promise<void>;
+  unlist: (volumeId: string) => Promise<void>;
+  askFrees: (volumeId: string) => Promise<void>;
+  pageCounts: (book: VolumesRow) => Promise<{ byHand: number; pinned: number }>;
+  markPages: (book: VolumesRow, as: PageMark | null) => Promise<void>;
+  surveyPages: (book: VolumesRow, model: ClaudeModel) => Promise<void>;
+  clearPages: (book: VolumesRow) => Promise<void>;
+}
+
+interface VolumesDeps {
+  api: Pick<DatasetApi, 'volumesView' | 'unlistBook'>;
+  app: Pick<
+    AppApi,
+    | 'startDownload'
+    | 'stopDownload'
+    | 'offload'
+    | 'removeVolume'
+    | 'offloadFrees'
+  >;
+  pages: PageWork;
+  wait?: Wait;
+}
+
+export function openVolumes({
+  api,
+  app,
+  pages,
+  wait = realWait
+}: VolumesDeps): Volumes {
+  const view = signal<VolumesView | 'failed' | null>(null);
+  const treeOnly = signal(true);
+  const busy = signal(false);
+  const refused = signal<string | null>(null);
+  const frees = signal(new Map<string, number | null>());
+  let shown = false;
+  let cancel: (() => void) | null = null;
+  let pollMs = POLL_FIRST_MS;
+  // Only the answer of the latest request shows. The state drops a later answer
+  // of an earlier request.
+  let latest = 0;
+
+  function stopPolling() {
+    cancel?.();
+    cancel = null;
+  }
+
+  // While a Volume downloads and the tab is open, the state asks again. Each
+  // wait is longer, up to POLL_MS.
+  async function ask(polled = false) {
+    stopPolling();
+    if (!polled) pollMs = POLL_FIRST_MS;
+    latest += 1;
+    const mine = latest;
+    const got = await api.volumesView().catch(() => null);
+    if (mine !== latest) return;
+    if (got === null) {
+      if (view.get() === null) view.set('failed');
+    } else {
+      view.set(got);
+    }
+    frees.set(new Map());
+    if (got === null || !downloading(got.rows) || !shown) return;
+    const ms = pollMs;
+    pollMs = Math.min(ms * 2, POLL_MS);
+    cancel = wait(ms, () => {
+      void ask(true);
+    });
+  }
+
+  // Runs the work unless another work runs. Then the state asks for the view
+  // again, after success or refusal. The state does not keep a refusal that
+  // comes after the tab closed.
+  async function run(work: () => Promise<unknown>) {
+    if (!busy.get()) {
+      busy.set(true);
+      refused.set(null);
+      try {
+        await work();
+      } catch (err) {
+        if (!(err instanceof ApiError)) throw err;
+        if (shown) refused.set(err.message);
+      } finally {
+        busy.set(false);
+      }
+    }
+    await ask();
+  }
+
+  async function preload() {
+    if (view.get() !== null) return;
+    const got = await api.volumesView().catch(() => null);
+    if (got !== null && view.get() === null) view.set(got);
+  }
+
+  async function askFrees(volumeId: string) {
+    if (frees.get().has(volumeId)) return;
+    frees.set(new Map(frees.get()).set(volumeId, null));
+    const freed = await app.offloadFrees({ volumeId }).catch(() => null);
+    frees.set(new Map(frees.get()).set(volumeId, freed));
+  }
+
+  return {
+    view,
+    treeOnly,
+    setTreeOnly(only) {
+      treeOnly.set(only);
+    },
+    busy,
+    refused,
+    frees,
+    preload,
+    load: async () => {
+      await ask();
+    },
+    async open() {
+      shown = true;
+      // A failure from an earlier open does not show again.
+      if (view.get() === 'failed') view.set(null);
+      await ask();
+    },
+    close() {
+      shown = false;
+      stopPolling();
+      refused.set(null);
+    },
+    startDownload: async (id) => {
+      await run(async () => {
+        await app.startDownload({ volumeId: id });
+      });
+    },
+    stopDownload: async (id) => {
+      await run(async () => {
+        await app.stopDownload({ volumeId: id });
+      });
+    },
+    offload: async (id) => {
+      await run(async () => {
+        await app.offload({ volumeId: id });
+      });
+    },
+    remove: async (id) => {
+      await run(async () => {
+        await app.removeVolume({ volumeId: id });
+      });
+    },
+    unlist: async (id) => {
+      await run(async () => {
+        await api.unlistBook({ volumeId: id });
+      });
+    },
+    askFrees,
+    pageCounts: async (book) => await pages.counts(book),
+    markPages: async (book, as) => {
+      await run(async () => {
+        await pages.mark(book, as);
+      });
+    },
+    surveyPages: async (book, model) => {
+      await run(async () => {
+        await pages.survey(book, model);
+      });
+    },
+    clearPages: async (book) => {
+      await run(async () => {
+        await pages.clear(book);
+      });
+    }
+  };
+}

@@ -32,7 +32,7 @@ An export choice that leaves out people who may be living, or writes them as "Li
 
 ## The state of the dataset chooser in a store
 
-Move the list, import, export and confirmed actions of `client/components/app/index.ts` into a store under `client/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
+Move the list, import, export and confirmed actions of `client/app/index.ts` into a store under `client/shared/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
 
 ## Split the Citations into two contexts
 
@@ -44,4 +44,4 @@ A Conversion puts every citation of the record into its Entry, also a citation o
 
 ## The NDJSON reader drops a last line with no newline
 
-`client/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
+`client/shared/data/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.

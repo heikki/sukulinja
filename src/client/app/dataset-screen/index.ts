@@ -1,0 +1,166 @@
+import { SignalWatcher } from '@lit-labs/signals';
+import { consume } from '@lit/context';
+import { html, LitElement, nothing } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+
+import { formatName } from '@/client/shared/data/person-labels';
+import {
+  detailsOpen,
+  detailsWidth,
+  setDetailsOpen,
+  setDetailsWidth
+} from '@/client/shared/data/prefs/dock';
+import { preferredGenerations } from '@/client/shared/data/prefs/generations';
+import { appState } from '@/client/shared/state';
+import type { AppState } from '@/client/shared/state';
+import { avatarHref } from '@/client/shared/ui/avatars/cache';
+
+import './corner';
+import './find-person';
+import './person-panel';
+import './photo-viewer';
+import './scan-viewer';
+import '@/client/shared/components/settings';
+import './chart';
+
+import type { PickEvent } from '@/client/shared/components/person-search';
+import type { GenerationsChangeEvent } from '@/client/shared/components/settings';
+import { RAIL_PX } from '@/client/shared/components/side-dock';
+import type {
+  OpenChangeEvent,
+  WidthChangeEvent
+} from '@/client/shared/components/side-dock';
+
+import { datasetScreenStyles } from './styles';
+
+// The screen of an open dataset. The person dock is at the left, and the chart
+// fills the rest. A viewer covers the chart while it shows a source, an Image
+// or a Photo. Search, the lists and Settings float in the top-right corner.
+@customElement('sl-dataset-screen')
+class DatasetScreenElement extends SignalWatcher(LitElement) {
+  static override styles = datasetScreenStyles;
+
+  @consume({ context: appState }) private readonly state!: AppState;
+
+  @property({ attribute: false }) datasetName: string | null = null;
+
+  @state() private gen = preferredGenerations();
+  // Open or closed, as at the last visit. Its header or rail changes it.
+  @state() private details = detailsOpen();
+  @state() private detailsWidth = detailsWidth();
+
+  private get persons() {
+    return this.state.tree.people.get().persons;
+  }
+
+  // The chart shows a Root. Until then, there is no person for the dock.
+  private chartShown() {
+    const { loading, error, root } = this.state.chart;
+    return error.get() === null && !loading.get() && root.get() !== null;
+  }
+
+  // Search, the lists (Volumes, Photos, Reminders, Changes) and Settings. They
+  // float over the top-right corner of the chart, and over the row of the Scan
+  // viewer while it covers the chart. They also show while the chart loads. So
+  // the link back to the chooser (in Settings) is always there.
+  private renderCorner() {
+    return html`
+      <div class="corner">
+        <sl-find-person
+          .persons=${this.persons}
+          @pick=${(e: PickEvent) => {
+            this.state.chart.select(e.detail.id);
+          }}
+        ></sl-find-person>
+        <sl-corner-lists></sl-corner-lists>
+        <sl-settings
+          .generations=${this.gen}
+          .datasetName=${this.datasetName}
+          @generations-change=${(e: GenerationsChangeEvent) => {
+            this.gen = e.detail;
+          }}
+        ></sl-settings>
+      </div>
+    `;
+  }
+
+  // The person of the dock: the person of the details in the panel. So the
+  // header changes with the panel, not before it. Until details come, or after
+  // a failed load, it is the Selected person.
+  private dockPerson() {
+    const id = this.state.selected.id.get();
+    const selected = id === null ? undefined : this.persons.get(id);
+    const { details, error } = this.state.selected;
+    const shownId = details.get()?.id;
+    if (shownId === undefined || error.get() !== null) return selected;
+    return this.persons.get(shownId) ?? selected;
+  }
+
+  private renderDock() {
+    if (!this.chartShown()) return nothing;
+    const selected = this.dockPerson();
+    const { mediaUrl } = this.state.api;
+    const photo =
+      selected === undefined ? null : avatarHref(selected, mediaUrl);
+    return html`
+      <sl-side-dock
+        heading=${selected === undefined ? '' : formatName(selected)}
+        ?open=${this.details}
+        .width=${this.detailsWidth}
+        @open-change=${(e: OpenChangeEvent) => {
+          if (e.detail) this.showRingedBeside();
+          this.details = e.detail;
+          setDetailsOpen(e.detail);
+        }}
+        @width-change=${(e: WidthChangeEvent) => {
+          this.detailsWidth = e.detail;
+          setDetailsWidth(e.detail);
+        }}
+      >
+        <sl-person-header
+          slot="header"
+          .person=${selected ?? null}
+          .photo=${photo}
+        ></sl-person-header>
+        <sl-person-panel ?docked=${this.details}></sl-person-panel>
+      </sl-side-dock>
+    `;
+  }
+
+  // The opening dock covers the chart up to its open width.
+  private showRingedBeside() {
+    this.renderRoot
+      .querySelector('sl-tree-view')
+      ?.showRingedBeside(this.detailsWidth - RAIL_PX);
+  }
+
+  // The viewers over the chart, while one shows a source, an Image or a Photo.
+  // Both belong to the Selected person (ADR-0011). Only one is open at a time.
+  private renderViewer() {
+    if (!this.chartShown()) return nothing;
+    if (this.state.viewer.opened.get() !== null) {
+      return html`<sl-scan-viewer></sl-scan-viewer>`;
+    }
+    const photo = this.state.photoViewer.opened.get() !== null;
+    return photo ? html`<sl-photo-viewer></sl-photo-viewer>` : nothing;
+  }
+
+  override render() {
+    return html`
+      <div class="main">
+        ${this.renderDock()}
+        <div class="chart-area">
+          <sl-tree-view .gen=${this.gen}></sl-tree-view>
+          ${this.renderViewer()}
+        </div>
+      </div>
+      ${this.renderCorner()}
+    `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sl-dataset-screen': DatasetScreenElement;
+  }
+}

@@ -1,7 +1,7 @@
 // An operation, defined one time for the client and the server. Its name is its
 // route: POST /d/<slug>/api/<name> on a dataset, or POST /api/<name> for all
 // datasets (app.ts). `read` reads the request. The type of the answer goes with
-// the operation. The HTTP adapters of the client (client/dataset-api) ask with
+// the operation. The HTTP adapters of the client (client/shared/data/dataset-api) ask with
 // it. The server (server/operations.ts) answers with it. Every request is a
 // JSON object. An operation with no input sends `{}`.
 
@@ -11,7 +11,7 @@ type Reader<In> = (body: Record<string, unknown>) => In | null;
 type AnswerKind = 'json' | 'lines';
 
 // The data of the client that a write can change. After the write, the app
-// state reads each part again (client/state/refresh.ts).
+// state reads each part again (client/shared/state/refresh.ts).
 //
 // - `cards`: the names, years and portraits on the cards of the chart.
 // - `tree`: the families and the cards.

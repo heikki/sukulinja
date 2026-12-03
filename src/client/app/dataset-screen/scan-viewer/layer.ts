@@ -1,0 +1,399 @@
+import { SignalWatcher } from '@lit-labs/signals';
+import { consume } from '@lit/context';
+import { html, LitElement, nothing } from 'lit';
+import type { PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+
+import type { Ask } from '@/client/shared/components/ask';
+import { boxFromStage } from '@/client/shared/components/box-stage/geometry';
+import { searchable } from '@/client/shared/components/person-pick/choices';
+import { ApiError } from '@/client/shared/data/dataset-api';
+import { visionModel } from '@/client/shared/data/prefs/assistant-choices';
+import { assistantOn } from '@/client/shared/data/prefs/assistant-flag';
+import { appState } from '@/client/shared/state';
+import type { AppState, LinkOpen } from '@/client/shared/state';
+import { placesHere } from '@/client/shared/state/reminder-places';
+import type { Point, Transform } from '@/client/shared/ui/pan-zoom';
+import { CLAUDE_MODELS } from '@/common/assistant-choices';
+import type { Box, PersonName } from '@/common/types';
+
+import { alsoCiting } from './entry-pane/also';
+import { entriesOn } from './entry-pane/citations';
+import { scanLayerStyles } from './entry-pane/edit-styles';
+import { pickFor } from './entry-pane/role-pick';
+import { newEntryBox } from './frame';
+import type { Frame } from './frame';
+import { linkItems } from './menu';
+import { renderVolumeChange } from './volume-change';
+
+import '@/client/shared/components/ask';
+import '@/client/shared/components/box-stage/handles';
+import '@/client/shared/components/context-menu';
+import '@/client/shared/components/person-pick';
+
+type Popup =
+  | {
+      at: Point;
+      onBox: boolean;
+      show: 'menu' | 'volumes' | 'unchecked';
+      locate?: () => void;
+    }
+  | { at: Point; show: 'pick'; role: string | null };
+
+// The distance from the right edge of the stage for a pick from the Entry pane:
+// the width of its search (person-pick/index.ts) and a margin.
+const PICK_PX = 16 * 16 + 8;
+
+// The edit layer of the Link of the current source over the scan.
+//
+// - It has the menu of a right-click (`openMenu`), and the Volumes from it.
+// - It puts a new entry Box at the menu location. The Box is for the source, or
+//   for a new Citation of a person. That person is from the family of the
+//   Selected person or from a search.
+// - It has the pending Box, with handles to move and resize it.
+// - Presses on its own items stay here, so they do not pan the scan. At other
+//   places, the scan pans as usual.
+// - `canEdit` is false until the full Image shows, because the Boxes use its
+//   frame.
+@customElement('sl-scan-layer')
+class ScanLayerElement extends SignalWatcher(LitElement) {
+  static override styles = scanLayerStyles;
+
+  @consume({ context: appState }) private readonly state!: AppState;
+
+  @property({ attribute: false }) view: Transform | null = null;
+  @property({ attribute: false }) frame: Frame | null = null;
+  @property({ type: Boolean }) canEdit = false;
+  private get persons() {
+    return this.state.tree.people.get().persons;
+  }
+
+  @state() private popup: Popup | null = null;
+
+  // The width of the Image, for the page of a Box in a spread (ADR-0039).
+  protected override willUpdate(changed: PropertyValues<this>) {
+    if (changed.has('frame')) {
+      this.state.viewer.setImageWidth(this.frame?.size.width ?? null);
+    }
+  }
+  // The question about the removal or the confirm of the Box shows there. Null
+  // puts it in the centre.
+  private boxMenuAt: Point | null = null;
+  @state() private discardBusy = false;
+  @state() private discardRefused: string | null = null;
+
+  // The menu at `at` on the stage. `onBox` is true on the entry Box of the
+  // source, which has its own menu. No menu opens over a Volume on a replaced
+  // Astia filming, because it is read-only.
+  openMenu(at: Point, onBox: boolean) {
+    if (this.viewer.filming.old.get()) return;
+    if (onBox) {
+      this.boxMenuAt = at;
+      this.discardRefused = null;
+    }
+    this.popup = { at, onBox, show: 'menu' };
+  }
+
+  // The pick stays on the stage (entry-form.ts).
+  openPick(client: Point, role: string | null) {
+    const box = this.getBoundingClientRect();
+    const at = {
+      x: Math.max(0, Math.min(client.x - box.left, box.width - PICK_PX)),
+      y: client.y - box.top
+    };
+    this.popup = { at, show: 'pick', role };
+  }
+
+  closePopup() {
+    this.popup = null;
+  }
+
+  // A Volume on a replaced Astia filming is read-only until the switch.
+  private get editable() {
+    return this.canEdit && !this.viewer.filming.old.get();
+  }
+
+  private get viewer() {
+    return this.state.viewer;
+  }
+
+  private readonly onPopupClose = () => {
+    this.popup = null;
+  };
+
+  // It is null until the full Image shows.
+  private newBoxAt(at: Point) {
+    const { view, frame } = this;
+    if (view === null || frame === null) return null;
+    const point = boxFromStage(
+      { left: at.x, top: at.y, width: 0, height: 0 },
+      view
+    );
+    const rows = this.viewer.citations.get();
+    const others = Array.isArray(rows)
+      ? entriesOn(rows, this.viewer.image.get()).map((e) => e.box)
+      : [];
+    return newEntryBox({ x: point.left, y: point.top }, others, frame.size);
+  }
+
+  // The Entry pane opens with its data, as for Place entry.
+  private placeBox(at: Point) {
+    const box = this.newBoxAt(at);
+    if (box !== null) this.viewer.change.placeEntry(box);
+  }
+
+  // For a reference, the Entry pane opens with it.
+  private editBox() {
+    const box = this.viewer.change.boxHere.get();
+    if (box !== null) this.viewer.change.placeEntry(box);
+  }
+
+  // The Entry pane opens empty, as for New entry.
+  private newEntry(at: Point) {
+    this.popup = null;
+    const box = this.newBoxAt(at);
+    if (box !== null) this.viewer.change.newEntry(box);
+  }
+
+  // The possible people for the Role, as the state tells them. The people in
+  // `notNamable` are never possible.
+  private renderPick(at: Point, role: string | null) {
+    const { form } = this.viewer.change;
+    const left = form.notNamable.get();
+    const choice = form.choicesFor(role);
+    const ix = this.state.tree.people.get();
+    const selected = this.state.selected.id.get();
+    const pick = pickFor(choice, ix, selected, left);
+    return html`<sl-person-pick
+      .heading=${choice.label}
+      .at=${at}
+      .newOne=${pick.newOne}
+      .search=${pick.search}
+      .choices=${pick.choices}
+      .persons=${searchable(this.persons, left)}
+      @pick=${(e: CustomEvent<{ id: number }>) => {
+        this.popup = null;
+        form.name(e.detail.id, role);
+      }}
+      @pick-new=${(e: CustomEvent<PersonName>) => {
+        this.popup = null;
+        form.name(form.nameNew(e.detail), role);
+      }}
+      @close=${this.onPopupClose}
+    ></sl-person-pick>`;
+  }
+
+  // The Reminders list holds its form.
+  private remind() {
+    const places = placesHere(this.state);
+    if (places === null) return;
+    this.popup = null;
+    this.state.reminders.draft(places);
+  }
+
+  // The locate of the estimates on the Image with Vision Match, while the
+  // Assistant is on. Settings holds its key and model next to it (ADR-0029).
+  private visionItem() {
+    if (!assistantOn.get()) return {};
+    const model = visionModel.get();
+    const label = CLAUDE_MODELS.find((m) => m.id === model)?.label ?? model;
+    const shown = this.popup;
+    // On a Volume with page numbers that are not marked as checked, it asks
+    // first (Heikki, 2026-11-19). Its estimates count from them.
+    const asking = (locate: () => void) =>
+      this.askUnchecked.bind(this, shown, locate);
+    return {
+      locate: {
+        model: label,
+        run: asking(() => {
+          void this.viewer.vision.findAll(model);
+        }),
+        runVolume: asking(() => {
+          void this.viewer.vision.findAllInVolume(model);
+        })
+      }
+    };
+  }
+
+  private askUnchecked(shown: Popup | null, locate: () => void) {
+    if (this.viewer.pages.locked.get() || shown?.show !== 'menu') {
+      this.popup = null;
+      locate();
+      return;
+    }
+    this.popup = { ...shown, show: 'unchecked', locate };
+  }
+
+  private renderPopup() {
+    const { popup } = this;
+    if (popup === null) return nothing;
+    if (popup.show === 'pick') return this.renderPick(popup.at, popup.role);
+    const { at, onBox, show } = popup;
+    if (show === 'unchecked' && popup.locate !== undefined) {
+      return this.renderUncheckedWarning(at, popup.locate);
+    }
+    if (show === 'volumes') {
+      return renderVolumeChange(this.viewer, this.onPopupClose);
+    }
+    const items = linkItems(
+      this.viewer,
+      { onBox, canBox: this.editable },
+      {
+        chooseVolume: () => {
+          this.popup = { at, onBox, show: 'volumes' };
+        },
+        placeBox: () => {
+          this.placeBox(at);
+        },
+        editBox: () => {
+          this.editBox();
+        },
+        cite: () => {
+          this.newEntry(at);
+        },
+        remind: () => {
+          this.remind();
+        },
+        ...this.visionItem()
+      }
+    );
+    return html`<sl-context-menu
+      .items=${items}
+      .at=${at}
+      @close=${this.onPopupClose}
+    ></sl-context-menu>`;
+  }
+
+  private renderUncheckedWarning(at: Point, locate: () => void) {
+    const ask: Ask = {
+      title: 'Locate anyway?',
+      text: "This Volume's page numbers aren't marked checked; the estimates count from them.",
+      step: 'Locate',
+      tone: 'primary'
+    };
+    return html`<sl-ask
+      .ask=${ask}
+      .at=${at}
+      @cancel=${this.onPopupClose}
+      @confirm=${() => {
+        this.onPopupClose();
+        locate();
+      }}
+    ></sl-ask>`;
+  }
+
+  private renderBox() {
+    const { view, frame } = this;
+    if (frame === null || !this.editable) return nothing;
+    const pending = this.viewer.change.boxPending.get()
+      ? this.viewer.change.boxHere.get()
+      : null;
+    return html`<sl-box-handles
+      .box=${pending}
+      .view=${view}
+      .size=${frame.size}
+      @box-set=${(e: CustomEvent<Box>) => {
+        this.viewer.change.setBox(e.detail);
+      }}
+    ></sl-box-handles>`;
+  }
+
+  override render() {
+    return html`${this.renderBox()} ${this.renderPopup()}
+    ${this.renderDiscard()} ${this.renderConfirming()}`;
+  }
+
+  // It is the discard of a Match or a Conversion, with the other people of the
+  // Conversion. Or it is the delete of a Citation from the app, with its Entry.
+  private renderDiscard() {
+    const { viewer } = this;
+    const source = viewer.source.get();
+    if (!viewer.change.discarding.get() || source === null) return nothing;
+    const ask = this.discardAsk(source);
+    return html`<sl-ask
+      .ask=${ask}
+      .at=${this.boxMenuAt}
+      .busy=${this.discardBusy ? `${ask.step === 'Delete' ? 'Deleting' : 'Discarding'}…` : null}
+      .refused=${this.discardRefused}
+      @cancel=${() => {
+        this.discardRefused = null;
+        viewer.change.cancel();
+      }}
+      @confirm=${() => {
+        void this.confirmDiscard();
+      }}
+    ></sl-ask>`;
+  }
+
+  private discardAsk(source: LinkOpen): Ask {
+    const { entry } = this.viewer;
+    if (entry.deletes.get()) {
+      const n = entry.people.get().length;
+      return n > 1
+        ? {
+            title: 'Delete entry?',
+            text: `The entry and all ${n} citations of it are deleted.`,
+            step: 'Delete',
+            tone: 'danger'
+          }
+        : {
+            title: 'Delete citation?',
+            step: 'Delete',
+            tone: 'danger'
+          };
+    }
+    const match = entry.kind.get() === 'match';
+    const names = alsoCiting(this.state, source);
+    return {
+      title: match ? 'Discard match?' : 'Discard mark?',
+      // All people that cite the record share the Conversion, so it also goes
+      // for them.
+      text: names.length === 0 ? undefined : `Also for ${names.join(', ')}.`,
+      step: 'Discard',
+      tone: 'danger'
+    };
+  }
+
+  private async confirmDiscard() {
+    this.discardBusy = true;
+    this.discardRefused = null;
+    try {
+      await this.viewer.change.confirmDiscard();
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      this.discardRefused = err.message;
+    } finally {
+      this.discardBusy = false;
+    }
+  }
+
+  // It shows the save, and the reason for a refusal, for a new try.
+  private renderConfirming() {
+    const confirming = this.viewer.confirming.get();
+    if (confirming === null) return nothing;
+    const refused = confirming === 'saving' ? null : confirming.refused;
+    const ask: Ask = {
+      title: refused === null ? 'Confirming match' : "Couldn't confirm",
+      step: 'Try again',
+      tone: 'primary'
+    };
+    return html`<sl-ask
+      .ask=${ask}
+      .at=${this.boxMenuAt}
+      .busy=${refused === null ? 'Confirming…' : null}
+      .refused=${refused}
+      @cancel=${() => {
+        this.viewer.change.cancel();
+      }}
+      @confirm=${() => {
+        void this.viewer.confirmSource();
+      }}
+    ></sl-ask>`;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'sl-scan-layer': ScanLayerElement;
+  }
+}
