@@ -1,8 +1,8 @@
 // Resolves the Astia Links of the MyHeritage Church-book references on demand.
 // It also saves each location of a reference: a Conversion, a Match or a
-// Discard. scan-folder.ts opens it for a data folder, whose Page pins and Record
-// ranges all datasets share. Then it opens it for a dataset, whose citations
-// hold its Conversions and Matches.
+// Discard. openScanFolder (scan-folder.ts) opens a data folder, whose Page pins
+// and Record ranges all datasets share. Then it calls openScans for each
+// dataset, whose citations hold its Conversions and Matches.
 
 import type {
   Link,

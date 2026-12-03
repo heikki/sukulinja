@@ -1,6 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 
-import { coastWithin, dragWithin, holdScale, overshoot } from './bounds';
+import {
+  coastWithin,
+  dragWithin,
+  holdScale,
+  overshoot,
+  zoomAt
+} from './bounds';
+import { chartToScreen } from './transform';
+import type { Point, ScaleBounds, Transform } from './transform';
+
+const BOUNDS: ScaleBounds = { minScale: 0.25, maxScale: 2 };
 
 const VIEW = { width: 800, height: 600 };
 
@@ -9,6 +19,11 @@ function content(left: number, top: number, width = 400, height = 300) {
     min: { x: left, y: top },
     max: { x: left + width, y: top + height }
   };
+}
+
+function approx(a: Point, b: Point, eps = 1e-9) {
+  expect(Math.abs(a.x - b.x)).toBeLessThan(eps);
+  expect(Math.abs(a.y - b.y)).toBeLessThan(eps);
 }
 
 describe('overshoot', () => {
@@ -163,5 +178,112 @@ describe('holdScale', () => {
   test('from past them, back in it follows and out it stays put', () => {
     expect(holdScale(2.4, 2.2, BOUNDS)).toBeCloseTo(2.2, 10);
     expect(holdScale(2.4, 3, BOUNDS)).toBeCloseTo(2.4, 10);
+  });
+});
+
+describe('zoomAt cursor-anchor invariant', () => {
+  const cases: Array<{
+    name: string;
+    t: Transform;
+    cursor: Point;
+    factor: number;
+    vbo: Point;
+  }> = [
+    {
+      name: 'scale=1, cursor at origin, vbo zero',
+      t: { pan: { x: 0, y: 0 }, scale: 1 },
+      cursor: { x: 100, y: 100 },
+      factor: 1.5,
+      vbo: { x: 0, y: 0 }
+    },
+    {
+      name: 'starting scale 0.7, off-center cursor',
+      t: { pan: { x: -50, y: 30 }, scale: 0.7 },
+      cursor: { x: 320, y: 180 },
+      factor: 1.25,
+      vbo: { x: -100, y: -200 }
+    },
+    {
+      name: 'zoom out (factor < 1) with non-zero vbo',
+      t: { pan: { x: 200, y: 200 }, scale: 1.6 },
+      cursor: { x: 400, y: 300 },
+      factor: 0.5,
+      vbo: { x: -345, y: 78 }
+    }
+  ];
+
+  for (const c of cases) {
+    test(c.name, () => {
+      const cursorChart = {
+        x: (c.cursor.x - c.t.pan.x) / c.t.scale + c.vbo.x,
+        y: (c.cursor.y - c.t.pan.y) / c.t.scale + c.vbo.y
+      };
+      const next = zoomAt(c.t, c.cursor, c.factor, BOUNDS);
+      const projected = chartToScreen(next, cursorChart, c.vbo);
+      approx(projected, c.cursor, 1e-6);
+      expect(next.scale).toBeCloseTo(c.t.scale * c.factor, 10);
+    });
+  }
+});
+
+describe('zoomAt bounds', () => {
+  test('stops at maxScale; cursor-anchor invariant still holds', () => {
+    const t: Transform = { pan: { x: 10, y: -5 }, scale: 1.8 };
+    const cursor = { x: 250, y: 250 };
+    const vbo = { x: -50, y: -50 };
+    const cursorChart = {
+      x: (cursor.x - t.pan.x) / t.scale + vbo.x,
+      y: (cursor.y - t.pan.y) / t.scale + vbo.y
+    };
+    const next = zoomAt(t, cursor, 5, BOUNDS);
+    expect(next.scale).toBe(BOUNDS.maxScale);
+    approx(chartToScreen(next, cursorChart, vbo), cursor, 1e-6);
+  });
+
+  test('stops at minScale; cursor-anchor invariant still holds', () => {
+    const t: Transform = { pan: { x: 10, y: -5 }, scale: 0.4 };
+    const cursor = { x: 250, y: 250 };
+    const vbo = { x: -50, y: -50 };
+    const cursorChart = {
+      x: (cursor.x - t.pan.x) / t.scale + vbo.x,
+      y: (cursor.y - t.pan.y) / t.scale + vbo.y
+    };
+    const next = zoomAt(t, cursor, 0.01, BOUNDS);
+    expect(next.scale).toBe(BOUNDS.minScale);
+    approx(chartToScreen(next, cursorChart, vbo), cursor, 1e-6);
+  });
+
+  test('at maxScale, a zoom further in stays put', () => {
+    const t: Transform = {
+      pan: { x: 7, y: 11 },
+      scale: BOUNDS.maxScale
+    };
+    const next = zoomAt(t, { x: 100, y: 100 }, 1.2, BOUNDS);
+    expect(next.scale).toBe(BOUNDS.maxScale);
+    approx(next.pan, t.pan);
+  });
+
+  test('far below minScale, a zoom further out stays put', () => {
+    // fitTo can give a scale below minScale for very large charts. A wheel zoom
+    // out from there must not set the scale up to minScale.
+    const t: Transform = { pan: { x: 5, y: 5 }, scale: 0.1 };
+    const next = zoomAt(t, { x: 100, y: 100 }, 0.5, BOUNDS);
+    expect(next.scale).toBe(0.1);
+    approx(next.pan, t.pan);
+  });
+
+  test('far below minScale, a zoom back in follows', () => {
+    const t: Transform = { pan: { x: 5, y: 5 }, scale: 0.1 };
+    const next = zoomAt(t, { x: 100, y: 100 }, 1.5, BOUNDS);
+    expect(next.scale).toBeCloseTo(0.15, 10);
+  });
+});
+
+describe('zoomAt identity factor', () => {
+  test('factor of 1 returns equal transform', () => {
+    const t: Transform = { pan: { x: 3, y: -2 }, scale: 0.9 };
+    const next = zoomAt(t, { x: 100, y: 200 }, 1, BOUNDS);
+    expect(next.scale).toBe(t.scale);
+    approx(next.pan, t.pan);
   });
 });

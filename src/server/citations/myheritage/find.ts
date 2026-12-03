@@ -1,7 +1,7 @@
 // Matches the estimates on an Image when the Scan viewer asks (ADR-0029). One
 // question asks for all estimates on that Image. Then the search asks about
 // each Image around it for the estimates that it did not find. It checks each
-// answer (`confirms`, reader.ts) and saves a Match when the answer confirms
+// answer (`confirms`, vision/reader.ts) and saves a Match when the answer confirms
 // one. The person still confirms or discards the Match in the Scan viewer. The
 // search makes no Conversion.
 
