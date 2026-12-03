@@ -10,6 +10,7 @@ import { join } from 'node:path';
 
 import { openDb } from '../../database/db';
 import { entryJoinedAt, gatherEntries } from './gathering';
+import type { GatheredAt } from './gathering';
 
 let dir = '';
 
@@ -22,8 +23,11 @@ afterEach(async () => {
 
 // Person 1 is the father of person 2. Persons 2 and 4 are the parents of
 // person 3. Person 5 is not in the family.
+// Each call opens a new database, so one test can open several.
+let opened = 0;
 function family() {
-  const db = openDb(join(dir, 'db.sqlite'));
+  opened += 1;
+  const db = openDb(join(dir, `db-${opened}.sqlite`));
   db.run(
     `INSERT INTO persons (id, xref) VALUES
        (1, '@G@'), (2, '@F@'), (3, '@C@'), (4, '@M@'), (5, '@X@')`
@@ -176,10 +180,15 @@ test('a converted Citation that joins an older Entry merges no other older Entry
   ]);
 });
 
-test('the Entry that new Citations join has their values and an overlapping Box', () => {
+// Entry 1 has another file, so another page. Entry 2 overlaps too little.
+// Entry 3 is the first Entry with the same values that overlaps. Entry 4 has
+// the same values as Entry 3, and its Box and text are exactly those of `at`.
+// A person kept Entries 3 and 4 apart.
+function joinable() {
   const db = family();
-  // Entry 1 has another file, so another page. Entry 2 overlaps too little.
-  // Entry 3 is the first Entry with the same values that overlaps.
+  db.run(
+    "INSERT INTO sources (id, xref, title) VALUES (2, '@S2@', 'Kerimäki')"
+  );
   db.run(
     `INSERT INTO entries (id, source_id, page, event, text, volume_id, volume,
        image, file_id, box_left, box_top, box_width, box_height)
@@ -188,18 +197,75 @@ test('the Entry that new Citations join has their values and an overlapping Box'
        (3, 1, 'p', 'CHR', 't', 'v', 'v', 9, 'f', 0, 2, 100, 20),
        (4, 1, 'p', 'CHR', 't', 'v', 'v', 9, 'f', 0, 0, 100, 20)`
   );
-  const at = {
-    sourceId: 1,
-    page: 'p',
-    event: 'CHR' as const,
-    volumeId: 'v',
-    image: 9,
-    fileId: 'f',
-    box: { left: 0, top: 0, width: 100, height: 20 }
-  };
-  expect(entryJoinedAt(db, at)).toBe(3);
-  expect(entryJoinedAt(db, { ...at, event: 'BURI' })).toBeNull();
-  expect(entryJoinedAt(db, { ...at, sourceId: 2 })).toBeNull();
+  return db;
+}
+
+const at: GatheredAt = {
+  sourceId: 1,
+  page: 'p',
+  event: 'CHR',
+  text: 't',
+  volumeId: 'v',
+  volume: 'v',
+  image: 9,
+  fileId: 'f',
+  box: { left: 0, top: 0, width: 100, height: 20 }
+};
+
+// The Entry that the gathering gives to a Citation with these values. The result
+// is null for a new Entry.
+function gatheredAt(db: Database, values: GatheredAt) {
+  const { box } = values;
+  db.run(
+    `INSERT INTO citations (id, scope_type, scope_id, source_id, page, event,
+       text, link_volume_id, link_volume, link_image, link_file_id,
+       link_box_left, link_box_top, link_box_width, link_box_height, link_by)
+     VALUES (30, 'person', 5, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'hand')`,
+    [
+      values.sourceId,
+      values.page,
+      values.event,
+      values.text,
+      values.volumeId,
+      values.volume,
+      values.image,
+      values.fileId,
+      box.left,
+      box.top,
+      box.width,
+      box.height
+    ]
+  );
+  const made = gatherEntries(db, [30]);
+  const { id } = db
+    .query<{ id: number }, []>('SELECT entry_id AS id FROM citations')
+    .get()!;
+  return made.has(id) ? null : id;
+}
+
+test('new Citations join an Entry with the same values in every column', () => {
+  expect(entryJoinedAt(joinable(), at)).toBe(4);
+  expect(gatheredAt(joinable(), at)).toBe(4);
+});
+
+test('else new Citations join the first Entry with an overlapping Box', () => {
+  const other = { ...at, text: 'other' };
+  expect(entryJoinedAt(joinable(), other)).toBe(3);
+  expect(gatheredAt(joinable(), other)).toBe(3);
+  const relabeled = { ...at, volume: 'w' };
+  expect(entryJoinedAt(joinable(), relabeled)).toBe(3);
+  expect(gatheredAt(joinable(), relabeled)).toBe(3);
+});
+
+test('new Citations get a new Entry when no Entry has their values', () => {
+  const others: GatheredAt[] = [
+    { ...at, event: 'BURI' },
+    { ...at, sourceId: 2 }
+  ];
+  for (const values of others) {
+    expect(entryJoinedAt(joinable(), values)).toBeNull();
+    expect(gatheredAt(joinable(), values)).toBeNull();
+  }
 });
 
 test('the tree gives the child and its parents, and no grandparent', () => {

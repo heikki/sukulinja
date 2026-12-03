@@ -33,7 +33,8 @@ const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 // reference with a failed conversion stays a reference. Then only a new Entry
 // of these Citations merges into another Entry (ADR-0038). Only the Entries of
 // these Citations get Roles. A Conversion with the Roles of an Entry pane sets
-// `roles` to false, because the pane gave them.
+// `roles` to false, because the pane gave them. With `ids`, the result is the
+// set of the new Entries that stay after the merge.
 export function gatherEntries(
   db: Database,
   ids?: readonly number[],
@@ -60,15 +61,17 @@ export function gatherEntries(
   if (ids === undefined) {
     mergeEntries(db);
     placeEntryRoles(db);
-    return;
+    return new Set<number>();
   }
-  const made = [...entriesOf(db, ids)].filter((id) => id > last);
-  mergeEntries(db, new Set(made));
-  if (roles) placeEntryRoles(db, [...entriesOf(db, ids)]);
+  const made = new Set([...entriesOf(db, ids)].filter((id) => id > last));
+  mergeEntries(db, made);
+  const now = entriesOf(db, ids);
+  if (roles) placeEntryRoles(db, [...now]);
+  return new Set([...made].filter((id) => now.has(id)));
 }
 
 // A new Entry has an id above this id.
-export function lastEntryId(db: Database) {
+function lastEntryId(db: Database) {
   return db
     .query<{ id: number }, []>('SELECT COALESCE(MAX(id), 0) AS id FROM entries')
     .get()!.id;
@@ -158,26 +161,50 @@ function mergeEntries(db: Database, made?: ReadonlySet<number>) {
   }
 }
 
-// The values that a Conversion gives its Citations, and so their Entry.
+// A Conversion gives these values to its Citations. They choose the Entry of
+// the Citations.
 export interface GatheredAt {
   sourceId: number;
   page: string;
   event: EntryEvent;
+  text: string | null;
   volumeId: string;
+  volume: string;
   image: number;
   fileId: string;
   box: Box;
 }
 
-// The Entry that new Citations with these values would join, as the gathering
-// and `mergeEntries` find it. This is the first Entry with the same source,
-// page, Event and Image and with a Box that mostly overlaps. The result is null
-// when the Citations would get a new Entry. A Conversion with an Entry pane
-// checks the pane against this Entry before the save (ADR-0026). The gathering
-// also joins an Entry with the same values in every column. This function
-// does not compare the text, so it takes the first Entry that overlaps.
+// The Entry that new Citations with these values would join. The function
+// finds it as the gathering and `mergeEntries` do. First, the gathering joins
+// the first Entry with the same values in every column. Else, it merges the new
+// Entry into the first Entry with the same source, page, Event and Image and
+// with a Box that mostly overlaps. The result is null when the Citations would
+// get a new Entry. A Conversion with an Entry pane checks the pane against
+// this Entry before the save (ADR-0026).
 export function entryJoinedAt(db: Database, at: GatheredAt) {
-  const { sourceId, page, event, volumeId, image, fileId } = at;
+  const { sourceId, page, event, volumeId, image, fileId, box } = at;
+  const held: Record<(typeof HELD)[number][1], string | number | null> = {
+    source_id: sourceId,
+    page,
+    event,
+    text: at.text,
+    volume_id: volumeId,
+    volume: at.volume,
+    image,
+    file_id: fileId,
+    box_left: box.left,
+    box_top: box.top,
+    box_width: box.width,
+    box_height: box.height
+  };
+  const same = db
+    .query<{ id: number | null }, Array<string | number | null>>(
+      `SELECT MIN(id) AS id FROM entries
+       WHERE ${HELD.map(([, column]) => `${column} IS ?`).join(' AND ')}`
+    )
+    .get(...HELD.map(([, column]) => held[column]));
+  if (same?.id !== null && same?.id !== undefined) return same.id;
   const rows = db
     .query<
       { id: number } & Box,

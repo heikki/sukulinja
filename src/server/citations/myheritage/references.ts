@@ -36,6 +36,11 @@ interface TextRow {
   role: string | null;
 }
 
+// The text of a record as plain lines.
+function plainText(text: string | null) {
+  return plainRecord(readRecord(text ?? ''));
+}
+
 // The date of the Event of an index reference, as a GEDCOM date. This is the
 // date of the baptism or the marriage, not of the birth (ADR-0039). The result
 // is null for a rippikirja reference.
@@ -86,7 +91,7 @@ export function referencesOf(
           link.box !== undefined;
         if (!atEntry) return [];
         const role = indexRoleOf(row.role);
-        const plain = plainRecord(readRecord(text ?? ''));
+        const plain = plainText(text);
         return [
           {
             id,
@@ -97,6 +102,11 @@ export function referencesOf(
           }
         ];
       });
+    },
+
+    entryText(citationId) {
+      const row = rowOf.get(citationId);
+      return row === null ? null : plainText(annotated(row).text);
     }
   };
 }

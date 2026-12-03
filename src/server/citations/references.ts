@@ -104,6 +104,9 @@ export interface References<R extends BookRef = BookRef> {
   // a Match that is not confirmed. It is also empty for an old hand link at the
   // Image or Volume.
   converts: (ref: R) => Converting[];
+  // A Conversion gives this text to the citation `citationId`. It is the text
+  // that `converts` gives, also before the Conversion.
+  entryText: (citationId: number) => string | null;
 }
 
 // A citation that a Conversion makes a Citation of its Image. It has its text
@@ -135,5 +138,6 @@ export const noReferences: References<never> = {
   discard: async () => await Promise.resolve({ rejected: NO_REFERENCE }),
   volumeChoices: async () => await Promise.resolve({ fits: [], others: [] }),
   findAllOnImage: async () => await Promise.resolve([]),
-  converts: () => []
+  converts: () => [],
+  entryText: () => null
 };

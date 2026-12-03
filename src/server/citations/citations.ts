@@ -40,8 +40,7 @@ import {
   createEntries,
   entryJoinedAt,
   entryNewcomers,
-  entryTree,
-  lastEntryId
+  entryTree
 } from './entries';
 import type { Joining } from './entries';
 import type { Images } from './images';
@@ -136,32 +135,33 @@ export function createCitations<R extends BookRef>(
   // Changes the citations that a Conversion put at the entry into Citations of
   // their Image (ADR-0016). They are then not references. Each cites the source
   // of its Volume, which its archive names (ADR-0019).
-  // With `placing`, the Entry pane gives the Event and the Roles.
+  // With `placing`, the Entry pane gives the Event and the Roles. The result
+  // is the set of the new Entries of the citations.
   async function convert(book: R, placing?: EntryPlacing) {
     const rows = references.converts(book);
-    if (rows.length === 0) return [];
-    const volumes = rows.map(
-      ({ id }) => byId.get(id)?.annotation.link?.volume ?? ''
-    );
-    await made.convert(rows, volumeArchive, placing);
+    if (rows.length === 0) return new Set<number>();
+    const madeHere = await made.convert(rows, volumeArchive, placing);
     for (const { id } of rows) books.delete(id);
-    return volumes;
+    return madeHere;
   }
 
   // The Entry that the citations of the record will join at the target. The
   // result is null for a new Entry. A Volume without a source in the dataset
   // gets a new source, so no Entry has it yet.
-  async function joinedAt(at: CitedAt, event: EntryEvent) {
+  async function joinedAt(citationId: number, at: CitedAt, event: EntryEvent) {
     const archive = await volumeArchive(at.volumeId);
     const sourceId = made.knownSource(at.volumeId, at.volume, archive);
     if (sourceId === null) return null;
     const page = viewerUrl(at.volumeId, at.fileId);
-    return entryJoinedAt(db, { ...at, sourceId, page, event });
+    const text = references.entryText(citationId);
+    return entryJoinedAt(db, { ...at, sourceId, page, event, text });
   }
 
   // The people that cite the record of the reference, by their references. The
-  // Conversion puts them in one Entry at the target.
+  // Conversion puts them in one Entry at the target. `citationId` is the
+  // converted citation of `book`.
   async function joiningOf(
+    citationId: number,
     book: R,
     at: CitedAt,
     event: EntryEvent
@@ -176,20 +176,20 @@ export function createCitations<R extends BookRef>(
     return {
       recordKey,
       people: [...new Set(people)],
-      entryId: await joinedAt(at, event),
-      lastEntry: lastEntryId(db)
+      entryId: await joinedAt(citationId, at, event)
     };
   }
 
   // Checks the Entry pane before the Conversion. The result is the record that
   // joins the Entry, or a refusal. It is null when there is no pane.
   async function placeChecked(
+    citationId: number,
     book: R,
     at: CitedAt,
     placing: EntryPlacing | undefined
   ) {
     if (placing === undefined) return null;
-    const joining = await joiningOf(book, at, placing.event);
+    const joining = await joiningOf(citationId, book, at, placing.event);
     return (await entries.placeRefusal(at, placing, joining)) ?? joining;
   }
 
@@ -206,16 +206,19 @@ export function createCitations<R extends BookRef>(
     return bookOf(row);
   }
 
-  // Sets the Entry of the converted citation to the Entry pane. The result is
-  // a refusal, or null.
+  // Sets the Entry of the converted citation to the Entry pane. `fresh` holds
+  // the new Entries of the Conversion. The result is a refusal, or null.
   async function placeConverted(
     citationId: number,
     placing: EntryPlacing,
-    joining: Joining
+    joining: Joining,
+    fresh: ReadonlySet<number>
   ) {
     const entryId = byId.get(citationId)?.entryId ?? null;
     if (entryId === null) return null;
-    const placed = await entries.place(entryId, placing, joining);
+    const placed = await entries.place(entryId, placing, joining, {
+      fresh: fresh.has(entryId)
+    });
     return placed !== null && 'rejected' in placed ? placed : null;
   }
 
@@ -457,11 +460,11 @@ export function createCitations<R extends BookRef>(
       const checked = await images.imageToCite(target, await citableArchives());
       if ('rejected' in checked) return checked;
       const at = { ...target, ...checked };
-      const joining = await placeChecked(book, at, placing);
+      const joining = await placeChecked(citationId, book, at, placing);
       if (joining !== null && 'rejected' in joining) return joining;
       const result = await references.convert(book, target, checked.volume);
       if ('rejected' in result) return result;
-      await convert(book, placing);
+      const fresh = await convert(book, placing);
       const { volume, confirmed, citations, pagePin } = result.done;
       changed({
         on: { citationId },
@@ -473,7 +476,7 @@ export function createCitations<R extends BookRef>(
         }
       });
       if (placing === undefined || joining === null) return result;
-      const placed = await placeConverted(citationId, placing, joining);
+      const placed = await placeConverted(citationId, placing, joining, fresh);
       return placed ?? result;
     },
 

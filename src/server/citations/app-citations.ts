@@ -157,7 +157,7 @@ export function openAppCitations(db: Database) {
     archiveOf: (volumeId: string) => string | null,
     placed: Placed | undefined
   ) {
-    db.transaction(() => {
+    return db.transaction(() => {
       for (const { id, text, role } of rows) {
         const at = linkedVolume.get(id);
         if (at === null) continue;
@@ -173,7 +173,7 @@ export function openAppCitations(db: Database) {
         adopt.run(source, page, text, event, cast, id);
       }
       // Then every citation of the record cites one Entry.
-      gatherEntries(
+      const made = gatherEntries(
         db,
         rows.map((r) => r.id),
         { roles: placed === undefined }
@@ -182,6 +182,7 @@ export function openAppCitations(db: Database) {
         if (bookPage !== null) putBookPage.run(bookPage, id);
         if (date !== null) putDate.run(date, id);
       }
+      return made;
     })();
   }
 
@@ -257,7 +258,8 @@ export function openAppCitations(db: Database) {
     // cites the source of its Volume, has the given text, and belongs to the
     // app. Its page, link and original page stay as the Conversion left them.
     // The archive from `archiveOf` names the source, when known (ADR-0019). The
-    // import knows no archive, so it finds the source by its xref.
+    // import knows no archive, so it finds the source by its xref. The result
+    // is the set of the new Entries of the converted citations.
     async convert(rows: Converting[], archiveOf?: ArchiveOf, placed?: Placed) {
       const archives = new Map<string, string | null>();
       for (const { id } of rows) {
@@ -266,7 +268,11 @@ export function openAppCitations(db: Database) {
         // eslint-disable-next-line no-await-in-loop -- one Volume at a time
         archives.set(at.volumeId, (await archiveOf?.(at.volumeId)) ?? null);
       }
-      convertNow(rows, (volumeId) => archives.get(volumeId) ?? null, placed);
+      return convertNow(
+        rows,
+        (volumeId) => archives.get(volumeId) ?? null,
+        placed
+      );
     },
 
     // Deletes a Citation, imported or made in the app (ADR-0021), with its
