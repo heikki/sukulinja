@@ -17,7 +17,7 @@ afterAll(closeBrowser);
 // result is the location of the menu, where its question shows.
 async function fromPagesMenu(page: Page, step: string, shotAs?: string) {
   await openList(page, 'Volumes');
-  const list = page.locator('sl-volumes-list');
+  const list = page.locator('sl-volumes');
   const all = list.getByRole('button', { name: 'All trees' });
   if ((await all.getAttribute('aria-pressed').catch(() => null)) === 'false') {
     await all.click();
@@ -119,7 +119,7 @@ test("a Volume's page numbers are surveyed, corrected and cleared", async () => 
       await bubble.getByRole('button', { name: 'skipped' }).waitFor();
       await fromPagesMenu(page, 'Mark page numbers checked');
       await page
-        .locator('sl-volumes-list tr[aria-current="true"]')
+        .locator('sl-volumes tr[aria-current="true"]')
         .getByText('Checked')
         .waitFor();
       await page.keyboard.press('Escape');

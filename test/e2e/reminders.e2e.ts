@@ -17,7 +17,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await fromBox(page, 'Juho', 'Add reminder…');
     await page.getByLabel('New reminder').fill('Find his baptism');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    const list = page.locator('sl-reminders-list');
+    const list = page.locator('sl-reminders');
     await list.getByText('Find his baptism').waitFor();
     await list.getByText('Juho Esimerkki').first().waitFor();
     await shot(page, 'reminders-written');
@@ -45,7 +45,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
 
     // The actions, newest first. A Change goes to its person.
     await page.getByRole('tab', { name: 'Changes' }).click();
-    const changes = page.locator('sl-changes-list');
+    const changes = page.locator('sl-changes');
     await changes.getByText('Started the dataset').waitFor();
     await shot(page, 'reminders-changes');
     await changes.getByRole('button', { name: /Added as father/ }).click();

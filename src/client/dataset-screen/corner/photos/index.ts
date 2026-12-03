@@ -30,8 +30,8 @@ export function preloadPhotos({ photos, api }: AppState) {
 // shown Photo. _Add photos…_ under them picks pictures from disk. It adds them
 // as Photos with no link, and opens the first in the Photo viewer for Tags.
 // This is a tab of the corner panel, as the Church books are.
-@customElement('sl-photos-list')
-class PhotosListElement extends SignalWatcher(LitElement) {
+@customElement('sl-photos')
+class PhotosElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
     css`
@@ -197,6 +197,6 @@ class PhotosListElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-photos-list': PhotosListElement;
+    'sl-photos': PhotosElement;
   }
 }

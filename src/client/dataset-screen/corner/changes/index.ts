@@ -21,8 +21,8 @@ export type ChangePickEvent = CustomEvent<ChangeOn>;
 // a Change with a target sends `pick`. A Change on nothing shows, but a pick is
 // not possible. Clear forgets all of them, after a confirm. This is a tab of
 // the corner panel.
-@customElement('sl-changes-list')
-class ChangesListElement extends SignalWatcher(LitElement) {
+@customElement('sl-changes')
+class ChangesElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
     css`
@@ -187,6 +187,6 @@ class ChangesListElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-changes-list': ChangesListElement;
+    'sl-changes': ChangesElement;
   }
 }

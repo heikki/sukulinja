@@ -71,7 +71,7 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
             this.state.chart.select(e.detail.id);
           }}
         ></sl-find-person>
-        <sl-corner-lists></sl-corner-lists>
+        <sl-corner></sl-corner>
         <sl-settings
           .generations=${this.gen}
           .datasetName=${this.datasetName}
@@ -129,7 +129,7 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
   // The opening dock covers the chart up to its open width.
   private showRingedBeside() {
     this.renderRoot
-      .querySelector('sl-tree-view')
+      .querySelector('sl-chart')
       ?.showRingedBeside(this.detailsWidth - RAIL_PX);
   }
 
@@ -149,7 +149,7 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
       <div class="main">
         ${this.renderDock()}
         <div class="chart-area">
-          <sl-tree-view .gen=${this.gen}></sl-tree-view>
+          <sl-chart .gen=${this.gen}></sl-chart>
           ${this.renderViewer()}
         </div>
       </div>

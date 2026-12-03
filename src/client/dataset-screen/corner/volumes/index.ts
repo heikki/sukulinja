@@ -59,8 +59,8 @@ function renderEmpty(why: string) {
 // The Volumes state of the dataset (state/volumes.ts) holds the data and
 // actions of the tab, and lives longer than the tab.
 
-@customElement('sl-volumes-list')
-class VolumesListElement extends SignalWatcher(LitElement) {
+@customElement('sl-volumes')
+class VolumesElement extends SignalWatcher(LitElement) {
   static override styles = [
     bookTableStyles,
     css`
@@ -448,6 +448,6 @@ class VolumesListElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-volumes-list': VolumesListElement;
+    'sl-volumes': VolumesElement;
   }
 }

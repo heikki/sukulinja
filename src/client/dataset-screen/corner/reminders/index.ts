@@ -20,8 +20,8 @@ import './row';
 // starts at the top. It comes from the menu of a card or of the Scan viewer, or
 // from Add reminder under the list for a Reminder on nothing. This is a tab of
 // the corner panel. A move out of the tab drops the draft.
-@customElement('sl-reminders-list')
-class RemindersListElement extends SignalWatcher(LitElement) {
+@customElement('sl-reminders')
+class RemindersElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
     css`
@@ -126,6 +126,6 @@ class RemindersListElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-reminders-list': RemindersListElement;
+    'sl-reminders': RemindersElement;
   }
 }

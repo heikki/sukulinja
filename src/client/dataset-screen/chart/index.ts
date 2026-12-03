@@ -49,8 +49,8 @@ const URL_BOUNDS: Bounds = {
 // The Hourglass chart of the dataset screen. It pans and zooms, and it keeps
 // its Root, Selected person, pan and zoom in the URL. The screen gives it the
 // Generations.
-@customElement('sl-tree-view')
-class TreeViewElement extends SignalWatcher(LitElement) {
+@customElement('sl-chart')
+class ChartElement extends SignalWatcher(LitElement) {
   static override styles = treeViewStyles;
 
   @consume({ context: appState }) private readonly state!: AppState;
@@ -525,6 +525,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-tree-view': TreeViewElement;
+    'sl-chart': ChartElement;
   }
 }

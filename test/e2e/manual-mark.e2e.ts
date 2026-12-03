@@ -97,7 +97,7 @@ test("a reference's entry is placed by hand", async () => {
       await shot(page, 'manual-mark-offload-folder');
       await page.keyboard.press('Escape');
       await openList(page, 'Volumes');
-      const list = page.locator('sl-volumes-list');
+      const list = page.locator('sl-volumes');
       // The test looked at another Volume. So every book on this computer shows
       // next to the books of the tree.
       await list.getByRole('button', { name: 'All trees' }).click();

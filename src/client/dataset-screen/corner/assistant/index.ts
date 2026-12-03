@@ -85,8 +85,8 @@ function opened(items: ProposedItem[]) {
 // - When no item of an answer waits, its box folds to a line with their
 //   results.
 // - New conversation forgets this conversation and its Proposal.
-@customElement('sl-assistant-panel')
-class AssistantPanelElement extends SignalWatcher(LitElement) {
+@customElement('sl-assistant')
+class AssistantElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
     css`
@@ -443,6 +443,6 @@ class AssistantPanelElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-assistant-panel': AssistantPanelElement;
+    'sl-assistant': AssistantElement;
   }
 }

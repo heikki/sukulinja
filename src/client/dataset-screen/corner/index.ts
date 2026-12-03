@@ -39,8 +39,8 @@ import './volumes';
 //   of a Photo opens it in the Photo viewer.
 // - The popover stays open after all of these, so a person can continue down
 //   the list.
-@customElement('sl-corner-lists')
-class CornerListsElement extends SignalWatcher(LitElement) {
+@customElement('sl-corner')
+class CornerElement extends SignalWatcher(LitElement) {
   static override styles = css`
     :host {
       position: relative;
@@ -94,19 +94,15 @@ class CornerListsElement extends SignalWatcher(LitElement) {
   private renderList() {
     switch (this.tab) {
       case 'reminders':
-        return html`<sl-reminders-list
-          @go=${this.onReminderGo}
-        ></sl-reminders-list>`;
+        return html`<sl-reminders @go=${this.onReminderGo}></sl-reminders>`;
       case 'changes':
-        return html`<sl-changes-list @pick=${this.onChange}></sl-changes-list>`;
+        return html`<sl-changes @pick=${this.onChange}></sl-changes>`;
       case 'volumes':
-        return html`<sl-volumes-list
-          @open-volume=${this.onVolume}
-        ></sl-volumes-list>`;
+        return html`<sl-volumes @open-volume=${this.onVolume}></sl-volumes>`;
       case 'photos':
-        return html`<sl-photos-list></sl-photos-list>`;
+        return html`<sl-photos></sl-photos>`;
       case 'assistant':
-        return html`<sl-assistant-panel></sl-assistant-panel>`;
+        return html`<sl-assistant></sl-assistant>`;
     }
   }
 
@@ -140,6 +136,6 @@ class CornerListsElement extends SignalWatcher(LitElement) {
 
 declare global {
   interface HTMLElementTagNameMap {
-    'sl-corner-lists': CornerListsElement;
+    'sl-corner': CornerElement;
   }
 }

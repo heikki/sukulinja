@@ -18,7 +18,7 @@ test('a Volume of another parish is added, downloaded, removed and taken off', a
   await withApp(async ({ page }) => {
     await newTree(page);
     await openList(page, 'Volumes');
-    const list = page.locator('sl-volumes-list');
+    const list = page.locator('sl-volumes');
     await list.getByText('No sources here cite a Volume yet.').waitFor();
 
     // The picker finds it by its name, and its archive opens there.
@@ -141,7 +141,7 @@ test('the This tree / All trees choice is kept as the tab closes and opens', asy
     // not on the Book list of another tree.
     await newTree(page);
     await openList(page, 'Volumes');
-    const list = page.locator('sl-volumes-list');
+    const list = page.locator('sl-volumes');
     await list.getByRole('button', { name: 'Add volumes…' }).click();
     const picker = page.getByRole('dialog', { name: 'Add volumes' });
     await picker
@@ -189,7 +189,7 @@ test("All trees shows every tree's books, cited by every tree", async () => {
     await page.goto(new URL('/', page.url()).toString());
     await newTree(page);
     await openList(page, 'Volumes');
-    const list = page.locator('sl-volumes-list');
+    const list = page.locator('sl-volumes');
     await list.getByText('No sources here cite a Volume yet.').waitFor();
 
     // Under All trees, the Volumes of the other tree, with its Citations.
