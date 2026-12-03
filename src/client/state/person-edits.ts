@@ -33,7 +33,11 @@ export function nearestRelative(personId: number, people: People) {
   ];
   return (
     candidates.find(
-      (id): id is number => id !== null && id !== undefined && id !== personId
+      (id): id is number =>
+        id !== null &&
+        id !== undefined &&
+        id !== personId &&
+        people.persons.has(id)
     ) ?? null
   );
 }
