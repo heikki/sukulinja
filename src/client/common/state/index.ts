@@ -42,8 +42,8 @@ export type { Chart, ChartView, UrlView } from './chart';
 export type { FamilyIndices, People, Tree } from './people/tree';
 export type { Facts } from './people/facts';
 export type { Selected } from './people/selected';
-export { NO_TYPED } from './entry/lines';
-export type { EntryLine, TypedFields } from './entry/lines';
+export { NO_TYPED } from './viewer/entry/lines';
+export type { EntryLine, TypedFields } from './viewer/entry/lines';
 export type { LinkStatus, Source, SourceGroup } from './people/sources';
 export type { Confirming } from './viewer/confirming';
 export type { PendingTag, PhotosFrom, PhotoViewer } from './photos/viewer';
@@ -51,8 +51,8 @@ export type { Photos } from './photos';
 export type { PersonEdits } from './chart/person-edits';
 export type { Reminders } from './corner/reminders';
 export type { ImageOpen, LeaveAnswer, LinkOpen, Viewer } from './viewer';
-export type { Locks, PendingChange, PendingCite } from './entry/form';
-export type { RoleChoice } from './entry/role-choices';
+export type { Locks, PendingChange, PendingCite } from './viewer/entry/form';
+export type { RoleChoice } from './viewer/entry/role-choices';
 
 // The app gives them on every page, also on the chooser. The install-wide
 // screens (Settings) use them, not the state of a dataset.

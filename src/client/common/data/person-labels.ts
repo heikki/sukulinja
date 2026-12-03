@@ -1,7 +1,7 @@
 // The name and the years of a person as the app shows them, on the chart, in
 // the panel, in the search and in the lists.
 
-import type { PersonRow } from '@/shared/types';
+import type { PersonRow, VolumeCitation } from '@/shared/types';
 
 export function formatName(p: PersonRow) {
   const given = (p.given ?? '').trim();
@@ -24,4 +24,13 @@ export function formatDates(p: PersonRow) {
   if (!p.died) return born;
   if (p.death_year !== null) return `${born} – ${p.death_year}`.trim();
   return born === '' ? 'Deceased' : `${born} – ${CROSS}`;
+}
+
+// The name of the person of a Volume Citation. A person that is not in the tree
+// has the name from the record.
+export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
+  const person = persons.get(row.personId);
+  return person === undefined
+    ? (row.citation.record?.name ?? '—')
+    : formatName(person);
 }

@@ -10,8 +10,8 @@ import {
 } from '@/client/common/components/box-stage/styles';
 import { appState } from '@/client/common/state';
 import type { AppState, ImageOpen, LinkOpen } from '@/client/common/state';
-import { foundKeys } from '@/client/common/state/entry/vision-batch';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
+import { foundKeys } from '@/client/common/state/viewer/entry/vision-batch';
 
 import { ImageArrival } from './arrival';
 import { entryBoxes, entryRow } from './entry-pane/entries';

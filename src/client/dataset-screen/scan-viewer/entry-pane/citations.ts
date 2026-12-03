@@ -1,13 +1,6 @@
 import { certaintyHeading } from '@/client/common/data/link-labels';
-import { formatDates, formatName } from '@/client/common/data/person-labels';
+import { formatDates } from '@/client/common/data/person-labels';
 import type { Box, Certainty, PersonRow, VolumeCitation } from '@/shared/types';
-
-export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
-  const person = persons.get(row.personId);
-  return person === undefined
-    ? (row.citation.record?.name ?? '—')
-    : formatName(person);
-}
 
 // The years of the person of a row, because names repeat in a family. A person
 // that is not in the tree has none.

@@ -5,15 +5,15 @@ import { customElement } from 'lit/decorators.js';
 
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import { missedOf } from '@/client/common/state/entry/vision-batch';
-import type { VisionBatch } from '@/client/common/state/entry/vision-batch';
+import { missedOf } from '@/client/common/state/viewer/entry/vision-batch';
+import type { VisionBatch } from '@/client/common/state/viewer/entry/vision-batch';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import type { VisionTry } from '@/shared/types';
 
 type Done = Exclude<VisionBatch, { searching: unknown }>;
 
 import { controlStyles } from '@/client/common/components/box-stage/styles';
-import { rowName } from '@/client/dataset-screen/scan-viewer/entry-pane/citations';
+import { rowName } from '@/client/common/data/person-labels';
 
 import {
   batchFoundWords,

@@ -1,16 +1,6 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
-import type {
-  EntryForm,
-  PendingChange
-} from '@/client/common/state/entry/form';
-import { pageOfBox } from '@/client/common/state/entry/lines';
-import { NO_PEOPLE } from '@/client/common/state/entry/people';
-import { visionBatching } from '@/client/common/state/entry/vision-batch';
-import type { VisionSearch } from '@/client/common/state/entry/vision-batch';
-import { volumePagesOf } from '@/client/common/state/entry/volume-pages';
-import type { ShownPages } from '@/client/common/state/entry/volume-pages';
 import type { Selected } from '@/client/common/state/people/selected';
 import type { Source } from '@/client/common/state/people/sources';
 import { Latest } from '@/client/common/state/store';
@@ -21,6 +11,13 @@ import { confirmingSource } from './confirming';
 import type { Confirming } from './confirming';
 import { entryBox } from './entry-box';
 import type { EntryBox } from './entry-box';
+import type { EntryForm, PendingChange } from './entry/form';
+import { pageOfBox } from './entry/lines';
+import { NO_PEOPLE } from './entry/people';
+import { visionBatching } from './entry/vision-batch';
+import type { VisionSearch } from './entry/vision-batch';
+import { volumePagesOf } from './entry/volume-pages';
+import type { ShownPages } from './entry/volume-pages';
 import { filmingOf } from './filming';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';

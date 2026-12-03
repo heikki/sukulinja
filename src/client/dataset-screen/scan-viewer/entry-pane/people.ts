@@ -7,17 +7,12 @@ import {
   controlStyles,
   paneRowsStyles
 } from '@/client/common/components/box-stage/styles';
+import { rowName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import type { VolumeCitation } from '@/shared/types';
 
-import {
-  boxOf,
-  citedImages,
-  groupCitations,
-  rowDates,
-  rowName
-} from './citations';
+import { boxOf, citedImages, groupCitations, rowDates } from './citations';
 import { PANE_PX } from './edit-styles';
 
 import '@/client/common/components/box-stage/side-pane';
