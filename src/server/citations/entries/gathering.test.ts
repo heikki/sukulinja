@@ -1,0 +1,179 @@
+// Tests the gathering of the Citations that the app made into Entries
+// (ADR-0026), and the Roles that it finds from the tree. The tests write the
+// rows of a dataset and call the gathering, as a Conversion does.
+
+import type { Database } from 'bun:sqlite';
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { openDb } from '../../database/db';
+import { gatherEntries } from './gathering';
+
+let dir = '';
+
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'gathering-'));
+});
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+// Person 1 is the father of person 2. Persons 2 and 4 are the parents of
+// person 3. Person 5 is not in the family.
+function family() {
+  const db = openDb(join(dir, 'db.sqlite'));
+  db.run(
+    `INSERT INTO persons (id, xref) VALUES
+       (1, '@G@'), (2, '@F@'), (3, '@C@'), (4, '@M@'), (5, '@X@')`
+  );
+  db.run(
+    `INSERT INTO families (id, xref, husband_id, wife_id) VALUES
+       (1, '@F1@', 1, NULL), (2, '@F2@', 2, 4)`
+  );
+  db.run(
+    'INSERT INTO family_children (family_id, person_id) VALUES (1, 2), (2, 3)'
+  );
+  db.run("INSERT INTO sources (id, xref, title) VALUES (1, '@S1@', 'Juva')");
+  return db;
+}
+
+function entry(db: Database, id: number, image: number) {
+  db.run(
+    `INSERT INTO entries (id, source_id, page, event, text, volume_id, volume,
+       image, file_id, box_left, box_top, box_width, box_height)
+     VALUES (?, 1, 'p', 'CHR', 't', 'v', 'v', ?, 'f', 0, 0, 100, 20)`,
+    [id, image]
+  );
+}
+
+// Each row is the id, the person, the Entry and the Role of a Citation.
+function cite(
+  db: Database,
+  rows: Array<[number, number, number, string | null]>
+) {
+  const insert = db.prepare(
+    `INSERT INTO citations (id, scope_type, scope_id, entry_id, role)
+     VALUES (?, 'person', ?, ?, ?)`
+  );
+  for (const row of rows) insert.run(...row);
+}
+
+// A Citation that a Conversion made: by hand, with a Box, and with no Entry.
+function converted(db: Database, id: number, personId: number) {
+  db.run(
+    `INSERT INTO citations (id, scope_type, scope_id, source_id, page, event,
+       text, link_volume_id, link_volume, link_image, link_file_id,
+       link_box_left, link_box_top, link_box_width, link_box_height, link_by)
+     VALUES (?, 'person', ?, 1, 'q', 'CHR', 'u', 'v', 'v', 9, 'f9', 0, 0,
+       100, 20, 'hand')`,
+    [id, personId]
+  );
+}
+
+function roles(db: Database) {
+  return db
+    .query<{ id: number; role: string | null }, []>(
+      'SELECT id, role FROM citations ORDER BY id'
+    )
+    .all();
+}
+
+test('a Conversion changes no Entry of another record (ADR-0038)', () => {
+  const db = family();
+  // A saved baptism, with the grandfather as a godparent with no Role.
+  entry(db, 1, 1);
+  cite(db, [
+    [10, 3, 1, 'CHIL'],
+    [11, 2, 1, 'FATH'],
+    [12, 4, 1, 'MOTH'],
+    [13, 1, 1, null]
+  ]);
+  // Two Entries with Boxes that overlap, which a person kept apart.
+  entry(db, 2, 2);
+  entry(db, 3, 2);
+  cite(db, [
+    [20, 5, 2, null],
+    [21, 5, 3, null]
+  ]);
+  converted(db, 30, 5);
+
+  gatherEntries(db, [30]);
+
+  expect(roles(db).slice(0, 4)).toEqual([
+    { id: 10, role: 'CHIL' },
+    { id: 11, role: 'FATH' },
+    { id: 12, role: 'MOTH' },
+    { id: 13, role: null }
+  ]);
+  expect(db.query('SELECT id FROM entries ORDER BY id').all()).toEqual([
+    { id: 1 },
+    { id: 2 },
+    { id: 3 },
+    { id: 4 }
+  ]);
+  expect(
+    db.query('SELECT entry_id FROM citations WHERE id = 30').get()
+  ).toEqual({ entry_id: 4 });
+});
+
+test('a converted Citation joins an Entry with the same Box', () => {
+  const db = family();
+  db.run(
+    `INSERT INTO entries (id, source_id, page, event, text, volume_id, volume,
+       image, file_id, box_left, box_top, box_width, box_height)
+     VALUES (1, 1, 'q', 'CHR', 'u', 'v', 'v', 9, 'f9', 0, 0, 100, 22)`
+  );
+  cite(db, [[10, 3, 1, 'CHIL']]);
+  converted(db, 30, 2);
+
+  gatherEntries(db, [30]);
+
+  expect(db.query('SELECT entry_id FROM citations ORDER BY id').all()).toEqual([
+    { entry_id: 1 },
+    { entry_id: 1 }
+  ]);
+  expect(roles(db)).toEqual([
+    { id: 10, role: 'CHIL' },
+    { id: 30, role: 'FATH' }
+  ]);
+});
+
+test('the tree gives the child and its parents, and no grandparent', () => {
+  const db = family();
+  entry(db, 1, 1);
+  cite(db, [
+    [10, 1, 1, null],
+    [11, 2, 1, '10509:5001-F:ab'],
+    [12, 3, 1, null],
+    [13, 4, 1, null]
+  ]);
+
+  gatherEntries(db);
+
+  expect(roles(db)).toEqual([
+    { id: 10, role: null },
+    { id: 11, role: 'FATH' },
+    { id: 12, role: 'CHIL' },
+    { id: 13, role: 'MOTH' }
+  ]);
+});
+
+test('a GEDCOM Role stays', () => {
+  const db = family();
+  entry(db, 1, 1);
+  cite(db, [
+    [10, 1, 1, 'GODP'],
+    [11, 2, 1, null],
+    [12, 3, 1, null]
+  ]);
+
+  gatherEntries(db);
+
+  expect(roles(db)).toEqual([
+    { id: 10, role: 'GODP' },
+    { id: 11, role: 'FATH' },
+    { id: 12, role: 'CHIL' }
+  ]);
+});

@@ -30,7 +30,8 @@ const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 // empty. Then the function merges the Entries of one entry (`mergeEntries`). It
 // puts the people of a baptism in their Roles (`placeEntryRoles`). The import
 // runs it on all Citations. The Conversion runs it on the converted `ids`, so a
-// reference with a failed conversion stays a reference.
+// reference with a failed conversion stays a reference. Then the merge and the
+// Roles change only the Entries of these Citations (ADR-0038).
 export function gatherEntries(db: Database, ids?: readonly number[]) {
   const loose = looseSql(ids);
   db.run(
@@ -49,8 +50,23 @@ export function gatherEntries(db: Database, ids?: readonly number[]) {
        link_by = NULL
      WHERE entry_id IS NOT NULL`
   );
-  mergeEntries(db);
-  placeEntryRoles(db);
+  if (ids === undefined) {
+    mergeEntries(db);
+    placeEntryRoles(db);
+    return;
+  }
+  mergeEntries(db, entriesOf(db, ids));
+  placeEntryRoles(db, [...entriesOf(db, ids)]);
+}
+
+function entriesOf(db: Database, ids: readonly number[]) {
+  const rows = db
+    .query<{ id: number }, []>(
+      `SELECT DISTINCT entry_id AS id FROM citations
+       WHERE entry_id IS NOT NULL AND id IN (${ids.map(Number).join(', ')})`
+    )
+    .all();
+  return new Set(rows.map((r) => r.id));
 }
 
 interface EntryRow {
@@ -80,8 +96,9 @@ const SAME_ENTRY = 0.6;
 // Earlier, a person drew a Box for each person, or the Entries were the same
 // except their text. The first Entry keeps its Box and text. A Citation of
 // another Entry keeps the text of that Entry as its own, when the texts are
-// different.
-function mergeEntries(db: Database) {
+// different. With `touched`, the function merges two Entries only when one of
+// them is in `touched`.
+function mergeEntries(db: Database, touched?: ReadonlySet<number>) {
   const rows = db
     .query<EntryRow & Box, []>(
       `SELECT id, json_array(source_id, page, event, volume_id, image,
@@ -110,7 +127,11 @@ function mergeEntries(db: Database) {
   for (const { id, key, text, left, top, width, height } of rows) {
     const box = { left, top, width, height };
     const kept = keepers.get(key) ?? [];
-    const keeper = kept.find((k) => overlapOf(k.box, box) >= SAME_ENTRY);
+    const keeper = kept.find(
+      (k) =>
+        overlapOf(k.box, box) >= SAME_ENTRY &&
+        (touched === undefined || touched.has(id) || touched.has(k.id))
+    );
     if (keeper === undefined) {
       keepers.set(key, [...kept, { id, key, text, box }]);
       continue;
