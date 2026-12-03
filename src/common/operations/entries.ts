@@ -73,6 +73,22 @@ export interface EntryEdit {
   seen?: number;
 }
 
+// The Entry pane of a placed reference (ADR-0016, ADR-0026). The Conversion
+// makes the Entry of the record with this Event, people and Roles, and then
+// sets the rest of the pane, in one save. The server checks all of it before
+// the Conversion. `text` and `fields` that are left out keep what the
+// reference gave. The support of the converted Citations stays, and the ticked
+// lines add to it.
+export interface EntryPlacing {
+  event: EntryEvent;
+  people: InEntry[];
+  text?: string | null;
+  fields?: EntryFields;
+  ticked?: Ticked[];
+  newcomers?: Newcomer[];
+  seen?: number;
+}
+
 // The Entry has the Event, the Volume, the named people and the fields. An
 // edited Entry gives its id (`entryId`). Then the server knows the Facts that
 // it supports.
@@ -240,6 +256,16 @@ function said(fields: Fields, edit: EntryEdit): EntryEdit | null {
     ...(fields.ticked === undefined ? {} : { ticked }),
     ...(newcomers.length === 0 ? {} : { newcomers })
   };
+}
+
+// It must have its Event and people, and no location: the Conversion gives
+// the location.
+export function entryPlacingOf(value: unknown): EntryPlacing | null {
+  const edit = entryEditOf(value);
+  if (edit === null || edit.at !== undefined) return null;
+  const { event, people, ...rest } = edit;
+  if (event === undefined || people === undefined) return null;
+  return { event, people, ...rest };
 }
 
 export function entryAskedOf(value: unknown): EntryAsked | null {

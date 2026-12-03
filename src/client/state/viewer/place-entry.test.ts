@@ -1,7 +1,7 @@
 // Tests the placement of the entry of a Church-book reference in the Scan
 // viewer. Its Entry pane is the same pane as for Edit (ADR-0026, ADR-0033). A
 // save changes the reference into an Entry for all people that cite the record
-// (ADR-0016). Then it sets the Entry to the data of the pane. The tests use the
+// (ADR-0016), with the data of the pane, in one request. The tests use the
 // server of the app.
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
@@ -301,6 +301,33 @@ test('another kind of entry chosen keeps whom it names, in the Roles it has', as
   viewer.change.form.drop(2);
   viewer.change.form.setEvent('CHR');
   expect(viewer.change.pending.get()?.cite.people).toEqual(BOTH);
+});
+
+test('a pane that the server refuses saves no Conversion (ADR-0026)', async () => {
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  // Only the server knows that a Groom is not in a baptism.
+  viewer.change.form.setPeople([
+    { personId: 1, role: 'CHIL' },
+    { personId: 2, role: 'HUSB' }
+  ]);
+  await refused(viewer.change.save(), "isn't a Role in this kind of entry");
+  expect((await citingNow()).map((r) => r.box)).toEqual([null, null]);
+  expect(viewer.change.pending.get()).toMatchObject({ kind: 'place' });
+});
+
+test("another kind of entry than its Book's saves as one Entry of that kind", async () => {
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  viewer.change.form.setEvent('RESI');
+  await viewer.change.save();
+  const rows = await citingNow();
+  expect(rows).toMatchObject([
+    { personId: 1, role: null, event: 'RESI', box: BOX },
+    { personId: 2, role: null, event: 'RESI', box: BOX }
+  ]);
+  expect(rows[0]?.entryId).toBe(rows[1]?.entryId ?? null);
+  expect(viewer.change.pending.get()).toBeNull();
 });
 
 // This test runs last, after all other tests here.

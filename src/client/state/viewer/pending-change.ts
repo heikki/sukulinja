@@ -1,6 +1,6 @@
 import { signal } from '@lit-labs/signals';
 
-import type { DatasetApi, InEntry } from '@/client/dataset-api';
+import type { DatasetApi, EntryPlacing, InEntry } from '@/client/dataset-api';
 import type {
   Box,
   CitationRow,
@@ -120,22 +120,6 @@ function untold(cite: PendingCite) {
   );
 }
 
-function sameEntry(cite: PendingCite, made: PendingCite) {
-  function roles(people: InEntry[]) {
-    return people
-      .map((p) => `${p.personId} ${p.role ?? ''}`)
-      .sort()
-      .join(',');
-  }
-  return (
-    untold(cite) &&
-    (cite.event === null || cite.event === made.event) &&
-    [made.fields.page, ''].includes(cite.fields.page.trim()) &&
-    [made.text.trim(), ''].includes(cite.text.trim()) &&
-    roles(cite.people) === roles(made.people)
-  );
-}
-
 export function pendingChange(deps: PendingDeps): Pending {
   const { selected, source, placeable, fileOf, reload, citations } = deps;
   const change = signal<PendingChange | null>(null);
@@ -210,94 +194,55 @@ export function pendingChange(deps: PendingDeps): Pending {
 
   // The Conversion reloads the citations of the Volume, as a confirm does, and
   // the viewer follows the new Link. The pending Box stays until the citations
-  // come. Else the old Box of the Link shows again for a moment. The result is
-  // the opened Citation, or null.
-  async function saveConversion(was: PendingChange) {
+  // come. Else the old Box of the Link shows again for a moment. With `entry`,
+  // the Entry gets the data of the Entry pane in the same save. When the pane
+  // left out the person of the source, the viewer stays on the Image.
+  async function saveConversion(
+    was: PendingChange & { kind: 'place' },
+    entry?: EntryPlacing
+  ) {
     const shown = source.get();
-    if (shown === null) return null;
-    const { volumeId, image, box } = was;
-    const resolved = await selected.convert(shown.citation.id, {
-      volumeId,
-      image,
-      box
-    });
+    if (shown === null) return;
+    const { volumeId, volume, image, box } = was;
+    const id = shown.citation.id;
+    const resolved = await selected.convert(
+      id,
+      { volumeId, image, box },
+      entry
+    );
     const link = placedIn(resolved, volumeId);
-    if (source.get() !== shown) return null;
+    if (source.get() !== shown) return;
     await reload(volumeId);
-    if (source.get() !== shown) return null;
-    if (link === null) {
+    if (source.get() !== shown) return;
+    const rows = citations.get();
+    const citation = Array.isArray(rows)
+      ? rows.find((r) => r.citation.id === id)?.citation
+      : shown.citation;
+    if (citation === undefined) {
       change.set(null);
-      return null;
+      deps.openImage({ volumeId, volume, image });
+    } else if (link === null) {
+      change.set(null);
+    } else {
+      deps.openLink({ citation, link });
     }
-    const citation = reread(shown.citation);
-    deps.openLink({ citation, link });
-    return citation;
   }
 
-  // Saves the placed entry of the reference. First comes its Conversion, which
-  // makes an Entry with all people that cite the record (ADR-0016). Then the
-  // Entry gets the data of the Entry pane as an edit, unless the Conversion
-  // already made that data. The function refuses an Entry pane that cannot be
-  // saved before the Conversion. After a refused edit, the pane stays open on
-  // the Entry, and its Box stays saved.
+  // Saves the placed entry of the reference: its Conversion, which makes an
+  // Entry with all people that cite the record (ADR-0016), and the data of the
+  // Entry pane, in one save. The server refuses all of it or nothing
+  // (ADR-0026). A pane as it started needs no Event, because then it saves
+  // only the Conversion.
   async function savePlace(was: PendingChange & { kind: 'place' }) {
     const { cite } = was;
-    // With no change from its start, it needs no Event, because it saves only
-    // the Conversion.
     const asStarted =
       untold(cite) &&
       cite.fields.page.trim() === started.page &&
       cite.text.trim() === started.text.trim() &&
       cite.people.length === was.named.length &&
       cite.people.every((p) => was.named.includes(p.personId));
-    if (!asStarted) entry.refuse(cite, true);
-    const citation = await saveConversion(was);
-    if (citation === null || cite.event === null) return;
-    const edit = convertedEdit(was, citation);
-    if (edit === null) return;
-    change.set(edit);
-    entry.begin();
-    await saveEdit(edit);
-  }
-
-  // The Entry from the Conversion, with the changes of the Entry pane. Start
-  // people that a person removed go. Other people from the Conversion stay. Its
-  // text is the text of the pane, else of the record. The result is null when
-  // there is no Entry, or when the pane has no new data.
-  function convertedEdit(
-    was: PendingChange & { kind: 'place' },
-    citation: CitationRow
-  ): (PendingChange & { kind: 'edit' }) | null {
-    const { entryId } = citation;
-    const rows = citations.get();
-    if (entryId === null || !Array.isArray(rows)) return null;
-    const inEntry = rows.filter((r) => r.citation.entryId === entryId);
-    if (inEntry.length === 0) return null;
-    const made = entry.editing(entryId, was.box, inEntry);
-    const asked = was.cite.people;
-    const brought = made.cite.people.filter(
-      (p) =>
-        !was.named.includes(p.personId) &&
-        !asked.some((a) => a.personId === p.personId)
-    );
-    const { fields } = was.cite;
-    const page =
-      fields.page.trim() === '' ? made.cite.fields.page : fields.page;
-    const cite = {
-      ...was.cite,
-      // With no typed page, the Entry keeps the page from the Conversion.
-      fields: { ...fields, page },
-      people: [...asked, ...brought],
-      text: was.cite.text.trim() === '' ? made.cite.text : was.cite.text
-    };
-    if (sameEntry(cite, made.cite)) return null;
-    const { volumeId, volume, image, box } = was;
-    return {
-      ...{ volumeId, volume, image, box },
-      kind: 'edit',
-      cite,
-      editing: made.editing
-    };
+    if (cite.event !== null || !asStarted) entry.refuse(cite, true);
+    await saveConversion(was, (await entry.placing(was)) ?? undefined);
   }
 
   // The Citation from the new read of the citations of the Volume. A Conversion
@@ -354,7 +299,7 @@ export function pendingChange(deps: PendingDeps): Pending {
     if (was === null) return null;
     switch (was.kind) {
       case 'place':
-        await savePlace(was);
+        await entry.relisting(savePlace)(was);
         return null;
       case 'new':
         return await entry.save(was);

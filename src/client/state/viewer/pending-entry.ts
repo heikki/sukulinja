@@ -2,7 +2,7 @@ import { computed } from '@lit-labs/signals';
 import type { Signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
-import type { DatasetApi, InEntry } from '@/client/dataset-api';
+import type { DatasetApi, EntryPlacing, InEntry } from '@/client/dataset-api';
 import { eventRoles } from '@/common/entries/events';
 import { changesLock, TREE_CHANGED } from '@/common/entries/lock';
 import { citingHere } from '@/common/entries/naming';
@@ -113,6 +113,7 @@ interface SaveDeps {
 }
 
 type NewEntry = PendingChange & { kind: 'new' };
+type PlacedEntry = PendingChange & { kind: 'place' };
 
 // The people that a person removed are left out.
 function namedNew({ people, newcomers }: PendingCite) {
@@ -299,6 +300,24 @@ export function pendingEntry(
     return made.find((m) => m.personId === id) ?? made[0] ?? null;
   }
 
+  // The Entry pane of a placed reference, for its Conversion (ADR-0016). The
+  // server checks it before the Conversion, so a refusal saves nothing. An
+  // empty text keeps the Transcription of the record. The result is null when
+  // the pane has no Event. The function throws ApiError for a date that cannot
+  // be read.
+  async function placing(change: PlacedEntry): Promise<EntryPlacing | null> {
+    const { volumeId, cite } = change;
+    if (cite.event === null) return null;
+    const text = cite.text.trim();
+    return {
+      event: cite.event,
+      people: cite.people,
+      ...(text === '' ? {} : { text }),
+      newcomers: namedNew(cite),
+      ...(await saying(volumeId, cite))
+    };
+  }
+
   // `from` is the old location of its Box, when it was on another Image.
   function editing(
     entryId: number,
@@ -437,6 +456,8 @@ export function pendingEntry(
     save: relisting(save),
     editing,
     saveEdit: relisting(saveEdit),
+    placing,
+    relisting,
     begin,
     refresh,
     refuse

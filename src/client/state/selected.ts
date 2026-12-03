@@ -1,7 +1,12 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
-import type { BoxAt, ConversionTarget, DatasetApi } from '@/client/dataset-api';
+import type {
+  BoxAt,
+  ConversionTarget,
+  DatasetApi,
+  EntryPlacing
+} from '@/client/dataset-api';
 import type {
   CitationLinks,
   LinkResolution,
@@ -26,9 +31,14 @@ export interface Selected {
   sources: Readable<SourceGroup[]>;
   // For the current Selected person, it resolves after their data comes.
   select: (id: number) => Promise<void>;
-  // Saves a Conversion and gives the new Links of the reference. It throws
-  // ApiError for a refusal.
-  convert: (citationId: number, at: ConversionTarget) => Promise<CitationLinks>;
+  // Saves a Conversion and gives the new Links of the reference. With `entry`,
+  // the Entry also gets the data of the Entry pane. It throws ApiError for a
+  // refusal.
+  convert: (
+    citationId: number,
+    at: ConversionTarget,
+    entry?: EntryPlacing
+  ) => Promise<CitationLinks>;
   discard: (citationId: number, at: BoxAt) => Promise<CitationLinks>;
   // Deletes one of their Citations and reads their details again. It throws
   // ApiError for a refusal.
@@ -154,8 +164,19 @@ export function openSelected(
     return resolved;
   }
 
-  async function convert(citationId: number, at: ConversionTarget) {
-    return await settled(api.convert({ citationId, at }));
+  // With `entry`, the operation names the details of the person, so they read
+  // again (ADR-0042).
+  async function convert(
+    citationId: number,
+    at: ConversionTarget,
+    entry?: EntryPlacing
+  ) {
+    if (entry === undefined) {
+      return await settled(api.convert({ citationId, at }));
+    }
+    const resolved = await api.placeEntry({ citationId, at, entry });
+    setLinks(resolved);
+    return resolved;
   }
 
   async function discard(citationId: number, at: BoxAt) {

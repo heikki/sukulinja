@@ -125,6 +125,14 @@ export function citationOperations(
       return { citationId, ...resolution };
     },
 
+    async placeEntry({ citationId, at, entry }) {
+      const { resolution } = answered(
+        await citations.convert(citationId, at, entry),
+        'citation'
+      );
+      return { citationId, ...resolution };
+    },
+
     async discard({ citationId, at }) {
       const { resolution } = answered(
         await citations.discard(citationId, at),

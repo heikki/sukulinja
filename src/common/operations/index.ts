@@ -29,6 +29,7 @@ export type {
   EntryAt,
   EntryEdit,
   EntryLines,
+  EntryPlacing,
   EntryTarget
 } from './entries';
 export { APP_OPERATIONS } from './app';

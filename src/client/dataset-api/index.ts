@@ -19,6 +19,7 @@ export type {
   BoxAt,
   EntryAt,
   EntryEdit,
+  EntryPlacing,
   EntryTarget,
   ConversionTarget
 } from '@/common/operations';

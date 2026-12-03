@@ -31,8 +31,14 @@ const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 // puts the people of a baptism in their Roles (`placeEntryRoles`). The import
 // runs it on all Citations. The Conversion runs it on the converted `ids`, so a
 // reference with a failed conversion stays a reference. Then the merge and the
-// Roles change only the Entries of these Citations (ADR-0038).
-export function gatherEntries(db: Database, ids?: readonly number[]) {
+// Roles change only the Entries of these Citations (ADR-0038). A Conversion
+// with the Roles of an Entry pane sets `roles` to false, because the pane gave
+// them.
+export function gatherEntries(
+  db: Database,
+  ids?: readonly number[],
+  { roles = true } = {}
+) {
   const loose = looseSql(ids);
   db.run(
     `INSERT INTO entries (${HELD.map(([, held]) => held).join(', ')})
@@ -56,7 +62,7 @@ export function gatherEntries(db: Database, ids?: readonly number[]) {
     return;
   }
   mergeEntries(db, entriesOf(db, ids));
-  placeEntryRoles(db, [...entriesOf(db, ids)]);
+  if (roles) placeEntryRoles(db, [...entriesOf(db, ids)]);
 }
 
 function entriesOf(db: Database, ids: readonly number[]) {

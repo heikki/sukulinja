@@ -11,12 +11,9 @@
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
-import { isEntryEvent } from '@/common/entries/events';
-import type { ConversionTarget } from '@/common/operations';
+import type { ConversionTarget, EntryPlacing } from '@/common/operations';
 import type {
   CitationRow,
-  EntryFields,
-  Link,
   VolumeCitation,
   VolumeContents
 } from '@/common/types';
@@ -26,11 +23,15 @@ import type { NewChange } from '../changes/changes';
 import { createFacts } from '../facts/facts';
 import { createRelatives } from '../persons/relatives';
 import { annotated, annotationColumnsSql } from './annotations';
-import type { Annotation } from './annotations';
 import { openAppCitations } from './app-citations';
-import { viewerUrl, volumeYears } from './astia/astia';
+import {
+  churchBooksFirst,
+  citationOf,
+  onePerRecord,
+  storedLink
+} from './citation-rows';
+import type { CitationDbRow, Cited } from './citation-rows';
 import { citedArchives } from './cited-archives';
-import { describeRef, entriesOf } from './cited-text';
 import { datasetVersion } from './db-version';
 import {
   CITATIONS_READ,
@@ -38,152 +39,16 @@ import {
   entryNewcomers,
   entryTree
 } from './entries';
+import type { Joining } from './entries';
 import type { Images } from './images';
 import type { Reader } from './myheritage';
 import type { BookRef, BoxAt, References } from './references';
 import { createRetext } from './retext';
 import { createSupport } from './support';
 import type { FactScope } from './support';
-import { citationText } from './text';
-
-interface CitationDbRow {
-  id: number;
-  personId: number;
-  source: string | null;
-  page: string | null;
-  text: string | null;
-  // The value is null when it supports none.
-  supports: string | null;
-  // The Entry that it cites (ADR-0026), or null.
-  entryId: number | null;
-  entryRole: string | null;
-  entryEvent: string | null;
-  entryDate: string | null;
-  entryLifeDate: string | null;
-  entryPlace: string | null;
-  entryBookPage: number | null;
-  role: string | null;
-  annotation: Annotation;
-}
-
-function idsOf(list: string | null) {
-  if (list === null) return [];
-  return list
-    .split(',')
-    .map(Number)
-    .sort((a, b) => a - b);
-}
-
-// It has its Church-book reference, or the stored Link for a Citation of an
-// Astia Image.
-interface Cited<R extends BookRef = BookRef> {
-  row: CitationDbRow;
-  book: R | null;
-  stored: EntryLink | null;
-}
-
-type EntryLink = Link & { precision: 'entry' };
 
 export type { EntryAt, EntryEdit, InEntry } from './entries';
 export { describeRef, entryOf } from './cited-text';
-
-// The result is null for other Citations.
-function storedLink(
-  row: CitationDbRow,
-  book: BookRef | null
-): EntryLink | null {
-  const { link } = row.annotation;
-  if (book !== null || link === null) return null;
-  const { volumeId, volume, image, fileId, box, by } = link;
-  if (image === undefined || fileId === undefined || box === undefined) {
-    return null;
-  }
-  const url = viewerUrl(volumeId, fileId);
-  const certainty = by === 'hand' ? 'hand' : 'match';
-  return { volumeId, volume, url, precision: 'entry', image, box, certainty };
-}
-
-// The Event of its Entry, when the Entry pane offers that Event. Else the
-// result is null.
-function eventOf(row: CitationDbRow) {
-  return isEntryEvent(row.entryEvent) ? row.entryEvent : null;
-}
-
-function fieldsOf(row: CitationDbRow): EntryFields | null {
-  if (row.entryId === null) return null;
-  return {
-    date: row.entryDate,
-    lifeDate: row.entryLifeDate,
-    place: row.entryPlace,
-    page: row.entryBookPage
-  };
-}
-
-// It is a record that the port reads into fields, or its text.
-function citationOf<R extends BookRef>(references: References<R>) {
-  return function toCitation({ row, book, stored }: Cited<R>) {
-    const record = references.recordOf(row);
-    const citation: CitationRow = {
-      id: row.id,
-      source: row.source,
-      reference: book === null ? null : describeRef(book),
-      ...entriesOf(book, stored, row),
-      page: row.page,
-      record,
-      text:
-        record !== null || row.text === null
-          ? null
-          : citationText(row.text).trim(),
-      churchBook: book !== null || stored !== null,
-      // All Citations of one Entry share its Box.
-      recordKey:
-        row.entryId === null
-          ? book === null
-            ? `citation ${row.id}`
-            : references.recordKey(book)
-          : `entry ${row.entryId}`,
-      citedPage: book?.page ?? null,
-      cited:
-        book === null
-          ? null
-          : { parish: book.parish, kind: book.kind, years: book.years },
-      supports: idsOf(row.supports),
-      entryId: row.entryId,
-      event: eventOf(row),
-      fields: fieldsOf(row),
-      role: row.entryRole
-    };
-    return citation;
-  };
-}
-
-// The order: church books by their first year, a Citation of an Astia Image by
-// the first year of its Volume, then the others in the recorded order.
-function isChurchBook(c: Cited) {
-  return c.book !== null || c.stored !== null;
-}
-
-function yearOf(c: Cited) {
-  const years =
-    c.stored === null ? c.book?.years : volumeYears(c.stored.volume).years;
-  return years?.from ?? Infinity;
-}
-
-function churchBooksFirst(a: Cited, b: Cited) {
-  if (isChurchBook(a) !== isChurchBook(b)) return isChurchBook(a) ? -1 : 1;
-  return yearOf(a) - yearOf(b);
-}
-
-// A person that cites the same record twice is in the list once.
-function onePerRecord<T extends { row: CitationDbRow }>(cited: T[]) {
-  const seen = new Set<string>();
-  return cited.filter(({ row }) => {
-    const key = `${row.personId} ${row.page}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
 
 type DbRow = Omit<CitationDbRow, 'annotation'>;
 
@@ -263,15 +128,54 @@ export function createCitations<R extends BookRef>(
   // Changes the citations that a Conversion put at the entry into Citations of
   // their Image (ADR-0016). They are then not references. Each cites the source
   // of its Volume, which its archive names (ADR-0019).
-  async function convert(book: R) {
+  // With `placing`, the Entry pane gives the Event and the Roles.
+  async function convert(book: R, placing?: EntryPlacing) {
     const rows = references.converts(book);
     if (rows.length === 0) return [];
     const volumes = rows.map(
       ({ id }) => byId.get(id)?.annotation.link?.volume ?? ''
     );
-    await made.convert(rows, volumeArchive);
+    await made.convert(rows, volumeArchive, placing);
     for (const { id } of rows) books.delete(id);
     return volumes;
+  }
+
+  // The people that cite the record of the reference, by their references.
+  function joiningOf(book: R): Joining {
+    const recordKey = references.recordKey(book);
+    const people = everyPerson.all().flatMap((row) => {
+      const other = row.entryId === null ? bookOf(row) : null;
+      return other !== null && references.recordKey(other) === recordKey
+        ? [row.personId]
+        : [];
+    });
+    return { recordKey, people: [...new Set(people)] };
+  }
+
+  // The reference of the citation, for a Conversion. The result is null when
+  // the Citation does not exist or is not a Church-book reference. The
+  // function refuses a Citation of an Entry. The Box of an Entry moves for all
+  // its Citations when a person edits the Entry (ADR-0026).
+  function convertible(citationId: number) {
+    const row = byId.get(citationId);
+    if (row === null) return null;
+    if (row.entryId !== null) {
+      return { rejected: 'An entry is moved by editing it.' };
+    }
+    return bookOf(row);
+  }
+
+  // Sets the Entry of the converted citation to the Entry pane. The result is
+  // a refusal, or null.
+  async function placeConverted(
+    citationId: number,
+    placing: EntryPlacing,
+    joining: Joining
+  ) {
+    const entryId = byId.get(citationId)?.entryId ?? null;
+    if (entryId === null) return null;
+    const placed = await entries.place(entryId, placing, joining);
+    return placed !== null && 'rejected' in placed ? placed : null;
   }
 
   function churchBookOf(citationId: number) {
@@ -498,23 +402,26 @@ export function createCitations<R extends BookRef>(
     },
 
     // Saves a Conversion and gives the new Links of the reference and the
-    // result. The result is null when the Citation does not exist or is not a
-    // Church-book reference. The function refuses a Citation of an Entry. The
-    // Box of an Entry moves for all its Citations when a person edits the Entry
-    // (ADR-0026).
-    async convert(citationId: number, target: ConversionTarget) {
-      const row = byId.get(citationId);
-      if (row === null) return null;
-      if (row.entryId !== null) {
-        return { rejected: 'An entry is moved by editing it.' };
-      }
-      const book = bookOf(row);
-      if (book === null) return null;
+    // result. The result is null or a refusal as for `convertible`. With
+    // `placing`, the Entry also gets the data of the Entry pane. The function
+    // checks the pane before the Conversion, so a refusal saves nothing.
+    async convert(
+      citationId: number,
+      target: ConversionTarget,
+      placing?: EntryPlacing
+    ) {
+      const book = convertible(citationId);
+      if (book === null || 'rejected' in book) return book;
       const checked = await images.imageToCite(target, await citableArchives());
       if ('rejected' in checked) return checked;
+      const joining = joiningOf(book);
+      if (placing !== undefined) {
+        const refused = await entries.placeRefusal(target, placing, joining);
+        if (refused !== null) return refused;
+      }
       const result = await references.convert(book, target, checked.volume);
       if ('rejected' in result) return result;
-      await convert(book);
+      await convert(book, placing);
       const { volume, confirmed, citations, pagePin } = result.done;
       changed({
         on: { citationId },
@@ -525,7 +432,9 @@ export function createCitations<R extends BookRef>(
           ...{ volume, confirmed, moved: false, citations, pagePin }
         }
       });
-      return result;
+      if (placing === undefined) return result;
+      const placed = await placeConverted(citationId, placing, joining);
+      return placed ?? result;
     },
 
     // Removes the Box of the reference. The result is null as for `convert`. A

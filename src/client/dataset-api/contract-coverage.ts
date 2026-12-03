@@ -31,7 +31,7 @@ export const ASKED_ELSEWHERE = {
     'surveyPages',
     'locateVolume'
   ],
-  'place-entry': ['entryOffers'],
+  'place-entry': ['entryOffers', 'placeEntry'],
   'entry-edit': ['retext', 'uncite'],
   'proposal': ['applyProposal']
 } as const satisfies Record<string, readonly OperationName[]>;

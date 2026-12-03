@@ -6,7 +6,7 @@
 import type { Database } from 'bun:sqlite';
 
 import { bookEvent } from '@/common/entries/events';
-import type { Box, EntryEvent } from '@/common/types';
+import type { Box, EntryEvent, InEntry } from '@/common/types';
 
 import { dropUncitedEntries } from '../database/records';
 import { openAnnotations } from './annotations';
@@ -43,6 +43,13 @@ interface NewCitation {
 }
 
 type ArchiveOf = (volumeId: string) => Promise<string | null>;
+
+// The Event and the Roles that an Entry pane gives to the Entry of a converted
+// record.
+interface Placed {
+  event: EntryEvent;
+  people: InEntry[];
+}
 
 export function openAppCitations(db: Database) {
   const annotations = openAnnotations(db);
@@ -84,6 +91,9 @@ export function openAppCitations(db: Database) {
     `SELECT link_volume_id AS volumeId, link_volume AS volume,
        link_file_id AS fileId
      FROM ${CITATIONS_READ} WHERE id = ? AND link_volume_id IS NOT NULL`
+  );
+  const personOf = db.prepare<{ personId: number }, [number]>(
+    'SELECT scope_id AS personId FROM citations WHERE id = ?'
   );
   // The page becomes the Astia address of the Image, which the Citation now
   // cites.
@@ -134,9 +144,16 @@ export function openAppCitations(db: Database) {
     }
   }
 
+  // The Role in `people` of the person of the citation.
+  function roleIn(people: InEntry[], citationId: number) {
+    const personId = personOf.get(citationId)?.personId;
+    return people.find((p) => p.personId === personId)?.role ?? null;
+  }
+
   function convertNow(
     rows: Converting[],
-    archiveOf: (volumeId: string) => string | null
+    archiveOf: (volumeId: string) => string | null,
+    placed: Placed | undefined
   ) {
     db.transaction(() => {
       for (const { id, text, role } of rows) {
@@ -144,16 +161,20 @@ export function openAppCitations(db: Database) {
         if (at === null) continue;
         const source = sourceOf(at.volumeId, at.volume, archiveOf(at.volumeId));
         // The app replaces the MyHeritage EVEN and ROLE, which are not GEDCOM
-        // values (ADR-0016). The Book gives the Event, as for the first guess
-        // of a new Entry.
+        // values (ADR-0016). The Entry pane gives the Event and the Roles.
+        // Without a pane, the Book gives the Event, as for the first guess of a
+        // new Entry.
         const page =
           at.fileId === null ? null : viewerUrl(at.volumeId, at.fileId);
-        adopt.run(source, page, text, bookEvent(at.volume), role, id);
+        const event = placed?.event ?? bookEvent(at.volume);
+        const cast = placed === undefined ? role : roleIn(placed.people, id);
+        adopt.run(source, page, text, event, cast, id);
       }
       // Then every citation of the record cites one Entry.
       gatherEntries(
         db,
-        rows.map((r) => r.id)
+        rows.map((r) => r.id),
+        { roles: placed === undefined }
       );
       for (const { id, bookPage, date } of rows) {
         if (bookPage !== null) putBookPage.run(bookPage, id);
@@ -224,7 +245,7 @@ export function openAppCitations(db: Database) {
     // app. Its page, link and original page stay as the Conversion left them.
     // The archive from `archiveOf` names the source, when known (ADR-0019). The
     // import knows no archive, so it finds the source by its xref.
-    async convert(rows: Converting[], archiveOf?: ArchiveOf) {
+    async convert(rows: Converting[], archiveOf?: ArchiveOf, placed?: Placed) {
       const archives = new Map<string, string | null>();
       for (const { id } of rows) {
         const at = linkedVolume.get(id);
@@ -232,7 +253,7 @@ export function openAppCitations(db: Database) {
         // eslint-disable-next-line no-await-in-loop -- one Volume at a time
         archives.set(at.volumeId, (await archiveOf?.(at.volumeId)) ?? null);
       }
-      convertNow(rows, (volumeId) => archives.get(volumeId) ?? null);
+      convertNow(rows, (volumeId) => archives.get(volumeId) ?? null, placed);
     },
 
     // Deletes a Citation, imported or made in the app (ADR-0021), with its

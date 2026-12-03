@@ -17,8 +17,20 @@ import type {
   VolumePages
 } from '@/common/types';
 
-import { entryAskedOf, entryEditOf, entryTargetOf, inEntryOf } from './entries';
-import type { EntryAsked, EntryEdit, EntryLines, EntryTarget } from './entries';
+import {
+  entryAskedOf,
+  entryEditOf,
+  entryPlacingOf,
+  entryTargetOf,
+  inEntryOf
+} from './entries';
+import type {
+  EntryAsked,
+  EntryEdit,
+  EntryLines,
+  EntryPlacing,
+  EntryTarget
+} from './entries';
 import { answers, asksNothing, streams, writes } from './operation';
 import {
   boxOf,
@@ -85,6 +97,25 @@ export const CITATION_OPERATIONS = {
         ? { citationId, at: target }
         : null;
     }
+  ),
+
+  // A Conversion that also gives the Entry the data of the Entry pane, in one
+  // save (ADR-0016, ADR-0026). The server checks the pane first, and a refusal
+  // saves nothing. The answer is as for `convert`.
+  placeEntry: writes<
+    { citationId: number; at: ConversionTarget; entry: EntryPlacing },
+    CitationLinks
+  >(
+    'Placing the entry',
+    '{ citationId, at: { volumeId, image, box }, entry: { event, people, text?, fields?, ticked?, newcomers?, seen? } }',
+    ({ citationId, at, entry }) => {
+      const target = conversionTargetOf(at);
+      const placing = entryPlacingOf(entry);
+      return isId(citationId) && target !== null && placing !== null
+        ? { citationId, at: target, entry: placing }
+        : null;
+    },
+    ['tree', 'person']
   ),
 
   // The Box is from a Conversion or a Match. The answer is the Links of the

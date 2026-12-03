@@ -156,6 +156,10 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
       await Promise.resolve(
         found(data.conversions?.[citationId], 'citation not found')
       ),
+    placeEntry: async ({ citationId }) =>
+      await Promise.resolve(
+        found(data.conversions?.[citationId], 'citation not found')
+      ),
     discard: async ({ citationId }) =>
       await Promise.resolve(
         found(data.discards?.[citationId], 'citation not found')
