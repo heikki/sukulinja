@@ -1,8 +1,7 @@
 import { volumeTitle } from '@/client/link-labels';
+import { formatName } from '@/client/person-labels';
 import type { AppState } from '@/client/state';
 import type { Reminder } from '@/common/types';
-
-import { formatName } from '../tree-view/renderer';
 
 function nameOf(state: AppState, personId: number) {
   const person = state.tree.people.get().persons.get(personId);

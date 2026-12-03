@@ -1,15 +1,5 @@
 import type { StorageStatus } from '@/common/types';
 
-const MB = 1024 ** 2;
-const GB = 1024 ** 3;
-
-// A size as Settings shows it: whole MB below a GB, then GB with one decimal,
-// without a trailing .0.
-export function formatBytes(bytes: number) {
-  if (bytes < GB) return `${Math.round(bytes / MB)} MB`;
-  return `${Number((bytes / GB).toFixed(1))} GB`;
-}
-
 // On Clear, it is everything except the kept data of Offloaded Volumes. On a
 // cap below the used space, it is the data that Storage removes to fit. The
 // result is null when nothing would go.

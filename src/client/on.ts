@@ -4,8 +4,8 @@
 import type { AppState } from '@/client/state';
 import type { ChangeOn, On, PersonRow } from '@/common/types';
 
-import { formatDates, formatName } from './components/tree-view/renderer';
 import { volumeTitle } from './link-labels';
+import { formatDates, formatName } from './person-labels';
 
 // A person by name with their years, because names repeat in a family.
 export function personLabel(persons: Map<number, PersonRow>, id: number) {

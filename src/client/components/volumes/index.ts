@@ -8,10 +8,10 @@ import { visionModel } from '@/client/prefs/assistant-choices';
 import { assistantOn } from '@/client/prefs/assistant-flag';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { formatBytes } from '@/client/ui/bytes';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
 import type { VolumesRow } from '@/common/types';
 
-import { formatBytes } from '../settings/helpers';
 import { citedOf, listSummary, matches } from './helpers';
 import type { DownloadAction } from './helpers';
 import { renderLeaveDialog } from './leave-dialog';

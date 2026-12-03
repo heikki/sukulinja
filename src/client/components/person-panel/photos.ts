@@ -1,8 +1,7 @@
 import { html } from 'lit';
 
+import { faceHref } from '@/client/avatars/cache';
 import type { PhotoRow } from '@/common/types';
-
-import { faceHref } from '../tree-view/avatar-cache';
 
 interface Urls {
   thumb: (path: string) => string;

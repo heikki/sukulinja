@@ -22,9 +22,11 @@ import type { StorageStatus } from '@/common/types';
 
 import '../ask';
 
+import { formatBytes } from '@/client/ui/bytes';
+
 import type { Ask } from '../ask';
 import { CornerPopover, popoverStyles } from '../corner-panel/popover';
-import { capDrop, clearDrop, formatBytes } from './helpers';
+import { capDrop, clearDrop } from './helpers';
 import { knownOf } from './known';
 import { OFF_ON, rowStyles, segmented } from './segmented';
 

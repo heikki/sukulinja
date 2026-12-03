@@ -3,12 +3,12 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
+import { formatDates, formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { PhotoPerson } from '@/common/types';
 
 import { controlStyles, paneRowsStyles } from '../box-stage/styles';
-import { formatDates, formatName } from '../tree-view/renderer';
 
 import '../box-stage/side-pane';
 

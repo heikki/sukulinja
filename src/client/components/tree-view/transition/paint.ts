@@ -1,8 +1,8 @@
 import { nothing, svg } from 'lit';
 
+import { avatarHref } from '@/client/avatars/cache';
 import type { PersonRow } from '@/common/types';
 
-import { avatarHref } from '../avatar-cache';
 import { renderBox, renderEdge } from '../renderer';
 import type { TransitionController } from './controller';
 import type { Schedule } from './schedule';

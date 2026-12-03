@@ -5,7 +5,9 @@ import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
+import { avatarHref, onAvatarReady } from '@/client/avatars/cache';
 import { reportView } from '@/client/last-view';
+import { formatName } from '@/client/person-labels';
 import { preferredGenerations } from '@/client/prefs/generations';
 import { appState } from '@/client/state';
 import type { AppState, ChartView } from '@/client/state';
@@ -30,7 +32,6 @@ import type { PickEvent } from '../person-search';
 import type { GenerationsChangeEvent } from '../settings';
 import { RAIL_PX, SLIDE_MS } from '../side-dock';
 import type { OpenChangeEvent, WidthChangeEvent } from '../side-dock';
-import { avatarHref, onAvatarReady } from './avatar-cache';
 import { buildChart } from './build';
 import { cardMenuAt } from './card-menu';
 import type { CardMenu } from './card-menu';
@@ -38,7 +39,7 @@ import { comfortOf, coreIds } from './comfort';
 import type { EmitOutput, Extents, Point } from './emit';
 import { chartKeyFrom } from './keys';
 import type { ChartKey } from './keys';
-import { cardHalf, dims, formatName, renderBox, renderEdge } from './renderer';
+import { cardHalf, dims, renderBox, renderEdge } from './renderer';
 import { SelectedBox } from './selected-box';
 import type { Step } from './steps';
 import { treeViewStyles } from './styles';
@@ -101,7 +102,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   private hasUserPan = false;
 
   // The browser crops avatars outside the render. The chart repaints when each
-  // is ready. See avatar-cache.
+  // is ready. See avatars/cache.ts.
   private avatarUnsub: (() => void) | null = null;
 
   private readonly viewport = new ViewportController(
@@ -462,10 +463,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     if (this.state.viewer.opened.get() !== null) {
       return html`<sl-scan-viewer></sl-scan-viewer>`;
     }
-    if (this.state.photoViewer.opened.get() !== null) {
-      return html`<sl-photo-viewer></sl-photo-viewer>`;
-    }
-    return nothing;
+    const photo = this.state.photoViewer.opened.get() !== null;
+    return photo ? html`<sl-photo-viewer></sl-photo-viewer>` : nothing;
   }
 
   private renderCanvas(chart: EmitOutput) {

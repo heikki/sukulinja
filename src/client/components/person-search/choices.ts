@@ -1,9 +1,9 @@
+import { formatDates, formatName } from '@/client/person-labels';
 import type { PersonRow } from '@/common/types';
 
 import type { MenuItem } from '../context-menu';
 import { householdsOf } from '../person-panel/family';
 import type { FamilyIndices } from '../person-panel/family';
-import { formatDates, formatName } from '../tree-view/renderer';
 
 // The menu names them with their relation and their years, muted next to the
 // name.

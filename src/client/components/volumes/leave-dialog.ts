@@ -4,8 +4,9 @@ import type { VolumesRow } from '@/common/types';
 
 import '../ask';
 
+import { formatBytes } from '@/client/ui/bytes';
+
 import type { Ask } from '../ask';
-import { formatBytes } from '../settings/helpers';
 import { volumeCode } from './helpers';
 
 export function renderLeaveDialog({

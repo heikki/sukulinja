@@ -3,6 +3,7 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
+import { formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState, PendingCite } from '@/client/state';
 import { parentRows, treeOf } from '@/client/state/viewer/entry-people';
@@ -21,7 +22,6 @@ import { ownerRoles } from '@/common/entry-lock';
 import { differenceWords, treeDifferences } from '@/common/entry-tree';
 
 import { buttonStyles } from '../../box-stage/styles';
-import { formatName } from '../../tree-view/renderer';
 import { scanPaneStyles } from './edit-styles';
 import type { FieldDetail, TickDetail } from './entry-fields';
 

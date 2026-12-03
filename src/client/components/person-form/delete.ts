@@ -9,8 +9,9 @@ import type { PersonRow } from '@/common/types';
 
 import '../ask';
 
+import { formatName } from '@/client/person-labels';
+
 import type { Ask } from '../ask';
-import { formatName } from '../tree-view/renderer';
 
 @customElement('sl-delete-person')
 class DeletePersonElement extends LitElement {

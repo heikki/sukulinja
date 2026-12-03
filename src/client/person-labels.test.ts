@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import type { PersonRow } from '@/common/types';
 
-import { CROSS, formatDates } from './renderer';
+import { CROSS, formatDates } from './person-labels';
 
 function person(
   birth: number | null,

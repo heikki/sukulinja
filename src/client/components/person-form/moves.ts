@@ -1,7 +1,6 @@
+import { formatName } from '@/client/person-labels';
 import type { MoveTarget } from '@/common/tree-cut';
 import type { FamilyRow, PersonRow } from '@/common/types';
-
-import { formatName } from '../tree-view/renderer';
 
 interface Tree {
   persons: Map<number, PersonRow>;

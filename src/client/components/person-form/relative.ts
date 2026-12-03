@@ -3,6 +3,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
+import { formatDates, formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { dialogStyles } from '@/client/ui/dialog-styles';
@@ -13,7 +14,6 @@ import { markModal } from '@/client/ui/modals';
 import type { PersonRow, Relation, RelativeWho, Sex } from '@/common/types';
 
 import { alikePersons } from '../person-search/match';
-import { formatDates, formatName } from '../tree-view/renderer';
 import { nameField, sexField } from './fields';
 import type { ChildFamily } from './relations';
 

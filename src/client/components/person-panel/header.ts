@@ -10,8 +10,9 @@ import type { FactRow, PersonDetails, PersonRow } from '@/common/types';
 
 import '../person-form/name';
 
-import { formatName } from '../tree-view/renderer';
-import { silhouette } from '../tree-view/silhouette';
+import { silhouette } from '@/client/avatars/silhouette';
+import { formatName } from '@/client/person-labels';
+
 import { factLabel } from './helpers';
 import { personHeaderStyles } from './styles';
 

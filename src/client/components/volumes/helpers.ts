@@ -1,3 +1,4 @@
+import { formatBytes } from '@/client/ui/bytes';
 import { isWhole } from '@/common/storage';
 import type {
   BookKind,
@@ -9,8 +10,6 @@ import type {
   VolumeOnDisk,
   Years
 } from '@/common/types';
-
-import { formatBytes } from '../settings/helpers';
 
 export type DownloadAction = 'start' | 'stop';
 

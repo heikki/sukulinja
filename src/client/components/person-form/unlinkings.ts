@@ -1,7 +1,6 @@
+import { formatName } from '@/client/person-labels';
 import { unlinkCuts } from '@/common/tree-cut';
 import type { FamilyRow, PersonRow } from '@/common/types';
-
-import { formatName } from '../tree-view/renderer';
 
 interface Unlinking {
   familyId: number;

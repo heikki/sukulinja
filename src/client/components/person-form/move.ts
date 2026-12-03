@@ -3,6 +3,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
+import { formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { dialogStyles } from '@/client/ui/dialog-styles';
@@ -11,7 +12,6 @@ import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
 import { formStyles } from '@/client/ui/form-styles';
 import { markModal } from '@/client/ui/modals';
 
-import { formatName } from '../tree-view/renderer';
 import { moveChoices } from './moves';
 import type { Moving } from './moves';
 

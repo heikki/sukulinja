@@ -1,6 +1,6 @@
+import { formatBytes } from '@/client/ui/bytes';
 import type { VolumesRow } from '@/common/types';
 
-import { formatBytes } from '../settings/helpers';
 import type { DownloadAction } from './helpers';
 import {
   actButton,

@@ -1,7 +1,7 @@
+import { formatName } from '@/client/person-labels';
 import type { Relation, Sex } from '@/common/types';
 
 import type { FamilyIndices } from '../person-panel/family';
-import { formatName } from '../tree-view/renderer';
 
 const RELATIONS: Relation[] = [
   'father',

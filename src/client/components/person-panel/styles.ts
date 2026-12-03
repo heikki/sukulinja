@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { silhouetteStyles } from '../tree-view/silhouette';
+import { silhouetteStyles } from '@/client/avatars/silhouette';
 
 // The labels are muted, in a separate column.
 export const definitionListStyles = css`

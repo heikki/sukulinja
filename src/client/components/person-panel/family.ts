@@ -1,9 +1,9 @@
+import { CROSS } from '@/client/person-labels';
 import type { FamilyIndices } from '@/client/state/viewer/entry-people';
 import { gedcomDate } from '@/common/dates';
 import type { FamilyRow, PersonRow } from '@/common/types';
 
 import { otherSpouseOf } from '../tree-view/build/indices';
-import { CROSS } from '../tree-view/renderer';
 
 export type { FamilyIndices };
 

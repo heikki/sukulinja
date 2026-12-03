@@ -4,6 +4,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
+import { formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { actionStyles } from '@/client/ui/dialog-styles';
@@ -13,7 +14,6 @@ import {
   editActionsStyles,
   footBarStyles
 } from '../box-stage/styles';
-import { formatName } from '../tree-view/renderer';
 
 function stop(e: Event) {
   e.stopPropagation();
