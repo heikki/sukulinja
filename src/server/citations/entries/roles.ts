@@ -1,11 +1,13 @@
 // Finds the Roles in a baptism Entry (ADR-0026) when its Citations do not give
 // them. These Citations come from references with no read ROLE, or from before
-// the app asked for Roles. The tree gives the Roles, by the same rule as the
-// Entry pane uses for a placed reference. The child is a person with a parent
-// in the Entry, who is not the parent of another person in the Entry. Thus a
-// grandparent who is a godparent does not become the child or a parent. The
-// husband and the wife of the family of the child are its father and mother.
-// The function sets only a Citation without a GEDCOM Role.
+// the app asked for Roles. The tree gives the Roles. It uses the same rule as
+// the Entry pane uses for a placed reference. The child is a person with a
+// parent in the Entry. The child is not the parent of another person in the
+// Entry. Thus a grandparent who is a godparent does not become the child or a
+// parent. The husband and the wife of the family of the child are its father
+// and mother. A child can be in more than one family. Then the family with a
+// parent in the Entry counts. The function sets only a Citation without a
+// GEDCOM Role.
 
 import type { Database } from 'bun:sqlite';
 
@@ -30,19 +32,31 @@ function unplaced(role: string | null) {
   return role === null || !/^[A-Z]+$/.test(role);
 }
 
-function childOf(cited: Cited[], parentsOf: (personId: number) => Parents) {
-  const named = cited.find((c) => c.role === 'CHIL');
-  if (named !== undefined) return named;
+// Of the families of a person, the first family with a parent in the Entry.
+function familyIn(families: Parents[], inEntry: ReadonlySet<number>) {
+  return families.find((f) =>
+    both(f).some((p) => p !== null && inEntry.has(p))
+  );
+}
+
+// The child of the baptism, with its family in the Entry. `familiesOf` gives
+// the families in which a person is a child.
+function childOf(cited: Cited[], familiesOf: (personId: number) => Parents[]) {
   const inEntry = new Set(cited.map((c) => c.personId));
+  const named = cited.find((c) => c.role === 'CHIL');
+  if (named !== undefined) {
+    const family = familyIn(familiesOf(named.personId), inEntry);
+    return family === undefined ? undefined : { child: named, family };
+  }
   const parents = new Set(
-    cited.flatMap(({ personId }) => both(parentsOf(personId)))
+    cited.flatMap(({ personId }) => familiesOf(personId).flatMap(both))
   );
-  return cited.find(
-    ({ personId, role }) =>
-      unplaced(role) &&
-      !parents.has(personId) &&
-      both(parentsOf(personId)).some((p) => p !== null && inEntry.has(p))
-  );
+  for (const c of cited) {
+    if (!unplaced(c.role) || parents.has(c.personId)) continue;
+    const family = familyIn(familiesOf(c.personId), inEntry);
+    if (family !== undefined) return { child: c, family };
+  }
+  return undefined;
 }
 
 // With `entryIds`, the function looks only at those Entries. A Conversion uses
@@ -61,23 +75,20 @@ export function placeEntryRoles(db: Database, entryIds?: readonly number[]) {
     `SELECT id, scope_id AS personId, role FROM citations
      WHERE entry_id = ? AND scope_type = 'person' ORDER BY id`
   );
-  const family = db.query<Parents, [number]>(
+  const families = db.query<Parents, [number]>(
     `SELECT f.husband_id AS FATH, f.wife_id AS MOTH
      FROM family_children fc JOIN families f ON f.id = fc.family_id
-     WHERE fc.person_id = ?`
+     WHERE fc.person_id = ? ORDER BY f.id`
   );
   const setRole = db.prepare('UPDATE citations SET role = ? WHERE id = ?');
-  function parentsOf(personId: number): Parents {
-    return family.get(personId) ?? { FATH: null, MOTH: null };
-  }
   for (const { id } of baptisms) {
     const cited = citedIn.all(id);
-    const child = childOf(cited, parentsOf);
-    if (child === undefined) continue;
-    const parents = parentsOf(child.personId);
+    const found = childOf(cited, (personId) => families.all(personId));
+    if (found === undefined) continue;
+    const { child, family } = found;
     const placed: Array<[Cited, string]> = [[child, 'CHIL']];
     for (const role of ['FATH', 'MOTH'] as const) {
-      const parent = cited.find((c) => c.personId === parents[role]);
+      const parent = cited.find((c) => c.personId === family[role]);
       if (parent !== undefined) placed.push([parent, role]);
     }
     for (const [c, role] of placed) {

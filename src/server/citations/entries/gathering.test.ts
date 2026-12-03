@@ -196,6 +196,30 @@ test('the tree gives the child and its parents, and no grandparent', () => {
   ]);
 });
 
+test('a child in two families gets its parents from the family in the Entry', () => {
+  const db = family();
+  // Person 3 is also the child of person 5, in a family with a lower id.
+  db.run('UPDATE families SET husband_id = 5, wife_id = NULL WHERE id = 2');
+  db.run(
+    "INSERT INTO families (id, xref, husband_id, wife_id) VALUES (3, '@F3@', 2, 4)"
+  );
+  db.run('INSERT INTO family_children (family_id, person_id) VALUES (3, 3)');
+  entry(db, 1, 1);
+  cite(db, [
+    [10, 2, 1, null],
+    [11, 3, 1, null],
+    [12, 4, 1, null]
+  ]);
+
+  gatherEntries(db);
+
+  expect(roles(db)).toEqual([
+    { id: 10, role: 'FATH' },
+    { id: 11, role: 'CHIL' },
+    { id: 12, role: 'MOTH' }
+  ]);
+});
+
 test('a GEDCOM Role stays', () => {
   const db = family();
   entry(db, 1, 1);
