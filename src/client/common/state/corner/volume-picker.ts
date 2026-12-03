@@ -9,7 +9,7 @@ import type {
   VolumeChoice
 } from '@/shared/types';
 
-import type { Readable } from './store';
+import type { Readable } from '../store';
 
 // The state of the Volume picker. The element makes a new state each time it
 // opens.

@@ -5,8 +5,8 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import { targetOf } from '@/client/common/state/reminders';
-import type { ReminderPlaces } from '@/client/common/state/reminders';
+import { targetOf } from '@/client/common/state/corner/reminders';
+import type { ReminderPlaces } from '@/client/common/state/corner/reminders';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { keepTyping } from '@/client/common/ui/typing';
 

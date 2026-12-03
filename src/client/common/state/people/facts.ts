@@ -3,9 +3,9 @@ import { signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { FactFields, NewFact } from '@/shared/types';
 
+import { Latest } from '../store';
+import type { Readable } from '../store';
 import type { Selected } from './selected';
-import { Latest } from './store';
-import type { Readable } from './store';
 
 // Adds, changes and deletes the Facts of the Selected person. Each action
 // throws ApiError for a refusal.

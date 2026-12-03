@@ -10,11 +10,11 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { PhotoRow, VolumeCitation } from '@/shared/types';
 
-import type { PhotosFrom, PhotoViewer } from './photo-viewer';
-import type { Selected } from './selected';
-import type { Readable } from './store';
-import type { Tree } from './tree';
-import type { Viewer } from './viewer';
+import type { Selected } from '../people/selected';
+import type { Tree } from '../people/tree';
+import type { PhotosFrom, PhotoViewer } from '../photos/viewer';
+import type { Readable } from '../store';
+import type { Viewer } from '../viewer';
 
 // `panned` is true when the URL also gives the pan of the chart.
 export interface UrlView {

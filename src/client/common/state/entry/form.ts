@@ -21,11 +21,11 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
+import type { FamilyIndices } from '../people/tree';
 import type { Readable } from '../store';
-import type { FamilyIndices } from '../tree';
-import { shownLines, unreadFields } from './entry-lines';
-import type { EntryLine, entryLines, TypedFields } from './entry-lines';
-import { withChild, withEvent } from './entry-people';
+import { shownLines, unreadFields } from './lines';
+import type { EntryLine, entryLines, TypedFields } from './lines';
+import { withChild, withEvent } from './people';
 import { roleChoice } from './role-choices';
 import type { RoleChoice } from './role-choices';
 

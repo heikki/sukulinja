@@ -3,7 +3,7 @@ import type { ClaudeModel } from '@/shared/assistant-choices';
 import { pageCounts } from '@/shared/page-numbering';
 import type { PageMark, VolumesRow } from '@/shared/types';
 
-import type { Viewer } from '.';
+import type { Viewer } from '../viewer';
 
 // The work from the page numbers menu of a Volume. A survey or a clear first
 // shows the Volume in the Scan viewer, which shows the result. The viewer also

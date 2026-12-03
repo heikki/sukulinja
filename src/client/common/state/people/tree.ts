@@ -8,7 +8,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { FamilyRow, PersonRow } from '@/shared/types';
 
-import type { Readable } from './store';
+import type { Readable } from '../store';
 
 export interface People {
   persons: Map<number, PersonRow>;

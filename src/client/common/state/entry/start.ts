@@ -14,10 +14,10 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import type { FamilyIndices } from '../tree';
-import { NO_TYPED, recordTyped } from './entry-lines';
-import type { TypedFields } from './entry-lines';
-import { placingPeople, startingPeople } from './entry-people';
+import type { FamilyIndices } from '../people/tree';
+import { NO_TYPED, recordTyped } from './lines';
+import type { TypedFields } from './lines';
+import { placingPeople, startingPeople } from './people';
 
 export interface StartAt {
   volume: string;

@@ -7,7 +7,7 @@ import {
   NO_TYPED,
   pageOfBox,
   recordTyped
-} from './entry-lines';
+} from './lines';
 
 function record(fields: Array<[string, string]>) {
   return {

@@ -11,8 +11,8 @@ import type {
   VolumesView
 } from '@/shared/types';
 
-import type { Readable } from './store';
-import type { PageWork } from './viewer/page-work';
+import type { Readable } from '../store';
+import type { PageWork } from './page-work';
 
 // The interval of new requests for the Volumes while one downloads. The first
 // request comes soon, so a short download shows as done immediately. After

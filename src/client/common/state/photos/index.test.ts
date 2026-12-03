@@ -7,7 +7,7 @@ import type { MemoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import { memoryAstia } from '@/server/citations/testing';
 import type { PhotoRow } from '@/shared/types';
 
-import { openPhotos } from './photos';
+import { openPhotos } from '.';
 
 const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [] };
 

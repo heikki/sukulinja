@@ -12,20 +12,20 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import type { Selected } from '../selected';
-import type { Readable } from '../store';
-import type { FamilyIndices } from '../tree';
 import type {
   EntryEdit,
   EntryForm,
   PendingChange,
   PendingCite
-} from './entry-form';
-import { NO_TYPED } from './entry-lines';
-import type { TypedFields } from './entry-lines';
-import { newStart, placeStart } from './entry-start';
-import type { StartAt } from './entry-start';
-import { pendingEntry } from './pending-entry';
+} from '../entry/form';
+import { NO_TYPED } from '../entry/lines';
+import type { TypedFields } from '../entry/lines';
+import { pendingEntry } from '../entry/pending';
+import { newStart, placeStart } from '../entry/start';
+import type { StartAt } from '../entry/start';
+import type { Selected } from '../people/selected';
+import type { FamilyIndices } from '../people/tree';
+import type { Readable } from '../store';
 import { placedIn } from './places';
 import type { ImageOpen, LinkOpen } from './source-open';
 
@@ -54,7 +54,7 @@ interface Pending {
   newEntry: (box: Box) => void;
   // For a source with an Entry, the Entry gets an edit and its Box moves here.
   // For a Church-book reference, the entry is placed, and its Conversion makes
-  // it an Entry. Its pane gets the start from entry-start.ts. A Citation from
+  // it an Entry. Its pane gets the start from entry/start.ts. A Citation from
   // the app with no Entry only moves, as `convert` does. With a pending change,
   // its Box moves here.
   placeSource: (box: Box) => void;

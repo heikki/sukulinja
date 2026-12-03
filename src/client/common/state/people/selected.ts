@@ -13,9 +13,9 @@ import type {
   PersonDetails
 } from '@/shared/types';
 
+import type { Readable } from '../store';
 import { groupSources } from './sources';
 import type { SourceGroup } from './sources';
-import type { Readable } from './store';
 
 // All show together after all of them come.
 export interface Selected {

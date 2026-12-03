@@ -13,8 +13,8 @@ import {
 } from '@/client/common/data/volume-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import { openVolumePicker } from '@/client/common/state/volume-picker';
-import type { VolumePicker } from '@/client/common/state/volume-picker';
+import { openVolumePicker } from '@/client/common/state/corner/volume-picker';
+import type { VolumePicker } from '@/client/common/state/corner/volume-picker';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { markModal } from '@/client/common/ui/modals';
 import type {

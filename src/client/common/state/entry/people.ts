@@ -9,7 +9,7 @@ import type { TreeOf } from '@/shared/entries/tree';
 import { otherSpouseOf } from '@/shared/families';
 import type { EntryEvent } from '@/shared/types';
 
-import type { FamilyIndices } from '../tree';
+import type { FamilyIndices } from '../people/tree';
 
 export const NO_PEOPLE: FamilyIndices = {
   persons: new Map(),

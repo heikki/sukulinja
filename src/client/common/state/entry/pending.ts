@@ -8,12 +8,12 @@ import type {
 import { TREE_CHANGED } from '@/shared/entries/lock';
 import type { Box, VolumeCitation } from '@/shared/types';
 
-import type { Selected } from '../selected';
+import type { Selected } from '../people/selected';
+import type { FamilyIndices } from '../people/tree';
 import type { Readable } from '../store';
-import type { FamilyIndices } from '../tree';
-import { entryForm, isAnew, missingOf } from './entry-form';
-import type { PendingChange, PendingCite } from './entry-form';
-import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
+import { entryForm, isAnew, missingOf } from './form';
+import type { PendingChange, PendingCite } from './form';
+import { datesRefusal, editedTyped, entryLines, fieldsOf } from './lines';
 
 interface SaveDeps {
   api: DatasetApi;

@@ -5,8 +5,8 @@ import type { InEntry } from '@/client/common/data/dataset-api';
 import { eventRoles } from '@/shared/entries/events';
 import type { EntryEvent, Sex } from '@/shared/types';
 
-import type { FamilyIndices } from '../tree';
-import { parentsOf } from './entry-people';
+import type { FamilyIndices } from '../people/tree';
+import { parentsOf } from './people';
 
 // A new person for the Role, made with the Entry (ADR-0033): their relation in
 // it ("father"), and their sex. The Role gives the sex of a parent. The form

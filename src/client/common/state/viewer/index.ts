@@ -3,17 +3,21 @@ import { computed, signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/shared/types';
 
-import type { Selected } from '../selected';
-import type { Source } from '../sources';
+import type { EntryForm, PendingChange } from '../entry/form';
+import { pageOfBox } from '../entry/lines';
+import { NO_PEOPLE } from '../entry/people';
+import { visionBatching } from '../entry/vision-batch';
+import type { VisionSearch } from '../entry/vision-batch';
+import { volumePagesOf } from '../entry/volume-pages';
+import type { ShownPages } from '../entry/volume-pages';
+import type { Selected } from '../people/selected';
+import type { Source } from '../people/sources';
 import { Latest } from '../store';
 import type { Readable } from '../store';
 import { confirmingSource } from './confirming';
 import type { Confirming } from './confirming';
 import { entryBox } from './entry-box';
 import type { EntryBox } from './entry-box';
-import type { EntryForm, PendingChange } from './entry-form';
-import { pageOfBox } from './entry-lines';
-import { NO_PEOPLE } from './entry-people';
 import { filmingOf } from './filming';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
@@ -21,14 +25,10 @@ import type { PendingDeps } from './pending-change';
 import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
-import { visionBatching } from './vision-batch';
-import type { VisionSearch } from './vision-batch';
-import { volumePagesOf } from './volume-pages';
-import type { ShownPages } from './volume-pages';
 
-export type { PendingAt, PendingChange } from './entry-form';
-export type { EntryEdit, Locks, PendingCite } from './entry-form';
-export type { RoleChoice } from './role-choices';
+export type { PendingAt, PendingChange } from '../entry/form';
+export type { EntryEdit, Locks, PendingCite } from '../entry/form';
+export type { RoleChoice } from '../entry/role-choices';
 export type { ImageOpen, LinkOpen } from './source-open';
 
 interface VolumeShown {

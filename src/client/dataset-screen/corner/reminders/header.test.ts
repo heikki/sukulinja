@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import { openAppState } from '@/client/common/state';
-import { headerOf } from '@/client/common/state/reminder-header';
+import { headerOf } from '@/client/common/state/corner/reminder-places';
 import type { PersonRow, Reminder, ReminderOn } from '@/shared/types';
 
 import { onLines } from './lines';

@@ -10,8 +10,11 @@ import {
 } from '@/client/common/data/prefs/dock';
 import { appState } from '@/client/common/state';
 import type { AppState, Chart, LinkOpen } from '@/client/common/state';
-import { householdsOf } from '@/client/common/state/households';
-import type { Household, Relative } from '@/client/common/state/households';
+import { householdsOf } from '@/client/common/state/people/households';
+import type {
+  Household,
+  Relative
+} from '@/client/common/state/people/households';
 import { onAvatarReady } from '@/client/common/ui/avatars/cache';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { PhotoRow } from '@/shared/types';

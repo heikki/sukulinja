@@ -56,7 +56,7 @@ function renderEmpty(why: string) {
 // - _Add volumes…_ opens the Volume picker. Its Volumes join the Book list.
 // - A move out of the tab stops the requests.
 //
-// The Volumes state of the dataset (state/volumes.ts) holds the data and
+// The Volumes state of the dataset (state/corner/volumes.ts) holds the data and
 // actions of the tab, and lives longer than the tab.
 
 @customElement('sl-volumes')

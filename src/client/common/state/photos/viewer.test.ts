@@ -5,9 +5,9 @@ import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { PersonDetails, PhotoRow } from '@/shared/types';
 
-import { openPhotoViewer } from './photo-viewer';
-import { openPhotos } from './photos';
-import { openSelected } from './selected';
+import { openPhotos } from '.';
+import { openSelected } from '../people/selected';
+import { openPhotoViewer } from './viewer';
 
 const BOX = { left: 1, top: 2, width: 3, height: 4 };
 const PORTRAIT: PhotoRow = {

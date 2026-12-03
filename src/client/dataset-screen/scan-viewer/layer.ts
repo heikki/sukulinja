@@ -12,7 +12,7 @@ import { visionModel } from '@/client/common/data/prefs/assistant-choices';
 import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
 import { appState } from '@/client/common/state';
 import type { AppState, LinkOpen } from '@/client/common/state';
-import { placesHere } from '@/client/common/state/reminder-places';
+import { placesHere } from '@/client/common/state/corner/reminder-places';
 import type { Point, Transform } from '@/client/common/ui/pan-zoom';
 import { CLAUDE_MODELS } from '@/shared/assistant-choices';
 import type { Box, PersonName } from '@/shared/types';

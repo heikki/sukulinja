@@ -3,8 +3,8 @@ import { signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Reminder, ReminderChange, ReminderTarget } from '@/shared/types';
 
-import { Latest } from './store';
-import type { Readable } from './store';
+import { Latest } from '../store';
+import type { Readable } from '../store';
 
 // A Reminder on nothing has neither.
 export interface ReminderPlaces {

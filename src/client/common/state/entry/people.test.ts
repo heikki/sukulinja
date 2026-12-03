@@ -8,7 +8,7 @@ import {
   startingPeople,
   withChild,
   withEvent
-} from './entry-people';
+} from './people';
 
 function person(id: number, sex: string): PersonRow {
   return {

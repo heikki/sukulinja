@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import { openAppState } from '@/client/common/state';
-import { openSelected } from '@/client/common/state/selected';
+import { openSelected } from '@/client/common/state/people/selected';
 import { openViewer } from '@/client/common/state/viewer';
 import type { CitationRow, Link } from '@/shared/types';
 

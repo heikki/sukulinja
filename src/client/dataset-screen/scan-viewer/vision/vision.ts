@@ -5,8 +5,8 @@ import { customElement } from 'lit/decorators.js';
 
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import { missedOf } from '@/client/common/state/viewer/vision-batch';
-import type { VisionBatch } from '@/client/common/state/viewer/vision-batch';
+import { missedOf } from '@/client/common/state/entry/vision-batch';
+import type { VisionBatch } from '@/client/common/state/entry/vision-batch';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import type { VisionTry } from '@/shared/types';
 

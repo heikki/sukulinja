@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
-import { openPhotoViewer } from '@/client/common/state/photo-viewer';
+import { openSelected } from '@/client/common/state/people/selected';
 import { openPhotos } from '@/client/common/state/photos';
-import { openSelected } from '@/client/common/state/selected';
+import { openPhotoViewer } from '@/client/common/state/photos/viewer';
 
 import { photoItems } from './menu';
 

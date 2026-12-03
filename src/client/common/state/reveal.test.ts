@@ -7,7 +7,7 @@ import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { CitationRow, Link, PersonDetails } from '@/shared/types';
 
 import { openAppState } from '.';
-import type { LinkStatus } from './sources';
+import type { LinkStatus } from './people/sources';
 
 function churchBook(id: number): CitationRow {
   return {

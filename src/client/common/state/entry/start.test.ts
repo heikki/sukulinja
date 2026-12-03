@@ -13,8 +13,8 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { recordTyped } from './entry-lines';
-import { newStart, placeStart } from './entry-start';
+import { recordTyped } from './lines';
+import { newStart, placeStart } from './start';
 
 const BOX = { left: 100, top: 400, width: 500, height: 50 };
 const AT = { volumeId: '203', volume: 'I C:1', url: '' };

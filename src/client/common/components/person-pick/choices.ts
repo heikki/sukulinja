@@ -1,7 +1,7 @@
 import type { MenuItem } from '@/client/common/components/context-menu';
 import { formatDates, formatName } from '@/client/common/data/person-labels';
 import type { FamilyIndices } from '@/client/common/state';
-import { householdsOf } from '@/client/common/state/households';
+import { householdsOf } from '@/client/common/state/people/households';
 import type { PersonRow } from '@/shared/types';
 
 // The menu names them with their relation and their years, muted next to the

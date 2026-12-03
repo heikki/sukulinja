@@ -3,7 +3,7 @@ import { computed } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { CitationRow, VolumeCitation } from '@/shared/types';
 
-import type { Selected } from '../selected';
+import type { Selected } from '../people/selected';
 import type { Readable } from '../store';
 import type { LinkOpen } from './source-open';
 

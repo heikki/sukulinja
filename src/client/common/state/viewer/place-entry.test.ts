@@ -21,7 +21,7 @@ import { plainRecord } from '@/shared/record-text';
 import type { InEntry } from '@/shared/types';
 
 import { NO_TYPED, openAppState } from '..';
-import { recordTyped } from './entry-lines';
+import { recordTyped } from '../entry/lines';
 
 // The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';

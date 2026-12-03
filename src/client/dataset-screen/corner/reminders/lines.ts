@@ -1,7 +1,7 @@
 import { html } from 'lit';
 
 import type { AppState } from '@/client/common/state';
-import { headerOf } from '@/client/common/state/reminder-header';
+import { headerOf } from '@/client/common/state/corner/reminder-places';
 import type { On, Reminder } from '@/shared/types';
 
 // The target is null when the click goes nowhere.
