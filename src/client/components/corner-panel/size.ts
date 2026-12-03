@@ -1,5 +1,6 @@
-// A cookie keeps it, for the reason in appearance.ts. The origin of the app
-// changes at each launch, and the scope of a cookie is only the host.
+// A cookie keeps it (prefs/cookie.ts).
+
+import { keepCookie, readCookie } from '@/client/prefs/cookie';
 
 export interface PanelSize {
   width: number;
@@ -7,7 +8,6 @@ export interface PanelSize {
 }
 
 const COOKIE = 'sl-corner-size';
-const YEAR_S = 365 * 24 * 60 * 60;
 
 const DEFAULT_SIZE: PanelSize = { width: 576, height: 576 };
 const MIN: PanelSize = { width: 320, height: 280 };
@@ -30,14 +30,9 @@ export function readSize(raw: string | undefined): PanelSize | null {
 }
 
 export function panelSize(): PanelSize {
-  const prefix = `${COOKIE}=`;
-  const raw = document.cookie
-    .split('; ')
-    .find((c) => c.startsWith(prefix))
-    ?.slice(prefix.length);
-  return readSize(raw) ?? DEFAULT_SIZE;
+  return readSize(readCookie(COOKIE)) ?? DEFAULT_SIZE;
 }
 
 export function setPanelSize(size: PanelSize) {
-  document.cookie = `${COOKIE}=${size.width}x${size.height}; path=/; max-age=${YEAR_S}; samesite=lax`;
+  keepCookie(COOKIE, `${size.width}x${size.height}`);
 }

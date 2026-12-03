@@ -22,7 +22,7 @@ import {
   detailsWidth,
   setDetailsOpen,
   setDetailsWidth
-} from '../person-panel/helpers';
+} from '@/client/prefs/dock';
 
 import '../find-person';
 import '../corner-lists';

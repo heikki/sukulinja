@@ -25,60 +25,6 @@ export function sourcesOf<S extends { citation: CitationRow }>(
   return sources.filter((s) => s.citation.supports.includes(fact.id));
 }
 
-// A cookie keeps it, for the reason in appearance.ts. The origin of the app
-// changes at each launch, and the scope of a cookie is only the host.
-const WIDTH_COOKIE = 'sl-details-width';
-const OPEN_COOKIE = 'sl-details-open';
-const SECTIONS_COOKIE = 'sl-details-sections';
-const DEFAULT_WIDTH_PX = 380;
-const YEAR_S = 365 * 24 * 60 * 60;
-
-export function detailsWidth() {
-  const prefix = `${WIDTH_COOKIE}=`;
-  const raw = document.cookie
-    .split('; ')
-    .find((c) => c.startsWith(prefix))
-    ?.slice(prefix.length);
-  const w = Number(raw);
-  return raw === undefined || !Number.isFinite(w) ? DEFAULT_WIDTH_PX : w;
-}
-
-export function setDetailsWidth(px: number) {
-  document.cookie = `${WIDTH_COOKIE}=${Math.round(px)}; path=/; max-age=${YEAR_S}; samesite=lax`;
-}
-
-// The sections of the panel that were open at the last visit, so they open
-// again. At first, none is open.
-export function sectionsOpened() {
-  const prefix = `${SECTIONS_COOKIE}=`;
-  const raw = document.cookie
-    .split('; ')
-    .find((c) => c.startsWith(prefix))
-    ?.slice(prefix.length);
-  const on = new Set(raw?.split('.') ?? []);
-  return {
-    family: on.has('family'),
-    facts: on.has('facts'),
-    photos: on.has('photos'),
-    sources: on.has('sources')
-  };
-}
-
-export function setSectionsOpened(opened: Record<string, boolean>) {
-  const on = Object.keys(opened).filter((k) => opened[k] === true);
-  document.cookie = `${SECTIONS_COOKIE}=${on.join('.')}; path=/; max-age=${YEAR_S}; samesite=lax`;
-}
-
-export function detailsOpen() {
-  return document.cookie.split('; ').includes(`${OPEN_COOKIE}=on`);
-}
-
-export function setDetailsOpen(open: boolean) {
-  document.cookie = open
-    ? `${OPEN_COOKIE}=on; path=/; max-age=${YEAR_S}; samesite=lax`
-    : `${OPEN_COOKIE}=; path=/; max-age=0; samesite=lax`;
-}
-
 // It is a church book with no Church-book reference.
 function citesImage(c: CitationRow) {
   return c.churchBook && c.cited === null;

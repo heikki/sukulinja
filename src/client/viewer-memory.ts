@@ -1,14 +1,14 @@
 // The last open view of the Scan viewer or the Photo viewer in a dataset. So
 // the next entry into the dataset opens them as they were (ADR-0036). A cookie
-// for each dataset keeps it, for the reason in appearance.ts.
+// for each dataset keeps it (prefs/cookie.ts).
 
 import { currentSlug } from '@/client/current-slug';
 import { goTo } from '@/client/on';
+import { dropCookie, keepCookie, readCookie } from '@/client/prefs/cookie';
 import type { AppState } from '@/client/state';
 import type { ChangeOn } from '@/common/types';
 
 const COOKIE_PREFIX = 'sl-viewer-';
-const YEAR_S = 365 * 24 * 60 * 60;
 
 // The selected person at that time. An entry into the dataset must select that
 // person again before the view opens. The view is a source of the person, on
@@ -67,11 +67,7 @@ function viewerNow(state: AppState): ViewerKept | null {
 function keptViewer(): ViewerKept | null {
   const name = cookieName(currentSlug());
   if (name === null) return null;
-  const prefix = `${name}=`;
-  const raw = document.cookie
-    .split('; ')
-    .find((c) => c.startsWith(prefix))
-    ?.slice(prefix.length);
+  const raw = readCookie(name);
   if (raw === undefined || raw === '') return null;
   try {
     const kept: unknown = JSON.parse(decodeURIComponent(raw));
@@ -90,16 +86,14 @@ function keepViewer(kept: ViewerKept | null) {
   const value = kept === null ? '' : JSON.stringify(kept);
   if (`${name}=${value}` === written) return;
   written = `${name}=${value}`;
-  document.cookie =
-    kept === null
-      ? `${name}=; path=/; max-age=0; samesite=lax`
-      : `${name}=${encodeURIComponent(value)}; path=/; max-age=${YEAR_S}; samesite=lax`;
+  if (kept === null) dropCookie(name);
+  else keepCookie(name, encodeURIComponent(value));
 }
 
 // Forgets the view with its dataset, so another dataset with the same name does
 // not open it.
 export function forgetViewer(slug: string) {
-  document.cookie = `${COOKIE_PREFIX}${slug}=; path=/; max-age=0; samesite=lax`;
+  dropCookie(`${COOKIE_PREFIX}${slug}`);
 }
 
 function keptOn(kept: ViewerKept): ChangeOn {

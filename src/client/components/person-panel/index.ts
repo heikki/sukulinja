@@ -5,6 +5,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 import { onAvatarReady } from '@/client/avatars/cache';
 import { CROSS, formatName } from '@/client/person-labels';
+import { sectionsOpened, setSectionsOpened } from '@/client/prefs/dock';
 import { appState } from '@/client/state';
 import type { AppState, Chart, LinkOpen } from '@/client/state';
 import { focusRingStyles } from '@/client/ui/focus-ring';
@@ -17,7 +18,6 @@ import './sources';
 
 import { householdsOf, lifeText } from './family';
 import type { Household, Relative } from './family';
-import { sectionsOpened, setSectionsOpened } from './helpers';
 import { renderPhotos } from './photos';
 import { personPanelStyles } from './styles';
 
