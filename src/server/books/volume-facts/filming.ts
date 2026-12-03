@@ -9,7 +9,8 @@
 // without an Image, or a pin from before file ids, has no known filming. It
 // counts as current.
 
-import type { Astia } from '../astia/astia';
+import type { Astia } from '@/server/books/astia/astia';
+
 import type { Pins } from './types';
 
 export interface Filming {

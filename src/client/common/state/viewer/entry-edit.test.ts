@@ -10,11 +10,7 @@ import { servedDataset } from '@test/served-dataset';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { askedTally } from '@/client/common/data/dataset-api/contract-coverage';
 import { openAppState } from '@/client/common/state';
-import {
-  baptismCitation,
-  juvaAstia,
-  VOLUMES
-} from '@/server/citations/testing';
+import { baptismCitation, juvaAstia, VOLUMES } from '@/server/books/testing';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { VolumeCitation } from '@/shared/types';
 

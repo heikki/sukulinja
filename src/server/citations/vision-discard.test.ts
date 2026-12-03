@@ -3,13 +3,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import { juvaAstia, rippiCitation } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 
 import type { NewChange } from '../changes/changes';
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations } from './citations';
-import { openImages } from './images';
 import { referencesFor } from './myheritage/test-pins';
 import type { Reader } from './myheritage/vision/reader';
 

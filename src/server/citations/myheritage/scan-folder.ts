@@ -1,9 +1,7 @@
 import type { Database } from 'bun:sqlite';
 
-import type { Astia } from '../astia/astia';
-import type { Parishes } from '../astia/parishes';
-import type { Images } from '../images';
-import type { VolumeFacts } from '../volume-facts';
+import type { Astia, Images, Parishes, VolumeFacts } from '@/server/books';
+
 import { openPins } from './pins/pins';
 import { openRecordLinks } from './pins/record-links';
 import { referencesOf } from './references';

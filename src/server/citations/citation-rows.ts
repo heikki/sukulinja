@@ -2,14 +2,14 @@
 // reads the row of the database into a CitationRow, and sorts the rows: church
 // books first, by their first year.
 
+import { viewerUrl, volumeYears } from '@/server/books';
+import { citationText } from '@/server/common/text';
 import { isEntryEvent } from '@/shared/entries/events';
 import type { CitationRow, EntryFields, Link } from '@/shared/types';
 
 import type { Annotation } from './annotations';
-import { viewerUrl, volumeYears } from './astia/astia';
 import { describeRef, entriesOf } from './cited-text';
 import type { BookRef, References } from './references';
-import { citationText } from './text';
 
 export interface CitationDbRow {
   id: number;

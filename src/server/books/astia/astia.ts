@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { bookKind, decodeEntities, yearRange } from '../text';
-import type { BookKind, Years } from '../text';
+import { bookKind, decodeEntities, yearRange } from '@/server/common/text';
+import type { BookKind, Years } from '@/server/common/text';
 
 const ASTIA = 'https://astia.narc.fi/uusiastia';
 const USER_AGENT = 'sukulinja-citation-mapper/0.1';

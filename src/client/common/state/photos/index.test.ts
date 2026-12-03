@@ -4,7 +4,7 @@ import { servedDataset } from '@test/served-dataset';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { MemoryDatasetApi } from '@/client/common/data/dataset-api/memory';
-import { memoryAstia } from '@/server/citations/testing';
+import { memoryAstia } from '@/server/books/testing';
 import type { PhotoRow } from '@/shared/types';
 
 import { openPhotos } from '.';

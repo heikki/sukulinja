@@ -7,11 +7,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { fileId } from '@/server/books/testing';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { Ticked } from '@/shared/entries/offers';
 import type { InEntry } from '@/shared/types';
 
-import { fileId } from '../astia/memory-astia';
 import { BOX, entriesDataset, made } from '../test-entries';
 
 let dir = '';

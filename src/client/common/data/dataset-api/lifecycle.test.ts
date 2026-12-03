@@ -8,7 +8,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { juvaAstia } from '@/server/citations/testing';
+import { juvaAstia } from '@/server/books/testing';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { createApi, createStaticFetch } from '@/server/server';
 import type { Change } from '@/shared/types';

@@ -12,11 +12,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { askedTally } from '@/client/common/data/dataset-api/contract-coverage';
 import { NO_TYPED, openAppState } from '@/client/common/state';
-import {
-  baptismCitation,
-  juvaAstia,
-  VOLUMES
-} from '@/server/citations/testing';
+import { baptismCitation, juvaAstia, VOLUMES } from '@/server/books/testing';
 import { NO_FIELDS } from '@/shared/entries/events';
 import { plainRecord } from '@/shared/record-text';
 import type { InEntry } from '@/shared/types';

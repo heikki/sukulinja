@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { AT, contractDataset, VOLUME } from '@test/contract-dataset';
 
-import { JUVA, VOLUMES } from '@/server/citations/testing';
+import { JUVA, VOLUMES } from '@/server/books/testing';
 
 import { ApiError, openDatasetApi } from '.';
 import type { DatasetApi } from '.';

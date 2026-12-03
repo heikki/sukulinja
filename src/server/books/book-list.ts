@@ -6,14 +6,13 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { byStamp } from '@/server/common/by-stamp';
 import { Refusal } from '@/server/common/operations';
 import type {
   ChurchBookArchive,
   ChurchBookVolume,
   ListedBook
 } from '@/shared/types';
-
-import { byStamp } from './by-stamp';
 
 interface Sources {
   // The Volumes of the parish archive in the Astia order, with the part of each

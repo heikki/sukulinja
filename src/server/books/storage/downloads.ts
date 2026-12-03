@@ -10,10 +10,10 @@
 // starts again at launch. A new start of a download continues from the files in
 // the cache.
 
+import { AstiaError, NoImageError } from '@/server/books/astia/astia';
+import type { Astia, ImageRef } from '@/server/books/astia/astia';
 import type { DownloadError, DownloadStatus } from '@/shared/types';
 
-import { AstiaError, NoImageError } from '../astia/astia';
-import type { Astia, ImageRef } from '../astia/astia';
 import type { Cache } from './cache';
 
 const GAP_MS = 1000;

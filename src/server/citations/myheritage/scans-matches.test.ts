@@ -7,7 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { Pins } from '../volume-facts';
+import type { Pins } from '@/server/books';
+
 import type { ConversionTarget } from './pins/pins';
 import { openRecordLinks } from './pins/record-links';
 import { recordKey } from './record';

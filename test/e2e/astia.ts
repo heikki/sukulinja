@@ -6,7 +6,7 @@
 
 import { resolve } from 'node:path';
 
-import { juvaAstia, VOLUMES } from '@/server/citations/testing';
+import { juvaAstia, VOLUMES } from '@/server/books/testing';
 
 const BAPTISMS = '1000003';
 

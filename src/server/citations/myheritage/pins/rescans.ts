@@ -2,13 +2,16 @@
 // leaves them out. The Scan viewer asks about the Volume that it shows. It
 // switches when the person tells it to.
 
+import { sameIds, split, viewerUrls } from '@/server/books';
+import type {
+  Astia,
+  Filming,
+  LocalPins,
+  Pins,
+  StorageImages
+} from '@/server/books';
 import type { Rescan, StalePin } from '@/shared/types';
 
-import { sameIds, viewerUrls } from '../../astia/astia';
-import type { Astia } from '../../astia/astia';
-import type { StorageImages } from '../../storage';
-import { split } from '../../volume-facts';
-import type { Filming, LocalPins, Pins } from '../../volume-facts';
 import { recordIdKey, recordKey } from '../record';
 
 export type KeptPins = LocalPins[];

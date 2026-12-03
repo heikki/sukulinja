@@ -7,6 +7,9 @@
 // to the Page pins on a filming that Astia replaced. It also refuses them while
 // they are locked. A person can set or remove a mark at any time.
 
+import type { Astia } from '@/server/books/astia/astia';
+import { OLD_FILMING, onOldFilming } from '@/server/books/images';
+import type { FolderFacts } from '@/server/books/storage';
 import { bookKind } from '@/shared/books';
 import {
   LOCKED,
@@ -16,9 +19,6 @@ import {
 } from '@/shared/page-numbering';
 import type { ImagePages, PageMark, PageNumbering } from '@/shared/types';
 
-import type { Astia } from '../astia/astia';
-import { OLD_FILMING, onOldFilming } from '../images';
-import type { FolderFacts } from '../storage';
 import { describeVolume, factsArchive } from './archive';
 import { filmingOf, splitVolume } from './filming';
 import type { Filming } from './filming';

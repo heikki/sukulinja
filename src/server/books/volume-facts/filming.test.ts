@@ -3,7 +3,8 @@
 
 import { describe, expect, test } from 'bun:test';
 
-import { fileId } from '../astia/memory-astia';
+import { fileId } from '@/server/books/astia/memory-astia';
+
 import { leavesOut, split, splitVolume } from './filming';
 import type { Filming } from './filming';
 import type { Pins } from './types';

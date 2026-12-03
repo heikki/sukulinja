@@ -4,33 +4,40 @@
 import type { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 
+import {
+  AstiaError,
+  installBooks,
+  openAstia,
+  openBookList,
+  openImages,
+  openParishes,
+  openPersonBooks,
+  openStorage,
+  openVolumeFacts,
+  parishBooks,
+  sharedOperations,
+  storedNow,
+  volumesView
+} from '@/server/books';
+import type {
+  Astia,
+  BookList,
+  DownloadOptions,
+  ImageRef,
+  Parishes,
+  PersonLife
+} from '@/server/books';
+
 import type { NewChange } from '../changes/changes';
 import { routeShared } from './astia-routes';
-import { AstiaError, openAstia } from './astia/astia';
-import type { Astia, ImageRef } from './astia/astia';
-import { openParishes } from './astia/parishes';
-import type { Parishes } from './astia/parishes';
-import { openBookList } from './book-list';
-import type { BookList } from './book-list';
-import { installBooks, parishBooks, storedNow } from './church-books';
 import { createCitations } from './citations';
 import type { Citations } from './citations';
-import { openImages } from './images';
 import { openScanFolder, pacedImages, switchFilming } from './myheritage';
-import { astiaRefused, citationOperations } from './operations';
-import { openPersonBooks } from './person-books';
-import type { PersonLife } from './person-books';
-import { sharedOperations } from './shared-operations';
-import { openStorage } from './storage';
-import type { DownloadOptions } from './storage';
+import { citationOperations } from './operations';
 import type { FactScope } from './support';
 import { openVision } from './vision';
 import type { VisionReaders } from './vision';
-import { openVolumeFacts } from './volume-facts';
-import { volumesView } from './volumes-view';
 
-export type { Astia } from './astia/astia';
-export type { DownloadOptions } from './storage';
 export { claudeVision } from './vision';
 export type { SpendingReader, VisionReaders } from './vision';
 export { annotated, openAnnotations } from './annotations';
@@ -42,12 +49,9 @@ export {
   putBookPages,
   putEntryFields
 } from './entries';
-export { viewerUrl } from './astia/astia';
 export { dropUnownedSupport, openSupport } from './support';
 export type { FactScope } from './support';
 export { BAPTISM_COLLECTION, collectionOf } from './myheritage';
-export { astiaRefused };
-export type { PersonLife } from './person-books';
 
 interface Options {
   // By default, it uses HTTP and keeps answers in the data folder.

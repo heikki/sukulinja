@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { JUVA, juvaAstia } from '@/server/citations/testing';
+import { JUVA, juvaAstia } from '@/server/books/testing';
 import { memoryKeyStore } from '@/server/common/claude/key';
 import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
 import { DatasetRegistry } from '@/server/datasets/registry';

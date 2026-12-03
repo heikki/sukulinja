@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryAstia } from '@/server/books/testing';
 import { memoryKeyStore } from '@/server/common/claude/key';
 import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
 import { openDb } from '@/server/common/database/db';
@@ -10,7 +11,6 @@ import { OPERATIONS } from '@/shared/operations';
 import type { AssistantEvent } from '@/shared/types';
 
 import { openCitations } from '../citations';
-import { memoryAstia } from '../citations/testing';
 import { openServices } from '../datasets/services';
 import { importGedcom } from '../import/gedcom';
 import { assistantOperations, NO_KEY } from './asking';

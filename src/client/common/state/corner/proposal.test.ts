@@ -11,7 +11,7 @@ import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { askedTally } from '@/client/common/data/dataset-api/contract-coverage';
 import type { Model, ModelAnswer } from '@/server/assistant/model';
 import { answer, call } from '@/server/assistant/testing';
-import { memoryAstia } from '@/server/citations/testing';
+import { memoryAstia } from '@/server/books/testing';
 
 import { openAssistant } from './assistant';
 

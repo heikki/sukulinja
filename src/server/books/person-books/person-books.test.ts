@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 
+import { memoryParishes } from '@/server/books/astia/parishes';
+import { JUVA, juvaAstia } from '@/server/books/astia/test-parish';
 import type { CitationRow, FactRow } from '@/shared/types';
 
-import { memoryParishes } from '../astia/parishes';
-import { JUVA, juvaAstia } from '../astia/test-parish';
-import { openPersonBooks } from './index';
+import { openPersonBooks } from './.';
 
 const SAAMINKI = '1231967062';
 

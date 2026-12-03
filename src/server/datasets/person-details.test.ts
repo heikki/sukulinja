@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryAstia } from '@/server/books/testing';
 import { openCitations } from '@/server/citations';
-import { memoryAstia } from '@/server/citations/testing';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';

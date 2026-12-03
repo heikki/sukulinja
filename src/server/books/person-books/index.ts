@@ -1,3 +1,5 @@
+import type { Astia } from '@/server/books/astia/astia';
+import type { Parishes } from '@/server/books/astia/parishes';
 import type {
   BookSuggestion,
   CitationRow,
@@ -5,8 +7,6 @@ import type {
   FactRow
 } from '@/shared/types';
 
-import type { Astia } from '../astia/astia';
-import type { Parishes } from '../astia/parishes';
 import { expectedEntries } from './expected';
 import { archivesFor, fitting } from './fits';
 import type { WhereToLook } from './fits';

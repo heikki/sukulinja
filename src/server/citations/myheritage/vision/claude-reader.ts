@@ -10,6 +10,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
+import type { ImageRef } from '@/server/books';
 import {
   addSpend,
   claudeModel,
@@ -19,7 +20,6 @@ import {
 } from '@/server/common/claude/client';
 import type { Spend } from '@/server/common/claude/client';
 
-import type { ImageRef } from '../../astia/astia';
 import type { Region, Scan } from './images';
 import type {
   EntryReading,

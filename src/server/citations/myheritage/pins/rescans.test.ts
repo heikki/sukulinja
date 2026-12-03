@@ -3,12 +3,11 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openStorage, openVolumeFacts } from '@/server/books';
+import { fileId, memoryAstia } from '@/server/books/testing';
+import type { MemoryAstia } from '@/server/books/testing';
 import type { Rescan, StalePin } from '@/shared/types';
 
-import { fileId, memoryAstia } from '../../astia/memory-astia';
-import type { MemoryAstia } from '../../astia/memory-astia';
-import { openStorage } from '../../storage';
-import { openVolumeFacts } from '../../volume-facts';
 import { routeRescan, switchFilming } from './rescans';
 
 let dir = '';

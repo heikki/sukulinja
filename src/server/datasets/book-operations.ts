@@ -3,12 +3,12 @@
 // should hold a person, from their Facts and Citations in the tree and the
 // Volumes of the parishes.
 
+import { astiaRefused } from '@/server/books';
+import { answered } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { BOOK_OPERATIONS } from '@/shared/operations/books';
 
-import { astiaRefused } from './citations';
-import { answered } from './common/operations';
-import type { Handlers } from './common/operations';
-import type { DatasetServices } from './datasets/services';
+import type { DatasetServices } from './services';
 
 export function bookOperations({
   personDetails,

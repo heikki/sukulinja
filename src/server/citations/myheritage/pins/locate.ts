@@ -20,6 +20,16 @@
 // places every record with a number near it on that film. A Record pin puts its
 // record on a known Image. A Reference pin does the same for its reference.
 
+import { filmingOf, leavesOut, splitVolume, viewerUrl } from '@/server/books';
+import type {
+  Astia,
+  PagePin,
+  Pins,
+  RecordPin,
+  ReferencePin,
+  Volume
+} from '@/server/books';
+import type { BookKind, Years } from '@/server/common/text';
 import { pageNumbering } from '@/shared/page-numbering';
 import type {
   Box,
@@ -30,16 +40,6 @@ import type {
   Unlinked
 } from '@/shared/types';
 
-import { viewerUrl } from '../../astia/astia';
-import type { Astia, Volume } from '../../astia/astia';
-import type { BookKind, Years } from '../../text';
-import { filmingOf, leavesOut, splitVolume } from '../../volume-facts';
-import type {
-  PagePin,
-  Pins,
-  RecordPin,
-  ReferencePin
-} from '../../volume-facts';
 import type { ChurchBookRef } from '../record';
 
 // The target is as precise as the pin, with the Box of the entry. The vision

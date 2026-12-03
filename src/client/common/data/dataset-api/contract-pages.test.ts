@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { servedDataset } from '@test/served-dataset';
 
-import { IMAGES, juvaAstia, VOLUMES } from '@/server/citations/testing';
+import { IMAGES, juvaAstia, VOLUMES } from '@/server/books/testing';
 
 import { ApiError } from '.';
 import type { DatasetApi } from '.';

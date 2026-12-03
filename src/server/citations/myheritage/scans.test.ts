@@ -4,16 +4,17 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CitationLink } from '../annotations';
-import type { Astia } from '../astia/astia';
-import { memoryAstia } from '../astia/memory-astia';
-import type { MemoryVolume } from '../astia/memory-astia';
+import type { Astia } from '@/server/books';
 import {
   JUVA,
   juvaAstia,
+  memoryAstia,
   rippiCitation as citation,
   VOLUMES
-} from '../astia/test-parish';
+} from '@/server/books/testing';
+import type { MemoryVolume } from '@/server/books/testing';
+
+import type { CitationLink } from '../annotations';
 import { openRecordLinks } from './pins/record-links';
 import { churchBookRefOf, parseChurchBookRef, recordKey } from './record';
 import { BOX, citing, convertAt, scansOf } from './test-pins';

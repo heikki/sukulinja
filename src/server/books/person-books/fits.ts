@@ -2,9 +2,8 @@
 // cover its years. They are in the parishes of its places, else in the other
 // parishes of the person.
 
+import type { Volume } from '@/server/books/astia/astia';
 import type { ExpectedEntry, SuggestedVolume, Years } from '@/shared/types';
-
-import type { Volume } from '../astia/astia';
 
 // First come the archives of the places of its own Facts (`near`), then the
 // other archives of the person.

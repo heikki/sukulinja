@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import type Anthropic from '@anthropic-ai/sdk';
 
 import type { Model } from '@/server/assistant/model';
-import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
+import { juvaAstia, rippiCitation, VOLUMES } from '@/server/books/testing';
 
 import { servedDataset } from './served-dataset';
 

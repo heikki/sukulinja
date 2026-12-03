@@ -3,10 +3,11 @@ import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { FolderAwayError, OffloadedError, openStorage } from '.';
-import type { Storage } from '.';
-import type { Astia } from '../astia/astia';
-import { memoryAstia } from '../astia/memory-astia';
+import type { Astia } from '@/server/books/astia/astia';
+import { memoryAstia } from '@/server/books/astia/memory-astia';
+
+import { FolderAwayError, OffloadedError, openStorage } from './.';
+import type { Storage } from './.';
 
 // Tests Storage through its two interfaces: Offloaded Volumes, the Offload
 // folder, and the steps between them.

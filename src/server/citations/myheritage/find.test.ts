@@ -3,7 +3,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { juvaAstia, rippiCitation } from '../astia/test-parish';
+import { juvaAstia, rippiCitation } from '@/server/books/testing';
+
 import { counting, findAllOnImage } from './find';
 import { churchBookRefOf } from './record';
 import { citing, scansOf } from './test-pins';

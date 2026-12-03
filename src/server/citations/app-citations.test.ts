@@ -8,6 +8,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, OFFLOADED, openImages } from '@/server/books';
+import type { ImageKept } from '@/server/books';
+import { fileId, juvaAstia, rippiCitation } from '@/server/books/testing';
+import type { MemoryAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type {
@@ -19,14 +23,8 @@ import type {
 
 import { openAnnotations } from './annotations';
 import { openAppCitations } from './app-citations';
-import { fileId } from './astia/memory-astia';
-import type { MemoryAstia } from './astia/memory-astia';
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations } from './citations';
 import { CITATIONS_READ } from './entries';
-import { OFFLOADED, openImages } from './images';
-import type { ImageKept } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
 let dir = '';

@@ -3,8 +3,9 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openVolumeFacts } from '.';
-import { listedAstia, ref } from '../myheritage/test-pins';
+import { listedAstia, ref } from '@/server/citations/myheritage/test-pins';
+
+import { openVolumeFacts } from './.';
 import { withLock } from './files';
 
 let dir = '';

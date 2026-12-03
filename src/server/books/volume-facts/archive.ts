@@ -9,10 +9,11 @@
 // in Astia and the Image of each file, for a person that reads the folder. The
 // module leaves those parts out when it reads a copy back.
 
-import { archiveAmong } from '../astia/archives';
-import { viewerUrl } from '../astia/astia';
-import type { Astia } from '../astia/astia';
-import type { FolderFacts } from '../storage';
+import { archiveAmong } from '@/server/books/astia/archives';
+import { viewerUrl } from '@/server/books/astia/astia';
+import type { Astia } from '@/server/books/astia/astia';
+import type { FolderFacts } from '@/server/books/storage';
+
 import { isLater, sameFacts } from './stamps';
 import type { Pins } from './types';
 

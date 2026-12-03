@@ -10,6 +10,8 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { Images } from '@/server/books';
+import { plainText } from '@/server/common/text';
 import { NO_FIELDS } from '@/shared/entries/events';
 import { changesLock, LOCKED, TREE_CHANGED } from '@/shared/entries/lock';
 import {
@@ -39,9 +41,7 @@ import type {
 
 import { lastChange } from '../../changes/changes';
 import type { NewChange } from '../../changes/changes';
-import type { Images } from '../images';
 import type { createSupport } from '../support';
-import { plainText } from '../text';
 import { placedEdit, renames, sameAt } from './edit-diff';
 import { entryWriter } from './edit-write';
 import { fieldsRefusal, keptFields } from './fields';

@@ -7,13 +7,18 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import {
+  JUVA,
+  juvaAstia,
+  memoryAstia,
+  rippiCitation
+} from '@/server/books/testing';
+import type { MemoryAstia } from '@/server/books/testing';
 import type { BookSuggestion, ListedBook } from '@/shared/types';
 
 import { DatasetRegistry } from '../datasets/registry';
 import { createApi, createStaticFetch } from '../server';
 import type { VisionReaders } from './index';
-import { JUVA, juvaAstia, memoryAstia, rippiCitation } from './testing';
-import type { MemoryAstia } from './testing';
 
 let root = '';
 

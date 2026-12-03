@@ -6,7 +6,8 @@
 // file is also a NOTE: a link to only a Volume, or to an Image with an unknown
 // file id.
 
-import { ASTIA_PUBLISHER, viewerUrl } from '@/server/citations';
+import { viewerUrl } from '@/server/books';
+import { ASTIA_PUBLISHER } from '@/server/citations';
 import type { Annotation, CitationLink } from '@/server/citations';
 
 import { line, pointer } from './writer';

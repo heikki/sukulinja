@@ -5,12 +5,12 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { viewerUrl } from '@/server/books';
 import { dropUncitedEntries } from '@/server/common/database/records';
 import { bookEvent } from '@/shared/entries/events';
 import type { Box, EntryEvent, InEntry } from '@/shared/types';
 
 import { openAnnotations } from './annotations';
-import { viewerUrl } from './astia/astia';
 import { CITATIONS_READ, gatherEntries } from './entries';
 import type { NewEntryAt } from './entries';
 import { openEntries } from './entries/storage';

@@ -5,8 +5,8 @@ import { join } from 'node:path';
 
 import type { VolumesView } from '@/shared/types';
 
-import { juvaAstia, memoryAstia } from './citations/testing';
-import type { MemoryAstia } from './citations/testing';
+import { juvaAstia, memoryAstia } from './books/testing';
+import type { MemoryAstia } from './books/testing';
 import { DatasetRegistry } from './datasets/registry';
 import { parseGedcom } from './gedcom/parser';
 import { importGedcom } from './import/gedcom';

@@ -3,16 +3,19 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import type { MemoryAstia } from '@/server/books/testing';
+import {
+  baptismCitation,
+  juvaAstia,
+  rippiCitation
+} from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
 import type { CitationLinks, VolumeCitation } from '@/shared/types';
 
 import { importGedcom } from '../import/gedcom';
-import type { MemoryAstia } from './astia/memory-astia';
-import { memoryParishes } from './astia/parishes';
-import { baptismCitation, juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations, describeRef, entryOf } from './citations';
-import { openImages } from './images';
 import { openRecordLinks } from './myheritage/pins/record-links';
 import { referencesFor } from './myheritage/test-pins';
 

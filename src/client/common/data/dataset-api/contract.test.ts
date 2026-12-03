@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { AT, BOX, contractDataset, VOLUME } from '@test/contract-dataset';
 import { ORIGIN } from '@test/served-dataset';
 
-import { IMAGES, memoryAstia, VOLUMES } from '@/server/citations/testing';
+import { IMAGES, memoryAstia, VOLUMES } from '@/server/books/testing';
 import { DEFAULT_CHOICE } from '@/shared/assistant-choices';
 import { NO_FIELDS } from '@/shared/entries/events';
 import { OPERATIONS } from '@/shared/operations';

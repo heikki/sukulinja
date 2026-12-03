@@ -7,8 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { MemoryAstia } from '../astia/memory-astia';
-import { juvaAstia, rippiCitation as citation } from '../astia/test-parish';
+import type { MemoryAstia } from '@/server/books/testing';
+import { juvaAstia, rippiCitation as citation } from '@/server/books/testing';
+
 import { churchBookRefOf } from './record';
 import { citing, convertAt, scansOf } from './test-pins';
 
@@ -114,7 +115,7 @@ test('a Discard on a Volume found re-scanned is refused until switched', async (
     rejected:
       'Astia has re-scanned this Volume. It can be changed once switched to the new filming.'
   };
-  // The citable check refuses the Conversion (images.ts).
+  // The citable check refuses the Conversion (books/images.ts).
   expect(
     await app.discardRef(refOf(placed), { volumeId: 'juva-1', image: 8 })
   ).toEqual(refused);

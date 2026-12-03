@@ -3,13 +3,13 @@ import { beforeEach, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import type { Handler } from '@/server/common/operations';
 import { treeOperations } from '@/server/datasets/tree-operations';
 import { parseGedcom } from '@/server/gedcom/parser';
 
 import { openCitations } from '../../citations';
-import { memoryAstia } from '../../citations/testing';
 import { openServices } from '../../datasets/services';
 import { factOperations } from '../../facts/operations';
 import { importGedcom } from '../../import/gedcom';

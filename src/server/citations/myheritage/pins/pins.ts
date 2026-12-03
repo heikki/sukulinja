@@ -13,7 +13,16 @@
 // Conversion replaces a Match. A Discard removes a Box. A removed Match is only
 // undone, and the app keeps nothing of it.
 
-import { byStamp } from '@/server/citations/by-stamp';
+import { fileOf, isHand, leavesOut } from '@/server/books';
+import type {
+  LocalPins,
+  Pins,
+  RecordPin,
+  ReferencePin,
+  VolumeFacts,
+  VolumePins
+} from '@/server/books';
+import { byStamp } from '@/server/common/by-stamp';
 import type { Box } from '@/shared/types';
 
 import type { CitationLink } from '../../annotations';
@@ -23,15 +32,6 @@ import type {
   ConversionTarget,
   DiscardDone
 } from '../../references';
-import { fileOf, isHand, leavesOut } from '../../volume-facts';
-import type {
-  LocalPins,
-  Pins,
-  RecordPin,
-  ReferencePin,
-  VolumeFacts,
-  VolumePins
-} from '../../volume-facts';
 import { recordKey } from '../record';
 import type { ChurchBookRef } from '../record';
 import { contains, extendedRange } from './ranges';

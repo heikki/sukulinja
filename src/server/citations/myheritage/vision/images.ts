@@ -8,8 +8,8 @@
 // the module scales each scan to fit before it sends it. It uses Bun.Image,
 // which works on all systems.
 
-import type { ImageRef } from '../../astia/astia';
-import type { StorageImages } from '../../storage';
+import type { ImageRef, StorageImages } from '@/server/books';
+
 import { cropImage } from './crop';
 
 const GAP_MS = 1000;

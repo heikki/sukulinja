@@ -7,17 +7,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import { fileId, juvaAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { createTree } from '@/server/persons/tree';
 import { NO_FIELDS } from '@/shared/entries/events';
 
 import type { NewChange } from '../changes/changes';
 import { leaveFamily } from '../persons/membership';
-import { fileId } from './astia/memory-astia';
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia } from './astia/test-parish';
 import { createCitations } from './citations';
-import { openImages } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
 // The supported Facts of the Citation after the set, or null when the set

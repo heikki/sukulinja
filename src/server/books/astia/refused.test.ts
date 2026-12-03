@@ -7,8 +7,8 @@ import { expect, test } from 'bun:test';
 import { Refusal } from '@/server/common/operations';
 import type { Nothing, Operation } from '@/shared/operations/operation';
 
-import { AstiaError } from './astia/astia';
-import { astiaRefused } from './operations';
+import { AstiaError } from './astia';
+import { astiaRefused } from './refused';
 
 // This test knows the operations of the table only by their types.
 interface Table {

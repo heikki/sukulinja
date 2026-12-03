@@ -7,13 +7,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import { juvaAstia, rippiCitation, VOLUMES } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia, rippiCitation, VOLUMES } from './astia/test-parish';
 import { createCitations } from './citations';
 import { CITATIONS_READ } from './entries';
-import { openImages } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
 let dir = '';

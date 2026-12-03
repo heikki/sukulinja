@@ -8,6 +8,7 @@
 // not about references, so the Citations read them next to the port, not
 // through it.
 
+import type { BookKind, Years } from '@/server/common/text';
 import type { BoxAt, ConversionTarget } from '@/shared/operations';
 import type {
   Link,
@@ -18,7 +19,6 @@ import type {
 
 import type { Annotation } from './annotations';
 import type { Reader } from './myheritage';
-import type { BookKind, Years } from './text';
 
 export interface BookRef {
   parish: string | null;

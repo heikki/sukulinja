@@ -4,6 +4,8 @@
 // page of the Volume is known, the survey comes first. Each step gives its
 // cost.
 
+import { ASTIA_FAILED, AstiaError } from '@/server/books';
+import type { ImageRef, VolumeFacts } from '@/server/books';
 import { Refusal } from '@/server/common/operations';
 import { estimatesByImage } from '@/shared/estimates';
 import type { BoxAt } from '@/shared/operations';
@@ -15,8 +17,6 @@ import type {
   VolumeLocating
 } from '@/shared/types';
 
-import { ASTIA_FAILED, AstiaError } from './astia/astia';
-import type { ImageRef } from './astia/astia';
 import type { Citations } from './citations';
 import {
   cachedReader,
@@ -25,7 +25,6 @@ import {
   surveyVolume
 } from './myheritage';
 import type { ClaudeReader, Region, Scan } from './myheritage';
-import type { VolumeFacts } from './volume-facts';
 
 // It throws a Refusal when the app cannot use it.
 export type VisionReaders = (

@@ -14,8 +14,9 @@ import type { Browser, Page } from 'playwright';
 
 import type { ModelAnswer } from '@/server/assistant/model';
 import { scripted } from '@/server/assistant/testing';
+import type { DownloadOptions } from '@/server/books';
 import { serveInBrowser } from '@/server/browser';
-import type { DownloadOptions, VisionReaders } from '@/server/citations';
+import type { VisionReaders } from '@/server/citations';
 import { memoryKeyStore } from '@/server/common/claude/key';
 import { DatasetRegistry } from '@/server/datasets/registry';
 

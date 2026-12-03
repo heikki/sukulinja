@@ -4,6 +4,20 @@
 // and Record ranges all datasets share. Then it calls openScans for each
 // dataset, whose citations hold its Conversions and Matches.
 
+import {
+  archiveAmong,
+  AstiaError,
+  OLD_FILMING,
+  onOldFilming
+} from '@/server/books';
+import type {
+  Astia,
+  Images,
+  Parishes,
+  Pins,
+  Viewport,
+  Volume
+} from '@/server/books';
 import type {
   Link,
   LinkResolution,
@@ -11,14 +25,6 @@ import type {
   VolumeChoices
 } from '@/shared/types';
 
-import { archiveAmong } from '../astia/archives';
-import { AstiaError } from '../astia/astia';
-import type { Astia, Volume } from '../astia/astia';
-import type { Viewport } from '../astia/jpeg';
-import type { Parishes } from '../astia/parishes';
-import { OLD_FILMING, onOldFilming } from '../images';
-import type { Images } from '../images';
-import type { Pins } from '../volume-facts';
 import { resolveChurchBookRef } from './pins/locate';
 import type { BoxAt, ConversionTarget, PinStore } from './pins/pins';
 import type { ChurchBookRef } from './record';

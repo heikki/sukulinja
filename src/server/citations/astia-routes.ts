@@ -1,5 +1,5 @@
 // The routes outside a dataset that all datasets share and that are not
-// operations (shared-operations.ts). They give the Images of an Astia Volume,
+// operations (books/shared-operations.ts). They give the Images of an Astia Volume,
 // and tell whether Astia scanned a Volume again. The switch to a new filming is
 // an operation of a dataset (operations.ts).
 
@@ -9,13 +9,13 @@ import {
   ASTIA_FAILED,
   AstiaError,
   NoImageError,
+  OffloadedError,
   viewerUrls
-} from './astia/astia';
-import type { Astia, ImageRef } from './astia/astia';
+} from '@/server/books';
+import type { Astia, ImageRef, StorageImages } from '@/server/books';
+
 import { routeRescan } from './myheritage';
 import type { KeptPins } from './myheritage';
-import { OffloadedError } from './storage';
-import type { StorageImages } from './storage';
 
 const ASTIA_RE =
   /^\/astia\/volumes\/(?<volumeId>\d+)\/(?:images(?:\/(?<n>\d+))?|(?<rescan>rescan))$/u;

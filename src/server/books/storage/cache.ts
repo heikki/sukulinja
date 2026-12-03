@@ -29,11 +29,11 @@ import {
 } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
+import { NoImageError } from '@/server/books/astia/astia';
+import type { Astia, ImageRef, ImageSize } from '@/server/books/astia/astia';
+import { jpegSize } from '@/server/books/astia/jpeg';
 import type { StorageStatus, VolumeOnDisk } from '@/shared/types';
 
-import { NoImageError } from '../astia/astia';
-import type { Astia, ImageRef, ImageSize } from '../astia/astia';
-import { jpegSize } from '../astia/jpeg';
 import { openCacheRoom } from './cache-room';
 import { openFolder } from './folder';
 import { readSettings, saveSetting } from './install-settings';

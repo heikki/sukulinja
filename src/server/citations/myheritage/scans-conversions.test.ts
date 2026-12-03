@@ -7,8 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { Pins } from '@/server/books';
+
 import { CITATIONS_READ } from '../entries/storage';
-import type { Pins } from '../volume-facts';
 import type { BoxAt, ConversionTarget } from './pins/pins';
 import {
   BOX,

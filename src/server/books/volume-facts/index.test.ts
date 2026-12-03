@@ -3,9 +3,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openVolumeFacts } from '.';
-import { juvaAstia } from '../astia/test-parish';
-import { OLD_FILMING } from '../images';
+import { juvaAstia } from '@/server/books/astia/test-parish';
+import { OLD_FILMING } from '@/server/books/images';
+
+import { openVolumeFacts } from './.';
 
 let dir = '';
 

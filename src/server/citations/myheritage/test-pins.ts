@@ -1,17 +1,11 @@
 import { join } from 'node:path';
 
+import type { Astia, ImageSizeOf, Parishes, Pins } from '@/server/books';
+import { memoryParishes, openImages, openVolumeFacts } from '@/server/books';
+import { JUVA, memoryAstia, VOLUMES } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import type { Box } from '@/shared/types';
 
-import type { Astia } from '../astia/astia';
-import { memoryAstia } from '../astia/memory-astia';
-import { memoryParishes } from '../astia/parishes';
-import type { Parishes } from '../astia/parishes';
-import { JUVA, VOLUMES } from '../astia/test-parish';
-import { openImages } from '../images';
-import type { ImageSizeOf } from '../images';
-import type { Pins } from '../volume-facts';
-import { openVolumeFacts } from '../volume-facts';
 import type { ChurchBookRef } from './record';
 import { openScanFolder } from './scan-folder';
 import type { Scans } from './scans';

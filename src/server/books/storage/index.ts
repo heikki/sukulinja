@@ -16,13 +16,13 @@
 // no step removes them. When the Offload folder is away, a step that needs it
 // throws FolderAwayError and does nothing.
 
+import type { Astia, ImageRef, ImageSize } from '@/server/books/astia/astia';
 import type {
   DownloadStatus,
   StorageSteps,
   VolumeOnDisk
 } from '@/shared/types';
 
-import type { Astia, ImageRef, ImageSize } from '../astia/astia';
 import { imageSize, openCache } from './cache';
 import { openDownloads } from './downloads';
 import type { DownloadOptions } from './downloads';

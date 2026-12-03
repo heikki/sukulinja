@@ -6,15 +6,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import { fileId, juvaAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import type { CitationLinks, Link } from '@/shared/types';
 
 import { openAnnotations } from './annotations';
-import { fileId } from './astia/memory-astia';
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia } from './astia/test-parish';
 import { createCitations } from './citations';
-import { openImages } from './images';
 import { noReferences } from './references';
 
 let dir = '';

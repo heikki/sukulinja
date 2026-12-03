@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { openDatasetApi } from '@/client/common/data/dataset-api';
 import type { Model } from '@/server/assistant/model';
-import type { MemoryAstia } from '@/server/citations/testing';
+import type { MemoryAstia } from '@/server/books/testing';
 import { memoryKeyStore } from '@/server/common/claude/key';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { parseGedcom } from '@/server/gedcom/parser';

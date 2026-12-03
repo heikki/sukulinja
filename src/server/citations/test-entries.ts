@@ -3,17 +3,15 @@
 
 import { join } from 'node:path';
 
+import { memoryParishes, openImages } from '@/server/books';
+import { fileId, juvaAstia, VOLUMES } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { Ticked } from '@/shared/entries/offers';
 import type { EntryFields, VolumeCitation } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { fileId } from './astia/memory-astia';
-import { memoryParishes } from './astia/parishes';
-import { juvaAstia, VOLUMES } from './astia/test-parish';
 import { createCitations } from './citations';
-import { openImages } from './images';
 import { referencesFor } from './myheritage/test-pins';
 
 export const BAPTISMS = VOLUMES['juva-3'];

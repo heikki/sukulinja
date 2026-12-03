@@ -9,7 +9,7 @@ import { servedDataset } from '@test/served-dataset';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { openAppState } from '@/client/common/state';
-import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
+import { juvaAstia, rippiCitation, VOLUMES } from '@/server/books/testing';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { CitationRow, Link } from '@/shared/types';
 

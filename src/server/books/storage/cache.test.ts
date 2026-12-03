@@ -3,9 +3,10 @@ import { mkdir, mkdtemp, readdir, rename, rm, utimes } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NoImageError } from '../astia/astia';
-import type { Astia } from '../astia/astia';
-import { memoryAstia } from '../astia/memory-astia';
+import { NoImageError } from '@/server/books/astia/astia';
+import type { Astia } from '@/server/books/astia/astia';
+import { memoryAstia } from '@/server/books/astia/memory-astia';
+
 import { capChoices, openCache } from './cache';
 import type { Cache } from './cache';
 

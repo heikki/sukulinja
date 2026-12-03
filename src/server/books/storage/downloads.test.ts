@@ -3,10 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { AstiaError, NoImageError } from '../astia/astia';
-import type { Astia } from '../astia/astia';
-import { memoryAstia } from '../astia/memory-astia';
-import type { MemoryAstia } from '../astia/memory-astia';
+import { AstiaError, NoImageError } from '@/server/books/astia/astia';
+import type { Astia } from '@/server/books/astia/astia';
+import { memoryAstia } from '@/server/books/astia/memory-astia';
+import type { MemoryAstia } from '@/server/books/astia/memory-astia';
+
 import { openCache } from './cache';
 import type { Cache } from './cache';
 import { openDownloads } from './downloads';

@@ -10,7 +10,8 @@ import { createHash } from 'node:crypto';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import type { ImageRef } from '../../astia/astia';
+import type { ImageRef } from '@/server/books';
+
 import type { EntryName, Household } from '../record';
 
 // The location of an entry on an Image, in fractions of its width and height. A

@@ -2,11 +2,11 @@ import { beforeEach, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
 
 import { openCitations } from '../../citations';
-import { memoryAstia } from '../../citations/testing';
 import { openServices } from '../../datasets/services';
 import { importGedcom } from '../../import/gedcom';
 import { LEFT_OUT, openTreeView } from '../tree-view';

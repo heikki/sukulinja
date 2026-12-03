@@ -2,9 +2,6 @@
 // DATA/TEXT of the citation. The module reads it into fields for display. It
 // also reads the church-book reference, which the app maps to a scan.
 
-import { transcribedDate } from '@/shared/dates';
-import type { HouseholdMember, RecordField, RecordView } from '@/shared/types';
-
 import {
   bookKind,
   citationText,
@@ -12,8 +9,10 @@ import {
   stripParens,
   stripTags,
   yearRange
-} from '../text';
-import type { BookKind, Years } from '../text';
+} from '@/server/common/text';
+import type { BookKind, Years } from '@/server/common/text';
+import { transcribedDate } from '@/shared/dates';
+import type { HouseholdMember, RecordField, RecordView } from '@/shared/types';
 
 // MyHeritage collections that cite Finnish church books.
 const RIPPI_COLLECTION = '10509';

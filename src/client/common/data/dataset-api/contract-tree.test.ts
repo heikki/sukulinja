@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { GEDCOM } from '@test/contract-dataset';
 import { servedDataset } from '@test/served-dataset';
 
-import { memoryAstia } from '@/server/citations/testing';
+import { memoryAstia } from '@/server/books/testing';
 
 import { ApiError, openDatasetApi } from '.';
 import type { DatasetApi } from '.';

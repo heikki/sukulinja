@@ -5,9 +5,9 @@
 // one. The person still confirms or discards the Match in the Scan viewer. The
 // search makes no Conversion.
 
+import type { ImageRef } from '@/server/books';
 import type { LinkResolution } from '@/shared/types';
 
-import type { ImageRef } from '../astia/astia';
 import type { ChurchBookRef } from './record';
 import type { Scans } from './scans';
 import { around, personOf } from './vision/matcher';

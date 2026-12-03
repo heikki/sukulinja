@@ -6,7 +6,7 @@ import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import { openAppState } from '@/client/common/state';
 import { openSelected } from '@/client/common/state/people/selected';
 import { openViewer } from '@/client/common/state/viewer';
-import { juvaAstia, VOLUMES } from '@/server/citations/testing';
+import { juvaAstia, VOLUMES } from '@/server/books/testing';
 
 import { surePages } from './volume-pages';
 

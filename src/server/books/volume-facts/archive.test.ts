@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import type { FolderFacts } from '../storage';
+import type { FolderFacts } from '@/server/books/storage';
+
 import { factsArchive } from './archive';
 import type { Pins } from './types';
 
