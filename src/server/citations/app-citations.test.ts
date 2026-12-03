@@ -8,8 +8,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
 import type { CitationLinks, Link, VolumeCitation } from '@/common/types';
 
 import { openDb } from '../datasets/db';

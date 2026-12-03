@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { differenceWords, treeDifferences } from './entry-tree';
-import type { TreeOf } from './entry-tree';
+import { differenceWords, treeDifferences } from './tree';
+import type { TreeOf } from './tree';
 
 // Matti (1) and Kaisa (2) are a couple, and Juho (3) is their child. Liisa (4)
 // and Antti (5) have no family.

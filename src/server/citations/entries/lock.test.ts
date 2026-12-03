@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { LOCKED } from '@/common/entry-lock';
+import { LOCKED } from '@/common/entries/lock';
 
 import { baptism, BOX, entriesDataset, made } from './test-entries';
 

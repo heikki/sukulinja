@@ -16,10 +16,10 @@ import {
   eventLabel,
   eventRoles,
   isEntryEvent
-} from '@/common/entry-events';
-import type { EntryEvent, EntryRole } from '@/common/entry-events';
-import { ownerRoles } from '@/common/entry-lock';
-import { differenceWords, treeDifferences } from '@/common/entry-tree';
+} from '@/common/entries/events';
+import type { EntryEvent, EntryRole } from '@/common/entries/events';
+import { ownerRoles } from '@/common/entries/lock';
+import { differenceWords, treeDifferences } from '@/common/entries/tree';
 
 import { buttonStyles } from '../../box-stage/styles';
 import { scanPaneStyles } from './edit-styles';

@@ -4,9 +4,9 @@
 // the Entry pane uses it. The Scan viewer only shows its result.
 
 import type { InEntry } from '@/client/dataset-api';
-import { eventRoles } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
-import type { TreeOf } from '@/common/entry-tree';
+import { eventRoles } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
+import type { TreeOf } from '@/common/entries/tree';
 import { otherSpouseOf } from '@/common/families';
 
 import type { People } from '../tree';

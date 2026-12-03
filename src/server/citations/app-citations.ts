@@ -5,8 +5,8 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { bookEvent } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
+import { bookEvent } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
 import type { Box } from '@/common/types';
 
 import { openAnnotations } from './annotations';

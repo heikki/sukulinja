@@ -4,7 +4,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { eventDates, isEntryEvent } from '@/common/entry-events';
+import { eventDates, isEntryEvent } from '@/common/entries/events';
 
 import { astiaLinkExport, citationPage } from '../gedcom/astia-links';
 import { entryNotes } from '../gedcom/entry-notes';

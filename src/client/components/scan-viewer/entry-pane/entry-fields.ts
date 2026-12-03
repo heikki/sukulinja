@@ -4,10 +4,10 @@ import { customElement, property } from 'lit/decorators.js';
 import { lineKey } from '@/client/state';
 import type { TypedFields } from '@/client/state';
 import { typedDate } from '@/common/dates';
-import { eventDates } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
-import { offerWords, tickedFirst } from '@/common/entry-offers';
-import type { Offer } from '@/common/entry-offers';
+import { eventDates } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
+import { offerWords, tickedFirst } from '@/common/entries/offers';
+import type { Offer } from '@/common/entries/offers';
 
 export interface FieldDetail {
   key: keyof TypedFields;

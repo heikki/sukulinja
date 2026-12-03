@@ -3,7 +3,11 @@
 
 import { expect, test } from 'bun:test';
 
-import { citingHere, citingImage, namingRefusal } from '@/common/entry-naming';
+import {
+  citingHere,
+  citingImage,
+  namingRefusal
+} from '@/common/entries/naming';
 import type { Link, VolumeCitation } from '@/common/types';
 
 function row(

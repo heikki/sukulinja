@@ -3,9 +3,9 @@
 // It also gives the ticked lines of the changes to the tree. The functions here
 // read each part from the body of a request.
 
-import { isEntryEvent, NO_FIELDS } from '@/common/entry-events';
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
-import type { Offer, Ticked } from '@/common/entry-offers';
+import { isEntryEvent, NO_FIELDS } from '@/common/entries/events';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
+import type { Offer, Ticked } from '@/common/entries/offers';
 import type { Box, PersonName } from '@/common/types';
 
 import {
@@ -53,7 +53,7 @@ export interface EntryTarget extends EntryAt {
   seen?: number;
 }
 
-// The lines of an Entry pane (common/entry-offers), and the last Change at the
+// The lines of an Entry pane (common/entries/offers), and the last Change at the
 // time of the calculation. A save sends this Change back as `seen` (ADR-0037).
 export interface EntryLines {
   offers: Offer[];

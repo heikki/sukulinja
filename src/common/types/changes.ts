@@ -1,4 +1,4 @@
-import type { EntryEvent } from '../entry-events';
+import type { EntryEvent } from '../entries/events';
 import type { On } from './reminders';
 import type { Relation } from './tree';
 

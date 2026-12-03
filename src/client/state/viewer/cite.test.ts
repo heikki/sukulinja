@@ -7,7 +7,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import type { DatasetApi } from '@/client/dataset-api';
 import { servedDataset } from '@/client/dataset-api/served';
-import { NO_FIELDS } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
 import type { CitationRow, Link } from '@/common/types';
 import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
 

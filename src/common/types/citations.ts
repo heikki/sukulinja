@@ -1,4 +1,4 @@
-import type { EntryEvent, EntryFields } from '../entry-events';
+import type { EntryEvent, EntryFields } from '../entries/events';
 import type { BookKind, Years } from './books';
 
 export interface CitationRow {

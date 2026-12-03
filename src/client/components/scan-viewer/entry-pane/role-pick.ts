@@ -1,8 +1,8 @@
 import type { InEntry } from '@/client/dataset-api';
 import { parentsOf } from '@/client/state/viewer/entry-people';
 import type { FamilyIndices } from '@/client/state/viewer/entry-people';
-import { eventRoles } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
+import { eventRoles } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
 import type { Sex } from '@/common/types';
 
 import { choiceOf, familyChoices } from '../../person-search/choices';

@@ -3,8 +3,8 @@
 // each date. The page is a whole number, as entryFieldsOf reads it.
 
 import { gedcomDate, typedDate } from '@/common/dates';
-import { eventDates } from '@/common/entry-events';
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
+import { eventDates } from '@/common/entries/events';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
 
 function said(value: string | null) {
   const kept = value?.trim() ?? '';

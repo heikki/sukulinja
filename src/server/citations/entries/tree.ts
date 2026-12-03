@@ -1,6 +1,6 @@
 // Compares an Entry with the tree (ADR-0033). It gives the changes that the
 // dates and the place would make to the Facts of the owner, as the Entry pane
-// lists them (common/entry-offers). At the save, it does the ticked lines.
+// lists them (common/entries/offers). At the save, it does the ticked lines.
 //
 // The owner is the person or family of the Facts. This is the child of a
 // baptism, or the one person of a burial or a household line. For a marriage,
@@ -10,10 +10,10 @@
 import type { Database } from 'bun:sqlite';
 
 import { gedcomDate } from '@/common/dates';
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
-import { TREE_CHANGED } from '@/common/entry-lock';
-import { entryOffers, entryPlace, isLine } from '@/common/entry-offers';
-import type { Offer, OwnFact, Ticked } from '@/common/entry-offers';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
+import { TREE_CHANGED } from '@/common/entries/lock';
+import { entryOffers, entryPlace, isLine } from '@/common/entries/offers';
+import type { Offer, OwnFact, Ticked } from '@/common/entries/offers';
 import type { InEntry } from '@/common/operations';
 import type { Years } from '@/common/types';
 

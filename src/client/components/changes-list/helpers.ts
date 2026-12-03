@@ -1,6 +1,6 @@
 import { volumeTitle } from '@/client/link-labels';
 import { imageLabel, isStale, onLabel, personLabel } from '@/client/on';
-import { eventLabel, roleLabel } from '@/common/entry-events';
+import { eventLabel, roleLabel } from '@/common/entries/events';
 import { factKindLabel } from '@/common/facts';
 import type { Change, ChangeOn, ChangeWhat, PersonRow } from '@/common/types';
 

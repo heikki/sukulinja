@@ -7,8 +7,8 @@
 // household line. An edit can fill an empty kind, or an empty Role of the
 // owner, one time. After that, it also stays.
 
-import type { EntryEvent } from './entry-events';
-import type { InEntry } from './operations';
+import type { InEntry } from '../operations';
+import type { EntryEvent } from './events';
 
 export interface Named {
   event: EntryEvent | null;

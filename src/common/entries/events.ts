@@ -4,8 +4,8 @@
 // and its label does not tell this. Thus the first guess comes from the
 // previous Entry in the Volume, and only after that from the Book.
 
-import { bookKind } from './books';
-import type { BookKind, Box, VolumeCitation } from './types';
+import { bookKind } from '../books';
+import type { BookKind, Box, VolumeCitation } from '../types';
 
 export type EntryEvent = 'CHR' | 'MARR' | 'BURI' | 'RESI';
 

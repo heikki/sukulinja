@@ -9,7 +9,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
 
 import { NOT_OWNERS, unownedSupport } from '../support';
 import { at, baptism, entriesDataset, made } from './test-entries';

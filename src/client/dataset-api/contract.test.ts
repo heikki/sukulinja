@@ -4,7 +4,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import { DEFAULT_CHOICE } from '@/common/assistant-choices';
-import { NO_FIELDS } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
 import { OPERATIONS } from '@/common/operations';
 import { IMAGES, memoryAstia, VOLUMES } from '@/server/citations/testing';
 

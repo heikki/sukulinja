@@ -8,7 +8,7 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 import type { DatasetApi } from '@/client/dataset-api';
 import { askedTally } from '@/client/dataset-api/contract-coverage';
 import { servedDataset } from '@/client/dataset-api/served';
-import { NO_FIELDS } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
 import type { VolumeCitation } from '@/common/types';
 import {
   baptismCitation,

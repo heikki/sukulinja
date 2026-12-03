@@ -3,9 +3,9 @@
 
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entry-events';
-import type { EntryFields } from '@/common/entry-events';
-import type { Ticked } from '@/common/entry-offers';
+import { NO_FIELDS } from '@/common/entries/events';
+import type { EntryFields } from '@/common/entries/events';
+import type { Ticked } from '@/common/entries/offers';
 import type { VolumeCitation } from '@/common/types';
 
 import type { NewChange } from '../../changes/changes';

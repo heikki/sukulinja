@@ -13,10 +13,10 @@ import {
   TYPED_DATE_FORMS,
   typedDate
 } from '@/common/dates';
-import { eventDates, NO_FIELDS } from '@/common/entry-events';
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
-import { tickedFirst, tickedLine } from '@/common/entry-offers';
-import type { Offer, Ticked } from '@/common/entry-offers';
+import { eventDates, NO_FIELDS } from '@/common/entries/events';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
+import { tickedFirst, tickedLine } from '@/common/entries/offers';
+import type { Offer, Ticked } from '@/common/entries/offers';
 import type { EntryLines } from '@/common/operations';
 import type { Box, RecordView } from '@/common/types';
 

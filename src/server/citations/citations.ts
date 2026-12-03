@@ -11,8 +11,8 @@
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
-import { isEntryEvent } from '@/common/entry-events';
-import type { EntryFields } from '@/common/entry-events';
+import { isEntryEvent } from '@/common/entries/events';
+import type { EntryFields } from '@/common/entries/events';
 import type { ConversionTarget } from '@/common/operations';
 import type {
   CitationRow,

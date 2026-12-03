@@ -10,14 +10,14 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
-import { changesLock, LOCKED, TREE_CHANGED } from '@/common/entry-lock';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
+import { changesLock, LOCKED, TREE_CHANGED } from '@/common/entries/lock';
 import {
   ALREADY_LINKED,
   citingImage,
   namingRefusal
-} from '@/common/entry-naming';
-import type { Ticked } from '@/common/entry-offers';
+} from '@/common/entries/naming';
+import type { Ticked } from '@/common/entries/offers';
 import type {
   EntryAsked,
   EntryAt,
@@ -116,7 +116,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
   const stored = openEntries(db);
 
   // The reason why an Entry of the Event on the Image cannot name the people
-  // (common/entry-naming). Another reason is a Citation that links the Image
+  // (common/entries/naming). Another reason is a Citation that links the Image
   // and is not a Citation of the Entry. `was` gives the earlier people. The
   // result is null when the Entry can name the people.
   async function refusal(

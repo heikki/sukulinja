@@ -3,14 +3,14 @@
 
 import { expect, test } from 'bun:test';
 
-import { NO_FIELDS } from './entry-events';
+import { NO_FIELDS } from './events';
 import {
   entryOffers,
   entryPlace,
   isLine,
   offerWords,
   tickedFirst
-} from './entry-offers';
+} from './offers';
 
 const PLACE = 'Esimerkkilä 2, Juva, Suomi';
 const BAPTISM = {

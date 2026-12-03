@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { changesLock } from './entry-lock';
+import { changesLock } from './lock';
 
 const baptism = {
   event: 'CHR' as const,

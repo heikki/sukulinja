@@ -5,8 +5,8 @@
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
-import { isEntryEvent } from '@/common/entry-events';
-import type { EntryEvent, EntryFields } from '@/common/entry-events';
+import { isEntryEvent } from '@/common/entries/events';
+import type { EntryEvent, EntryFields } from '@/common/entries/events';
 import type { Box } from '@/common/types';
 
 // The Citation columns that an Entry holds instead, with the Entry name of

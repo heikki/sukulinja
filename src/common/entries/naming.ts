@@ -2,8 +2,8 @@
 // an Entry with this rule. The Entry pane offers people with the same rule.
 // Thus the two cannot become different.
 
-import { eventRoles } from '@/common/entry-events';
-import type { EntryEvent } from '@/common/entry-events';
+import { eventRoles } from '@/common/entries/events';
+import type { EntryEvent } from '@/common/entries/events';
 import type { InEntry } from '@/common/operations';
 import type { VolumeCitation } from '@/common/types';
 

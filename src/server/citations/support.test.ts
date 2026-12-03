@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entry-events';
+import { NO_FIELDS } from '@/common/entries/events';
 
 import type { NewChange } from '../changes/changes';
 import { openDb } from '../datasets/db';
