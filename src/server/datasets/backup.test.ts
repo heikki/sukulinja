@@ -4,7 +4,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openDb } from '../database/db';
+import { openDb } from '@/server/common/database/db';
+
 import { backUp } from './backup';
 
 test('copies the whole database beside it, as it is now', async () => {

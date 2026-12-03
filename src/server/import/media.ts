@@ -3,13 +3,14 @@
 // link are kept alone. The CROP of a person makes their link their Tag
 // (ADR-0020, ADR-0038).
 
-import { mediaRefsOf, objectsOf } from '../gedcom/media-refs';
+import { mediaRefsOf, objectsOf } from '@/server/gedcom/media-refs';
 import type {
   MediaRef,
   ObjectRecords,
   UnlinkedPhoto
-} from '../gedcom/media-refs';
-import type { GedNode } from '../gedcom/parser';
+} from '@/server/gedcom/media-refs';
+import type { GedNode } from '@/server/gedcom/parser';
+
 import type { ImportStatements, Scope } from './statements';
 import type { LineReader } from './unstored';
 

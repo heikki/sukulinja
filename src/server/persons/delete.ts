@@ -7,12 +7,12 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { deletePersonHeld } from '@/server/common/database/records';
 import { deleteCuts } from '@/shared/tree-cut';
 
 import type { NewChange } from '../changes/changes';
-import { deletePersonHeld } from '../database/records';
-import { createTree } from '../tree';
 import { leaveFamily } from './membership';
+import { createTree } from './tree';
 
 type DeleteAnswer = { id: number } | { rejected: string } | null;
 

@@ -4,9 +4,9 @@
 
 import { expect, test } from 'bun:test';
 
+import { Refusal } from '@/server/common/operations';
 import type { Nothing, Operation } from '@/shared/operations/operation';
 
-import { Refusal } from '../operations';
 import { AstiaError } from './astia/astia';
 import { astiaRefused } from './operations';
 

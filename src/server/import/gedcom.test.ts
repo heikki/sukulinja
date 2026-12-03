@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { openDb } from '../database/db';
-import { parseGedcom } from '../gedcom/parser';
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+
 import { importGedcom } from './gedcom';
 
 // A file in the MyHeritage form: a source record, and a citation that points to
@@ -466,7 +467,7 @@ test('reads every line of the demo GEDZIP', async () => {
   const { mkdtemp, rm } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
   const { join, resolve } = await import('node:path');
-  const { unpackGedzip } = await import('../gedcom/gedzip');
+  const { unpackGedzip } = await import('@/server/gedcom/gedzip');
   const dir = await mkdtemp(join(tmpdir(), 'demo-'));
   try {
     const demo = resolve(

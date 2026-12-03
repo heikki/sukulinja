@@ -15,11 +15,11 @@
 // A verb that the app refuses in words answers 404 or 409. Any other error is a
 // bug, and the function throws it again.
 
+import { OutdatedDatasetError } from '@/server/common/database/db';
 import { slugFromFilename, withoutExtension } from '@/shared/slug';
 import type { ImportEvent, Sex } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { OutdatedDatasetError } from '../database/db';
 import { refusedName } from '../persons/names';
 import { DatasetExists, DatasetNotFound } from './registry';
 import type { DatasetRegistry } from './registry';

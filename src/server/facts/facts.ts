@@ -5,6 +5,11 @@
 import type { Database } from 'bun:sqlite';
 
 import {
+  deleteHeld,
+  deletePlaceHeld,
+  touchRecord
+} from '@/server/common/database/records';
+import {
   ADDABLE_FACTS,
   factKindLabel,
   factWords,
@@ -13,7 +18,6 @@ import {
 import type { FactFields, NewFact } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { deleteHeld, deletePlaceHeld, touchRecord } from '../database/records';
 import { BIRTH_TAGS, createChildOrder } from '../persons/child-order';
 import { readFields } from './fields';
 import type { Said } from './fields';

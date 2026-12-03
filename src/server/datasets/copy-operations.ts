@@ -1,12 +1,12 @@
 // The registry copies the people. A Change in the new dataset tells their
 // origin.
 
+import { Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { DATASET_OPERATIONS } from '@/shared/operations/datasets';
 import { slugFromFilename } from '@/shared/slug';
 
 import type { NewChange } from '../changes/changes';
-import { Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import { copyRefused } from './copy';
 import type { DatasetRegistry } from './registry';
 

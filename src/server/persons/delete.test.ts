@@ -1,8 +1,9 @@
 import { beforeEach, expect, test } from 'bun:test';
 
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../database/db';
-import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createDeletion } from './delete';
 

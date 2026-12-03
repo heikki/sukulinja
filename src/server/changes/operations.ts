@@ -1,6 +1,6 @@
+import type { Handlers } from '@/server/common/operations';
 import type { CHANGE_OPERATIONS } from '@/shared/operations/changes';
 
-import type { Handlers } from '../operations';
 import type { Changes } from './changes';
 
 export function changeOperations(

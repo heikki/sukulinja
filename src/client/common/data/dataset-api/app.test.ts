@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { JUVA, juvaAstia } from '@/server/citations/testing';
-import { memoryKeyStore } from '@/server/claude/key';
-import { withoutEnvironmentKeys } from '@/server/claude/testing';
+import { memoryKeyStore } from '@/server/common/claude/key';
+import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { createApi, createStaticFetch } from '@/server/server';
 

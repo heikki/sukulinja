@@ -19,13 +19,13 @@ import type {
   VolumeContents
 } from '@/shared/types';
 
-import { keyedByStamp } from '../by-stamp';
 import type { NewChange } from '../changes/changes';
 import { createFacts } from '../facts/facts';
 import { createRelatives } from '../persons/relatives';
 import { annotated, annotationColumnsSql } from './annotations';
 import { openAppCitations } from './app-citations';
 import { viewerUrl } from './astia/astia';
+import { keyedByStamp } from './by-stamp';
 import {
   churchBooksFirst,
   citationOf,

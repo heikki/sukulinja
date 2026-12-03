@@ -3,8 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
+
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../database/db';
 import { memoryParishes } from './astia/parishes';
 import { juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations } from './citations';

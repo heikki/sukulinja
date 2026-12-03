@@ -1,8 +1,8 @@
 // Records the lines of a GEDCOM that an import stored, so the import can list
 // the other lines (ADR-0013).
 
-import { findChild, findChildren } from '../gedcom/parser';
-import type { GedNode } from '../gedcom/parser';
+import { findChild, findChildren } from '@/server/gedcom/parser';
+import type { GedNode } from '@/server/gedcom/parser';
 
 export interface Unstored {
   path: string;

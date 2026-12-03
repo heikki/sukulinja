@@ -5,10 +5,11 @@
 import type { Database } from 'bun:sqlite';
 import { rm } from 'node:fs/promises';
 
-import { unpackGedzip } from '../gedcom/gedzip';
-import { localPaths } from '../gedcom/media-refs';
-import { childValue, findChild, parseGedcom } from '../gedcom/parser';
-import type { GedNode } from '../gedcom/parser';
+import { unpackGedzip } from '@/server/gedcom/gedzip';
+import { localPaths } from '@/server/gedcom/media-refs';
+import { childValue, findChild, parseGedcom } from '@/server/gedcom/parser';
+import type { GedNode } from '@/server/gedcom/parser';
+
 import { importGedcom } from './gedcom';
 import type { ImportStats } from './gedcom';
 import { ingest } from './media-ingest';

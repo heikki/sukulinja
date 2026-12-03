@@ -14,19 +14,20 @@ import type { Changes, NewChange } from './changes/changes';
 import { changeOperations } from './changes/operations';
 import { claudeVision, openCitations } from './citations';
 import type { Astia, DownloadOptions, VisionReaders } from './citations';
-import { systemKeyStore } from './claude/key';
-import type { KeyStore } from './claude/key';
-import { keyOperations, keyStatus } from './claude/key-operations';
+import { systemKeyStore } from './common/claude/key';
+import type { KeyStore } from './common/claude/key';
+import { keyOperations, keyStatus } from './common/claude/key-operations';
+import { serveOperations } from './common/operations';
+import type { Handler, Handlers } from './common/operations';
 import { copyOperations } from './datasets/copy-operations';
 import { lifecycleRoutes } from './datasets/lifecycle-routes';
 import { mediaDirOf, slugOf } from './datasets/registry';
 import type { DatasetRegistry } from './datasets/registry';
 import { openServices } from './datasets/services';
 import type { DatasetServices } from './datasets/services';
+import { treeOperations } from './datasets/tree-operations';
 import { factOperations } from './facts/operations';
-import { isInside } from './inside';
-import { serveOperations } from './operations';
-import type { Handler, Handlers } from './operations';
+import { isInside } from './import/inside';
 import {
   FOREVER,
   photoOperations,
@@ -35,7 +36,6 @@ import {
   warmThumbnails
 } from './photos';
 import { reminderOperations } from './reminders/operations';
-import { treeOperations } from './tree-operations';
 
 const DATASET_RE = /^\/d\/(?<slug>[a-z0-9][a-z0-9_-]*)(?<rest>\/.*)?$/u;
 

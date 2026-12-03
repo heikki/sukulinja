@@ -2,9 +2,10 @@
 // with its place and address. It also imports the addresses of repositories and
 // submitters.
 
-import type { GedNode } from '../gedcom/parser';
-import { EVENTS } from '../gedcom/tags';
-import { gedcom7Age, gedcom7Date } from '../gedcom/values';
+import type { GedNode } from '@/server/gedcom/parser';
+import { EVENTS } from '@/server/gedcom/tags';
+import { gedcom7Age, gedcom7Date } from '@/server/gedcom/values';
+
 import type { ImportStatements, Scope } from './statements';
 import { isEmptyLine } from './unstored';
 import type { LineReader } from './unstored';

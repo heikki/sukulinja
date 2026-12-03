@@ -4,7 +4,8 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { GedNode } from '../gedcom/parser';
+import type { GedNode } from '@/server/gedcom/parser';
+
 import { ingest } from './media-ingest';
 
 function objeWithFile(relpath: string): GedNode {

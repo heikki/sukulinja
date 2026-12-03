@@ -6,9 +6,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
 import type { CitationLinks, Link } from '@/shared/types';
 
-import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';
 import { fileId } from './astia/memory-astia';
 import { memoryParishes } from './astia/parishes';

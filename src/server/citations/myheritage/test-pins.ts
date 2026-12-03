@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
 import type { Box } from '@/shared/types';
 
-import { openDb } from '../../database/db';
 import type { Astia } from '../astia/astia';
 import { memoryAstia } from '../astia/memory-astia';
 import { memoryParishes } from '../astia/parishes';

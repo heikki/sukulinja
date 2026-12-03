@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 
+import { openDb } from '@/server/common/database/db';
+import { createTree } from '@/server/persons/tree';
+
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../database/db';
-import { createTree } from '../tree';
 import { createPhotos } from './photos';
 import { openTags, photoName } from './tags';
 

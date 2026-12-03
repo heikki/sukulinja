@@ -4,11 +4,12 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { createTree } from '@/server/persons/tree';
+
 import { openChanges } from '../changes/changes';
 import type { NewChange } from '../changes/changes';
 import type { DatasetCitations } from '../citations';
 import { createFacts } from '../facts/facts';
-import { createPersonDetails } from '../person-details';
 import { createDeletion } from '../persons/delete';
 import { createMove } from '../persons/move';
 import { createPersons } from '../persons/persons';
@@ -16,8 +17,8 @@ import { createRelatives } from '../persons/relatives';
 import { createUnlink } from '../persons/unlink';
 import { createPhotos, openPhotoFiles, openTags } from '../photos';
 import { createReminders } from '../reminders/reminders';
-import { createTree } from '../tree';
 import { backUp } from './backup';
+import { createPersonDetails } from './person-details';
 
 export function openServices(
   db: Database,

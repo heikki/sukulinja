@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { Refusal } from '../operations';
+import { Refusal } from '@/server/common/operations';
+
 import { LARGE, openProposal } from './proposal';
 
 const REMIND = {

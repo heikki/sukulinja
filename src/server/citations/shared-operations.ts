@@ -5,12 +5,12 @@
 //   Images.
 // - Storage, which keeps the Volumes.
 
+import { Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { AppOperations } from '@/shared/operations';
 import { isWhole } from '@/shared/storage';
 import type { ChurchBookArchive } from '@/shared/types';
 
-import { Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import type { Astia } from './astia/astia';
 import { findParishArchives, isParishArchive } from './astia/parish-search';
 import type { Parishes } from './astia/parishes';

@@ -2,11 +2,11 @@
 // operations tell if a key exists, and keep or remove the key in the credential
 // store. They never send the key back.
 
+import { Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { AppOperations } from '@/shared/operations';
 import type { AssistantKeyStatus } from '@/shared/types';
 
-import { Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import type { KeyStore } from './key';
 
 export const ENVIRONMENT_KEYS = [

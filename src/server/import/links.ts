@@ -2,10 +2,15 @@
 // (gedcom/astia-links.ts). The module removes the read lines from the citation,
 // so its notes and media do not include them.
 
+import {
+  astiaImageOf,
+  noFileLinkOf,
+  UNCHECKED
+} from '@/server/gedcom/astia-links';
+import { childValue, findChild, findChildren } from '@/server/gedcom/parser';
+import type { GedNode } from '@/server/gedcom/parser';
+
 import type { Annotation, CitationLink } from '../citations';
-import { astiaImageOf, noFileLinkOf, UNCHECKED } from '../gedcom/astia-links';
-import { childValue, findChild, findChildren } from '../gedcom/parser';
-import type { GedNode } from '../gedcom/parser';
 import type { LineReader } from './unstored';
 
 type AstiaImage = NonNullable<ReturnType<typeof astiaImageOf>>;

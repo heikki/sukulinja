@@ -1,3 +1,5 @@
+import { answered, notFound, Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { BoxAt } from '@/shared/operations';
 import type { CITATION_OPERATIONS } from '@/shared/operations/citations';
 import type {
@@ -6,8 +8,6 @@ import type {
   VolumeLocating
 } from '@/shared/types';
 
-import { answered, notFound, Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import { ASTIA_FAILED, AstiaError } from './astia/astia';
 import type { Citations } from './citations';
 import type { VolumeFacts } from './volume-facts';

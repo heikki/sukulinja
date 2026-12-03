@@ -1,15 +1,15 @@
 // A question in a conversation streams its answer. A Proposal is applied
 // through the operations of the app. A conversation can be forgotten.
 
+import type { KeyStore } from '@/server/common/claude/key';
+import { keyStatus } from '@/server/common/claude/key-operations';
+import { Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { ASSISTANT_OPERATIONS } from '@/shared/operations/assistant';
 import type { AssistantEvent, AssistantQuestion } from '@/shared/types';
 
 import { madeVia } from '../changes/via';
-import type { KeyStore } from '../claude/key';
-import { keyStatus } from '../claude/key-operations';
 import type { DatasetServices } from '../datasets/services';
-import { Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import { openConversations } from './conversations';
 import type { Conversation } from './conversations';
 import type { Model } from './model';

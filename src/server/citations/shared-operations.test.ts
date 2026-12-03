@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { Refusal } from '../operations';
+import { Refusal } from '@/server/common/operations';
+
 import { memoryAstia } from './astia/memory-astia';
 import { memoryParishes } from './astia/parishes';
 import { sharedOperations } from './shared-operations';

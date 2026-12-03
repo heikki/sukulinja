@@ -4,12 +4,12 @@
 // the import gathers the citations into Entries, each Entry gets the fields of
 // its citations.
 
+import { entryNoteOf } from '@/server/gedcom/entry-notes';
+import { findChildren } from '@/server/gedcom/parser';
+import type { GedNode } from '@/server/gedcom/parser';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { EntryFields } from '@/shared/types';
 
-import { entryNoteOf } from '../gedcom/entry-notes';
-import { findChildren } from '../gedcom/parser';
-import type { GedNode } from '../gedcom/parser';
 import type { LineReader } from './unstored';
 
 export function entryNotesReader({ use }: LineReader) {

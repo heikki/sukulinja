@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 
-import { openDb } from './database/db';
-import { parseGedcom } from './gedcom/parser';
-import { importGedcom } from './import/gedcom';
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
+
 import { createTree } from './tree';
 
 const GEDCOM = [

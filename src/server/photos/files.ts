@@ -8,11 +8,14 @@
 import type { Database } from 'bun:sqlite';
 import { extname } from 'node:path';
 
+import {
+  removeMediaFile,
+  storeMediaFile
+} from '@/server/common/database/media-files';
+import { mimeOf } from '@/server/gedcom/media-refs';
 import type { AddedPhoto } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { removeMediaFile, storeMediaFile } from '../database/media-files';
-import { mimeOf } from '../gedcom/media-refs';
 import type { Photos } from './photos';
 import { photoName } from './tags';
 import { removeThumbnail } from './thumbs';

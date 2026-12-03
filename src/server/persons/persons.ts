@@ -4,10 +4,10 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { touchRecord } from '@/server/common/database/records';
 import type { PersonName } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { touchRecord } from '../database/records';
 import { gedcomName, plainName, refusedName } from './names';
 
 type PersonAnswer = { id: number } | { rejected: string } | null;

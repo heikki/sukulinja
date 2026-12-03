@@ -3,15 +3,14 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { ON_COLUMNS, openOn } from '@/server/common/on';
+import type { OnRow, OnSources } from '@/server/common/on';
 import type {
   On,
   ReminderChange,
   ReminderOn,
   ReminderTarget
 } from '@/shared/types';
-
-import { ON_COLUMNS, openOn } from '../on';
-import type { OnRow, OnSources } from '../on';
 
 const COLUMNS = ON_COLUMNS.filter((c) => c !== 'citation_id');
 

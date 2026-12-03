@@ -5,11 +5,11 @@
 // handlers of the app. A refused item (the dataset changed, or a rule refuses)
 // or a failed item gets a report, and the others continue.
 
+import { Refusal } from '@/server/common/operations';
 import { OPERATIONS } from '@/shared/operations';
 import type { OperationName } from '@/shared/operations';
 import type { Applied, ProposalItem } from '@/shared/types';
 
-import { Refusal } from '../operations';
 import type { Asked, LaterStep } from './operations/operation';
 
 // An apply of more changes than this first makes a copy of the dataset.

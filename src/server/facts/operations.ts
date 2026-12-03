@@ -1,7 +1,7 @@
+import { answered, notFound } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { FACT_OPERATIONS } from '@/shared/operations/facts';
 
-import { answered, notFound } from '../operations';
-import type { Handlers } from '../operations';
 import type { Facts } from './facts';
 
 export function factOperations(facts: Facts): Handlers<typeof FACT_OPERATIONS> {

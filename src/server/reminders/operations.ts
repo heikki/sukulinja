@@ -1,7 +1,7 @@
+import { answered, notFound } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { REMINDER_OPERATIONS } from '@/shared/operations/reminders';
 
-import { answered, notFound } from '../operations';
-import type { Handlers } from '../operations';
 import type { createReminders } from './reminders';
 
 export function reminderOperations(

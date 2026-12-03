@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { openDb } from '../database/db';
+import { openDb } from '@/server/common/database/db';
+
 import { createPhotos } from './photos';
 
 // Three people, a group photo of 1 and 2, a portrait of 1, and a PDF.

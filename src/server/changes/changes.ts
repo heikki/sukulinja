@@ -5,6 +5,8 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { ON_COLUMNS, openOn } from '@/server/common/on';
+import type { OnRow, OnSources } from '@/server/common/on';
 import type {
   Change,
   ChangeOn,
@@ -13,8 +15,6 @@ import type {
   OnTarget
 } from '@/shared/types';
 
-import { ON_COLUMNS, openOn } from '../on';
-import type { OnRow, OnSources } from '../on';
 import { replaces } from './combine';
 import { viaNow } from './via';
 

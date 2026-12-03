@@ -3,9 +3,9 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { touchRecord } from '@/server/common/database/records';
 import type { Sex } from '@/shared/types';
 
-import { touchRecord } from '../database/records';
 import { gedcomName } from './names';
 
 type Table = 'persons' | 'families';

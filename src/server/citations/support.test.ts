@@ -7,12 +7,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
+import { createTree } from '@/server/persons/tree';
 import { NO_FIELDS } from '@/shared/entries/events';
 
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../database/db';
 import { leaveFamily } from '../persons/membership';
-import { createTree } from '../tree';
 import { fileId } from './astia/memory-astia';
 import { memoryParishes } from './astia/parishes';
 import { juvaAstia } from './astia/test-parish';

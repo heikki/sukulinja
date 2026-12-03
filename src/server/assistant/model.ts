@@ -3,9 +3,8 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
+import { connect, openRouterModel } from '@/server/common/claude/client';
 import type { ClaudeModel } from '@/shared/assistant-choices';
-
-import { connect, openRouterModel } from '../claude/client';
 
 // The models that have a fallback for a declined request on the Claude API.
 // Haiku has no server-side fallback.

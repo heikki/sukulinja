@@ -1,11 +1,11 @@
 // The operations on the people and families of a dataset
 // (shared/operations/tree). They use the services of the dataset.
 
+import { answered } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { TREE_OPERATIONS } from '@/shared/operations/tree';
 
-import type { DatasetServices } from './datasets/services';
-import { answered } from './operations';
-import type { Handlers } from './operations';
+import type { DatasetServices } from './services';
 
 export function treeOperations({
   tree,

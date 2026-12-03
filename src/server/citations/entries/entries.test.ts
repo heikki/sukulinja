@@ -7,9 +7,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import type { openDb } from '@/server/common/database/db';
 import type { VolumeCitation } from '@/shared/types';
 
-import type { openDb } from '../../database/db';
 import { fileId } from '../astia/memory-astia';
 import {
   at,

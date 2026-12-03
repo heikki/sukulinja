@@ -7,7 +7,11 @@ import { isAbsolute, join } from 'node:path';
 
 import { gedcom7Errors } from '@test/gedcom7/validate';
 
-import { OutdatedDatasetError, SCHEMA_VERSION } from '../database/db';
+import {
+  OutdatedDatasetError,
+  SCHEMA_VERSION
+} from '@/server/common/database/db';
+
 import { exportGedcom } from '../export/gedcom';
 import { DatasetExists, DatasetNotFound, DatasetRegistry } from './registry';
 

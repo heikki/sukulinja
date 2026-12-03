@@ -4,9 +4,9 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
 import type { CitationRow } from '@/shared/types';
 
-import { openDb } from '../database/db';
 import { openChanges } from './changes';
 import { madeVia } from './via';
 

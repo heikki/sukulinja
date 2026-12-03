@@ -5,13 +5,13 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { FamilyRow } from '@/shared/types';
-
 import {
   deleteFamily,
   leaveFamilySupport,
   touchRecord
-} from '../database/records';
+} from '@/server/common/database/records';
+import type { FamilyRow } from '@/shared/types';
+
 import { createChildOrder } from './child-order';
 
 export function joinAsChild(db: Database, familyId: number, personId: number) {

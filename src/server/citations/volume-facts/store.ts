@@ -12,6 +12,7 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { byStamp } from '@/server/citations/by-stamp';
 import {
   pageClash,
   pageNumbering,
@@ -21,7 +22,6 @@ import {
 import type { SkippedRun } from '@/shared/page-numbering';
 import type { BookKind, PageMark } from '@/shared/types';
 
-import { byStamp } from '../../by-stamp';
 import type { Astia } from '../astia/astia';
 import { fileStamp, readLocalFile, withLock, writeLocalFile } from './files';
 import type { LocalPins } from './files';

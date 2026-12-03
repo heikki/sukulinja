@@ -2,10 +2,10 @@
 // Photos and Tags answer them. There is also a route that adds a picture from
 // disk, with a file from a form.
 
+import { Refusal } from '@/server/common/operations';
+import type { Handlers } from '@/server/common/operations';
 import type { PHOTO_OPERATIONS } from '@/shared/operations/photos';
 
-import { Refusal } from '../operations';
-import type { Handlers } from '../operations';
 import type { PhotoFiles, PhotoRefused } from './files';
 import type { Photos } from './photos';
 import type { TagRefused, Tags } from './tags';

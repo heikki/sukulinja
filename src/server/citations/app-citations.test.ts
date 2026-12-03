@@ -8,6 +8,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type {
   CitationLinks,
@@ -16,7 +17,6 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';
 import { openAppCitations } from './app-citations';
 import { fileId } from './astia/memory-astia';

@@ -1,6 +1,6 @@
 // The real Reader. Claude reads one Astia Image in each request and answers in
 // a fixed JSON shape (structured outputs). The client and its credentials come
-// from the app (`@/server/claude/client`).
+// from the app (`@/server/common/claude/client`).
 //
 // A refusal reads as unreadable, so one declined Image does not stop a run. An
 // answer that does not fit its shape also reads as unreadable. Haiku has no
@@ -16,8 +16,9 @@ import {
   connect,
   NO_SPEND,
   openRouterModel
-} from '../../../claude/client';
-import type { Spend } from '../../../claude/client';
+} from '@/server/common/claude/client';
+import type { Spend } from '@/server/common/claude/client';
+
 import type { ImageRef } from '../../astia/astia';
 import type { Region, Scan } from './images';
 import type {
@@ -50,7 +51,7 @@ const DEFAULT_EFFORT: Record<Question, Effort> = {
   entry: 'high'
 };
 
-export type { Spend } from '../../../claude/client';
+export type { Spend } from '@/server/common/claude/client';
 
 const SYSTEM = `You read scans of Finnish parish church books from the 1700s and 1800s: communion books (rippikirjat), children's books (lastenkirjat), and baptism and marriage registers. They are handwritten, in Swedish or Finnish, sometimes with Latin.
 

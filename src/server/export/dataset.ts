@@ -7,7 +7,8 @@ import { mkdir } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { packGedzip } from '../gedcom/gedzip';
+import { packGedzip } from '@/server/gedcom/gedzip';
+
 import { exportGedcom } from './gedcom';
 
 interface Exported {

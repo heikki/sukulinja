@@ -11,9 +11,10 @@
 
 import { extname } from 'node:path';
 
-import { mimeOf } from '../gedcom/media-refs';
-import { line, optional, pointer } from '../gedcom/writer';
-import type { OutLine } from '../gedcom/writer';
+import { mimeOf } from '@/server/gedcom/media-refs';
+import { line, optional, pointer } from '@/server/gedcom/writer';
+import type { OutLine } from '@/server/gedcom/writer';
+
 import type { ExportRows, MediaLinkRow, MediaRow } from './rows';
 import { ownerKey } from './rows';
 

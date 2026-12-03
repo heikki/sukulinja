@@ -2,11 +2,12 @@ import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openCitations } from './citations';
-import { memoryAstia } from './citations/testing';
-import { openDb } from './database/db';
-import { parseGedcom } from './gedcom/parser';
-import { importGedcom } from './import/gedcom';
+import { openCitations } from '@/server/citations';
+import { memoryAstia } from '@/server/citations/testing';
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
+
 import { createPersonDetails } from './person-details';
 
 // Facts and names never read the pins.

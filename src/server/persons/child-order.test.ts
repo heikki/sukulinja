@@ -1,8 +1,9 @@
 import { beforeEach, expect, test } from 'bun:test';
 
-import { openDb } from '../database/db';
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+
 import { createFacts } from '../facts/facts';
-import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { createRelatives } from './relatives';
 

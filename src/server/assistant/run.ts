@@ -5,10 +5,10 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
+import { addSpend } from '@/server/common/claude/client';
 import type { AnswerStyle, ClaudeModel } from '@/shared/assistant-choices';
 import type { AssistantEvent, Spend } from '@/shared/types';
 
-import { addSpend } from '../claude/client';
 import type { Model } from './model';
 import {
   batchOf,

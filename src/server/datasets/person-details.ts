@@ -1,8 +1,7 @@
 import type { Database } from 'bun:sqlite';
 
+import { createPhotos } from '@/server/photos';
 import type { CitationRow, FactRow, PersonDetails } from '@/shared/types';
-
-import { createPhotos } from './photos';
 
 interface CitationsOf {
   ofPerson: (personId: number) => CitationRow[];

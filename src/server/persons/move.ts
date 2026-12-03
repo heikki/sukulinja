@@ -6,16 +6,16 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { touchRecord } from '@/server/common/database/records';
 import { descendantsOf, membersOf, moveCuts } from '@/shared/tree-cut';
 import type { MoveTarget } from '@/shared/tree-cut';
 import type { FamilyRow } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
-import { touchRecord } from '../database/records';
-import { createTree } from '../tree';
 import { joinAsChild, leaveFamily } from './membership';
 import { plainName } from './names';
 import { createRecords } from './records';
+import { createTree } from './tree';
 
 type MoveAnswer = { id: number } | { rejected: string } | null;
 

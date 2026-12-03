@@ -2,16 +2,16 @@ import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { memoryKeyStore } from '@/server/common/claude/key';
+import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
 import { OPERATIONS } from '@/shared/operations';
 import type { AssistantEvent } from '@/shared/types';
 
 import { openCitations } from '../citations';
 import { memoryAstia } from '../citations/testing';
-import { memoryKeyStore } from '../claude/key';
-import { withoutEnvironmentKeys } from '../claude/testing';
-import { openDb } from '../database/db';
 import { openServices } from '../datasets/services';
-import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import { assistantOperations, NO_KEY } from './asking';
 import type { Model } from './model';

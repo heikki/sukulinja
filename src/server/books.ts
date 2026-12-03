@@ -6,9 +6,9 @@
 import type { BOOK_OPERATIONS } from '@/shared/operations/books';
 
 import { astiaRefused } from './citations';
+import { answered } from './common/operations';
+import type { Handlers } from './common/operations';
 import type { DatasetServices } from './datasets/services';
-import { answered } from './operations';
-import type { Handlers } from './operations';
 
 export function bookOperations({
   personDetails,

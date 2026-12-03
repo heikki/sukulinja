@@ -9,6 +9,11 @@ import { gedcom7Errors } from '@test/gedcom7/validate';
 import { treeSnapshot } from '@test/tree-snapshot';
 import { unzipSync } from 'fflate';
 
+import { openDb } from '@/server/common/database/db';
+import { parseGedcom } from '@/server/gedcom/parser';
+import { line, pointer, writeGedcom } from '@/server/gedcom/writer';
+import { createTree } from '@/server/persons/tree';
+
 import {
   CITATIONS_READ,
   gatherEntries,
@@ -17,13 +22,9 @@ import {
   putEntryFields
 } from '../citations';
 import { openAppCitations, openRecordLinks } from '../citations/testing';
-import { openDb } from '../database/db';
 import { DatasetRegistry } from '../datasets/registry';
-import { parseGedcom } from '../gedcom/parser';
-import { line, pointer, writeGedcom } from '../gedcom/writer';
 import { importGedcom } from '../import/gedcom';
 import { createPhotos, openTags } from '../photos';
-import { createTree } from '../tree';
 import { packDataset } from './dataset';
 
 const DEMO = resolve(import.meta.dir, '../../../resources/demo/bourbon.gdz');
