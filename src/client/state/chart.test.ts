@@ -106,8 +106,8 @@ async function loaded(drawn: number[], from = url(1)) {
 
 test("starts from the URL's Root and Selected person", async () => {
   const { state, told, selectedId, root } = await loaded([1, 2, 3], url(1, 3));
-  expect(state.chart.people.get().persons.size).toBe(4);
-  expect(state.chart.people.get().parentFamByPerson.get(3)?.id).toBe(1);
+  expect(state.tree.people.get().persons.size).toBe(4);
+  expect(state.tree.people.get().parentFamByPerson.get(3)?.id).toBe(1);
   expect([root(), selectedId()]).toEqual([1, 3]);
   expect(told).toEqual([]);
 });
@@ -194,7 +194,7 @@ test('someone added is selected once the chart is drawn with them', async () => 
       familyId: null
     })
   );
-  expect(state.chart.people.get().persons.get(4001)?.given).toBe('Pekka');
+  expect(state.tree.people.get().persons.get(4001)?.given).toBe('Pekka');
   expect([root(), selectedId()]).toEqual([1, 4001]);
   // The chart centres on a person that it does not draw.
   await state.chart.added(
@@ -213,50 +213,4 @@ test('someone added is selected once the chart is drawn with them', async () => 
     'reroot at centre',
     'push'
   ]);
-});
-
-test("an older read of the people that answers late doesn't put them back", async () => {
-  const api = dataset();
-  const state = openAppState(api);
-  state.chart.attach(fakeView([1, 2, 3]).view);
-  await state.chart.load(url(1));
-  // The first read waits, and then answers with the old people.
-  const before = [1, 2, 3, 4].map(row);
-  const held = Promise.withResolvers<undefined>();
-  api.persons = async () => {
-    await held.promise;
-    return before;
-  };
-  const old = state.chart.reloadPeople();
-  // A newer read answers first, with a renamed person.
-  api.persons = async () =>
-    await Promise.resolve([
-      { ...row(1), given: 'Renamed' },
-      ...before.slice(1)
-    ]);
-  await state.chart.relinked();
-  held.resolve(undefined);
-  await old;
-  expect(state.chart.people.get().persons.get(1)?.given).toBe('Renamed');
-});
-
-test("a newer read of the persons alone doesn't drop the families an older read brings", async () => {
-  const api = dataset();
-  const state = openAppState(api);
-  state.chart.attach(fakeView([1, 2, 3]).view);
-  await state.chart.load(url(1));
-  // The read of the families has 4 as the spouse of 3, and it waits.
-  const held = Promise.withResolvers<undefined>();
-  api.families = async () => {
-    await held.promise;
-    return [
-      { id: 1, husband_id: 1, wife_id: 2, child_ids: [3] },
-      { id: 2, husband_id: 3, wife_id: 4, child_ids: [] }
-    ];
-  };
-  const relinked = state.chart.relinked();
-  await state.chart.reloadPeople();
-  held.resolve(undefined);
-  await relinked;
-  expect(state.chart.people.get().spouseFamsByPerson.get(4)?.[0]?.id).toBe(2);
 });

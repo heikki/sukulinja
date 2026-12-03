@@ -29,6 +29,8 @@ import { openReminders } from './reminders';
 import type { Reminders } from './reminders';
 import { openSelected } from './selected';
 import type { Selected } from './selected';
+import { openTree } from './tree';
+import type { Tree } from './tree';
 import { openViewer } from './viewer';
 import type { Viewer } from './viewer';
 import { openVolumes } from './volumes';
@@ -37,6 +39,7 @@ import type { Volumes } from './volumes';
 export type { Assistant, Exchange, ProposedItem } from './assistant';
 export type { Changes } from './changes';
 export type { Chart, ChartView, UrlView } from './chart';
+export type { People, Tree } from './tree';
 export type { Facts } from './facts';
 export type { Selected } from './selected';
 export { lineKey, NO_TYPED } from './entry-lines';
@@ -63,6 +66,8 @@ export const appApi = createContext<AppApi>(Symbol('app-api'));
 export interface AppState {
   api: DatasetApi;
   app: AppApi;
+  // The people and the families. The chart and the screens read them here.
+  tree: Tree;
   selected: Selected;
   // It depends on `selected`, but `selected` does not depend on it.
   viewer: Viewer;
@@ -86,14 +91,15 @@ export function openAppState(
   // Each store gets these. After a write, they read the changed data again.
   const api = rereading(written, OPERATIONS, reread);
   const app = rereading(writtenApp, APP_OPERATIONS, reread);
+  const tree = openTree(api);
   const selected = openSelected(api);
   const photos = openPhotos(api);
   const photoViewer = openPhotoViewer(api, selected, photos);
   const viewer = openViewer(api, selected, {
     opening: photoViewer.close,
-    tree: () => chart.people.get()
+    tree: () => tree.people.get()
   });
-  const chart = openChart(api, selected, viewer, photoViewer);
+  const chart = openChart(tree, selected, viewer, photoViewer);
   const reminders = openReminders(api);
 
   async function reread(shown: ReadonlySet<Shown>) {
@@ -102,9 +108,9 @@ export function openAppState(
     // Each read ends before the first failure goes on.
     const reads = await Promise.allSettled([
       shown.has('tree')
-        ? chart.relinked()
+        ? tree.read()
         : shown.has('cards')
-          ? chart.reloadPeople()
+          ? tree.readPersons()
           : null,
       shown.has('person') ? selected.refresh() : null
     ]);
@@ -117,6 +123,7 @@ export function openAppState(
   return {
     api,
     app,
+    tree,
     selected,
     viewer,
     photoViewer,
@@ -126,7 +133,7 @@ export function openAppState(
     reminders,
     changes: openChanges(api),
     facts: openFacts(api, selected),
-    personEdits: openPersonEdits(api, chart),
+    personEdits: openPersonEdits(api, tree, chart),
     assistant: openAssistant(api, {
       // As a list goes to its target.
       show: (on) => {

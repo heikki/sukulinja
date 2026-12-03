@@ -5,7 +5,7 @@ import type { Reminder } from '@/common/types';
 import { formatName } from '../tree-view/renderer';
 
 function nameOf(state: AppState, personId: number) {
-  const person = state.chart.people.get().persons.get(personId);
+  const person = state.tree.people.get().persons.get(personId);
   return person === undefined ? 'Someone' : formatName(person);
 }
 

@@ -54,7 +54,7 @@ class PhotoEditElement extends SignalWatcher(LitElement) {
   }
 
   private nameOf(personId: number) {
-    const person = this.state.chart.people.get().persons.get(personId);
+    const person = this.state.tree.people.get().persons.get(personId);
     return person === undefined ? 'someone' : formatName(person);
   }
 

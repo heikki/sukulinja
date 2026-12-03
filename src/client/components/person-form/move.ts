@@ -87,7 +87,7 @@ class MoveFormElement extends LitElement {
   private choices() {
     const { otherId, moving } = this;
     if (otherId === null || moving === null) return [];
-    return moveChoices(otherId, moving, this.state.chart.people.get());
+    return moveChoices(otherId, moving, this.state.tree.people.get());
   }
 
   private async save() {
@@ -124,7 +124,7 @@ class MoveFormElement extends LitElement {
   };
 
   private renderSearch() {
-    const persons = new Map(this.state.chart.people.get().persons);
+    const persons = new Map(this.state.tree.people.get().persons);
     persons.delete(this.personId);
     return html`<sl-person-search
       .persons=${persons}
@@ -136,7 +136,7 @@ class MoveFormElement extends LitElement {
   }
 
   private renderPicked(otherId: number) {
-    const other = this.state.chart.people.get().persons.get(otherId);
+    const other = this.state.tree.people.get().persons.get(otherId);
     const choices = this.choices();
     return html`<p class="picked">
         ${other === undefined ? '' : formatName(other)}

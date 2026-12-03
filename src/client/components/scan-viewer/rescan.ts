@@ -67,7 +67,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
   private readonly asking = new Asking(this);
 
   private get persons() {
-    return this.state.chart.people.get().persons;
+    return this.state.tree.people.get().persons;
   }
   @property({ attribute: false }) retry: (() => void) | null = null;
 

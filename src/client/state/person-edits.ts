@@ -2,7 +2,8 @@ import type { DatasetApi } from '@/client/dataset-api';
 import type { MoveTarget } from '@/common/tree-cut';
 import type { NewRelative, PersonName } from '@/common/types';
 
-import type { Chart, People } from './chart';
+import type { Chart } from './chart';
+import type { People, Tree } from './tree';
 
 export interface PersonEdits {
   // After the add, the chart has the relative. The result is their id, so the
@@ -39,7 +40,11 @@ export function nearestRelative(personId: number, people: People) {
 
 // The writes name the data that they change, so the app state reads the tree
 // and the panel again (refresh.ts).
-export function openPersonEdits(api: DatasetApi, chart: Chart): PersonEdits {
+export function openPersonEdits(
+  api: DatasetApi,
+  tree: Tree,
+  chart: Chart
+): PersonEdits {
   return {
     async addRelative(personId, relative) {
       return await api.addRelative({ personId, relative });
@@ -54,7 +59,7 @@ export function openPersonEdits(api: DatasetApi, chart: Chart): PersonEdits {
       await api.move({ personId, from, to });
     },
     async remove(personId) {
-      const next = nearestRelative(personId, chart.people.get());
+      const next = nearestRelative(personId, tree.people.get());
       await api.deletePerson({ personId });
       if (next !== null) await chart.removed(personId, next);
     }

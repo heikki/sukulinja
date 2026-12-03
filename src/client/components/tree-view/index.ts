@@ -356,7 +356,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   private get persons() {
-    return this.state.chart.people.get().persons;
+    return this.state.tree.people.get().persons;
   }
 
   private get rootId() {
@@ -364,7 +364,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   private get indices() {
-    return { ...this.state.chart.people.get(), levels: this.gen };
+    return { ...this.state.tree.people.get(), levels: this.gen };
   }
 
   private get selectedId() {
@@ -597,7 +597,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     this.ring.drawn(chart, this.selectedId, (centers) =>
       this.viewport.cardInView(centers, cardHalf)
     );
-    const { spouseFamsByPerson } = this.state.chart.people.get();
+    const { spouseFamsByPerson } = this.state.tree.people.get();
     this.chartComfort = comfortOf(
       chart.boxes,
       coreIds(this.rootId, spouseFamsByPerson.get(this.rootId) ?? [])

@@ -66,7 +66,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) frame: Frame | null = null;
   @property({ type: Boolean }) canEdit = false;
   private get persons() {
-    return this.state.chart.people.get().persons;
+    return this.state.tree.people.get().persons;
   }
 
   @state() private popup: Popup | null = null;
@@ -164,7 +164,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     const named = this.namedNow();
     const left = this.viewer.entryForm.notNamable.get();
     const event = this.eventNow();
-    const ix = this.state.chart.people.get();
+    const ix = this.state.tree.people.get();
     const pick = pickFor({ event, role, named }, ix, selected, left);
     return html`<sl-person-pick
       .heading=${rolePickLabel(event, role)}
@@ -190,7 +190,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   private named(personId: number, role: string | null) {
     const people = this.namedNow();
     if (role === 'CHIL' && this.eventNow() === 'CHR') {
-      const ix = this.state.chart.people.get();
+      const ix = this.state.tree.people.get();
       this.viewer.entryForm.setPeople(withChild(people, personId, ix));
     } else this.viewer.entryForm.setInEntry({ personId, role });
   }

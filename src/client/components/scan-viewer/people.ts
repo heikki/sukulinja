@@ -87,7 +87,7 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   private get persons() {
-    return this.state.chart.people.get().persons;
+    return this.state.tree.people.get().persons;
   }
   @property({ attribute: false }) hovered: string | null = null;
 

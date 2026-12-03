@@ -196,7 +196,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     const d = selected.details.get();
     if (d === null) return html`<div class="body muted">Loading…</div>`;
     const stale = d.id !== selected.id.get();
-    const households = householdsOf(d.id, this.state.chart.people.get());
+    const households = householdsOf(d.id, this.state.tree.people.get());
     return html`
       <div class="body ${stale ? 'stale' : ''}">
         ${

@@ -115,7 +115,7 @@ class CardMenuElement extends SignalWatcher(LitElement) {
   }
 
   private items(menu: CardMenu, name: string): MenuItem[] {
-    const people = this.state.chart.people.get();
+    const people = this.state.tree.people.get();
     const root: MenuItem[] =
       menu.personId === this.rootId
         ? []
@@ -180,7 +180,7 @@ class CardMenuElement extends SignalWatcher(LitElement) {
 
   override render() {
     const { menu, adding } = this;
-    const people = this.state.chart.people.get();
+    const people = this.state.tree.people.get();
     const person =
       menu === null ? undefined : people.persons.get(menu.personId);
     if (menu === null || person === undefined) return nothing;

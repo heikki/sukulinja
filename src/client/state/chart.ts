@@ -1,31 +1,19 @@
-// The chart of a dataset: its people and their families, its centre person
-// (Root), and the selection of a person on it (ADR-0011). A selection waits for
-// a pending change in the Scan viewer, then selects. When the chart does not
+// The chart of a dataset: its centre person (Root), and the selection of a
+// person on it (ADR-0011). The people come from the Tree store. A selection
+// waits for a pending change in the Scan viewer, then selects. When the chart does not
 // draw the person, the person becomes Root. The chart element, as its
 // ChartView, gets the moves and the URL writes.
 
 import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
-import type { DatasetApi } from '@/client/dataset-api';
 import type { Point } from '@/client/pan-zoom';
-import type {
-  FamilyRow,
-  PersonRow,
-  PhotoRow,
-  VolumeCitation
-} from '@/common/types';
+import type { PhotoRow, VolumeCitation } from '@/common/types';
 
 import type { PhotosFrom, PhotoViewer } from './photo-viewer';
 import type { Readable, Selected } from './selected';
+import type { Tree } from './tree';
 import type { Viewer } from './viewer';
-
-export interface People {
-  persons: Map<number, PersonRow>;
-  families: readonly FamilyRow[];
-  parentFamByPerson: Map<number, FamilyRow>;
-  spouseFamsByPerson: Map<number, FamilyRow[]>;
-}
 
 // `panned` is true when the URL also gives the pan of the chart.
 export interface UrlView {
@@ -65,8 +53,6 @@ const UNDRAWN: ChartView = {
 const DEFAULT_ROOT_ID = 1;
 
 export interface Chart {
-  // Empty until the people load.
-  people: Readable<People>;
   loading: Readable<boolean>;
   error: Readable<string | null>;
   root: Readable<number | null>;
@@ -75,10 +61,6 @@ export interface Chart {
   drawn: () => number[];
   // `read` gives them after the load.
   load: (read: () => UrlView) => Promise<void>;
-  // When the read fails, the old people stay.
-  reloadPeople: () => Promise<void>;
-  // It reads the people and their families again and keeps the selection.
-  relinked: () => Promise<void>;
   // Selects a new person after the chart draws them, as for a clicked card.
   // When the chart does not draw them, the chart centres on them.
   added: (id: number) => Promise<void>;
@@ -108,52 +90,19 @@ export interface Chart {
   follow: (read: () => UrlView, stay: () => void) => void;
 }
 
-function latestRead() {
-  let started = 0;
-  let kept = 0;
-  return {
-    start: () => ++started,
-    keeps(read: number) {
-      if (read < kept) return false;
-      kept = read;
-      return true;
-    }
-  };
-}
-
-function familiesByPerson(families: FamilyRow[]) {
-  const parentFamByPerson = new Map<number, FamilyRow>();
-  const spouseFamsByPerson = new Map<number, FamilyRow[]>();
-  function addSpouse(personId: number | null, fam: FamilyRow) {
-    if (personId === null) return;
-    const fams = spouseFamsByPerson.get(personId) ?? [];
-    spouseFamsByPerson.set(personId, [...fams, fam]);
-  }
-  for (const fam of families) {
-    for (const childId of fam.child_ids) parentFamByPerson.set(childId, fam);
-    addSpouse(fam.husband_id, fam);
-    addSpouse(fam.wife_id, fam);
-  }
-  return { families, parentFamByPerson, spouseFamsByPerson };
-}
-
 export function openChart(
-  api: DatasetApi,
+  tree: Tree,
   selected: Selected,
   viewer: Viewer,
   photoViewer: PhotoViewer
 ): Chart {
-  const people = signal<People>({
-    persons: new Map(),
-    ...familiesByPerson([])
-  });
   const loading = signal(true);
   const error = signal<string | null>(null);
   const root = signal<number | null>(null);
   let view = UNDRAWN;
 
   function known(id: number | null) {
-    return id !== null && people.get().persons.has(id);
+    return id !== null && tree.people.get().persons.has(id);
   }
 
   function choose(id: number) {
@@ -193,48 +142,13 @@ export function openChart(
   function startingRoot(id: number | null) {
     if (known(id)) return id;
     if (known(DEFAULT_ROOT_ID)) return DEFAULT_ROOT_ID;
-    const first = people.get().persons.keys().next();
+    const first = tree.people.get().persons.keys().next();
     return first.done === true ? null : first.value;
-  }
-
-  // Each read gets a number when it starts. The state keeps the answer of a
-  // read only when it kept no answer of a later read. Else a slow, older answer
-  // could put back old people. The persons and the families have separate
-  // counts, because a portrait reads only the persons.
-  const personReads = latestRead();
-  const familyReads = latestRead();
-
-  // Keeps the read persons and families, each only when no newer read of it was
-  // kept. Either can be missing.
-  function setPeople(
-    persons: { read: number; rows: PersonRow[] } | null,
-    families: { read: number; rows: FamilyRow[] } | null
-  ) {
-    const next = { ...people.get() };
-    if (persons !== null && personReads.keeps(persons.read)) {
-      next.persons = new Map(persons.rows.map((p) => [p.id, p]));
-    }
-    if (families !== null && familyReads.keeps(families.read)) {
-      Object.assign(next, familiesByPerson(families.rows));
-    }
-    people.set(next);
-  }
-
-  async function readPeople() {
-    const reads = [personReads.start(), familyReads.start()] as const;
-    const [persons, families] = await Promise.all([
-      api.persons(),
-      api.families()
-    ]);
-    setPeople(
-      { read: reads[0], rows: persons },
-      { read: reads[1], rows: families }
-    );
   }
 
   async function load(read: () => UrlView) {
     try {
-      await readPeople();
+      await tree.read();
       const at = read();
       const id = startingRoot(at.rootId);
       root.set(id);
@@ -254,7 +168,6 @@ export function openChart(
   }
 
   return {
-    people,
     loading,
     error,
     root,
@@ -266,24 +179,13 @@ export function openChart(
     },
     drawn: () => view.drawn(),
     load,
-    async reloadPeople() {
-      try {
-        const read = personReads.start();
-        setPeople({ read, rows: await api.persons() }, null);
-      } catch (err) {
-        if (!(err instanceof ApiError)) throw err;
-      }
-    },
     async added(id) {
       await view.redrawn();
       select(id);
     },
-    async relinked() {
-      await readPeople();
-    },
     async removed(id, next) {
       if (root.get() === id) rerootNow(next, null);
-      await readPeople();
+      await tree.read();
       if (selected.id.get() === id) {
         await view.redrawn();
         select(next);

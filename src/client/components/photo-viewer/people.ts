@@ -37,7 +37,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   }
 
   private renderRow({ personId, box }: PhotoPerson) {
-    const person = this.state.chart.people.get().persons.get(personId);
+    const person = this.state.tree.people.get().persons.get(personId);
     if (person === undefined) return nothing;
     const current = personId === this.state.selected.id.get();
     const key = box === null ? null : String(personId);

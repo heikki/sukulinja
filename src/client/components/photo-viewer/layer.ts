@@ -87,7 +87,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   }
 
   private isPortrait(personId: number) {
-    const person = this.state.chart.people.get().persons.get(personId);
+    const person = this.state.tree.people.get().persons.get(personId);
     return person !== undefined && person.photo_path === this.photo?.path;
   }
 
@@ -130,7 +130,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   private renderPick(at: Point) {
     const left = boxedOn(this.photo?.people ?? []);
     const selected = this.state.selected.id.get();
-    const people = this.state.chart.people.get();
+    const people = this.state.tree.people.get();
     return html`<sl-person-pick
       .heading=${'Who is here?'}
       .at=${at}

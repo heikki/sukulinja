@@ -7,7 +7,7 @@ export function alsoCiting(state: AppState, source: LinkOpen): string[] {
   const rows = state.viewer.citations.get();
   const { recordKey, id } = source.citation;
   if (!Array.isArray(rows)) return [];
-  const persons = state.chart.people.get().persons;
+  const persons = state.tree.people.get().persons;
   return rows
     .filter((r) => r.citation.recordKey === recordKey && r.citation.id !== id)
     .map((r) => {

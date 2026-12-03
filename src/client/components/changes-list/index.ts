@@ -78,7 +78,7 @@ class ChangesListElement extends SignalWatcher(LitElement) {
   }
 
   private renderRow(change: Change) {
-    const persons = this.state.chart.people.get().persons;
+    const persons = this.state.tree.people.get().persons;
     const to = leadsTo(change);
     return html`<li>
       <button

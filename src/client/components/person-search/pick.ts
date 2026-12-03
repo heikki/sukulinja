@@ -139,7 +139,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
   }
 
   private renderNew(personId: number, relation: Relation) {
-    const people = this.state.chart.people.get();
+    const people = this.state.tree.people.get();
     const form = relativeFormProps(personId, relation, people);
     return html`<sl-relative-form
       .personId=${personId}
@@ -163,7 +163,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
       .sex=${newOne.sex ?? 'M'}
       .askSex=${newOne.sex === null}
       .deferred=${true}
-      .persons=${this.state.chart.people.get().persons}
+      .persons=${this.state.tree.people.get().persons}
       @named=${(e: CustomEvent<RelativeWho>) => {
         const who = e.detail;
         if ('personId' in who) this.picked(who.personId);
@@ -193,7 +193,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     }
     const of = this.relativesOf;
     if (of === null) return [];
-    const people = this.state.chart.people.get();
+    const people = this.state.tree.people.get();
     const relations = addableRelations(of, people).filter(
       (r) => this.newAs === null || r === this.newAs
     );

@@ -177,7 +177,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
     if (batch.scope !== 'volume') return nothing;
     const missed = missedOf(batch.tries);
     if (missed.length === 0) return nothing;
-    const { persons } = this.state.chart.people.get();
+    const { persons } = this.state.tree.people.get();
     return html`<ul class="missed">
       ${missed.map(({ row, why }) => {
         const at =

@@ -198,7 +198,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       const name = `${given.trim()} ${surname.trim()}`.trim();
       return `${name === '' ? 'Someone' : name} (new)`;
     }
-    const person = this.state.chart.people.get().persons.get(personId);
+    const person = this.state.tree.people.get().persons.get(personId);
     return person === undefined ? 'Someone' : formatName(person);
   }
 
@@ -354,10 +354,9 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
           ${
             child === undefined
               ? html`<span class="none">Choose the child first.</span>`
-              : parentRows(
-                  this.shown.people,
-                  this.state.chart.people.get()
-                ).map((p) => this.renderParent(p))
+              : parentRows(this.shown.people, this.state.tree.people.get()).map(
+                  (p) => this.renderParent(p)
+                )
           }
         </div>
       </div>
@@ -429,7 +428,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   // the app cannot know which side is wrong.
   private renderDifferences() {
     if (this.saved() === null) return nothing;
-    const tree = treeOf(this.state.chart.people.get());
+    const tree = treeOf(this.state.tree.people.get());
     const said = treeDifferences(this.shown, tree);
     return said.map(
       (d) =>
