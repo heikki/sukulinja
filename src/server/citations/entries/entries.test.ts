@@ -19,7 +19,7 @@ import {
   entriesDataset,
   made,
   MOVED
-} from './test-entries';
+} from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

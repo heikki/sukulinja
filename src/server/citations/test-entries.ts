@@ -7,14 +7,14 @@ import { NO_FIELDS } from '@/common/entries/events';
 import type { Ticked } from '@/common/entries/offers';
 import type { EntryFields, VolumeCitation } from '@/common/types';
 
-import type { NewChange } from '../../changes/changes';
-import { openDb } from '../../database/db';
-import { fileId } from '../astia/memory-astia';
-import { memoryParishes } from '../astia/parishes';
-import { juvaAstia, VOLUMES } from '../astia/test-parish';
-import { createCitations } from '../citations';
-import { openImages } from '../images';
-import { referencesFor } from '../myheritage/test-pins';
+import type { NewChange } from '../changes/changes';
+import { openDb } from '../database/db';
+import { fileId } from './astia/memory-astia';
+import { memoryParishes } from './astia/parishes';
+import { juvaAstia, VOLUMES } from './astia/test-parish';
+import { createCitations } from './citations';
+import { openImages } from './images';
+import { referencesFor } from './myheritage/test-pins';
 
 export const BAPTISMS = VOLUMES['juva-3'];
 export const BOX = { left: 100, top: 200, width: 500, height: 50 };

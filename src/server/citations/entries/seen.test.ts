@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { NO_FIELDS } from '@/common/entries/events';
 
-import { baptism, entriesDataset, made } from './test-entries';
+import { baptism, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

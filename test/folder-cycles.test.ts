@@ -83,29 +83,6 @@ function cycles(graph: Map<string, Set<string>>) {
   return found;
 }
 
-// The cycles that are known and not yet removed. Remove a cycle from this list
-// when the code no longer has it. Do not add a cycle to it.
-const KNOWN = [
-  [
-    'server/citations',
-    'server/datasets',
-    'server/export',
-    'server/facts',
-    'server/gedcom',
-    'server/import',
-    'server/person-details.ts',
-    'server/persons',
-    'server/photos'
-  ],
-  [
-    'server/citations/annotations.ts',
-    'server/citations/app-citations.ts',
-    'server/citations/citations.ts',
-    'server/citations/entries',
-    'server/citations/myheritage'
-  ]
-];
-
 test('no two folders or files import each other, also through others', () => {
-  expect(cycles(edges())).toEqual(KNOWN);
+  expect(cycles(edges())).toEqual([]);
 });

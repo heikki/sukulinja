@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { NO_FIELDS } from '@/common/entries/events';
 import { LOCKED } from '@/common/entries/lock';
 
-import { at, baptism, BAPTISMS, entriesDataset, made } from './test-entries';
+import { at, baptism, BAPTISMS, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

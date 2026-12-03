@@ -37,7 +37,3 @@ Move the list, import, export and confirmed actions of `client/components/app/in
 ## Split the Citations into two contexts
 
 `server/citations/` holds about 120 files. About 45 are about church books and scans: Astia, Storage, Volume facts, the Person's books and the Book list. About 40 are the Citations themselves. The 30 MyHeritage files stay (ADR-0030). A `server/books/` context could take the church books and scans, with its own glossary section. This is a domain decision, not only a move. From the layout review, 2026-12-03.
-
-## Remove the two import cycles of the server
-
-2026-12-03, client import-cycle review. `test/folder-cycles.test.ts` lists two known cycles. `server/datasets` (`services.ts`, `records.ts`) imports citations, facts, persons and photos, and they import `datasets/records.ts` again. Inside the Citations, `citations.ts`, `annotations.ts`, `app-citations.ts`, `entries/` and `myheritage/` import each other. Remove a cycle from the list in the test when it is gone.

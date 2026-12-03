@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import { LOCKED } from '@/common/entries/lock';
 
-import { baptism, BOX, entriesDataset, made } from './test-entries';
+import { baptism, BOX, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

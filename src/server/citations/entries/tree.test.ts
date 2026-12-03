@@ -11,7 +11,7 @@ import { NO_FIELDS } from '@/common/entries/events';
 import type { Ticked } from '@/common/entries/offers';
 import type { EntryFields, InEntry } from '@/common/types';
 
-import { baptism, entriesDataset, made } from './test-entries';
+import { baptism, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {
