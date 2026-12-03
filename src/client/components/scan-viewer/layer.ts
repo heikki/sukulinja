@@ -18,13 +18,13 @@ import type { Ask } from '../ask';
 import { boxFromStage } from '../box-stage/geometry';
 import { searchable } from '../person-search/choices';
 import { placesHere } from '../reminders-list/places';
-import { alsoCiting } from './also';
-import { entriesOn } from './citations';
-import { scanLayerStyles } from './edit-styles';
+import { alsoCiting } from './entry-pane/also';
+import { entriesOn } from './entry-pane/citations';
+import { scanLayerStyles } from './entry-pane/edit-styles';
+import { pickFor, rolePickLabel } from './entry-pane/role-pick';
 import { newEntryBox } from './frame';
 import type { Frame } from './frame';
 import { linkItems } from './menu';
-import { pickFor, rolePickLabel } from './role-pick';
 import { renderVolumeChange } from './volume-change';
 
 import '../ask';

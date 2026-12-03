@@ -54,7 +54,7 @@ export function formDialog(form: {
 
 // Its fields are on the card with space between them. A note among them is
 // muted, a refusal is red, and the buttons are a little below. The panel of an
-// Entry on the scan has the same layout (scan-viewer/entry-form.ts).
+// Entry on the scan has the same layout (scan-viewer/entry-pane/entry-form.ts).
 export const formDialogStyles = css`
   :host {
     display: contents;

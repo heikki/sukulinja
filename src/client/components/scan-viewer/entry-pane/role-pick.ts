@@ -5,8 +5,8 @@ import { eventRoles } from '@/common/entry-events';
 import type { EntryEvent } from '@/common/entry-events';
 import type { Sex } from '@/common/types';
 
-import { choiceOf, familyChoices } from '../person-search/choices';
-import type { PersonChoice } from '../person-search/choices';
+import { choiceOf, familyChoices } from '../../person-search/choices';
+import type { PersonChoice } from '../../person-search/choices';
 
 export function rolePickLabel(event: EntryEvent | null, role: string | null) {
   const found = eventRoles(event).find((r) => r.role === role);

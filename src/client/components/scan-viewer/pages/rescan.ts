@@ -8,7 +8,7 @@ import { actionStyles } from '@/client/dialog-styles';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 
-import { controlStyles } from '../box-stage/styles';
+import { controlStyles } from '../../box-stage/styles';
 import { staleLines } from './stale-lines';
 
 // The number of pins that the switch leaves out, which show before the others

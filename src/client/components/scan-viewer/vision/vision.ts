@@ -11,8 +11,8 @@ import type { VisionTry } from '@/common/types';
 
 type Done = Exclude<VisionBatch, { searching: unknown }>;
 
-import { controlStyles } from '../box-stage/styles';
-import { rowName } from './citations';
+import { controlStyles } from '../../box-stage/styles';
+import { rowName } from '../entry-pane/citations';
 import {
   batchFoundWords,
   costWords,

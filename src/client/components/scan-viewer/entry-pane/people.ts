@@ -7,7 +7,7 @@ import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { VolumeCitation } from '@/common/types';
 
-import { controlStyles, paneRowsStyles } from '../box-stage/styles';
+import { controlStyles, paneRowsStyles } from '../../box-stage/styles';
 import {
   boxOf,
   citedImages,
@@ -17,7 +17,7 @@ import {
 } from './citations';
 import { PANE_PX } from './edit-styles';
 
-import '../box-stage/side-pane';
+import '../../box-stage/side-pane';
 
 // The time that the last list stays during the load of the citations of the
 // next Volume. After it, the pane shows a note about the search.

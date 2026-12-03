@@ -11,8 +11,8 @@ import { ViewerMemory } from '@/client/viewer-memory';
 import { PictureStage } from '../box-stage/stage';
 import { controlStyles, viewerStyles } from '../box-stage/styles';
 import { ImageArrival } from './arrival';
-import { entryBoxes, entryRow } from './entries';
-import type { ChooseDetail } from './entry-form';
+import { entryBoxes, entryRow } from './entry-pane/entries';
+import type { ChooseDetail } from './entry-pane/entry-form';
 import { entriesShown, layers } from './frame';
 import { rowsShown } from './helpers';
 import { imageAfter, stepOf } from './keys';
@@ -24,11 +24,11 @@ import { scanViewerStyles } from './styles';
 import '../box-stage/boxes';
 import '../box-stage/close';
 import './empty';
-import './entry-form';
+import './entry-pane/entry-form';
 import './layer';
 import './nav';
-import './page-bubble';
-import './people';
+import './pages/page-bubble';
+import './entry-pane/people';
 import './toolbar';
 
 // The Scan viewer. It shows the Image of the viewer store over the chart, for a

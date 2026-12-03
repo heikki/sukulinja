@@ -20,8 +20,8 @@ import type { EntryEvent, EntryRole } from '@/common/entry-events';
 import { ownerRoles } from '@/common/entry-lock';
 import { differenceWords, treeDifferences } from '@/common/entry-tree';
 
-import { buttonStyles } from '../box-stage/styles';
-import { formatName } from '../tree-view/renderer';
+import { buttonStyles } from '../../box-stage/styles';
+import { formatName } from '../../tree-view/renderer';
 import { scanPaneStyles } from './edit-styles';
 import type { FieldDetail, TickDetail } from './entry-fields';
 

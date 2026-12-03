@@ -9,7 +9,7 @@ import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { ImagePages } from '@/common/types';
 
-import { cross, crossStyles } from '../box-stage/close';
+import { cross, crossStyles } from '../../box-stage/close';
 import { typedPages } from './typed-pages';
 
 function stop(e: Event) {

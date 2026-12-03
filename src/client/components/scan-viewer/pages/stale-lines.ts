@@ -1,6 +1,6 @@
 import type { PersonRow, StalePin, VolumeCitation } from '@/common/types';
 
-import { rowName } from './citations';
+import { rowName } from '../entry-pane/citations';
 
 function byImage(a: StalePin, b: StalePin) {
   return a.image - b.image;

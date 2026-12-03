@@ -1,6 +1,6 @@
 import type { AppState, LinkOpen } from '@/client/state';
 
-import { formatName } from '../tree-view/renderer';
+import { formatName } from '../../tree-view/renderer';
 
 // Their Box moves or goes with it.
 export function alsoCiting(state: AppState, source: LinkOpen): string[] {

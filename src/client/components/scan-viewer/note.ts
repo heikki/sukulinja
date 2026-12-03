@@ -4,8 +4,8 @@ import type { Viewer } from '@/client/state';
 
 import type { Loading } from './frame';
 
-import './rescan';
-import './vision';
+import './pages/rescan';
+import './vision/vision';
 
 // It names the items that the switch to the new filming leaves out, and gives
 // the choice. `retry` loads the Image again after the switch.

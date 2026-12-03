@@ -1,6 +1,6 @@
 import type { VolumeCitation } from '@/common/types';
 
-import type { StageBox } from '../box-stage/boxes';
+import type { StageBox } from '../../box-stage/boxes';
 import { entriesOn } from './citations';
 
 // Only the Box of the current citation is highlighted. The others show on hover

@@ -8,8 +8,8 @@ import { actionStyles } from '@/client/dialog-styles';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 
-import { renderLeaveAsk } from '../ask/leave';
-import { controlStyles, editActionsStyles } from '../box-stage/styles';
+import { renderLeaveAsk } from '../../ask/leave';
+import { controlStyles, editActionsStyles } from '../../box-stage/styles';
 import { scanEditStyles } from './edit-styles';
 
 function stop(e: Event) {

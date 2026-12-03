@@ -1,7 +1,7 @@
 import { certaintyHeading } from '@/client/link-labels';
 import type { Box, Certainty, PersonRow, VolumeCitation } from '@/common/types';
 
-import { formatDates, formatName } from '../tree-view/renderer';
+import { formatDates, formatName } from '../../tree-view/renderer';
 
 export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
   const person = persons.get(row.personId);
