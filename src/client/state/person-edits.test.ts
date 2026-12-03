@@ -48,3 +48,9 @@ test('the nearest relative is a parent, else a spouse, else a child, else anyone
   expect(nearestRelative(1, p)).toBe(2);
   expect(nearestRelative(6, p)).toBe(1);
 });
+
+test('the nearest relative is someone in the Tree', () => {
+  const p = people([FAMILY, SECOND]);
+  p.persons.delete(1);
+  expect(nearestRelative(3, p)).toBe(2);
+});

@@ -158,7 +158,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     }
   };
 
-  // The dataset screen adds the dock in the same step that shows the Root. So
+  // The dataset screen adds the dock in the same step that shows the chart. So
   // each update of the chart waits for a pending update of the screen. Else the
   // canvas measures its origin before the dock is there, and the chart moves.
   protected override async scheduleUpdate() {
@@ -306,7 +306,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       !this.viewport.hasPendingViewport
     ) {
       // Silent. updated() writes the URL after the pin applies.
-      this.genUrlPending = true;
       this.viewport.beginReroot(this.viewport.chartToScreen({ x: 0, y: 0 }), {
         silent: true
       });
@@ -322,18 +321,13 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     const rerooted = root !== this.drawnRoot;
     const firstRoot = rerooted && this.drawnRoot === null;
     this.drawnRoot = root;
-    // A new Root drops the pin of a change of Generations.
-    if (rerooted) this.genUrlPending = false;
     if (!firstRoot && (rerooted || changed.has('gen'))) {
       this.transition.capture(rerooted ? 'root' : 'generation');
     }
   }
 
   override updated(changed: PropertyValues<this>) {
-    // A change of Generations with no pin writes the URL at once.
-    if (changed.get('gen') !== undefined && !this.genUrlPending) {
-      this.writeUrl();
-    }
+    if (changed.get('gen') !== undefined) this.genUrlPending = true;
     if (this.state.chart.loading.get() || this.rootId === null) return;
     this.viewerMemory.chartDrawn(this.state);
     this.viewport.attachCanvas(this.queryCanvas());
