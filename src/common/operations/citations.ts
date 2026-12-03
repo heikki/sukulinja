@@ -107,7 +107,7 @@ export const CITATION_OPERATIONS = {
     CitationLinks
   >(
     'Placing the entry',
-    '{ citationId, at: { volumeId, image, box }, entry: { event, people, text?, fields?, ticked?, newcomers?, seen? } }',
+    '{ citationId, at: { volumeId, image, box }, entry: { event, people, fields, text?, ticked?, newcomers?, seen? } }',
     ({ citationId, at, entry }) => {
       const target = conversionTargetOf(at);
       const placing = entryPlacingOf(entry);
