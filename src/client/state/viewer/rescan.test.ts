@@ -198,8 +198,8 @@ test('the question comes back when asked, until switched', async () => {
 test('a Volume on its old filming is read-only', async () => {
   const { api, viewer } = await opened();
   viewer.filming.keep();
-  viewer.setBox({ left: 0, top: 0.5, width: 0.5, height: 0.05 });
-  expect(viewer.pending.get()).toBeNull();
+  viewer.change.setBox({ left: 0, top: 0.5, width: 0.5, height: 0.05 });
+  expect(viewer.change.pending.get()).toBeNull();
   await viewer.confirm({ citation: C1, link: MARKED });
   expect(asked(api, 'convert')).toEqual([]);
 });

@@ -78,7 +78,7 @@ class ScanEditElement extends SignalWatcher(LitElement) {
           ?disabled=${this.saving}
           @click=${() => {
             this.refused = null;
-            this.state.viewer.cancel();
+            this.state.viewer.change.cancel();
           }}
         >
           Cancel
@@ -91,7 +91,7 @@ class ScanEditElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    if (this.state.viewer.pending.get() === null) return nothing;
+    if (this.state.viewer.change.pending.get() === null) return nothing;
     return this.renderAsking(this.renderSaving());
   }
 

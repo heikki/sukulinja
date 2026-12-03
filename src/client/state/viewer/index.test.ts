@@ -206,8 +206,8 @@ test('a Citation made in the app opens on its Image, with its Box', async () => 
   expect(source.status?.label).toBeNull();
   viewer.open({ citation: source.citation, link: source.status!.link! });
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['201', 30]);
-  expect(viewer.boxHere.get()).toEqual(BOX);
-  expect(viewer.boxPending.get()).toBe(false);
+  expect(viewer.change.boxHere.get()).toEqual(BOX);
+  expect(viewer.change.boxPending.get()).toBe(false);
 });
 
 test('opening the source shown goes back to its Image', async () => {
@@ -295,7 +295,7 @@ test('an Image opens with no source, the people beside it as usual', async () =>
   expect(viewer.image.get()).toBe(18);
   expect(viewer.citations.get()).toEqual([ROW_11, ROW_21]);
   expect(viewer.away.get()).toBe(false);
-  expect(viewer.boxHere.get()).toBe(null);
+  expect(viewer.change.boxHere.get()).toBe(null);
 
   state.chart.select(2);
   expect(viewer.opened.get()).toBe(null);
@@ -349,7 +349,7 @@ test('changing the Volume only shows it, and its own Volume goes back to the Lin
   viewer.open(S11);
   await settle();
   viewer.changeVolume(CHOICE_202);
-  expect(viewer.pending.get()).toBe(null);
+  expect(viewer.change.pending.get()).toBe(null);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 1]);
   expect(viewer.source.get()).toEqual(S11);
   expect(viewer.away.get()).toBe(true);
@@ -369,10 +369,13 @@ test('a source with no Link opens on no Volume, and Cancel stays where the Box w
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 1]);
   await settle();
   viewer.show(7);
-  viewer.placeEntry(BOX);
-  expect(viewer.pending.get()).toMatchObject({ volumeId: '202', image: 7 });
-  viewer.cancel();
-  expect(viewer.pending.get()).toBe(null);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject({
+    volumeId: '202',
+    image: 7
+  });
+  viewer.change.cancel();
+  expect(viewer.change.pending.get()).toBe(null);
   expect([viewer.volume.get()?.id, viewer.image.get()]).toEqual(['202', 7]);
   expect(api.inputsOf('convert')).toEqual([]);
 });
@@ -381,19 +384,19 @@ test('placing a Box puts the source there, pending, and Cancel goes back to the 
   const { viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX);
-  expect(viewer.pending.get()).toMatchObject(placing(18));
-  expect(viewer.boxPending.get()).toBe(true);
-  viewer.cancel();
-  expect(viewer.pending.get()).toBe(null);
-  expect(viewer.boxHere.get()).toBe(null);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject(placing(18));
+  expect(viewer.change.boxPending.get()).toBe(true);
+  viewer.change.cancel();
+  expect(viewer.change.pending.get()).toBe(null);
+  expect(viewer.change.boxHere.get()).toBe(null);
 });
 
 test('moving off the Image of a pending Box waits on it', async () => {
   const { viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX);
+  viewer.change.placeEntry(BOX);
   viewer.show(19);
   expect(viewer.leaving.get()).toBe(true);
   expect(viewer.image.get()).toBe(18);
@@ -401,7 +404,7 @@ test('moving off the Image of a pending Box waits on it', async () => {
   viewer.changeVolume(CHOICE_202);
   expect(viewer.leaving.get()).toBe(true);
   viewer.answer('discard');
-  expect(viewer.pending.get()).toBe(null);
+  expect(viewer.change.pending.get()).toBe(null);
   expect(viewer.volume.get()?.id).toBe('202');
   // With nothing pending, the shown Image does not need an answer to leave.
   viewer.show(3);
@@ -414,14 +417,14 @@ test('a way out waits on the pending change: kept or discarded', async () => {
   const vision = { citation: C21, link: VISION_21 };
   viewer.open(vision);
   await settle();
-  viewer.placeEntry(viewer.boxHere.get()!);
+  viewer.change.placeEntry(viewer.change.boxHere.get()!);
   viewer.close();
   expect(viewer.leaving.get()).toBe(true);
   expect(viewer.source.get()?.citation.id).toBe(21);
 
   viewer.answer('keep');
   expect(viewer.leaving.get()).toBe(false);
-  expect(viewer.pending.get()).not.toBe(null);
+  expect(viewer.change.pending.get()).not.toBe(null);
 
   viewer.close();
   viewer.answer('discard');
@@ -436,7 +439,7 @@ test('leaving runs at once with nothing pending, and keeping on editing runs `st
   viewer.leave(() => {
     ran.push('go');
   });
-  viewer.placeEntry(BOX);
+  viewer.change.placeEntry(BOX);
   viewer.leave(
     () => {
       ran.push('go');
@@ -454,7 +457,7 @@ test('selecting someone else waits on the pending change, then closes', async ()
   const { state, viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.placeEntry(BOX);
+  viewer.change.placeEntry(BOX);
   state.chart.select(2);
   expect(viewer.leaving.get()).toBe(true);
   viewer.answer('keep');
@@ -462,7 +465,10 @@ test('selecting someone else waits on the pending change, then closes', async ()
   state.chart.select(2);
   viewer.answer('discard');
   expect(state.selected.id.get()).toBe(2);
-  expect([viewer.source.get(), viewer.pending.get()]).toEqual([null, null]);
+  expect([viewer.source.get(), viewer.change.pending.get()]).toEqual([
+    null,
+    null
+  ]);
   expect(viewer.leaving.get()).toBe(false);
 });
 
@@ -470,15 +476,15 @@ test("editing a Match's Box starts from it, and Save sends the Box", async () =>
   const { api, viewer } = await selecting(2);
   viewer.open({ citation: C21, link: VISION_21 });
   await settle();
-  expect(viewer.boxHere.get()).toEqual(BOX);
-  expect(viewer.boxPending.get()).toBe(false);
-  viewer.placeEntry(viewer.boxHere.get()!);
-  expect(viewer.pending.get()).toMatchObject(placing(18));
-  expect(viewer.boxPending.get()).toBe(true);
+  expect(viewer.change.boxHere.get()).toEqual(BOX);
+  expect(viewer.change.boxPending.get()).toBe(false);
+  viewer.change.placeEntry(viewer.change.boxHere.get()!);
+  expect(viewer.change.pending.get()).toMatchObject(placing(18));
+  expect(viewer.change.boxPending.get()).toBe(true);
   const moved = { ...BOX, top: 0.6 };
-  viewer.setBox(moved);
-  expect(viewer.boxHere.get()).toEqual(moved);
-  await viewer.save();
+  viewer.change.setBox(moved);
+  expect(viewer.change.boxHere.get()).toEqual(moved);
+  await viewer.change.save();
   expect(api.inputsOf('convert')).toMatchObject([
     { citationId: 21, at: { volumeId: '201', image: 18 } }
   ]);
@@ -488,13 +494,13 @@ test('a Discard waits to be saved, and takes the Box back where it is', async ()
   const { api, viewer } = await selecting(2);
   viewer.open({ citation: C21, link: VISION_21 });
   await settle();
-  viewer.discard();
-  expect(viewer.discarding.get()).toBe(true);
-  viewer.cancel();
-  expect(viewer.discarding.get()).toBe(false);
+  viewer.change.discard();
+  expect(viewer.change.discarding.get()).toBe(true);
+  viewer.change.cancel();
+  expect(viewer.change.discarding.get()).toBe(false);
   expect(viewer.source.get()?.link).toEqual(VISION_21);
-  viewer.discard();
-  await viewer.confirmDiscard();
+  viewer.change.discard();
+  await viewer.change.confirmDiscard();
   await settle();
   expect(api.calls.slice(-5).map((c) => c.name)).toEqual([
     'discard',
@@ -506,7 +512,7 @@ test('a Discard waits to be saved, and takes the Box back where it is', async ()
   expect(api.inputsOf('discard')).toMatchObject([
     { citationId: 21, at: { volumeId: '201', image: 18 } }
   ]);
-  expect(viewer.discarding.get()).toBe(false);
+  expect(viewer.change.discarding.get()).toBe(false);
   expect(viewer.source.get()?.link).toEqual(onImage('201', 20));
   // The viewer stays at the old location of the Box.
   expect(viewer.image.get()).toBe(18);
@@ -516,22 +522,22 @@ test('a Discard needs a Box, and moving off its Image drops it', async () => {
   const { state, viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
-  viewer.discard();
-  expect(viewer.discarding.get()).toBe(false);
+  viewer.change.discard();
+  expect(viewer.change.discarding.get()).toBe(false);
   state.chart.select(2);
   await settle();
   viewer.open({ citation: C21, link: VISION_21 });
   await settle();
-  viewer.discard();
+  viewer.change.discard();
   viewer.show(19);
   expect(viewer.leaving.get()).toBe(false);
-  expect(viewer.discarding.get()).toBe(false);
+  expect(viewer.change.discarding.get()).toBe(false);
   viewer.show(18);
-  viewer.discard();
+  viewer.change.discard();
   // An edit of the Box also drops it.
-  viewer.placeEntry(viewer.boxHere.get()!);
-  expect(viewer.discarding.get()).toBe(false);
-  expect(viewer.boxPending.get()).toBe(true);
+  viewer.change.placeEntry(viewer.change.boxHere.get()!);
+  expect(viewer.change.discarding.get()).toBe(false);
+  expect(viewer.change.boxPending.get()).toBe(true);
 });
 
 test('a Box drawn on another Image moves the source there', async () => {
@@ -539,6 +545,6 @@ test('a Box drawn on another Image moves the source there', async () => {
   viewer.open(S11);
   await settle();
   viewer.show(22);
-  viewer.placeEntry(BOX);
-  expect(viewer.pending.get()).toMatchObject(placing(22));
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject(placing(22));
 });

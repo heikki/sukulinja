@@ -143,18 +143,21 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   // - The viewer marks every key that it handles. Else WKWebView sends it to
   //   macOS, which beeps.
   private editing() {
-    return this.viewer.pending.get() !== null || this.viewer.discarding.get();
+    return (
+      this.viewer.change.pending.get() !== null ||
+      this.viewer.change.discarding.get()
+    );
   }
 
   private readonly onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Escape') {
       e.preventDefault();
       if (this.viewer.leaving.get()) this.viewer.answer('keep');
-      else if (this.editing()) this.viewer.cancel();
+      else if (this.editing()) this.viewer.change.cancel();
       else this.viewer.close();
       return;
     }
-    const step = stepOf(e, this.viewer.pending.get() !== null);
+    const step = stepOf(e, this.viewer.change.pending.get() !== null);
     if (step === null) return;
     e.preventDefault();
     if (step.image === undefined) {
@@ -280,11 +283,12 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   // new Citation does not.
   private renderEntries(source: LinkOpen | null) {
     if (!entriesShown(this.frame, this.arrival.loading)) return nothing;
-    const { citations, pending } = this.viewer;
+    const { citations } = this.viewer;
+    const { pending } = this.viewer.change;
     const shown = rowsShown(citations.get(), source, pending.get());
     const boxes = entryBoxes(shown, this.image, {
       current: source?.citation.id ?? null,
-      discarding: this.viewer.discarding.get(),
+      discarding: this.viewer.change.discarding.get(),
       shown: foundKeys(this.viewer.vision.batch.get())
     });
     return html`
@@ -335,7 +339,7 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   };
 
   private renderPeople() {
-    const pending = this.viewer.pending.get();
+    const pending = this.viewer.change.pending.get();
     if (pending !== null) {
       return html`<sl-scan-entry
         @mousedown=${this.closeLayerPopup}

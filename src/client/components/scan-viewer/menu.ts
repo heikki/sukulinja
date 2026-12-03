@@ -41,7 +41,7 @@ export function linkItems(
   }
 ) {
   const remind: MenuItem[] =
-    viewer.pending.get() === null && viewer.fileIdHere() !== null
+    viewer.change.pending.get() === null && viewer.fileIdHere() !== null
       ? [{ label: 'Add reminder…', run: open.remind }]
       : [];
   if (where.onBox) {
@@ -49,7 +49,7 @@ export function linkItems(
   }
   const items: MenuItem[] = [];
   if (where.canBox) {
-    if (viewer.source.get() !== null && viewer.boxHere.get() === null) {
+    if (viewer.source.get() !== null && viewer.change.boxHere.get() === null) {
       items.push({
         label: 'Place entry',
         detail: placedLines(viewer),
@@ -57,7 +57,7 @@ export function linkItems(
         run: open.placeBox
       });
     }
-    if (viewer.pending.get() === null) {
+    if (viewer.change.pending.get() === null) {
       items.push({ label: 'New entry', run: open.cite });
     }
   }
@@ -89,7 +89,7 @@ function peopleWords(n: number) {
 // The locate of every estimate on the Image with Vision Match, and of every
 // estimate in the Volume (ADR-0032), while no search runs.
 function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
-  if (find === undefined || viewer.pending.get() !== null) return [];
+  if (find === undefined || viewer.change.pending.get() !== null) return [];
   const batch = viewer.vision.batch.get();
   if (batch !== null && 'searching' in batch) return [];
   const items: MenuItem[] = [];
@@ -132,8 +132,8 @@ function sourceName(viewer: Viewer) {
 }
 
 function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
-  if (viewer.boxPending.get()) {
-    return [{ label: 'Discard changes', run: viewer.cancel }];
+  if (viewer.change.boxPending.get()) {
+    return [{ label: 'Discard changes', run: viewer.change.cancel }];
   }
   switch (viewer.entry.kind.get()) {
     case null:
@@ -141,8 +141,11 @@ function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
     case 'entry': {
       const others = viewer.entry.people.get().length > 1;
       return [
-        { label: 'Edit', run: viewer.editEntry },
-        { label: others ? 'Delete entry' : 'Delete', run: viewer.discard }
+        { label: 'Edit', run: viewer.change.editEntry },
+        {
+          label: others ? 'Delete entry' : 'Delete',
+          run: viewer.change.discard
+        }
       ];
     }
     case 'match':
@@ -150,12 +153,12 @@ function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
         ...(viewer.filming.old.get()
           ? []
           : [{ label: 'Confirm', run: editBox }]),
-        { label: 'Discard', run: viewer.discard }
+        { label: 'Discard', run: viewer.change.discard }
       ];
     case 'hand':
       return [
         { label: 'Edit', run: editBox },
-        { label: 'Discard', run: viewer.discard }
+        { label: 'Discard', run: viewer.change.discard }
       ];
   }
 }

@@ -210,11 +210,11 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   }
 
   private drop(personId: number) {
-    this.viewer.entryForm.drop(personId);
+    this.viewer.change.form.drop(personId);
   }
 
   private saved() {
-    const pending = this.viewer.pending.get();
+    const pending = this.viewer.change.pending.get();
     return pending?.kind === 'edit' ? pending.editing : null;
   }
 
@@ -239,7 +239,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   // The person picker opens for the Role. For a one-person entry, the person
   // shows with a remove button, and stays until the removal.
   private changeOwner(e: MouseEvent, role: string | null) {
-    this.viewer.entryForm.unlock('owner');
+    this.viewer.change.form.unlock('owner');
     if (role !== null) this.choose(e, role);
   }
 
@@ -252,7 +252,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   }
 
   private chooseEvent(event: EntryEvent) {
-    this.viewer.entryForm.setEvent(event);
+    this.viewer.change.form.setEvent(event);
   }
 
   private renderPerson(personId: number) {
@@ -277,7 +277,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         <span class="role">Kind</span>
         <span class="name">${eventLabel(event)}</span>
         ${changeButton('kind', () => {
-          this.viewer.entryForm.unlock('kind');
+          this.viewer.change.form.unlock('kind');
         })}
       </div>`;
     }
@@ -462,7 +462,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         .value=${text}
         placeholder="What the entry says"
         @input=${(e: Event) => {
-          this.viewer.entryForm.setText(
+          this.viewer.change.form.setText(
             (e.target as HTMLTextAreaElement).value
           );
         }}
@@ -488,7 +488,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    const pending = this.viewer.pending.get();
+    const pending = this.viewer.change.pending.get();
     if (pending === null) return nothing;
     const cite = pending.cite;
     this.shown = cite;
@@ -503,12 +503,12 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
                 .event=${cite.event}
                 .fields=${cite.fields}
                 .ticks=${cite.ticks}
-                .offers=${this.viewer.entryForm.offers.get()}
+                .offers=${this.viewer.change.form.offers.get()}
                 @set-field=${(e: CustomEvent<FieldDetail>) => {
-                  this.viewer.entryForm.setField(e.detail.key, e.detail.text);
+                  this.viewer.change.form.setField(e.detail.key, e.detail.text);
                 }}
                 @tick=${(e: CustomEvent<TickDetail>) => {
-                  this.viewer.entryForm.setTick(e.detail.key, e.detail.on);
+                  this.viewer.change.form.setTick(e.detail.key, e.detail.on);
                 }}
               >
                 ${this.renderText(cite.text)}

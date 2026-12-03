@@ -116,7 +116,7 @@ test('New entry shows over the full Image, with nothing pending', async () => {
     'Add reminder…',
     'Change Volume…'
   ]);
-  viewer.placeEntry(BOX);
+  viewer.change.placeEntry(BOX);
   expect(labels(viewer, { onBox: false, canBox: true })).toEqual([
     'Change Volume…'
   ]);
@@ -133,7 +133,7 @@ test("Place entry isn't offered with the source's Box on the Image", async () =>
 
 test('Add reminder… waits for the pending Box, and for Astia to list the Image', async () => {
   const viewer = await viewing(citation(1, null));
-  viewer.placeEntry(BOX);
+  viewer.change.placeEntry(BOX);
   expect(labels(viewer, { onBox: true, canBox: true })).toEqual([
     'Discard changes'
   ]);
@@ -199,7 +199,7 @@ test('opened on an Image with no source, a new Citation and a Reminder are offer
     'Add reminder…',
     'Change Volume…'
   ]);
-  viewer.newEntry(BOX);
+  viewer.change.newEntry(BOX);
   expect(labels(viewer, { onBox: true, canBox: true })).toEqual([
     'Discard changes'
   ]);
@@ -233,7 +233,7 @@ test("an Entry's Box offers Edit, and with others in it, Delete entry", async ()
     'Add reminder…'
   ]);
   linkItems(viewer, { onBox: true, canBox: true }, NONE)[0]?.run();
-  expect(viewer.pending.get()).toMatchObject({
+  expect(viewer.change.pending.get()).toMatchObject({
     kind: 'edit',
     editing: { entryId: 7 }
   });

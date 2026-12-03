@@ -59,7 +59,8 @@ class ScanNavElement extends SignalWatcher(LitElement) {
     const { viewer } = this.state;
     // It gets a key release also while a Box is pending. Else the button stays
     // pressed.
-    const editing = e.type === 'keydown' && viewer.pending.get() !== null;
+    const editing =
+      e.type === 'keydown' && viewer.change.pending.get() !== null;
     const step = stepOf(e, editing)?.image;
     if (step === undefined) return;
     if (e.type === 'keyup') {

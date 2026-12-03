@@ -41,6 +41,41 @@ export type LeaveAnswer = 'discard' | 'keep';
 // move away from its Image waits for a save or a discard. These moves are an
 // open of another source, a step, a show of another Image or Volume, and a
 // close.
+// The pending change of the Scan viewer and the Entry pane.
+export interface ViewerChange {
+  pending: Readable<PendingChange | null>;
+  // The entry Box on the shown Image: the pending Box, else the Box of the
+  // Link.
+  boxHere: Readable<Box | null>;
+  boxPending: Readable<boolean>;
+  setBox: (box: Box) => void;
+  // On the own Box of the source, it adjusts the Box as its Entry pane does.
+  placeEntry: (box: Box) => void;
+  newEntry: (box: Box) => void;
+  // `notNamable` gives the people that cannot be named in it. `setText` sets
+  // its text. `setInEntry` names a person in a Role in place of the old person,
+  // or adds them for a Book with no Roles. `setPeople` names all people at
+  // once. `drop` removes a person.
+  form: EntryForm;
+  // Its people, text and Box become pending, as for a new Entry.
+  editEntry: () => void;
+  // A move away from the Image drops it.
+  discarding: Readable<boolean>;
+  discard: () => void;
+  // Drops the pending change and goes back to the Link. It also drops a
+  // requested Discard and a refused Confirm.
+  cancel: () => void;
+  // Removes the Box and continues with the remaining Link on the shown Image.
+  // It throws ApiError for a refusal. For a Citation from the app, it deletes
+  // the Citation with its whole Entry, and the viewer closes.
+  confirmDiscard: () => Promise<void>;
+  // Saves the pending change as a Conversion and follows the new Link. Or it
+  // makes the pending Citation and opens on it. It throws ApiError for a
+  // refusal. The result is the id of its person when they are not the Selected
+  // person, so the caller can select them, as for `pick`.
+  save: () => Promise<number | null>;
+}
+
 export interface Viewer {
   // It is null while the viewer is closed. Each open makes a new object, also
   // for the shown target.
@@ -99,26 +134,10 @@ export interface Viewer {
   setImageWidth: (width: number | null) => void;
   vision: VisionSearch;
   close: () => void;
-  pending: Readable<PendingChange | null>;
   leaving: Readable<boolean>;
   // In the own Volume of the Link, it shows the Image of the Link. With no
   // Link, the first shown Volume opens on its first Image.
   changeVolume: (choice: VolumeChoice) => void;
-  // The entry Box on the shown Image: the pending Box, else the Box of the
-  // Link.
-  boxHere: Readable<Box | null>;
-  boxPending: Readable<boolean>;
-  setBox: (box: Box) => void;
-  // On the own Box of the source, it adjusts the Box as its Entry pane does.
-  placeEntry: (box: Box) => void;
-  newEntry: (box: Box) => void;
-  // `notNamable` gives the people that cannot be named in it. `setText` sets
-  // its text. `setInEntry` names a person in a Role in place of the old person,
-  // or adds them for a Book with no Roles. `setPeople` names all people at
-  // once. `drop` removes a person.
-  entryForm: EntryForm;
-  // Its people, text and Box become pending, as for a new Entry.
-  editEntry: () => void;
   entry: EntryBox;
   // Deletes a Citation of the Selected person, as _Sources_ does (ADR-0021).
   // The viewer closes when it shows that Citation. Else the viewer reads the
@@ -130,24 +149,12 @@ export interface Viewer {
   // Citations. The viewer reads the source and the citations of the Volume
   // again, so the Entry pane shows the new text.
   retext: (citationId: number, text: string | null) => Promise<void>;
-  // A move away from the Image drops it.
-  discarding: Readable<boolean>;
-  discard: () => void;
-  // Drops the pending change and goes back to the Link. It also drops a
-  // requested Discard and a refused Confirm.
-  cancel: () => void;
-  // Removes the Box and continues with the remaining Link on the shown Image.
-  // It throws ApiError for a refusal. For a Citation from the app, it deletes
-  // the Citation with its whole Entry, and the viewer closes.
-  confirmDiscard: () => Promise<void>;
-  // Saves the pending change as a Conversion and follows the new Link. Or it
-  // makes the pending Citation and opens on it. It throws ApiError for a
-  // refusal. The result is the id of its person when they are not the Selected
-  // person, so the caller can select them, as for `pick`.
-  save: () => Promise<number | null>;
   // `stay` runs when the user continues the edit.
   leave: (go: () => void, stay?: () => void) => void;
   answer: (answer: LeaveAnswer) => void;
+  // The pending change of the Entry pane: a Box, a new or edited Entry, or a
+  // Discard. `leave` and `answer` above guard a move away from it.
+  change: ViewerChange;
   filming: ViewerFilming;
 }
 
@@ -588,26 +595,28 @@ export function openViewer(
     },
     vision: batch,
     close,
-    pending,
     leaving,
     changeVolume,
-    boxHere,
-    boxPending,
-    setBox: changing.moveBox,
-    placeEntry: changing.placeSource,
-    newEntry: changing.newEntry,
-    entryForm: changing.form,
-    editEntry,
     uncite,
     retext,
     entry: cited,
-    discarding,
-    discard,
-    cancel,
-    confirmDiscard,
-    save,
     leave,
     answer,
+    change: {
+      pending,
+      boxHere,
+      boxPending,
+      setBox: changing.moveBox,
+      placeEntry: changing.placeSource,
+      newEntry: changing.newEntry,
+      form: changing.form,
+      editEntry,
+      discarding,
+      discard,
+      cancel,
+      confirmDiscard,
+      save
+    },
     filming: {
       rescan: filming.rescan,
       old: oldFilming,

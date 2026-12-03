@@ -124,12 +124,12 @@ test('an open held by a pending Box, then stayed, leaves the next open revealing
   const v = await viewer();
   v.openSource(S11, { reveal: true });
   await settle();
-  v.placeEntry(BOX);
+  v.change.placeEntry(BOX);
   v.openSource(S12, { reveal: false });
   expect(v.leaving.get()).toBe(true);
   v.answer('keep');
   expect(v.source.get()?.citation.id).toBe(11);
-  v.cancel();
+  v.change.cancel();
   v.open({ citation: C12, link: onImage(20) });
   expect(v.revealing.get()?.citation.id).toBe(12);
 });

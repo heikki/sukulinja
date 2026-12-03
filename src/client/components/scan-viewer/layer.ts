@@ -140,20 +140,20 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   // The Entry pane opens with its data, as for Place entry.
   private placeBox(at: Point) {
     const box = this.newBoxAt(at);
-    if (box !== null) this.viewer.placeEntry(box);
+    if (box !== null) this.viewer.change.placeEntry(box);
   }
 
   // For a reference, the Entry pane opens with it.
   private editBox() {
-    const box = this.viewer.boxHere.get();
-    if (box !== null) this.viewer.placeEntry(box);
+    const box = this.viewer.change.boxHere.get();
+    if (box !== null) this.viewer.change.placeEntry(box);
   }
 
   // The Entry pane opens empty, as for New entry.
   private newEntry(at: Point) {
     this.popup = null;
     const box = this.newBoxAt(at);
-    if (box !== null) this.viewer.newEntry(box);
+    if (box !== null) this.viewer.change.newEntry(box);
   }
 
   // The possible people for the Role (`label`). In a baptism with a child or a
@@ -162,7 +162,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   private renderPick(at: Point, role: string | null) {
     const selected = this.state.selected.id.get();
     const named = this.namedNow();
-    const left = this.viewer.entryForm.notNamable.get();
+    const left = this.viewer.change.form.notNamable.get();
     const event = this.eventNow();
     const ix = this.state.tree.people.get();
     const pick = pickFor({ event, role, named }, ix, selected, left);
@@ -179,7 +179,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       }}
       @pick-new=${(e: CustomEvent<PersonName>) => {
         this.popup = null;
-        this.named(this.viewer.entryForm.nameNew(e.detail), role);
+        this.named(this.viewer.change.form.nameNew(e.detail), role);
       }}
       @close=${this.onPopupClose}
     ></sl-person-pick>`;
@@ -191,17 +191,17 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     const people = this.namedNow();
     if (role === 'CHIL' && this.eventNow() === 'CHR') {
       const ix = this.state.tree.people.get();
-      this.viewer.entryForm.setPeople(withChild(people, personId, ix));
-    } else this.viewer.entryForm.setInEntry({ personId, role });
+      this.viewer.change.form.setPeople(withChild(people, personId, ix));
+    } else this.viewer.change.form.setInEntry({ personId, role });
   }
 
   private eventNow() {
-    const pending = this.viewer.pending.get();
+    const pending = this.viewer.change.pending.get();
     return pending === null ? null : pending.cite.event;
   }
 
   private namedNow() {
-    const pending = this.viewer.pending.get();
+    const pending = this.viewer.change.pending.get();
     return pending === null ? [] : pending.cite.people;
   }
 
@@ -307,15 +307,15 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   private renderBox() {
     const { view, frame } = this;
     if (frame === null || !this.editable) return nothing;
-    const pending = this.viewer.boxPending.get()
-      ? this.viewer.boxHere.get()
+    const pending = this.viewer.change.boxPending.get()
+      ? this.viewer.change.boxHere.get()
       : null;
     return html`<sl-box-handles
       .box=${pending}
       .view=${view}
       .size=${frame.size}
       @box-set=${(e: CustomEvent<Box>) => {
-        this.viewer.setBox(e.detail);
+        this.viewer.change.setBox(e.detail);
       }}
     ></sl-box-handles>`;
   }
@@ -330,7 +330,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   private renderDiscard() {
     const { viewer } = this;
     const source = viewer.source.get();
-    if (!viewer.discarding.get() || source === null) return nothing;
+    if (!viewer.change.discarding.get() || source === null) return nothing;
     const ask = this.discardAsk(source);
     return html`<sl-ask
       .ask=${ask}
@@ -339,7 +339,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       .refused=${this.discardRefused}
       @cancel=${() => {
         this.discardRefused = null;
-        viewer.cancel();
+        viewer.change.cancel();
       }}
       @confirm=${() => {
         void this.confirmDiscard();
@@ -380,7 +380,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     this.discardBusy = true;
     this.discardRefused = null;
     try {
-      await this.viewer.confirmDiscard();
+      await this.viewer.change.confirmDiscard();
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
       this.discardRefused = err.message;
@@ -405,7 +405,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       .busy=${refused === null ? 'Confirming…' : null}
       .refused=${refused}
       @cancel=${() => {
-        this.viewer.cancel();
+        this.viewer.change.cancel();
       }}
       @confirm=${() => {
         void this.viewer.confirmSource();

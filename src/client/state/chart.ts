@@ -226,7 +226,7 @@ export function openChart(
       });
     },
     async save() {
-      const id = await viewer.save();
+      const id = await viewer.change.save();
       if (id !== null) select(id);
     },
     follow(read, stay) {

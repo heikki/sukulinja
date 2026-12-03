@@ -89,20 +89,20 @@ async function viewing() {
 
 test('a pending Citation is saved for its person, with its text, and opens', async () => {
   const { state, viewer } = await viewing();
-  viewer.newEntry(BOX);
+  viewer.change.newEntry(BOX);
   // An entry of a rippikirja that names no one. The reference of the Selected
   // person already links the Image.
-  expect(viewer.pending.get()?.cite).toMatchObject({
+  expect(viewer.change.pending.get()?.cite).toMatchObject({
     event: 'RESI',
     people: []
   });
-  viewer.entryForm.setPeople([{ personId: 2, role: null }]);
-  expect(viewer.boxHere.get()).toEqual(BOX);
-  expect(viewer.boxPending.get()).toBe(true);
+  viewer.change.form.setPeople([{ personId: 2, role: null }]);
+  expect(viewer.change.boxHere.get()).toEqual(BOX);
+  expect(viewer.change.boxPending.get()).toBe(true);
   const moved = { ...BOX, top: 260 };
-  viewer.setBox(moved);
-  viewer.entryForm.setText('  Baptism 12.3.1795 ');
-  expect(viewer.pending.get()).toMatchObject({
+  viewer.change.setBox(moved);
+  viewer.change.form.setText('  Baptism 12.3.1795 ');
+  expect(viewer.change.pending.get()).toMatchObject({
     kind: 'new',
     cite: {
       people: [{ personId: 2, role: null }],
@@ -114,7 +114,7 @@ test('a pending Citation is saved for its person, with its text, and opens', asy
   expect(await madeNow()).toEqual([
     { personId: 2, text: 'Baptism 12.3.1795', image: 12, box: moved }
   ]);
-  expect(viewer.pending.get()).toBeNull();
+  expect(viewer.change.pending.get()).toBeNull();
   // The Citation is for Juho, who is selected, and the viewer shows it.
   expect(state.selected.id.get()).toBe(2);
   expect(viewer.source.get()?.citation.entryId).not.toBeNull();
@@ -123,33 +123,33 @@ test('a pending Citation is saved for its person, with its text, and opens', asy
 
 test("a pending entry's Role goes to whoever is named in it, and someone taken out leaves it", async () => {
   const { viewer } = await viewing();
-  viewer.newEntry(BOX);
-  viewer.entryForm.setPeople([
+  viewer.change.newEntry(BOX);
+  viewer.change.form.setPeople([
     { personId: 1, role: 'CHIL' },
     { personId: 2, role: 'FATH' }
   ]);
-  viewer.entryForm.setInEntry({ personId: 3, role: 'FATH' });
-  viewer.entryForm.drop(1);
-  expect(viewer.pending.get()).toMatchObject({
+  viewer.change.form.setInEntry({ personId: 3, role: 'FATH' });
+  viewer.change.form.drop(1);
+  expect(viewer.change.pending.get()).toMatchObject({
     cite: { people: [{ personId: 3, role: 'FATH' }] }
   });
-  viewer.entryForm.drop(3);
-  const refused = await viewer.save().catch((err: unknown) => err);
+  viewer.change.form.drop(3);
+  const refused = await viewer.change.save().catch((err: unknown) => err);
   expect(refused).toMatchObject({ message: 'Name someone in the entry.' });
   expect(await madeNow()).toEqual([]);
 });
 
 test('a pending Citation without text is saved with none, and Cancel leaves nothing', async () => {
   const { viewer, reference } = await viewing();
-  viewer.newEntry(BOX);
-  viewer.cancel();
-  expect(viewer.pending.get()).toBeNull();
+  viewer.change.newEntry(BOX);
+  viewer.change.cancel();
+  expect(viewer.change.pending.get()).toBeNull();
   expect(viewer.source.get()?.citation.id).toBe(reference.id);
 
   viewer.show(14);
   await until(() => viewer.image.get() === 14);
-  viewer.newEntry(BOX);
-  expect(await viewer.save()).toBeNull();
+  viewer.change.newEntry(BOX);
+  expect(await viewer.change.save()).toBeNull();
   expect(await madeNow()).toEqual([
     { personId: 1, text: null, image: 14, box: BOX }
   ]);
@@ -164,27 +164,27 @@ test('opened on an Image with no source, a new Citation is made and opens', asyn
   const { viewer } = await viewing();
   viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });
   await until(() => viewer.image.get() === 16);
-  viewer.newEntry(BOX);
-  viewer.setBox({ ...BOX, top: 300 });
-  expect(viewer.pending.get()).toMatchObject({
+  viewer.change.newEntry(BOX);
+  viewer.change.setBox({ ...BOX, top: 300 });
+  expect(viewer.change.pending.get()).toMatchObject({
     image: 16,
     box: { top: 300 },
     cite: { people: [{ personId: 1 }] }
   });
-  viewer.entryForm.setText('Baptism 1.2.1800');
-  await viewer.save();
+  viewer.change.form.setText('Baptism 1.2.1800');
+  await viewer.change.save();
   expect(viewer.source.get()?.citation.text).toBe('Baptism 1.2.1800');
   expect(viewer.source.get()?.link).toMatchObject({ image: 16 });
-  expect(viewer.pending.get()).toBeNull();
+  expect(viewer.change.pending.get()).toBeNull();
 });
 
 test('opened on an Image with no source, Cancel drops the pending Citation', async () => {
   const { viewer } = await viewing();
   viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });
   await until(() => viewer.image.get() === 16);
-  viewer.newEntry(BOX);
-  viewer.cancel();
-  expect(viewer.pending.get()).toBeNull();
+  viewer.change.newEntry(BOX);
+  viewer.change.cancel();
+  expect(viewer.change.pending.get()).toBeNull();
   expect(viewer.image.get()).toBe(16);
   expect(viewer.source.get()).toBeNull();
 });
@@ -207,13 +207,13 @@ test('a Discard of a Citation made in the app deletes it, once confirmed', async
   const citation: CitationRow = made!.citation;
   viewer.open({ citation, link: made!.link });
   await until(() => viewer.image.get() === 20);
-  viewer.discard();
-  expect(viewer.discarding.get()).toBe(true);
-  viewer.cancel();
+  viewer.change.discard();
+  expect(viewer.change.discarding.get()).toBe(true);
+  viewer.change.cancel();
   expect(await madeNow()).toHaveLength(1);
 
-  viewer.discard();
-  await viewer.confirmDiscard();
+  viewer.change.discard();
+  await viewer.change.confirmDiscard();
   expect(await madeNow()).toEqual([]);
   expect(viewer.source.get()).toBeNull();
 });
