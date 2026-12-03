@@ -73,3 +73,23 @@ function wrongImports() {
 test('each part imports only its own parts and client/shared', () => {
   expect(wrongImports()).toEqual([]);
 });
+
+// An import of a file under the folder of the importer is relative, as
+// "./chart". An "@/" path is for a file in another branch of the tree.
+function longImports() {
+  const long: string[] = [];
+  for (const from of sourceFiles(SRC)) {
+    for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
+      const spec = m.groups?.spec ?? '';
+      if (!spec.startsWith('@/')) continue;
+      if (join(SRC, spec.slice(2)).startsWith(`${dirname(from)}/`)) {
+        long.push(`${relative(SRC, from)} -> ${spec}`);
+      }
+    }
+  }
+  return long.toSorted();
+}
+
+test('a file imports the files under its folder by a relative path', () => {
+  expect(longImports()).toEqual([]);
+});

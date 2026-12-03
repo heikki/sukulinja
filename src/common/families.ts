@@ -1,4 +1,4 @@
-import type { FamilyRow } from '@/common/types';
+import type { FamilyRow } from './types';
 
 // The result is null when the person is not a spouse of the Family, or when
 // there is no other spouse.

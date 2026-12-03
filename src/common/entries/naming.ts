@@ -2,8 +2,9 @@
 // an Entry with this rule. The Entry pane offers people with the same rule.
 // Thus the two cannot become different.
 
-import { eventRoles } from '@/common/entries/events';
 import type { EntryEvent, InEntry, VolumeCitation } from '@/common/types';
+
+import { eventRoles } from './events';
 
 export const ALREADY_LINKED = 'Their Citations already link this Image.';
 export const NO_ONE = 'Name someone in it.';
