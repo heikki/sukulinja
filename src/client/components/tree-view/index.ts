@@ -58,6 +58,8 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   @property({ type: Number, reflect: true }) gen = preferredGenerations();
 
   @state() private menu: CardMenu | null = null;
+  // A change of Generations writes the URL after its pin applies.
+  private genUrlPending = false;
   private readonly viewerMemory = new ViewerMemory();
 
   // The render records this. So the viewport port can change chart-local
@@ -325,7 +327,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   override updated(changed: PropertyValues<this>) {
-    const genChanged = changed.get('gen') !== undefined;
+    if (changed.get('gen') !== undefined) this.genUrlPending = true;
     if (this.state.chart.loading.get() || this.rootId === null) return;
     this.viewerMemory.chartDrawn(this.state);
     this.viewport.attachCanvas(this.queryCanvas());
@@ -338,8 +340,12 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     // no recorded move.
     const deferred = this.viewport.hasPendingViewport;
     this.viewport.applyPendingViewport();
-    // After a change of Generations, the URL gets the pan that the pin set.
-    if (genChanged) this.writeUrl();
+    // After a change of Generations, the URL gets the pan that the pin set. The
+    // pin can wait for a later render, so the write waits for it too.
+    if (this.genUrlPending && !this.viewport.hasPendingViewport) {
+      this.genUrlPending = false;
+      this.writeUrl();
+    }
     if (!deferred) this.transition.settle();
   }
 
