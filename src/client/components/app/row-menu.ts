@@ -4,6 +4,7 @@
 import { html, nothing, svg } from 'lit';
 
 import type { Point } from '@/client/pan-zoom';
+import { stop } from '@/client/ui/keep-pointer';
 import type { DatasetInfo } from '@/common/types';
 
 import '../context-menu';
@@ -42,10 +43,6 @@ function menuItems(d: DatasetInfo, on: RowMenuActions): MenuItem[] {
       }
     }
   ];
-}
-
-function stop(e: Event) {
-  e.stopPropagation();
 }
 
 // Opens the menu under the right edge of the button, in the coordinates of

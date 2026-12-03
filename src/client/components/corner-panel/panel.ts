@@ -3,6 +3,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { focusRingStyles } from '@/client/ui/focus-ring';
+import { keepPointer, POINTER_EVENTS } from '@/client/ui/keep-pointer';
 
 import { popoverStyles } from './popover';
 import { fitted, panelSize, setPanelSize } from './size';
@@ -23,10 +24,6 @@ const GRIP = html`<svg
 >
   ${svg`<path d="M3 5 L9 11 M3 9 L5 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none" />`}
 </svg>`;
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The popover of the lists button in the corner. It hangs from the button, as
 // the popover of Settings does. Its `tabs` are at the top, and the content of
@@ -147,15 +144,7 @@ class CornerPanelElement extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of [
-      'pointerdown',
-      'mousedown',
-      'wheel',
-      'dblclick',
-      'contextmenu'
-    ]) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this, ['pointerdown', ...POINTER_EVENTS]);
   }
 
   override render() {

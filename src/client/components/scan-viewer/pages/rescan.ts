@@ -7,6 +7,7 @@ import { Asking } from '@/client/asking';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { actionStyles } from '@/client/ui/dialog-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 
 import { controlStyles } from '../../box-stage/styles';
 import { staleLines } from './stale-lines';
@@ -14,10 +15,6 @@ import { staleLines } from './stale-lines';
 // The number of pins that the switch leaves out, which show before the others
 // fold.
 const SHOWN = 5;
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // It names the items that the switch to the new Astia filming leaves out, and
 // gives the choice to switch. `retry` loads the Image again after the switch.
@@ -75,9 +72,7 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   private readonly onSwitch = async () => {

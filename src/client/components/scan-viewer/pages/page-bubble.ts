@@ -7,14 +7,11 @@ import { ApiError } from '@/client/dataset-api';
 import { pageNumbersOn } from '@/client/prefs/page-numbers-flag';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import type { ImagePages } from '@/common/types';
 
 import { cross, crossStyles } from '../../box-stage/close';
 import { typedPages } from './typed-pages';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 const HOW = {
   vision: 'Read on this Image by the vision model',
@@ -140,9 +137,7 @@ class ScanPageElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   private async save(pages: number[] | null) {

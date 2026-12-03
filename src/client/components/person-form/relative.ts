@@ -10,6 +10,7 @@ import { dialogStyles } from '@/client/ui/dialog-styles';
 import { focusRingStyles } from '@/client/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
 import { formStyles } from '@/client/ui/form-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import { markModal } from '@/client/ui/modals';
 import type { PersonRow, Relation, RelativeWho, Sex } from '@/common/types';
 
@@ -18,10 +19,6 @@ import { nameField, sexField } from './fields';
 import type { ChildFamily } from './relations';
 
 const ALIKE_MAX = 5;
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The add of a new person as the relation of `personId`, in a modal with the
 // title `heading`.
@@ -100,9 +97,7 @@ class RelativeFormElement extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   override firstUpdated() {

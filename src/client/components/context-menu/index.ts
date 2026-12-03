@@ -2,6 +2,7 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 import type { Point } from '@/client/pan-zoom';
+import { keepPointer } from '@/client/ui/keep-pointer';
 
 import { boxOf, keptInside, positionedIn } from './helpers';
 import { contextMenuStyles } from './styles';
@@ -16,10 +17,6 @@ export interface MenuItem {
   detail?: string | string[];
   hover?: (on: boolean) => void;
   run: () => void;
-}
-
-function stop(e: Event) {
-  e.stopPropagation();
 }
 
 // The menu of a right-click, drawn in the page in place of the WebKit menu.
@@ -45,9 +42,7 @@ class ContextMenuElement extends LitElement {
   override connectedCallback() {
     super.connectedCallback();
     this.setAttribute('role', 'menu');
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
     this.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('mousedown', this.onOutside);
     window.addEventListener('blur', this.close);

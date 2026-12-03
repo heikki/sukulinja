@@ -11,6 +11,7 @@ import type { ParentRow } from '@/client/state/viewer/entry-people';
 import type { Lock } from '@/client/state/viewer/pending-entry';
 import { boxOn } from '@/client/state/viewer/places';
 import { selectStyles } from '@/client/ui/form-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import {
   ENTRY_EVENTS,
   eventLabel,
@@ -27,10 +28,6 @@ import type { FieldDetail, TickDetail } from './entry-fields';
 
 import './edit';
 import './entry-fields';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The Change… of a saved kind or owner (ADR-0037).
 function changeButton(what: string, onPress: (e: MouseEvent) => void) {
@@ -186,9 +183,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   private nameOf(personId: number) {

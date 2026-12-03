@@ -8,16 +8,13 @@ import { formatName } from '@/client/person-labels';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { actionStyles } from '@/client/ui/dialog-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 
 import {
   controlStyles,
   editActionsStyles,
   footBarStyles
 } from '../box-stage/styles';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The bar at the foot of the Photo while a Tag is pending: its person, Cancel
 // and Save. The reason for a refused save shows next to it. The reason for a
@@ -44,9 +41,7 @@ class PhotoEditElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   private get viewer() {

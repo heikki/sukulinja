@@ -4,6 +4,7 @@ import { customElement, property, query } from 'lit/decorators.js';
 import type { Point } from '@/client/pan-zoom';
 import { dialogStyles } from '@/client/ui/dialog-styles';
 import { focusRingStyles } from '@/client/ui/focus-ring';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import { markModal } from '@/client/ui/modals';
 
 // A step that needs a confirm first. It has a title and a text about the step
@@ -15,10 +16,6 @@ export interface Ask {
   text?: unknown;
   step: string;
   tone: 'danger' | 'primary';
-}
-
-function stop(e: Event) {
-  e.stopPropagation();
 }
 
 // Asks before a step, as a modal over everything.
@@ -106,9 +103,7 @@ class AskElement extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
     this.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('blur', this.onBlur);
   }

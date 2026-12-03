@@ -6,15 +6,12 @@ import { live } from 'lit/directives/live.js';
 
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { keepPointer } from '@/client/ui/keep-pointer';
 
 import { controlStyles, footBarStyles } from '../box-stage/styles';
 import { imageAfter, stepOf } from './keys';
 import type { ImageMove } from './keys';
 import { scanNavStyles } from './styles';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The step through the Volume, floating over the foot of the scan. It shows the
 // number of the shown Image, and the total after Astia gives it. The edit of a
@@ -39,9 +36,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this, ['mousedown', 'wheel', 'dblclick']);
     // Capture, so it gets the key before the viewer moves.
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('keyup', this.onKey, true);

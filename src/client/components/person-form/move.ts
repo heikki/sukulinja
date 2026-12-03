@@ -10,16 +10,13 @@ import { dialogStyles } from '@/client/ui/dialog-styles';
 import { focusRingStyles } from '@/client/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
 import { formStyles } from '@/client/ui/form-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import { markModal } from '@/client/ui/modals';
 
 import { moveChoices } from './moves';
 import type { Moving } from './moves';
 
 import '../person-search/index';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The move of the person out of a family, in a modal with the title `heading`.
 // `moving` gives the family and the relation. The search picks the new parent
@@ -59,9 +56,7 @@ class MoveFormElement extends LitElement {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   override firstUpdated() {

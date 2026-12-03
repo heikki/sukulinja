@@ -7,14 +7,11 @@ import { ApiError } from '@/client/dataset-api';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { actionStyles } from '@/client/ui/dialog-styles';
+import { keepPointer } from '@/client/ui/keep-pointer';
 
 import { renderLeaveAsk } from '../../ask/leave';
 import { controlStyles, editActionsStyles } from '../../box-stage/styles';
 import { scanEditStyles } from './edit-styles';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // Cancel and Save at the foot of the pane next to the scan, while the Box of a
 // new or edited Entry is pending (entry-form.ts). A move away from the source
@@ -36,9 +33,7 @@ class ScanEditElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   private async save() {

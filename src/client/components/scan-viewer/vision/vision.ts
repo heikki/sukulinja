@@ -7,6 +7,7 @@ import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { missedOf } from '@/client/state/viewer/vision-batch';
 import type { VisionBatch } from '@/client/state/viewer/vision-batch';
+import { keepPointer } from '@/client/ui/keep-pointer';
 import type { VisionTry } from '@/common/types';
 
 type Done = Exclude<VisionBatch, { searching: unknown }>;
@@ -20,10 +21,6 @@ import {
   surveyWords,
   volumeFoundWords
 } from './vision-words';
-
-function stop(e: Event) {
-  e.stopPropagation();
-}
 
 // The note along the top of the stage while Vision Match locates the estimates
 // on the Image or in the Volume, and after (ADR-0029, ADR-0032). It shows the
@@ -116,9 +113,7 @@ class ScanVisionElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    for (const type of ['mousedown', 'wheel', 'dblclick', 'contextmenu']) {
-      this.addEventListener(type, stop);
-    }
+    keepPointer(this);
   }
 
   override disconnectedCallback() {
