@@ -3,6 +3,9 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
+import { AT, BOX, contractDataset, VOLUME } from '@test/contract-dataset';
+import { ORIGIN } from '@test/served-dataset';
+
 import { DEFAULT_CHOICE } from '@/common/assistant-choices';
 import { NO_FIELDS } from '@/common/entries/events';
 import { OPERATIONS } from '@/common/operations';
@@ -11,8 +14,6 @@ import { IMAGES, memoryAstia, VOLUMES } from '@/server/citations/testing';
 import { ApiError, NOT_RESPONDING, openDatasetApi } from './';
 import type { DatasetApi } from './';
 import { ASKED_ELSEWHERE, askedTally } from './contract-coverage';
-import { AT, BOX, contractDataset, VOLUME } from './contract-dataset';
-import { ORIGIN } from './served';
 
 let served: Awaited<ReturnType<typeof contractDataset>> | null = null;
 let serve: ((req: Request) => Promise<Response>) | null = null;

@@ -11,7 +11,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 import type { Model } from '@/server/assistant/model';
 import { juvaAstia, rippiCitation, VOLUMES } from '@/server/citations/testing';
 
-import { servedDataset } from './served';
+import { servedDataset } from './served-dataset';
 
 // Answers every question in the same way, as Claude does without a tool call.
 async function cannedAssistant(

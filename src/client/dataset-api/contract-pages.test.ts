@@ -4,13 +4,14 @@
 
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { servedDataset } from '@test/served-dataset';
+
 import { IMAGES, juvaAstia, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError } from './';
 import type { DatasetApi } from './';
 import { askedTally } from './contract-coverage';
 import { memoryDatasetApi } from './memory';
-import { servedDataset } from './served';
 
 // This uses an id in the Astia form. The routes of the app take only such ids.
 const VOLUME = '201';

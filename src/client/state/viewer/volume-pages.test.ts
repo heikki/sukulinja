@@ -1,7 +1,8 @@
 import { afterEach, expect, test } from 'bun:test';
 
+import { servedDataset } from '@test/served-dataset';
+
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
-import { servedDataset } from '@/client/dataset-api/served';
 import { juvaAstia, VOLUMES } from '@/server/citations/testing';
 
 import { openAppState } from '../';

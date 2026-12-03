@@ -3,7 +3,7 @@
 // app. A read answers from the given dataset. Unknown people, Volumes and
 // Conversions get an ApiError in the words of the server. Any other call
 // answers with the value that the test gave for its name, or with undefined.
-// Tests of the rules of the app use the server of the app (served.ts).
+// Tests of the rules of the app use the server of the app (test/served-dataset.ts).
 //
 // Two reads do more than a look-up. The page numbering of the app
 // (common/page-numbering) counts the pages of a Volume from its pins, not a

@@ -5,13 +5,14 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
+import { GEDCOM } from '@test/contract-dataset';
+import { servedDataset } from '@test/served-dataset';
+
 import { memoryAstia } from '@/server/citations/testing';
 
 import { ApiError, openDatasetApi } from './';
 import type { DatasetApi } from './';
 import { askedTally } from './contract-coverage';
-import { GEDCOM } from './contract-dataset';
-import { servedDataset } from './served';
 
 let served: Awaited<ReturnType<typeof servedDataset>> | null = null;
 let api: DatasetApi = openDatasetApi('juva');

@@ -4,12 +4,13 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
+import { AT, contractDataset, VOLUME } from '@test/contract-dataset';
+
 import { JUVA, VOLUMES } from '@/server/citations/testing';
 
 import { ApiError, openDatasetApi } from './';
 import type { DatasetApi } from './';
 import { askedTally } from './contract-coverage';
-import { AT, contractDataset, VOLUME } from './contract-dataset';
 
 let served: Awaited<ReturnType<typeof contractDataset>> | null = null;
 let api: DatasetApi = openDatasetApi('juva');

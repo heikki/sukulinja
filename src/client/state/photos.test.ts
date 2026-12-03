@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 
+import { servedDataset } from '@test/served-dataset';
+
 import { memoryDatasetApi } from '@/client/dataset-api/memory';
 import type { MemoryDatasetApi } from '@/client/dataset-api/memory';
-import { servedDataset } from '@/client/dataset-api/served';
 import type { PhotoRow } from '@/common/types';
 import { memoryAstia } from '@/server/citations/testing';
 
