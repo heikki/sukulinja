@@ -144,3 +144,34 @@ function crossImports() {
 test('the client and the server do not import each other', () => {
   expect(crossImports()).toEqual(['server/browser.ts -> @/client/index.html']);
 });
+
+// A context with an entry point. A file outside it imports only its index.ts,
+// or its testing.ts in a test.
+const CONTEXTS = ['server/books', 'server/citations'].map((c) => join(SRC, c));
+
+// The context that `to` is in, when `from` is outside it.
+function enteredContext(from: string, to: string | null) {
+  if (to === null) return null;
+  const context = CONTEXTS.find((c) => within(to, c));
+  return context === undefined || within(from, context) ? null : context;
+}
+
+function pastEntries() {
+  const past: string[] = [];
+  for (const from of sourceFiles(SRC)) {
+    for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
+      const to = resolved(from, m.groups?.spec ?? '');
+      const context = enteredContext(from, to);
+      if (to === null || context === null) continue;
+      const rest = relative(context, to);
+      if (rest !== 'index.ts' && rest !== 'testing.ts') {
+        past.push(`${relative(SRC, from)} -> ${relative(SRC, to)}`);
+      }
+    }
+  }
+  return past.toSorted();
+}
+
+test('a file outside a context imports only its entry point', () => {
+  expect(pastEntries()).toEqual([]);
+});
