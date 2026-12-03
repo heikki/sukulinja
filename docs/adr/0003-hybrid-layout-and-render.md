@@ -1,12 +1,14 @@
 # Hybrid layout-and-render: internal layout tree + flat EmitOutput
 
+Updated 2026-12-03: the names follow the code. `PlacedPerson` is now `Box`, and the `Anchor` and `OwnedPersonSlot` slot types are now one `PersonSlot`.
+
 The tree-view module divides its work into two separate phases.
 
-**Layout** builds a tree of `LayoutNode`s. A `PersonNode` is one person box. A `FamilyNode` is one Couple Tie and one sibship. `Anchor` slots mark the positions of people whose nodes are in a parent node higher in the tree. Extents go up through the tree through the `LayoutNode.extents` getter. The getter combines the extents of the children with `selfHalfWidth`. The packing algorithm, the ancestor shift rule (ADR-0001), the step-family fan, the Aunts/Uncles placement and the bloodline footprint all use these combined extents.
+**Layout** builds a tree of `LayoutNode`s. A `PersonNode` is one person box. A `FamilyNode` is one Couple Tie and one sibship. A `PersonSlot` with no `node` marks the position of a person whose node is in a parent node higher in the tree. Extents go up through the tree through the `LayoutNode.extents` getter. The getter combines the extents of the children with `selfHalfWidth`. The packing algorithm, the ancestor shift rule (ADR-0001), the step-family fan, the Aunts/Uncles placement and the bloodline footprint all use these combined extents.
 
-**Rendering** uses only `EmitOutput`. This is a pair of flat lists with an ID for each item. A `PlacedPerson` record is one PersonNode with absolute chart coordinates. A `DrawnLine` record is one Tie, Drop, Bar or Leg with absolute end points. The `emit` pass goes through the layout tree one time with an accumulated absolute offset, and makes the output. The renderer knows nothing about ownership, anchors or the tree shape. Each SVG element is a top-level sibling, with its stable id as its key.
+**Rendering** uses only `EmitOutput`. This is a pair of flat lists with an ID for each item. A `Box` record is one PersonNode with absolute chart coordinates. A `DrawnLine` record is one Tie, Drop, Bar or Leg with absolute end points. The `emit` pass goes through the layout tree one time with an accumulated absolute offset, and makes the output. The renderer knows nothing about ownership, upstream slots or the tree shape. Each SVG element is a top-level sibling, with its stable id as its key.
 
-`Anchor` stays inside the layout. It never shows in the emitted output. So the renderer does not depend on this structural link. The link lets a Family refer to a Person whose box a PersonNode higher in the tree draws.
+An upstream slot stays inside the layout. It never shows in the emitted output. So the renderer does not depend on this structural link. The link lets a Family refer to a Person whose box a PersonNode higher in the tree draws.
 
 ## Considered options
 
@@ -19,7 +21,7 @@ The tree-view module divides its work into two separate phases.
 
 ## Consequences
 
-- `Block`, `PlacedBlock`, `PersonPlacement`, `external`, `RenderGroup` and `renderChartBlocks` are all gone. `LayoutNode` is the abstract base. `Anchor` and `OwnedPersonSlot` are the discriminated slot types in a `FamilyNode`.
+- `Block`, `PlacedBlock`, `PersonPlacement`, `external`, `RenderGroup` and `renderChartBlocks` are all gone. `LayoutNode` is the abstract base. A `FamilyNode` holds `PersonSlot`s. A slot with a `node` owns its PersonNode, and a slot without one points upstream.
 - Builders make `LayoutNode` subtrees and pass them up. Only the emit pass changes layout-local offsets into absolute chart coordinates.
 - The renderer goes through two flat lists. There are no nested SVG groups and no wrappers. A future renderer (Canvas, a debug overlay, an animation engine) can use `EmitOutput` without a change to the layout.
 - Animations and transitions become easy. Each rendered element has a stable identity at the top level of the SVG. A new parent in the layout tree is common across root changes. It never changes the DOM element that a transition library animates.

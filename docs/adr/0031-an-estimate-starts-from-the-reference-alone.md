@@ -14,4 +14,4 @@ The app shipped Page pins, Record ranges and village lists for 160 Volumes in `p
 ## Consequences
 
 - The estimates of a Volume without pins are often several Images wrong. So Vision Match must read page numbers to find its way. The next plan: a page survey of a Volume, and the location of all references of a Volume at one time.
-- `scripts/check-rescans` checks only the pins of the data folder. A stale pin no longer says where the app kept it.
+- A stale pin no longer says where the app kept it. (`scripts/check-rescans` checked only the pins of the data folder. It was removed on 2026-11-18.)
