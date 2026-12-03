@@ -11,7 +11,7 @@ import { factOperations } from '../../facts/operations';
 import { parseGedcom } from '../../gedcom/parser';
 import { importGedcom } from '../../import/gedcom';
 import type { Handler } from '../../operations';
-import { treeOperations } from '../../persons/operations';
+import { treeOperations } from '../../tree-operations';
 import { openProposal } from '../proposal';
 import { openTreeView } from '../tree-view';
 import { operationNamed, writeNamed } from './catalogue';

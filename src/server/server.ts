@@ -27,7 +27,6 @@ import { factOperations } from './facts/operations';
 import { isInside } from './inside';
 import { serveOperations } from './operations';
 import type { Handler, Handlers } from './operations';
-import { treeOperations } from './persons/operations';
 import {
   FOREVER,
   photoOperations,
@@ -36,6 +35,7 @@ import {
   warmThumbnails
 } from './photos';
 import { reminderOperations } from './reminders/operations';
+import { treeOperations } from './tree-operations';
 
 const DATASET_RE = /^\/d\/(?<slug>[a-z0-9][a-z0-9_-]*)(?<rest>\/.*)?$/u;
 
