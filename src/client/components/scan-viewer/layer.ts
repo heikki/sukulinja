@@ -16,7 +16,7 @@ import type { Box, PersonName } from '@/common/types';
 
 import type { Ask } from '../ask';
 import { boxFromStage } from '../box-stage/geometry';
-import { searchable } from '../person-search/choices';
+import { searchable } from '../person-pick/choices';
 import { placesHere } from '../reminders-list/places';
 import { alsoCiting } from './entry-pane/also';
 import { entriesOn } from './entry-pane/citations';
@@ -30,7 +30,7 @@ import { renderVolumeChange } from './volume-change';
 import '../ask';
 import '../box-stage/handles';
 import '../context-menu';
-import '../person-search/pick';
+import '../person-pick';
 
 type Popup =
   | {
@@ -42,7 +42,7 @@ type Popup =
   | { at: Point; show: 'pick'; role: string | null };
 
 // The distance from the right edge of the stage for a pick from the Entry pane:
-// the width of its search (person-search/pick.ts) and a margin.
+// the width of its search (person-pick/index.ts) and a margin.
 const PICK_PX = 16 * 16 + 8;
 
 // The edit layer of the Link of the current source over the scan.

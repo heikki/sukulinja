@@ -23,7 +23,7 @@ import type { PersonChoice } from './choices';
 
 import '../context-menu';
 import '../person-form/relative';
-import './index';
+import '../person-search';
 
 function stop(e: Event) {
   e.stopPropagation();

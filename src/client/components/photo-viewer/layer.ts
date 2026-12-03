@@ -11,14 +11,14 @@ import type { Box, PhotoRow } from '@/common/types';
 
 import type { Ask } from '../ask';
 import { boxFromStage } from '../box-stage/geometry';
-import { familyChoices, searchable } from '../person-search/choices';
+import { familyChoices, searchable } from '../person-pick/choices';
 import { photoItems } from './menu';
 import { boxedOn, newTagBox } from './photo-boxes';
 
 import '../ask';
 import '../box-stage/handles';
 import '../context-menu';
-import '../person-search/pick';
+import '../person-pick';
 
 interface Popup {
   at: Point;
