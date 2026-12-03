@@ -4,12 +4,11 @@
 // the Entry pane uses it. The Scan viewer only shows its result.
 
 import type { InEntry } from '@/client/common/data/dataset-api';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
 import { eventRoles } from '@/shared/entries/events';
 import type { TreeOf } from '@/shared/entries/tree';
 import { otherSpouseOf } from '@/shared/families';
 import type { EntryEvent } from '@/shared/types';
-
-import type { FamilyIndices } from '../people/tree';
 
 export const NO_PEOPLE: FamilyIndices = {
   persons: new Map(),

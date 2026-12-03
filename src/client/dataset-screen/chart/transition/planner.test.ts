@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { Box, DrawnLine, EmitOutput, Point } from '../build/emit';
+import type {
+  Box,
+  DrawnLine,
+  EmitOutput,
+  Point
+} from '@/client/dataset-screen/chart/build/emit';
+
 import { captureFirst, enterAll, planTransition } from './planner';
 import type { RelayoutKind, ToScreen, TransitionPlan } from './planner';
 

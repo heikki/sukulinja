@@ -1,9 +1,9 @@
 import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
+import type { Readable } from '@/client/common/state/store';
 import type { VolumeCitation } from '@/shared/types';
 
-import type { Readable } from '../store';
 import type { LinkOpen } from './source-open';
 
 export type Confirming = 'saving' | { refused: string };

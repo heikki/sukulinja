@@ -14,8 +14,14 @@
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-import type { Box, DrawnLine, EmitOutput, Point } from '../build/emit';
-import { card } from '../renderer';
+import type {
+  Box,
+  DrawnLine,
+  EmitOutput,
+  Point
+} from '@/client/dataset-screen/chart/build/emit';
+import { card } from '@/client/dataset-screen/chart/renderer';
+
 import { applyMove } from './apply';
 import type { ApplyResult } from './apply';
 import { captureFirst, enterAll, planTransition } from './planner';

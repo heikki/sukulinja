@@ -5,6 +5,7 @@ import { expect, test } from 'bun:test';
 
 import { ApiError } from '@/client/common/data/dataset-api';
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
 import type {
   CitationLinks,
   CitationRow,
@@ -12,8 +13,6 @@ import type {
   PersonDetails,
   VolumeCitation
 } from '@/shared/types';
-
-import { openAppState } from '..';
 
 const BOX = { left: 0, top: 0.5, width: 1, height: 0.05 };
 

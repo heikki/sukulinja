@@ -1,10 +1,10 @@
 import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
+import type { Readable } from '@/client/common/state/store';
 import type { FactFields, NewFact } from '@/shared/types';
 
-import { Latest } from '../store';
-import type { Readable } from '../store';
 import type { Selected } from './selected';
 
 // Adds, changes and deletes the Facts of the Selected person. Each action

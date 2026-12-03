@@ -1,4 +1,5 @@
-import type { Selected } from '../people/selected';
+import type { Selected } from '@/client/common/state/people/selected';
+
 import { viewerOpening } from './source-open';
 import type { LinkOpen } from './source-open';
 

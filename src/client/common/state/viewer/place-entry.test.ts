@@ -11,6 +11,8 @@ import { servedDataset } from '@test/served-dataset';
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { askedTally } from '@/client/common/data/dataset-api/contract-coverage';
+import { NO_TYPED, openAppState } from '@/client/common/state';
+import { recordTyped } from '@/client/common/state/entry/lines';
 import {
   baptismCitation,
   juvaAstia,
@@ -19,9 +21,6 @@ import {
 import { NO_FIELDS } from '@/shared/entries/events';
 import { plainRecord } from '@/shared/record-text';
 import type { InEntry } from '@/shared/types';
-
-import { NO_TYPED, openAppState } from '..';
-import { recordTyped } from '../entry/lines';
 
 // The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';

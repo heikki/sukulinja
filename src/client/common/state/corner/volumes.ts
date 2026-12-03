@@ -3,6 +3,7 @@ import { signal } from '@lit-labs/signals';
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { AppApi } from '@/client/common/data/dataset-api/app';
+import type { Readable } from '@/client/common/state/store';
 import type { ClaudeModel } from '@/shared/assistant-choices';
 import type {
   DownloadStatus,
@@ -11,7 +12,6 @@ import type {
   VolumesView
 } from '@/shared/types';
 
-import type { Readable } from '../store';
 import type { PageWork } from './page-work';
 
 // The interval of new requests for the Volumes while one downloads. The first

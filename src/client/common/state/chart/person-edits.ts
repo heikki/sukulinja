@@ -1,9 +1,9 @@
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import type { People, Tree } from '@/client/common/state/people/tree';
 import type { MoveTarget } from '@/shared/tree-cut';
 import type { NewRelative, PersonName } from '@/shared/types';
 
 import type { Chart } from '.';
-import type { People, Tree } from '../people/tree';
 
 export interface PersonEdits {
   // After the add, the chart has the relative. The result is their id, so the

@@ -3,11 +3,11 @@ import { afterEach, expect, test } from 'bun:test';
 import { servedDataset } from '@test/served-dataset';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
+import { openSelected } from '@/client/common/state/people/selected';
+import { openViewer } from '@/client/common/state/viewer';
 import { juvaAstia, VOLUMES } from '@/server/citations/testing';
 
-import { openAppState } from '..';
-import { openSelected } from '../people/selected';
-import { openViewer } from '../viewer';
 import { surePages } from './volume-pages';
 
 test("tells the pages the Volume's Page pins put on the Image shown", async () => {

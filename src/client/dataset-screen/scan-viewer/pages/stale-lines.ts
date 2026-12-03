@@ -1,6 +1,5 @@
+import { rowName } from '@/client/dataset-screen/scan-viewer/entry-pane/citations';
 import type { PersonRow, StalePin, VolumeCitation } from '@/shared/types';
-
-import { rowName } from '../entry-pane/citations';
 
 function byImage(a: StalePin, b: StalePin) {
   return a.image - b.image;

@@ -2,10 +2,9 @@ import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
+import type { Readable } from '@/client/common/state/store';
 import type { PhotoRow } from '@/shared/types';
-
-import { Latest } from '../store';
-import type { Readable } from '../store';
 
 interface Adding {
   done: number;

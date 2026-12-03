@@ -2,6 +2,7 @@ import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import type { Readable } from '@/client/common/state/store';
 import { DEFAULT_CHOICE } from '@/shared/assistant-choices';
 import type { AssistantChoice } from '@/shared/assistant-choices';
 import type {
@@ -10,8 +11,6 @@ import type {
   ShowOn,
   Spend
 } from '@/shared/types';
-
-import type { Readable } from '../store';
 
 export interface Exchange {
   question: string;

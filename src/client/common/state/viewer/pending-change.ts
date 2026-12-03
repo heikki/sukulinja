@@ -6,26 +6,26 @@ import type {
   InEntry
 } from '@/client/common/data/dataset-api';
 import type {
+  EntryEdit,
+  EntryForm,
+  PendingChange,
+  PendingCite
+} from '@/client/common/state/entry/form';
+import { NO_TYPED } from '@/client/common/state/entry/lines';
+import type { TypedFields } from '@/client/common/state/entry/lines';
+import { pendingEntry } from '@/client/common/state/entry/pending';
+import { newStart, placeStart } from '@/client/common/state/entry/start';
+import type { StartAt } from '@/client/common/state/entry/start';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
+import type { Readable } from '@/client/common/state/store';
+import type {
   Box,
   CitationRow,
   EntryEvent,
   VolumeCitation
 } from '@/shared/types';
 
-import type {
-  EntryEdit,
-  EntryForm,
-  PendingChange,
-  PendingCite
-} from '../entry/form';
-import { NO_TYPED } from '../entry/lines';
-import type { TypedFields } from '../entry/lines';
-import { pendingEntry } from '../entry/pending';
-import { newStart, placeStart } from '../entry/start';
-import type { StartAt } from '../entry/start';
-import type { Selected } from '../people/selected';
-import type { FamilyIndices } from '../people/tree';
-import type { Readable } from '../store';
 import { placedIn } from './places';
 import type { ImageOpen, LinkOpen } from './source-open';
 

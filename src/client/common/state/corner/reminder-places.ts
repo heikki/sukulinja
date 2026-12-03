@@ -1,10 +1,10 @@
 import { volumeTitle } from '@/client/common/data/link-labels';
 import { formatName } from '@/client/common/data/person-labels';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { Tree } from '@/client/common/state/people/tree';
+import type { Viewer } from '@/client/common/state/viewer';
 import type { Reminder } from '@/shared/types';
 
-import type { Selected } from '../people/selected';
-import type { Tree } from '../people/tree';
-import type { Viewer } from '../viewer';
 import type { ReminderPlaces } from './reminders';
 
 interface Persons {

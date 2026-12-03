@@ -23,7 +23,7 @@ import type {
   EmitOutput,
   LineKind,
   Point
-} from '../build/emit';
+} from '@/client/dataset-screen/chart/build/emit';
 
 // Root is a change of Root (a re-root, with a match by personId or baseKey).
 // Generation is a change of levels (the same Root, with a match by unique key).

@@ -7,13 +7,13 @@ import type {
   DatasetApi,
   EntryPlacing
 } from '@/client/common/data/dataset-api';
+import type { Readable } from '@/client/common/state/store';
 import type {
   CitationLinks,
   LinkResolution,
   PersonDetails
 } from '@/shared/types';
 
-import type { Readable } from '../store';
 import { groupSources } from './sources';
 import type { SourceGroup } from './sources';
 

@@ -1,11 +1,10 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
+import type { Readable } from '@/client/common/state/store';
 import { isLocked, pageCounts } from '@/shared/page-numbering';
 import type { ImagePages, PageNumbering, VolumePages } from '@/shared/types';
-
-import { Latest } from '../store';
-import type { Readable } from '../store';
 
 // The pages that the Page pins of the shown Volume put on its Images
 // (ADR-0032), so the Scan viewer can show the pages of the shown Image. It also

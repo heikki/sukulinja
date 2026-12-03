@@ -5,12 +5,12 @@ import type {
   DatasetApi,
   EntryPlacing
 } from '@/client/common/data/dataset-api';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
+import type { Readable } from '@/client/common/state/store';
 import { TREE_CHANGED } from '@/shared/entries/lock';
 import type { Box, VolumeCitation } from '@/shared/types';
 
-import type { Selected } from '../people/selected';
-import type { FamilyIndices } from '../people/tree';
-import type { Readable } from '../store';
 import { entryForm, isAnew, missingOf } from './form';
 import type { PendingChange, PendingCite } from './form';
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './lines';

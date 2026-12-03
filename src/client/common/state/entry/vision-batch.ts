@@ -2,6 +2,7 @@ import { computed, signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import type { Readable } from '@/client/common/state/store';
 import type { ClaudeModel } from '@/shared/assistant-choices';
 import { estimatesByImage, estimatesOn } from '@/shared/estimates';
 import type {
@@ -11,8 +12,6 @@ import type {
   VolumeCitation,
   VolumeLocating
 } from '@/shared/types';
-
-import type { Readable } from '../store';
 
 interface ImageAt {
   volumeId: string;

@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { MemoryOptions } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
 import type {
   CitationLinks,
   CitationRow,
@@ -10,7 +11,6 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { openAppState } from '..';
 import { clampImage } from './places';
 
 const ARCHIVE = { url: '', archive: 'Juvan seurakunnan arkisto' };

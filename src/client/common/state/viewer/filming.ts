@@ -1,10 +1,9 @@
 import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
+import type { Readable } from '@/client/common/state/store';
 import type { Rescan } from '@/shared/types';
-
-import { Latest } from '../store';
-import type { Readable } from '../store';
 
 // The state asks one time for each Volume while it shows. `rescan` is the
 // question to the user. `oldFilming` is true when the Volume has a known new

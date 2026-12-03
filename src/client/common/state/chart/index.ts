@@ -7,14 +7,16 @@
 import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { Tree } from '@/client/common/state/people/tree';
+import type {
+  PhotosFrom,
+  PhotoViewer
+} from '@/client/common/state/photos/viewer';
+import type { Readable } from '@/client/common/state/store';
+import type { Viewer } from '@/client/common/state/viewer';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { PhotoRow, VolumeCitation } from '@/shared/types';
-
-import type { Selected } from '../people/selected';
-import type { Tree } from '../people/tree';
-import type { PhotosFrom, PhotoViewer } from '../photos/viewer';
-import type { Readable } from '../store';
-import type { Viewer } from '../viewer';
 
 // `panned` is true when the URL also gives the pan of the chart.
 export interface UrlView {

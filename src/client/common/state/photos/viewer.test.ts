@@ -3,10 +3,10 @@ import { expect, test } from 'bun:test';
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openSelected } from '@/client/common/state/people/selected';
 import type { PersonDetails, PhotoRow } from '@/shared/types';
 
 import { openPhotos } from '.';
-import { openSelected } from '../people/selected';
 import { openPhotoViewer } from './viewer';
 
 const BOX = { left: 1, top: 2, width: 3, height: 4 };

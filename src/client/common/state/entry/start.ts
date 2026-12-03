@@ -4,6 +4,7 @@
 // of its record.
 
 import type { InEntry } from '@/client/common/data/dataset-api';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
 import { firstGuess } from '@/shared/entries/events';
 import { citingHere } from '@/shared/entries/naming';
 import { plainRecord } from '@/shared/record-text';
@@ -14,7 +15,6 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import type { FamilyIndices } from '../people/tree';
 import { NO_TYPED, recordTyped } from './lines';
 import type { TypedFields } from './lines';
 import { placingPeople, startingPeople } from './people';

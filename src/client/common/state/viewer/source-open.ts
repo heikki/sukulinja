@@ -1,9 +1,8 @@
 import { computed, signal } from '@lit-labs/signals';
 
+import type { Source, SourceGroup } from '@/client/common/state/people/sources';
+import type { Readable } from '@/client/common/state/store';
 import type { CitationRow, Link, UnlinkedResolution } from '@/shared/types';
-
-import type { Source, SourceGroup } from '../people/sources';
-import type { Readable } from '../store';
 
 // With no Link, the viewer opens for a search through the Volumes of its
 // parish. `unlinked` gives the reason for no Link.

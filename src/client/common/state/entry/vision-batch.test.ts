@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
 import type {
   CitationRow,
   Link,
@@ -9,7 +10,6 @@ import type {
   VisionTry
 } from '@/shared/types';
 
-import { openAppState } from '..';
 import { missedOf } from './vision-batch';
 
 const ESTIMATE: Link = {

@@ -93,3 +93,22 @@ function longImports() {
 test('a file imports the files under its folder by a relative path', () => {
   expect(longImports()).toEqual([]);
 });
+
+// A relative path goes only down the tree. A file in another folder, also a
+// parent folder, takes the "@/" path.
+function upImports() {
+  const up: string[] = [];
+  for (const from of sourceFiles(CLIENT)) {
+    for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
+      const spec = m.groups?.spec ?? '';
+      if (spec === '..' || spec.startsWith('../')) {
+        up.push(`${relative(SRC, from)} -> ${spec}`);
+      }
+    }
+  }
+  return up.toSorted();
+}
+
+test('a client file imports up the tree only by an "@/" path', () => {
+  expect(upImports()).toEqual([]);
+});

@@ -9,6 +9,7 @@ import { servedDataset } from '@test/served-dataset';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { askedTally } from '@/client/common/data/dataset-api/contract-coverage';
+import { openAppState } from '@/client/common/state';
 import {
   baptismCitation,
   juvaAstia,
@@ -16,8 +17,6 @@ import {
 } from '@/server/citations/testing';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { VolumeCitation } from '@/shared/types';
-
-import { openAppState } from '..';
 
 // The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';

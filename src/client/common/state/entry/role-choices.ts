@@ -2,10 +2,10 @@
 // asks this before it opens its person pick.
 
 import type { InEntry } from '@/client/common/data/dataset-api';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
 import { eventRoles } from '@/shared/entries/events';
 import type { EntryEvent, Sex } from '@/shared/types';
 
-import type { FamilyIndices } from '../people/tree';
 import { parentsOf } from './people';
 
 // A new person for the Role, made with the Entry (ADR-0033): their relation in

@@ -2,11 +2,11 @@ import { signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { Readable } from '@/client/common/state/store';
 import type { Box, PhotoRow } from '@/shared/types';
 
 import type { Photos } from '.';
-import type { Selected } from '../people/selected';
-import type { Readable } from '../store';
 
 // `moving` is true for an edit of their Tag, not a new Tag.
 export interface PendingTag {

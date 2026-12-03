@@ -13,8 +13,8 @@ import type { VisionTry } from '@/shared/types';
 type Done = Exclude<VisionBatch, { searching: unknown }>;
 
 import { controlStyles } from '@/client/common/components/box-stage/styles';
+import { rowName } from '@/client/dataset-screen/scan-viewer/entry-pane/citations';
 
-import { rowName } from '../entry-pane/citations';
 import {
   batchFoundWords,
   costWords,

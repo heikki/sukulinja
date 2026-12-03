@@ -1,10 +1,9 @@
 import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
+import type { Readable } from '@/client/common/state/store';
 import type { Change } from '@/shared/types';
-
-import { Latest } from '../store';
-import type { Readable } from '../store';
 
 // The Changes of the dataset. The app writes them with each action, so the
 // state asks for them again each time a view shows them.

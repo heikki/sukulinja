@@ -5,9 +5,8 @@
 import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
 import type { CitationRow, Link, PersonDetails } from '@/shared/types';
-
-import { openAppState } from '..';
 
 function churchBook(id: number): CitationRow {
   return {

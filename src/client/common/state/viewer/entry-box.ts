@@ -1,10 +1,10 @@
 import { computed } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
+import type { Selected } from '@/client/common/state/people/selected';
+import type { Readable } from '@/client/common/state/store';
 import type { CitationRow, VolumeCitation } from '@/shared/types';
 
-import type { Selected } from '../people/selected';
-import type { Readable } from '../store';
 import type { LinkOpen } from './source-open';
 
 // The kind of the own Box of the source. The kind sets the menu items and the

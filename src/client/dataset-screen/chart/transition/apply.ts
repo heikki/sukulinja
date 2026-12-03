@@ -3,9 +3,10 @@
 // the duration and easing of the Move. This layer is thin, so the Planner stays
 // pure. It only queries elements and starts animations.
 
-import type { LineKind, Point } from '../build/emit';
-import { edgePath } from '../connectors';
-import { card } from '../renderer';
+import type { LineKind, Point } from '@/client/dataset-screen/chart/build/emit';
+import { edgePath } from '@/client/dataset-screen/chart/connectors';
+import { card } from '@/client/dataset-screen/chart/renderer';
+
 import type { MovePlan } from './planner';
 import type { PhaseTiming } from './schedule';
 

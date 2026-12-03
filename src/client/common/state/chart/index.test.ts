@@ -5,10 +5,9 @@ import { expect, test } from 'bun:test';
 
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { MemoryOptions } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
+import type { ChartView, UrlView } from '@/client/common/state';
 import type { PersonDetails, PersonRow } from '@/shared/types';
-
-import { openAppState } from '..';
-import type { ChartView, UrlView } from '..';
 
 function row(id: number): PersonRow {
   return {

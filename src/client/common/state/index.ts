@@ -50,16 +50,9 @@ export type { PendingTag, PhotosFrom, PhotoViewer } from './photos/viewer';
 export type { Photos } from './photos';
 export type { PersonEdits } from './chart/person-edits';
 export type { Reminders } from './corner/reminders';
-export type {
-  ImageOpen,
-  LeaveAnswer,
-  LinkOpen,
-  Locks,
-  PendingChange,
-  PendingCite,
-  RoleChoice,
-  Viewer
-} from './viewer';
+export type { ImageOpen, LeaveAnswer, LinkOpen, Viewer } from './viewer';
+export type { Locks, PendingChange, PendingCite } from './entry/form';
+export type { RoleChoice } from './entry/role-choices';
 
 // The app gives them on every page, also on the chooser. The install-wide
 // screens (Settings) use them, not the state of a dataset.

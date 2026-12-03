@@ -2,14 +2,13 @@ import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { AppApi } from '@/client/common/data/dataset-api/app';
+import type { Readable } from '@/client/common/state/store';
 import type {
   BookSuggestion,
   ChurchBookArchive,
   ChurchBookVolume,
   VolumeChoice
 } from '@/shared/types';
-
-import type { Readable } from '../store';
 
 // The state of the Volume picker. The element makes a new state each time it
 // opens.

@@ -8,6 +8,8 @@ import { computed } from '@lit-labs/signals';
 import type { Signal } from '@lit-labs/signals';
 
 import type { InEntry } from '@/client/common/data/dataset-api';
+import type { FamilyIndices } from '@/client/common/state/people/tree';
+import type { Readable } from '@/client/common/state/store';
 import { eventRoles } from '@/shared/entries/events';
 import { changesLock } from '@/shared/entries/lock';
 import { citingHere, NO_KIND, NO_ONE } from '@/shared/entries/naming';
@@ -21,8 +23,6 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import type { FamilyIndices } from '../people/tree';
-import type { Readable } from '../store';
 import { shownLines, unreadFields } from './lines';
 import type { EntryLine, entryLines, TypedFields } from './lines';
 import { withChild, withEvent } from './people';

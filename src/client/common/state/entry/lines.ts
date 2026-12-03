@@ -6,6 +6,7 @@
 import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi, InEntry } from '@/client/common/data/dataset-api';
+import { Latest } from '@/client/common/state/store';
 import {
   gedcomDate,
   isoDate,
@@ -18,8 +19,6 @@ import { tickedFirst, tickedLine } from '@/shared/entries/offers';
 import type { Offer, Ticked } from '@/shared/entries/offers';
 import type { EntryLines } from '@/shared/operations';
 import type { Box, EntryEvent, EntryFields, RecordView } from '@/shared/types';
-
-import { Latest } from '../store';
 
 // Dates are in the form of the app ("3.3.1761"), and '' means none.
 export type TypedFields = Record<keyof EntryFields, string>;

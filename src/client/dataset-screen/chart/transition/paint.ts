@@ -1,9 +1,9 @@
 import { nothing, svg } from 'lit';
 
 import { avatarHref } from '@/client/common/ui/avatars/cache';
+import { renderBox, renderEdge } from '@/client/dataset-screen/chart/renderer';
 import type { PersonRow } from '@/shared/types';
 
-import { renderBox, renderEdge } from '../renderer';
 import type { TransitionController } from './controller';
 import type { Schedule } from './schedule';
 

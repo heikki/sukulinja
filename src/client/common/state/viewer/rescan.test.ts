@@ -7,14 +7,13 @@ import type {
   MemoryDataset,
   MemoryDatasetApi
 } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
 import type {
   CitationRow,
   Link,
   PersonDetails,
   StalePin
 } from '@/shared/types';
-
-import { openAppState } from '..';
 
 const ARCHIVE = { url: '', archive: 'Juvan seurakunnan arkisto' };
 
