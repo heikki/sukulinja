@@ -10,9 +10,10 @@ import { join } from 'node:path';
 
 import { importGedcomFixture } from '@test/gedcom-fixture';
 
-import { gatherEntries, openSupport } from '../citations';
-import { openAppCitations } from '../citations/testing';
-import { DatasetRegistry } from '../datasets/registry';
+import { gatherEntries, openSupport } from '@/server/citations';
+import { openAppCitations } from '@/server/citations/testing';
+import { DatasetRegistry } from '@/server/datasets/registry';
+
 import { packDataset } from './dataset';
 
 let tmp = '';

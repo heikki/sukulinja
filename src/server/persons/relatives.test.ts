@@ -2,13 +2,13 @@ import { beforeEach, expect, test } from 'bun:test';
 
 import { treeSnapshot } from '@test/tree-snapshot';
 
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
+import { exportGedcom } from '@/server/export/gedcom';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 import type { Relation, Sex } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
-import { exportGedcom } from '../export/gedcom';
-import { importGedcom } from '../import/gedcom';
 import { createRelatives } from './relatives';
 
 // Made-up people: Matti (1) and Liisa (2) are married and have their son Juho

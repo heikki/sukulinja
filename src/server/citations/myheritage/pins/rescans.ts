@@ -10,9 +10,8 @@ import type {
   Pins,
   StorageImages
 } from '@/server/books';
+import { recordIdKey, recordKey } from '@/server/citations/myheritage/record';
 import type { Rescan, StalePin } from '@/shared/types';
-
-import { recordIdKey, recordKey } from '../record';
 
 export type KeptPins = LocalPins[];
 

@@ -4,11 +4,13 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { NewChange } from '@/server/changes/changes';
 import {
   deleteHeld,
   deletePlaceHeld,
   touchRecord
 } from '@/server/common/database/records';
+import { BIRTH_TAGS, createChildOrder } from '@/server/persons/child-order';
 import {
   ADDABLE_FACTS,
   factKindLabel,
@@ -17,8 +19,6 @@ import {
 } from '@/shared/facts';
 import type { FactFields, NewFact } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
-import { BIRTH_TAGS, createChildOrder } from '../persons/child-order';
 import { readFields } from './fields';
 import type { Said } from './fields';
 

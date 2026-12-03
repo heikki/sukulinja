@@ -11,6 +11,9 @@
 import type { Database } from 'bun:sqlite';
 
 import type { Images } from '@/server/books';
+import { lastChange } from '@/server/changes/changes';
+import type { NewChange } from '@/server/changes/changes';
+import type { createSupport } from '@/server/citations/support';
 import { plainText } from '@/server/common/text';
 import { NO_FIELDS } from '@/shared/entries/events';
 import { changesLock, LOCKED, TREE_CHANGED } from '@/shared/entries/lock';
@@ -39,9 +42,6 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { lastChange } from '../../changes/changes';
-import type { NewChange } from '../../changes/changes';
-import type { createSupport } from '../support';
 import { placedEdit, renames, sameAt } from './edit-diff';
 import { entryWriter } from './edit-write';
 import { fieldsRefusal, keptFields } from './fields';

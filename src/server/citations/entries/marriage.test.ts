@@ -7,11 +7,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { at, entriesDataset, made } from '@/server/citations/test-entries';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { Ticked } from '@/shared/entries/offers';
 import type { InEntry, Newcomer } from '@/shared/types';
-
-import { at, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

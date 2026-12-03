@@ -1,4 +1,5 @@
-import type { AssistantChoice } from '../assistant-choices';
+import type { AssistantChoice } from '@/shared/assistant-choices';
+
 import type { On } from './reminders';
 
 // The source of the Anthropic credentials of the assistant. 'saved' is a key in

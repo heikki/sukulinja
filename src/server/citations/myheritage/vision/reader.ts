@@ -11,8 +11,10 @@ import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import type { ImageRef } from '@/server/books';
-
-import type { EntryName, Household } from '../record';
+import type {
+  EntryName,
+  Household
+} from '@/server/citations/myheritage/record';
 
 // The location of an entry on an Image, in fractions of its width and height. A
 // reading gives this, whatever the size of the Image that the model read. A

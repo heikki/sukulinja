@@ -3,10 +3,10 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openChanges } from '@/server/changes/changes';
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 
-import { openChanges } from '../changes/changes';
-import type { NewChange } from '../changes/changes';
 import { openPhotoFiles } from './files';
 import { createPhotos } from './photos';
 

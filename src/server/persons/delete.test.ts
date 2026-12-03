@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from 'bun:test';
 
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import type { NewChange } from '../changes/changes';
-import { importGedcom } from '../import/gedcom';
 import { createDeletion } from './delete';
 
 // Made-up people in a chain. Matti (1) and Liisa (2) have Juho (3). Juho

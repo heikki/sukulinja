@@ -11,6 +11,7 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { Relatives } from '@/server/persons/relatives';
 import type {
   EntryEvent,
   InEntry,
@@ -18,8 +19,6 @@ import type {
   Relation,
   Sex
 } from '@/shared/types';
-
-import type { Relatives } from '../../persons/relatives';
 
 // The code throws it inside the transaction, which undoes the transaction. The
 // save gives it back as its refusal.

@@ -7,9 +7,9 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { NewChange } from '@/server/changes/changes';
 import type { Box, PhotoRow } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
 import type { Photos } from './photos';
 
 // A failed Tag: 404 for missing data, else 400.

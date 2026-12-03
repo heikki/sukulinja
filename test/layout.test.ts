@@ -11,6 +11,8 @@ import { dirname, join, normalize, relative } from 'node:path';
 // This test checks the tree. A file in a part imports only from its own part,
 // from the parts under it and from client/common. The files in the root of
 // client can import all parts. A file in client/common imports no part.
+//
+// The rules on import paths apply to all of src, also to the server.
 
 const SRC = join(import.meta.dir, '..', 'src');
 const CLIENT = join(SRC, 'client');
@@ -98,7 +100,7 @@ test('a file imports the files under its folder by a relative path', () => {
 // parent folder, takes the "@/" path.
 function upImports() {
   const up: string[] = [];
-  for (const from of sourceFiles(CLIENT)) {
+  for (const from of sourceFiles(SRC)) {
     for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
       const spec = m.groups?.spec ?? '';
       if (spec === '..' || spec.startsWith('../')) {
@@ -109,6 +111,6 @@ function upImports() {
   return up.toSorted();
 }
 
-test('a client file imports up the tree only by an "@/" path', () => {
+test('a file imports up the tree only by an "@/" path', () => {
   expect(upImports()).toEqual([]);
 });

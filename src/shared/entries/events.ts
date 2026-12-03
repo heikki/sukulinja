@@ -4,7 +4,7 @@
 // and its label does not tell this. Thus the first guess comes from the
 // previous Entry in the Volume, and only after that from the Book.
 
-import { bookKind } from '../books';
+import { bookKind } from '@/shared/books';
 import type {
   BookKind,
   Box,
@@ -12,7 +12,7 @@ import type {
   EntryFields,
   EntryRole,
   VolumeCitation
-} from '../types';
+} from '@/shared/types';
 
 export const NO_FIELDS: EntryFields = {
   date: null,

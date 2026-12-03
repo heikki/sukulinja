@@ -5,12 +5,12 @@ import { join } from 'node:path';
 
 import { memoryParishes, openImages } from '@/server/books';
 import { fileId, juvaAstia, VOLUMES } from '@/server/books/testing';
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { Ticked } from '@/shared/entries/offers';
 import type { EntryFields, VolumeCitation } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
 import { createCitations } from './citations';
 import { referencesFor } from './myheritage/test-pins';
 

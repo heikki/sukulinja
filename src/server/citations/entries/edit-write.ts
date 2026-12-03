@@ -3,10 +3,10 @@
 // edit first, and runs the write inside the transaction of the save.
 
 import { viewerUrl } from '@/server/books';
+import type { NewChange } from '@/server/changes/changes';
 import type { EntryAt } from '@/shared/operations';
 import type { EntryEvent, EntryFields, InEntry } from '@/shared/types';
 
-import type { NewChange } from '../../changes/changes';
 import { diffed } from './edit-diff';
 import type { EntryCitation, openEntries, StoredEntry } from './storage';
 

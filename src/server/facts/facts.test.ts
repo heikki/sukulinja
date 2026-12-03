@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from 'bun:test';
 
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import type { NewChange } from '../changes/changes';
-import { importGedcom } from '../import/gedcom';
 import { createFacts } from './facts';
 
 // Made-up people: Matti (1) is married to Liisa (2). Juho (3) is not in their

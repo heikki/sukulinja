@@ -1,7 +1,7 @@
+import type { TreeView } from '@/server/assistant/tree-view';
+import { copyRefused } from '@/server/datasets/copy';
 import { slugFromFilename } from '@/shared/slug';
 
-import { copyRefused } from '../../datasets/copy';
-import type { TreeView } from '../tree-view';
 import { writeOperation } from './operation';
 
 interface Copy {

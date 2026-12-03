@@ -16,12 +16,11 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { NewChange } from '@/server/changes/changes';
 import { isEntryEvent } from '@/shared/entries/events';
 import { entryOwner } from '@/shared/entries/owner';
 import { factWords } from '@/shared/facts';
 import type { InEntry } from '@/shared/types';
-
-import type { NewChange } from '../changes/changes';
 
 interface SupportedFact {
   id: number;

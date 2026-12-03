@@ -1,4 +1,5 @@
-import indexHtml from '../client/index.html';
+import indexHtml from '@/client/index.html';
+
 import { lastViewRoute } from './app/last-view';
 import type { DatasetRegistry } from './datasets/registry';
 import { createApi, createStaticFetch } from './server';

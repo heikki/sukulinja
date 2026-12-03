@@ -2,12 +2,12 @@ import { beforeEach, expect, test } from 'bun:test';
 
 import { treeSnapshot } from '@test/tree-snapshot';
 
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
+import { exportGedcom } from '@/server/export/gedcom';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import type { NewChange } from '../changes/changes';
-import { exportGedcom } from '../export/gedcom';
-import { importGedcom } from '../import/gedcom';
 import { createPersons } from './persons';
 
 // Made-up people: Matti (1) has a name with its pieces and a suffix. Liisa (2)

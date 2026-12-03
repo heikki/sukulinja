@@ -13,8 +13,8 @@ import {
   VOLUMES
 } from '@/server/books/testing';
 import type { MemoryVolume } from '@/server/books/testing';
+import type { CitationLink } from '@/server/citations/annotations';
 
-import type { CitationLink } from '../annotations';
 import { openRecordLinks } from './pins/record-links';
 import { churchBookRefOf, parseChurchBookRef, recordKey } from './record';
 import { BOX, citing, convertAt, scansOf } from './test-pins';

@@ -2,7 +2,8 @@
 // centres on that person. Or it opens a source of a person in the Scan viewer.
 // Neither changes data, so neither waits for the user.
 
-import type { TreeView } from '../tree-view';
+import type { TreeView } from '@/server/assistant/tree-view';
+
 import { showOperation } from './operation';
 
 // The result is null when they can.

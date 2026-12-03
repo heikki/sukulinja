@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import { strToU8, zipSync } from 'fflate';
 
-import { DatasetRegistry } from '../datasets/registry';
+import { DatasetRegistry } from '@/server/datasets/registry';
 
 let root = '';
 

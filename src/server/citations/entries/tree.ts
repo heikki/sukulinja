@@ -8,15 +8,14 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { createSupport } from '@/server/citations/support';
+import type { Facts } from '@/server/facts/facts';
 import { gedcomDate } from '@/shared/dates';
 import { TREE_CHANGED } from '@/shared/entries/lock';
 import { entryOffers, entryPlace, isLine } from '@/shared/entries/offers';
 import type { Offer, OwnFact, Ticked } from '@/shared/entries/offers';
 import { entryOwner } from '@/shared/entries/owner';
 import type { EntryEvent, EntryFields, InEntry, Years } from '@/shared/types';
-
-import type { Facts } from '../../facts/facts';
-import type { createSupport } from '../support';
 
 // The owner of the Facts of an Entry. This is a person, or the family where the
 // person is a spouse (`familyId`). `familyId` is null for a couple that is not

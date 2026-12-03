@@ -1,9 +1,9 @@
 import type { Database } from 'bun:sqlite';
 
+import type { NewChange } from '@/server/changes/changes';
 import { plainText } from '@/server/common/text';
 import type { CitationRow } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
 import type { EntryEdit } from './entries';
 
 interface RetextDeps {

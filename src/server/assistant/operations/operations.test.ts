@@ -2,15 +2,15 @@ import { beforeEach, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { LEFT_OUT, openTreeView } from '@/server/assistant/tree-view';
+import type { OnScreen } from '@/server/assistant/tree-view';
 import { memoryAstia } from '@/server/books/testing';
+import { openCitations } from '@/server/citations';
 import { openDb } from '@/server/common/database/db';
+import { openServices } from '@/server/datasets/services';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import { openCitations } from '../../citations';
-import { openServices } from '../../datasets/services';
-import { importGedcom } from '../../import/gedcom';
-import { LEFT_OUT, openTreeView } from '../tree-view';
-import type { OnScreen } from '../tree-view';
 import {
   MAX_STRICT,
   operationNamed,

@@ -1,6 +1,6 @@
+import type { TreeView } from '@/server/assistant/tree-view';
 import type { ChangeOn } from '@/shared/types';
 
-import type { TreeView } from '../tree-view';
 import { readOperation, writeOperation } from './operation';
 
 // The person of the target, unless the person is left out.

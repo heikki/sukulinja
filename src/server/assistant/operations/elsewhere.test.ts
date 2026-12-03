@@ -3,18 +3,18 @@ import { beforeEach, expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { openProposal } from '@/server/assistant/proposal';
+import { openTreeView } from '@/server/assistant/tree-view';
 import { memoryAstia } from '@/server/books/testing';
+import { openCitations } from '@/server/citations';
 import { openDb } from '@/server/common/database/db';
 import type { Handler } from '@/server/common/operations';
+import { openServices } from '@/server/datasets/services';
 import { treeOperations } from '@/server/datasets/tree-operations';
+import { factOperations } from '@/server/facts/operations';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import { openCitations } from '../../citations';
-import { openServices } from '../../datasets/services';
-import { factOperations } from '../../facts/operations';
-import { importGedcom } from '../../import/gedcom';
-import { openProposal } from '../proposal';
-import { openTreeView } from '../tree-view';
 import { operationNamed, writeNamed } from './catalogue';
 
 const SCANS = openCitations(join(tmpdir(), 'assistant-elsewhere'), {

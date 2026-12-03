@@ -1,9 +1,9 @@
+import { LEFT_OUT, nameOf } from '@/server/assistant/tree-view';
+import type { TreeView } from '@/server/assistant/tree-view';
 import { gedcomDate } from '@/shared/dates';
 import { factKindLabel, factWords } from '@/shared/facts';
 import type { CitationRow, FactFields, FactRow } from '@/shared/types';
 
-import { LEFT_OUT, nameOf } from '../tree-view';
-import type { TreeView } from '../tree-view';
 import { readOperation, writeOperation } from './operation';
 
 // The maximum number of people in a search result.

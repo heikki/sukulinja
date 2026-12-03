@@ -25,11 +25,11 @@ import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
+import { BAPTISM_COLLECTION, collectionOf } from '@/server/citations';
 import { mimeOf } from '@/server/gedcom/media-refs';
 import { findChild, findChildren } from '@/server/gedcom/parser';
 import type { GedNode } from '@/server/gedcom/parser';
 
-import { BAPTISM_COLLECTION, collectionOf } from '../citations';
 import { runPool } from './pool';
 
 const REFERER = 'https://www.myheritage.com/';

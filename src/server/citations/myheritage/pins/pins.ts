@@ -22,18 +22,18 @@ import type {
   VolumeFacts,
   VolumePins
 } from '@/server/books';
-import { byStamp } from '@/server/common/by-stamp';
-import type { Box } from '@/shared/types';
-
-import type { CitationLink } from '../../annotations';
+import type { CitationLink } from '@/server/citations/annotations';
+import { recordKey } from '@/server/citations/myheritage/record';
+import type { ChurchBookRef } from '@/server/citations/myheritage/record';
 import type {
   BoxAt,
   ConversionDone,
   ConversionTarget,
   DiscardDone
-} from '../../references';
-import { recordKey } from '../record';
-import type { ChurchBookRef } from '../record';
+} from '@/server/citations/references';
+import { byStamp } from '@/server/common/by-stamp';
+import type { Box } from '@/shared/types';
+
 import { contains, extendedRange } from './ranges';
 import type { RecordLinks } from './record-links';
 

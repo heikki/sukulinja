@@ -6,10 +6,10 @@
 
 import type { Database } from 'bun:sqlite';
 
+import type { NewChange } from '@/server/changes/changes';
 import { touchRecord } from '@/server/common/database/records';
 import type { NewRelative, Relation, RelativeWho } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
 import { joinAsChild } from './membership';
 import { plainName, refusedName } from './names';
 import { createRecords } from './records';

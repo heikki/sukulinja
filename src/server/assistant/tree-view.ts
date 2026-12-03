@@ -3,9 +3,9 @@
 // person on screen, because the question is about that person. When the user
 // chose in Settings to include the living, no one is left out.
 
+import type { DatasetServices } from '@/server/datasets/services';
 import type { FamilyRow, PersonRow } from '@/shared/types';
 
-import type { DatasetServices } from '../datasets/services';
 import { mayBeLiving } from './living';
 
 export interface PersonRef {

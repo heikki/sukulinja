@@ -10,9 +10,8 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { openSupport } from '@/server/citations';
 import type { GedNode } from '@/server/gedcom/parser';
-
-import { openSupport } from '../citations';
 
 // The copy also repeats its image and Box (OBJE), but other programs can leave
 // them out. The copy does not repeat its notes and media.

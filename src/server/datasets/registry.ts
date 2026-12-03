@@ -10,12 +10,12 @@ import {
   openDb,
   OutdatedDatasetError
 } from '@/server/common/database/db';
+import { saveExport } from '@/server/export/dataset';
+import { buildImport } from '@/server/import/dataset';
+import type { ImportRequest } from '@/server/import/dataset';
+import { createRecords } from '@/server/persons/records';
 import type { DatasetInfo, PersonName } from '@/shared/types';
 
-import { saveExport } from '../export/dataset';
-import { buildImport } from '../import/dataset';
-import type { ImportRequest } from '../import/dataset';
-import { createRecords } from '../persons/records';
 import { packPeople } from './copy';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/u;

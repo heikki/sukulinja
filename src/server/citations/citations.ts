@@ -13,7 +13,10 @@ import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
 import { citedArchives, viewerUrl } from '@/server/books';
 import type { Images } from '@/server/books';
+import type { NewChange } from '@/server/changes/changes';
 import { keyedByStamp } from '@/server/common/by-stamp';
+import { createFacts } from '@/server/facts/facts';
+import { createRelatives } from '@/server/persons/relatives';
 import type { ConversionTarget, EntryPlacing } from '@/shared/operations';
 import type {
   CitationRow,
@@ -22,9 +25,6 @@ import type {
   VolumeContents
 } from '@/shared/types';
 
-import type { NewChange } from '../changes/changes';
-import { createFacts } from '../facts/facts';
-import { createRelatives } from '../persons/relatives';
 import { annotated, annotationColumnsSql } from './annotations';
 import { openAppCitations } from './app-citations';
 import {

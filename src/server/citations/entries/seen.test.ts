@@ -7,9 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { baptism, entriesDataset, made } from '@/server/citations/test-entries';
 import { NO_FIELDS } from '@/shared/entries/events';
-
-import { baptism, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {

@@ -1,5 +1,12 @@
 import type { Database } from 'bun:sqlite';
 
+import {
+  dropUnownedSupport,
+  gatherEntries,
+  openAnnotations,
+  putBookPages,
+  putEntryFields
+} from '@/server/citations';
 import { bookPageOf, pageOf } from '@/server/gedcom/astia-links';
 import { objectRecords, unlinkedPhotos } from '@/server/gedcom/media-refs';
 import { parseName } from '@/server/gedcom/names';
@@ -17,13 +24,6 @@ import {
   languageTag
 } from '@/server/gedcom/values';
 
-import {
-  dropUnownedSupport,
-  gatherEntries,
-  openAnnotations,
-  putBookPages,
-  putEntryFields
-} from '../citations';
 import { entryNotesReader } from './entry-notes';
 import { factCitations } from './fact-citations';
 import { factImporter } from './facts';

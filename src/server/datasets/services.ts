@@ -4,19 +4,19 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { openChanges } from '@/server/changes/changes';
+import type { NewChange } from '@/server/changes/changes';
+import type { DatasetCitations } from '@/server/citations';
+import { createFacts } from '@/server/facts/facts';
+import { createDeletion } from '@/server/persons/delete';
+import { createMove } from '@/server/persons/move';
+import { createPersons } from '@/server/persons/persons';
+import { createRelatives } from '@/server/persons/relatives';
 import { createTree } from '@/server/persons/tree';
+import { createUnlink } from '@/server/persons/unlink';
+import { createPhotos, openPhotoFiles, openTags } from '@/server/photos';
+import { createReminders } from '@/server/reminders/reminders';
 
-import { openChanges } from '../changes/changes';
-import type { NewChange } from '../changes/changes';
-import type { DatasetCitations } from '../citations';
-import { createFacts } from '../facts/facts';
-import { createDeletion } from '../persons/delete';
-import { createMove } from '../persons/move';
-import { createPersons } from '../persons/persons';
-import { createRelatives } from '../persons/relatives';
-import { createUnlink } from '../persons/unlink';
-import { createPhotos, openPhotoFiles, openTags } from '../photos';
-import { createReminders } from '../reminders/reminders';
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
 

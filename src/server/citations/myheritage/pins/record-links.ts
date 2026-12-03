@@ -9,10 +9,10 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { openAnnotations } from '../../annotations';
-import type { CitationLink } from '../../annotations';
-import { datasetVersion } from '../../db-version';
-import { linkedRefOf, recordKey } from '../record';
+import { openAnnotations } from '@/server/citations/annotations';
+import type { CitationLink } from '@/server/citations/annotations';
+import { datasetVersion } from '@/server/citations/db-version';
+import { linkedRefOf, recordKey } from '@/server/citations/myheritage/record';
 
 interface LinkedCitation {
   url: string;

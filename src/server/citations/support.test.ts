@@ -9,12 +9,12 @@ import { join } from 'node:path';
 
 import { memoryParishes, openImages } from '@/server/books';
 import { fileId, juvaAstia } from '@/server/books/testing';
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
+import { leaveFamily } from '@/server/persons/membership';
 import { createTree } from '@/server/persons/tree';
 import { NO_FIELDS } from '@/shared/entries/events';
 
-import type { NewChange } from '../changes/changes';
-import { leaveFamily } from '../persons/membership';
 import { createCitations } from './citations';
 import { referencesFor } from './myheritage/test-pins';
 

@@ -29,6 +29,7 @@ import type {
   ReferencePin,
   Volume
 } from '@/server/books';
+import type { ChurchBookRef } from '@/server/citations/myheritage/record';
 import type { BookKind, Years } from '@/server/common/text';
 import { pageNumbering } from '@/shared/page-numbering';
 import type {
@@ -39,8 +40,6 @@ import type {
   Provenance,
   Unlinked
 } from '@/shared/types';
-
-import type { ChurchBookRef } from '../record';
 
 // The target is as precise as the pin, with the Box of the entry. The vision
 // model only pins an entry. Thus a vision pin without a Box has no target.

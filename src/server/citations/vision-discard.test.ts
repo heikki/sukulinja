@@ -5,9 +5,9 @@ import { join } from 'node:path';
 
 import { memoryParishes, openImages } from '@/server/books';
 import { juvaAstia, rippiCitation } from '@/server/books/testing';
+import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 
-import type { NewChange } from '../changes/changes';
 import { createCitations } from './citations';
 import { referencesFor } from './myheritage/test-pins';
 import type { Reader } from './myheritage/vision/reader';

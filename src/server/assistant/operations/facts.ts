@@ -1,3 +1,4 @@
+import type { TreeView } from '@/server/assistant/tree-view';
 import {
   ADDABLE_FACTS,
   factKindLabel,
@@ -6,7 +7,6 @@ import {
 } from '@/shared/facts';
 import type { FactFields } from '@/shared/types';
 
-import type { TreeView } from '../tree-view';
 import { writeOperation } from './operation';
 import { formFields } from './persons';
 

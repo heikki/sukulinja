@@ -5,11 +5,15 @@
 // that change start unticked. The module calculates the lines again from the
 // Entry and the tree each time, so it stores nothing.
 
-import type { EntryEvent, EntryFields } from '@/shared/types';
+import { dateSpan, gedcomDate } from '@/shared/dates';
+import {
+  factKindLabel,
+  factShown,
+  placeShown,
+  samePlace
+} from '@/shared/facts';
+import type { EntryEvent, EntryFields, Years } from '@/shared/types';
 
-import { dateSpan, gedcomDate } from '../dates';
-import { factKindLabel, factShown, placeShown, samePlace } from '../facts';
-import type { Years } from '../types';
 import { eventDates } from './events';
 
 // `supported` is true when the edited Entry is already a source of the Fact.

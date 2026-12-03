@@ -12,9 +12,9 @@ import {
 } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 import type { CitationLinks, VolumeCitation } from '@/shared/types';
 
-import { importGedcom } from '../import/gedcom';
 import { createCitations, describeRef, entryOf } from './citations';
 import { openRecordLinks } from './myheritage/pins/record-links';
 import { referencesFor } from './myheritage/test-pins';

@@ -8,8 +8,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { Pins } from '@/server/books';
+import { CITATIONS_READ } from '@/server/citations/entries/storage';
 
-import { CITATIONS_READ } from '../entries/storage';
 import type { BoxAt, ConversionTarget } from './pins/pins';
 import {
   BOX,

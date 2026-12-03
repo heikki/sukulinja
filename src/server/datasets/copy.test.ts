@@ -5,10 +5,10 @@ import { join, resolve } from 'node:path';
 
 import { treeSnapshot } from '@test/tree-snapshot';
 
+import type { NewChange } from '@/server/changes/changes';
 import { Refusal } from '@/server/common/operations';
 import { createTree } from '@/server/persons/tree';
 
-import type { NewChange } from '../changes/changes';
 import { copyRefused } from './copy';
 import { copyOperations } from './copy-operations';
 import { DatasetRegistry } from './registry';

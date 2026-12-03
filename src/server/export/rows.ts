@@ -3,8 +3,8 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { annotated, CITATIONS_READ } from '../citations';
-import type { Annotation } from '../citations';
+import { annotated, CITATIONS_READ } from '@/server/citations';
+import type { Annotation } from '@/server/citations';
 
 interface Changed {
   change_date: string | null;

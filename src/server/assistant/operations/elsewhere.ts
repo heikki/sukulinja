@@ -4,10 +4,10 @@
 // the tools can find the twin of each person here. A person added in the app
 // has no such twin. For that person, Claude decides by name and years.
 
+import { nameOf } from '@/server/assistant/tree-view';
+import type { PersonRef, TreeView } from '@/server/assistant/tree-view';
 import { factKindLabel, factWords } from '@/shared/facts';
 
-import { nameOf } from '../tree-view';
-import type { PersonRef, TreeView } from '../tree-view';
 import { readOperation } from './operation';
 import { folded, formFields, relativesOf } from './persons';
 

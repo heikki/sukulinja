@@ -14,10 +14,10 @@ import {
   rippiCitation
 } from '@/server/books/testing';
 import type { MemoryAstia } from '@/server/books/testing';
+import { DatasetRegistry } from '@/server/datasets/registry';
+import { createApi, createStaticFetch } from '@/server/server';
 import type { BookSuggestion, ListedBook } from '@/shared/types';
 
-import { DatasetRegistry } from '../datasets/registry';
-import { createApi, createStaticFetch } from '../server';
 import type { VisionReaders } from './index';
 
 let root = '';

@@ -1,8 +1,8 @@
+import type { TreeView } from '@/server/assistant/tree-view';
+import type { FactScope } from '@/server/citations';
 import { gedcomDate } from '@/shared/dates';
 import { factKindLabel } from '@/shared/facts';
 
-import type { FactScope } from '../../citations';
-import type { TreeView } from '../tree-view';
 import { writeOperation } from './operation';
 
 function sourceAndFact(

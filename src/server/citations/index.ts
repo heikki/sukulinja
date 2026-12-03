@@ -27,8 +27,8 @@ import type {
   Parishes,
   PersonLife
 } from '@/server/books';
+import type { NewChange } from '@/server/changes/changes';
 
-import type { NewChange } from '../changes/changes';
 import { routeShared } from './astia-routes';
 import { createCitations } from './citations';
 import type { Citations } from './citations';

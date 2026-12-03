@@ -11,8 +11,8 @@ import {
   OutdatedDatasetError,
   SCHEMA_VERSION
 } from '@/server/common/database/db';
+import { exportGedcom } from '@/server/export/gedcom';
 
-import { exportGedcom } from '../export/gedcom';
 import { DatasetExists, DatasetNotFound, DatasetRegistry } from './registry';
 
 let root = '';

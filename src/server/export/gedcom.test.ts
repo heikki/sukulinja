@@ -9,22 +9,22 @@ import { gedcom7Errors } from '@test/gedcom7/validate';
 import { treeSnapshot } from '@test/tree-snapshot';
 import { unzipSync } from 'fflate';
 
-import { openDb } from '@/server/common/database/db';
-import { parseGedcom } from '@/server/gedcom/parser';
-import { line, pointer, writeGedcom } from '@/server/gedcom/writer';
-import { createTree } from '@/server/persons/tree';
-
 import {
   CITATIONS_READ,
   gatherEntries,
   openAnnotations,
   openSupport,
   putEntryFields
-} from '../citations';
-import { openAppCitations, openRecordLinks } from '../citations/testing';
-import { DatasetRegistry } from '../datasets/registry';
-import { importGedcom } from '../import/gedcom';
-import { createPhotos, openTags } from '../photos';
+} from '@/server/citations';
+import { openAppCitations, openRecordLinks } from '@/server/citations/testing';
+import { openDb } from '@/server/common/database/db';
+import { DatasetRegistry } from '@/server/datasets/registry';
+import { parseGedcom } from '@/server/gedcom/parser';
+import { line, pointer, writeGedcom } from '@/server/gedcom/writer';
+import { importGedcom } from '@/server/import/gedcom';
+import { createTree } from '@/server/persons/tree';
+import { createPhotos, openTags } from '@/server/photos';
+
 import { packDataset } from './dataset';
 
 const DEMO = resolve(import.meta.dir, '../../../resources/demo/bourbon.gdz');

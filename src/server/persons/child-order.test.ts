@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from 'bun:test';
 
 import { openDb } from '@/server/common/database/db';
+import { createFacts } from '@/server/facts/facts';
 import { parseGedcom } from '@/server/gedcom/parser';
+import { importGedcom } from '@/server/import/gedcom';
 
-import { createFacts } from '../facts/facts';
-import { importGedcom } from '../import/gedcom';
 import { createRelatives } from './relatives';
 
 // Made-up people: Matti (1) and Liisa (2) have Juho (3), born 1780, Anna (4),

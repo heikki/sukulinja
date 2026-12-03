@@ -6,12 +6,15 @@
 
 import type { Database } from 'bun:sqlite';
 
+import {
+  annotated,
+  annotationColumnsSql
+} from '@/server/citations/annotations';
+import { CITATIONS_READ } from '@/server/citations/entries';
+import type { References } from '@/server/citations/references';
 import { isoDate, typedDate } from '@/shared/dates';
 import { plainRecord } from '@/shared/record-text';
 
-import { annotated, annotationColumnsSql } from '../annotations';
-import { CITATIONS_READ } from '../entries';
-import type { References } from '../references';
 import { findAllOnImage } from './find';
 import type { RecordLinks } from './pins/record-links';
 import {

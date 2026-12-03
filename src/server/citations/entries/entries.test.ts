@@ -8,9 +8,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { fileId } from '@/server/books/testing';
-import type { openDb } from '@/server/common/database/db';
-import type { VolumeCitation } from '@/shared/types';
-
 import {
   at,
   baptism,
@@ -19,7 +16,9 @@ import {
   entriesDataset,
   made,
   MOVED
-} from '../test-entries';
+} from '@/server/citations/test-entries';
+import type { openDb } from '@/server/common/database/db';
+import type { VolumeCitation } from '@/shared/types';
 
 let dir = '';
 beforeEach(async () => {

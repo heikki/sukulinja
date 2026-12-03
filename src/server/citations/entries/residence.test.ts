@@ -8,11 +8,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { fileId } from '@/server/books/testing';
+import { BOX, entriesDataset, made } from '@/server/citations/test-entries';
 import { NO_FIELDS } from '@/shared/entries/events';
 import type { Ticked } from '@/shared/entries/offers';
 import type { InEntry } from '@/shared/types';
-
-import { BOX, entriesDataset, made } from '../test-entries';
 
 let dir = '';
 beforeEach(async () => {
