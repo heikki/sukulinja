@@ -89,18 +89,15 @@ function cycles(graph: Map<string, Set<string>>) {
 //
 // - A References search takes the Reader of the vision model for each call,
 //   and the Reader is a type of MyHeritage.
-// - The shared types of each area refer to each other.
+// - A person has Citations, a Citation has an Entry, and an Entry names persons.
 // - A family node holds person nodes, and a person node holds family nodes.
 //
 // Remove a cycle from this list when it is gone. Do not add a cycle to it.
 const KNOWN = [
   ['server/citations/myheritage', 'server/citations/references.ts'],
   [
-    'common/types/books.ts',
     'common/types/citations.ts',
     'common/types/entries.ts',
-    'common/types/page-numbering.ts',
-    'common/types/photos.ts',
     'common/types/tree.ts'
   ],
   [

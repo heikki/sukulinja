@@ -1,4 +1,4 @@
-import type { Provenance } from './citations';
+import type { Provenance } from './images';
 
 // The page numbers on an Image of a Volume, as the estimates count them from
 // the Page pins (ADR-0032). `by` tells who read them on this Image. It is null

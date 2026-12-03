@@ -1,4 +1,4 @@
-import type { Box } from './citations';
+import type { Box } from './images';
 
 // A face rectangle in the source photo, in pixels of the original image. The
 // avatar shows only this area, not the whole image.

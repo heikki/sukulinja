@@ -1,5 +1,6 @@
 import type { BookKind, Years } from './books';
 import type { EntryEvent, EntryFields } from './entries';
+import type { Box, Provenance } from './images';
 
 export interface CitationRow {
   id: number;
@@ -75,20 +76,6 @@ export type Certainty = 'hand' | 'match' | 'estimated';
 // The basis of an estimate: the Page pins of the Volume, or the usual numbering
 // of the Book.
 type EstimateBasis = 'pins' | 'numbering';
-
-// The source of a pin: a person saved it by hand, or the vision model saved it.
-export type Provenance = 'hand' | 'vision';
-
-// The location of an entry on an Image, in whole pixels of the full-size Image.
-// GEDCOM CROP holds it in this form (ADR-0013). The Scan viewer scales it with
-// the open Image. A vision reading gives fractions, and the app scales them in
-// the same way.
-export interface Box {
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-}
 
 // A Link has a Box only when it points at the entry. A Link to the Volume only
 // has no Image, and its `url` opens the first Image of the Volume. A Split
