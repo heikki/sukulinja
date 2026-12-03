@@ -11,13 +11,13 @@
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
-import type { ConversionTarget, EntryPlacing } from '@/common/operations';
+import type { ConversionTarget, EntryPlacing } from '@/shared/operations';
 import type {
   CitationRow,
   EntryEvent,
   VolumeCitation,
   VolumeContents
-} from '@/common/types';
+} from '@/shared/types';
 
 import { keyedByStamp } from '../by-stamp';
 import type { NewChange } from '../changes/changes';

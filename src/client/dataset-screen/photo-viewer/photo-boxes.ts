@@ -1,7 +1,7 @@
-import type { StageBox } from '@/client/shared/components/box-stage/boxes';
-import { newBox } from '@/client/shared/components/box-stage/geometry';
-import type { Point, Viewport } from '@/client/shared/ui/pan-zoom';
-import type { Box, PhotoPerson } from '@/common/types';
+import type { StageBox } from '@/client/common/components/box-stage/boxes';
+import { newBox } from '@/client/common/components/box-stage/geometry';
+import type { Point, Viewport } from '@/client/common/ui/pan-zoom';
+import type { Box, PhotoPerson } from '@/shared/types';
 
 // The Boxes over the Photo: a Box around each marked person, from the import or
 // a Tag, with their id as key. The Box of the Selected person is highlighted. A

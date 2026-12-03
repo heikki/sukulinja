@@ -1,7 +1,7 @@
 // The Offload folder also keeps them beside the Images of the Volume
 // (archive.ts).
 
-import type { Box, PageMark, Provenance } from '@/common/types';
+import type { Box, PageMark, Provenance } from '@/shared/types';
 
 // A pin on an Image keeps the Astia file id of that Image, which tells its
 // filming. After a new scan, the Image number is another page, and the app
@@ -10,7 +10,7 @@ export interface PagePin {
   image: number;
   pages: number[];
   // On a pin with no pages: the pin skips only its own Image, not the Images
-  // between it and the next such pin (see common/page-numbering).
+  // between it and the next such pin (see shared/page-numbering).
   alone?: boolean;
   note?: string;
   by?: Provenance;

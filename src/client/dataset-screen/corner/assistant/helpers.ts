@@ -1,5 +1,5 @@
-import type { ProposedItem } from '@/client/shared/state';
-import type { AssistantTurnEnd, Spend } from '@/common/types';
+import type { ProposedItem } from '@/client/common/state';
+import type { AssistantTurnEnd, Spend } from '@/shared/types';
 
 export function endNote(ended: AssistantTurnEnd | null) {
   switch (ended) {

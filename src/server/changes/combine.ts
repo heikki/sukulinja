@@ -5,7 +5,7 @@
 // changes.ts checks the target. This module checks that their kinds go
 // together.
 
-import type { ChangeWhat } from '@/common/types';
+import type { ChangeWhat } from '@/shared/types';
 
 export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
   if (last.kind !== next.kind) return false;

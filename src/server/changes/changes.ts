@@ -11,7 +11,7 @@ import type {
   ChangeVia,
   ChangeWhat,
   OnTarget
-} from '@/common/types';
+} from '@/shared/types';
 
 import { ON_COLUMNS, openOn } from '../on';
 import type { OnRow, OnSources } from '../on';

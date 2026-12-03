@@ -2,7 +2,7 @@
 // a person has no recorded death, burial or cremation. Their birth is within
 // LIVING_YEARS, or their birth year is not known.
 
-import type { PersonRow } from '@/common/types';
+import type { PersonRow } from '@/shared/types';
 
 const LIVING_YEARS = 110;
 

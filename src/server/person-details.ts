@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite';
 
-import type { CitationRow, FactRow, PersonDetails } from '@/common/types';
+import type { CitationRow, FactRow, PersonDetails } from '@/shared/types';
 
 import { createPhotos } from './photos';
 

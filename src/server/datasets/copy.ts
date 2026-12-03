@@ -11,8 +11,8 @@ import type { Database } from 'bun:sqlite';
 import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { membersOf, together } from '@/common/tree-cut';
-import type { FamilyRow } from '@/common/types';
+import { membersOf, together } from '@/shared/tree-cut';
+import type { FamilyRow } from '@/shared/types';
 
 import { openDb } from '../database/db';
 import {

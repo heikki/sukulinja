@@ -5,7 +5,7 @@
 // one. The person still confirms or discards the Match in the Scan viewer. The
 // search makes no Conversion.
 
-import type { LinkResolution } from '@/common/types';
+import type { LinkResolution } from '@/shared/types';
 
 import type { ImageRef } from '../astia/astia';
 import type { ChurchBookRef } from './record';

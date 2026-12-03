@@ -1,10 +1,10 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import type { EntryLine, TypedFields } from '@/client/shared/state';
-import { eventDates } from '@/common/entries/events';
-import { offerWords } from '@/common/entries/offers';
-import type { EntryEvent } from '@/common/types';
+import type { EntryLine, TypedFields } from '@/client/common/state';
+import { eventDates } from '@/shared/entries/events';
+import { offerWords } from '@/shared/entries/offers';
+import type { EntryEvent } from '@/shared/types';
 
 export interface FieldDetail {
   key: keyof TypedFields;

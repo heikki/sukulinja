@@ -2,8 +2,8 @@
 // reads the row of the database into a CitationRow, and sorts the rows: church
 // books first, by their first year.
 
-import { isEntryEvent } from '@/common/entries/events';
-import type { CitationRow, EntryFields, Link } from '@/common/types';
+import { isEntryEvent } from '@/shared/entries/events';
+import type { CitationRow, EntryFields, Link } from '@/shared/types';
 
 import type { Annotation } from './annotations';
 import { viewerUrl, volumeYears } from './astia/astia';

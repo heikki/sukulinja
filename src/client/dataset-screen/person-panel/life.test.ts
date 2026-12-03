@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { CROSS } from '@/client/shared/data/person-labels';
+import { CROSS } from '@/client/common/data/person-labels';
 
 import { lifeText } from './life';
 

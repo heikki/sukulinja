@@ -3,16 +3,16 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { missedOf } from '@/client/shared/state/viewer/vision-batch';
-import type { VisionBatch } from '@/client/shared/state/viewer/vision-batch';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
-import type { VisionTry } from '@/common/types';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { missedOf } from '@/client/common/state/viewer/vision-batch';
+import type { VisionBatch } from '@/client/common/state/viewer/vision-batch';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
+import type { VisionTry } from '@/shared/types';
 
 type Done = Exclude<VisionBatch, { searching: unknown }>;
 
-import { controlStyles } from '@/client/shared/components/box-stage/styles';
+import { controlStyles } from '@/client/common/components/box-stage/styles';
 
 import { rowName } from '../entry-pane/citations';
 import {

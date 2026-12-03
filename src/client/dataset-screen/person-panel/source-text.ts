@@ -2,12 +2,12 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import { formStyles } from '@/client/shared/ui/form-styles';
-import type { CitationRow } from '@/common/types';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { formStyles } from '@/client/common/ui/form-styles';
+import type { CitationRow } from '@/shared/types';
 
 // The text of a source, and its edit. For an Entry, the edit changes the text
 // for all its Citations (ADR-0026). For another Citation, it changes only its

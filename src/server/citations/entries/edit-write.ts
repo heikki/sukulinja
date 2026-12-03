@@ -2,8 +2,8 @@
 // writes a Change on each Citation that it changes. The Entry module checks the
 // edit first, and runs the write inside the transaction of the save.
 
-import type { EntryAt } from '@/common/operations';
-import type { EntryEvent, EntryFields, InEntry } from '@/common/types';
+import type { EntryAt } from '@/shared/operations';
+import type { EntryEvent, EntryFields, InEntry } from '@/shared/types';
 
 import type { NewChange } from '../../changes/changes';
 import { viewerUrl } from '../astia/astia';

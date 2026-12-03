@@ -1,4 +1,4 @@
-import type { REMINDER_OPERATIONS } from '@/common/operations/reminders';
+import type { REMINDER_OPERATIONS } from '@/shared/operations/reminders';
 
 import { answered, notFound } from '../operations';
 import type { Handlers } from '../operations';

@@ -1,5 +1,5 @@
-import { gedcomDate } from '@/common/dates';
-import { factKindLabel } from '@/common/facts';
+import { gedcomDate } from '@/shared/dates';
+import { factKindLabel } from '@/shared/facts';
 
 import type { FactScope } from '../../citations';
 import type { TreeView } from '../tree-view';

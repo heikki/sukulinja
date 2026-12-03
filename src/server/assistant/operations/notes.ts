@@ -1,4 +1,4 @@
-import type { ChangeOn } from '@/common/types';
+import type { ChangeOn } from '@/shared/types';
 
 import type { TreeView } from '../tree-view';
 import { readOperation, writeOperation } from './operation';

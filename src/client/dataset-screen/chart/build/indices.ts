@@ -3,8 +3,8 @@
 // below use that shape. The build/ files use them to filter known persons,
 // present children and meaningful spouse fams.
 
-import { otherSpouseOf } from '@/common/families';
-import type { FamilyRow, PersonRow } from '@/common/types';
+import { otherSpouseOf } from '@/shared/families';
+import type { FamilyRow, PersonRow } from '@/shared/types';
 
 export interface LayoutIndices {
   persons: Map<number, PersonRow>;

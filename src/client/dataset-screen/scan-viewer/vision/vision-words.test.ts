@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { VisionTry } from '@/common/types';
+import type { VisionTry } from '@/shared/types';
 
 import { batchFoundWords, costWords, volumeFoundWords } from './vision-words';
 

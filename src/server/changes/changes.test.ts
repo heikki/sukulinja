@@ -4,7 +4,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CitationRow } from '@/common/types';
+import type { CitationRow } from '@/shared/types';
 
 import { openDb } from '../database/db';
 import { openChanges } from './changes';

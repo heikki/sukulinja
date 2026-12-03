@@ -6,9 +6,9 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { descendantsOf, membersOf, moveCuts } from '@/common/tree-cut';
-import type { MoveTarget } from '@/common/tree-cut';
-import type { FamilyRow } from '@/common/types';
+import { descendantsOf, membersOf, moveCuts } from '@/shared/tree-cut';
+import type { MoveTarget } from '@/shared/tree-cut';
+import type { FamilyRow } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { touchRecord } from '../database/records';

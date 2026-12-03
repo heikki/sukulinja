@@ -1,6 +1,6 @@
-import { gedcomDate } from '@/common/dates';
-import { factKindLabel, factWords } from '@/common/facts';
-import type { CitationRow, FactFields, FactRow } from '@/common/types';
+import { gedcomDate } from '@/shared/dates';
+import { factKindLabel, factWords } from '@/shared/facts';
+import type { CitationRow, FactFields, FactRow } from '@/shared/types';
 
 import { LEFT_OUT, nameOf } from '../tree-view';
 import type { TreeView } from '../tree-view';

@@ -3,25 +3,25 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { boxFromStage } from '@/client/shared/components/box-stage/geometry';
+import type { Ask } from '@/client/common/components/ask';
+import { boxFromStage } from '@/client/common/components/box-stage/geometry';
 import {
   familyChoices,
   searchable
-} from '@/client/shared/components/person-pick/choices';
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { Point, Transform, Viewport } from '@/client/shared/ui/pan-zoom';
-import type { Box, PhotoRow } from '@/common/types';
+} from '@/client/common/components/person-pick/choices';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
+import type { Box, PhotoRow } from '@/shared/types';
 
 import { photoItems } from './menu';
 import { boxedOn, newTagBox } from './photo-boxes';
 
-import '@/client/shared/components/ask';
-import '@/client/shared/components/box-stage/handles';
-import '@/client/shared/components/context-menu';
-import '@/client/shared/components/person-pick';
+import '@/client/common/components/ask';
+import '@/client/common/components/box-stage/handles';
+import '@/client/common/components/context-menu';
+import '@/client/common/components/person-pick';
 
 interface Popup {
   at: Point;

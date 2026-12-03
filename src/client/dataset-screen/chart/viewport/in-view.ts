@@ -1,4 +1,4 @@
-import type { Point } from '@/client/shared/ui/pan-zoom';
+import type { Point } from '@/client/common/ui/pan-zoom';
 
 interface Rect {
   min: Point;

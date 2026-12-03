@@ -2,8 +2,8 @@
 // person by person. Also the edit that sets the Entry of a Conversion to the
 // data of its Entry pane.
 
-import type { EntryAt, EntryEdit, EntryPlacing } from '@/common/operations';
-import type { InEntry } from '@/common/types';
+import type { EntryAt, EntryEdit, EntryPlacing } from '@/shared/operations';
+import type { InEntry } from '@/shared/types';
 
 import type { EntryCitation, StoredEntry } from './storage';
 

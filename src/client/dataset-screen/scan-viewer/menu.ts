@@ -1,8 +1,8 @@
-import type { MenuItem } from '@/client/shared/components/context-menu';
-import { volumeTitle } from '@/client/shared/data/link-labels';
-import type { Viewer } from '@/client/shared/state';
-import { imageLabel } from '@/client/shared/state/on';
-import { referenceName } from '@/common/books';
+import type { MenuItem } from '@/client/common/components/context-menu';
+import { volumeTitle } from '@/client/common/data/link-labels';
+import type { Viewer } from '@/client/common/state';
+import { imageLabel } from '@/client/common/state/on';
+import { referenceName } from '@/shared/books';
 
 // The menu items for the Link of the current source.
 //

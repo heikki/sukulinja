@@ -1,0 +1,270 @@
+import { expect, test } from 'bun:test';
+
+import { ApiError } from '@/client/common/data/dataset-api';
+import type { DatasetApi } from '@/client/common/data/dataset-api';
+import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import type { PersonDetails, PhotoRow } from '@/shared/types';
+
+import { openPhotoViewer } from './photo-viewer';
+import { openPhotos } from './photos';
+import { openSelected } from './selected';
+
+const BOX = { left: 1, top: 2, width: 3, height: 4 };
+const PORTRAIT: PhotoRow = {
+  id: 10,
+  path: 'a.jpg',
+  people: [{ personId: 1, box: null }]
+};
+const GROUP: PhotoRow = {
+  id: 11,
+  path: 'b.jpg',
+  people: [
+    { personId: 1, box: BOX },
+    { personId: 2, box: BOX }
+  ]
+};
+
+function person(id: number, photos: PhotoRow[]): PersonDetails {
+  return {
+    id,
+    name: null,
+    sex: null,
+    facts: [],
+    marriages: [],
+    citations: [],
+    photos
+  };
+}
+
+async function opened() {
+  const api = memoryDatasetApi({
+    details: { 1: person(1, [PORTRAIT, GROUP]), 2: person(2, [GROUP]) }
+  });
+  const selected = openSelected(api, { grace: 0 });
+  await selected.select(1);
+  return openPhotoViewer(api, selected, openPhotos(api));
+}
+
+test("steps through the Selected person's Photos, stopping at the ends", async () => {
+  const photos = await opened();
+  photos.open(PORTRAIT);
+  photos.step(-1);
+  expect(photos.opened.get()).toBe(PORTRAIT);
+  photos.step(1);
+  expect(photos.opened.get()).toBe(GROUP);
+  photos.step(1);
+  expect(photos.opened.get()).toBe(GROUP);
+});
+
+test('opened from the Photos view, steps through every Photo', async () => {
+  const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [] };
+  const api = memoryDatasetApi({
+    details: { 1: person(1, [PORTRAIT, GROUP]) },
+    photos: { 10: PORTRAIT, 11: GROUP, 12: LONE }
+  });
+  const selected = openSelected(api, { grace: 0 });
+  await selected.select(1);
+  const all = openPhotos(api);
+  all.load();
+  await Bun.sleep(0);
+  const photos = openPhotoViewer(api, selected, all);
+  photos.open(GROUP, 'all');
+  expect(photos.among().map((p) => p.id)).toEqual([10, 11, 12]);
+  photos.step(1);
+  expect(photos.opened.get()?.id).toBe(12);
+  photos.open(GROUP);
+  photos.step(1);
+  expect(photos.opened.get()?.id).toBe(11);
+});
+
+test('stays open for someone in the Photo, and closes for anyone else', async () => {
+  const photos = await opened();
+  photos.open(GROUP);
+  photos.selected(2);
+  expect(photos.opened.get()).toBe(GROUP);
+  photos.selected(3);
+  expect(photos.opened.get()).toBeNull();
+});
+
+// The answers of the app for Tags in the group photo. It answers with the new
+// Photo. It refuses any other Photo.
+function groupTags(): Partial<DatasetApi> {
+  const shown = structuredClone(GROUP);
+  function photo(photoId: number) {
+    if (photoId !== shown.id) throw new ApiError('photo not found');
+    return shown;
+  }
+  return {
+    tag: async ({ photoId, personId, box }) => {
+      const had = photo(photoId).people.find((p) => p.personId === personId);
+      const tag = { personId, box };
+      shown.people =
+        had === undefined
+          ? [...shown.people, tag]
+          : shown.people.map((p) => (p === had ? tag : p));
+      return await Promise.resolve(structuredClone(shown));
+    },
+    untag: async ({ photoId, personId }) => {
+      photo(photoId).people = shown.people.filter(
+        (p) => p.personId !== personId
+      );
+      return await Promise.resolve(structuredClone(shown));
+    },
+    choosePortrait: async ({ photoId }) =>
+      await Promise.resolve(structuredClone(photo(photoId)))
+  };
+}
+
+// The viewer on the group photo, over a dataset that accepts Tags in it.
+async function tagging() {
+  const group = structuredClone(GROUP);
+  const api = memoryDatasetApi(
+    {
+      details: { 1: person(1, [PORTRAIT, group]), 2: person(2, [group]) },
+      photos: { 11: structuredClone(group) }
+    },
+    { answers: groupTags() }
+  );
+  const selected = openSelected(api, { grace: 0 });
+  await selected.select(1);
+  const all = openPhotos(api);
+  all.load();
+  const photos = openPhotoViewer(api, selected, all);
+  photos.open(group);
+  return { api, photos, all };
+}
+
+const MOVED = { left: 5, top: 6, width: 7, height: 8 };
+
+test('tags someone: the Box pending, then saved, and the Photo as saved', async () => {
+  const { api, photos } = await tagging();
+  photos.tagFor(3, BOX);
+  photos.setBox(MOVED);
+  expect(photos.pending.get()).toEqual({
+    personId: 3,
+    box: MOVED,
+    moving: false
+  });
+  photos.step(-1);
+  expect(photos.opened.get()?.id).toBe(11);
+  await photos.save();
+  expect(api.inputsOf('tag')).toEqual([
+    { photoId: 11, personId: 3, box: MOVED }
+  ]);
+  expect(photos.pending.get()).toBeNull();
+  expect(photos.opened.get()?.people.at(-1)).toEqual({
+    personId: 3,
+    box: MOVED
+  });
+});
+
+test("edits someone's Tag, the app's or the import's", async () => {
+  const { photos } = await tagging();
+  photos.tagFor(3, MOVED);
+  await photos.save();
+  photos.edit(3);
+  expect(photos.pending.get()).toEqual({
+    personId: 3,
+    box: MOVED,
+    moving: true
+  });
+  photos.edit(2);
+  expect(photos.pending.get()).toEqual({ personId: 2, box: BOX, moving: true });
+  photos.setBox(MOVED);
+  await photos.save();
+  expect(photos.opened.get()?.people[1]).toEqual({
+    personId: 2,
+    box: MOVED
+  });
+  photos.edit(2);
+  photos.cancel();
+  expect(photos.pending.get()).toBeNull();
+});
+
+test('takes back a Tag once confirmed', async () => {
+  const { api, photos } = await tagging();
+  photos.tagFor(3, BOX);
+  await photos.save();
+  photos.untag(4);
+  expect(photos.removing.get()).toBeNull();
+  photos.untag(3);
+  expect(photos.removing.get()).toBe(3);
+  await photos.save();
+  expect(api.inputsOf('untag')).toEqual([{ photoId: 11, personId: 3 }]);
+  expect(photos.removing.get()).toBeNull();
+  expect(photos.opened.get()?.people.map((p) => p.personId)).toEqual([1, 2]);
+});
+
+test("a refused Tag stays pending, with the app's words", async () => {
+  const { photos } = await tagging();
+  photos.open({ ...GROUP, id: 99 });
+  photos.tagFor(2, BOX);
+  expect(photos.save()).rejects.toThrow('photo not found');
+  await Promise.resolve();
+  expect(photos.pending.get()?.personId).toBe(2);
+});
+
+test('chooses the Photo as a tagged person’s portrait, and says why not when refused', async () => {
+  const { api, photos } = await tagging();
+  await photos.choosePortrait(4);
+  expect(api.inputsOf('choosePortrait')).toEqual([]);
+  await photos.choosePortrait(2);
+  expect(api.inputsOf('choosePortrait')).toEqual([
+    { photoId: 11, personId: 2 }
+  ]);
+  expect(photos.refused.get()).toBeNull();
+
+  photos.open({ ...GROUP, id: 99 });
+  await photos.choosePortrait(2);
+  expect(photos.refused.get()).toBe('photo not found');
+  photos.cancel();
+  expect(photos.refused.get()).toBeNull();
+});
+
+async function deleting() {
+  const api = memoryDatasetApi({
+    details: { 1: person(1, [PORTRAIT, GROUP]) },
+    photos: { 10: structuredClone(PORTRAIT), 11: structuredClone(GROUP) }
+  });
+  const selected = openSelected(api, { grace: 0 });
+  await selected.select(1);
+  const photos = openPhotoViewer(api, selected, openPhotos(api));
+  return { api, photos };
+}
+
+test('deletes the Photo once asked, and shows the next one', async () => {
+  const { api, photos } = await deleting();
+  photos.open(PORTRAIT);
+  photos.askDelete();
+  expect(photos.deleting.get()).toBe(true);
+  photos.step(1);
+  expect(photos.opened.get()).toBe(PORTRAIT);
+  await photos.save();
+  expect(api.inputsOf('deletePhoto')).toEqual([{ photoId: 10 }]);
+  expect(photos.opened.get()).toBe(GROUP);
+  expect(photos.deleting.get()).toBe(false);
+});
+
+test('the last Photo deleted shows the one before, the only one closes', async () => {
+  const { photos } = await deleting();
+  photos.open(GROUP);
+  photos.askDelete();
+  await photos.save();
+  expect(photos.opened.get()).toBe(PORTRAIT);
+  photos.open(PORTRAIT, 'all');
+  photos.askDelete();
+  await photos.save();
+  expect(photos.opened.get()).toBeNull();
+});
+
+test('a deletion asked is dropped by Cancel, and not asked while tagging', async () => {
+  const { api, photos } = await deleting();
+  photos.open(GROUP);
+  photos.askDelete();
+  photos.cancel();
+  await photos.save();
+  expect(api.inputsOf('deletePhoto')).toEqual([]);
+  photos.tagFor(2, BOX);
+  photos.askDelete();
+  expect(photos.deleting.get()).toBe(false);
+});

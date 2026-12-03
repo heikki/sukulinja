@@ -10,7 +10,7 @@
 // starts again at launch. A new start of a download continues from the files in
 // the cache.
 
-import type { DownloadError, DownloadStatus } from '@/common/types';
+import type { DownloadError, DownloadStatus } from '@/shared/types';
 
 import { AstiaError, NoImageError } from '../astia/astia';
 import type { Astia, ImageRef } from '../astia/astia';

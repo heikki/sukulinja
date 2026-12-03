@@ -5,7 +5,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { dateOrder } from '@/common/dates';
+import { dateOrder } from '@/shared/dates';
 
 // The first fact with a date counts.
 export const BIRTH_TAGS = ['BIRT', 'CHR', 'BAPM'];

@@ -1,11 +1,11 @@
 import { html } from 'lit';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { volumeCode } from '@/client/shared/data/volume-labels';
-import { formatBytes } from '@/client/shared/ui/bytes';
-import type { VolumesRow } from '@/common/types';
+import type { Ask } from '@/client/common/components/ask';
+import { volumeCode } from '@/client/common/data/volume-labels';
+import { formatBytes } from '@/client/common/ui/bytes';
+import type { VolumesRow } from '@/shared/types';
 
-import '@/client/shared/components/ask';
+import '@/client/common/components/ask';
 
 export function renderLeaveDialog({
   book,

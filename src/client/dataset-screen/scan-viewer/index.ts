@@ -3,15 +3,15 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { PictureStage } from '@/client/shared/components/box-stage/stage';
+import { PictureStage } from '@/client/common/components/box-stage/stage';
 import {
   controlStyles,
   viewerStyles
-} from '@/client/shared/components/box-stage/styles';
-import { appState } from '@/client/shared/state';
-import type { AppState, ImageOpen, LinkOpen } from '@/client/shared/state';
-import { ViewerMemory } from '@/client/shared/state/viewer-memory';
-import { foundKeys } from '@/client/shared/state/viewer/vision-batch';
+} from '@/client/common/components/box-stage/styles';
+import { appState } from '@/client/common/state';
+import type { AppState, ImageOpen, LinkOpen } from '@/client/common/state';
+import { ViewerMemory } from '@/client/common/state/viewer-memory';
+import { foundKeys } from '@/client/common/state/viewer/vision-batch';
 
 import { ImageArrival } from './arrival';
 import { entryBoxes, entryRow } from './entry-pane/entries';
@@ -24,8 +24,8 @@ import type { Away } from './note';
 import { Prefetch } from './prefetch';
 import { scanViewerStyles } from './styles';
 
-import '@/client/shared/components/box-stage/boxes';
-import '@/client/shared/components/box-stage/close';
+import '@/client/common/components/box-stage/boxes';
+import '@/client/common/components/box-stage/close';
 import './empty';
 import './entry-pane/entry-form';
 import './layer';

@@ -2,9 +2,9 @@
 // Entry stores only the dates of its Event, and the app must be able to read
 // each date. The page is a whole number, as entryFieldsOf reads it.
 
-import { gedcomDate, typedDate } from '@/common/dates';
-import { eventDates } from '@/common/entries/events';
-import type { EntryEvent, EntryFields } from '@/common/types';
+import { gedcomDate, typedDate } from '@/shared/dates';
+import { eventDates } from '@/shared/entries/events';
+import type { EntryEvent, EntryFields } from '@/shared/types';
 
 function said(value: string | null) {
   const kept = value?.trim() ?? '';

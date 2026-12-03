@@ -1,6 +1,6 @@
-import { bySeries, seriesName } from '@/client/shared/data/volume-labels';
-import { formatBytes } from '@/client/shared/ui/bytes';
-import { isWhole } from '@/common/storage';
+import { bySeries, seriesName } from '@/client/common/data/volume-labels';
+import { formatBytes } from '@/client/common/ui/bytes';
+import { isWhole } from '@/shared/storage';
 import type {
   ChurchBookVolume,
   DownloadError,
@@ -8,7 +8,7 @@ import type {
   ListedBook,
   PageNumbering,
   VolumeOnDisk
-} from '@/common/types';
+} from '@/shared/types';
 
 export type DownloadAction = 'start' | 'stop';
 

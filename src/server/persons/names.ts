@@ -1,4 +1,4 @@
-import type { PersonName, Sex } from '@/common/types';
+import type { PersonName, Sex } from '@/shared/types';
 
 const SEXES = new Set<Sex>(['M', 'F', 'X', 'U']);
 

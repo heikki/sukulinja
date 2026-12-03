@@ -5,7 +5,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { FamilyRow } from '@/common/types';
+import type { FamilyRow } from '@/shared/types';
 
 import {
   deleteFamily,

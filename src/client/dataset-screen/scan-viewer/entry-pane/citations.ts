@@ -1,6 +1,6 @@
-import { certaintyHeading } from '@/client/shared/data/link-labels';
-import { formatDates, formatName } from '@/client/shared/data/person-labels';
-import type { Box, Certainty, PersonRow, VolumeCitation } from '@/common/types';
+import { certaintyHeading } from '@/client/common/data/link-labels';
+import { formatDates, formatName } from '@/client/common/data/person-labels';
+import type { Box, Certainty, PersonRow, VolumeCitation } from '@/shared/types';
 
 export function rowName(persons: Map<number, PersonRow>, row: VolumeCitation) {
   const person = persons.get(row.personId);

@@ -1,9 +1,9 @@
-// The key of the assistant, outside a dataset (common/operations/app.ts). The
+// The key of the assistant, outside a dataset (shared/operations/app.ts). The
 // operations tell if a key exists, and keep or remove the key in the credential
 // store. They never send the key back.
 
-import type { AppOperations } from '@/common/operations';
-import type { AssistantKeyStatus } from '@/common/types';
+import type { AppOperations } from '@/shared/operations';
+import type { AssistantKeyStatus } from '@/shared/types';
 
 import { Refusal } from '../operations';
 import type { Handlers } from '../operations';

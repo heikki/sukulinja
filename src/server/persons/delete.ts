@@ -7,7 +7,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { deleteCuts } from '@/common/tree-cut';
+import { deleteCuts } from '@/shared/tree-cut';
 
 import type { NewChange } from '../changes/changes';
 import { deletePersonHeld } from '../database/records';

@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 
-import { volumeCode, yearsText } from '@/client/shared/data/volume-labels';
+import { volumeCode, yearsText } from '@/client/common/data/volume-labels';
 import type {
   ChurchBookVolume,
   DownloadStatus,
   ListedBook,
   VolumeOnDisk
-} from '@/common/types';
+} from '@/shared/types';
 
 import {
   diskCell,

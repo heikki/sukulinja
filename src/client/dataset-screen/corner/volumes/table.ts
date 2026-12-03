@@ -1,13 +1,13 @@
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 
-import { cornerListStyles } from '@/client/shared/components/corner-panel/list-styles';
+import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import {
   seriesName,
   volumeCode,
   yearsText
-} from '@/client/shared/data/volume-labels';
-import type { VolumesRow } from '@/common/types';
+} from '@/client/common/data/volume-labels';
+import type { VolumesRow } from '@/shared/types';
 
 import {
   citedOf,

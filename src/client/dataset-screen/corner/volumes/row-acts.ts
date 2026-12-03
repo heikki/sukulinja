@@ -1,5 +1,5 @@
-import { formatBytes } from '@/client/shared/ui/bytes';
-import type { VolumesRow } from '@/common/types';
+import { formatBytes } from '@/client/common/ui/bytes';
+import type { VolumesRow } from '@/shared/types';
 
 import type { DownloadAction } from './helpers';
 import {

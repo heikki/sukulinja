@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { DownloadStatus, VolumeOnDisk } from '@/common/types';
+import type { DownloadStatus, VolumeOnDisk } from '@/shared/types';
 
 import { stepsOf } from './steps';
 import type { FolderState } from './steps';

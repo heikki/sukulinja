@@ -1,4 +1,4 @@
-import type { UrlView } from '@/client/shared/state';
+import type { UrlView } from '@/client/common/state';
 
 import type { Point } from './build/emit';
 

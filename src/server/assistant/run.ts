@@ -5,8 +5,8 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
-import type { AnswerStyle, ClaudeModel } from '@/common/assistant-choices';
-import type { AssistantEvent, Spend } from '@/common/types';
+import type { AnswerStyle, ClaudeModel } from '@/shared/assistant-choices';
+import type { AssistantEvent, Spend } from '@/shared/types';
 
 import { addSpend } from '../claude/client';
 import type { Model } from './model';

@@ -1,7 +1,7 @@
 import { html } from 'lit';
 
-import { faceHref } from '@/client/shared/ui/avatars/cache';
-import type { PhotoRow } from '@/common/types';
+import { faceHref } from '@/client/common/ui/avatars/cache';
+import type { PhotoRow } from '@/shared/types';
 
 interface Urls {
   thumb: (path: string) => string;

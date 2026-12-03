@@ -11,7 +11,7 @@ import type {
   StorageStatus,
   VolumesRow,
   VolumesView
-} from '@/common/types';
+} from '@/shared/types';
 
 import { AstiaError } from './astia/astia';
 import type { HereBook } from './church-books';

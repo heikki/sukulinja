@@ -2,7 +2,7 @@
 // the confirmed entry, or the reason for no Match. A find-entry "found" near
 // the estimated Image confirms the entry.
 
-import type { Years } from '@/common/types';
+import type { Years } from '@/shared/types';
 
 import type { ChurchBookRef } from '../record';
 import type { Fractions, Person } from './reader';

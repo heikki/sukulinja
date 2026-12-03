@@ -3,7 +3,7 @@
 // axes: a sub-slot x from sibship packing, and an integer-generation y.
 // Endpoints inside a family are already in pixels.
 
-import type { Extents, Point } from '@/client/shared/ui/pan-zoom';
+import type { Extents, Point } from '@/client/common/ui/pan-zoom';
 
 import { FamilyNode } from './nodes/family-node';
 import type { PersonSlot } from './nodes/family-node';

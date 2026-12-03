@@ -5,8 +5,8 @@
 
 import type { Database, SQLQueryBindings } from 'bun:sqlite';
 
-import { isEntryEvent } from '@/common/entries/events';
-import type { Box, EntryEvent, EntryFields } from '@/common/types';
+import { isEntryEvent } from '@/shared/entries/events';
+import type { Box, EntryEvent, EntryFields } from '@/shared/types';
 
 // The Citation columns that an Entry holds instead, with the Entry name of
 // each. A Citation of an Entry keeps them empty. The exception is a text that

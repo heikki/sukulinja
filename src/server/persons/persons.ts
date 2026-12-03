@@ -4,7 +4,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { PersonName } from '@/common/types';
+import type { PersonName } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { touchRecord } from '../database/records';

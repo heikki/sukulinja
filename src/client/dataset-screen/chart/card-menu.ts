@@ -3,27 +3,27 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { MenuItem } from '@/client/shared/components/context-menu';
-import { movings } from '@/client/shared/components/person-form/moves';
-import type { Moving } from '@/client/shared/components/person-form/moves';
+import type { MenuItem } from '@/client/common/components/context-menu';
+import { movings } from '@/client/common/components/person-form/moves';
+import type { Moving } from '@/client/common/components/person-form/moves';
 import {
   relativeFormProps,
   relativeItems
-} from '@/client/shared/components/person-form/relations';
-import { unlinkings } from '@/client/shared/components/person-form/unlinkings';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { formatName } from '@/client/shared/data/person-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { Point } from '@/client/shared/ui/pan-zoom';
-import { deleteCuts } from '@/common/tree-cut';
-import type { FamilyRow, Relation } from '@/common/types';
+} from '@/client/common/components/person-form/relations';
+import { unlinkings } from '@/client/common/components/person-form/unlinkings';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { formatName } from '@/client/common/data/person-labels';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { Point } from '@/client/common/ui/pan-zoom';
+import { deleteCuts } from '@/shared/tree-cut';
+import type { FamilyRow, Relation } from '@/shared/types';
 
-import '@/client/shared/components/context-menu';
-import '@/client/shared/components/person-form/copy-dataset';
-import '@/client/shared/components/person-form/delete';
-import '@/client/shared/components/person-form/move';
-import '@/client/shared/components/person-form/relative';
+import '@/client/common/components/context-menu';
+import '@/client/common/components/person-form/copy-dataset';
+import '@/client/common/components/person-form/delete';
+import '@/client/common/components/person-form/move';
+import '@/client/common/components/person-form/relative';
 
 // True when a delete of the person is possible. The person must not be the last
 // person, and the delete must not cut the tree in two (tree-cut.ts).

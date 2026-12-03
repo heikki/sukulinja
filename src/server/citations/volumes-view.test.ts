@@ -5,7 +5,7 @@ import type {
   ListedBook,
   StorageSteps,
   VolumeOnDisk
-} from '@/common/types';
+} from '@/shared/types';
 
 import { AstiaError } from './astia/astia';
 import type { HereBook } from './church-books';

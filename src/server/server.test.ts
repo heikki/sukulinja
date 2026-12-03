@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { VolumesView } from '@/common/types';
+import type { VolumesView } from '@/shared/types';
 
 import { juvaAstia, memoryAstia } from './citations/testing';
 import type { MemoryAstia } from './citations/testing';
@@ -25,7 +25,7 @@ async function get(path: string) {
 }
 
 // Calls the operation `name` that all datasets share
-// (common/operations/app.ts).
+// (shared/operations/app.ts).
 async function appOp(name: string, body: unknown = {}) {
   const res = await fetch(
     new Request(`http://localhost/api/${name}`, {
@@ -39,7 +39,7 @@ async function appOp(name: string, body: unknown = {}) {
   };
 }
 
-// Calls the operation `name` of the dataset (common/operations).
+// Calls the operation `name` of the dataset (shared/operations).
 async function op(slug: string, name: string, body: unknown = {}) {
   return await fetch(
     new Request(`http://localhost/d/${slug}/api/${name}`, {

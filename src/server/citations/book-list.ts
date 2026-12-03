@@ -10,7 +10,7 @@ import type {
   ChurchBookArchive,
   ChurchBookVolume,
   ListedBook
-} from '@/common/types';
+} from '@/shared/types';
 
 import { byStamp } from '../by-stamp';
 import { Refusal } from '../operations';

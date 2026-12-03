@@ -1,4 +1,4 @@
-import type { CornerTab } from '@/client/shared/components/corner-panel/panel';
+import type { CornerTab } from '@/client/common/components/corner-panel/panel';
 
 export type CornerList =
   'reminders' | 'changes' | 'volumes' | 'photos' | 'assistant';

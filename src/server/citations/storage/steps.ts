@@ -2,12 +2,12 @@
 // Volume and from the state of the Offload folder. The app does not offer a
 // step that needs an absent folder.
 
-import { isWhole } from '@/common/storage';
+import { isWhole } from '@/shared/storage';
 import type {
   DownloadStatus,
   StorageSteps,
   VolumeOnDisk
-} from '@/common/types';
+} from '@/shared/types';
 
 export type FolderState = 'none' | 'attached' | 'away';
 

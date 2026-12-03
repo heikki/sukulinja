@@ -4,7 +4,7 @@
 //   marriages.
 // - The Citation of a family supports the Facts of the family.
 // - The Citation of an Entry supports only the Facts of its owner (ADR-0037,
-//   common/entries/owner). For a marriage, these are the Facts of the family
+//   shared/entries/owner). For a marriage, these are the Facts of the family
 //   of the couple, through the Citation of either spouse.
 // - An Entry with no kind has no known owner. Its Citation uses the person rule
 //   until a person chooses the kind. An Entry of a kind that the app does not
@@ -16,10 +16,10 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { isEntryEvent } from '@/common/entries/events';
-import { entryOwner } from '@/common/entries/owner';
-import { factWords } from '@/common/facts';
-import type { InEntry } from '@/common/types';
+import { isEntryEvent } from '@/shared/entries/events';
+import { entryOwner } from '@/shared/entries/owner';
+import { factWords } from '@/shared/facts';
+import type { InEntry } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 
@@ -53,7 +53,7 @@ interface Cited {
 // Fact. The Citation of a person can support the Facts of the person, or of a
 // family where they are a spouse. The Citation of a family can support the
 // Facts of the family. The Citation of an Entry can support only the Facts of
-// its owner (common/entries/owner).
+// its owner (shared/entries/owner).
 function supportRule(db: Database) {
   const citation = db.prepare<Cited, [number]>(
     `SELECT c.scope_type AS scopeType, c.scope_id AS scopeId,

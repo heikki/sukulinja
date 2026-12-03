@@ -4,7 +4,7 @@
 // the tools can find the twin of each person here. A person added in the app
 // has no such twin. For that person, Claude decides by name and years.
 
-import { factKindLabel, factWords } from '@/common/facts';
+import { factKindLabel, factWords } from '@/shared/facts';
 
 import { nameOf } from '../tree-view';
 import type { PersonRef, TreeView } from '../tree-view';

@@ -15,8 +15,8 @@
 // A verb that the app refuses in words answers 404 or 409. Any other error is a
 // bug, and the function throws it again.
 
-import { slugFromFilename, withoutExtension } from '@/common/slug';
-import type { ImportEvent, Sex } from '@/common/types';
+import { slugFromFilename, withoutExtension } from '@/shared/slug';
+import type { ImportEvent, Sex } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { OutdatedDatasetError } from '../database/db';

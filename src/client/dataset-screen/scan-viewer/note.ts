@@ -1,6 +1,6 @@
 import { html, nothing } from 'lit';
 
-import type { Viewer } from '@/client/shared/state';
+import type { Viewer } from '@/client/common/state';
 
 import type { Loading } from './frame';
 

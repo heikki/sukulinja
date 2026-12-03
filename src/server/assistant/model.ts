@@ -3,7 +3,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
-import type { ClaudeModel } from '@/common/assistant-choices';
+import type { ClaudeModel } from '@/shared/assistant-choices';
 
 import { connect, openRouterModel } from '../claude/client';
 

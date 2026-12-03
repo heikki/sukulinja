@@ -1,5 +1,5 @@
-import { bookLabel } from '@/common/books';
-import { gedcomDate, isoDate } from '@/common/dates';
+import { bookLabel } from '@/shared/books';
+import { gedcomDate, isoDate } from '@/shared/dates';
 
 import type { BookRef } from './references';
 

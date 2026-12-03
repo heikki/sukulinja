@@ -4,15 +4,15 @@
 // page of the Volume is known, the survey comes first. Each step gives its
 // cost.
 
-import { estimatesByImage } from '@/common/estimates';
-import type { BoxAt } from '@/common/operations';
+import { estimatesByImage } from '@/shared/estimates';
+import type { BoxAt } from '@/shared/operations';
 import type {
   Spend,
   VisionPageTry,
   VisionSurvey,
   VisionTook,
   VolumeLocating
-} from '@/common/types';
+} from '@/shared/types';
 
 import { Refusal } from '../operations';
 import { ASTIA_FAILED, AstiaError } from './astia/astia';

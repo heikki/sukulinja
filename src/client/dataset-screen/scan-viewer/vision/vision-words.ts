@@ -1,7 +1,7 @@
-import { matchAt } from '@/client/shared/state/viewer/vision-batch';
-import type { Surveyed, Took } from '@/client/shared/state/viewer/vision-batch';
-import { CLAUDE_MODELS } from '@/common/assistant-choices';
-import type { VisionTry } from '@/common/types';
+import { matchAt } from '@/client/common/state/viewer/vision-batch';
+import type { Surveyed, Took } from '@/client/common/state/viewer/vision-batch';
+import { CLAUDE_MODELS } from '@/shared/assistant-choices';
+import type { VisionTry } from '@/shared/types';
 
 export function modelLabel(model: string) {
   return CLAUDE_MODELS.find((m) => m.id === model)?.label ?? model;

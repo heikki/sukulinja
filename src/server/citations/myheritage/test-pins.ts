@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 
-import type { Box } from '@/common/types';
+import type { Box } from '@/shared/types';
 
 import { openDb } from '../../database/db';
 import type { Astia } from '../astia/astia';

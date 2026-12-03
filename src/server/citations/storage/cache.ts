@@ -29,7 +29,7 @@ import {
 } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 
-import type { StorageStatus, VolumeOnDisk } from '@/common/types';
+import type { StorageStatus, VolumeOnDisk } from '@/shared/types';
 
 import { NoImageError } from '../astia/astia';
 import type { Astia, ImageRef, ImageSize } from '../astia/astia';

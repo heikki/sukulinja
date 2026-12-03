@@ -7,8 +7,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entries/events';
-import type { InEntry, Newcomer } from '@/common/types';
+import { NO_FIELDS } from '@/shared/entries/events';
+import type { InEntry, Newcomer } from '@/shared/types';
 
 import { baptism, entriesDataset, made } from '../test-entries';
 

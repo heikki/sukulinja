@@ -3,15 +3,15 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import type { VolumeOpen } from '@/client/shared/components/volume-picker/picker';
-import { visionModel } from '@/client/shared/data/prefs/assistant-choices';
-import { assistantOn } from '@/client/shared/data/prefs/assistant-flag';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { formatBytes } from '@/client/shared/ui/bytes';
-import type { Point } from '@/client/shared/ui/pan-zoom';
-import { CLAUDE_MODELS } from '@/common/assistant-choices';
-import type { VolumesRow } from '@/common/types';
+import type { VolumeOpen } from '@/client/common/components/volume-picker/picker';
+import { visionModel } from '@/client/common/data/prefs/assistant-choices';
+import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { formatBytes } from '@/client/common/ui/bytes';
+import type { Point } from '@/client/common/ui/pan-zoom';
+import { CLAUDE_MODELS } from '@/shared/assistant-choices';
+import type { VolumesRow } from '@/shared/types';
 
 import { citedOf, listSummary, matches } from './helpers';
 import type { DownloadAction } from './helpers';
@@ -28,7 +28,7 @@ import {
   revealShown
 } from './table';
 
-import '@/client/shared/components/volume-picker/picker';
+import '@/client/common/components/volume-picker/picker';
 
 export type VolumeOpenEvent = CustomEvent<VolumeOpen>;
 

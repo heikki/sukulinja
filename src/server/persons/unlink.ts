@@ -5,7 +5,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { unlinkCuts } from '@/common/tree-cut';
+import { unlinkCuts } from '@/shared/tree-cut';
 
 import type { NewChange } from '../changes/changes';
 import { touchRecord } from '../database/records';

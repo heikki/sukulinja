@@ -9,8 +9,8 @@
 //
 // The tools for Claude come from these (catalogue.ts).
 
-import type { OperationName } from '@/common/operations';
-import type { ProposalItem, ShowOn } from '@/common/types';
+import type { OperationName } from '@/shared/operations';
+import type { ProposalItem, ShowOn } from '@/shared/types';
 
 import type { TreeView } from '../tree-view';
 

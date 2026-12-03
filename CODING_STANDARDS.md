@@ -4,7 +4,7 @@ Read this file at review (`/code-review`). Do not read it while you implement. I
 
 ## Architecture
 
-- Put a feature in the module that owns its concept, behind the interface of that module. The client, the `common` operations and the server each do only their own part.
+- Put a feature in the module that owns its concept, behind the interface of that module. The client, the `shared` operations and the server each do only their own part.
 - Sometimes a change fits only when it threads a special case through unrelated code. Such a change is a **bolt-on**. Flag it, and name the refactor that gives the feature a natural home.
 - Define a concept once. A second copy of a rule, a type or a mapping is a finding, even when the two copies agree today. For example, the client must not compute again what the server already decides.
 

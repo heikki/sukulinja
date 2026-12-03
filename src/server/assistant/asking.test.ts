@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { OPERATIONS } from '@/common/operations';
-import type { AssistantEvent } from '@/common/types';
+import { OPERATIONS } from '@/shared/operations';
+import type { AssistantEvent } from '@/shared/types';
 
 import { openCitations } from '../citations';
 import { memoryAstia } from '../citations/testing';

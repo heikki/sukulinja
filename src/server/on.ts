@@ -4,8 +4,8 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { referenceName } from '@/common/books';
-import type { CitationRow, On, OnTarget } from '@/common/types';
+import { referenceName } from '@/shared/books';
+import type { CitationRow, On, OnTarget } from '@/shared/types';
 
 // The target columns of a row, in this order. A row on a person fills
 // person_id. A row on a Citation fills person_id and citation_id. A row on an

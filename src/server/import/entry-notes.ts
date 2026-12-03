@@ -4,8 +4,8 @@
 // the import gathers the citations into Entries, each Entry gets the fields of
 // its citations.
 
-import { NO_FIELDS } from '@/common/entries/events';
-import type { EntryFields } from '@/common/types';
+import { NO_FIELDS } from '@/shared/entries/events';
+import type { EntryFields } from '@/shared/types';
 
 import { entryNoteOf } from '../gedcom/entry-notes';
 import { findChildren } from '../gedcom/parser';

@@ -4,7 +4,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { FamilyRow, PersonRow } from '@/common/types';
+import type { FamilyRow, PersonRow } from '@/shared/types';
 
 // The year of a written date ("ABT 1757", "12 MAR 1820").
 function yearOf(date: string | null) {

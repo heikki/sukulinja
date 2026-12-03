@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
 
-import { memoryDatasetApi } from '@/client/shared/data/dataset-api/memory';
-import { openAppState } from '@/client/shared/state';
-import { headerOf } from '@/client/shared/state/reminder-header';
-import type { PersonRow, Reminder, ReminderOn } from '@/common/types';
+import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
+import { headerOf } from '@/client/common/state/reminder-header';
+import type { PersonRow, Reminder, ReminderOn } from '@/shared/types';
 
 import { onLines } from './lines';
 

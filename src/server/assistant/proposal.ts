@@ -5,9 +5,9 @@
 // handlers of the app. A refused item (the dataset changed, or a rule refuses)
 // or a failed item gets a report, and the others continue.
 
-import { OPERATIONS } from '@/common/operations';
-import type { OperationName } from '@/common/operations';
-import type { Applied, ProposalItem } from '@/common/types';
+import { OPERATIONS } from '@/shared/operations';
+import type { OperationName } from '@/shared/operations';
+import type { Applied, ProposalItem } from '@/shared/types';
 
 import { Refusal } from '../operations';
 import type { Asked, LaterStep } from './operations/operation';

@@ -21,7 +21,7 @@ import {
 } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 
-import type { OffloadFolder } from '@/common/types';
+import type { OffloadFolder } from '@/shared/types';
 
 import { readSettings, saveSetting } from './install-settings';
 

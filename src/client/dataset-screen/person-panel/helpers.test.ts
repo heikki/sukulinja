@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import type { LinkStatus } from '@/client/shared/state';
-import type { CitationRow, FactRow, Link } from '@/common/types';
+import type { LinkStatus } from '@/client/common/state';
+import type { CitationRow, FactRow, Link } from '@/shared/types';
 
 import {
   factText,

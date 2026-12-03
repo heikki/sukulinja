@@ -9,7 +9,7 @@ import type {
   LinkResolution,
   VolumeChoice,
   VolumeChoices
-} from '@/common/types';
+} from '@/shared/types';
 
 import { archiveAmong } from '../astia/archives';
 import { AstiaError } from '../astia/astia';

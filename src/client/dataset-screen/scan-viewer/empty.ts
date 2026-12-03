@@ -3,12 +3,12 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { controlStyles } from '@/client/shared/components/box-stage/styles';
-import { missingText, unlinkedLabel } from '@/client/shared/data/link-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { Point } from '@/client/shared/ui/pan-zoom';
-import type { CitedBook, UnlinkedResolution } from '@/common/types';
+import { controlStyles } from '@/client/common/components/box-stage/styles';
+import { missingText, unlinkedLabel } from '@/client/common/data/link-labels';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { Point } from '@/client/common/ui/pan-zoom';
+import type { CitedBook, UnlinkedResolution } from '@/shared/types';
 
 import { scanEmptyStyles } from './styles';
 import { renderVolumeChange } from './volume-change';

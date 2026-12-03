@@ -1,8 +1,8 @@
-// The operations on the Photos of a dataset (common/operations/photos). Its
+// The operations on the Photos of a dataset (shared/operations/photos). Its
 // Photos and Tags answer them. There is also a route that adds a picture from
 // disk, with a file from a form.
 
-import type { PHOTO_OPERATIONS } from '@/common/operations/photos';
+import type { PHOTO_OPERATIONS } from '@/shared/operations/photos';
 
 import { Refusal } from '../operations';
 import type { Handlers } from '../operations';

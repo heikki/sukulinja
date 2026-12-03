@@ -1,10 +1,10 @@
-import type { BoxAt } from '@/common/operations';
-import type { CITATION_OPERATIONS } from '@/common/operations/citations';
+import type { BoxAt } from '@/shared/operations';
+import type { CITATION_OPERATIONS } from '@/shared/operations/citations';
 import type {
   VisionPageTry,
   VisionSurvey,
   VolumeLocating
-} from '@/common/types';
+} from '@/shared/types';
 
 import { answered, notFound, Refusal } from '../operations';
 import type { Handlers } from '../operations';

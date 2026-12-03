@@ -1,9 +1,9 @@
 import { html } from 'lit';
 
-import type { VolumeOpen } from '@/client/shared/components/volume-picker/picker';
-import type { Viewer } from '@/client/shared/state';
+import type { VolumeOpen } from '@/client/common/components/volume-picker/picker';
+import type { Viewer } from '@/client/common/state';
 
-import '@/client/shared/components/volume-picker/picker';
+import '@/client/common/components/volume-picker/picker';
 
 // It opens on the parish and series of the shown Volume, with the Volumes that
 // the reference of its source fits on top. An opened Volume shows, without a

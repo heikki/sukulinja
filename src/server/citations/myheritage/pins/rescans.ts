@@ -2,7 +2,7 @@
 // leaves them out. The Scan viewer asks about the Volume that it shows. It
 // switches when the person tells it to.
 
-import type { Rescan, StalePin } from '@/common/types';
+import type { Rescan, StalePin } from '@/shared/types';
 
 import { sameIds, viewerUrls } from '../../astia/astia';
 import type { Astia } from '../../astia/astia';

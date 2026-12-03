@@ -3,13 +3,13 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { cross, crossStyles } from '@/client/shared/components/box-stage/close';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { pageNumbersOn } from '@/client/shared/data/prefs/page-numbers-flag';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
-import type { ImagePages } from '@/common/types';
+import { cross, crossStyles } from '@/client/common/components/box-stage/close';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { pageNumbersOn } from '@/client/common/data/prefs/page-numbers-flag';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
+import type { ImagePages } from '@/shared/types';
 
 import { typedPages } from './typed-pages';
 

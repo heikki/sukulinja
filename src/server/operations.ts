@@ -1,11 +1,11 @@
-// Answers a table of operations (common/operations). A request is POST
+// Answers a table of operations (shared/operations). A request is POST
 // <base>/api/<name> with the JSON body of the operation. The base of a dataset
 // is /d/<slug>. The operations that all datasets share are at the root. This
 // module reads the body with the `read` of the operation. So a handler gets its
 // input only in the form that the operation defines. The handler answers with
 // its output or throws a Refusal.
 
-import type { AnyOperation, InputOf, OutputOf } from '@/common/operations';
+import type { AnyOperation, InputOf, OutputOf } from '@/shared/operations';
 
 // The status is 400 for a request that the rules refuse, and 404 for missing
 // data. It is 409 for a conflict, 500 for a system failure, and 502 for an

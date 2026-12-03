@@ -1,7 +1,7 @@
 // The module reads only the Facts. `fits.ts` finds the Books.
 
-import { dateSpan } from '@/common/dates';
-import type { ExpectedEntry, FactRow, Years } from '@/common/types';
+import { dateSpan } from '@/shared/dates';
+import type { ExpectedEntry, FactRow, Years } from '@/shared/types';
 
 // The years that a child is in the lastenkirjat: until confirmation, at about
 // 15.

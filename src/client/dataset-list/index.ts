@@ -1,13 +1,13 @@
 import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { openLifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
-import { dialogStyles } from '@/client/shared/ui/dialog-styles';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import { markModal } from '@/client/shared/ui/modals';
-import { slugFromFilename, withoutExtension } from '@/common/slug';
-import type { DatasetInfo } from '@/common/types';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { openLifecycleApi } from '@/client/common/data/dataset-api/lifecycle';
+import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { markModal } from '@/client/common/ui/modals';
+import { slugFromFilename, withoutExtension } from '@/shared/slug';
+import type { DatasetInfo } from '@/shared/types';
 
 import './new-dataset';
 

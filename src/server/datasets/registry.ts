@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 
-import type { DatasetInfo, PersonName } from '@/common/types';
+import type { DatasetInfo, PersonName } from '@/shared/types';
 
 import { openAnyDb, openDb, OutdatedDatasetError } from '../database/db';
 import { saveExport } from '../export/dataset';

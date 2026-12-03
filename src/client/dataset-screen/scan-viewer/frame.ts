@@ -2,9 +2,9 @@
 // thumbnail comes first and sets a provisional frame. Then the full Image
 // replaces it without a move of the view.
 
-import { newBox } from '@/client/shared/components/box-stage/geometry';
-import type { Point, Transform, Viewport } from '@/client/shared/ui/pan-zoom';
-import type { Box } from '@/common/types';
+import { newBox } from '@/client/common/components/box-stage/geometry';
+import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
+import type { Box } from '@/shared/types';
 
 export interface Frame {
   size: Viewport;

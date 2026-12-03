@@ -3,17 +3,17 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
-import type { AppState, Source } from '@/client/shared/state';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import type { Point } from '@/client/shared/ui/pan-zoom';
-import { factKindLabel } from '@/common/facts';
-import type { FactRow, Marriage } from '@/common/types';
+import type { Ask } from '@/client/common/components/ask';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState, Source } from '@/client/common/state';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import type { Point } from '@/client/common/ui/pan-zoom';
+import { factKindLabel } from '@/shared/facts';
+import type { FactRow, Marriage } from '@/shared/types';
 
-import '@/client/shared/components/ask';
-import '@/client/shared/components/context-menu';
+import '@/client/common/components/ask';
+import '@/client/common/components/context-menu';
 import './fact-form';
 
 import { personFactsStyles } from './facts-styles';

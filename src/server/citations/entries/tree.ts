@@ -1,19 +1,19 @@
 // Compares an Entry with the tree (ADR-0033). It gives the changes that the
 // dates and the place would make to the Facts of the owner, as the Entry pane
-// lists them (common/entries/offers). At the save, it does the ticked lines.
+// lists them (shared/entries/offers). At the save, it does the ticked lines.
 //
-// The owner is the person or family of the Facts (common/entries/owner). For a
+// The owner is the person or family of the Facts (shared/entries/owner). For a
 // marriage, it is the family of the couple, through the groom. A couple that
 // is not a family yet has no Facts. It becomes a family at the save.
 
 import type { Database } from 'bun:sqlite';
 
-import { gedcomDate } from '@/common/dates';
-import { TREE_CHANGED } from '@/common/entries/lock';
-import { entryOffers, entryPlace, isLine } from '@/common/entries/offers';
-import type { Offer, OwnFact, Ticked } from '@/common/entries/offers';
-import { entryOwner } from '@/common/entries/owner';
-import type { EntryEvent, EntryFields, InEntry, Years } from '@/common/types';
+import { gedcomDate } from '@/shared/dates';
+import { TREE_CHANGED } from '@/shared/entries/lock';
+import { entryOffers, entryPlace, isLine } from '@/shared/entries/offers';
+import type { Offer, OwnFact, Ticked } from '@/shared/entries/offers';
+import { entryOwner } from '@/shared/entries/owner';
+import type { EntryEvent, EntryFields, InEntry, Years } from '@/shared/types';
 
 import type { Facts } from '../../facts/facts';
 import type { createSupport } from '../support';

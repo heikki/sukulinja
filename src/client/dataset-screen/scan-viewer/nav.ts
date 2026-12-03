@@ -7,10 +7,10 @@ import { live } from 'lit/directives/live.js';
 import {
   controlStyles,
   footBarStyles
-} from '@/client/shared/components/box-stage/styles';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
+} from '@/client/common/components/box-stage/styles';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
 
 import { imageAfter, stepOf } from './keys';
 import type { ImageMove } from './keys';

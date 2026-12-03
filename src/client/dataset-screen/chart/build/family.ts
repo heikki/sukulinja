@@ -6,8 +6,8 @@
 //     spouse fans to placement.xSpouse. The marriages of Root, the
 //     descendant marriages and the parent-row Step-fam fan use it.
 
-import { otherSpouseOf } from '@/common/families';
-import type { FamilyRow } from '@/common/types';
+import { otherSpouseOf } from '@/shared/families';
+import type { FamilyRow } from '@/shared/types';
 
 import { isPersonKnown } from './indices';
 import type { LayoutIndices } from './indices';

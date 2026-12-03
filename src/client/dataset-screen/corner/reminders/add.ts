@@ -2,13 +2,13 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { targetOf } from '@/client/shared/state/reminders';
-import type { ReminderPlaces } from '@/client/shared/state/reminders';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import { keepTyping } from '@/client/shared/ui/typing';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { targetOf } from '@/client/common/state/reminders';
+import type { ReminderPlaces } from '@/client/common/state/reminders';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { keepTyping } from '@/client/common/ui/typing';
 
 import { reminderStyles } from './styles';
 

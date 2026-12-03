@@ -1,8 +1,8 @@
 // A question in a conversation streams its answer. A Proposal is applied
 // through the operations of the app. A conversation can be forgotten.
 
-import type { ASSISTANT_OPERATIONS } from '@/common/operations/assistant';
-import type { AssistantEvent, AssistantQuestion } from '@/common/types';
+import type { ASSISTANT_OPERATIONS } from '@/shared/operations/assistant';
+import type { AssistantEvent, AssistantQuestion } from '@/shared/types';
 
 import { madeVia } from '../changes/via';
 import type { KeyStore } from '../claude/key';

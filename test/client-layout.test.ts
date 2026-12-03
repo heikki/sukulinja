@@ -6,15 +6,15 @@ import { dirname, join, normalize, relative } from 'node:path';
 // components on the screen. The root component is in client/index.ts. A part
 // is a folder whose index.ts registers a component. A part can hold more
 // parts, as a component holds other components. Code that two or more parts
-// use goes to client/shared.
+// use goes to client/common.
 //
 // This test checks the tree. A file in a part imports only from its own part,
-// from the parts under it and from client/shared. The files in the root of
-// client can import all parts. A file in client/shared imports no part.
+// from the parts under it and from client/common. The files in the root of
+// client can import all parts. A file in client/common imports no part.
 
 const SRC = join(import.meta.dir, '..', 'src');
 const CLIENT = join(SRC, 'client');
-const SHARED = join(CLIENT, 'shared');
+const COMMON = join(CLIENT, 'common');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -62,15 +62,15 @@ function wrongImports() {
   for (const from of sourceFiles(CLIENT)) {
     for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
       const to = resolved(from, m.groups?.spec ?? '');
-      if (to === null || !within(to, CLIENT) || within(to, SHARED)) continue;
-      const ok = !within(from, SHARED) && within(to, partOf(from));
+      if (to === null || !within(to, CLIENT) || within(to, COMMON)) continue;
+      const ok = !within(from, COMMON) && within(to, partOf(from));
       if (!ok) wrong.push(`${relative(SRC, from)} -> ${relative(SRC, to)}`);
     }
   }
   return wrong.toSorted();
 }
 
-test('each part imports only its own parts and client/shared', () => {
+test('each part imports only its own parts and client/common', () => {
   expect(wrongImports()).toEqual([]);
 });
 

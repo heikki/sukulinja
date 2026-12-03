@@ -4,10 +4,10 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { cornerListStyles } from '@/client/shared/components/corner-panel/list-styles';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { Reminder } from '@/common/types';
+import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { Reminder } from '@/shared/types';
 
 import { listed } from './helpers';
 

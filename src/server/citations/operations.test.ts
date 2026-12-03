@@ -7,7 +7,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { BookSuggestion, ListedBook } from '@/common/types';
+import type { BookSuggestion, ListedBook } from '@/shared/types';
 
 import { DatasetRegistry } from '../datasets/registry';
 import { createApi, createStaticFetch } from '../server';
@@ -73,7 +73,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true });
 });
 
-// Calls the operation `name` of the dataset (common/operations).
+// Calls the operation `name` of the dataset (shared/operations).
 async function op(slug: string, name: string, body: unknown = {}) {
   return await fetch(
     new Request(`http://localhost/d/${slug}/api/${name}`, {

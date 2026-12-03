@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { formButtonStyles } from '@/client/shared/ui/form-styles';
+import { formButtonStyles } from '@/client/common/ui/form-styles';
 
 const reminder = css`
   :host {

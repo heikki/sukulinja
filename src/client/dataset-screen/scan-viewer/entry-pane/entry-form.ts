@@ -3,23 +3,23 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { buttonStyles } from '@/client/shared/components/box-stage/styles';
-import { formatName } from '@/client/shared/data/person-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState, PendingCite } from '@/client/shared/state';
-import { parentRows, treeOf } from '@/client/shared/state/viewer/entry-people';
-import type { ParentRow } from '@/client/shared/state/viewer/entry-people';
-import { boxOn } from '@/client/shared/state/viewer/places';
-import { selectStyles } from '@/client/shared/ui/form-styles';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
+import { buttonStyles } from '@/client/common/components/box-stage/styles';
+import { formatName } from '@/client/common/data/person-labels';
+import { appState } from '@/client/common/state';
+import type { AppState, PendingCite } from '@/client/common/state';
+import { parentRows, treeOf } from '@/client/common/state/viewer/entry-people';
+import type { ParentRow } from '@/client/common/state/viewer/entry-people';
+import { boxOn } from '@/client/common/state/viewer/places';
+import { selectStyles } from '@/client/common/ui/form-styles';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
 import {
   ENTRY_EVENTS,
   eventLabel,
   eventRoles,
   isEntryEvent
-} from '@/common/entries/events';
-import { differenceWords, treeDifferences } from '@/common/entries/tree';
-import type { EntryEvent, EntryRole } from '@/common/types';
+} from '@/shared/entries/events';
+import { differenceWords, treeDifferences } from '@/shared/entries/tree';
+import type { EntryEvent, EntryRole } from '@/shared/types';
 
 import './edit';
 import './entry-fields';

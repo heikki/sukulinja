@@ -5,7 +5,7 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
-import type { Spend } from '@/common/types';
+import type { Spend } from '@/shared/types';
 
 import { NO_SPEND } from '../claude/client';
 import { openProposal } from './proposal';

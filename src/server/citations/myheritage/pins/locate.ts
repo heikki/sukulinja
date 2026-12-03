@@ -20,7 +20,7 @@
 // places every record with a number near it on that film. A Record pin puts its
 // record on a known Image. A Reference pin does the same for its reference.
 
-import { pageNumbering } from '@/common/page-numbering';
+import { pageNumbering } from '@/shared/page-numbering';
 import type {
   Box,
   Link,
@@ -28,7 +28,7 @@ import type {
   LinkTarget,
   Provenance,
   Unlinked
-} from '@/common/types';
+} from '@/shared/types';
 
 import { viewerUrl } from '../../astia/astia';
 import type { Astia, Volume } from '../../astia/astia';

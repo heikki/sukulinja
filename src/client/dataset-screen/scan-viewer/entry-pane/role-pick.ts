@@ -1,8 +1,8 @@
 import {
   choiceOf,
   familyChoices
-} from '@/client/shared/components/person-pick/choices';
-import type { FamilyIndices, RoleChoice } from '@/client/shared/state';
+} from '@/client/common/components/person-pick/choices';
+import type { FamilyIndices, RoleChoice } from '@/client/common/state';
 
 // The person pick for a Role, from the choices of the state. With no people
 // from the tree, it offers the family of the Selected person and the search.

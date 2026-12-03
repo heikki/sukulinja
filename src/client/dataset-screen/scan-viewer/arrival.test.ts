@@ -2,8 +2,8 @@ import { beforeEach, expect, test } from 'bun:test';
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-import type { ViewChange } from '@/client/shared/components/box-stage/stage';
-import type { Viewport } from '@/client/shared/ui/pan-zoom';
+import type { ViewChange } from '@/client/common/components/box-stage/stage';
+import type { Viewport } from '@/client/common/ui/pan-zoom';
 
 import { ImageArrival, neighbours, THUMB_GRACE_MS } from './arrival';
 

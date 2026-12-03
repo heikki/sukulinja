@@ -3,9 +3,9 @@
 // a person here, or the person that an earlier item of the Proposal adds. So
 // Claude can propose a line of new people at once.
 
-import { ADDABLE_FACTS, onceOnly } from '@/common/facts';
-import { OPERATIONS } from '@/common/operations';
-import type { FactFields, Relation, Sex } from '@/common/types';
+import { ADDABLE_FACTS, onceOnly } from '@/shared/facts';
+import { OPERATIONS } from '@/shared/operations';
+import type { FactFields, Relation, Sex } from '@/shared/types';
 
 import { nameOf } from '../tree-view';
 import type { TreeView } from '../tree-view';

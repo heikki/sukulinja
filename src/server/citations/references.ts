@@ -8,13 +8,13 @@
 // not about references, so the Citations read them next to the port, not
 // through it.
 
-import type { BoxAt, ConversionTarget } from '@/common/operations';
+import type { BoxAt, ConversionTarget } from '@/shared/operations';
 import type {
   Link,
   LinkResolution,
   RecordView,
   VolumeChoices
-} from '@/common/types';
+} from '@/shared/types';
 
 import type { Annotation } from './annotations';
 import type { Reader } from './myheritage';

@@ -4,7 +4,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { Box, PhotoPerson, PhotoRow } from '@/common/types';
+import type { Box, PhotoPerson, PhotoRow } from '@/shared/types';
 
 interface LinkRow {
   media_id: number;

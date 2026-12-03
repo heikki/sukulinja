@@ -3,9 +3,9 @@
 
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entries/events';
-import type { Ticked } from '@/common/entries/offers';
-import type { EntryFields, VolumeCitation } from '@/common/types';
+import { NO_FIELDS } from '@/shared/entries/events';
+import type { Ticked } from '@/shared/entries/offers';
+import type { EntryFields, VolumeCitation } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { openDb } from '../database/db';

@@ -1,6 +1,6 @@
-import type { Years } from '@/common/types';
+import type { Years } from '@/shared/types';
 
-export type { BookKind, Years } from '@/common/types';
+export type { BookKind, Years } from '@/shared/types';
 
 export function decodeEntities(s: string) {
   return s
@@ -19,7 +19,7 @@ export function decodeEntities(s: string) {
     .replace(/&amp;/g, '&');
 }
 
-export { bookKind } from '@/common/books';
+export { bookKind } from '@/shared/books';
 
 export function yearRange(s: string): Years | null {
   const range = /(?<from>1[5-9]\d\d)\s*-\s*(?<to>1[5-9]\d\d)/.exec(s)?.groups;

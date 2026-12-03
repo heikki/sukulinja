@@ -1,5 +1,5 @@
-import type { StageBox } from '@/client/shared/components/box-stage/boxes';
-import type { VolumeCitation } from '@/common/types';
+import type { StageBox } from '@/client/common/components/box-stage/boxes';
+import type { VolumeCitation } from '@/shared/types';
 
 import { entriesOn } from './citations';
 

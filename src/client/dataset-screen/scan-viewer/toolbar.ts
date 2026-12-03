@@ -3,11 +3,11 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { volumeTitle } from '@/client/shared/data/link-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
+import { volumeTitle } from '@/client/common/data/link-labels';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
 
-import '@/client/shared/components/box-stage/toolbar';
+import '@/client/common/components/box-stage/toolbar';
 
 @customElement('sl-scan-toolbar')
 class ScanToolbarElement extends SignalWatcher(LitElement) {

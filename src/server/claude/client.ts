@@ -8,10 +8,10 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 
-import { PRICES } from '@/common/claude-prices';
-import type { Spend } from '@/common/types';
+import { PRICES } from '@/shared/claude-prices';
+import type { Spend } from '@/shared/types';
 
-export type { Spend } from '@/common/types';
+export type { Spend } from '@/shared/types';
 
 export const NO_SPEND: Spend = {
   calls: 0,

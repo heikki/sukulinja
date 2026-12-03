@@ -6,8 +6,8 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { isoDate, typedDate } from '@/common/dates';
-import { plainRecord } from '@/common/record-text';
+import { isoDate, typedDate } from '@/shared/dates';
+import { plainRecord } from '@/shared/record-text';
 
 import { annotated, annotationColumnsSql } from '../annotations';
 import { CITATIONS_READ } from '../entries';

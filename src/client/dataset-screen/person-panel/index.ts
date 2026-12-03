@@ -3,18 +3,18 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { CROSS, formatName } from '@/client/shared/data/person-labels';
+import { CROSS, formatName } from '@/client/common/data/person-labels';
 import {
   sectionsOpened,
   setSectionsOpened
-} from '@/client/shared/data/prefs/dock';
-import { appState } from '@/client/shared/state';
-import type { AppState, Chart, LinkOpen } from '@/client/shared/state';
-import { householdsOf } from '@/client/shared/state/households';
-import type { Household, Relative } from '@/client/shared/state/households';
-import { onAvatarReady } from '@/client/shared/ui/avatars/cache';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import type { PhotoRow } from '@/common/types';
+} from '@/client/common/data/prefs/dock';
+import { appState } from '@/client/common/state';
+import type { AppState, Chart, LinkOpen } from '@/client/common/state';
+import { householdsOf } from '@/client/common/state/households';
+import type { Household, Relative } from '@/client/common/state/households';
+import { onAvatarReady } from '@/client/common/ui/avatars/cache';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import type { PhotoRow } from '@/shared/types';
 
 import './facts';
 import './fold';

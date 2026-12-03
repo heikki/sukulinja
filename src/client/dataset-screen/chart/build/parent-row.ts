@@ -2,7 +2,7 @@
 // (ADR-0002). This is the Aunts/Uncles, the Step-fam fan, the Half-siblings and
 // the BloodlineFootprint clearance.
 
-import type { FamilyRow } from '@/common/types';
+import type { FamilyRow } from '@/shared/types';
 
 import { buildAncestorStack } from './ancestor-stack';
 import { buildAnchoredFamily, buildCenteredFamily } from './family';

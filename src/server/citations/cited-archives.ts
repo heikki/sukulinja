@@ -3,7 +3,7 @@
 // cited from, and the archive of a Volume. The archive of a Volume names a Link
 // and the source of the Volume.
 
-import type { ChurchBookArchive, Link } from '@/common/types';
+import type { ChurchBookArchive, Link } from '@/shared/types';
 
 import type { Images } from './images';
 

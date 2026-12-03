@@ -1,8 +1,8 @@
 import { html } from 'lit';
 
-import type { AppState } from '@/client/shared/state';
-import { headerOf } from '@/client/shared/state/reminder-header';
-import type { On, Reminder } from '@/common/types';
+import type { AppState } from '@/client/common/state';
+import { headerOf } from '@/client/common/state/reminder-header';
+import type { On, Reminder } from '@/shared/types';
 
 // The target is null when the click goes nowhere.
 interface OnLine {

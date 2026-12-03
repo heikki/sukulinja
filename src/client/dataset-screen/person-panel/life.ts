@@ -1,6 +1,6 @@
-import { CROSS } from '@/client/shared/data/person-labels';
-import { gedcomDate } from '@/common/dates';
-import type { PersonRow } from '@/common/types';
+import { CROSS } from '@/client/common/data/person-labels';
+import { gedcomDate } from '@/shared/dates';
+import type { PersonRow } from '@/shared/types';
 
 // The birth and death, with the recorded precision, in the format of the chart
 // cards.

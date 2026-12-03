@@ -96,9 +96,9 @@ function cycles(graph: Map<string, Set<string>>) {
 const KNOWN = [
   ['server/citations/myheritage', 'server/citations/references.ts'],
   [
-    'common/types/citations.ts',
-    'common/types/entries.ts',
-    'common/types/tree.ts'
+    'shared/types/citations.ts',
+    'shared/types/entries.ts',
+    'shared/types/tree.ts'
   ],
   [
     'client/dataset-screen/chart/build/nodes/family-node.ts',

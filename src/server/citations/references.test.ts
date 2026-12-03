@@ -6,7 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import type { CitationLinks, Link } from '@/common/types';
+import type { CitationLinks, Link } from '@/shared/types';
 
 import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';

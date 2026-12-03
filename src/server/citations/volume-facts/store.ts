@@ -17,9 +17,9 @@ import {
   pageNumbering,
   runOf,
   splitSkips
-} from '@/common/page-numbering';
-import type { SkippedRun } from '@/common/page-numbering';
-import type { BookKind, PageMark } from '@/common/types';
+} from '@/shared/page-numbering';
+import type { SkippedRun } from '@/shared/page-numbering';
+import type { BookKind, PageMark } from '@/shared/types';
 
 import { byStamp } from '../../by-stamp';
 import type { Astia } from '../astia/astia';

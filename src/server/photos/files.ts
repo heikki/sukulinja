@@ -8,7 +8,7 @@
 import type { Database } from 'bun:sqlite';
 import { extname } from 'node:path';
 
-import type { AddedPhoto } from '@/common/types';
+import type { AddedPhoto } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { removeMediaFile, storeMediaFile } from '../database/media-files';

@@ -1,5 +1,5 @@
-import type { MenuItem } from '@/client/shared/components/context-menu';
-import type { PhotoViewer } from '@/client/shared/state';
+import type { MenuItem } from '@/client/common/components/context-menu';
+import type { PhotoViewer } from '@/client/common/state';
 
 // The items of a right-click on the Photo.
 //

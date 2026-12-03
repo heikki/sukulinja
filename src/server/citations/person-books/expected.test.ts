@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { FactRow } from '@/common/types';
+import type { FactRow } from '@/shared/types';
 
 import { expectedEntries, yearsOf } from './expected';
 

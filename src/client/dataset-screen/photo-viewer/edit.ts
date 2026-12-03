@@ -7,13 +7,13 @@ import {
   controlStyles,
   editActionsStyles,
   footBarStyles
-} from '@/client/shared/components/box-stage/styles';
-import { Asking } from '@/client/shared/data/asking';
-import { formatName } from '@/client/shared/data/person-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { actionStyles } from '@/client/shared/ui/dialog-styles';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
+} from '@/client/common/components/box-stage/styles';
+import { Asking } from '@/client/common/data/asking';
+import { formatName } from '@/client/common/data/person-labels';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { actionStyles } from '@/client/common/ui/dialog-styles';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
 
 // The bar at the foot of the Photo while a Tag is pending: its person, Cancel
 // and Save. The reason for a refused save shows next to it. The reason for a

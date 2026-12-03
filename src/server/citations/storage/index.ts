@@ -20,7 +20,7 @@ import type {
   DownloadStatus,
   StorageSteps,
   VolumeOnDisk
-} from '@/common/types';
+} from '@/shared/types';
 
 import type { Astia, ImageRef, ImageSize } from '../astia/astia';
 import { imageSize, openCache } from './cache';

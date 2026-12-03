@@ -3,7 +3,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { Sex } from '@/common/types';
+import type { Sex } from '@/shared/types';
 
 import { touchRecord } from '../database/records';
 import { gedcomName } from './names';

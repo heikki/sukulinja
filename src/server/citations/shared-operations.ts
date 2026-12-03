@@ -5,9 +5,9 @@
 //   Images.
 // - Storage, which keeps the Volumes.
 
-import type { AppOperations } from '@/common/operations';
-import { isWhole } from '@/common/storage';
-import type { ChurchBookArchive } from '@/common/types';
+import type { AppOperations } from '@/shared/operations';
+import { isWhole } from '@/shared/storage';
+import type { ChurchBookArchive } from '@/shared/types';
 
 import { Refusal } from '../operations';
 import type { Handlers } from '../operations';

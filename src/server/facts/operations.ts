@@ -1,4 +1,4 @@
-import type { FACT_OPERATIONS } from '@/common/operations/facts';
+import type { FACT_OPERATIONS } from '@/shared/operations/facts';
 
 import { answered, notFound } from '../operations';
 import type { Handlers } from '../operations';

@@ -9,8 +9,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openDatasetApi } from '@/client/shared/data/dataset-api';
-import { OPERATIONS } from '@/common/operations';
+import { openDatasetApi } from '@/client/common/data/dataset-api';
 import type { Model } from '@/server/assistant/model';
 import type { MemoryAstia } from '@/server/citations/testing';
 import { memoryKeyStore } from '@/server/claude/key';
@@ -18,6 +17,7 @@ import { DatasetRegistry } from '@/server/datasets/registry';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
 import { createApi, createStaticFetch } from '@/server/server';
+import { OPERATIONS } from '@/shared/operations';
 
 export const ORIGIN = 'http://localhost';
 const SLUG = 'juva';

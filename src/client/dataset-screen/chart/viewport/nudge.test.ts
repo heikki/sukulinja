@@ -5,7 +5,7 @@ import type {
   Point,
   Transform,
   Viewport
-} from '@/client/shared/ui/pan-zoom';
+} from '@/client/common/ui/pan-zoom';
 
 import { nudgeIntoView } from './nudge';
 

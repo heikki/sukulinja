@@ -3,22 +3,22 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { PictureStage } from '@/client/shared/components/box-stage/stage';
+import { PictureStage } from '@/client/common/components/box-stage/stage';
 import {
   controlStyles,
   viewerStyles
-} from '@/client/shared/components/box-stage/styles';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { ViewerMemory } from '@/client/shared/state/viewer-memory';
-import type { Viewport } from '@/client/shared/ui/pan-zoom';
-import type { PhotoRow } from '@/common/types';
+} from '@/client/common/components/box-stage/styles';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { ViewerMemory } from '@/client/common/state/viewer-memory';
+import type { Viewport } from '@/client/common/ui/pan-zoom';
+import type { PhotoRow } from '@/shared/types';
 
 import { photoBoxes } from './photo-boxes';
 
-import '@/client/shared/components/box-stage/boxes';
-import '@/client/shared/components/box-stage/close';
-import '@/client/shared/components/box-stage/toolbar';
+import '@/client/common/components/box-stage/boxes';
+import '@/client/common/components/box-stage/close';
+import '@/client/common/components/box-stage/toolbar';
 import './edit';
 import './layer';
 import './people';

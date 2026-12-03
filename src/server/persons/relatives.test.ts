@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'bun:test';
 
 import { treeSnapshot } from '@test/tree-snapshot';
 
-import type { Relation, Sex } from '@/common/types';
+import type { Relation, Sex } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { openDb } from '../database/db';

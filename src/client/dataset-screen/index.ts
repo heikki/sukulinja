@@ -3,26 +3,26 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { PickEvent } from '@/client/shared/components/person-search';
-import type { GenerationsChangeEvent } from '@/client/shared/components/settings';
-import { RAIL_PX } from '@/client/shared/components/side-dock';
+import type { PickEvent } from '@/client/common/components/person-search';
+import type { GenerationsChangeEvent } from '@/client/common/components/settings';
+import { RAIL_PX } from '@/client/common/components/side-dock';
 import type {
   OpenChangeEvent,
   WidthChangeEvent
-} from '@/client/shared/components/side-dock';
-import { formatName } from '@/client/shared/data/person-labels';
+} from '@/client/common/components/side-dock';
+import { formatName } from '@/client/common/data/person-labels';
 import {
   detailsOpen,
   detailsWidth,
   setDetailsOpen,
   setDetailsWidth
-} from '@/client/shared/data/prefs/dock';
-import { preferredGenerations } from '@/client/shared/data/prefs/generations';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { avatarHref } from '@/client/shared/ui/avatars/cache';
+} from '@/client/common/data/prefs/dock';
+import { preferredGenerations } from '@/client/common/data/prefs/generations';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { avatarHref } from '@/client/common/ui/avatars/cache';
 
-import '@/client/shared/components/settings';
+import '@/client/common/components/settings';
 import './chart';
 import './corner';
 import './find-person';

@@ -5,15 +5,15 @@ import type { TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { cornerListStyles } from '@/client/shared/components/corner-panel/list-styles';
+import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import {
   answerStyle,
   assistantModel,
   includeLiving
-} from '@/client/shared/data/prefs/assistant-choices';
-import { appState } from '@/client/shared/state';
-import type { AppState, Exchange, ProposedItem } from '@/client/shared/state';
-import { typing } from '@/client/shared/ui/typing';
+} from '@/client/common/data/prefs/assistant-choices';
+import { appState } from '@/client/common/state';
+import type { AppState, Exchange, ProposedItem } from '@/client/common/state';
+import { typing } from '@/client/common/ui/typing';
 
 import {
   applyWords,

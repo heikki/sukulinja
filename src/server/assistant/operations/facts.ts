@@ -3,8 +3,8 @@ import {
   factKindLabel,
   factWords,
   onceOnly
-} from '@/common/facts';
-import type { FactFields } from '@/common/types';
+} from '@/shared/facts';
+import type { FactFields } from '@/shared/types';
 
 import type { TreeView } from '../tree-view';
 import { writeOperation } from './operation';

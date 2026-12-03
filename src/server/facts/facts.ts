@@ -9,8 +9,8 @@ import {
   factKindLabel,
   factWords,
   onceOnly
-} from '@/common/facts';
-import type { FactFields, NewFact } from '@/common/types';
+} from '@/shared/facts';
+import type { FactFields, NewFact } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { deleteHeld, deletePlaceHeld, touchRecord } from '../database/records';

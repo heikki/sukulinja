@@ -1,4 +1,4 @@
-import type { FamilyRow } from '@/common/types';
+import type { FamilyRow } from '@/shared/types';
 
 import { buildAnchoredFamily } from './family';
 import type { SpousePlacement } from './family';

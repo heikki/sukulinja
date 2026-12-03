@@ -1,4 +1,4 @@
-import { slugFromFilename } from '@/common/slug';
+import { slugFromFilename } from '@/shared/slug';
 
 import { copyRefused } from '../../datasets/copy';
 import type { TreeView } from '../tree-view';

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { CitationRow, FactRow } from '@/common/types';
+import type { CitationRow, FactRow } from '@/shared/types';
 
 import { memoryParishes } from '../astia/parishes';
 import { JUVA, juvaAstia } from '../astia/test-parish';

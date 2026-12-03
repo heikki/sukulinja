@@ -2,7 +2,7 @@
 // file does the Image have? Is the Box on the Image? Does this computer keep
 // the Image of an offloaded Volume?
 
-import type { Box, Years } from '@/common/types';
+import type { Box, Years } from '@/shared/types';
 
 import { archiveAmong } from './astia/archives';
 import { AstiaError, viewerUrls } from './astia/astia';

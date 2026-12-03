@@ -1,6 +1,6 @@
-import { gedcomDate, TYPED_DATE_FORMS, typedDate } from '@/common/dates';
-import { factKindLabel, hasType, hasValue } from '@/common/facts';
-import type { FactFields } from '@/common/types';
+import { gedcomDate, TYPED_DATE_FORMS, typedDate } from '@/shared/dates';
+import { factKindLabel, hasType, hasValue } from '@/shared/facts';
+import type { FactFields } from '@/shared/types';
 
 export interface Said {
   date: string | null;

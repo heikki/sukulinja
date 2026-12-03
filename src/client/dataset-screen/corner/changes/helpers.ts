@@ -1,13 +1,13 @@
-import { volumeTitle } from '@/client/shared/data/link-labels';
+import { volumeTitle } from '@/client/common/data/link-labels';
 import {
   imageLabel,
   isStale,
   onLabel,
   personLabel
-} from '@/client/shared/state/on';
-import { eventLabel, roleLabel } from '@/common/entries/events';
-import { factKindLabel } from '@/common/facts';
-import type { Change, ChangeOn, ChangeWhat, PersonRow } from '@/common/types';
+} from '@/client/common/state/on';
+import { eventLabel, roleLabel } from '@/shared/entries/events';
+import { factKindLabel } from '@/shared/facts';
+import type { Change, ChangeOn, ChangeWhat, PersonRow } from '@/shared/types';
 
 function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;

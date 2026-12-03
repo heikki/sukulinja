@@ -1,15 +1,15 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { closeCornerPopovers } from '@/client/shared/components/corner-panel/popover';
-import type { PickEvent } from '@/client/shared/components/person-search';
-import { SEARCH_ICON } from '@/client/shared/components/person-search/icon';
-import { modalUp } from '@/client/shared/ui/modals';
-import { reducedMotion } from '@/client/shared/ui/pan-zoom';
-import type { PersonRow } from '@/common/types';
+import { closeCornerPopovers } from '@/client/common/components/corner-panel/popover';
+import type { PickEvent } from '@/client/common/components/person-search';
+import { SEARCH_ICON } from '@/client/common/components/person-search/icon';
+import { modalUp } from '@/client/common/ui/modals';
+import { reducedMotion } from '@/client/common/ui/pan-zoom';
+import type { PersonRow } from '@/shared/types';
 
-import '@/client/shared/components/corner-panel/button';
-import '@/client/shared/components/person-search';
+import '@/client/common/components/corner-panel/button';
+import '@/client/common/components/person-search';
 
 const MORPH_MS = 200;
 const EASING = 'cubic-bezier(0.33, 1, 0.68, 1)';

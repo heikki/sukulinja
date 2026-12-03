@@ -3,7 +3,7 @@ import type {
   CitationRow,
   ExpectedEntry,
   FactRow
-} from '@/common/types';
+} from '@/shared/types';
 
 import type { Astia } from '../astia/astia';
 import type { Parishes } from '../astia/parishes';

@@ -1,4 +1,4 @@
-import type { Reminder } from '@/common/types';
+import type { Reminder } from '@/shared/types';
 
 export function listed(all: Reminder[], showDone: boolean) {
   const open = all.filter((r) => r.done === null);

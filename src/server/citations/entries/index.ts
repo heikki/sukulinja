@@ -10,15 +10,15 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { NO_FIELDS } from '@/common/entries/events';
-import { changesLock, LOCKED, TREE_CHANGED } from '@/common/entries/lock';
+import { NO_FIELDS } from '@/shared/entries/events';
+import { changesLock, LOCKED, TREE_CHANGED } from '@/shared/entries/lock';
 import {
   ALREADY_LINKED,
   citingHere,
   namingRefusal,
   NO_ONE
-} from '@/common/entries/naming';
-import type { Ticked } from '@/common/entries/offers';
+} from '@/shared/entries/naming';
+import type { Ticked } from '@/shared/entries/offers';
 import type {
   ConversionTarget,
   EntryAsked,
@@ -27,7 +27,7 @@ import type {
   EntryLines,
   EntryPlacing,
   EntryTarget
-} from '@/common/operations';
+} from '@/shared/operations';
 import type {
   Box,
   EntryEvent,
@@ -35,7 +35,7 @@ import type {
   InEntry,
   Newcomer,
   VolumeCitation
-} from '@/common/types';
+} from '@/shared/types';
 
 import { lastChange } from '../../changes/changes';
 import type { NewChange } from '../../changes/changes';
@@ -50,7 +50,7 @@ import type { entryNewcomers } from './newcomers';
 import { openEntries } from './storage';
 import type { EntryCitation, StoredEntry } from './storage';
 import type { entryTree, Offered } from './tree';
-export type { InEntry } from '@/common/types';
+export type { InEntry } from '@/shared/types';
 
 export interface NewEntryAt {
   volumeId: string;
@@ -84,7 +84,7 @@ export {
 export { entryTree } from './tree';
 export { entryNewcomers } from './newcomers';
 
-export type { EntryAt, EntryEdit } from '@/common/operations';
+export type { EntryAt, EntryEdit } from '@/shared/operations';
 
 interface Refused {
   rejected: string;
@@ -166,7 +166,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
   const stored = openEntries(db);
 
   // The reason why an Entry of the Event on the Image cannot name the people
-  // (common/entries/naming). Another reason is a Citation that links the Image
+  // (shared/entries/naming). Another reason is a Citation that links the Image
   // and is not a Citation of the Entry. `earlier` gives the earlier people, the
   // Entry, and the record that joins the Entry. The result is null when the
   // Entry can name the people.

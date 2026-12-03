@@ -1,5 +1,5 @@
-import { formatName } from '@/client/shared/data/person-labels';
-import type { AppState, LinkOpen } from '@/client/shared/state';
+import { formatName } from '@/client/common/data/person-labels';
+import type { AppState, LinkOpen } from '@/client/common/state';
 
 // Their Box moves or goes with it.
 export function alsoCiting(state: AppState, source: LinkOpen): string[] {

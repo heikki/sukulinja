@@ -17,7 +17,7 @@ import type {
   Newcomer,
   Relation,
   Sex
-} from '@/common/types';
+} from '@/shared/types';
 
 import type { Relatives } from '../../persons/relatives';
 

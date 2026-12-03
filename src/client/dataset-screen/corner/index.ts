@@ -3,13 +3,13 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import type { TabPickEvent } from '@/client/shared/components/corner-panel/panel';
-import { CornerPopover } from '@/client/shared/components/corner-panel/popover';
-import { assistantOn } from '@/client/shared/data/prefs/assistant-flag';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { goTo } from '@/client/shared/state/on';
-import type { On } from '@/common/types';
+import type { TabPickEvent } from '@/client/common/components/corner-panel/panel';
+import { CornerPopover } from '@/client/common/components/corner-panel/popover';
+import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { goTo } from '@/client/common/state/on';
+import type { On } from '@/shared/types';
 
 import type { ChangePickEvent } from './changes';
 import { listsLabel, tabsShown } from './helpers';
@@ -20,8 +20,8 @@ import type { VolumeOpenEvent } from './volumes';
 
 import './assistant';
 import './changes';
-import '@/client/shared/components/corner-panel/button';
-import '@/client/shared/components/corner-panel/panel';
+import '@/client/common/components/corner-panel/button';
+import '@/client/common/components/corner-panel/panel';
 import './photos';
 import './reminders';
 import './volumes';

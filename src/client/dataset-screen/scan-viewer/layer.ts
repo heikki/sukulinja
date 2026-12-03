@@ -4,18 +4,18 @@ import { html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { boxFromStage } from '@/client/shared/components/box-stage/geometry';
-import { searchable } from '@/client/shared/components/person-pick/choices';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { visionModel } from '@/client/shared/data/prefs/assistant-choices';
-import { assistantOn } from '@/client/shared/data/prefs/assistant-flag';
-import { appState } from '@/client/shared/state';
-import type { AppState, LinkOpen } from '@/client/shared/state';
-import { placesHere } from '@/client/shared/state/reminder-places';
-import type { Point, Transform } from '@/client/shared/ui/pan-zoom';
-import { CLAUDE_MODELS } from '@/common/assistant-choices';
-import type { Box, PersonName } from '@/common/types';
+import type { Ask } from '@/client/common/components/ask';
+import { boxFromStage } from '@/client/common/components/box-stage/geometry';
+import { searchable } from '@/client/common/components/person-pick/choices';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { visionModel } from '@/client/common/data/prefs/assistant-choices';
+import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
+import { appState } from '@/client/common/state';
+import type { AppState, LinkOpen } from '@/client/common/state';
+import { placesHere } from '@/client/common/state/reminder-places';
+import type { Point, Transform } from '@/client/common/ui/pan-zoom';
+import { CLAUDE_MODELS } from '@/shared/assistant-choices';
+import type { Box, PersonName } from '@/shared/types';
 
 import { alsoCiting } from './entry-pane/also';
 import { entriesOn } from './entry-pane/citations';
@@ -26,10 +26,10 @@ import type { Frame } from './frame';
 import { linkItems } from './menu';
 import { renderVolumeChange } from './volume-change';
 
-import '@/client/shared/components/ask';
-import '@/client/shared/components/box-stage/handles';
-import '@/client/shared/components/context-menu';
-import '@/client/shared/components/person-pick';
+import '@/client/common/components/ask';
+import '@/client/common/components/box-stage/handles';
+import '@/client/common/components/context-menu';
+import '@/client/common/components/person-pick';
 
 type Popup =
   | {

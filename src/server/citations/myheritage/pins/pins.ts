@@ -13,7 +13,7 @@
 // Conversion replaces a Match. A Discard removes a Box. A removed Match is only
 // undone, and the app keeps nothing of it.
 
-import type { Box } from '@/common/types';
+import type { Box } from '@/shared/types';
 
 import { byStamp } from '../../../by-stamp';
 import type { CitationLink } from '../../annotations';

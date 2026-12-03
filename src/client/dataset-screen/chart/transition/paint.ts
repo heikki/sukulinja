@@ -1,7 +1,7 @@
 import { nothing, svg } from 'lit';
 
-import { avatarHref } from '@/client/shared/ui/avatars/cache';
-import type { PersonRow } from '@/common/types';
+import { avatarHref } from '@/client/common/ui/avatars/cache';
+import type { PersonRow } from '@/shared/types';
 
 import { renderBox, renderEdge } from '../renderer';
 import type { TransitionController } from './controller';

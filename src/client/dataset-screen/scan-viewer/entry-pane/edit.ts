@@ -3,16 +3,16 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { renderLeaveAsk } from '@/client/shared/components/ask/leave';
+import { renderLeaveAsk } from '@/client/common/components/ask/leave';
 import {
   controlStyles,
   editActionsStyles
-} from '@/client/shared/components/box-stage/styles';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { actionStyles } from '@/client/shared/ui/dialog-styles';
-import { keepPointer } from '@/client/shared/ui/keep-pointer';
+} from '@/client/common/components/box-stage/styles';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { actionStyles } from '@/client/common/ui/dialog-styles';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
 
 import { scanEditStyles } from './edit-styles';
 

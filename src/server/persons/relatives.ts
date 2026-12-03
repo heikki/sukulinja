@@ -6,7 +6,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { NewRelative, Relation, RelativeWho } from '@/common/types';
+import type { NewRelative, Relation, RelativeWho } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import { touchRecord } from '../database/records';

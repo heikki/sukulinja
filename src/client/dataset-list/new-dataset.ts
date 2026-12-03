@@ -4,15 +4,15 @@ import { customElement, property, state } from 'lit/decorators.js';
 import {
   nameField,
   sexField
-} from '@/client/shared/components/person-form/fields';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import type { LifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
-import { dialogStyles } from '@/client/shared/ui/dialog-styles';
-import { formDialog, formDialogStyles } from '@/client/shared/ui/form-dialog';
-import { formStyles } from '@/client/shared/ui/form-styles';
-import { markModal } from '@/client/shared/ui/modals';
-import { slugFromFilename } from '@/common/slug';
-import type { DatasetInfo, Sex } from '@/common/types';
+} from '@/client/common/components/person-form/fields';
+import { ApiError } from '@/client/common/data/dataset-api';
+import type { LifecycleApi } from '@/client/common/data/dataset-api/lifecycle';
+import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
+import { formStyles } from '@/client/common/ui/form-styles';
+import { markModal } from '@/client/common/ui/modals';
+import { slugFromFilename } from '@/shared/slug';
+import type { DatasetInfo, Sex } from '@/shared/types';
 
 // It asks for the name of the dataset, and the name and sex of its first
 // person. The chart starts from that person. After the save, the app goes to

@@ -1,8 +1,8 @@
 import type { Database } from 'bun:sqlite';
 import { resolve } from 'node:path';
 
-import { APP_OPERATIONS, OPERATIONS } from '@/common/operations';
-import type { DATASET_OPERATIONS } from '@/common/operations/datasets';
+import { APP_OPERATIONS, OPERATIONS } from '@/shared/operations';
+import type { DATASET_OPERATIONS } from '@/shared/operations/datasets';
 
 import { assistantOperations } from './assistant/asking';
 import type { AssistantDeps } from './assistant/asking';

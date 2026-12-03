@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { ProposedItem } from '@/client/shared/state';
+import type { ProposedItem } from '@/client/common/state';
 
 import {
   applyWords,

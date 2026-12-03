@@ -1,6 +1,6 @@
 import type { Database } from 'bun:sqlite';
 
-import type { CitationRow } from '@/common/types';
+import type { CitationRow } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import type { EntryEdit } from './entries';

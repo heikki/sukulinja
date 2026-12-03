@@ -4,27 +4,27 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
+import type { Ask } from '@/client/common/components/ask';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
 import type {
   AppState,
   LinkOpen,
   LinkStatus,
   Source,
   SourceGroup
-} from '@/client/shared/state';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import { formStyles } from '@/client/shared/ui/form-styles';
+} from '@/client/common/state';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { formStyles } from '@/client/common/ui/form-styles';
 import type {
   ChurchBookArchive,
   CitationRow,
   Link,
   RecordView
-} from '@/common/types';
+} from '@/shared/types';
 
-import '@/client/shared/components/archive-search';
-import '@/client/shared/components/ask';
+import '@/client/common/components/archive-search';
+import '@/client/common/components/ask';
 import './fold';
 import './source-text';
 

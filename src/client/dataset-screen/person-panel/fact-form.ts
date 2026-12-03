@@ -3,25 +3,25 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { Asking } from '@/client/shared/data/asking';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import { dialogStyles } from '@/client/shared/ui/dialog-styles';
-import { focusRingStyles } from '@/client/shared/ui/focus-ring';
-import { formDialog, formDialogStyles } from '@/client/shared/ui/form-dialog';
-import { formStyles } from '@/client/shared/ui/form-styles';
-import { markModal } from '@/client/shared/ui/modals';
-import { gedcomDate } from '@/common/dates';
+import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
+import { formStyles } from '@/client/common/ui/form-styles';
+import { markModal } from '@/client/common/ui/modals';
+import { gedcomDate } from '@/shared/dates';
 import {
   ADDABLE_FACTS,
   addableTo,
   factKindLabel,
   hasType,
   hasValue
-} from '@/common/facts';
-import type { FactFields, FactRow, Marriage } from '@/common/types';
+} from '@/shared/facts';
+import type { FactFields, FactRow, Marriage } from '@/shared/types';
 
-import '@/client/shared/components/line-field';
+import '@/client/common/components/line-field';
 
 function fieldsOf(fact: FactRow): FactFields {
   return {

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { VolumesRow } from '@/common/types';
+import type { VolumesRow } from '@/shared/types';
 
 import { pagesItems } from './pages-menu';
 import type { PagesActions } from './pages-menu';

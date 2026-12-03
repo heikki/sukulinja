@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { Reminder, ReminderOn } from '@/common/types';
+import type { Reminder, ReminderOn } from '@/shared/types';
 
 import { listed } from './helpers';
 

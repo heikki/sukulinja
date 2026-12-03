@@ -2,8 +2,8 @@
 // DATA/TEXT of the citation. The module reads it into fields for display. It
 // also reads the church-book reference, which the app maps to a scan.
 
-import { transcribedDate } from '@/common/dates';
-import type { HouseholdMember, RecordField, RecordView } from '@/common/types';
+import { transcribedDate } from '@/shared/dates';
+import type { HouseholdMember, RecordField, RecordView } from '@/shared/types';
 
 import {
   bookKind,

@@ -3,14 +3,14 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/shared/components/ask';
-import { cornerListStyles } from '@/client/shared/components/corner-panel/list-styles';
-import { ApiError } from '@/client/shared/data/dataset-api';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { Change, ChangeOn } from '@/common/types';
+import type { Ask } from '@/client/common/components/ask';
+import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import { ApiError } from '@/client/common/data/dataset-api';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { Change, ChangeOn } from '@/shared/types';
 
-import '@/client/shared/components/ask';
+import '@/client/common/components/ask';
 
 import { byDay, doneLabel, leadsTo, timeLabel, whereLabel } from './helpers';
 

@@ -7,7 +7,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { Box, PhotoRow } from '@/common/types';
+import type { Box, PhotoRow } from '@/shared/types';
 
 import type { NewChange } from '../changes/changes';
 import type { Photos } from './photos';

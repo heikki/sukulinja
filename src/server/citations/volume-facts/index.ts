@@ -2,19 +2,19 @@
 // set, it also keeps them beside the Images (archive.ts).
 //
 // The page numbers come from the count of the Page pins
-// (common/page-numbering). A 'checked' or 'none' mark locks them, and nothing
+// (shared/page-numbering). A 'checked' or 'none' mark locks them, and nothing
 // changes them until a person removes the mark. The module refuses every change
 // to the Page pins on a filming that Astia replaced. It also refuses them while
 // they are locked. A person can set or remove a mark at any time.
 
-import { bookKind } from '@/common/books';
+import { bookKind } from '@/shared/books';
 import {
   LOCKED,
   numberingOf,
   pageNumbering,
   unnumbered
-} from '@/common/page-numbering';
-import type { ImagePages, PageMark, PageNumbering } from '@/common/types';
+} from '@/shared/page-numbering';
+import type { ImagePages, PageMark, PageNumbering } from '@/shared/types';
 
 import type { Astia } from '../astia/astia';
 import { OLD_FILMING, onOldFilming } from '../images';

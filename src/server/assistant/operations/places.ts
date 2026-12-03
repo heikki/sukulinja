@@ -1,4 +1,4 @@
-import { factKindLabel } from '@/common/facts';
+import { factKindLabel } from '@/shared/facts';
 
 import { readOperation } from './operation';
 

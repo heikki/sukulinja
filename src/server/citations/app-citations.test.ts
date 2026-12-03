@@ -8,13 +8,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { NO_FIELDS } from '@/common/entries/events';
+import { NO_FIELDS } from '@/shared/entries/events';
 import type {
   CitationLinks,
   EntryEvent,
   Link,
   VolumeCitation
-} from '@/common/types';
+} from '@/shared/types';
 
 import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';

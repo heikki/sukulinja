@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { Change, ChangeWhat, PersonRow } from '@/common/types';
+import type { Change, ChangeWhat, PersonRow } from '@/shared/types';
 
 import {
   byDay,

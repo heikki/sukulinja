@@ -1,8 +1,8 @@
-import { volumeTitle } from '@/client/shared/data/link-labels';
-import type { LinkStatus } from '@/client/shared/state';
-import { BOOK_NAMES } from '@/common/books';
-import { factKindLabel, factShown } from '@/common/facts';
-import type { CitationRow, FactRow } from '@/common/types';
+import { volumeTitle } from '@/client/common/data/link-labels';
+import type { LinkStatus } from '@/client/common/state';
+import { BOOK_NAMES } from '@/shared/books';
+import { factKindLabel, factShown } from '@/shared/facts';
+import type { CitationRow, FactRow } from '@/shared/types';
 
 export function factLabel(fact: FactRow) {
   return factKindLabel(fact.tag);

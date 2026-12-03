@@ -2,9 +2,9 @@
 // because the web view of the app cannot give a download to the user. The note
 // names the folder.
 
-import { ApiError } from '@/client/shared/data/dataset-api';
-import type { LifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
-import type { DatasetInfo } from '@/common/types';
+import { ApiError } from '@/client/common/data/dataset-api';
+import type { LifecycleApi } from '@/client/common/data/dataset-api/lifecycle';
+import type { DatasetInfo } from '@/shared/types';
 
 export const EXPORT_FORMAT = {
   name: 'GEDZIP',

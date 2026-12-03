@@ -8,7 +8,7 @@ import type {
   ReminderChange,
   ReminderOn,
   ReminderTarget
-} from '@/common/types';
+} from '@/shared/types';
 
 import { ON_COLUMNS, openOn } from '../on';
 import type { OnRow, OnSources } from '../on';

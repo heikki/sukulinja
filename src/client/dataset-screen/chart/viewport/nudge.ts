@@ -1,12 +1,12 @@
 // Pure geometry over the pan-zoom transform.
 
-import { chartToScreen } from '@/client/shared/ui/pan-zoom';
+import { chartToScreen } from '@/client/common/ui/pan-zoom';
 import type {
   Extents,
   Point,
   Transform,
   Viewport
-} from '@/client/shared/ui/pan-zoom';
+} from '@/client/common/ui/pan-zoom';
 
 interface Span {
   low: number;

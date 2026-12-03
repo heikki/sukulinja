@@ -13,7 +13,7 @@ import {
   pinChartPointAtScreen,
   reducedMotion,
   startGlide
-} from '@/client/shared/ui/pan-zoom';
+} from '@/client/common/ui/pan-zoom';
 import type {
   Extents,
   FitOptions,
@@ -22,7 +22,7 @@ import type {
   Point,
   ScaleBounds,
   Transform
-} from '@/client/shared/ui/pan-zoom';
+} from '@/client/common/ui/pan-zoom';
 
 import { shiftIntoView } from './in-view';
 import { nudgeIntoView } from './nudge';

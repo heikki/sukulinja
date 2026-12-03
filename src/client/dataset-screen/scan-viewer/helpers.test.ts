@@ -1,8 +1,8 @@
 import { expect, test } from 'bun:test';
 
-import { NO_TYPED } from '@/client/shared/state';
-import type { PendingChange } from '@/client/shared/state';
-import type { Box, VolumeCitation } from '@/common/types';
+import { NO_TYPED } from '@/client/common/state';
+import type { PendingChange } from '@/client/common/state';
+import type { Box, VolumeCitation } from '@/shared/types';
 
 import { rowsShown } from './helpers';
 

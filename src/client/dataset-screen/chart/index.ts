@@ -5,13 +5,13 @@ import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { SLIDE_MS } from '@/client/shared/components/side-dock';
-import { reportView } from '@/client/shared/data/last-view';
-import { preferredGenerations } from '@/client/shared/data/prefs/generations';
-import { appState } from '@/client/shared/state';
-import type { AppState, ChartView } from '@/client/shared/state';
-import { ViewerMemory } from '@/client/shared/state/viewer-memory';
-import { avatarHref, onAvatarReady } from '@/client/shared/ui/avatars/cache';
+import { SLIDE_MS } from '@/client/common/components/side-dock';
+import { reportView } from '@/client/common/data/last-view';
+import { preferredGenerations } from '@/client/common/data/prefs/generations';
+import { appState } from '@/client/common/state';
+import type { AppState, ChartView } from '@/client/common/state';
+import { ViewerMemory } from '@/client/common/state/viewer-memory';
+import { avatarHref, onAvatarReady } from '@/client/common/ui/avatars/cache';
 
 import { buildChart } from './build';
 import type { EmitOutput, Extents, Point } from './build/emit';

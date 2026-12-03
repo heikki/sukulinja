@@ -6,7 +6,7 @@
 
 import { AsyncLocalStorage } from 'node:async_hooks';
 
-import type { ChangeVia } from '@/common/types';
+import type { ChangeVia } from '@/shared/types';
 
 const current = new AsyncLocalStorage<ChangeVia>();
 

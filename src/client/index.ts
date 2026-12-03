@@ -3,22 +3,22 @@ import { css, html, LitElement } from 'lit';
 import type { ReactiveElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import './shared/components/settings';
+import './common/components/settings';
 import './dataset-list';
 import './dataset-screen';
 
+import { preloadSettings } from './common/components/settings/known';
+import { currentSlug } from './common/data/current-slug';
+import { ApiError, openDatasetApi } from './common/data/dataset-api';
+import { openAppApi } from './common/data/dataset-api/app';
+import type { AppApi } from './common/data/dataset-api/app';
+import { openLifecycleApi } from './common/data/dataset-api/lifecycle';
+import { reportView } from './common/data/last-view';
+import { appApi, appState, openAppState } from './common/state';
+import type { AppState } from './common/state';
+import { trackFocusRings } from './common/ui/focus-ring';
+import { quietUnhandledKeys } from './common/ui/quiet-keys';
 import { preloadPhotos } from './dataset-screen/corner/photos';
-import { preloadSettings } from './shared/components/settings/known';
-import { currentSlug } from './shared/data/current-slug';
-import { ApiError, openDatasetApi } from './shared/data/dataset-api';
-import { openAppApi } from './shared/data/dataset-api/app';
-import type { AppApi } from './shared/data/dataset-api/app';
-import { openLifecycleApi } from './shared/data/dataset-api/lifecycle';
-import { reportView } from './shared/data/last-view';
-import { appApi, appState, openAppState } from './shared/state';
-import type { AppState } from './shared/state';
-import { trackFocusRings } from './shared/ui/focus-ring';
-import { quietUnhandledKeys } from './shared/ui/quiet-keys';
 
 const appStyles = css`
   /* A full-height column, so the chooser and empty screens can be in the

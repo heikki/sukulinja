@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test';
 
-import { memoryDatasetApi } from '@/client/shared/data/dataset-api/memory';
-import { openAppState } from '@/client/shared/state';
-import { openSelected } from '@/client/shared/state/selected';
-import { openViewer } from '@/client/shared/state/viewer';
-import type { CitationRow, Link } from '@/common/types';
+import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
+import { openAppState } from '@/client/common/state';
+import { openSelected } from '@/client/common/state/selected';
+import { openViewer } from '@/client/common/state/viewer';
+import type { CitationRow, Link } from '@/shared/types';
 
 import { linkItems } from './menu';
 

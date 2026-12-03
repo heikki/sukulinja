@@ -4,12 +4,12 @@ import {
   CROSS,
   formatDates,
   formatName
-} from '@/client/shared/data/person-labels';
+} from '@/client/common/data/person-labels';
 import {
   silhouette,
   silhouetteStyles
-} from '@/client/shared/ui/avatars/silhouette';
-import type { PersonRow } from '@/common/types';
+} from '@/client/common/ui/avatars/silhouette';
+import type { PersonRow } from '@/shared/types';
 
 import type { Box, Dims, DrawnLine } from './build/emit';
 import { edgePath } from './connectors';

@@ -1,5 +1,5 @@
-import type { LinkOpen, PendingChange } from '@/client/shared/state';
-import type { VolumeCitation } from '@/common/types';
+import type { LinkOpen, PendingChange } from '@/client/common/state';
+import type { VolumeCitation } from '@/shared/types';
 
 // The rows of the Volume that get a Box on the scan. The rows with a Box that
 // the pending change replaces are not included, because its own Box takes their

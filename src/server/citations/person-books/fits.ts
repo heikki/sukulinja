@@ -2,7 +2,7 @@
 // cover its years. They are in the parishes of its places, else in the other
 // parishes of the person.
 
-import type { ExpectedEntry, SuggestedVolume, Years } from '@/common/types';
+import type { ExpectedEntry, SuggestedVolume, Years } from '@/shared/types';
 
 import type { Volume } from '../astia/astia';
 

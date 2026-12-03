@@ -6,13 +6,13 @@ import { customElement, property } from 'lit/decorators.js';
 import {
   controlStyles,
   paneRowsStyles
-} from '@/client/shared/components/box-stage/styles';
-import { formatDates, formatName } from '@/client/shared/data/person-labels';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { PhotoPerson } from '@/common/types';
+} from '@/client/common/components/box-stage/styles';
+import { formatDates, formatName } from '@/client/common/data/person-labels';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { PhotoPerson } from '@/shared/types';
 
-import '@/client/shared/components/box-stage/side-pane';
+import '@/client/common/components/box-stage/side-pane';
 
 // A click on a person selects them. The Selected person is marked. A hover on
 // the row of a person with a Box sends their key with `box-hover`. The row of

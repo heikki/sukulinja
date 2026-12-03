@@ -3,10 +3,10 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { cornerListStyles } from '@/client/shared/components/corner-panel/list-styles';
-import { appState } from '@/client/shared/state';
-import type { AppState } from '@/client/shared/state';
-import type { PhotoRow } from '@/common/types';
+import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
+import type { PhotoRow } from '@/shared/types';
 
 import { peopleLine } from './helpers';
 
