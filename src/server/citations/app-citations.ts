@@ -12,6 +12,7 @@ import { dropUncitedEntries } from '../database/records';
 import { openAnnotations } from './annotations';
 import { viewerUrl } from './astia/astia';
 import { CITATIONS_READ, gatherEntries } from './entries';
+import type { NewEntryAt } from './entries';
 import { openEntries } from './entries/storage';
 import type { Converting } from './references';
 
@@ -23,22 +24,6 @@ export const PUBLISHER = 'Kansallisarkisto, Astia';
 // known, the title is only the label.
 function volumeSourceTitle(volume: string, archive: string | null) {
   return archive === null ? volume : `${archive}, ${volume}`;
-}
-
-interface NewEntryAt {
-  volumeId: string;
-  // The label of the Volume and the title of its archive. They give the title
-  // of its source.
-  volume: string;
-  archive?: string | null;
-  image: number;
-  fileId: string;
-  box: Box;
-  event: EntryEvent | null;
-  text: string | null;
-  // When true, the app stores a new row even when an equal Entry exists. An
-  // Entry that replaces another uses this (ADR-0037).
-  fresh?: boolean;
 }
 
 interface NewCitation {

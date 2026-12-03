@@ -14,7 +14,7 @@ import type {
 } from '@/common/types';
 
 import { AstiaError } from './astia/astia';
-import type { HereBook } from './astia/church-books';
+import type { HereBook } from './church-books';
 
 interface Sources {
   // It throws AstiaError when Astia does not answer.

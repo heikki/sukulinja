@@ -1,7 +1,7 @@
 import type { ChurchBookVolume } from '@/common/types';
 
-import type { StorageVolumes, Stored } from '../storage';
-import type { Astia, Volume } from './astia';
+import type { Astia, Volume } from './astia/astia';
+import type { StorageVolumes, Stored } from './storage';
 
 interface Sources {
   astia: Astia;

@@ -25,6 +25,7 @@ import type {
   EntryTarget
 } from '@/common/operations';
 import type {
+  Box,
   EntryEvent,
   EntryFields,
   InEntry,
@@ -34,7 +35,6 @@ import type {
 
 import { lastChange } from '../../changes/changes';
 import type { NewChange } from '../../changes/changes';
-import type { openAppCitations } from '../app-citations';
 import { viewerUrl } from '../astia/astia';
 import type { Images } from '../images';
 import type { createSupport } from '../support';
@@ -46,6 +46,28 @@ import { openEntries } from './storage';
 import type { EntryCitation, StoredEntry } from './storage';
 import type { entryTree, Offered } from './tree';
 export type { InEntry } from '@/common/types';
+
+export interface NewEntryAt {
+  volumeId: string;
+  // The label of the Volume and the title of its archive. They give the title
+  // of its source.
+  volume: string;
+  archive?: string | null;
+  image: number;
+  fileId: string;
+  box: Box;
+  event: EntryEvent | null;
+  text: string | null;
+  // When true, the app stores a new row even when an equal Entry exists. An
+  // Entry that replaces another uses this (ADR-0037).
+  fresh?: boolean;
+}
+
+// The part of the Citations made in the app that stores an Entry and cites it.
+export interface EntryMaker {
+  entry: (e: NewEntryAt) => number;
+  cite: (entryId: number, personId: number, role: string | null) => number;
+}
 
 export { CITATIONS_READ } from './storage';
 export { gatherEntries, putBookPages, putEntryFields } from './gathering';
@@ -59,7 +81,7 @@ interface Refused {
 }
 
 interface EntryDeps<R> {
-  made: ReturnType<typeof openAppCitations>;
+  made: EntryMaker;
   images: Images;
   citableArchives: () => Promise<string[]>;
   inVolume: (volumeId: string) => Promise<VolumeCitation[]>;

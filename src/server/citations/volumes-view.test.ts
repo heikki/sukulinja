@@ -8,7 +8,7 @@ import type {
 } from '@/common/types';
 
 import { AstiaError } from './astia/astia';
-import type { HereBook } from './astia/church-books';
+import type { HereBook } from './church-books';
 import { volumesView } from './volumes-view';
 
 const NOTHING = { images: 4, cached: 0, bytes: 0 };
