@@ -80,7 +80,8 @@ function cycles(graph: Map<string, Set<string>>) {
     if (group.length > 1) found.push(group.toSorted());
   }
   for (const v of graph.keys()) if (!index.has(v)) visit(v);
-  return found;
+  // The order of the files differs between systems, so the result is sorted.
+  return found.toSorted((a, b) => a.join().localeCompare(b.join()));
 }
 
 // The known cycles. Each goes only through imports with "type". Most are types
@@ -118,5 +119,7 @@ const KNOWN = [
 ];
 
 test('no two folders or files import each other, also through others', () => {
-  expect(cycles(edges())).toEqual(KNOWN);
+  expect(cycles(edges())).toEqual(
+    KNOWN.toSorted((a, b) => a.join().localeCompare(b.join()))
+  );
 });
