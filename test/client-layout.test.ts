@@ -2,18 +2,19 @@ import { expect, test } from 'bun:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
 
-// The client keeps its screens in a tree of folders under client/app. The tree
-// follows the components on the screen. A part is a folder whose index.ts
-// registers a component. A part can hold more parts, as a component holds
-// other components. Code that two or more parts use goes to client/shared.
+// The client keeps its screens in a tree of folders. The tree follows the
+// components on the screen. The root component is client/app.ts. A part is a
+// folder whose index.ts registers a component. A part can hold more parts, as
+// a component holds other components. Code that two or more parts use goes to
+// client/shared.
 //
 // This test checks the tree. A file in a part imports only from its own part,
-// from the parts under it and from client/shared. A file in client/shared does
-// not import from client/app. Only client/index.ts starts the app.
+// from the parts under it and from client/shared. The files in the root of
+// client can import all parts. A file in client/shared imports no part.
 
 const SRC = join(import.meta.dir, '..', 'src');
-const APP = join(SRC, 'client', 'app');
-const START = join(SRC, 'client', 'index.ts');
+const CLIENT = join(SRC, 'client');
+const SHARED = join(CLIENT, 'shared');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -44,11 +45,11 @@ function isPart(dir: string) {
   );
 }
 
-// The part of a file in client/app is the nearest folder above it that is a
-// part.
+// The part of a file is the nearest folder above it that is a part. For a file
+// in the root of client, it is client.
 function partOf(file: string) {
   let dir = dirname(file);
-  while (dir.startsWith(APP) && !isPart(dir)) dir = dirname(dir);
+  while (dir !== CLIENT && !isPart(dir)) dir = dirname(dir);
   return dir;
 }
 
@@ -58,12 +59,11 @@ function within(path: string, dir: string) {
 
 function wrongImports() {
   const wrong: string[] = [];
-  for (const from of sourceFiles(join(SRC, 'client'))) {
+  for (const from of sourceFiles(CLIENT)) {
     for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
       const to = resolved(from, m.groups?.spec ?? '');
-      if (to === null || !within(to, APP)) continue;
-      const ok =
-        from === START || (within(from, APP) && within(to, partOf(from)));
+      if (to === null || !within(to, CLIENT) || within(to, SHARED)) continue;
+      const ok = !within(from, SHARED) && within(to, partOf(from));
       if (!ok) wrong.push(`${relative(SRC, from)} -> ${relative(SRC, to)}`);
     }
   }

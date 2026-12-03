@@ -101,8 +101,8 @@ const KNOWN = [
     'common/types/tree.ts'
   ],
   [
-    'client/app/dataset-screen/chart/build/nodes/family-node.ts',
-    'client/app/dataset-screen/chart/build/nodes/person-node.ts'
+    'client/dataset-screen/chart/build/nodes/family-node.ts',
+    'client/dataset-screen/chart/build/nodes/person-node.ts'
   ]
 ];
 

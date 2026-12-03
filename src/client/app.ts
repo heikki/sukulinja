@@ -1,5 +1,5 @@
 import { ContextProvider } from '@lit/context';
-import { html, LitElement } from 'lit';
+import { css, html, LitElement } from 'lit';
 import type { ReactiveElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
@@ -7,6 +7,7 @@ import '@/client/shared/components/settings';
 import './dataset-list';
 import './dataset-screen';
 
+import { preloadSettings } from '@/client/shared/components/settings/known';
 import { currentSlug } from '@/client/shared/data/current-slug';
 import { ApiError, openDatasetApi } from '@/client/shared/data/dataset-api';
 import { openAppApi } from '@/client/shared/data/dataset-api/app';
@@ -14,9 +15,45 @@ import type { AppApi } from '@/client/shared/data/dataset-api/app';
 import { openLifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
 import { reportView } from '@/client/shared/data/last-view';
 import { appApi, appState, openAppState } from '@/client/shared/state';
+import type { AppState } from '@/client/shared/state';
 
-import { preload } from './preload';
-import { appStyles } from './styles';
+import { preloadPhotos } from './dataset-screen/corner/photos';
+
+const appStyles = css`
+  /* A full-height column, so the chooser and empty screens can be in the
+     centre while their content is short. */
+  :host {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  /* There is no bar. Settings floats in the top-right corner, as on the
+     chart (dataset-screen styles). The title of the window names the app. */
+  sl-settings {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+  }
+  /* The list fills the column, so that its content can be in the centre. */
+  sl-dataset-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+`;
+
+// Asks for data early, when a page opens. So a popover or tab draws immediately
+// at its full size at the first open, and does not grow as answers come. Every
+// page, also the chooser, asks for the rows of Settings. Each dataset asks for
+// its Volumes and Photos. Each answer goes where its screen looks first. The
+// screen still asks again when it opens.
+export function preload(app: AppApi, dataset: AppState | null) {
+  preloadSettings(app);
+  if (dataset === null) return;
+  void dataset.volumes.preload();
+  preloadPhotos(dataset);
+}
 
 // The app state of the dataset, which `host` provides over the `app` of the
 // install. The function gets the slug as a parameter. The app build sets

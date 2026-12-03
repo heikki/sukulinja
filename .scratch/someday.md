@@ -32,7 +32,7 @@ An export choice that leaves out people who may be living, or writes them as "Li
 
 ## The state of the dataset chooser in a store
 
-Move the list, import, export and confirmed actions of `client/app/index.ts` into a store under `client/shared/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
+Move the list, import, export and confirmed actions of `client/dataset-list/index.ts` into a store under `client/shared/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
 
 ## Split the Citations into two contexts
 
