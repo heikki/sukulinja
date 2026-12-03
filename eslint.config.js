@@ -53,7 +53,8 @@ export default [
   },
   {
     // Inside the Citations, code uses the MyHeritage references through
-    // myheritage/index.ts. So the folder can go after their conversion.
+    // myheritage/index.ts. The import of a MyHeritage export needs them
+    // (ADR-0030).
     files: ['src/server/citations/**/*.ts'],
     ignores: [
       'src/server/citations/myheritage/**',

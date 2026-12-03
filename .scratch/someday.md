@@ -33,3 +33,7 @@ An export choice that leaves out people who may be living, or writes them as "Li
 ## The state of the dataset chooser in a store
 
 Move the list, import, export and confirmed actions of `client/components/app/index.ts` into a store under `client/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
+
+## Split the Citations into two contexts
+
+`server/citations/` holds about 120 files. About 45 are about church books and scans: Astia, Storage, Volume facts, the Person's books and the Book list. About 40 are the Citations themselves. The 30 MyHeritage files stay (ADR-0030). A `server/books/` context could take the church books and scans, with its own glossary section. This is a domain decision, not only a move. From the layout review, 2026-12-03.
