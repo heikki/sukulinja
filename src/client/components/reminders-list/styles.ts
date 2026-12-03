@@ -1,6 +1,8 @@
 import { css } from 'lit';
 
-export const reminderStyles = css`
+import { formButtonStyles } from '@/client/ui/form-styles';
+
+const reminder = css`
   :host {
     display: block;
   }
@@ -76,28 +78,7 @@ export const reminderStyles = css`
   }
 
   .buttons button {
-    padding: 0.15rem 0.5rem;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--muted);
-    font: inherit;
     font-size: 0.8rem;
-    cursor: pointer;
-  }
-
-  .buttons button:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--fg) 8%, transparent);
-    color: var(--fg);
-  }
-
-  .buttons button.primary {
-    color: var(--accent);
-  }
-
-  .buttons button.primary:hover:not(:disabled) {
-    background: var(--accent);
-    color: var(--on-accent);
   }
 
   p.error {
@@ -106,3 +87,6 @@ export const reminderStyles = css`
     font-size: 0.85rem;
   }
 `;
+
+// The buttons come from the forms, with smaller text.
+export const reminderStyles = [formButtonStyles, reminder];

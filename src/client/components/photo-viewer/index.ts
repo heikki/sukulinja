@@ -221,17 +221,9 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       view === null
         ? ''
         : `transform: translate(${view.pan.x}px, ${view.pan.y}px) scale(${view.scale})`;
-    return html`
-      <div
-        class="stage ${this.stage.dragging ? 'dragging' : ''}"
-        @mousedown=${this.stage.onMouseDown}
-        @wheel=${this.stage.onWheel}
-        @gesturestart=${this.stage.onGestureStart}
-        @gesturechange=${this.stage.onGestureChange}
-        @gestureend=${this.stage.onGestureEnd}
-        @dblclick=${this.stage.onDblClick}
-        @contextmenu=${this.onContextMenu}
-      >
+    return this.stage.render(
+      this.onContextMenu,
+      html`
         <img
           class=${view === null ? 'hidden' : ''}
           src=${this.state.api.mediaUrl(photo.path)}
@@ -265,8 +257,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
           .size=${view === null ? null : this.size}
         ></sl-photo-layer>
         ${this.renderEdit()}
-      </div>
-    `;
+      `
+    );
   }
 
   override render() {

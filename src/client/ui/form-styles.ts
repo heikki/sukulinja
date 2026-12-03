@@ -71,6 +71,19 @@ const form = css`
     flex: 1;
   }
 
+  p {
+    margin: 0;
+  }
+
+  p.error {
+    color: var(--danger);
+    font-size: 0.85rem;
+  }
+`;
+
+// The flat buttons of a form: muted text, with the primary action in the
+// accent colour and a danger action in red.
+export const formButtonStyles = css`
   .buttons button {
     padding: 0.15rem 0.5rem;
     border: 0;
@@ -103,15 +116,6 @@ const form = css`
     background: var(--danger);
     color: var(--on-accent);
   }
-
-  p {
-    margin: 0;
-  }
-
-  p.error {
-    color: var(--danger);
-    font-size: 0.85rem;
-  }
 `;
 
-export const formStyles = [form, selectStyles];
+export const formStyles = [form, formButtonStyles, selectStyles];

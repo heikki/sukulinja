@@ -303,17 +303,9 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   }
 
   private renderStage(source: LinkOpen | null) {
-    return html`
-      <div
-        class="stage ${this.stage.dragging ? 'dragging' : ''}"
-        @mousedown=${this.stage.onMouseDown}
-        @wheel=${this.stage.onWheel}
-        @gesturestart=${this.stage.onGestureStart}
-        @gesturechange=${this.stage.onGestureChange}
-        @gestureend=${this.stage.onGestureEnd}
-        @dblclick=${this.stage.onDblClick}
-        @contextmenu=${this.onContextMenu}
-      >
+    return this.stage.render(
+      this.onContextMenu,
+      html`
         ${this.renderImages()} ${this.renderEntries(source)}
         ${this.renderNote()}
         <sl-scan-page></sl-scan-page>
@@ -328,8 +320,8 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
           .frame=${this.frame}
           ?canEdit=${entriesShown(this.frame, this.arrival.loading)}
         ></sl-scan-layer>
-      </div>
-    `;
+      `
+    );
   }
 
   // Presses on a pane stop there. So the open items over the scan close here,

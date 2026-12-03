@@ -1,9 +1,10 @@
 import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { easeOutCubic, reducedMotion } from '@/client/pan-zoom';
+import { reducedMotion } from '@/client/pan-zoom';
 
-import { RAIL_PX, SLIDE_MS } from '../side-dock';
+import { RAIL_PX } from '../side-dock';
+import { WidthSlide } from '../side-dock/slide';
 import { controlStyles, sidePaneStyles } from './styles';
 
 // The collapsed state for the rest of the visit, for all viewers and their
@@ -27,34 +28,20 @@ class SidePaneElement extends LitElement {
   // The painted width. It follows `collapsed` during the slide, as in the
   // person dock.
   @state() private shown: number | null = null;
-  private slide: number | null = null;
+  private readonly slide = new WidthSlide((px) => {
+    this.shown = px;
+  });
 
   private readonly toggle = () => {
     collapsed = !collapsed;
     this.toggleAttribute('collapsed', collapsed);
     const to = collapsed ? RAIL_PX : this.width;
     if (reducedMotion()) this.shown = to;
-    else this.startSlide(this.painted(), to);
+    else this.slide.start(this.painted(), to);
   };
 
   private painted() {
     return this.shown ?? (collapsed ? RAIL_PX : this.width);
-  }
-
-  private startSlide(from: number, to: number) {
-    this.stopSlide();
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / SLIDE_MS);
-      this.shown = Math.round(from + (to - from) * easeOutCubic(t));
-      this.slide = t < 1 ? requestAnimationFrame(step) : null;
-    };
-    this.slide = requestAnimationFrame(step);
-  }
-
-  private stopSlide() {
-    if (this.slide !== null) cancelAnimationFrame(this.slide);
-    this.slide = null;
   }
 
   override connectedCallback() {
@@ -64,7 +51,7 @@ class SidePaneElement extends LitElement {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.stopSlide();
+    this.slide.stop();
   }
 
   protected override updated() {

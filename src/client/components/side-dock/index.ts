@@ -2,17 +2,16 @@ import { html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { easeOutCubic, reducedMotion } from '@/client/pan-zoom';
+import { reducedMotion } from '@/client/pan-zoom';
 import { focusRingStyles } from '@/client/ui/focus-ring';
 
+import { WidthSlide } from './slide';
 import { sideDockStyles } from './styles';
 
 export const RAIL_PX = 40;
 const MIN_PX = 260;
 const MAX_PX = 640;
-// The duration of the open or close of the dock. A pan at the same time has the
-// same duration and easing, so the two move together.
-export const SLIDE_MS = 200;
+export { SLIDE_MS } from './slide';
 
 export type OpenChangeEvent = CustomEvent<boolean>;
 export type WidthChangeEvent = CustomEvent<number>;
@@ -42,7 +41,9 @@ class SideDockElement extends LitElement {
   @state() private shown = RAIL_PX;
   @state() private dragWidth: number | null = null;
 
-  private slide: number | null = null;
+  private readonly slide = new WidthSlide((px) => {
+    this.shown = px;
+  });
 
   private get target() {
     return this.open ? (this.dragWidth ?? this.width) : RAIL_PX;
@@ -58,36 +59,19 @@ class SideDockElement extends LitElement {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    this.stopSlide();
+    this.slide.stop();
   }
 
   protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has('open') && this.hasUpdated && !reducedMotion()) {
-      this.startSlide(this.shown, this.target);
-    } else if (this.slide === null) {
+      this.slide.start(this.shown, this.target);
+    } else if (!this.slide.running) {
       this.shown = this.target;
     }
   }
 
   protected override updated() {
     this.style.width = `${this.shown}px`;
-  }
-
-  private startSlide(from: number, to: number) {
-    this.stopSlide();
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / SLIDE_MS);
-      // Whole pixels, so the canvas origin and the held pan move together.
-      this.shown = Math.round(from + (to - from) * easeOutCubic(t));
-      this.slide = t < 1 ? requestAnimationFrame(step) : null;
-    };
-    this.slide = requestAnimationFrame(step);
-  }
-
-  private stopSlide() {
-    if (this.slide !== null) cancelAnimationFrame(this.slide);
-    this.slide = null;
   }
 
   private request(open: boolean) {

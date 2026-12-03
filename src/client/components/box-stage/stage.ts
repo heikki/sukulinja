@@ -4,7 +4,12 @@
 // - The picture stays in place on the screen when the dock next to the viewer
 //   moves the edge of the stage.
 
-import type { ReactiveController, ReactiveControllerHost } from 'lit';
+import { html } from 'lit';
+import type {
+  ReactiveController,
+  ReactiveControllerHost,
+  TemplateResult
+} from 'lit';
 
 import { fitTo, Panning, Pinch } from '@/client/pan-zoom';
 import type {
@@ -247,4 +252,24 @@ export class PictureStage implements ReactiveController {
   readonly onGestureEnd = (e: Event) => {
     this.pinch.onGestureEnd(e);
   };
+
+  // The stage element of the viewer, with `content` in it. The stage takes
+  // the drags, the wheel, the pinches and the double-clicks. A right-click goes
+  // to `onContextMenu`.
+  render(onContextMenu: (e: MouseEvent) => void, content: TemplateResult) {
+    return html`
+      <div
+        class="stage ${this.dragging ? 'dragging' : ''}"
+        @mousedown=${this.onMouseDown}
+        @wheel=${this.onWheel}
+        @gesturestart=${this.onGestureStart}
+        @gesturechange=${this.onGestureChange}
+        @gestureend=${this.onGestureEnd}
+        @dblclick=${this.onDblClick}
+        @contextmenu=${onContextMenu}
+      >
+        ${content}
+      </div>
+    `;
+  }
 }
