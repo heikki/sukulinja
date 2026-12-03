@@ -76,5 +76,31 @@ export default [
         }
       ]
     }
+  },
+  {
+    // Many components use these shared parts. A shared part imports only other
+    // shared parts, so no component folders import each other in a cycle.
+    files: [
+      'src/client/components/{archive-search,ask,box-stage,context-menu,corner-panel,line-field,person-search,side-dock}/**/*.ts'
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^\\.\\./(?!(archive-search|ask|box-stage|context-menu|corner-panel|line-field|person-search|side-dock)(/|$))',
+              message:
+                'A shared part imports only other shared parts. Move the code that it needs into a shared part, or into client/state.'
+            },
+            {
+              regex: '^@/client/components/',
+              message: 'Import a component folder by its relative path.'
+            }
+          ]
+        }
+      ]
+    }
   }
 ];
