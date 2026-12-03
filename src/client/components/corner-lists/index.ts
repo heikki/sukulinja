@@ -3,8 +3,8 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { assistantOn } from '@/client/assistant-flag';
 import { goTo } from '@/client/on';
+import { assistantOn } from '@/client/prefs/assistant-flag';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { On } from '@/common/types';

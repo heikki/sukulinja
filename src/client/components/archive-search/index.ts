@@ -2,10 +2,10 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
-import { typing } from '@/client/typing';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { typing } from '@/client/ui/typing';
 import type { ChurchBookArchive } from '@/common/types';
 
 const PAUSE_MS = 300;

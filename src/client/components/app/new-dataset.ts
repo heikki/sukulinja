@@ -3,10 +3,10 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import { ApiError } from '@/client/dataset-api';
 import type { LifecycleApi } from '@/client/dataset-api/lifecycle';
-import { dialogStyles } from '@/client/dialog-styles';
-import { formDialog, formDialogStyles } from '@/client/form-dialog';
-import { formStyles } from '@/client/form-styles';
-import { markModal } from '@/client/modals';
+import { dialogStyles } from '@/client/ui/dialog-styles';
+import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
+import { formStyles } from '@/client/ui/form-styles';
+import { markModal } from '@/client/ui/modals';
 import { slugFromFilename } from '@/common/slug';
 import type { DatasetInfo, Sex } from '@/common/types';
 

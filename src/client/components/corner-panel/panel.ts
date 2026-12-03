@@ -2,7 +2,7 @@ import { css, html, LitElement, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 import { popoverStyles } from './popover';
 import { fitted, panelSize, setPanelSize } from './size';

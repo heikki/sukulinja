@@ -4,7 +4,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { ApiError } from '@/client/dataset-api';
-import { pageNumbersOn } from '@/client/page-numbers-flag';
+import { pageNumbersOn } from '@/client/prefs/page-numbers-flag';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import type { ImagePages } from '@/common/types';

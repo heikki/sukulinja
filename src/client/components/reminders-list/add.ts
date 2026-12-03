@@ -3,12 +3,12 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { targetOf } from '@/client/state/reminders';
 import type { ReminderPlaces } from '@/client/state/reminders';
-import { keepTyping } from '@/client/typing';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { keepTyping } from '@/client/ui/typing';
 
 import { reminderStyles } from './styles';
 

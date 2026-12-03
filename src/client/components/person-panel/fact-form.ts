@@ -4,13 +4,13 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { dialogStyles } from '@/client/dialog-styles';
-import { focusRingStyles } from '@/client/focus-ring';
-import { formDialog, formDialogStyles } from '@/client/form-dialog';
-import { formStyles } from '@/client/form-styles';
-import { markModal } from '@/client/modals';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { dialogStyles } from '@/client/ui/dialog-styles';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { formDialog, formDialogStyles } from '@/client/ui/form-dialog';
+import { formStyles } from '@/client/ui/form-styles';
+import { markModal } from '@/client/ui/modals';
 import { gedcomDate } from '@/common/dates';
 import {
   ADDABLE_FACTS,

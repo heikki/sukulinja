@@ -4,8 +4,8 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
 import type { AppApi } from '@/client/dataset-api/app';
-import { focusRingStyles } from '@/client/focus-ring';
 import { appApi } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 import type { OffloadFolder } from '@/common/types';
 
 import { folderName } from './helpers';

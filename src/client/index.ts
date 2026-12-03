@@ -1,5 +1,5 @@
-import { trackFocusRings } from './focus-ring';
-import { quietUnhandledKeys } from './quiet-keys';
+import { trackFocusRings } from './ui/focus-ring';
+import { quietUnhandledKeys } from './ui/quiet-keys';
 
 import './components/app';
 

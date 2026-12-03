@@ -5,8 +5,8 @@ import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { preferredGenerations } from '@/client/generations';
 import { reportView } from '@/client/last-view';
+import { preferredGenerations } from '@/client/prefs/generations';
 import { appState } from '@/client/state';
 import type { AppState, ChartView } from '@/client/state';
 import { ViewerMemory } from '@/client/viewer-memory';

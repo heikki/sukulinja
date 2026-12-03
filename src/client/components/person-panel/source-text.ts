@@ -3,10 +3,10 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
-import { formStyles } from '@/client/form-styles';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { formStyles } from '@/client/ui/form-styles';
 import type { CitationRow } from '@/common/types';
 
 // The text of a source, and its edit. For an Entry, the edit changes the text

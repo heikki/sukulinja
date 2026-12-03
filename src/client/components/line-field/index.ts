@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 import { suggestionsFor } from './suggest';
 

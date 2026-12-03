@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 // The buttons of a step use the modal style (actionStyles).
 export const buttonStyles = css`

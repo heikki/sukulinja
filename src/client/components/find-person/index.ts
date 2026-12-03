@@ -1,8 +1,8 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { modalUp } from '@/client/modals';
 import { reducedMotion } from '@/client/pan-zoom';
+import { modalUp } from '@/client/ui/modals';
 import type { PersonRow } from '@/common/types';
 
 import { closeCornerPopovers } from '../corner-panel/popover';

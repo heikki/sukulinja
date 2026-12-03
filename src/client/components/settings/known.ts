@@ -1,5 +1,5 @@
-import { assistantOn } from '@/client/assistant-flag';
 import type { AppApi } from '@/client/dataset-api/app';
+import { assistantOn } from '@/client/prefs/assistant-flag';
 import type {
   AssistantKeyStatus,
   OffloadFolder,

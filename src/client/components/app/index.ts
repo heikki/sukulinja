@@ -12,11 +12,11 @@ import { ApiError, openDatasetApi } from '@/client/dataset-api';
 import { openAppApi } from '@/client/dataset-api/app';
 import type { AppApi } from '@/client/dataset-api/app';
 import { openLifecycleApi } from '@/client/dataset-api/lifecycle';
-import { dialogStyles } from '@/client/dialog-styles';
-import { focusRingStyles } from '@/client/focus-ring';
 import { reportView } from '@/client/last-view';
-import { markModal } from '@/client/modals';
 import { appApi, appState, openAppState } from '@/client/state';
+import { dialogStyles } from '@/client/ui/dialog-styles';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { markModal } from '@/client/ui/modals';
 import { slugFromFilename, withoutExtension } from '@/common/slug';
 import type { DatasetInfo } from '@/common/types';
 

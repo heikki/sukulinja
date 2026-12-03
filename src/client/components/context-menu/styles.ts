@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 // The menu is over everything, because it opens in the top layer. The styles
 // replace the margin, inset, overflow and colours of a popover with the values

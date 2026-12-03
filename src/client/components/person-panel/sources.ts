@@ -5,8 +5,6 @@ import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
-import { formStyles } from '@/client/form-styles';
 import { appState } from '@/client/state';
 import type {
   AppState,
@@ -15,6 +13,8 @@ import type {
   Source,
   SourceGroup
 } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { formStyles } from '@/client/ui/form-styles';
 import type {
   ChurchBookArchive,
   CitationRow,

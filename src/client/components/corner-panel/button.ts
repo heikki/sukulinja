@@ -1,7 +1,7 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 // It opens and closes a panel over the chart. The icon is its content, and
 // `label` names it. `expanded` is true when its panel is open. The owner keeps

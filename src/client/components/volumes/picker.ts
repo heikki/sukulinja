@@ -4,12 +4,12 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
-import { markModal } from '@/client/modals';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { openVolumePicker } from '@/client/state/volume-picker';
 import type { VolumePicker } from '@/client/state/volume-picker';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { markModal } from '@/client/ui/modals';
 import type {
   BookKind,
   ChurchBookArchive,

@@ -4,11 +4,11 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
 import { isStale } from '@/client/on';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
-import { keepTyping } from '@/client/typing';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { keepTyping } from '@/client/ui/typing';
 import type { Reminder } from '@/common/types';
 
 import { onLines, renderLines } from './lines';

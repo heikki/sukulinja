@@ -4,10 +4,10 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { focusRingStyles } from '@/client/focus-ring';
 import type { Point } from '@/client/pan-zoom';
 import { appState } from '@/client/state';
 import type { AppState, Source } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 import { factKindLabel } from '@/common/facts';
 import type { FactRow, Marriage } from '@/common/types';
 

@@ -1,8 +1,8 @@
 // The arrows step the Selected box, and Enter makes its person Root. Only the
 // header and rail of the dock open and close the dock.
 
-import { targetOf } from '@/client/quiet-keys';
-import type { KeyTarget } from '@/client/quiet-keys';
+import { targetOf } from '@/client/ui/quiet-keys';
+import type { KeyTarget } from '@/client/ui/quiet-keys';
 
 import type { Step } from './steps';
 

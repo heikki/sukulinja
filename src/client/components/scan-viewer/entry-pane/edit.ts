@@ -4,9 +4,9 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { ApiError } from '@/client/dataset-api';
-import { actionStyles } from '@/client/dialog-styles';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { actionStyles } from '@/client/ui/dialog-styles';
 
 import { renderLeaveAsk } from '../../ask/leave';
 import { controlStyles, editActionsStyles } from '../../box-stage/styles';

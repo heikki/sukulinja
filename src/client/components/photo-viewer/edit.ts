@@ -4,9 +4,9 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
 import { Asking } from '@/client/asking';
-import { actionStyles } from '@/client/dialog-styles';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
+import { actionStyles } from '@/client/ui/dialog-styles';
 
 import {
   controlStyles,

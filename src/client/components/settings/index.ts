@@ -2,19 +2,22 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { currentAppearance, setAppearance } from '@/client/appearance';
-import type { Appearance } from '@/client/appearance';
-import { assistantOn, setAssistantOn } from '@/client/assistant-flag';
 import { ApiError } from '@/client/dataset-api';
 import type { AppApi } from '@/client/dataset-api/app';
-import { focusRingStyles } from '@/client/focus-ring';
+import { currentAppearance, setAppearance } from '@/client/prefs/appearance';
+import type { Appearance } from '@/client/prefs/appearance';
+import { assistantOn, setAssistantOn } from '@/client/prefs/assistant-flag';
 import {
   MAX_GENERATIONS,
   preferredGenerations,
   setPreferredGenerations
-} from '@/client/generations';
-import { pageNumbersOn, setPageNumbersOn } from '@/client/page-numbers-flag';
+} from '@/client/prefs/generations';
+import {
+  pageNumbersOn,
+  setPageNumbersOn
+} from '@/client/prefs/page-numbers-flag';
 import { appApi } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 import type { StorageStatus } from '@/common/types';
 
 import '../ask';

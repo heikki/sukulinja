@@ -3,9 +3,9 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
 import { appState } from '@/client/state';
 import type { AppState, Chart, LinkOpen } from '@/client/state';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 import type { PhotoRow } from '@/common/types';
 
 import { onAvatarReady } from '../tree-view/avatar-cache';

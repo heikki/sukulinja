@@ -4,10 +4,10 @@ import { html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { visionModel } from '@/client/assistant-choices';
-import { assistantOn } from '@/client/assistant-flag';
 import { ApiError } from '@/client/dataset-api';
 import type { Point, Transform } from '@/client/pan-zoom';
+import { visionModel } from '@/client/prefs/assistant-choices';
+import { assistantOn } from '@/client/prefs/assistant-flag';
 import { appState } from '@/client/state';
 import type { AppState, LinkOpen } from '@/client/state';
 import { withChild } from '@/client/state/viewer/entry-people';

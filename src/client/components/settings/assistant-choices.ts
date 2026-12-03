@@ -11,7 +11,7 @@ import {
   setIncludeLiving,
   setVisionModel,
   visionModel
-} from '@/client/assistant-choices';
+} from '@/client/prefs/assistant-choices';
 import { ANSWER_STYLES, CLAUDE_MODELS } from '@/common/assistant-choices';
 import { priceWords } from '@/common/claude-prices';
 

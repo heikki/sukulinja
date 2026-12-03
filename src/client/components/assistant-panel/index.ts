@@ -9,10 +9,10 @@ import {
   answerStyle,
   assistantModel,
   includeLiving
-} from '@/client/assistant-choices';
+} from '@/client/prefs/assistant-choices';
 import { appState } from '@/client/state';
 import type { AppState, Exchange, ProposedItem } from '@/client/state';
-import { typing } from '@/client/typing';
+import { typing } from '@/client/ui/typing';
 
 import { cornerListStyles } from '../corner-panel/list-styles';
 import {

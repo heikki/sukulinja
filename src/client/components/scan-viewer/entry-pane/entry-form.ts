@@ -3,13 +3,13 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { selectStyles } from '@/client/form-styles';
 import { appState } from '@/client/state';
 import type { AppState, PendingCite } from '@/client/state';
 import { parentRows, treeOf } from '@/client/state/viewer/entry-people';
 import type { ParentRow } from '@/client/state/viewer/entry-people';
 import type { Lock } from '@/client/state/viewer/pending-entry';
 import { boxOn } from '@/client/state/viewer/places';
+import { selectStyles } from '@/client/ui/form-styles';
 import {
   ENTRY_EVENTS,
   eventLabel,

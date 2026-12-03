@@ -3,9 +3,9 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import { visionModel } from '@/client/assistant-choices';
-import { assistantOn } from '@/client/assistant-flag';
 import type { Point } from '@/client/pan-zoom';
+import { visionModel } from '@/client/prefs/assistant-choices';
+import { assistantOn } from '@/client/prefs/assistant-flag';
 import { appState } from '@/client/state';
 import type { AppState } from '@/client/state';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';

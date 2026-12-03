@@ -1,7 +1,7 @@
 import { css, html, LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 // A × with the width of the height of a line of 1.2. It is drawn at the centre,
 // because a glyph is low in its line. Use it with `crossStyles`.

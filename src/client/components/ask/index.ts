@@ -1,10 +1,10 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 
-import { dialogStyles } from '@/client/dialog-styles';
-import { focusRingStyles } from '@/client/focus-ring';
-import { markModal } from '@/client/modals';
 import type { Point } from '@/client/pan-zoom';
+import { dialogStyles } from '@/client/ui/dialog-styles';
+import { focusRingStyles } from '@/client/ui/focus-ring';
+import { markModal } from '@/client/ui/modals';
 
 // A step that needs a confirm first. It has a title and a text about the step
 // (text, or a template for a word in bold). The text is optional when the title

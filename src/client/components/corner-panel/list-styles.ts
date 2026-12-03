@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { focusRingStyles } from '@/client/focus-ring';
+import { focusRingStyles } from '@/client/ui/focus-ring';
 
 // - Rows scroll between the tabs of the panel and the actions of the list. Each
 //   row is a button with its text and its target.
