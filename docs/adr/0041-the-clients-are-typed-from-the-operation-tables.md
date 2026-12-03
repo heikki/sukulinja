@@ -17,3 +17,5 @@ Heikki decided (2026-12-01):
 - Each call site passes the input object of the operation. So a screen uses the same names as the server.
 - `switchFilming` still has a wrapper written by hand, because a switch changes the Image addresses.
 - The contract test does not check the operations that all datasets share (`APP_OPERATIONS`). Their server tests ask them directly.
+
+Amended 2026-12-04: the code moved in the layout change. `client/dataset-api/ask.ts` is now `client/common/data/dataset-api/ask.ts`.

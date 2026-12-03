@@ -35,3 +35,5 @@ So now the app takes a database to the schema of the app when it opens it.
 ## Since
 
 - On 2026-11-24, the oldest migrated version went up to 14, after each dataset was at 14. Steps 2–14 and `schema-1.sql` went, and `schema-14.sql` took their place. A database older than 14 needs a new import. Examples are a `db.before-migration.sqlite` copy, or a database that _Undo last import_ restored.
+
+Amended 2026-12-04: the code moved in the layout change. `src/server/database/migrations.ts` is now `src/server/common/database/migrations.ts`.

@@ -51,3 +51,5 @@ The person checks and corrects the numbering by hand, also without the vision mo
 - **An automatic survey when each download finishes.** Rejected for now (Heikki chose to ask): it uses a model without a request.
 - **Read the page number on each Image that Vision Match asks about instead.** This leaves the numbering of a Volume unknown until each reference has a search. It also costs one reading for each search, not a few for each Volume.
 - **Save a run of skips when it is set.** Rejected: a rule read from the pins at each count is more logical (Heikki).
+
+Amended 2026-12-04: the code moved in the layout change. `citations/volume-facts/` is now `books/volume-facts/`.

@@ -28,3 +28,5 @@ So now an operation has one definition, in `src/common/operations/`.
 
 - A new operation is an entry in the table of its context, a handler, and a `DatasetApi` (or `AppApi`) method. That is three places, and the type checks that the handler exists. (Since ADR-0041, the method comes from the table, so it is two places.)
 - `src/client/dataset-api/contract.test.ts` checks the HTTP adapter against the real server. The route tests of a server ask operations by name.
+
+Amended 2026-12-04: the code moved in the layout change. `src/common/operations` is now `src/shared/operations`; `src/server/operations.ts` is now `src/server/common/operations.ts`; `client/dataset-api/app.ts` is now `client/common/data/dataset-api/app.ts`; `src/client/dataset-api/contract.test.ts` is now `src/client/common/data/dataset-api/contract.test.ts`.

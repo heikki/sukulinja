@@ -38,3 +38,5 @@ The decision:
 - A one-time script takes back support that a changed Role or kind made before, if it finds some.
 - Two Facts of one kind (only an import brings them) become a tree-quality check, not a line that points to _Sources_.
 - A way by hand to set the support of Citations that are not of an Entry waits until it is necessary. The assistant does it in the meantime.
+
+Amended 2026-12-04: the code moved in the layout change. `common/entries/owner.ts` is now `shared/entries/owner.ts`.

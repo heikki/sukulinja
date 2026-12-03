@@ -22,3 +22,5 @@ Heikki (2026-11-13) wanted an AI assistant in the app, kept general. He asks in 
 - **Let Claude query the database.** Rejected: it would skip the rules and the Changes of the operations, and the app could not keep the rule about living people.
 - **Always send living people too.** Heikki rejected this: they have not agreed to it. Later it became a switch, off by default (see above).
 - **Keep the key in a file in the data folder.** Rejected: that is a plain-text secret next to the datasets, and in their backups.
+
+Amended 2026-12-04: the code moved in the layout change. `claude/client.ts` is now `server/common/claude/client.ts`.

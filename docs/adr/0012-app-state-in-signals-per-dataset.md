@@ -22,3 +22,5 @@ Now app state is in `@lit-labs/signals` stores.
 
 - An element reads `this.state` only after it connects, when `@consume` has the answer from the app.
 - The app provides the context through a `ContextProvider`, not through `@provide`. The dataset chooser has no state to provide, and the field of `@provide` cannot be null.
+
+Amended 2026-12-04: the code moved in the layout change. `src/client/state` is now `src/client/common/state`.

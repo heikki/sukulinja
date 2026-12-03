@@ -14,3 +14,5 @@ ADR-0016 and ADR-0021 planned to remove `citations/myheritage/` after all Church
 
 - The list of MyHeritage leftovers loses its part "waits until each reference has a Mark". That code stays. It does not wait for removal.
 - Open: how well the estimates serve the export of another person, which cites other parishes. The shipped Page pins are the work of Heikki on his parishes. So another tree has fewer of them, and Vision Match is more important there.
+
+Amended 2026-12-04: the code moved in the layout change. `citations/volume-facts/` is now `books/volume-facts/`.

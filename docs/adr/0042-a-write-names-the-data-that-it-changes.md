@@ -17,3 +17,5 @@ Heikki decided (2026-12-02):
 - A save of an Entry now reads the Selected person again also when the Entry does not name that person. The read is one person, so it costs little.
 - `applyProposal` reads the tree, the Selected person and the Reminders also when the app refused every item. The table cannot name data that depends on the answer.
 - Some writes waited for no read before. Now each write waits for its reads, so a save ends after the panel and the chart show the change.
+
+Amended 2026-12-04: the code moved in the layout change. `common/operations/operation.ts` is now `shared/operations/operation.ts`; `client/state/refresh.ts` is now `client/common/state/refresh.ts`.
