@@ -9,7 +9,7 @@
 // - The Move builds the path again from interpolated points at each frame. So
 //   corners stay round during a slide.
 
-import type { LineKind, Point } from './emit';
+import type { LineKind, Point } from './build/emit';
 
 // The corner radius in user units. A corner shrinks to fit a short run.
 const CORNER_RADIUS = 20;

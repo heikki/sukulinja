@@ -1,6 +1,6 @@
 import type { UrlView } from '@/client/state';
 
-import type { Point } from './emit';
+import type { Point } from './build/emit';
 
 export interface ParsedView {
   rootId: number | null;

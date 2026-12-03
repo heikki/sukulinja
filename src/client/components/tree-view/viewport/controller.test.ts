@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-import type { Extents, Point } from '../emit';
+import type { Extents, Point } from '../build/emit';
 import { ViewportController } from './controller';
 import type {
   Comfort,

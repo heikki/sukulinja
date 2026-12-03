@@ -2,7 +2,7 @@
 // screen. ↑ and ↓ go to the nearest card on the next row up or down. ←/→ go
 // along the row. A move with no target is null.
 
-import type { Box } from './emit';
+import type { Box } from './build/emit';
 
 export type Step = 'up' | 'down' | 'left' | 'right';
 

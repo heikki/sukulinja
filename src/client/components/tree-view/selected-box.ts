@@ -3,7 +3,7 @@
 // selected after the keys pause. So a held arrow does not load every person on
 // its path.
 
-import type { Box, EmitOutput, Point } from './emit';
+import type { Box, EmitOutput, Point } from './build/emit';
 import { stepFrom } from './steps';
 import type { Step } from './steps';
 

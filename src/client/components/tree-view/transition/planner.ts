@@ -17,7 +17,13 @@
 // or one person in two roles). So each instance pairs with its nearest match on
 // the screen. The others enter or leave.
 
-import type { Box, DrawnLine, EmitOutput, LineKind, Point } from '../emit';
+import type {
+  Box,
+  DrawnLine,
+  EmitOutput,
+  LineKind,
+  Point
+} from '../build/emit';
 
 // Root is a change of Root (a re-root, with a match by personId or baseKey).
 // Generation is a change of levels (the same Root, with a match by unique key).

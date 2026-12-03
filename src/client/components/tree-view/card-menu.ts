@@ -27,7 +27,7 @@ import './copy-dataset';
 
 import { formatName } from '@/client/person-labels';
 
-import type { Point } from './emit';
+import type { Point } from './build/emit';
 
 // True when a delete of the person is possible. The person must not be the last
 // person, and the delete must not cut the tree in two (tree-cut.ts).

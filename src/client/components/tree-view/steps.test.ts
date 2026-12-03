@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import type { Box } from './emit';
+import type { Box } from './build/emit';
 import { stepFrom } from './steps';
 import type { Step } from './steps';
 

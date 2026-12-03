@@ -4,8 +4,8 @@ import { silhouette, silhouetteStyles } from '@/client/avatars/silhouette';
 import { CROSS, formatDates, formatName } from '@/client/person-labels';
 import type { PersonRow } from '@/common/types';
 
+import type { Box, Dims, DrawnLine } from './build/emit';
 import { edgePath } from './connectors';
-import type { Box, Dims, DrawnLine } from './emit';
 
 const NAME_MAX_CHARS = 14;
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { Box, EmitOutput } from './emit';
+import type { Box, EmitOutput } from './build/emit';
 import { SelectedBox } from './selected-box';
 
 // Father 1 and mother 2 over their child 3. Person 3 draws a second time at

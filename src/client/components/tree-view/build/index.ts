@@ -1,8 +1,8 @@
 // The entry of the layout pipeline. Root is at chart (0, 0). emit walks the
 // tree one time and makes a flat EmitOutput.
 
-import { emitLayout } from '../emit';
-import type { Dims } from '../emit';
+import { emitLayout } from './emit';
+import type { Dims } from './emit';
 import { isPersonKnown } from './indices';
 import type { LayoutIndices } from './indices';
 import { buildRootPerson } from './root-person';

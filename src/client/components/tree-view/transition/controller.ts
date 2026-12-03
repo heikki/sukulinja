@@ -14,7 +14,7 @@
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
-import type { Box, DrawnLine, EmitOutput, Point } from '../emit';
+import type { Box, DrawnLine, EmitOutput, Point } from '../build/emit';
 import { card } from '../renderer';
 import { applyMove } from './apply';
 import type { ApplyResult } from './apply';

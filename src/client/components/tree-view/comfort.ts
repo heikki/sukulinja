@@ -3,7 +3,7 @@
 import { otherSpouseOf } from '@/common/families';
 import type { FamilyRow } from '@/common/types';
 
-import type { Box, Extents } from './emit';
+import type { Box, Extents } from './build/emit';
 import { card, dims } from './renderer';
 import type { Comfort } from './viewport';
 

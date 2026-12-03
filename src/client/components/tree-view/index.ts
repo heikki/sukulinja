@@ -14,10 +14,10 @@ import { ViewerMemory } from '@/client/viewer-memory';
 
 import { SLIDE_MS } from '../side-dock';
 import { buildChart } from './build';
+import type { EmitOutput, Extents, Point } from './build/emit';
 import { cardMenuAt } from './card-menu';
 import type { CardMenu } from './card-menu';
 import { comfortOf, coreIds } from './comfort';
-import type { EmitOutput, Extents, Point } from './emit';
 import { chartKeyFrom } from './keys';
 import type { ChartKey } from './keys';
 import { cardHalf, dims, renderBox, renderEdge } from './renderer';

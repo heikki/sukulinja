@@ -5,10 +5,10 @@
 
 import type { Extents, Point } from '@/client/pan-zoom';
 
-import { FamilyNode } from './build/nodes/family-node';
-import type { PersonSlot } from './build/nodes/family-node';
-import type { LayoutNode } from './build/nodes/layout-node';
-import { PersonNode } from './build/nodes/person-node';
+import { FamilyNode } from './nodes/family-node';
+import type { PersonSlot } from './nodes/family-node';
+import type { LayoutNode } from './nodes/layout-node';
+import { PersonNode } from './nodes/person-node';
 
 export type { Extents, Point };
 

@@ -3,8 +3,8 @@
 // the duration and easing of the Move. This layer is thin, so the Planner stays
 // pure. It only queries elements and starts animations.
 
+import type { LineKind, Point } from '../build/emit';
 import { edgePath } from '../connectors';
-import type { LineKind, Point } from '../emit';
 import { card } from '../renderer';
 import type { MovePlan } from './planner';
 import type { PhaseTiming } from './schedule';
