@@ -10,7 +10,7 @@ import type { Database } from 'bun:sqlite';
 import { deleteCuts } from '@/common/tree-cut';
 
 import type { NewChange } from '../changes/changes';
-import { deletePersonHeld } from '../datasets/records';
+import { deletePersonHeld } from '../database/records';
 import { createTree } from '../tree';
 import { leaveFamily } from './membership';
 

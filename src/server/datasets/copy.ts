@@ -14,10 +14,14 @@ import { join } from 'node:path';
 import { membersOf, together } from '@/common/tree-cut';
 import type { FamilyRow } from '@/common/types';
 
+import { openDb } from '../database/db';
+import {
+  deleteCitations,
+  deleteFamily,
+  deletePersonHeld
+} from '../database/records';
 import { packDataset } from '../export/dataset';
 import { createTree } from '../tree';
-import { openDb } from './db';
-import { deleteCitations, deleteFamily, deletePersonHeld } from './records';
 
 function idsOf(db: Database, sql: string) {
   return new Set(

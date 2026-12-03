@@ -5,7 +5,7 @@ import type { Database } from 'bun:sqlite';
 
 import type { Sex } from '@/common/types';
 
-import { touchRecord } from '../datasets/records';
+import { touchRecord } from '../database/records';
 import { gedcomName } from './names';
 
 type Table = 'persons' | 'families';

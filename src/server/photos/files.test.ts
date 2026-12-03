@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import { openChanges } from '../changes/changes';
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { openPhotoFiles } from './files';
 import { createPhotos } from './photos';
 

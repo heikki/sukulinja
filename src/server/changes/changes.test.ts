@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import type { CitationRow } from '@/common/types';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { openChanges } from './changes';
 import { madeVia } from './via';
 

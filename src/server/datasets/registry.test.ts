@@ -7,8 +7,8 @@ import { isAbsolute, join } from 'node:path';
 
 import { gedcom7Errors } from '@test/gedcom7/validate';
 
+import { OutdatedDatasetError, SCHEMA_VERSION } from '../database/db';
 import { exportGedcom } from '../export/gedcom';
-import { OutdatedDatasetError, SCHEMA_VERSION } from './db';
 import { DatasetExists, DatasetNotFound, DatasetRegistry } from './registry';
 
 let root = '';

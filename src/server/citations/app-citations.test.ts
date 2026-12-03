@@ -16,7 +16,7 @@ import type {
   VolumeCitation
 } from '@/common/types';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';
 import { openAppCitations } from './app-citations';
 import { fileId } from './astia/memory-astia';

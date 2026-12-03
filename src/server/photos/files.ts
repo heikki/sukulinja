@@ -11,7 +11,7 @@ import { extname } from 'node:path';
 import type { AddedPhoto } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
-import { removeMediaFile, storeMediaFile } from '../datasets/media-files';
+import { removeMediaFile, storeMediaFile } from '../database/media-files';
 import { mimeOf } from '../gedcom/media-refs';
 import type { Photos } from './photos';
 import { photoName } from './tags';

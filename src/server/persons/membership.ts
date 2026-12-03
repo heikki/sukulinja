@@ -8,7 +8,7 @@ import type { Database } from 'bun:sqlite';
 import type { FamilyRow } from '@/common/types';
 
 import { leaveFamilySupport } from '../citations';
-import { deleteFamily, touchRecord } from '../datasets/records';
+import { deleteFamily, touchRecord } from '../database/records';
 import { createChildOrder } from './child-order';
 
 export function joinAsChild(db: Database, familyId: number, personId: number) {

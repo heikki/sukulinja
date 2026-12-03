@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 import type { VolumeCitation } from '@/common/types';
 
-import type { openDb } from '../../datasets/db';
+import type { openDb } from '../../database/db';
 import { fileId } from '../astia/memory-astia';
 import {
   at,

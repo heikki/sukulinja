@@ -17,7 +17,7 @@ import {
   putEntryFields
 } from '../citations';
 import { openAppCitations, openRecordLinks } from '../citations/testing';
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { DatasetRegistry } from '../datasets/registry';
 import { parseGedcom } from '../gedcom/parser';
 import { line, pointer, writeGedcom } from '../gedcom/writer';

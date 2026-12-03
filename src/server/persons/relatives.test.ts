@@ -5,7 +5,7 @@ import { treeSnapshot } from '@test/tree-snapshot';
 import type { Relation, Sex } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { exportGedcom } from '../export/gedcom';
 import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';

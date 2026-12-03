@@ -9,7 +9,7 @@ import type { Database } from 'bun:sqlite';
 import type { NewRelative, Relation, RelativeWho } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
-import { touchRecord } from '../datasets/records';
+import { touchRecord } from '../database/records';
 import { joinAsChild } from './membership';
 import { plainName, refusedName } from './names';
 import { createRecords } from './records';

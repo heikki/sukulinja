@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from 'bun:test';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { createFacts } from '../facts/facts';
 import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';

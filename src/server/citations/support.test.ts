@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { NO_FIELDS } from '@/common/entries/events';
 
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { leaveFamily } from '../persons/membership';
 import { createTree } from '../tree';
 import { fileId } from './astia/memory-astia';

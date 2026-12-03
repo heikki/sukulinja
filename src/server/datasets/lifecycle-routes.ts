@@ -19,8 +19,8 @@ import { slugFromFilename, withoutExtension } from '@/common/slug';
 import type { ImportEvent, Sex } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
+import { OutdatedDatasetError } from '../database/db';
 import { refusedName } from '../persons/names';
-import { OutdatedDatasetError } from './db';
 import { DatasetExists, DatasetNotFound } from './registry';
 import type { DatasetRegistry } from './registry';
 

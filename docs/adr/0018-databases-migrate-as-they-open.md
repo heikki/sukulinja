@@ -6,7 +6,7 @@ Until now, each schema change (Reminders, the Changes, Tags) meant a new import 
 
 So now the app takes a database to the schema of the app when it opens it.
 
-- **Migrations are steps in order.** `MIGRATIONS` in `src/server/datasets/migrations.ts` lists them. Each step takes a database from the version before to its `to`. The latest `to` is `SCHEMA_VERSION`. A schema change is a change to `SCHEMA_SQL`, from which the app builds a new database, and a step that does the same to a current database.
+- **Migrations are steps in order.** `MIGRATIONS` in `src/server/database/migrations.ts` lists them. Each step takes a database from the version before to its `to`. The latest `to` is `SCHEMA_VERSION`. A schema change is a change to `SCHEMA_SQL`, from which the app builds a new database, and a step that does the same to a current database.
 - **They run when the app opens the database**, all in one transaction. The app writes the version at the end. If a step fails, or leaves a foreign key that points at nothing, the full migration is undone. Then the dataset stays as it was.
 - **Two processes can open it at the same time.** The app and the vision pass both write to it. The migration takes the write lock first (`BEGIN IMMEDIATE`), and reads the version again under the lock. The first process migrates. The second process finds the migration already done.
 - **The app keeps the database as it was next to it**, as `db.before-migration.sqlite`. It copies it while it holds the lock. The rollback of a migration covers a step that fails. The copy covers a step that does the wrong thing without a failure. The next migration replaces the copy. A re-import removes it with the dataset.

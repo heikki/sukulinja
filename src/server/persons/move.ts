@@ -11,7 +11,7 @@ import type { MoveTarget } from '@/common/tree-cut';
 import type { FamilyRow } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
-import { touchRecord } from '../datasets/records';
+import { touchRecord } from '../database/records';
 import { createTree } from '../tree';
 import { joinAsChild, leaveFamily } from './membership';
 import { plainName } from './names';

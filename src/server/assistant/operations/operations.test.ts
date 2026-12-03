@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { openCitations } from '../../citations';
 import { memoryAstia } from '../../citations/testing';
-import { openDb } from '../../datasets/db';
+import { openDb } from '../../database/db';
 import { openServices } from '../../datasets/services';
 import { parseGedcom } from '../../gedcom/parser';
 import { importGedcom } from '../../import/gedcom';

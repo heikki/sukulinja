@@ -13,7 +13,7 @@ import {
 import type { FactFields, NewFact } from '@/common/types';
 
 import type { NewChange } from '../changes/changes';
-import { deleteHeld, deletePlaceHeld, touchRecord } from '../datasets/records';
+import { deleteHeld, deletePlaceHeld, touchRecord } from '../database/records';
 import { BIRTH_TAGS, createChildOrder } from '../persons/child-order';
 import { readFields } from './fields';
 import type { Said } from './fields';

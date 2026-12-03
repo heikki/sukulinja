@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import type { CitationLinks, VolumeCitation } from '@/common/types';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { parseGedcom } from '../gedcom/parser';
 import { importGedcom } from '../import/gedcom';
 import type { MemoryAstia } from './astia/memory-astia';

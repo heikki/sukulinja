@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 import type { VolumeLocating } from '@/common/types';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { memoryParishes } from './astia/parishes';
 import { juvaAstia, rippiCitation, VOLUMES } from './astia/test-parish';
 import { createCitations } from './citations';

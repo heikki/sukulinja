@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import type { CitationLinks, Link } from '@/common/types';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { openAnnotations } from './annotations';
 import { fileId } from './astia/memory-astia';
 import { memoryParishes } from './astia/parishes';

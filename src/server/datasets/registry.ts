@@ -7,12 +7,12 @@ import { basename, dirname, join, resolve } from 'node:path';
 
 import type { DatasetInfo, PersonName } from '@/common/types';
 
+import { openAnyDb, openDb, OutdatedDatasetError } from '../database/db';
 import { saveExport } from '../export/dataset';
 import { buildImport } from '../import/dataset';
 import type { ImportRequest } from '../import/dataset';
 import { createRecords } from '../persons/records';
 import { packPeople } from './copy';
-import { openAnyDb, openDb, OutdatedDatasetError } from './db';
 
 const SLUG_RE = /^[a-z0-9][a-z0-9_-]*$/u;
 

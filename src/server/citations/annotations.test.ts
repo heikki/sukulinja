@@ -1,7 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import { beforeEach, expect, test } from 'bun:test';
 
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { annotated, NO_ANNOTATION, openAnnotations } from './annotations';
 import type {
   Annotation,

@@ -8,7 +8,7 @@ import type { Ticked } from '@/common/entries/offers';
 import type { EntryFields, VolumeCitation } from '@/common/types';
 
 import type { NewChange } from '../../changes/changes';
-import { openDb } from '../../datasets/db';
+import { openDb } from '../../database/db';
 import { fileId } from '../astia/memory-astia';
 import { memoryParishes } from '../astia/parishes';
 import { juvaAstia, VOLUMES } from '../astia/test-parish';

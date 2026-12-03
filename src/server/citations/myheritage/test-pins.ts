@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import type { Box } from '@/common/types';
 
-import { openDb } from '../../datasets/db';
+import { openDb } from '../../database/db';
 import type { Astia } from '../astia/astia';
 import { memoryAstia } from '../astia/memory-astia';
 import { memoryParishes } from '../astia/parishes';

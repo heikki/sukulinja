@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import type { NewChange } from '../changes/changes';
-import { openDb } from '../datasets/db';
+import { openDb } from '../database/db';
 import { memoryParishes } from './astia/parishes';
 import { juvaAstia, rippiCitation } from './astia/test-parish';
 import { createCitations } from './citations';
