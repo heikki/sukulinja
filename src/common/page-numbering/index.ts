@@ -22,29 +22,17 @@ import type {
   BookKind,
   ImagePages,
   PageMark,
-  PageNumbering as Known,
-  Provenance
+  PageNumbering as Known
 } from '@/common/types';
 
 import { runsOf } from './runs';
-import type { PageRun } from './runs';
+import type { NumberedPin, PageRun } from './runs';
 import { skipping } from './unnumbered';
 
 export { pageClash, SAME_PAGE_IMAGES } from './runs';
+export type { NumberedPin } from './runs';
 export { runOf, skippedRuns, splitSkips } from './unnumbered';
 export type { SkippedRun } from './unnumbered';
-
-// The data of a Page pin for the count. `pages` holds one page number for a
-// spread, or two numbers for two pages. An empty `pages` marks an Image without
-// a page. Two such pins skip the Images between them, unless one of them is
-// `alone` (unnumbered.ts). A missing `by` means that a person set the pin by
-// hand.
-export interface NumberedPin {
-  image: number;
-  pages: number[];
-  by?: Provenance;
-  alone?: boolean;
-}
 
 interface PagePlace {
   image: number;

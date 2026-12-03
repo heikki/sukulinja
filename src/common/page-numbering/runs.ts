@@ -9,7 +9,19 @@
 // aside, not a new run. An aside is a Conversion of a page that MyHeritage
 // misread. The pin gives the number as cited. An aside places only that page.
 
-import type { NumberedPin } from './index';
+import type { Provenance } from '@/common/types';
+
+// The data of a Page pin for the count. `pages` holds one page number for a
+// spread, or two numbers for two pages. An empty `pages` marks an Image without
+// a page. Two such pins skip the Images between them, unless one of them is
+// `alone` (unnumbered.ts). A missing `by` means that a person set the pin by
+// hand.
+export interface NumberedPin {
+  image: number;
+  pages: number[];
+  by?: Provenance;
+  alone?: boolean;
+}
 
 // The maximum distance in Images between two Page pins of one page. Within this
 // distance, the two pins are one page with two pins, and the later pin moves

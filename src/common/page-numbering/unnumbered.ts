@@ -10,7 +10,7 @@
 // works on the other Images, numbered from 1. Then the module changes the
 // result back to the Image numbers of the Volume.
 
-import type { NumberedPin } from './index';
+import type { NumberedPin } from './runs';
 
 // A lone skip is a run of one Image.
 export interface SkippedRun {
