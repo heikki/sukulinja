@@ -228,11 +228,11 @@ export function pendingChange(deps: PendingDeps): Pending {
     }
   }
 
-  // Saves the placed entry of the reference: its Conversion, which makes an
-  // Entry with all people that cite the record (ADR-0016), and the data of the
-  // Entry pane, in one save. The server refuses all of it or nothing
-  // (ADR-0026). A pane as it started needs no Event, because then it saves
-  // only the Conversion.
+  // Saves the placed entry of the reference in one save. Its Conversion makes
+  // an Entry with all people that cite the record (ADR-0016). The same save
+  // sets the data of the Entry pane. The server refuses all of it or nothing
+  // (ADR-0026). A pane as it started needs no Event. Without an Event, the
+  // save is only the Conversion.
   async function savePlace(was: PendingChange & { kind: 'place' }) {
     const { cite } = was;
     const asStarted =

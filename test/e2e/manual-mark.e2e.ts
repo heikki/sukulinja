@@ -63,6 +63,8 @@ test("a reference's entry is placed by hand", async () => {
       await card.getByLabel('Kind of entry').waitFor();
       await shot(page, 'manual-mark-placing');
       await page.getByRole('button', { name: 'Save', exact: true }).click();
+      // The save ends when the card of the placement goes.
+      await card.getByText('Place entry').waitFor({ state: 'detached' });
       // It is now an Entry, first in the list, under no heading.
       await people
         .getByText('Estimates', { exact: true })

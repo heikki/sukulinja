@@ -93,7 +93,8 @@ export function openAppCitations(db: Database) {
      FROM ${CITATIONS_READ} WHERE id = ? AND link_volume_id IS NOT NULL`
   );
   const personOf = db.prepare<{ personId: number }, [number]>(
-    'SELECT scope_id AS personId FROM citations WHERE id = ?'
+    `SELECT scope_id AS personId FROM citations
+     WHERE id = ? AND scope_type = 'person'`
   );
   // The page becomes the Astia address of the Image, which the Citation now
   // cites.
@@ -144,7 +145,8 @@ export function openAppCitations(db: Database) {
     }
   }
 
-  // The Role in `people` of the person of the citation.
+  // The Role in `people` of the person of the citation. A citation of a family
+  // gets no Role.
   function roleIn(people: InEntry[], citationId: number) {
     const personId = personOf.get(citationId)?.personId;
     return people.find((p) => p.personId === personId)?.role ?? null;

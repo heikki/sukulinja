@@ -11,8 +11,8 @@
 //   make, such as the MyHeritage 'Record', also uses the person rule.
 //
 // This is the only place of the rule of support. The Entry pane, the
-// assistant and the import all use it. The Citation does not move. Support is a separate row,
-// which goes with the Fact or the Citation.
+// assistant and the import all use it. The Citation does not move. Support is
+// a separate row, which goes with the Fact or the Citation.
 
 import type { Database } from 'bun:sqlite';
 

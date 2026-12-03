@@ -20,6 +20,7 @@ import {
 } from '@/common/entries/naming';
 import type { Ticked } from '@/common/entries/offers';
 import type {
+  ConversionTarget,
   EntryAsked,
   EntryAt,
   EntryEdit,
@@ -38,11 +39,11 @@ import type {
 
 import { lastChange } from '../../changes/changes';
 import type { NewChange } from '../../changes/changes';
-import { viewerUrl } from '../astia/astia';
 import type { Images } from '../images';
 import type { createSupport } from '../support';
 import { plainText } from '../text';
-import { diffed, placedEdit, renames, sameAt } from './edit-diff';
+import { placedEdit, renames, sameAt } from './edit-diff';
+import { entryWriter } from './edit-write';
 import { fieldsRefusal, keptFields } from './fields';
 import { NewcomerRefused, newcomersRefusal } from './newcomers';
 import type { entryNewcomers } from './newcomers';
@@ -74,7 +75,12 @@ export interface EntryMaker {
 }
 
 export { CITATIONS_READ } from './storage';
-export { gatherEntries, putBookPages, putEntryFields } from './gathering';
+export {
+  entryJoinedAt,
+  gatherEntries,
+  putBookPages,
+  putEntryFields
+} from './gathering';
 export { entryTree } from './tree';
 export { entryNewcomers } from './newcomers';
 
@@ -109,10 +115,28 @@ interface Earlier {
 }
 
 // The people that cite a record, and its key (ADR-0016). A Conversion makes
-// their citations the Citations of one Entry.
+// their citations the Citations of one Entry. This is the Entry `entryId`
+// (`entryJoinedAt`), or a new Entry when `entryId` is null.
 export interface Joining {
   recordKey: string;
   people: number[];
+  entryId: number | null;
+}
+
+// How a save checks the Entry. `editing` is the saved Entry, if there is one.
+// The links of its Citations to the Image do not count. The links of the
+// references of the record `joining` also do not count. With `fresh`, the
+// lines are the lines of a new Entry. The Entry pane of a placed reference
+// lists them so.
+interface Checking {
+  editing: number | null;
+  joining?: string | null;
+  fresh?: boolean;
+}
+
+// The saved Entry whose lines a save asks for. A new Entry has none.
+function linesFor({ editing, fresh = false }: Checking) {
+  return fresh || editing === null ? {} : { entryId: editing };
 }
 
 function unknown(people: InEntry[], personExists: (id: number) => boolean) {
@@ -176,6 +200,8 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return id;
   }
 
+  const write = entryWriter({ stored, changed, name, uncite });
+
   // The result is a refusal when a ticked line is not among them.
   async function offeredFor(
     shape: Parameters<typeof tree.offered>[0],
@@ -214,11 +240,11 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     saved: { event: EntryEvent | null; people: InEntry[] },
     { offered, ticked, untick = false }: Lines
   ) {
-    const citations = stored.citationsOf(entryId);
+    const named = stored.peopleOf(entryId);
+    const citations = untick ? stored.citationsOf(entryId) : [];
     tree.doTicked(saved, offered, ticked, {
-      citationOf: (personId) =>
-        citations.find((c) => c.personId === personId)!.id,
-      citations: untick ? citations.map((c) => c.id) : []
+      citationOf: (personId) => named.find((c) => c.personId === personId)!.id,
+      citations: citations.map((c) => c.id)
     });
   }
 
@@ -235,7 +261,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
 
   async function listedOf(entryId: number) {
     return await Promise.all(
-      stored.citationsOf(entryId).map(async (c) => await listed(c.id))
+      stored.peopleOf(entryId).map(async (c) => await listed(c.id))
     );
   }
 
@@ -322,64 +348,14 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return refused === null ? { checked, replaced } : { rejected: refused };
   }
 
-  function relocate(
-    entryId: number,
-    to: EntryAt & { volume: string },
-    kept: EntryCitation[]
-  ) {
-    const { volumeId, volume, image, fileId, box } = to;
-    const page = viewerUrl(volumeId, fileId);
-    stored.move(entryId, { page, volumeId, volume, image, fileId, box });
-    for (const c of kept) {
-      changed({
-        on: { citationId: c.id },
-        what: { kind: 'move', volume, image }
-      });
-    }
-  }
-
-  function retext(
-    entryId: number,
-    text: string | null,
-    at: { volume: string; image: number },
-    kept: EntryCitation[]
-  ) {
-    stored.setText(entryId, text);
-    for (const c of kept) {
-      changed({
-        on: { citationId: c.id },
-        what: { kind: 'transcribe', volume: at.volume, image: at.image, text }
-      });
-    }
-  }
-
-  // The Citation stays.
-  function recast(
-    c: EntryCitation,
-    role: string | null,
-    at: { volume: string; image: number }
-  ) {
-    stored.setRole(c.id, role);
-    changed({
-      on: { citationId: c.id },
-      what: {
-        kind: 'role',
-        volume: at.volume,
-        image: at.image,
-        from: c.role,
-        to: role
-      }
-    });
-  }
-
   // The function checks the people when they, the Event or the Box change. The
   // result is null when a named person is not a person.
   async function renamed(
-    entryId: number,
-    entry: StoredEntry,
-    was: EntryCitation[],
-    edit: EntryEdit
+    entry: StoredEntry & { was: EntryCitation[] },
+    edit: EntryEdit,
+    { editing, joining }: Checking
   ) {
+    const { was } = entry;
     const people = edit.people ?? was;
     if (unknown(people, personExists)) return null;
     const event = edit.event ?? entry.event;
@@ -390,7 +366,8 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
       const before = was.map((c) => c.personId);
       const refused = await refusal(at, event, people, {
         before,
-        editing: entryId
+        editing,
+        joining
       });
       if (refused !== null) return { rejected: refused };
     }
@@ -406,18 +383,22 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
   // fields and the ticked lines. The result is null when a named person is not
   // a person.
   async function checked(
-    entryId: number,
-    entry: StoredEntry,
-    was: EntryCitation[],
-    edit: EntryEdit
+    entry: StoredEntry & { was: EntryCitation[] },
+    edit: EntryEdit,
+    checking: Checking
   ) {
-    const named = await renamed(entryId, entry, was, edit);
+    const named = await renamed(entry, edit, checking);
     if (named === null || 'rejected' in named) return named;
     const { people, to, event } = named;
-    const fresh = newcomersRefusal(event, people, edit.newcomers ?? []);
-    if (fresh !== null) return { rejected: fresh };
+    const refused = newcomersRefusal(event, people, edit.newcomers ?? []);
+    if (refused !== null) return { rejected: refused };
     const said = await saying(
-      { volumeId: (to ?? entry).volumeId, entryId, event, people },
+      {
+        volumeId: (to ?? entry).volumeId,
+        ...linesFor(checking),
+        event,
+        people
+      },
       edit.fields ?? entry.fields,
       edit.ticked ?? []
     );
@@ -425,69 +406,52 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     return { people, to, event, ...said };
   }
 
-  // It writes a Change on each of its Citations in `kept`.
-  function rekind(
-    entryId: number,
-    { from, to }: { from: EntryEvent | null; to: EntryEvent | null },
-    at: { volume: string; image: number },
-    kept: EntryCitation[]
-  ) {
-    if (to === null || to === from) return;
-    stored.setEvent(entryId, to);
-    for (const c of kept) {
-      changed({
-        on: { citationId: c.id },
-        what: { kind: 'event', volume: at.volume, image: at.image, from, to }
-      });
+  // The Entry as a Conversion with an Entry pane will leave it: the Entry that
+  // the record joins, or a new Entry of the Event of the pane at the Box. The
+  // people of the record are in it, with the Roles that the pane gives them
+  // (app-citations). The new Entry needs no label or file of the Volume,
+  // because the pane does not move it.
+  function afterConversion(
+    at: ConversionTarget,
+    placing: EntryPlacing,
+    joining: Joining
+  ): StoredEntry & { was: EntryCitation[] } {
+    const record = joining.people.map((personId) => ({
+      id: 0,
+      personId,
+      role: placing.people.find((p) => p.personId === personId)?.role ?? null,
+      text: null
+    }));
+    const { entryId } = joining;
+    const joined = entryId === null ? null : stored.entryOf(entryId);
+    if (entryId === null || joined === null) {
+      const { event } = placing;
+      const fresh = { volume: '', fileId: '', event, fields: NO_FIELDS };
+      return { ...at, ...fresh, was: record };
     }
-  }
-
-  // Writes the checked edit, with the Changes of each step. The Event goes
-  // first. Then the new people get their Citations, so the Entry always has a
-  // Citation. Then the removed people lose theirs. Then the rest follows.
-  function write(
-    entryId: number,
-    e: Omit<StoredEntry, 'event'> & {
-      was: EntryCitation[];
-      people: InEntry[];
-      to: (EntryAt & { volume: string }) | null;
-      text: string | null | undefined;
-      event: EntryEvent | null;
-      wasEvent: EntryEvent | null;
-      fields: EntryFields;
-    }
-  ) {
-    const { was, people, to, text, event, wasEvent } = e;
-    stored.setFields(entryId, e.fields);
-    const { added, gone, retyped } = diffed(was, people);
-    const kept = was.filter((w) => !gone.includes(w));
-    const place = { ...e, image: to?.image ?? e.image };
-    rekind(entryId, { from: wasEvent, to: event }, e, kept);
-    for (const p of added) name(entryId, p, place);
-    for (const w of gone) uncite(w.id);
-    if (to !== null) relocate(entryId, to, kept);
-    if (text !== undefined && was.some((c) => c.text !== text)) {
-      retext(entryId, text, place, kept);
-    }
-    for (const { w, now } of retyped) recast(w, now.role, place);
+    return { ...joined, was: [...stored.peopleOf(entryId), ...record] };
   }
 
   // With `untick`, the Entry stops to support each Fact that has no ticked
-  // line.
+  // line. With `fresh`, the edit is the first save of a new Entry. Then its
+  // lines are the lines of a new Entry, and it can make a family (ADR-0037).
   async function editNow(
     entryId: number,
     edit: EntryEdit,
-    untick: boolean
+    { untick, fresh = false }: { untick: boolean; fresh?: boolean }
   ): Promise<VolumeCitation[] | Refused | null> {
     const entry = stored.entryOf(entryId);
     if (entry === null) return null;
-    const was = stored.citationsOf(entryId);
-    const ok = await checked(entryId, entry, was, edit);
+    const was = stored.peopleOf(entryId);
+    const ok = await checked({ ...entry, was }, edit, {
+      editing: entryId,
+      fresh
+    });
     if (ok === null || 'rejected' in ok) return ok;
     const text = edit.text === undefined ? undefined : plainText(edit.text);
     if (changedSince(edit.seen)) return { rejected: TREE_CHANGED };
     const done = saved(db, () => {
-      const now = madeNow(ok.event, ok.people, edit.newcomers, true);
+      const now = madeNow(ok.event, ok.people, edit.newcomers, !fresh);
       const e = { ...entry, was, ...ok, people: now };
       write(entryId, { ...e, text, wasEvent: entry.event });
       const saved = { event: ok.event, people: now };
@@ -570,47 +534,44 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
       entryId: number,
       edit: EntryEdit
     ): Promise<VolumeCitation[] | Refused | null> {
-      return await editNow(entryId, edit, edit.ticked !== undefined);
+      return await editNow(entryId, edit, {
+        untick: edit.ticked !== undefined
+      });
     },
 
     // Checks the Entry pane of a placed reference before its Conversion
-    // (ADR-0016). The Entry will name the people of `placing`. The citations of
-    // the record in `joining` join the Entry, so they are not links to the
-    // Image. The people of the record are the earlier people of the Entry. The
-    // result is null when the Conversion can make the Entry of the pane.
+    // (ADR-0016). The check is the check of `place`, on the Entry as the
+    // Conversion will leave it (`afterConversion`). The result is null when the
+    // Conversion can make the Entry of the pane.
     async placeRefusal(
-      at: { volumeId: string; image: number },
+      at: ConversionTarget,
       placing: EntryPlacing,
       joining: Joining
     ): Promise<Refused | null> {
-      const { event, people } = placing;
-      if (unknown(people, personExists)) return { rejected: NOT_A_PERSON };
-      const named = await refusal(at, event, people, {
-        before: joining.people,
-        joining: joining.recordKey
+      const entry = afterConversion(at, placing, joining);
+      const ok = await checked(entry, placedEdit(placing, entry, joining), {
+        editing: joining.entryId,
+        joining: joining.recordKey,
+        fresh: joining.entryId === null
       });
-      if (named !== null) return { rejected: named };
-      const fresh = newcomersRefusal(event, people, placing.newcomers ?? []);
-      if (fresh !== null) return { rejected: fresh };
-      const said = await saying(
-        { volumeId: at.volumeId, event, people },
-        placing.fields ?? NO_FIELDS,
-        placing.ticked ?? []
-      );
-      if ('rejected' in said) return said;
+      if (ok === null) return { rejected: NOT_A_PERSON };
+      if ('rejected' in ok) return ok;
       return changedSince(placing.seen) ? { rejected: TREE_CHANGED } : null;
     },
 
     // Sets the Entry that a Conversion made to the data of the Entry pane
     // (ADR-0016, placedEdit). `joining` holds the people of the converted
     // record. The support of the converted Citations stays, and the ticked
-    // lines add to it.
+    // lines add to it. A new Entry has its first save here.
     async place(entryId: number, placing: EntryPlacing, joining: Joining) {
       const entry = stored.entryOf(entryId);
       if (entry === null) return null;
-      const was = stored.citationsOf(entryId);
-      const edit = placedEdit(placing, { ...entry, was }, joining.people);
-      return await editNow(entryId, edit, false);
+      const was = stored.peopleOf(entryId);
+      const edit = placedEdit(placing, { ...entry, was }, joining);
+      return await editNow(entryId, edit, {
+        untick: false,
+        fresh: joining.entryId === null
+      });
     },
 
     // When the last Citation goes, the Entry also goes. The result is the

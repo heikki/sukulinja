@@ -136,6 +136,12 @@ export function openEntries(db: Database) {
      FROM citations c JOIN entries e ON e.id = c.entry_id
      WHERE c.entry_id = ? ORDER BY c.id`
   );
+  const naming = db.prepare<EntryCitation, [number]>(
+    `SELECT c.id, c.scope_id AS personId, c.role,
+       COALESCE(c.text, e.text) AS text
+     FROM citations c JOIN entries e ON e.id = c.entry_id
+     WHERE c.entry_id = ? AND c.scope_type = 'person' ORDER BY c.id`
+  );
   const setRole = db.prepare('UPDATE citations SET role = ? WHERE id = ?');
   const passNotes = db.prepare(
     "UPDATE notes SET owner_id = ?2 WHERE owner_type = 'citation' AND owner_id = ?1"
@@ -195,6 +201,13 @@ export function openEntries(db: Database) {
     // The Citations of the Entry, in the order of creation, each with its text.
     citationsOf(id: number) {
       return citing.all(id);
+    },
+
+    // The Citations of the people of the Entry. A Conversion can also give the
+    // Entry a Citation of a family, from the record. That Citation names
+    // nobody.
+    peopleOf(id: number) {
+      return naming.all(id);
     },
 
     passOn(from: number, to: number) {

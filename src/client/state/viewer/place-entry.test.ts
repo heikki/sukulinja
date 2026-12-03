@@ -11,7 +11,9 @@ import { servedDataset } from '@test/served-dataset';
 import { ApiError } from '@/client/dataset-api';
 import type { DatasetApi } from '@/client/dataset-api';
 import { askedTally } from '@/client/dataset-api/contract-coverage';
+import { NO_FIELDS } from '@/common/entries/events';
 import { plainRecord } from '@/common/record-text';
+import type { InEntry } from '@/common/types';
 import {
   baptismCitation,
   juvaAstia,
@@ -26,7 +28,7 @@ const VOLUME = '203';
 const BOX = { left: 100, top: 200, width: 500, height: 50 };
 
 // Made-up people: a child (1) and their mother (2). Both cite the baptism of
-// the child as MyHeritage gave it.
+// the child as MyHeritage gave it. A man (3) is in no family.
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Juho /Esimerkki/',
@@ -34,6 +36,10 @@ const GEDCOM = [
   '2 DATE 3 MAR 1795',
   '0 @I2@ INDI',
   '1 NAME Maria /Esimerkki/',
+  '1 SEX F',
+  '0 @I3@ INDI',
+  '1 NAME Pekka /Esimerkki/',
+  '1 SEX M',
   '0 @F1@ FAM',
   '1 WIFE @I2@',
   '1 CHIL @I1@',
@@ -352,6 +358,105 @@ test("the pane's form tells its boxes, its unread fields and what it needs", asy
   // The child brings their mother from the tree.
   form.name(1, 'CHIL');
   expect(viewer.change.pending.get()?.cite.people).toEqual(BOTH);
+});
+
+// An Entry of the baptisms on Image 1, made in the app, at the Box.
+async function entryAtBox(people: InEntry[]) {
+  await api!.citeEntry({
+    at: {
+      volumeId: VOLUME,
+      image: 1,
+      fileId: `${VOLUME}-f1`,
+      box: BOX,
+      event: 'CHR',
+      text: null,
+      fields: NO_FIELDS,
+      ticked: []
+    },
+    people
+  });
+}
+
+test('a pane is checked with the people of the Entry that the record joins, before the Conversion', async () => {
+  await entryAtBox([{ personId: 3, role: 'CHIL' }]);
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  // The Entry at the Box is about another child.
+  await refused(viewer.change.save(), 'stay as saved');
+  expect((await citingNow()).map((r) => [r.personId, r.box])).toEqual([
+    [1, null],
+    [2, null],
+    [3, BOX]
+  ]);
+  expect(viewer.change.pending.get()).toMatchObject({ kind: 'place' });
+});
+
+test('the Entry that the record joins keeps its people', async () => {
+  await entryAtBox([{ personId: 3, role: null }]);
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  await viewer.change.save();
+  const rows = await citingNow();
+  expect(rows.map((r) => [r.personId, r.role])).toEqual([
+    [1, 'CHIL'],
+    [2, 'MOTH'],
+    [3, null]
+  ]);
+  expect(new Set(rows.map((r) => r.entryId)).size).toBe(1);
+});
+
+test("a family's citation of the record gets no Role of a person", async () => {
+  const { page, text } = baptismCitation(9001, '3. Maalis 1795', 'Juho');
+  served!.db().run(
+    `INSERT INTO citations (scope_type, scope_id, page, text, sort_order)
+       VALUES ('family', 1, ?, ?, 0)`,
+    [page, text]
+  );
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  await viewer.change.save();
+  expect(
+    served!
+      .db()
+      .query("SELECT role FROM citations WHERE scope_type = 'family'")
+      .all()
+  ).toEqual([{ role: null }]);
+  expect((await citingNow()).map((r) => r.role)).toEqual(['CHIL', 'MOTH']);
+});
+
+test('a marriage placed for a couple that is not a family makes them one, as a new Entry does', async () => {
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  const { form } = viewer.change;
+  form.setEvent('MARR');
+  form.setPeople([
+    { personId: 3, role: 'HUSB' },
+    { personId: 2, role: 'WIFE' }
+  ]);
+  await until(() => form.lines.get().length > 0);
+  expect(form.lines.get()[0]).toMatchObject({
+    offer: { tag: 'MARR', action: 'add' },
+    ticked: true
+  });
+  await viewer.change.save();
+  const db = served!.db();
+  const family = db
+    .query<{ id: number }, []>(
+      'SELECT id FROM families WHERE husband_id = 3 AND wife_id = 2'
+    )
+    .get();
+  expect(family).not.toBeNull();
+  expect(
+    db
+      .query(
+        "SELECT tag, date_text AS date FROM facts WHERE scope_type = 'family' AND scope_id = ?"
+      )
+      .all(family!.id)
+  ).toEqual([{ tag: 'MARR', date: '3 MAR 1795' }]);
+  expect((await citingNow()).map((r) => [r.personId, r.role])).toEqual([
+    [2, 'WIFE'],
+    [3, 'HUSB']
+  ]);
 });
 
 // This test runs last, after all other tests here.

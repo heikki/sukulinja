@@ -14,6 +14,7 @@ import type { Database, SQLQueryBindings } from 'bun:sqlite';
 import type { ConversionTarget, EntryPlacing } from '@/common/operations';
 import type {
   CitationRow,
+  EntryEvent,
   VolumeCitation,
   VolumeContents
 } from '@/common/types';
@@ -36,6 +37,7 @@ import { datasetVersion } from './db-version';
 import {
   CITATIONS_READ,
   createEntries,
+  entryJoinedAt,
   entryNewcomers,
   entryTree
 } from './entries';
@@ -140,8 +142,13 @@ export function createCitations<R extends BookRef>(
     return volumes;
   }
 
-  // The people that cite the record of the reference, by their references.
-  function joiningOf(book: R): Joining {
+  // The people that cite the record of the reference, by their references, and
+  // the Entry that they join when the Conversion puts them at the Box.
+  function joiningOf(
+    book: R,
+    at: ConversionTarget,
+    event: EntryEvent
+  ): Joining {
     const recordKey = references.recordKey(book);
     const people = everyPerson.all().flatMap((row) => {
       const other = row.entryId === null ? bookOf(row) : null;
@@ -149,7 +156,20 @@ export function createCitations<R extends BookRef>(
         ? [row.personId]
         : [];
     });
-    return { recordKey, people: [...new Set(people)] };
+    const entryId = entryJoinedAt(db, { ...at, event });
+    return { recordKey, people: [...new Set(people)], entryId };
+  }
+
+  // Checks the Entry pane before the Conversion. The result is the record that
+  // joins the Entry, or a refusal. It is null when there is no pane.
+  async function placeChecked(
+    book: R,
+    at: ConversionTarget,
+    placing: EntryPlacing | undefined
+  ) {
+    if (placing === undefined) return null;
+    const joining = joiningOf(book, at, placing.event);
+    return (await entries.placeRefusal(at, placing, joining)) ?? joining;
   }
 
   // The reference of the citation, for a Conversion. The result is null when
@@ -404,7 +424,8 @@ export function createCitations<R extends BookRef>(
     // Saves a Conversion and gives the new Links of the reference and the
     // result. The result is null or a refusal as for `convertible`. With
     // `placing`, the Entry also gets the data of the Entry pane. The function
-    // checks the pane before the Conversion, so a refusal saves nothing.
+    // first checks the pane on the Entry as the Conversion will leave it. Thus
+    // a refusal saves nothing.
     async convert(
       citationId: number,
       target: ConversionTarget,
@@ -414,11 +435,8 @@ export function createCitations<R extends BookRef>(
       if (book === null || 'rejected' in book) return book;
       const checked = await images.imageToCite(target, await citableArchives());
       if ('rejected' in checked) return checked;
-      const joining = joiningOf(book);
-      if (placing !== undefined) {
-        const refused = await entries.placeRefusal(target, placing, joining);
-        if (refused !== null) return refused;
-      }
+      const joining = await placeChecked(book, target, placing);
+      if (joining !== null && 'rejected' in joining) return joining;
       const result = await references.convert(book, target, checked.volume);
       if ('rejected' in result) return result;
       await convert(book, placing);
@@ -432,7 +450,7 @@ export function createCitations<R extends BookRef>(
           ...{ volume, confirmed, moved: false, citations, pagePin }
         }
       });
-      if (placing === undefined) return result;
+      if (placing === undefined || joining === null) return result;
       const placed = await placeConverted(citationId, placing, joining);
       return placed ?? result;
     },

@@ -34,7 +34,7 @@ A baptism names the child, the parents and the godparents. Before, the app kept 
 
 - `annotations.ts` stays the only place that knows where the app stores an Annotation. It reads a Citation of an Entry through the join.
 - One `citations/entries/` module makes, edits and removes an Entry with its Citations, each in one transaction, and writes their Changes. The Scan viewer saves an edited Entry in one request, by its Entry id.
-- _Place entry_ saves the Conversion and the Entry pane in one request (`placeEntry`, 2026-12-03). The server checks the pane before the Conversion, so a refusal saves nothing. The pane gives the Event and the Roles of the new Entry. Before, the Scan viewer sent a Conversion and then an edit, and a refused edit left the Conversion saved.
+- _Place entry_ saves the Conversion and the Entry pane in one request (`placeEntry`, 2026-12-03). The server checks the pane before the Conversion, on the Entry as the Conversion will leave it. This is a new Entry, or the Entry that the record joins with that Entry's people. So a refusal saves nothing. The pane gives the Event and the Roles of the new Entry. The pane is the first save of a new Entry, so it can make the couple of a marriage a family, as _New entry_ does. Before, the Scan viewer sent a Conversion and then an edit, and a refused edit left the Conversion saved.
 - The Scan viewer shows one Box for each Entry. Its bottom bar holds only the paging, and Cancel and Save while a Box is pending.
 
 ## History

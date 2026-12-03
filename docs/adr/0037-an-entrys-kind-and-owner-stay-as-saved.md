@@ -16,7 +16,7 @@ The decision:
 - **The person chooses an empty kind one time, and fills an empty owner Role.** Entries made before ADR-0033, and those imported from a GEDCOM citation with no `EVEN`, have no kind. A marriage can name only its groom. To choose or fill one is an edit, not a new Entry. After that, it stays.
 - **The person edits everything else as now:** the Box, the Transcription, the dates and place, the ticks, and each person who is not the owner, in any of their Roles.
 - **The Citation of an Entry supports only the Facts of its owner,** whatever sets it: the Entry pane, the assistant or the import. `support.ts` checks this one time for all of them. One function, `entryOwner` in `common/entries/owner.ts`, tells the owner to the lock, the lines and the support (2026-12-03). Other Citations support the Facts of their owner as before.
-- **An edit makes no family.** Only the creation of an Entry makes the couple of a marriage a family.
+- **An edit makes no family.** Only the creation of an Entry makes the couple of a marriage a family. _Place entry_ also creates its Entry, unless the record joins an older Entry (ADR-0026, 2026-12-03).
 - **The tree can change under an Entry, and the app corrects neither.**
   - The Entry says what the book says, and whom Heikki took it to name. The tree is the conclusion.
   - An unlinked couple, or a child moved to other parents, does not say which of the people of the Entry was wrong.

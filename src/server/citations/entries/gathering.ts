@@ -5,7 +5,7 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { Box, EntryFields } from '@/common/types';
+import type { Box, EntryEvent, EntryFields } from '@/common/types';
 
 import { placeEntryRoles } from './roles';
 import { HELD, openEntries } from './storage';
@@ -156,6 +156,27 @@ function mergeEntries(db: Database, made?: ReadonlySet<number>) {
     move.run(keeper.id, id);
     drop.run(id);
   }
+}
+
+// The Entry that new Citations of the Event at the Box would join, as the
+// gathering and `mergeEntries` find it. This is the first Entry of the Event on
+// the Image with a Box that mostly overlaps. The source, the page and the file
+// come from the Volume and the Image, so they are the same. The result is null
+// when the Citations would get a new Entry. A Conversion with an Entry pane
+// checks the pane against this Entry before the save (ADR-0026).
+export function entryJoinedAt(
+  db: Database,
+  at: { volumeId: string; image: number; event: EntryEvent; box: Box }
+) {
+  const rows = db
+    .query<{ id: number } & Box, [string, number, string]>(
+      `SELECT id, box_left AS left, box_top AS top, box_width AS width,
+         box_height AS height
+       FROM entries WHERE volume_id = ? AND image = ? AND event = ?
+       ORDER BY id`
+    )
+    .all(at.volumeId, at.image, at.event);
+  return rows.find((r) => overlapOf(r, at.box) >= SAME_ENTRY)?.id ?? null;
 }
 
 // Puts the values that the import read for each Entry (ADR-0033), by a citation

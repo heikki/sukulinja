@@ -40,20 +40,20 @@ export function diffed(was: EntryCitation[], people: InEntry[]) {
 }
 
 // The edit of the Entry that a Conversion made, to the data of the Entry pane
-// (ADR-0016). `joined` are the people that cite the converted record. The pane
-// already gave the Event and the Roles. The people that the pane leaves out
-// lose their Citations. The people of an Entry that the Conversion joined
+// (ADR-0016). `joining` gives the people that cite the converted record. The
+// pane already gave the Event and the Roles. The people that the pane leaves
+// out lose their Citations. The people of an Entry that the Conversion joined
 // stay. With no typed page, the Entry keeps the page of the reference.
 export function placedEdit(
   placing: EntryPlacing,
   entry: StoredEntry & { was: EntryCitation[] },
-  joined: number[]
+  joining: { people: number[] }
 ): EntryEdit {
   const { people, text, fields, ticked, newcomers } = placing;
   const brought = entry.was
     .filter(
       (c) =>
-        !joined.includes(c.personId) &&
+        !joining.people.includes(c.personId) &&
         !people.some((p) => p.personId === c.personId)
     )
     .map((c) => ({ personId: c.personId, role: c.role }));
