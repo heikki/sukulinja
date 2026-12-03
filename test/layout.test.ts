@@ -114,3 +114,33 @@ function upImports() {
 test('a file imports up the tree only by an "@/" path', () => {
   expect(upImports()).toEqual([]);
 });
+
+// The client and the server share code only through src/shared. A client test
+// can start the real server, and the server serves the page of the client.
+const SERVER = join(SRC, 'server');
+
+// The other side of a file, or null for a file in neither.
+function otherSide(from: string) {
+  if (from.endsWith('.test.ts')) return null;
+  if (within(from, CLIENT)) return SERVER;
+  return within(from, SERVER) ? CLIENT : null;
+}
+
+function crossImports() {
+  const cross: string[] = [];
+  for (const from of sourceFiles(SRC)) {
+    const other = otherSide(from);
+    if (other === null) continue;
+    for (const m of readFileSync(from, 'utf8').matchAll(IMPORT)) {
+      const spec = m.groups?.spec ?? '';
+      if (spec.startsWith('@/') && within(join(SRC, spec.slice(2)), other)) {
+        cross.push(`${relative(SRC, from)} -> ${spec}`);
+      }
+    }
+  }
+  return cross.toSorted();
+}
+
+test('the client and the server do not import each other', () => {
+  expect(crossImports()).toEqual(['server/browser.ts -> @/client/index.html']);
+});
