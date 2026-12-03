@@ -14,7 +14,7 @@ const LOCK_WAIT_MS = 5000;
 // No save takes this long.
 const LOCK_STALE_MS = 30_000;
 
-// The datasets now keep the Record pins and Reference pins (record-links.ts).
+// The datasets now keep the Record pins and Reference pins (citations/myheritage/pins/record-links.ts).
 // The pins left here are the pins that no dataset cites.
 export type LocalPins = Pins;
 

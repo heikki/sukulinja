@@ -4,7 +4,7 @@ import { memoryParishes } from '@/server/books/astia/parishes';
 import { JUVA, juvaAstia } from '@/server/books/astia/test-parish';
 import type { CitationRow, FactRow } from '@/shared/types';
 
-import { openPersonBooks } from './.';
+import { openPersonBooks } from '.';
 
 const SAAMINKI = '1231967062';
 

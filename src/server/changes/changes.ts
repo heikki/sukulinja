@@ -1,4 +1,4 @@
-// Each Change has its target (on.ts), or the Photo of a Tag with its person.
+// Each Change has its target (common/on.ts), or the Photo of a Tag with its person.
 // Only the app keeps them, and no export writes them. A person can clear all of
 // them at once. A Change of the same kind as the newest one, on the same
 // target, replaces it (combine.ts).

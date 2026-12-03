@@ -10,7 +10,7 @@
 // Astia can scan a Volume again. Then every Image gets a new file id, and the
 // old ids stop to work. A switch to the new filming asks again for the list of
 // the Volume and removes the cached Images of the old filming. The cache never
-// switches by itself. The Scan viewer asks first (see pins/rescans.ts).
+// switches by itself. The Scan viewer asks first (see citations/myheritage/pins/rescans.ts).
 //
 // An Offloaded Volume keeps only its cited full-size Images. The offload
 // fetches them first and lists them in `offloaded.json` in the folder of the

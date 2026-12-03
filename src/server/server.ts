@@ -17,6 +17,7 @@ import type { VisionReaders } from './citations';
 import { systemKeyStore } from './common/claude/key';
 import type { KeyStore } from './common/claude/key';
 import { keyOperations, keyStatus } from './common/claude/key-operations';
+import { isInside } from './common/inside';
 import { serveOperations } from './common/operations';
 import type { Handler, Handlers } from './common/operations';
 import { bookOperations } from './datasets/book-operations';
@@ -28,7 +29,6 @@ import { openServices } from './datasets/services';
 import type { DatasetServices } from './datasets/services';
 import { treeOperations } from './datasets/tree-operations';
 import { factOperations } from './facts/operations';
-import { isInside } from './import/inside';
 import {
   FOREVER,
   photoOperations,

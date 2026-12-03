@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import type { Astia } from '@/server/books/astia/astia';
 import { memoryAstia } from '@/server/books/astia/memory-astia';
 
-import { FolderAwayError, OffloadedError, openStorage } from './.';
-import type { Storage } from './.';
+import { FolderAwayError, OffloadedError, openStorage } from '.';
+import type { Storage } from '.';
 
 // Tests Storage through its two interfaces: Offloaded Volumes, the Offload
 // folder, and the steps between them.

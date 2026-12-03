@@ -3,13 +3,25 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { listedAstia, ref } from '@/server/citations/myheritage/test-pins';
+import type { Astia } from '@/server/books/astia/astia';
+import { memoryAstia } from '@/server/books/astia/memory-astia';
 
-import { openVolumeFacts } from './.';
+import { openVolumeFacts } from '.';
 import { withLock } from './files';
 
 let dir = '';
 let lists: Record<string, string[]> = {};
+
+// An Astia that lists the file ids of each Volume from `lists`. A Volume that
+// `lists` leaves out has no file ids, so pins there save no file id.
+function listedAstia(lists: () => Record<string, string[]>): Astia {
+  return {
+    ...memoryAstia({}),
+    volumeImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? []),
+    cachedImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? null)
+  };
+}
+
 const ASTIA = listedAstia(() => lists);
 
 beforeEach(async () => {
@@ -38,7 +50,7 @@ async function savePage(
   const filming = await facts.filmingOf('v');
   await facts.savePagePin(
     filming,
-    { page, kind: ref(null, page).kind },
+    { page, kind: 'rippi' },
     { volume: 'V', image, by }
   );
 }

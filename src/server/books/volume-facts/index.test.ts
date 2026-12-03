@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { juvaAstia } from '@/server/books/astia/test-parish';
 import { OLD_FILMING } from '@/server/books/images';
 
-import { openVolumeFacts } from './.';
+import { openVolumeFacts } from '.';
 
 let dir = '';
 

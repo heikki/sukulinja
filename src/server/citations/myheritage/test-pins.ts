@@ -106,16 +106,6 @@ export function match(volumeId: string, image: number): Match {
   };
 }
 
-// An Astia that lists the file ids of each Volume from `lists`. A Volume that
-// `lists` leaves out has no file ids, so pins there save no file id.
-export function listedAstia(lists: () => Record<string, string[]>): Astia {
-  return {
-    ...memoryAstia({}),
-    volumeImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? []),
-    cachedImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? null)
-  };
-}
-
 // The Volumes a–y of the Juva archive, with 50 Images each. Volume a is the
 // Book that the rippikirja references (ref) cite. It has a Page pin and a
 // Record range in BASE. BASE is the set of pins of the data folder at the start

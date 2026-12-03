@@ -2,10 +2,10 @@ import { mkdir } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
 
 import { storeMediaFile } from '@/server/common/database/media-files';
+import { isInside } from '@/server/common/inside';
 import { localPaths, storedPaths } from '@/server/gedcom/media-refs';
 import type { GedNode } from '@/server/gedcom/parser';
 
-import { isInside } from './inside';
 import { runPool } from './pool';
 
 // Each worker reads a whole file into memory for its hash. So the number of
