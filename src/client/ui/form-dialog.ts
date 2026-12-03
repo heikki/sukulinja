@@ -16,20 +16,36 @@ function showModal(el: Element | undefined) {
   });
 }
 
-// A press on the scrim sends `close`, as Cancel and Esc do. Presses on the card
-// stay there. `keydown` gets the keys of the card.
+// Esc and a press on the scrim send `close`, as Cancel does. Enter sends
+// `save` from any field, unless `enterSaves` refuses the key. Keys and presses
+// on the card stay there.
 export function formDialog(form: {
   title: string;
   close: () => void;
-  keydown: (e: KeyboardEvent) => void;
+  save: () => void;
+  enterSaves?: (e: KeyboardEvent) => boolean;
   fields: unknown;
   actions: unknown;
 }): TemplateResult {
+  function keydown(e: KeyboardEvent) {
+    e.stopPropagation();
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      form.close();
+    } else if (
+      e.key === 'Enter' &&
+      !e.isComposing &&
+      (form.enterSaves?.(e) ?? true)
+    ) {
+      e.preventDefault();
+      form.save();
+    }
+  }
   return html`<dialog
     class="dialog"
     aria-labelledby="form-title"
     ${ref(showModal)}
-    @keydown=${form.keydown}
+    @keydown=${keydown}
     @cancel=${(e: Event) => {
       e.preventDefault();
       form.close();

@@ -77,18 +77,15 @@ class NewDatasetElement extends LitElement {
     }
   }
 
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') this.close();
-    else if (e.key === 'Enter' && !e.isComposing) void this.create();
-  };
-
   override render() {
     return formDialog({
       title: 'New dataset',
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        void this.create();
+      },
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;

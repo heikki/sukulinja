@@ -95,29 +95,6 @@ class MoveFormElement extends LitElement {
     if (moved) this.close();
   }
 
-  // Esc closes. Enter moves after a pick, but not the Enter that picks in the
-  // search.
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation();
-    const inSearch = e
-      .composedPath()
-      .some(
-        (el) => el instanceof HTMLElement && el.localName === 'sl-person-search'
-      );
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.close();
-    } else if (
-      e.key === 'Enter' &&
-      this.otherId !== null &&
-      !inSearch &&
-      !e.isComposing
-    ) {
-      e.preventDefault();
-      void this.save();
-    }
-  };
-
   private renderSearch() {
     const persons = new Map(this.state.tree.people.get().persons);
     persons.delete(this.personId);
@@ -160,7 +137,17 @@ class MoveFormElement extends LitElement {
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        if (this.otherId !== null) void this.save();
+      },
+      // The Enter that picks in the search does not move.
+      enterSaves: (e) =>
+        !e
+          .composedPath()
+          .some(
+            (el) =>
+              el instanceof HTMLElement && el.localName === 'sl-person-search'
+          ),
       fields: html`
         ${otherId === null ? this.renderSearch() : this.renderPicked(otherId)}
         ${

@@ -59,12 +59,6 @@ class CopyDatasetElement extends LitElement {
     });
   }
 
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') this.close();
-    else if (e.key === 'Enter' && !e.isComposing) void this.copy();
-  };
-
   override render() {
     const n = this.personIds.length;
     const { busy, refused } = this.asking;
@@ -73,7 +67,9 @@ class CopyDatasetElement extends LitElement {
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        void this.copy();
+      },
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;

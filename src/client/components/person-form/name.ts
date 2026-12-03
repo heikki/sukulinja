@@ -70,25 +70,15 @@ class NameFormElement extends LitElement {
     if (saved) this.close();
   }
 
-  // Enter saves and Esc closes, from any field. The other keys go to the field.
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.close();
-    } else if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      void this.save();
-    }
-  };
-
   override render() {
     return formDialog({
       title: 'Change the name',
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        void this.save();
+      },
       fields: html`
         ${nameField('Given names', 'e.g. Matti', this.given, (v) => {
           this.given = v;

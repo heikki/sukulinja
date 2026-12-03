@@ -142,18 +142,6 @@ class FactFormElement extends SignalWatcher(LitElement) {
     });
   }
 
-  // Enter saves and Esc closes, from any field. The other keys go to the field.
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.close();
-    } else if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      this.save();
-    }
-  };
-
   private set(key: keyof FactFields) {
     return (e: Event) => {
       const { value } = e.target as HTMLInputElement | HTMLTextAreaElement;
@@ -268,7 +256,9 @@ class FactFormElement extends SignalWatcher(LitElement) {
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        this.save();
+      },
       fields: html`
         ${this.renderKind()} ${this.renderSpouse()}
         ${

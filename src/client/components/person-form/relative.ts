@@ -145,17 +145,6 @@ class RelativeFormElement extends LitElement {
     });
   }
 
-  private readonly onKeyDown = (e: KeyboardEvent) => {
-    e.stopPropagation();
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      this.close();
-    } else if (e.key === 'Enter' && !e.isComposing) {
-      e.preventDefault();
-      this.saveNew();
-    }
-  };
-
   private renderFamily() {
     if (this.families.length === 0) return nothing;
     const chosen = this.familyId ?? this.families[0]!.familyId;
@@ -212,7 +201,9 @@ class RelativeFormElement extends LitElement {
       close: () => {
         this.close();
       },
-      keydown: this.onKeyDown,
+      save: () => {
+        this.saveNew();
+      },
       fields: html`
         ${nameField('Given names', 'e.g. Matti', this.given, (v) => {
           this.given = v;
