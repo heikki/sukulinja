@@ -41,3 +41,7 @@ A Conversion puts every citation of the record into its Entry, also a citation o
 ## The NDJSON reader drops a last line with no newline
 
 `client/common/data/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
+
+## A change between the Entry pane check and the save
+
+The server checks the Entry pane before a Place entry, and `editNow` checks again. A change from another window between the two can let a Conversion happen before the second check refuses the save. No unchecked data is saved. A real fix needs a lock on the dataset for the whole write. From the Entry review, 2026-12-03.
