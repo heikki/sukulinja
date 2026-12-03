@@ -68,7 +68,7 @@ export function gatherEntries(
 }
 
 // A new Entry has an id above this id.
-function lastEntryId(db: Database) {
+export function lastEntryId(db: Database) {
   return db
     .query<{ id: number }, []>('SELECT COALESCE(MAX(id), 0) AS id FROM entries')
     .get()!.id;
@@ -158,24 +158,38 @@ function mergeEntries(db: Database, made?: ReadonlySet<number>) {
   }
 }
 
-// The Entry that new Citations of the Event at the Box would join, as the
-// gathering and `mergeEntries` find it. This is the first Entry of the Event on
-// the Image with a Box that mostly overlaps. The source, the page and the file
-// come from the Volume and the Image, so they are the same. The result is null
+// The values that a Conversion gives its Citations, and so their Entry.
+export interface GatheredAt {
+  sourceId: number;
+  page: string;
+  event: EntryEvent;
+  volumeId: string;
+  image: number;
+  fileId: string;
+  box: Box;
+}
+
+// The Entry that new Citations with these values would join, as the gathering
+// and `mergeEntries` find it. This is the first Entry with the same source,
+// page, Event and Image and with a Box that mostly overlaps. The result is null
 // when the Citations would get a new Entry. A Conversion with an Entry pane
-// checks the pane against this Entry before the save (ADR-0026).
-export function entryJoinedAt(
-  db: Database,
-  at: { volumeId: string; image: number; event: EntryEvent; box: Box }
-) {
+// checks the pane against this Entry before the save (ADR-0026). The gathering
+// also joins an Entry with the same values in every column. This function
+// does not compare the text, so it takes the first Entry that overlaps.
+export function entryJoinedAt(db: Database, at: GatheredAt) {
+  const { sourceId, page, event, volumeId, image, fileId } = at;
   const rows = db
-    .query<{ id: number } & Box, [string, number, string]>(
+    .query<
+      { id: number } & Box,
+      [number, string, string, string, number, string]
+    >(
       `SELECT id, box_left AS left, box_top AS top, box_width AS width,
          box_height AS height
-       FROM entries WHERE volume_id = ? AND image = ? AND event = ?
+       FROM entries WHERE source_id = ? AND page = ? AND event = ?
+         AND volume_id = ? AND image = ? AND file_id = ?
        ORDER BY id`
     )
-    .all(at.volumeId, at.image, at.event);
+    .all(sourceId, page, event, volumeId, image, fileId);
   return rows.find((r) => overlapOf(r, at.box) >= SAME_ENTRY)?.id ?? null;
 }
 

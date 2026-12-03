@@ -32,15 +32,16 @@ function unplaced(role: string | null) {
   return role === null || !/^[A-Z]+$/.test(role);
 }
 
-// Of the families of a person, the first family with a parent in the Entry.
+// The function gives the first family of the person with a parent in the
+// Entry.
 function familyIn(families: Parents[], inEntry: ReadonlySet<number>) {
   return families.find((f) =>
     both(f).some((p) => p !== null && inEntry.has(p))
   );
 }
 
-// The child of the baptism, with its family in the Entry. `familiesOf` gives
-// the families in which a person is a child.
+// The function finds the child of the baptism and its family in the Entry.
+// `familiesOf` gives the families in which a person is a child.
 function childOf(cited: Cited[], familiesOf: (personId: number) => Parents[]) {
   const inEntry = new Set(cited.map((c) => c.personId));
   const named = cited.find((c) => c.role === 'CHIL');

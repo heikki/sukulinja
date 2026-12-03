@@ -203,9 +203,9 @@ export function openEntries(db: Database) {
       return citing.all(id);
     },
 
-    // The Citations of the people of the Entry. A Conversion can also give the
-    // Entry a Citation of a family, from the record. That Citation names
-    // nobody.
+    // The function gives the Citations of the people of the Entry. A
+    // Conversion can also give the Entry a Citation of a family, from the
+    // record. That Citation names nobody.
     peopleOf(id: number) {
       return naming.all(id);
     },

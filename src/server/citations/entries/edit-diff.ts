@@ -57,11 +57,10 @@ export function placedEdit(
         !people.some((p) => p.personId === c.personId)
     )
     .map((c) => ({ personId: c.personId, role: c.role }));
-  const page = fields?.page ?? entry.fields.page;
   return {
     people: [...people, ...brought],
     ...(text === undefined ? {} : { text }),
-    ...(fields === undefined ? {} : { fields: { ...fields, page } }),
+    fields: { ...fields, page: fields.page ?? entry.fields.page },
     ...(ticked === undefined ? {} : { ticked }),
     ...(newcomers === undefined ? {} : { newcomers })
   };

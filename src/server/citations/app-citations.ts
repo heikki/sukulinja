@@ -185,11 +185,21 @@ export function openAppCitations(db: Database) {
     })();
   }
 
+  // The source of the Volume, when the dataset has it. The result is null when
+  // it has none.
+  function knownSource(
+    volumeId: string,
+    volume: string,
+    archive: string | null
+  ) {
+    const named = archive === null ? null : volumeSourceTitle(volume, archive);
+    return volumeSource.get(baseXref(volumeId), named, PUBLISHER)?.id ?? null;
+  }
+
   function sourceOf(volumeId: string, volume: string, archive: string | null) {
+    const known = knownSource(volumeId, volume, archive);
+    if (known !== null) return known;
     const title = volumeSourceTitle(volume, archive);
-    const named = archive === null ? null : title;
-    const known = volumeSource.get(baseXref(volumeId), named, PUBLISHER);
-    if (known !== null) return known.id;
     const res = insertSource.run(newXref(volumeId), title, PUBLISHER);
     return Number(res.lastInsertRowid);
   }
@@ -234,6 +244,7 @@ export function openAppCitations(db: Database) {
   return {
     entry,
     cite,
+    knownSource,
 
     create(c: NewCitation) {
       const event = c.event === undefined ? bookEvent(c.volume) : c.event;

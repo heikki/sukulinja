@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { openDb } from '../../database/db';
-import { gatherEntries } from './gathering';
+import { entryJoinedAt, gatherEntries } from './gathering';
 
 let dir = '';
 
@@ -174,6 +174,32 @@ test('a converted Citation that joins an older Entry merges no other older Entry
     { id: 21, entry_id: 3 },
     { id: 30, entry_id: 2 }
   ]);
+});
+
+test('the Entry that new Citations join has their values and an overlapping Box', () => {
+  const db = family();
+  // Entry 1 has another file, so another page. Entry 2 overlaps too little.
+  // Entry 3 is the first Entry with the same values that overlaps.
+  db.run(
+    `INSERT INTO entries (id, source_id, page, event, text, volume_id, volume,
+       image, file_id, box_left, box_top, box_width, box_height)
+     VALUES (1, 1, 'p0', 'CHR', 't', 'v', 'v', 9, 'f0', 0, 0, 100, 20),
+       (2, 1, 'p', 'CHR', 't', 'v', 'v', 9, 'f', 0, 15, 100, 20),
+       (3, 1, 'p', 'CHR', 't', 'v', 'v', 9, 'f', 0, 2, 100, 20),
+       (4, 1, 'p', 'CHR', 't', 'v', 'v', 9, 'f', 0, 0, 100, 20)`
+  );
+  const at = {
+    sourceId: 1,
+    page: 'p',
+    event: 'CHR' as const,
+    volumeId: 'v',
+    image: 9,
+    fileId: 'f',
+    box: { left: 0, top: 0, width: 100, height: 20 }
+  };
+  expect(entryJoinedAt(db, at)).toBe(3);
+  expect(entryJoinedAt(db, { ...at, event: 'BURI' })).toBeNull();
+  expect(entryJoinedAt(db, { ...at, sourceId: 2 })).toBeNull();
 });
 
 test('the tree gives the child and its parents, and no grandparent', () => {

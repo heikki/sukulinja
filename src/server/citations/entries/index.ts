@@ -78,6 +78,7 @@ export { CITATIONS_READ } from './storage';
 export {
   entryJoinedAt,
   gatherEntries,
+  lastEntryId,
   putBookPages,
   putEntryFields
 } from './gathering';
@@ -116,11 +117,13 @@ interface Earlier {
 
 // The people that cite a record, and its key (ADR-0016). A Conversion makes
 // their citations the Citations of one Entry. This is the Entry `entryId`
-// (`entryJoinedAt`), or a new Entry when `entryId` is null.
+// (`entryJoinedAt`), or a new Entry when `entryId` is null. A new Entry has an
+// id above `lastEntry`.
 export interface Joining {
   recordKey: string;
   people: number[];
   entryId: number | null;
+  lastEntry: number;
 }
 
 // How a save checks the Entry. `editing` is the saved Entry, if there is one.
@@ -562,7 +565,8 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
     // Sets the Entry that a Conversion made to the data of the Entry pane
     // (ADR-0016, placedEdit). `joining` holds the people of the converted
     // record. The support of the converted Citations stays, and the ticked
-    // lines add to it. A new Entry has its first save here.
+    // lines add to it. A new Entry has its first save here. The Entry itself
+    // tells if it is new, also when `placeRefusal` expected another Entry.
     async place(entryId: number, placing: EntryPlacing, joining: Joining) {
       const entry = stored.entryOf(entryId);
       if (entry === null) return null;
@@ -570,7 +574,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
       const edit = placedEdit(placing, { ...entry, was }, joining);
       return await editNow(entryId, edit, {
         untick: false,
-        fresh: joining.entryId === null
+        fresh: entryId > joining.lastEntry
       });
     },
 

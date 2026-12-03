@@ -15,9 +15,9 @@ interface At {
   image: number;
 }
 
-// The checked edit: the Entry before it, and its people, place, text, Event
-// and fields after it. `to` is null when the Entry does not move. `text` is
-// undefined when the edit keeps it.
+// A checked edit holds the Entry before the edit. It also holds the people,
+// the place, the text, the Event and the fields after the edit. `to` is null
+// when the Entry does not move. `text` is undefined when the edit keeps it.
 export type CheckedEdit = Omit<StoredEntry, 'event'> & {
   was: EntryCitation[];
   people: InEntry[];

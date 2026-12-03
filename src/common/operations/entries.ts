@@ -76,14 +76,14 @@ export interface EntryEdit {
 // The Entry pane of a placed reference (ADR-0016, ADR-0026). The Conversion
 // makes the Entry of the record with this Event, these people and their
 // Roles. Then the same save sets the rest of the pane. The server checks all
-// of it before the Conversion. `text` and `fields` that are left out keep what
-// the reference gave. The support of the converted Citations stays, and the
-// ticked lines add to it.
+// of it before the Conversion. A `text` that is left out keeps the text of the
+// reference. A page that is left out keeps the page of the reference. The
+// support of the converted Citations stays, and the ticked lines add to it.
 export interface EntryPlacing {
   event: EntryEvent;
   people: InEntry[];
   text?: string | null;
-  fields?: EntryFields;
+  fields: EntryFields;
   ticked?: Ticked[];
   newcomers?: Newcomer[];
   seen?: number;
@@ -263,9 +263,10 @@ function said(fields: Fields, edit: EntryEdit): EntryEdit | null {
 export function entryPlacingOf(value: unknown): EntryPlacing | null {
   const edit = entryEditOf(value);
   if (edit === null || edit.at !== undefined) return null;
-  const { event, people, ...rest } = edit;
+  const { event, people, fields, ...rest } = edit;
   if (event === undefined || people === undefined) return null;
-  return { event, people, ...rest };
+  if (fields === undefined) return null;
+  return { event, people, fields, ...rest };
 }
 
 export function entryAskedOf(value: unknown): EntryAsked | null {

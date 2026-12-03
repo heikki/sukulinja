@@ -25,6 +25,7 @@ import { createFacts } from '../facts/facts';
 import { createRelatives } from '../persons/relatives';
 import { annotated, annotationColumnsSql } from './annotations';
 import { openAppCitations } from './app-citations';
+import { viewerUrl } from './astia/astia';
 import {
   churchBooksFirst,
   citationOf,
@@ -39,7 +40,8 @@ import {
   createEntries,
   entryJoinedAt,
   entryNewcomers,
-  entryTree
+  entryTree,
+  lastEntryId
 } from './entries';
 import type { Joining } from './entries';
 import type { Images } from './images';
@@ -53,6 +55,10 @@ export type { EntryAt, EntryEdit, InEntry } from './entries';
 export { describeRef, entryOf } from './cited-text';
 
 type DbRow = Omit<CitationDbRow, 'annotation'>;
+
+// The target of a Conversion, with the label of its Volume and the file of its
+// Image.
+type CitedAt = ConversionTarget & { volume: string; fileId: string };
 
 // The module tells `changed` about each change that it makes to the dataset.
 interface CitationDeps<R extends BookRef> {
@@ -142,13 +148,24 @@ export function createCitations<R extends BookRef>(
     return volumes;
   }
 
-  // The people that cite the record of the reference, by their references, and
-  // the Entry that they join when the Conversion puts them at the Box.
-  function joiningOf(
+  // The Entry that the citations of the record will join at the target. The
+  // result is null for a new Entry. A Volume without a source in the dataset
+  // gets a new source, so no Entry has it yet.
+  async function joinedAt(at: CitedAt, event: EntryEvent) {
+    const archive = await volumeArchive(at.volumeId);
+    const sourceId = made.knownSource(at.volumeId, at.volume, archive);
+    if (sourceId === null) return null;
+    const page = viewerUrl(at.volumeId, at.fileId);
+    return entryJoinedAt(db, { ...at, sourceId, page, event });
+  }
+
+  // The people that cite the record of the reference, by their references. The
+  // Conversion puts them in one Entry at the target.
+  async function joiningOf(
     book: R,
-    at: ConversionTarget,
+    at: CitedAt,
     event: EntryEvent
-  ): Joining {
+  ): Promise<Joining> {
     const recordKey = references.recordKey(book);
     const people = everyPerson.all().flatMap((row) => {
       const other = row.entryId === null ? bookOf(row) : null;
@@ -156,19 +173,23 @@ export function createCitations<R extends BookRef>(
         ? [row.personId]
         : [];
     });
-    const entryId = entryJoinedAt(db, { ...at, event });
-    return { recordKey, people: [...new Set(people)], entryId };
+    return {
+      recordKey,
+      people: [...new Set(people)],
+      entryId: await joinedAt(at, event),
+      lastEntry: lastEntryId(db)
+    };
   }
 
   // Checks the Entry pane before the Conversion. The result is the record that
   // joins the Entry, or a refusal. It is null when there is no pane.
   async function placeChecked(
     book: R,
-    at: ConversionTarget,
+    at: CitedAt,
     placing: EntryPlacing | undefined
   ) {
     if (placing === undefined) return null;
-    const joining = joiningOf(book, at, placing.event);
+    const joining = await joiningOf(book, at, placing.event);
     return (await entries.placeRefusal(at, placing, joining)) ?? joining;
   }
 
@@ -435,7 +456,8 @@ export function createCitations<R extends BookRef>(
       if (book === null || 'rejected' in book) return book;
       const checked = await images.imageToCite(target, await citableArchives());
       if ('rejected' in checked) return checked;
-      const joining = await placeChecked(book, target, placing);
+      const at = { ...target, ...checked };
+      const joining = await placeChecked(book, at, placing);
       if (joining !== null && 'rejected' in joining) return joining;
       const result = await references.convert(book, target, checked.volume);
       if ('rejected' in result) return result;

@@ -37,3 +37,11 @@ Move the list, import, export and confirmed actions of `client/components/app/in
 ## Split the Citations into two contexts
 
 `server/citations/` holds about 120 files. About 45 are about church books and scans: Astia, Storage, Volume facts, the Person's books and the Book list. About 40 are the Citations themselves. The 30 MyHeritage files stay (ADR-0030). A `server/books/` context could take the church books and scans, with its own glossary section. This is a domain decision, not only a move. From the layout review, 2026-12-03.
+
+## A family's citation in an Entry
+
+A Conversion puts every citation of the record into its Entry, also a citation of a family. The Entry module now leaves that Citation out of the people of the Entry (2026-12-03). It still has gaps: the Change log writes nothing for it, because a Change is about a person. A replacing Entry removes it. When the last person goes, the Entry stays with only that Citation. Decide if a family's citation belongs in an Entry at all.
+
+## The NDJSON reader drops a last line with no newline
+
+`client/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
