@@ -20,7 +20,6 @@ import type { FamilyIndices } from '../tree';
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
 import type { TypedFields } from './entry-lines';
 import { withEvent } from './entry-people';
-import type { PendingChange } from './pending-change';
 
 // An unsaved Entry (ADR-0026), new or a changed Entry of the source. It has:
 //
@@ -55,6 +54,32 @@ export interface EntryEdit {
   box: Box;
   image?: number;
 }
+
+export interface PendingAt {
+  volumeId: string;
+  volume: string;
+  image: number;
+  box: Box;
+}
+
+// An unsaved change in the Scan viewer. There are three kinds:
+//
+// - 'place': the entry of a Church-book reference is at the Box. Its Conversion
+//   makes it an Entry (ADR-0016). Then the pane names its people and fields as
+//   for an edit. `named` are its start people: all people that cite the record.
+// - 'new': a new Entry at the Box on the shown Image, with a Citation for each
+//   named person, with a source or none (ADR-0026).
+// - 'edit': the new form of the Entry of the source. Its Box, people and words
+//   change in one save (ADR-0026).
+export type PendingChange =
+  | (PendingAt & {
+      kind: 'place';
+      cite: PendingCite;
+      named: number[];
+      recordKey: string;
+    })
+  | (PendingAt & { kind: 'new'; cite: PendingCite })
+  | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
 
 export interface EntryForm {
   // The people that cannot be named in it. These are people with a Citation

@@ -15,8 +15,8 @@ import { NO_PEOPLE } from './entry-people';
 import { filmingOf } from './filming';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
-import type { PendingChange, PendingDeps } from './pending-change';
-import type { EntryForm } from './pending-entry';
+import type { PendingDeps } from './pending-change';
+import type { EntryForm, PendingChange } from './pending-entry';
 import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
@@ -25,7 +25,7 @@ import type { VisionSearch } from './vision-batch';
 import { volumePagesOf } from './volume-pages';
 import type { ShownPages } from './volume-pages';
 
-export type { PendingAt, PendingChange } from './pending-change';
+export type { PendingAt, PendingChange } from './pending-entry';
 export type { EntryEdit, PendingCite } from './pending-entry';
 export type { ImageOpen, LinkOpen } from './source-open';
 

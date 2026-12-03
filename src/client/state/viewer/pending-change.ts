@@ -15,35 +15,14 @@ import type { TypedFields } from './entry-lines';
 import { newStart, placeStart } from './entry-start';
 import type { StartAt } from './entry-start';
 import { pendingEntry } from './pending-entry';
-import type { EntryEdit, EntryForm, PendingCite } from './pending-entry';
+import type {
+  EntryEdit,
+  EntryForm,
+  PendingChange,
+  PendingCite
+} from './pending-entry';
 import { placedIn } from './places';
 import type { ImageOpen, LinkOpen } from './source-open';
-
-export interface PendingAt {
-  volumeId: string;
-  volume: string;
-  image: number;
-  box: Box;
-}
-
-// An unsaved change in the Scan viewer. There are three kinds:
-//
-// - 'place': the entry of a Church-book reference is at the Box. Its Conversion
-//   makes it an Entry (ADR-0016). Then the pane names its people and fields as
-//   for an edit. `named` are its start people: all people that cite the record.
-// - 'new': a new Entry at the Box on the shown Image, with a Citation for each
-//   named person, with a source or none (ADR-0026).
-// - 'edit': the new form of the Entry of the source. Its Box, people and words
-//   change in one save (ADR-0026).
-export type PendingChange =
-  | (PendingAt & {
-      kind: 'place';
-      cite: PendingCite;
-      named: number[];
-      recordKey: string;
-    })
-  | (PendingAt & { kind: 'new'; cite: PendingCite })
-  | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
 
 export interface PendingDeps {
   api: DatasetApi;
