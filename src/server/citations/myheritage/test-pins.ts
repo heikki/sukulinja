@@ -13,7 +13,7 @@ import type { ImageSizeOf } from '../images';
 import type { Pins } from '../volume-facts';
 import { openVolumeFacts } from '../volume-facts';
 import type { ChurchBookRef } from './record';
-import { openScanFolder } from './scans';
+import { openScanFolder } from './scan-folder';
 import type { Scans } from './scans';
 import type { Match } from './vision/matcher';
 

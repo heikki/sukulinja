@@ -1,10 +1,8 @@
 // Resolves the Astia Links of the MyHeritage Church-book references on demand.
 // It also saves each location of a reference: a Conversion, a Match or a
-// Discard. First you open it for a data folder, whose Page pins and Record
-// ranges all datasets share. Then you open it for a dataset, whose citations
+// Discard. scan-folder.ts opens it for a data folder, whose Page pins and Record
+// ranges all datasets share. Then it opens it for a dataset, whose citations
 // hold its Conversions and Matches.
-
-import type { Database } from 'bun:sqlite';
 
 import type {
   Link,
@@ -20,13 +18,10 @@ import type { Viewport } from '../astia/jpeg';
 import type { Parishes } from '../astia/parishes';
 import { OLD_FILMING, onOldFilming } from '../images';
 import type { Images } from '../images';
-import type { Pins, VolumeFacts } from '../volume-facts';
+import type { Pins } from '../volume-facts';
 import { resolveChurchBookRef } from './pins/locate';
-import { openPins } from './pins/pins';
 import type { BoxAt, ConversionTarget, PinStore } from './pins/pins';
-import { openRecordLinks } from './pins/record-links';
 import type { ChurchBookRef } from './record';
-import { referencesOf } from './references';
 import type { Candidate, Match } from './vision/matcher';
 import type { Fractions } from './vision/reader';
 
@@ -62,7 +57,7 @@ function byYears(a: Volume, b: Volume) {
 
 // Each reference resolves in the archive of its parish. `images` tells where a
 // Match can be saved, the same as where an entry can be cited.
-function openScans({
+export function openScans({
   pins,
   astia,
   parishes,
@@ -245,33 +240,3 @@ function openScans({
 }
 
 export type Scans = ReturnType<typeof openScans>;
-
-// The module reads its Volume facts one time for all datasets. It adds the
-// Conversions and Matches of each dataset, and the parishes.
-export function openScanFolder(
-  facts: VolumeFacts,
-  options: { astia: Astia; parishes: Parishes; images: Images }
-) {
-  const { astia, parishes, images } = options;
-
-  function pinsOf(db: Database) {
-    return openPins(facts, openRecordLinks(db));
-  }
-
-  return {
-    scans: (db: Database) =>
-      openScans({ pins: pinsOf(db), astia, parishes, images }),
-
-    references: (db: Database) =>
-      referencesOf(openScans({ pins: pinsOf(db), astia, parishes, images }), {
-        db,
-        links: openRecordLinks(db)
-      }),
-
-    // A switch to a new filming leaves out all of them in the same way.
-    async kept(dbs: Database[]) {
-      const linked = dbs.map((db) => pinsOf(db).linkedPins());
-      return [await facts.kept(), ...linked];
-    }
-  };
-}

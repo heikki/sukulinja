@@ -7,13 +7,13 @@
 
 import type { LinkResolution } from '@/common/types';
 
-import type { ImageRef } from '../../astia/astia';
-import type { ChurchBookRef } from '../record';
-import type { Scans } from '../scans';
-import { around, personOf } from './matcher';
-import type { MissReason } from './matcher';
-import { confirms } from './reader';
-import type { EntryReading, Person, Reader } from './reader';
+import type { ImageRef } from '../astia/astia';
+import type { ChurchBookRef } from './record';
+import type { Scans } from './scans';
+import { around, personOf } from './vision/matcher';
+import type { MissReason } from './vision/matcher';
+import { confirms } from './vision/reader';
+import type { EntryReading, Person, Reader } from './vision/reader';
 
 // The result of the search. `links` gives the Links of the reference after the
 // search. `missed` is null when the search saved a Match. Otherwise it gives

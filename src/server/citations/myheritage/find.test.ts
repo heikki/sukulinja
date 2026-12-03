@@ -3,11 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { juvaAstia, rippiCitation } from '../../astia/test-parish';
-import { churchBookRefOf } from '../record';
-import { citing, scansOf } from '../test-pins';
+import { juvaAstia, rippiCitation } from '../astia/test-parish';
 import { counting, findAllOnImage } from './find';
-import type { Reader } from './reader';
+import { churchBookRefOf } from './record';
+import { citing, scansOf } from './test-pins';
+import type { Reader } from './vision/reader';
 
 // juva-1 gives each spread its Image number. Matti is on Image 12.
 function reader(on: Record<number, string>): Reader {

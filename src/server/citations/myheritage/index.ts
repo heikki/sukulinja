@@ -24,11 +24,11 @@ export {
 } from './record';
 export type { ChurchBookRef } from './record';
 export { referencesOf } from './references';
-export { openScanFolder } from './scans';
+export { openScanFolder } from './scan-folder';
 export type { Scans } from './scans';
 export { claudeReader } from './vision/claude-reader';
 export type { ClaudeReader } from './vision/claude-reader';
-export { counting } from './vision/find';
+export { counting } from './find';
 export { pacedImages } from './vision/images';
 export type { Region, Scan } from './vision/images';
 export { cachedReader } from './vision/reader';

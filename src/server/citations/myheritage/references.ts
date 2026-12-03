@@ -12,6 +12,7 @@ import { plainRecord } from '@/common/record-text';
 import { annotated, annotationColumnsSql } from '../annotations';
 import { CITATIONS_READ } from '../entries';
 import type { References } from '../references';
+import { findAllOnImage } from './find';
 import type { RecordLinks } from './pins/record-links';
 import {
   churchBookRefOf,
@@ -23,7 +24,6 @@ import {
 } from './record';
 import type { ChurchBookRef } from './record';
 import type { Scans } from './scans';
-import { findAllOnImage } from './vision/find';
 
 // The text of such a citation is the transcription of the record.
 function isRecordPage(page: string | null) {
