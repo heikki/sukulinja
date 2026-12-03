@@ -1,13 +1,14 @@
 // A request gives its answer, or its refusal as an ApiError. An operation table
 // gives its calls (common/operations).
 
-import { readNdjson } from '@/client/ndjson';
 import type {
   AnyOperation,
   InputOf,
   Nothing,
   OutputOf
 } from '@/common/operations';
+
+import { readNdjson } from './ndjson';
 
 // A request that the app answered with an error, or a request that could not
 // reach the app. Its words are for the user. Any other error is a bug.

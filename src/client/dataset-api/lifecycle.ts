@@ -2,7 +2,6 @@
 // import, export and delete. This is the twin of the Dataset API for the verbs
 // of the registry. It also has their route strings.
 
-import { readNdjson } from '@/client/ndjson';
 import type {
   DatasetInfo,
   ExportSaved,
@@ -12,6 +11,7 @@ import type {
 
 import { ApiError, asker, NOT_RESPONDING } from './ask';
 import type { FetchOptions } from './ask';
+import { readNdjson } from './ndjson';
 
 export interface ImportHooks {
   progress: (message: string) => void;
