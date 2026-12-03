@@ -15,7 +15,7 @@ Until now, a tree came from MyHeritage with its Facts, and the app tied its Cita
 - **The person chooses the kind of the Entry in its Entry pane:** baptism, marriage, burial or household line. A Volume can hold many Registers, and its name does not say so. So the Book gives only the first guess: the kind of the Entry before it in the Volume, or else the kind of the Book. The kind gives the Event (`CHR`, `MARR`, `BURI`, `RESI`) and the Roles.
 - **The app offers the tree what the Entry says, and never forces it** (Heikki, 2026-11-17: the addition or change of a Fact is never required).
   - Below its fields, the Entry pane lists what the Entry would do to the tree, each line with its own tick box.
-  - _Add Birth 3.3.1761_ shows where there is no Birth. _Use as source: Christening 5.3.1761_ shows where a Fact agrees. _Change Birth 1762 → 3.3.1761_ shows where a Fact is different or says less.
+  - _Add fact: Birth 3.3.1761_ shows where there is no Birth. _Source for: Christening 5.3.1761_ shows where a Fact agrees. _Change fact: Birth 1762 → 3.3.1761_ shows where a Fact is different or says less. A line names the Fact with the same function as the Facts list of the person panel, so the two cannot drift apart (Heikki, 2026-12-01).
   - Additions and support start ticked. Changes start unticked.
   - The app saves the Entry with its dates, whatever is ticked. The Entry does not support a Fact that stays as it was. So the difference shows in the tree-quality check "a source and its Fact agree".
   - The tree never gets two Births side by side.
@@ -23,7 +23,7 @@ Until now, a tree came from MyHeritage with its Facts, and the app tied its Cita
 - **One Residence for each household line.** It goes over the years of the Volume (`BET 1790 AND 1796`, which the app shows as "1790–1796") at the place of the line. The same place in the next rippikirja is a new Residence. The app does not make the old Residence longer. The Entry supports a Residence with the same place and overlapping years instead.
 - **Support follows the ticks, not a rule.**
   - The rule of ADR-0022 goes, with `entryFact`. That rule was "a Citation made in the Scan viewer supports the Fact that its Entry clearly records". An empty field supports nothing.
-  - In the edit of an Entry, the pane lists each Fact that the Entry already supports as ticked (_Keep as source_), next to any offered change. When the person unticks it and saves, the Entry stops its support (Heikki, 2026-11-25).
+  - In the edit of an Entry, the pane lists each Fact that the Entry already supports as a ticked _Source for_ line, next to any offered change. When the person unticks it and saves, the Entry stops its support (Heikki, 2026-11-25).
   - The pane also lists a supported Fact that no line names: its date was emptied, or its kind changed.
   - Of two Facts of one kind, the pane keeps each that the Entry supports, and offers each that agrees. It never changes one into a twin of the other.
   - The Entry pane is the only place where the person sets support by hand. _Facts_ no longer lists sources to tick. The menu of a Fact edits or deletes it.
@@ -54,7 +54,3 @@ Until now, a tree came from MyHeritage with its Facts, and the app tied its Cita
 - The Entry pane without Roles shows the row of one person instead of _People on this line_ and _Add person…_.
 - `books.ts` gets the burial book (_Kuolleiden ja haudattujen luettelot_).
 - This amends ADR-0022 (support at creation) and ADR-0026 (what an Entry holds, and its Event from its Book).
-
-## Amended 2026-12-01
-
-Heikki (2026-12-01) asked that the lines name the Fact as the Facts list of the person panel does, with the same function, so that the two cannot drift apart. A line now reads "Add fact: Residence 1849–1858 · Tuorila, Wäisälä, Pieksämäki", "Source for: …" or "Change fact: …". _Use as source_ and _Keep as source_ became one _Source for_, because the tick box already shows if the Entry supports the Fact.
