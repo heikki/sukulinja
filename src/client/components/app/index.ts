@@ -4,7 +4,7 @@ import type { ReactiveElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import '../settings';
-import '../tree-view';
+import '../dataset-screen';
 import './new-dataset';
 
 import { currentSlug } from '@/client/current-slug';
@@ -427,9 +427,9 @@ class AppElement extends LitElement {
   private renderDatasetView() {
     const listed = this.datasets?.find((d) => d.slug === this.slug);
     return html`
-      <sl-tree-view
+      <sl-dataset-screen
         .datasetName=${listed?.displayName ?? this.slug}
-      ></sl-tree-view>
+      ></sl-dataset-screen>
     `;
   }
 

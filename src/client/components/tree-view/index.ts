@@ -1,37 +1,18 @@
 import { SignalWatcher } from '@lit-labs/signals';
 import { consume } from '@lit/context';
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing, ReactiveElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { avatarHref, onAvatarReady } from '@/client/avatars/cache';
 import { reportView } from '@/client/last-view';
-import { formatName } from '@/client/person-labels';
 import { preferredGenerations } from '@/client/prefs/generations';
 import { appState } from '@/client/state';
 import type { AppState, ChartView } from '@/client/state';
 import { ViewerMemory } from '@/client/viewer-memory';
 
-import '../person-panel';
-import '../photo-viewer';
-import '../scan-viewer';
-
-import {
-  detailsOpen,
-  detailsWidth,
-  setDetailsOpen,
-  setDetailsWidth
-} from '@/client/prefs/dock';
-
-import '../find-person';
-import '../corner-lists';
-import '../settings';
-
-import type { PickEvent } from '../person-search';
-import type { GenerationsChangeEvent } from '../settings';
-import { RAIL_PX, SLIDE_MS } from '../side-dock';
-import type { OpenChangeEvent, WidthChangeEvent } from '../side-dock';
+import { SLIDE_MS } from '../side-dock';
 import { buildChart } from './build';
 import { cardMenuAt } from './card-menu';
 import type { CardMenu } from './card-menu';
@@ -65,6 +46,9 @@ const URL_BOUNDS: Bounds = {
   maxZoom: VIEWPORT_OPTIONS.scaleBounds.maxScale
 };
 
+// The Hourglass chart of the dataset screen. It pans and zooms, and it keeps
+// its Root, Selected person, pan and zoom in the URL. The screen gives it the
+// Generations.
 @customElement('sl-tree-view')
 class TreeViewElement extends SignalWatcher(LitElement) {
   static override styles = treeViewStyles;
@@ -72,11 +56,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ type: Number, reflect: true }) gen = preferredGenerations();
-  @property({ attribute: false }) datasetName: string | null = null;
 
-  // Open or closed, as at the last visit. Its header or rail changes it.
-  @state() private details = detailsOpen();
-  @state() private detailsWidth = detailsWidth();
   @state() private menu: CardMenu | null = null;
   private readonly viewerMemory = new ViewerMemory();
 
@@ -175,6 +155,20 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       await this.updateComplete;
     }
   };
+
+  // The dataset screen adds the dock in the same step that shows the chart. So
+  // each update of the chart waits for a pending update of the screen. Else the
+  // canvas measures its origin before the dock is there, and the chart moves.
+  protected override async scheduleUpdate() {
+    const screen = this.getRootNode();
+    if (
+      screen instanceof ShadowRoot &&
+      screen.host instanceof ReactiveElement
+    ) {
+      await screen.host.updateComplete;
+    }
+    await super.scheduleUpdate();
+  }
 
   override connectedCallback() {
     super.connectedCallback();
@@ -282,13 +276,13 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // Glides the card with the ring away from the opening dock, together with its
-  // slide. Else the card would be under the dock, off the screen.
-  private showRingedBeside() {
+  // Glides the card with the ring away from an opening dock, together with its
+  // slide. The dock covers `coverPx` of the chart. Else the card would be under
+  // the dock, off the screen.
+  showRingedBeside(coverPx: number) {
     const box = this.ring.box;
     if (box === undefined) return;
-    const cover = this.detailsWidth - RAIL_PX;
-    this.viewport.showCard([box.pos], cardHalf, cover, SLIDE_MS);
+    this.viewport.showCard([box.pos], cardHalf, coverPx, SLIDE_MS);
   }
 
   private step(step: Step) {
@@ -330,7 +324,14 @@ class TreeViewElement extends SignalWatcher(LitElement) {
     }
   }
 
-  override updated(_changed: PropertyValues) {
+  override updated(changed: PropertyValues<this>) {
+    // After a change of Generations, the URL gets the pan. The write waits for
+    // the silent pin of the change, which can start one more render.
+    if (changed.get('gen') !== undefined) {
+      void this.updateComplete.then(() => {
+        this.writeUrl();
+      });
+    }
     if (this.state.chart.loading.get() || this.rootId === null) return;
     this.viewerMemory.chartDrawn(this.state);
     this.viewport.attachCanvas(this.queryCanvas());
@@ -385,86 +386,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       pan: this.hasUserPan ? this.viewport.pan : null,
       zoom: this.hasUserZoom ? this.viewport.scale : null
     });
-  }
-
-  // Search, the lists (Volumes, Photos, Reminders, Changes) and Settings. They
-  // float over the top-right corner of the chart, and over the row of the Scan
-  // viewer while it covers the chart.
-  private renderCorner() {
-    return html`
-      <div class="corner">
-        <sl-find-person
-          .persons=${this.persons}
-          @pick=${(e: PickEvent) => {
-            this.state.chart.select(e.detail.id);
-          }}
-        ></sl-find-person>
-        <sl-corner-lists></sl-corner-lists>
-        <sl-settings
-          .generations=${this.gen}
-          .datasetName=${this.datasetName}
-          @generations-change=${async (e: GenerationsChangeEvent) => {
-            this.gen = e.detail;
-            // Waits for the silent pin of the Generations change in updated(),
-            // before it writes the pan into the URL.
-            await this.updateComplete;
-            this.writeUrl();
-          }}
-        ></sl-settings>
-      </div>
-    `;
-  }
-
-  // The person of the dock: the person of the details in the panel. So the
-  // header changes with the panel, not before it. Until details come, or after
-  // a failed load, it is the Selected person.
-  private dockPerson() {
-    const id = this.selectedId;
-    const selected = id === null ? undefined : this.persons.get(id);
-    const { details, error } = this.state.selected;
-    const shownId = details.get()?.id;
-    if (shownId === undefined || error.get() !== null) return selected;
-    return this.persons.get(shownId) ?? selected;
-  }
-
-  private renderDock() {
-    const selected = this.dockPerson();
-    const { mediaUrl } = this.state.api;
-    const photo =
-      selected === undefined ? null : avatarHref(selected, mediaUrl);
-    return html`
-      <sl-side-dock
-        heading=${selected === undefined ? '' : formatName(selected)}
-        ?open=${this.details}
-        .width=${this.detailsWidth}
-        @open-change=${(e: OpenChangeEvent) => {
-          if (e.detail) this.showRingedBeside();
-          this.details = e.detail;
-          setDetailsOpen(e.detail);
-        }}
-        @width-change=${(e: WidthChangeEvent) => {
-          this.detailsWidth = e.detail;
-          setDetailsWidth(e.detail);
-        }}
-      >
-        <sl-person-header
-          slot="header"
-          .person=${selected ?? null}
-          .photo=${photo}
-        ></sl-person-header>
-        <sl-person-panel ?docked=${this.details}></sl-person-panel>
-      </sl-side-dock>
-    `;
-  }
-
-  // The viewers over the chart, while one shows a source, an Image or a Photo.
-  // Both belong to the Selected person (ADR-0011). Only one is open at a time.
-  private renderViewer() {
-    if (this.state.viewer.opened.get() !== null) {
-      return html`<sl-scan-viewer></sl-scan-viewer>`;
-    }
-    const photo = this.state.photoViewer.opened.get() !== null;
-    return photo ? html`<sl-photo-viewer></sl-photo-viewer>` : nothing;
   }
 
   private renderCanvas(chart: EmitOutput) {
@@ -574,12 +495,6 @@ class TreeViewElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    // The corner also renders during the loading and empty states. So the link
-    // back to the chooser (in Settings) is always there.
-    return html`${this.renderBody()}${this.renderCorner()}`;
-  }
-
-  private renderBody() {
     const { loading, error } = this.state.chart;
     if (error.get() !== null) {
       return html`<div class="empty">Couldn't load: ${error.get()}</div>`;
@@ -601,14 +516,7 @@ class TreeViewElement extends SignalWatcher(LitElement) {
       chart.boxes,
       coreIds(this.rootId, spouseFamsByPerson.get(this.rootId) ?? [])
     );
-    return html`
-      <div class="main">
-        ${this.renderDock()}
-        <div class="chart-area">
-          ${this.renderCanvas(chart)} ${this.renderViewer()}
-        </div>
-      </div>
-    `;
+    return this.renderCanvas(chart);
   }
 }
 

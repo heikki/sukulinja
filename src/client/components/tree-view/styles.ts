@@ -15,33 +15,9 @@ export const treeViewStyles = css`
     --sl-leave-duration: 200ms;
     --sl-leave-easing: ease-in;
     position: relative;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    height: 100vh;
-  }
-
-  /* There is no bar above the chart. Search and Settings float in its
-     top-right corner. So the chart and the details panel use the height of
-     the window. */
-  .corner {
-    position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 5;
-    display: flex;
-    gap: 0.75rem;
-  }
-
-  .main {
-    flex: 1;
-    display: flex;
-    min-height: 0;
-  }
-
-  .chart-area {
-    position: relative;
-    flex: 1;
-    display: flex;
     min-width: 0;
   }
 
