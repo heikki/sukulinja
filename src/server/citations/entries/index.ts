@@ -47,7 +47,7 @@ import type { EntryCitation, StoredEntry } from './storage';
 import type { entryTree, Offered } from './tree';
 export type { InEntry } from '@/common/types';
 
-export { CITATIONS_READ, dropUncitedEntries } from './storage';
+export { CITATIONS_READ } from './storage';
 export { gatherEntries, putBookPages, putEntryFields } from './gathering';
 export { entryTree } from './tree';
 export { entryNewcomers } from './newcomers';

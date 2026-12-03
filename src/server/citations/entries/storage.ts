@@ -50,15 +50,6 @@ export const CITATIONS_READ = `(SELECT ${OWN.map((c) => `c.${c}`).join(', ')},
   CASE WHEN e.id IS NULL THEN c.link_by ELSE 'hand' END AS link_by
   FROM citations c LEFT JOIN entries e ON e.id = c.entry_id)`;
 
-// Removes the Entries that no Citation cites any more. Thus the removal of the
-// last Citation of an Entry removes the Entry.
-export function dropUncitedEntries(db: Database) {
-  db.run(
-    `DELETE FROM entries WHERE id NOT IN
-       (SELECT entry_id FROM citations WHERE entry_id IS NOT NULL)`
-  );
-}
-
 interface NewEntry {
   sourceId: number;
   page: string;

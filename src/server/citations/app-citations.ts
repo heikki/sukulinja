@@ -8,9 +8,10 @@ import type { Database } from 'bun:sqlite';
 import { bookEvent } from '@/common/entries/events';
 import type { Box, EntryEvent } from '@/common/types';
 
+import { dropUncitedEntries } from '../database/records';
 import { openAnnotations } from './annotations';
 import { viewerUrl } from './astia/astia';
-import { CITATIONS_READ, dropUncitedEntries, gatherEntries } from './entries';
+import { CITATIONS_READ, gatherEntries } from './entries';
 import { openEntries } from './entries/storage';
 import type { Converting } from './references';
 

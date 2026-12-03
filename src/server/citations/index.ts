@@ -38,13 +38,12 @@ export type { Annotation, Annotations, CitationLink } from './annotations';
 export { PUBLISHER as ASTIA_PUBLISHER } from './app-citations';
 export {
   CITATIONS_READ,
-  dropUncitedEntries,
   gatherEntries,
   putBookPages,
   putEntryFields
 } from './entries';
 export { viewerUrl } from './astia/astia';
-export { dropUnownedSupport, leaveFamilySupport, openSupport } from './support';
+export { dropUnownedSupport, openSupport } from './support';
 export type { FactScope } from './support';
 export { BAPTISM_COLLECTION, collectionOf } from './myheritage';
 export { astiaRefused };

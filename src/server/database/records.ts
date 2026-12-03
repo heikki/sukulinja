@@ -5,8 +5,6 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { dropUncitedEntries } from '../citations';
-
 const MONTHS = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
 
 function two(n: number) {
@@ -155,4 +153,30 @@ export function deleteFamily(db: Database, id: number) {
   deleteNotes(db, 'family', id);
   db.run('DELETE FROM family_children WHERE family_id = ?', [id]);
   db.run('DELETE FROM families WHERE id = ?', [id]);
+}
+
+// Removes the Entries that no Citation cites any more. Thus the removal of the
+// last Citation of an Entry removes the Entry.
+export function dropUncitedEntries(db: Database) {
+  db.run(
+    `DELETE FROM entries WHERE id NOT IN
+       (SELECT entry_id FROM citations WHERE entry_id IS NOT NULL)`
+  );
+}
+
+// The person leaves the family as a spouse, so their Citations stop the support
+// of its Facts.
+export function leaveFamilySupport(
+  db: Database,
+  personId: number,
+  familyId: number
+) {
+  db.run(
+    `DELETE FROM fact_citations
+     WHERE citation_id IN (SELECT id FROM citations
+         WHERE scope_type = 'person' AND scope_id = ?1)
+       AND fact_id IN (SELECT id FROM facts
+         WHERE scope_type = 'family' AND scope_id = ?2)`,
+    [personId, familyId]
+  );
 }

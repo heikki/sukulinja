@@ -96,23 +96,6 @@ export function dropUnownedSupport(db: Database) {
   }
 }
 
-// The person leaves the family as a spouse, so their Citations stop the support
-// of its Facts.
-export function leaveFamilySupport(
-  db: Database,
-  personId: number,
-  familyId: number
-) {
-  db.run(
-    `DELETE FROM fact_citations
-     WHERE citation_id IN (SELECT id FROM citations
-         WHERE scope_type = 'person' AND scope_id = ?1)
-       AND fact_id IN (SELECT id FROM facts
-         WHERE scope_type = 'family' AND scope_id = ?2)`,
-    [personId, familyId]
-  );
-}
-
 export function openSupport(db: Database) {
   const FACT = `f.id, f.tag, f.type, f.date_text AS date, f.place,
        f.address, f.value`;
