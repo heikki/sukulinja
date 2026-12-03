@@ -12,6 +12,6 @@ So schema 16 drops the column from both tables.
 
 ## Consequences
 
-- An import gathers a hand Box with no Entry into an Entry, as a hand Mark with a Box makes one in the app. A Conversion gathers only the Citations that it converted.
+- An import gathers a hand Box with no Entry into an Entry, as a hand Mark with a Box makes one in the app. A Conversion gathers only the Citations that it converted. Only a new Entry of these Citations merges into an older Entry. Two older Entries stay apart (2026-12-03).
 - The removal of the Tag of an imported person also removes the link of that person to the Photo, as for a Tag made in the app. The plain link that ADR-0020 left behind is only in datasets imported before.
 - No dataset at schema 15 held a Citation with the flag of the app and no Entry (checked 2026-11-26). So the step converts none.

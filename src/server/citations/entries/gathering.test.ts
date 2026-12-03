@@ -140,6 +140,42 @@ test('a converted Citation joins an Entry with the same Box', () => {
   ]);
 });
 
+test('a converted Citation that joins an older Entry merges no other older Entry', () => {
+  const db = family();
+  // Entry 2 has the same values as the converted Citation. Entry 3 overlaps
+  // it, and a person kept the two apart.
+  for (const [id, height] of [
+    [2, 20],
+    [3, 22]
+  ] as const) {
+    db.run(
+      `INSERT INTO entries (id, source_id, page, event, text, volume_id, volume,
+         image, file_id, box_left, box_top, box_width, box_height)
+       VALUES (?, 1, 'q', 'CHR', 'u', 'v', 'v', 9, 'f9', 0, 0, 100, ?)`,
+      [id, height]
+    );
+  }
+  cite(db, [
+    [20, 1, 2, null],
+    [21, 3, 3, 'CHIL']
+  ]);
+  converted(db, 30, 5);
+
+  gatherEntries(db, [30]);
+
+  expect(db.query('SELECT id FROM entries ORDER BY id').all()).toEqual([
+    { id: 2 },
+    { id: 3 }
+  ]);
+  expect(
+    db.query('SELECT id, entry_id FROM citations ORDER BY id').all()
+  ).toEqual([
+    { id: 20, entry_id: 2 },
+    { id: 21, entry_id: 3 },
+    { id: 30, entry_id: 2 }
+  ]);
+});
+
 test('the tree gives the child and its parents, and no grandparent', () => {
   const db = family();
   entry(db, 1, 1);

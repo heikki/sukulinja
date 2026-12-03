@@ -30,16 +30,17 @@ const ALIKE = HELD.map(([own, held]) => `e.${held} IS c.${own}`).join(' AND ');
 // empty. Then the function merges the Entries of one entry (`mergeEntries`). It
 // puts the people of a baptism in their Roles (`placeEntryRoles`). The import
 // runs it on all Citations. The Conversion runs it on the converted `ids`, so a
-// reference with a failed conversion stays a reference. Then the merge and the
-// Roles change only the Entries of these Citations (ADR-0038). A Conversion
-// with the Roles of an Entry pane sets `roles` to false, because the pane gave
-// them.
+// reference with a failed conversion stays a reference. Then only a new Entry
+// of these Citations merges into another Entry (ADR-0038). Only the Entries of
+// these Citations get Roles. A Conversion with the Roles of an Entry pane sets
+// `roles` to false, because the pane gave them.
 export function gatherEntries(
   db: Database,
   ids?: readonly number[],
   { roles = true } = {}
 ) {
   const loose = looseSql(ids);
+  const last = lastEntryId(db);
   db.run(
     `INSERT INTO entries (${HELD.map(([, held]) => held).join(', ')})
      SELECT DISTINCT ${HELD.map(([own]) => own).join(', ')}
@@ -61,8 +62,16 @@ export function gatherEntries(
     placeEntryRoles(db);
     return;
   }
-  mergeEntries(db, entriesOf(db, ids));
+  const made = [...entriesOf(db, ids)].filter((id) => id > last);
+  mergeEntries(db, new Set(made));
   if (roles) placeEntryRoles(db, [...entriesOf(db, ids)]);
+}
+
+// A new Entry has an id above this id.
+function lastEntryId(db: Database) {
+  return db
+    .query<{ id: number }, []>('SELECT COALESCE(MAX(id), 0) AS id FROM entries')
+    .get()!.id;
 }
 
 function entriesOf(db: Database, ids: readonly number[]) {
@@ -102,9 +111,9 @@ const SAME_ENTRY = 0.6;
 // Earlier, a person drew a Box for each person, or the Entries were the same
 // except their text. The first Entry keeps its Box and text. A Citation of
 // another Entry keeps the text of that Entry as its own, when the texts are
-// different. With `touched`, the function merges two Entries only when one of
-// them is in `touched`.
-function mergeEntries(db: Database, touched?: ReadonlySet<number>) {
+// different. With `made`, the function merges two Entries only when one of
+// them is in `made`. Thus two older Entries that a person kept apart stay apart.
+function mergeEntries(db: Database, made?: ReadonlySet<number>) {
   const rows = db
     .query<EntryRow & Box, []>(
       `SELECT id, json_array(source_id, page, event, volume_id, image,
@@ -136,7 +145,7 @@ function mergeEntries(db: Database, touched?: ReadonlySet<number>) {
     const keeper = kept.find(
       (k) =>
         overlapOf(k.box, box) >= SAME_ENTRY &&
-        (touched === undefined || touched.has(id) || touched.has(k.id))
+        (made === undefined || made.has(id) || made.has(k.id))
     );
     if (keeper === undefined) {
       keepers.set(key, [...kept, { id, key, text, box }]);
