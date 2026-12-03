@@ -1,99 +1,23 @@
-import type { InEntry } from '@/client/dataset-api';
-import type { FamilyIndices } from '@/client/state';
-import { parentsOf } from '@/client/state/viewer/entry-people';
-import { eventRoles } from '@/common/entries/events';
-import type { EntryEvent, Sex } from '@/common/types';
+import type { FamilyIndices, RoleChoice } from '@/client/state';
 
 import { choiceOf, familyChoices } from '../../person-pick/choices';
-import type { PersonChoice } from '../../person-pick/choices';
 
-export function rolePickLabel(event: EntryEvent | null, role: string | null) {
-  const found = eventRoles(event).find((r) => r.role === role);
-  return found === undefined ? 'Person' : found.label;
-}
-
-// The possible people for a Role of a baptism after the child or a parent is
-// named (ADR-0026). The tree gives them: the father or mother of the child in
-// the tree, or the children of the named parents. No other person is possible
-// from a search, but a new person is. The result is null for other Events, or
-// when nobody that it depends on is named yet. Then any person is possible.
-interface RoleChoices {
-  choices: PersonChoice[];
-}
-
-// A new person for the Role, made with the Entry (ADR-0033): their relation in
-// it ("father"), and their sex. The Role gives the sex of a parent. The form
-// asks for the sex of a child (null).
-interface NewOne {
-  label: string;
-  sex: Sex | null;
-}
-
-const NEW_ONES: Partial<Record<string, Partial<Record<string, NewOne>>>> = {
-  CHR: {
-    CHIL: { label: 'child', sex: null },
-    FATH: { label: 'father', sex: 'M' },
-    MOTH: { label: 'mother', sex: 'F' }
-  },
-  MARR: {
-    HUSB: { label: 'groom', sex: 'M' },
-    WIFE: { label: 'bride', sex: 'F' }
-  }
-};
-
-// The result is null for all other Roles.
-function newOneFor(event: EntryEvent | null, role: string | null) {
-  return NEW_ONES[event ?? '']?.[role ?? ''] ?? null;
-}
-
-function roleChoices(
-  event: EntryEvent | null,
-  role: string | null,
-  named: InEntry[],
-  ix: FamilyIndices
-): RoleChoices | null {
-  if (event !== 'CHR' || role === null) return null;
-  if (role === 'FATH' || role === 'MOTH') {
-    const child = named.find((p) => p.role === 'CHIL');
-    if (child === undefined) return null;
-    const theirs = parentsOf(child.personId, ix).filter((p) => p.role === role);
-    return {
-      choices: theirs.flatMap(({ personId }) => {
-        const p = ix.persons.get(personId);
-        return p === undefined ? [] : [choiceOf(p, null)];
-      })
-    };
-  }
-  if (role !== 'CHIL') return null;
-  const parents = named.filter((p) => p.role === 'FATH' || p.role === 'MOTH');
-  const [first] = parents;
-  if (first === undefined) return null;
-  const ids = parents.map((p) => p.personId);
-  const families = (ix.spouseFamsByPerson.get(first.personId) ?? []).filter(
-    (f) => ids.every((id) => f.husband_id === id || f.wife_id === id)
-  );
-  const children = families.flatMap((f) => f.child_ids);
-  return {
-    choices: children.flatMap((id) => {
-      const p = ix.persons.get(id);
-      return p === undefined ? [] : [choiceOf(p, null)];
-    })
-  };
-}
-
-// It also offers a new person when the Role allows it. The people in `left` are
-// not included.
+// The person pick for a Role, from the choices of the state. With no people
+// from the tree, it offers the family of the Selected person and the search.
+// The people in `left` are not included.
 export function pickFor(
-  entry: { event: EntryEvent | null; role: string | null; named: InEntry[] },
+  role: RoleChoice,
   ix: FamilyIndices,
   selected: number | null,
   left: Set<number>
 ) {
-  const newOne = newOneFor(entry.event, entry.role);
-  const tree = roleChoices(entry.event, entry.role, entry.named, ix);
-  if (tree !== null) {
+  const { people, newOne } = role;
+  if (people !== null) {
     return {
-      choices: tree.choices.filter((c) => !left.has(c.personId)),
+      choices: people.flatMap((id) => {
+        const p = ix.persons.get(id);
+        return p === undefined ? [] : [choiceOf(p, null)];
+      }),
       newOne,
       search: false
     };

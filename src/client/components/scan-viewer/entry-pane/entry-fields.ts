@@ -1,12 +1,9 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { lineKey } from '@/client/state';
-import type { TypedFields } from '@/client/state';
-import { typedDate } from '@/common/dates';
+import type { EntryLine, TypedFields } from '@/client/state';
 import { eventDates } from '@/common/entries/events';
-import { offerWords, tickedFirst } from '@/common/entries/offers';
-import type { Offer } from '@/common/entries/offers';
+import { offerWords } from '@/common/entries/offers';
 import type { EntryEvent } from '@/common/types';
 
 export interface FieldDetail {
@@ -99,8 +96,11 @@ class EntryFieldsElement extends LitElement {
 
   @property({ attribute: false }) event: EntryEvent | null = null;
   @property({ attribute: false }) fields!: TypedFields;
-  @property({ attribute: false }) ticks: Record<string, boolean> = {};
-  @property({ attribute: false }) offers: Offer[] = [];
+  // The lines with their boxes, and the fields that the app cannot read. The
+  // state of the pane gives them (state/viewer/entry-form.ts).
+  @property({ attribute: false }) lines: EntryLine[] = [];
+  @property({ attribute: false }) unread: ReadonlySet<keyof TypedFields> =
+    new Set();
 
   private set(key: keyof TypedFields, text: string) {
     const detail: FieldDetail = { key, text };
@@ -115,12 +115,7 @@ class EntryFieldsElement extends LitElement {
     kind: 'date' | 'place' | 'page'
   ) {
     const text = this.fields[key];
-    const typed = text.trim();
-    const unread =
-      typed !== '' &&
-      (kind === 'date'
-        ? typedDate(text) === null
-        : kind === 'page' && !/^[1-9]\d{0,5}$/.test(typed));
+    const unread = this.unread.has(key);
     return html`<label class="field">
       <span>${label}</span>
       <input
@@ -136,11 +131,11 @@ class EntryFieldsElement extends LitElement {
     </label>`;
   }
 
-  private renderLine(offer: Offer) {
-    if (offer.action === 'two') {
-      return html`<li class="two">${offerWords(offer)}</li>`;
+  private renderLine(line: EntryLine) {
+    if (!('key' in line)) {
+      return html`<li class="two">${offerWords(line.offer)}</li>`;
     }
-    const key = lineKey(offer);
+    const { offer, key, ticked } = line;
     // A Fact that the Entry already supports looks like a Fact that it would
     // support. The mark separates them for the tests.
     const kept = offer.action === 'support' && offer.kept === true;
@@ -148,7 +143,7 @@ class EntryFieldsElement extends LitElement {
       <label>
         <input
           type="checkbox"
-          .checked=${this.ticks[key] ?? tickedFirst(offer)}
+          .checked=${ticked}
           @change=${(e: Event) => {
             const detail: TickDetail = {
               key,
@@ -173,10 +168,10 @@ class EntryFieldsElement extends LitElement {
       ${this.renderField('place', 'Place', 'place')}
       <slot></slot>
       ${
-        this.offers.length === 0
+        this.lines.length === 0
           ? nothing
           : html`<ul aria-label="What it does to the tree">
-              ${this.offers.map((o) => this.renderLine(o))}
+              ${this.lines.map((l) => this.renderLine(l))}
             </ul>`
       }
     `;

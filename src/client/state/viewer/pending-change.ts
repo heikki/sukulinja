@@ -11,17 +11,17 @@ import type {
 import type { Selected } from '../selected';
 import type { Readable } from '../store';
 import type { FamilyIndices } from '../tree';
-import { NO_TYPED } from './entry-lines';
-import type { TypedFields } from './entry-lines';
-import { newStart, placeStart } from './entry-start';
-import type { StartAt } from './entry-start';
-import { pendingEntry } from './pending-entry';
 import type {
   EntryEdit,
   EntryForm,
   PendingChange,
   PendingCite
-} from './pending-entry';
+} from './entry-form';
+import { NO_TYPED } from './entry-lines';
+import type { TypedFields } from './entry-lines';
+import { newStart, placeStart } from './entry-start';
+import type { StartAt } from './entry-start';
+import { pendingEntry } from './pending-entry';
 import { placedIn } from './places';
 import type { ImageOpen, LinkOpen } from './source-open';
 

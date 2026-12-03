@@ -1,107 +1,16 @@
-import { computed } from '@lit-labs/signals';
 import type { Signal } from '@lit-labs/signals';
 
 import { ApiError } from '@/client/dataset-api';
-import type { DatasetApi, EntryPlacing, InEntry } from '@/client/dataset-api';
-import { eventRoles } from '@/common/entries/events';
-import { changesLock, TREE_CHANGED } from '@/common/entries/lock';
-import { citingHere } from '@/common/entries/naming';
-import type { Offer } from '@/common/entries/offers';
-import type {
-  Box,
-  EntryEvent,
-  Newcomer,
-  PersonName,
-  VolumeCitation
-} from '@/common/types';
+import type { DatasetApi, EntryPlacing } from '@/client/dataset-api';
+import { TREE_CHANGED } from '@/common/entries/lock';
+import type { Box, VolumeCitation } from '@/common/types';
 
 import type { Selected } from '../selected';
 import type { Readable } from '../store';
 import type { FamilyIndices } from '../tree';
+import { entryForm, isAnew, missingOf } from './entry-form';
+import type { PendingChange, PendingCite } from './entry-form';
 import { datesRefusal, editedTyped, entryLines, fieldsOf } from './entry-lines';
-import type { TypedFields } from './entry-lines';
-import { withEvent } from './entry-people';
-
-// An unsaved Entry (ADR-0026), new or a changed Entry of the source. It has:
-//
-// - its Event, which is null until a person chooses one (ADR-0033);
-// - its people, each in their Role when its Event has Roles;
-// - its text and its typed fields;
-// - the pressed boxes on the lines of its changes to the tree, by lineKey;
-// - the named people that are not in the tree yet, which the save makes.
-//
-// During an edit, its kind and owner show as saved until a person presses their
-// Change… (`unlocked`, ADR-0037).
-export interface PendingCite {
-  event: EntryEvent | null;
-  people: InEntry[];
-  text: string;
-  fields: TypedFields;
-  ticks: Record<string, boolean>;
-  newcomers: Newcomer[];
-  unlocked?: Lock[];
-}
-
-export type Lock = 'kind' | 'owner';
-
-// The Entry of the source at the start of the edit. It has its people by their
-// Citation, its text, and its Box. The Box is on the shown Image, unless
-// `image` gives another Image.
-export interface EntryEdit {
-  entryId: number;
-  event: EntryEvent | null;
-  was: Array<InEntry & { citationId: number }>;
-  text: string;
-  box: Box;
-  image?: number;
-}
-
-export interface PendingAt {
-  volumeId: string;
-  volume: string;
-  image: number;
-  box: Box;
-}
-
-// An unsaved change in the Scan viewer. There are three kinds:
-//
-// - 'place': the entry of a Church-book reference is at the Box. Its Conversion
-//   makes it an Entry (ADR-0016). Then the pane names its people and fields as
-//   for an edit. `named` are its start people: all people that cite the record.
-// - 'new': a new Entry at the Box on the shown Image, with a Citation for each
-//   named person, with a source or none (ADR-0026).
-// - 'edit': the new form of the Entry of the source. Its Box, people and words
-//   change in one save (ADR-0026).
-export type PendingChange =
-  | (PendingAt & {
-      kind: 'place';
-      cite: PendingCite;
-      named: number[];
-      recordKey: string;
-    })
-  | (PendingAt & { kind: 'new'; cite: PendingCite })
-  | (PendingAt & { kind: 'edit'; cite: PendingCite; editing: EntryEdit });
-
-export interface EntryForm {
-  // The people that cannot be named in it. These are people with a Citation
-  // that links its Image and is not of the current Entry, because the server
-  // refuses them. Named people are also in it. But a named person with no Role,
-  // in a Book with Roles, can still get one.
-  notNamable: Readable<Set<number>>;
-  setEvent: (event: EntryEvent) => void;
-  setText: (text: string) => void;
-  setField: (key: keyof TypedFields, text: string) => void;
-  setTick: (key: string, on: boolean) => void;
-  offers: Readable<Offer[]>;
-  setInEntry: (person: InEntry) => void;
-  // The save makes the person. The result is the number for them (below zero).
-  nameNew: (name: PersonName) => number;
-  setPeople: (people: InEntry[]) => void;
-  drop: (personId: number) => void;
-  unlock: (lock: Lock) => void;
-  // True when the save makes a new Entry, because its kind or owner changed.
-  anew: Readable<boolean>;
-}
 
 interface SaveDeps {
   api: DatasetApi;
@@ -121,14 +30,6 @@ function namedNew({ people, newcomers }: PendingCite) {
 }
 type EditedEntry = PendingChange & { kind: 'edit' };
 
-// True when the save of the edited Entry makes a new Entry, because its kind or
-// owner changed (ADR-0037).
-function isAnew(change: PendingChange) {
-  if (change.kind !== 'edit') return false;
-  const { editing, cite } = change;
-  return changesLock({ event: editing.event, people: editing.was }, cite);
-}
-
 // The edited Entry for the request of its lines. It is none when the save makes
 // a new Entry, because then the lines are for a new Entry.
 function editedId(change: PendingChange): { entryId?: number } {
@@ -144,12 +45,8 @@ function refuseDates(cite: PendingCite) {
 // It names no one, or it has no Event when `needsEvent` is true, or it has a
 // date that cannot be read.
 function refuse(cite: PendingCite, needsEvent: boolean) {
-  if (cite.people.length === 0) {
-    throw new ApiError('Name someone in the entry.');
-  }
-  if (needsEvent && cite.event === null) {
-    throw new ApiError('Choose what kind of entry it is.');
-  }
+  const missing = missingOf(cite, needsEvent);
+  if (missing !== null) throw new ApiError(missing);
   refuseDates(cite);
 }
 
@@ -177,50 +74,6 @@ export function pendingEntry(
     refresh();
   }
 
-  const notNamable = computed(() => {
-    const change = pending.get();
-    if (change === null) return new Set<number>();
-    const { cite } = change;
-    const rows = citations.get();
-    const editing = change.kind === 'edit' ? change.editing.entryId : null;
-    const roles = eventRoles(cite.event).length;
-    const named = cite.people.filter((p) => p.role !== null || roles === 0);
-    // The Citations of the placed record join its Entry.
-    const joining = change.kind === 'place' ? change.recordKey : null;
-    const listed = Array.isArray(rows) ? rows : [];
-    return new Set([
-      ...citingHere(listed, change.image, { editing, joining }),
-      ...named.map((p) => p.personId)
-    ]);
-  });
-
-  function change(to: (cite: PendingCite) => Partial<PendingCite>) {
-    const now = pending.get();
-    if (now !== null) {
-      pending.set({ ...now, cite: { ...now.cite, ...to(now.cite) } });
-    }
-    refresh();
-  }
-
-  function setEvent(event: EntryEvent) {
-    change(({ people }) => ({
-      event,
-      people: withEvent(people, event, tree())
-    }));
-  }
-
-  function setText(text: string) {
-    change(() => ({ text }));
-  }
-
-  function setField(key: keyof TypedFields, text: string) {
-    change(({ fields }) => ({ fields: { ...fields, [key]: text } }));
-  }
-
-  function setTick(key: string, on: boolean) {
-    change(({ ticks }) => ({ ticks: { ...ticks, [key]: on } }));
-  }
-
   // It throws ApiError for a date that cannot be read.
   async function saying(
     volumeId: string,
@@ -232,38 +85,6 @@ export function pendingEntry(
       fields: fieldsOf(cite.event, cite.fields),
       ...(await lines.ticked({ volumeId, ...ids, ...cite }, cite.ticks))
     };
-  }
-
-  // With no Role, it adds them.
-  function setInEntry(person: InEntry) {
-    change(({ people }) => ({
-      people: [
-        ...people.filter(
-          (p) =>
-            p.personId !== person.personId &&
-            (person.role === null || p.role !== person.role)
-        ),
-        person
-      ]
-    }));
-  }
-
-  // For a new person, it also removes them from the people to make.
-  function drop(personId: number) {
-    change(({ people, newcomers }) => ({
-      people: people.filter((p) => p.personId !== personId),
-      newcomers: newcomers.filter((n) => n.personId !== personId)
-    }));
-  }
-
-  function nameNew(name: PersonName) {
-    const now = pending.get();
-    const was = now === null ? [] : now.cite.newcomers;
-    const personId = Math.min(0, ...was.map((n) => n.personId)) - 1;
-    change(({ newcomers }) => ({
-      newcomers: [...newcomers, { personId, name }]
-    }));
-    return personId;
   }
 
   // The Citations of the new Entry show next to the scan after the citations of
@@ -409,33 +230,8 @@ export function pendingEntry(
     });
   }
 
-  function setPeople(people: InEntry[]) {
-    change(() => ({ people }));
-  }
+  const form = entryForm(pending, { lines, tree, citations, refresh });
 
-  function unlock(lock: Lock) {
-    change(({ unlocked = [] }) => ({ unlocked: [...unlocked, lock] }));
-  }
-
-  const anew = computed(() => {
-    const now = pending.get();
-    return now !== null && isAnew(now);
-  });
-
-  const form: EntryForm = {
-    unlock,
-    anew,
-    notNamable,
-    setEvent,
-    setText,
-    setField,
-    setTick,
-    offers: lines.offers,
-    setInEntry,
-    nameNew,
-    setPeople,
-    drop
-  };
   // When the server refuses because the tree changed after the list of the
   // lines, the state lists them again for the next save (ADR-0037).
   function relisting<A extends unknown[], T>(

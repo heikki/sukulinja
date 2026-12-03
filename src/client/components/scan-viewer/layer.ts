@@ -10,7 +10,6 @@ import { visionModel } from '@/client/prefs/assistant-choices';
 import { assistantOn } from '@/client/prefs/assistant-flag';
 import { appState } from '@/client/state';
 import type { AppState, LinkOpen } from '@/client/state';
-import { withChild } from '@/client/state/viewer/entry-people';
 import { CLAUDE_MODELS } from '@/common/assistant-choices';
 import type { Box, PersonName } from '@/common/types';
 
@@ -21,7 +20,7 @@ import { placesHere } from '../reminders-list/places';
 import { alsoCiting } from './entry-pane/also';
 import { entriesOn } from './entry-pane/citations';
 import { scanLayerStyles } from './entry-pane/edit-styles';
-import { pickFor, rolePickLabel } from './entry-pane/role-pick';
+import { pickFor } from './entry-pane/role-pick';
 import { newEntryBox } from './frame';
 import type { Frame } from './frame';
 import { linkItems } from './menu';
@@ -156,18 +155,17 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
     if (box !== null) this.viewer.change.newEntry(box);
   }
 
-  // The possible people for the Role (`label`). In a baptism with a child or a
-  // parent, they come from the tree. Else they are the family of the Selected
-  // person and the search. The people in `notNamable` are never possible.
+  // The possible people for the Role, as the state tells them. The people in
+  // `notNamable` are never possible.
   private renderPick(at: Point, role: string | null) {
-    const selected = this.state.selected.id.get();
-    const named = this.namedNow();
-    const left = this.viewer.change.form.notNamable.get();
-    const event = this.eventNow();
+    const { form } = this.viewer.change;
+    const left = form.notNamable.get();
+    const choice = form.choicesFor(role);
     const ix = this.state.tree.people.get();
-    const pick = pickFor({ event, role, named }, ix, selected, left);
+    const selected = this.state.selected.id.get();
+    const pick = pickFor(choice, ix, selected, left);
     return html`<sl-person-pick
-      .heading=${rolePickLabel(event, role)}
+      .heading=${choice.label}
       .at=${at}
       .newOne=${pick.newOne}
       .search=${pick.search}
@@ -175,34 +173,14 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       .persons=${searchable(this.persons, left)}
       @pick=${(e: CustomEvent<{ id: number }>) => {
         this.popup = null;
-        this.named(e.detail.id, role);
+        form.name(e.detail.id, role);
       }}
       @pick-new=${(e: CustomEvent<PersonName>) => {
         this.popup = null;
-        this.named(this.viewer.change.form.nameNew(e.detail), role);
+        form.name(form.nameNew(e.detail), role);
       }}
       @close=${this.onPopupClose}
     ></sl-person-pick>`;
-  }
-
-  // The child of a baptism brings their parents from the tree, in place of the
-  // earlier parents.
-  private named(personId: number, role: string | null) {
-    const people = this.namedNow();
-    if (role === 'CHIL' && this.eventNow() === 'CHR') {
-      const ix = this.state.tree.people.get();
-      this.viewer.change.form.setPeople(withChild(people, personId, ix));
-    } else this.viewer.change.form.setInEntry({ personId, role });
-  }
-
-  private eventNow() {
-    const pending = this.viewer.change.pending.get();
-    return pending === null ? null : pending.cite.event;
-  }
-
-  private namedNow() {
-    const pending = this.viewer.change.pending.get();
-    return pending === null ? [] : pending.cite.people;
   }
 
   // The Reminders list holds its form.

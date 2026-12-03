@@ -154,24 +154,49 @@ function pageTyped(text: string) {
   return /^[1-9]\d{0,5}$/.test(page) ? Number(page) : undefined;
 }
 
-// The result is null when all can be saved.
-export function datesRefusal(event: EntryEvent | null, typed: TypedFields) {
-  const wrong = eventDates(event).find(
+// The typed fields that the app cannot read: a date of the Event that is not a
+// date, or a page that is not a number. The Entry pane marks them. The save
+// refuses them.
+export function unreadFields(
+  event: EntryEvent | null,
+  typed: TypedFields
+): Array<keyof TypedFields> {
+  const dates = eventDates(event).filter(
     ({ key }) => cleaned(typed[key]) !== null && typedDate(typed[key]) === null
   );
-  if (wrong !== undefined) {
-    return `${wrong.label}: write the date as ${TYPED_DATE_FORMS}.`;
-  }
-  return pageTyped(typed.page) === undefined
-    ? 'Page: write the page as a number.'
-    : null;
+  const page = pageTyped(typed.page) === undefined ? ['page' as const] : [];
+  return [...dates.map(({ key }) => key), ...page];
+}
+
+// The result is null when all can be saved.
+export function datesRefusal(event: EntryEvent | null, typed: TypedFields) {
+  const [wrong] = unreadFields(event, typed);
+  if (wrong === undefined) return null;
+  if (wrong === 'page') return 'Page: write the page as a number.';
+  const { label } = eventDates(event).find((d) => d.key === wrong)!;
+  return `${label}: write the date as ${TYPED_DATE_FORMS}.`;
+}
+
+// A line of the Entry pane, with its box as it shows: pressed, or its start
+// tick. Two Facts of one kind have no box.
+export type EntryLine =
+  | { offer: Offer & { action: 'two' } }
+  | { offer: Exclude<Offer, { action: 'two' }>; key: string; ticked: boolean };
+
+export function shownLines(
+  offers: Offer[],
+  ticks: Record<string, boolean>
+): EntryLine[] {
+  return offers.map((offer) => {
+    if (offer.action === 'two') return { offer };
+    const key = lineKey(offer);
+    return { offer, key, ticked: ticks[key] ?? tickedFirst(offer) };
+  });
 }
 
 function tickedOf(offers: Offer[], ticks: Record<string, boolean>): Ticked[] {
-  return offers.flatMap((o) =>
-    o.action !== 'two' && (ticks[lineKey(o)] ?? tickedFirst(o))
-      ? [tickedLine(o)]
-      : []
+  return shownLines(offers, ticks).flatMap((line) =>
+    'ticked' in line && line.ticked ? [tickedLine(line.offer)] : []
   );
 }
 

@@ -6,6 +6,8 @@ import { eventRoles } from '@/common/entries/events';
 import type { EntryEvent, InEntry, VolumeCitation } from '@/common/types';
 
 export const ALREADY_LINKED = 'Their Citations already link this Image.';
+export const NO_ONE = 'Name someone in it.';
+export const NO_KIND = 'Choose what kind of entry it is.';
 
 // The people of the Entry `except` are not in the result. No entry gets a
 // second Citation for these people.
@@ -50,8 +52,8 @@ export function namingRefusal(
   people: InEntry[],
   before: number[] = []
 ) {
-  if (people.length === 0) return 'Name someone in it.';
-  if (event === null) return 'Choose what kind of entry it is.';
+  if (people.length === 0) return NO_ONE;
+  if (event === null) return NO_KIND;
   const roles = eventRoles(event).map((r) => r.role);
   if (people.some((p) => p.role !== null && !roles.includes(p.role))) {
     return "That isn't a Role in this kind of entry.";

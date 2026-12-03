@@ -8,7 +8,6 @@ import { appState } from '@/client/state';
 import type { AppState, PendingCite } from '@/client/state';
 import { parentRows, treeOf } from '@/client/state/viewer/entry-people';
 import type { ParentRow } from '@/client/state/viewer/entry-people';
-import type { Lock } from '@/client/state/viewer/pending-entry';
 import { boxOn } from '@/client/state/viewer/places';
 import { selectStyles } from '@/client/ui/form-styles';
 import { keepPointer } from '@/client/ui/keep-pointer';
@@ -18,7 +17,6 @@ import {
   eventRoles,
   isEntryEvent
 } from '@/common/entries/events';
-import { ownerRoles } from '@/common/entries/owner';
 import { differenceWords, treeDifferences } from '@/common/entries/tree';
 
 import { buttonStyles } from '../../box-stage/styles';
@@ -213,22 +211,11 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return pending?.kind === 'edit' ? pending.editing : null;
   }
 
-  // True when a part of the edited Entry shows as saved, because its Change… is
-  // not pressed (ADR-0037). An empty kind is a choice, as in an edit.
-  private locked(lock: Lock) {
-    const saved = this.saved();
-    if (saved === null || this.shown.unlocked?.includes(lock) === true) {
-      return false;
-    }
-    return lock === 'owner' || saved.event !== null;
-  }
-
-  // It shows as saved while it is locked. It is undefined for none.
+  // The saved person of the owner Role while the owner is locked (ADR-0037).
+  // It is undefined for none.
   private lockedOwner(role: string | null) {
-    const saved = this.saved();
-    if (saved === null || !this.locked('owner')) return undefined;
-    const roles = ownerRoles({ event: saved.event, people: saved.was });
-    return roles.find((r) => r.role === role)?.personId;
+    const { owner } = this.viewer.change.form.locks.get();
+    return owner.find((r) => r.role === role)?.personId;
   }
 
   // The person picker opens for the Role. For a one-person entry, the person
@@ -267,7 +254,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   // After a save, it shows as text with Change… (ADR-0037).
   private renderEvent() {
     const { event } = this.shown;
-    if (event !== null && this.locked('kind')) {
+    if (event !== null && this.viewer.change.form.locks.get().kind) {
       return html`<div class="row">
         <span class="role">Kind</span>
         <span class="name">${eventLabel(event)}</span>
@@ -446,6 +433,11 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     return link.certainty === 'match' ? 'Confirm match' : 'Edit entry';
   }
 
+  private renderMissing() {
+    const missing = this.viewer.change.form.missing.get();
+    return missing === null ? nothing : html`<p class="none">${missing}</p>`;
+  }
+
   // It has the height of its text, with at least four rows. Its lines do not
   // wrap, and scroll to the side.
   private renderText(text: string) {
@@ -497,8 +489,8 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
             : html`<sl-entry-fields
                 .event=${cite.event}
                 .fields=${cite.fields}
-                .ticks=${cite.ticks}
-                .offers=${this.viewer.change.form.offers.get()}
+                .lines=${this.viewer.change.form.lines.get()}
+                .unread=${this.viewer.change.form.unread.get()}
                 @set-field=${(e: CustomEvent<FieldDetail>) => {
                   this.viewer.change.form.setField(e.detail.key, e.detail.text);
                 }}
@@ -509,13 +501,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
                 ${this.renderText(cite.text)}
               </sl-entry-fields>`
         }
-        ${
-          cite.event === null
-            ? html`<p class="none">Choose what kind of entry it is.</p>`
-            : cite.people.length === 0
-              ? html`<p class="none">Name someone in it.</p>`
-              : nothing
-        }
+        ${this.renderMissing()}
         <sl-scan-edit></sl-scan-edit>
       </div>
     `;

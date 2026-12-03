@@ -15,7 +15,8 @@ import { changesLock, LOCKED, TREE_CHANGED } from '@/common/entries/lock';
 import {
   ALREADY_LINKED,
   citingHere,
-  namingRefusal
+  namingRefusal,
+  NO_ONE
 } from '@/common/entries/naming';
 import type { Ticked } from '@/common/entries/offers';
 import type {
@@ -302,7 +303,7 @@ export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
   // gives the cited location and the replaced Entry, if any.
   async function makeChecked(at: Omit<EntryTarget, 'text'>, people: InEntry[]) {
     if (unknown(people, personExists)) return null;
-    if (people.length === 0) return { rejected: 'Name someone in it.' };
+    if (people.length === 0) return { rejected: NO_ONE };
     const replacing = replacedBy(at);
     if (replacing === null || 'rejected' in replacing) return replacing;
     const fresh = newcomersRefusal(at.event, people, at.newcomers ?? []);

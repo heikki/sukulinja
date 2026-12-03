@@ -208,7 +208,7 @@ test('an Entry pane that would be refused is refused before the Conversion', asy
   viewer.change.form.setField('date', '');
   viewer.change.form.drop(1);
   viewer.change.form.drop(2);
-  await refused(viewer.change.save(), 'Name someone in the entry.');
+  await refused(viewer.change.save(), 'Name someone in it.');
   expect((await citingNow()).map((r) => r.box)).toEqual([null, null]);
   expect(viewer.change.pending.get()).toMatchObject({ kind: 'place' });
 });
@@ -328,6 +328,30 @@ test("another kind of entry than its Book's saves as one Entry of that kind", as
   ]);
   expect(rows[0]?.entryId).toBe(rows[1]?.entryId ?? null);
   expect(viewer.change.pending.get()).toBeNull();
+});
+
+test("the pane's form tells its boxes, its unread fields and what it needs", async () => {
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  const { form } = viewer.change;
+  expect(form.missing.get()).toBeNull();
+  await until(() => form.lines.get().length > 0);
+  const [line] = form.lines.get();
+  expect(line).toMatchObject({
+    offer: { tag: 'CHR', action: 'support' },
+    ticked: true
+  });
+  form.setTick((line as { key: string }).key, false);
+  expect(form.lines.get()[0]).toMatchObject({ ticked: false });
+  form.setField('date', 'sometime');
+  form.setField('page', '12a');
+  expect([...form.unread.get()]).toEqual(['date', 'page']);
+  form.drop(1);
+  form.drop(2);
+  expect(form.missing.get()).toBe('Name someone in it.');
+  // The child brings their mother from the tree.
+  form.name(1, 'CHIL');
+  expect(viewer.change.pending.get()?.cite.people).toEqual(BOTH);
 });
 
 // This test runs last, after all other tests here.

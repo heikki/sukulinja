@@ -42,8 +42,8 @@ export type { Chart, ChartView, UrlView } from './chart';
 export type { FamilyIndices, People, Tree } from './tree';
 export type { Facts } from './facts';
 export type { Selected } from './selected';
-export { lineKey, NO_TYPED } from './viewer/entry-lines';
-export type { TypedFields } from './viewer/entry-lines';
+export { NO_TYPED } from './viewer/entry-lines';
+export type { EntryLine, TypedFields } from './viewer/entry-lines';
 export type { LinkStatus, Source, SourceGroup } from './sources';
 export type { Confirming } from './viewer/confirming';
 export type { PendingTag, PhotosFrom, PhotoViewer } from './photo-viewer';
@@ -54,8 +54,10 @@ export type {
   ImageOpen,
   LeaveAnswer,
   LinkOpen,
+  Locks,
   PendingChange,
   PendingCite,
+  RoleChoice,
   Viewer
 } from './viewer';
 

@@ -220,7 +220,7 @@ test('an edit refused changes nothing', async () => {
   viewer.change.form.drop(2);
   expect(await viewer.change.save().catch((err: unknown) => err)).toMatchObject(
     {
-      message: 'Name someone in the entry.'
+      message: 'Name someone in it.'
     }
   );
   // A person with a Citation of another entry on the Image.

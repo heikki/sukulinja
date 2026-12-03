@@ -21,7 +21,7 @@ function host() {
 
 async function refuse() {
   await Promise.resolve();
-  throw new ApiError('Name someone in the entry.');
+  throw new ApiError('Name someone in it.');
 }
 
 async function done() {
@@ -45,7 +45,7 @@ test("a refusal is kept in the app's words, until the next ask or forgotten", as
   const { h, counted } = host();
   const asking = new Asking(h);
   expect(await asking.run(refuse)).toBe(false);
-  expect(asking.refused).toBe('Name someone in the entry.');
+  expect(asking.refused).toBe('Name someone in it.');
   asking.forget();
   expect(asking.refused).toBeNull();
   await asking.run(refuse);

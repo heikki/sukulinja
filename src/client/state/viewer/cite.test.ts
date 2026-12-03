@@ -136,7 +136,7 @@ test("a pending entry's Role goes to whoever is named in it, and someone taken o
   });
   viewer.change.form.drop(3);
   const refused = await viewer.change.save().catch((err: unknown) => err);
-  expect(refused).toMatchObject({ message: 'Name someone in the entry.' });
+  expect(refused).toMatchObject({ message: 'Name someone in it.' });
   expect(await madeNow()).toEqual([]);
 });
 
