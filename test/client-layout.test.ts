@@ -3,10 +3,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative } from 'node:path';
 
 // The client keeps its screens in a tree of folders. The tree follows the
-// components on the screen. The root component is client/app.ts. A part is a
-// folder whose index.ts registers a component. A part can hold more parts, as
-// a component holds other components. Code that two or more parts use goes to
-// client/shared.
+// components on the screen. The root component is in client/index.ts. A part
+// is a folder whose index.ts registers a component. A part can hold more
+// parts, as a component holds other components. Code that two or more parts
+// use goes to client/shared.
 //
 // This test checks the tree. A file in a part imports only from its own part,
 // from the parts under it and from client/shared. The files in the root of
