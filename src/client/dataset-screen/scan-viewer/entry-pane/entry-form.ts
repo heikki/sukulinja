@@ -19,13 +19,13 @@ import {
   isEntryEvent
 } from '@/common/entries/events';
 import { differenceWords, treeDifferences } from '@/common/entries/tree';
-
-import { scanPaneStyles } from './edit-styles';
-import type { FieldDetail, TickDetail } from './entry-fields';
+import type { EntryEvent, EntryRole } from '@/common/types';
 
 import './edit';
 import './entry-fields';
-import type { EntryEvent, EntryRole } from '@/common/types';
+
+import { scanPaneStyles } from './edit-styles';
+import type { FieldDetail, TickDetail } from './entry-fields';
 
 // The Change… of a saved kind or owner (ADR-0037).
 function changeButton(what: string, onPress: (e: MouseEvent) => void) {

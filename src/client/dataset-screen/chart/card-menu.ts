@@ -12,6 +12,7 @@ import {
 } from '@/client/shared/components/person-form/relations';
 import { unlinkings } from '@/client/shared/components/person-form/unlinkings';
 import { ApiError } from '@/client/shared/data/dataset-api';
+import { formatName } from '@/client/shared/data/person-labels';
 import { appState } from '@/client/shared/state';
 import type { AppState } from '@/client/shared/state';
 import type { Point } from '@/client/shared/ui/pan-zoom';
@@ -19,12 +20,10 @@ import { deleteCuts } from '@/common/tree-cut';
 import type { FamilyRow, Relation } from '@/common/types';
 
 import '@/client/shared/components/context-menu';
+import '@/client/shared/components/person-form/copy-dataset';
 import '@/client/shared/components/person-form/delete';
 import '@/client/shared/components/person-form/move';
 import '@/client/shared/components/person-form/relative';
-import '@/client/shared/components/person-form/copy-dataset';
-
-import { formatName } from '@/client/shared/data/person-labels';
 
 // True when a delete of the person is possible. The person must not be the last
 // person, and the delete must not cut the tree in two (tree-cut.ts).

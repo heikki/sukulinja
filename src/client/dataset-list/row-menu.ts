@@ -3,13 +3,12 @@
 
 import { html, nothing, svg } from 'lit';
 
+import type { MenuItem } from '@/client/shared/components/context-menu';
 import { stop } from '@/client/shared/ui/keep-pointer';
 import type { Point } from '@/client/shared/ui/pan-zoom';
 import type { DatasetInfo } from '@/common/types';
 
 import '@/client/shared/components/context-menu';
-
-import type { MenuItem } from '@/client/shared/components/context-menu';
 
 import { EXPORT_FORMAT } from './exports';
 

@@ -1,8 +1,6 @@
 import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
-import './new-dataset';
-
 import { ApiError } from '@/client/shared/data/dataset-api';
 import { openLifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
 import { dialogStyles } from '@/client/shared/ui/dialog-styles';
@@ -10,6 +8,8 @@ import { focusRingStyles } from '@/client/shared/ui/focus-ring';
 import { markModal } from '@/client/shared/ui/modals';
 import { slugFromFilename, withoutExtension } from '@/common/slug';
 import type { DatasetInfo } from '@/common/types';
+
+import './new-dataset';
 
 import { confirmDialog, errorNote, runAction } from './dialogs';
 import type { Confirming, DatasetAction } from './dialogs';

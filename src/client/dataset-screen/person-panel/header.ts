@@ -3,15 +3,14 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import { formatName } from '@/client/shared/data/person-labels';
 import { appState } from '@/client/shared/state';
 import type { AppState } from '@/client/shared/state';
+import { silhouette } from '@/client/shared/ui/avatars/silhouette';
 import { gedcomDate } from '@/common/dates';
 import type { FactRow, PersonDetails, PersonRow } from '@/common/types';
 
 import '@/client/shared/components/person-form/name';
-
-import { formatName } from '@/client/shared/data/person-labels';
-import { silhouette } from '@/client/shared/ui/avatars/silhouette';
 
 import { factLabel } from './helpers';
 import { personHeaderStyles } from './styles';

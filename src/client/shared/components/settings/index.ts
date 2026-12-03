@@ -2,6 +2,11 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import type { Ask } from '@/client/shared/components/ask';
+import {
+  CornerPopover,
+  popoverStyles
+} from '@/client/shared/components/corner-panel/popover';
 import { ApiError } from '@/client/shared/data/dataset-api';
 import type { AppApi } from '@/client/shared/data/dataset-api/app';
 import {
@@ -23,26 +28,19 @@ import {
   setPageNumbersOn
 } from '@/client/shared/data/prefs/page-numbers-flag';
 import { appApi } from '@/client/shared/state';
+import { formatBytes } from '@/client/shared/ui/bytes';
 import { focusRingStyles } from '@/client/shared/ui/focus-ring';
 import type { StorageStatus } from '@/common/types';
 
 import '@/client/shared/components/ask';
-
-import type { Ask } from '@/client/shared/components/ask';
-import {
-  CornerPopover,
-  popoverStyles
-} from '@/client/shared/components/corner-panel/popover';
-import { formatBytes } from '@/client/shared/ui/bytes';
-
-import { capDrop, clearDrop } from './helpers';
-import { knownOf } from './known';
-import { OFF_ON, rowStyles, segmented } from './segmented';
-
 import './assistant-choices';
 import './assistant-key';
 import './offload-folder';
+
+import { capDrop, clearDrop } from './helpers';
 import type { StorageDrop } from './helpers';
+import { knownOf } from './known';
+import { OFF_ON, rowStyles, segmented } from './segmented';
 
 export type GenerationsChangeEvent = CustomEvent<number>;
 

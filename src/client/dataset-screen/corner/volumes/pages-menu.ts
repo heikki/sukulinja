@@ -6,14 +6,13 @@
 
 import { html, nothing } from 'lit';
 
+import type { Ask } from '@/client/shared/components/ask';
+import type { MenuItem } from '@/client/shared/components/context-menu';
 import type { Point } from '@/client/shared/ui/pan-zoom';
 import type { PageMark, VolumesRow } from '@/common/types';
 
 import '@/client/shared/components/ask';
 import '@/client/shared/components/context-menu';
-
-import type { Ask } from '@/client/shared/components/ask';
-import type { MenuItem } from '@/client/shared/components/context-menu';
 
 // With `ask`, it is the question before a step that removes pages.
 export interface PagesMenu {

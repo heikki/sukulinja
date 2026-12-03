@@ -2,15 +2,14 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
+import type { Ask } from '@/client/shared/components/ask';
 import { Asking } from '@/client/shared/data/asking';
+import { formatName } from '@/client/shared/data/person-labels';
 import { appState } from '@/client/shared/state';
 import type { AppState } from '@/client/shared/state';
 import type { PersonRow } from '@/common/types';
 
 import '@/client/shared/components/ask';
-
-import type { Ask } from '@/client/shared/components/ask';
-import { formatName } from '@/client/shared/data/person-labels';
 
 @customElement('sl-delete-person')
 class DeletePersonElement extends LitElement {

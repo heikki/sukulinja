@@ -4,6 +4,7 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
+import type { Ask } from '@/client/shared/components/ask';
 import { Asking } from '@/client/shared/data/asking';
 import { appState } from '@/client/shared/state';
 import type {
@@ -26,8 +27,6 @@ import '@/client/shared/components/archive-search';
 import '@/client/shared/components/ask';
 import './fold';
 import './source-text';
-
-import type { Ask } from '@/client/shared/components/ask';
 
 import { findsArchive, headingOf, titleText } from './helpers';
 import { personSourcesStyles } from './sources-styles';

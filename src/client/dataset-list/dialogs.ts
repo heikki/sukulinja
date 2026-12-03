@@ -1,14 +1,13 @@
 import { html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 
+import type { Ask } from '@/client/shared/components/ask';
 import { ApiError } from '@/client/shared/data/dataset-api';
 import type { LifecycleApi } from '@/client/shared/data/dataset-api/lifecycle';
 import { forgetViewer } from '@/client/shared/state/viewer-memory';
 import type { DatasetInfo } from '@/common/types';
 
 import '@/client/shared/components/ask';
-
-import type { Ask } from '@/client/shared/components/ask';
 
 // The failure of a dialog: the failed action, then the message of the server.
 // The message can be a long raw path or stack line. So it wraps at any

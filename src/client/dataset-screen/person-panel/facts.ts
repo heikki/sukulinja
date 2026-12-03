@@ -3,6 +3,7 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import type { Ask } from '@/client/shared/components/ask';
 import { Asking } from '@/client/shared/data/asking';
 import { appState } from '@/client/shared/state';
 import type { AppState, Source } from '@/client/shared/state';
@@ -14,8 +15,6 @@ import type { FactRow, Marriage } from '@/common/types';
 import '@/client/shared/components/ask';
 import '@/client/shared/components/context-menu';
 import './fact-form';
-
-import type { Ask } from '@/client/shared/components/ask';
 
 import { personFactsStyles } from './facts-styles';
 import { factLabel, factText, sourcesOf } from './helpers';

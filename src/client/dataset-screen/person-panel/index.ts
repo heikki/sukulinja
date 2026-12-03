@@ -10,6 +10,8 @@ import {
 } from '@/client/shared/data/prefs/dock';
 import { appState } from '@/client/shared/state';
 import type { AppState, Chart, LinkOpen } from '@/client/shared/state';
+import { householdsOf } from '@/client/shared/state/households';
+import type { Household, Relative } from '@/client/shared/state/households';
 import { onAvatarReady } from '@/client/shared/ui/avatars/cache';
 import { focusRingStyles } from '@/client/shared/ui/focus-ring';
 import type { PhotoRow } from '@/common/types';
@@ -18,9 +20,6 @@ import './facts';
 import './fold';
 import './header';
 import './sources';
-
-import { householdsOf } from '@/client/shared/state/households';
-import type { Household, Relative } from '@/client/shared/state/households';
 
 import { lifeText } from './life';
 import { renderPhotos } from './photos';

@@ -3,6 +3,13 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import type { PickEvent } from '@/client/shared/components/person-search';
+import type { GenerationsChangeEvent } from '@/client/shared/components/settings';
+import { RAIL_PX } from '@/client/shared/components/side-dock';
+import type {
+  OpenChangeEvent,
+  WidthChangeEvent
+} from '@/client/shared/components/side-dock';
 import { formatName } from '@/client/shared/data/person-labels';
 import {
   detailsOpen,
@@ -15,21 +22,13 @@ import { appState } from '@/client/shared/state';
 import type { AppState } from '@/client/shared/state';
 import { avatarHref } from '@/client/shared/ui/avatars/cache';
 
+import '@/client/shared/components/settings';
+import './chart';
 import './corner';
 import './find-person';
 import './person-panel';
 import './photo-viewer';
 import './scan-viewer';
-import '@/client/shared/components/settings';
-import './chart';
-
-import type { PickEvent } from '@/client/shared/components/person-search';
-import type { GenerationsChangeEvent } from '@/client/shared/components/settings';
-import { RAIL_PX } from '@/client/shared/components/side-dock';
-import type {
-  OpenChangeEvent,
-  WidthChangeEvent
-} from '@/client/shared/components/side-dock';
 
 import { datasetScreenStyles } from './styles';
 
