@@ -12,8 +12,13 @@ permissions:
 
 jobs:
   check:
-    # The desktop build is only for macOS, so the check runs on macOS.
-    runs-on: macos-latest
+    # A push runs the check on Linux. GitHub often has no free macOS runner, and
+    # then the run stops before its first step. A start by hand also runs the
+    # check on macOS, which is the system of the desktop app.
+    strategy:
+      matrix:
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -24,5 +29,5 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test
-      - run: bunx playwright install chromium
+      - run: bunx playwright install --with-deps chromium
       - run: bun run e2e
