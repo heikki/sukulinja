@@ -5,6 +5,7 @@ import {
   boxOnStage,
   clampBox,
   newBox,
+  shiftInto,
   wholeBox
 } from './geometry';
 
@@ -57,4 +58,18 @@ test('a new Box with no others around is the usual size asked for', () => {
   expect(
     newBox({ x: 500, y: 250 }, [], IMAGE, { width: 0.1, height: 0.2 })
   ).toEqual({ left: 450, top: 200, width: 100, height: 100 });
+});
+
+function at(left: number, top: number) {
+  return { left, top, width: 200, height: 40 };
+}
+
+test('a rectangle out of the room moves in by the margin, and one in it stays', () => {
+  const room = { width: 800, height: 600 };
+  expect(shiftInto(at(100, 100), room, 20)).toEqual({ x: 0, y: 0 });
+  expect(shiftInto(at(-300, 100), room, 20)).toEqual({ x: 320, y: 0 });
+  expect(shiftInto(at(100, 700), room, 20)).toEqual({ x: 0, y: -160 });
+  // A rectangle wider than the room goes to its centre.
+  const wide = { left: -500, top: 100, width: 1000, height: 40 };
+  expect(shiftInto(wide, room, 20)).toEqual({ x: 400, y: 0 });
 });

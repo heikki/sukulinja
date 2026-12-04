@@ -10,9 +10,15 @@ import {
 import { rowName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import type { VolumeCitation } from '@/shared/types';
+import type { Box, VolumeCitation } from '@/shared/types';
 
-import { boxOf, citedImages, groupCitations, rowDates } from './citations';
+import {
+  boxOf,
+  citedImages,
+  groupCitations,
+  imageOf,
+  rowDates
+} from './citations';
 import { PANE_PX } from './edit-styles';
 
 import '@/client/common/components/box-stage/side-pane';
@@ -21,11 +27,12 @@ import '@/client/common/components/box-stage/side-pane';
 // next Volume. After it, the pane shows a note about the search.
 const HOLD_MS = 300;
 
-// A click picks a person. The citation of the viewer is marked. A hover on a
-// row with an entry on the scan sends the key of the entry with `box-hover`.
-// The rows of the highlighted entry on the scan (`hovered`) are highlighted. At
-// its foot, in a quiet style, are the Images of the Volume that citations link,
-// each as a link to it.
+// A click picks a person. A row with an entry on the shown Image also sends its
+// Box with `box-reveal`, so a zoomed view moves to it. The citation of the viewer
+// is marked. A hover on a row with an entry on the scan sends the key of the
+// entry with `box-hover`. The rows of the highlighted entry on the scan
+// (`hovered`) are highlighted. At its foot, in a quiet style, are the Images of
+// the Volume that citations link, each as a link to it.
 @customElement('sl-scan-people')
 class ScanPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -127,6 +134,10 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('box-hover', { detail: key }));
   }
 
+  private reveal(box: Box) {
+    this.dispatchEvent(new CustomEvent('box-reveal', { detail: box }));
+  }
+
   private renderRow(row: VolumeCitation) {
     const current =
       row.citation.id === this.state.viewer.source.get()?.citation.id;
@@ -140,6 +151,9 @@ class ScanPeopleElement extends SignalWatcher(LitElement) {
           aria-current=${current ? 'true' : nothing}
           @click=${() => {
             this.state.chart.pick(row);
+            const box = boxOf(row);
+            const here = imageOf(row) === this.state.viewer.image.get();
+            if (box !== null && here) this.reveal(box);
           }}
           @mouseenter=${() => {
             if (key !== null) this.hover(key);

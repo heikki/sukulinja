@@ -35,6 +35,29 @@ export function boxFromStage(rect: StageRect, view: Transform): Box {
   };
 }
 
+// The move along one axis that brings a span into the room from `low` to
+// `high`. A span in the room does not move. A span longer than the room moves
+// to its centre.
+function shiftAlong(start: number, length: number, low: number, high: number) {
+  if (length > high - low) return (low + high - length) / 2 - start;
+  if (start < low) return low - start;
+  if (start + length > high) return high - start - length;
+  return 0;
+}
+
+// The move of the view that brings a rectangle on the stage into `room`, with
+// `margin` pixels at each edge. The room starts at the top left of the stage.
+export function shiftInto(
+  rect: StageRect,
+  room: Viewport,
+  margin: number
+): Point {
+  return {
+    x: shiftAlong(rect.left, rect.width, margin, room.width - margin),
+    y: shiftAlong(rect.top, rect.height, margin, room.height - margin)
+  };
+}
+
 // The smallest Box in each direction, in fractions of the picture.
 const MIN_BOX = 0.002;
 

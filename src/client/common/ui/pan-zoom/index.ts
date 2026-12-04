@@ -8,6 +8,7 @@ export type {
   Viewport
 } from './transform';
 
+export { overshoot } from './bounds';
 export { easeOutCubic, reducedMotion, startGlide } from './glide';
 export type { GlideHandle } from './glide';
 export { Panning } from './panning';

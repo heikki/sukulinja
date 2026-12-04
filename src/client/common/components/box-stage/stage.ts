@@ -3,6 +3,7 @@
 // - A double-click toggles between the whole picture and 100%.
 // - The picture stays in place on the screen when the dock next to the viewer
 //   moves the edge of the stage.
+// - A reveal glides the view to a Box that does not show whole.
 
 import { html } from 'lit';
 import type {
@@ -11,15 +12,25 @@ import type {
   TemplateResult
 } from 'lit';
 
-import { fitTo, Panning, Pinch } from '@/client/common/ui/pan-zoom';
+import {
+  fitTo,
+  overshoot,
+  Panning,
+  Pinch,
+  reducedMotion,
+  startGlide
+} from '@/client/common/ui/pan-zoom';
 import type {
+  GlideHandle,
   Point,
   ScaleBounds,
   Transform,
   Viewport
 } from '@/client/common/ui/pan-zoom';
+import type { Box } from '@/shared/types';
 
 import { EdgeWatch } from './edge-watch';
+import { boxOnStage, shiftInto } from './geometry';
 
 // The zoom out stops at the whole picture (scaleBounds).
 const SCALE_BOUNDS: ScaleBounds = { minScale: 0.05, maxScale: 2 };
@@ -33,6 +44,8 @@ const PANNING = {
   zoomSettleMs: 200
 };
 const ORIGIN: Point = { x: 0, y: 0 };
+// A revealed Box stops this far from the edges of the stage.
+const REVEAL = { marginPx: 24, ms: 250 };
 
 interface StageParts {
   stage: () => HTMLElement | null;
@@ -59,6 +72,7 @@ export class PictureStage implements ReactiveController {
   private readonly panning: Panning;
   private readonly pinch: Pinch;
   private readonly edge: EdgeWatch;
+  private glide: GlideHandle | null = null;
 
   constructor(host: ReactiveControllerHost & HTMLElement, parts: StageParts) {
     this.host = host;
@@ -70,15 +84,7 @@ export class PictureStage implements ReactiveController {
         setView: (view) => {
           this.setView(view);
         },
-        content: ({ pan, scale }) => {
-          const size = parts.size();
-          if (size === null) return null;
-          const max = {
-            x: pan.x + scale * size.width,
-            y: pan.y + scale * size.height
-          };
-          return { min: pan, max };
-        },
+        content: (view) => this.content(view),
         screen: () => this.screen(),
         scaleBounds: () => this.scaleBounds(),
         fit: () => this.fitted()
@@ -112,6 +118,7 @@ export class PictureStage implements ReactiveController {
     window.removeEventListener('mousemove', this.onMouseMove);
     window.removeEventListener('mouseup', this.onMouseUp);
     this.pinch.cancel();
+    this.stopGlide();
     this.panning.dispose();
     this.edge.watch(null);
   }
@@ -130,6 +137,17 @@ export class PictureStage implements ReactiveController {
     return stage === null
       ? null
       : { width: stage.clientWidth, height: stage.clientHeight };
+  }
+
+  // The place of the picture on the stage for the view.
+  private content({ pan, scale }: Transform) {
+    const size = this.parts.size();
+    if (size === null) return null;
+    const max = {
+      x: pan.x + scale * size.width,
+      y: pan.y + scale * size.height
+    };
+    return { min: pan, max };
   }
 
   // A picture after a zoom in fills it, except its foot.
@@ -170,6 +188,7 @@ export class PictureStage implements ReactiveController {
 
   // It stops the glide of a pan, but not of a pinch.
   private zoomBy(factor: number, at: Point) {
+    this.stopGlide();
     return this.panning.zoomBy(factor, this.toStage(at));
   }
 
@@ -177,6 +196,7 @@ export class PictureStage implements ReactiveController {
   // or when there is no view. Else it scales the view to stay in place on the
   // screen. Null hides the picture.
   placeView(change: ViewChange | null) {
+    this.stopGlide();
     if (change === null) {
       this.setView(null);
       return;
@@ -190,12 +210,55 @@ export class PictureStage implements ReactiveController {
   }
 
   stopMomentum() {
+    this.stopGlide();
     this.panning.stop();
     this.pinch.cancel();
   }
 
+  private stopGlide() {
+    this.glide?.cancel();
+    this.glide = null;
+  }
+
+  // Glides the view at the same zoom until the Box shows whole above the foot of
+  // the stage. The picture stays within its usual bounds, so a Box at its edge
+  // can stop nearer to the edge of the stage. A Box that shows whole already
+  // does not move the view.
+  reveal(box: Box) {
+    const { view } = this;
+    const screen = this.screen();
+    if (view === null || screen === null) return;
+    const room = { ...screen, height: screen.height - this.parts.footRoom() };
+    const want = shiftInto(boxOnStage(box, view), room, REVEAL.marginPx);
+    const content = this.content({
+      ...view,
+      pan: { x: view.pan.x + want.x, y: view.pan.y + want.y }
+    });
+    if (content === null) return;
+    const over = overshoot(content, screen);
+    const shift = { x: want.x - over.x, y: want.y - over.y };
+    if (Math.abs(shift.x) < 0.5 && Math.abs(shift.y) < 0.5) return;
+    this.stopMomentum();
+    const moveBy = (dx: number, dy: number) => {
+      if (this.view === null) return;
+      const { pan } = this.view;
+      this.setView({ ...this.view, pan: { x: pan.x + dx, y: pan.y + dy } });
+    };
+    if (reducedMotion()) {
+      moveBy(shift.x, shift.y);
+      return;
+    }
+    this.glide = startGlide(shift.x, shift.y, REVEAL.ms, {
+      onTick: moveBy,
+      onEnd: () => {
+        this.glide = null;
+      }
+    });
+  }
+
   readonly onWheel = (e: WheelEvent) => {
     e.preventDefault();
+    this.stopGlide();
     if (this.pinch.wheel(e)) return;
     this.pinch.cancel();
     const at = { x: e.clientX, y: e.clientY };
