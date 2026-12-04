@@ -12,7 +12,7 @@ _Avoid_: image (an **Image** is the Astia scan of a church-book page), media (th
 The same term as on an Image. A Box is a rectangle in whole pixels of the full-size picture, as the GEDCOM `CROP` holds it. On a Photo, the Box shows where a person is. It is always the Box of the **Tag** of that person.
 
 **Tag**:
-A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation does on an Image. The person makes, moves and removes Tags in the Photo viewer (ADR-0017). Each Box is a Tag: an import makes one Tag from each `CROP` of a person (ADR-0020). An import can link a person to a Photo without a Box. The Photo lists that person all the same. The person stays in the list when the Tag is removed.
+A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation does on an Image. The person makes, moves and removes Tags in the Photo viewer (ADR-0017). Each Box is a Tag: an import makes one Tag from each `CROP` of a person (ADR-0020). An import can link a person to a Photo without a Box. The Photo lists that person all the same. A removed Tag also removes that link, so the person leaves the Photo.
 
 **Portrait**:
 The Photo of a person that the chart and the person panel show, cropped to the Box of the person. It is the first Photo of the person in link order. _Use as portrait_ on the Box in the Photo viewer makes that Photo the portrait. It puts the Tag first.

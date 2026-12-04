@@ -84,13 +84,13 @@ test("moves a Tag, the app's or the import's", () => {
   });
 });
 
-test("taking back the import's Tag leaves them linked, with no Box", () => {
-  const { tags } = dataset();
+test("taking back the import's Tag takes them out of the Photo", () => {
+  const { tags, photos } = dataset();
   const photo = tags.untag(10, 2);
   expect('refused' in photo ? null : photo.people).toEqual([
-    { personId: 1, box: null },
-    { personId: 2, box: null }
+    { personId: 1, box: null }
   ]);
+  expect(photos.ofPerson(2)).toEqual([]);
 });
 
 test('takes back a Tag; the Photo stays, linked to no one if so', () => {

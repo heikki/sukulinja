@@ -1,7 +1,7 @@
 // Tags people in a Photo (ADR-0017, ADR-0020). A Tag is the media link of the
 // person to the Photo with their Box, and every Box is a Tag. A new, moved or
-// removed Tag is a Change on the person. When the import linked the person, a
-// removed Tag leaves the link with no Box. The portrait choice puts the Tag
+// removed Tag is a Change on the person. A removed Tag also removes the link
+// that the import made, so the person leaves the Photo. The portrait choice puts the Tag
 // first among the links of the person, because GEDCOM 7 takes the first as
 // preferred.
 
@@ -80,8 +80,9 @@ export function openTags(
      SET crop_left = ?, crop_top = ?, crop_width = ?, crop_height = ?
      WHERE id = ?`
   );
-  const remove = db.prepare<null, [number]>(
-    'DELETE FROM media_links WHERE id = ?'
+  const removeAll = db.prepare<null, [number, number]>(
+    `DELETE FROM media_links
+     WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?`
   );
   // The link comes first, and the others keep their order.
   const toFront = db.prepare<null, [number, number]>(
@@ -127,14 +128,14 @@ export function openTags(
       return photos.photo(photoId)!;
     },
 
-    // Removes the Tag of the person in the Photo, and gives the new Photo. The
-    // Photo stays, with no link when nothing else links it.
+    // Removes the Tag and each other link of the person in the Photo, and gives
+    // the new Photo. The Photo stays, with no link when nothing else links it.
     untag(photoId: number, personId: number): PhotoRow | TagRefused {
       const at = found(photoId, personId);
       if ('refused' in at) return at;
       const had = tagOf.get(photoId, personId);
       if (had === null) return { refused: 'tag not found', missing: true };
-      remove.run(had.id);
+      removeAll.run(photoId, personId);
       changed({
         on: { personId, photoId },
         what: { kind: 'untag', photo: at.name }
