@@ -29,6 +29,15 @@ export default [
       'func-style': ['error', 'declaration'],
       'no-console': 'off',
       'no-plusplus': 'off',
+      // Bun refuses .only in CI, also when no test calls it.
+      'no-restricted-properties': [
+        'error',
+        ...['describe', 'it', 'test'].map((object) => ({
+          object,
+          property: 'only',
+          message: 'Bun refuses .only in CI.'
+        }))
+      ],
       'max-lines': [
         'error',
         { max: 500, skipBlankLines: true, skipComments: true }
