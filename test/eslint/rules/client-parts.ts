@@ -11,11 +11,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
-import type { Rule } from 'eslint';
-
 import {
   CLIENT,
   COMMON,
+  createRule,
   fileOf,
   onImports,
   resolved,
@@ -38,7 +37,8 @@ function partOf(file: string) {
   return dir;
 }
 
-const rule: Rule.RuleModule = {
+export default createRule({
+  name: 'client-parts',
   meta: {
     type: 'problem',
     docs: {
@@ -53,6 +53,7 @@ const rule: Rule.RuleModule = {
     },
     schema: []
   },
+  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     if (!within(from, CLIENT)) return {};
@@ -72,6 +73,4 @@ const rule: Rule.RuleModule = {
       });
     });
   }
-};
-
-export default rule;
+});

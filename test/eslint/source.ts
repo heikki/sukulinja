@@ -4,20 +4,24 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
-import type { Rule } from 'eslint';
-import type {
-  ExportAllDeclaration,
-  ExportNamedDeclaration,
-  ImportDeclaration,
-  ImportExpression,
-  Literal
-} from 'estree';
+import {
+  AST_NODE_TYPES,
+  ESLintUtils,
+  type TSESLint,
+  type TSESTree
+} from '@typescript-eslint/utils';
 
 type ImportNode =
-  | ImportDeclaration
-  | ExportNamedDeclaration
-  | ExportAllDeclaration
-  | ImportExpression;
+  | TSESTree.ImportDeclaration
+  | TSESTree.ExportNamedDeclaration
+  | TSESTree.ExportAllDeclaration
+  | TSESTree.ImportExpression;
+
+/** The function that makes each rule. It links each rule to its source. */
+export const createRule = ESLintUtils.RuleCreator(
+  (name) =>
+    `https://github.com/heikki/sukulinja/blob/master/test/eslint/rules/${name}.ts`
+);
 
 export const SRC = realpathSync(join(import.meta.dirname, '..', '..', 'src'));
 export const CLIENT = join(SRC, 'client');
@@ -28,7 +32,9 @@ export const SERVER = join(SRC, 'server');
  * The real path of the file that ESLint checks. A link in the path can give
  * another name for the same folder, and then SRC does not match.
  */
-export function fileOf(context: Rule.RuleContext) {
+export function fileOf(
+  context: Readonly<TSESLint.RuleContext<string, unknown[]>>
+) {
   try {
     return realpathSync(context.filename);
   } catch {
@@ -71,11 +77,12 @@ export function resolved(from: string, spec: string): string | null {
  * import or an export with "from", or a call of import() with a string.
  */
 export function onImports(
-  check: (source: Literal, spec: string) => void
-): Rule.RuleListener {
+  check: (source: TSESTree.StringLiteral, spec: string) => void
+): TSESLint.RuleListener {
   function visit(node: ImportNode) {
     const source = node.source;
-    if (source?.type !== 'Literal' || typeof source.value !== 'string') return;
+    if (source?.type !== AST_NODE_TYPES.Literal) return;
+    if (typeof source.value !== 'string') return;
     check(source, source.value);
   }
   return {
@@ -89,7 +96,10 @@ export function onImports(
 /**
  * A fix that puts `spec` in place of the path in `source`.
  */
-export function replaceSpec(source: Literal, spec: string): Rule.ReportFixer {
-  const quote = source.raw?.[0] ?? "'";
+export function replaceSpec(
+  source: TSESTree.StringLiteral,
+  spec: string
+): TSESLint.ReportFixFunction {
+  const quote = source.raw[0] ?? "'";
   return (fixer) => fixer.replaceText(source, `${quote}${spec}${quote}`);
 }

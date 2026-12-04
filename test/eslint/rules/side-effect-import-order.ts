@@ -5,9 +5,10 @@
 // the side-effect imports after the "@/" imports and before the relative
 // imports.
 
-import type { Rule } from 'eslint';
+import { createRule } from '../source.ts';
 
-const rule: Rule.RuleModule = {
+export default createRule({
+  name: 'side-effect-import-order',
   meta: {
     type: 'suggestion',
     docs: {
@@ -20,6 +21,7 @@ const rule: Rule.RuleModule = {
     },
     schema: []
   },
+  defaultOptions: [],
   create(context) {
     let sideEffect = false;
     return {
@@ -27,12 +29,10 @@ const rule: Rule.RuleModule = {
         // "import {} from 'x'" has no names too, but it has no side effect.
         const bare = !context.sourceCode.getText(node).includes('{');
         if (node.specifiers.length === 0 && bare) sideEffect = true;
-        else if (sideEffect && !String(node.source.value).startsWith('.')) {
+        else if (sideEffect && !node.source.value.startsWith('.')) {
           context.report({ node: node.source, messageId: 'late' });
         }
       }
     };
   }
-};
-
-export default rule;
+});

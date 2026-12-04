@@ -3,14 +3,20 @@
 
 import { join, relative } from 'node:path';
 
-import type { Rule } from 'eslint';
-
-import { fileOf, onImports, resolved, SRC, within } from '../source.ts';
+import {
+  createRule,
+  fileOf,
+  onImports,
+  resolved,
+  SRC,
+  within
+} from '../source.ts';
 
 const CONTEXTS = ['server/books', 'server/citations'].map((c) => join(SRC, c));
 const ENTRY_POINTS = new Set(['index.ts', 'testing.ts']);
 
-const rule: Rule.RuleModule = {
+export default createRule({
+  name: 'context-entry-point',
   meta: {
     type: 'problem',
     docs: {
@@ -23,6 +29,7 @@ const rule: Rule.RuleModule = {
     },
     schema: []
   },
+  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     const contexts = CONTEXTS.filter((c) => !within(from, c));
@@ -41,6 +48,4 @@ const rule: Rule.RuleModule = {
       });
     });
   }
-};
-
-export default rule;
+});

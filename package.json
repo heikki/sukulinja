@@ -25,6 +25,8 @@
     "@domorium/validator": "2.3.0",
     "@total-typescript/tsconfig": "^1.0.4",
     "@types/bun": "1.4.4",
+    "@typescript-eslint/rule-tester": "8.71.1",
+    "@typescript-eslint/utils": "8.71.1",
     "eslint": "10.15.0",
     "eslint-config-love": "158.0.0",
     "playwright": "1.63.0",

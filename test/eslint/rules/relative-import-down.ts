@@ -3,9 +3,8 @@
 
 import { dirname, relative } from 'node:path';
 
-import type { Rule } from 'eslint';
-
 import {
+  createRule,
   fileOf,
   onImports,
   replaceSpec,
@@ -14,7 +13,8 @@ import {
   within
 } from '../source.ts';
 
-const rule: Rule.RuleModule = {
+export default createRule({
+  name: 'relative-import-down',
   meta: {
     type: 'suggestion',
     docs: {
@@ -29,6 +29,7 @@ const rule: Rule.RuleModule = {
     },
     schema: []
   },
+  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     if (!within(from, SRC)) return {};
@@ -46,6 +47,4 @@ const rule: Rule.RuleModule = {
       });
     });
   }
-};
-
-export default rule;
+});

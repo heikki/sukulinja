@@ -1,10 +1,9 @@
 // The client and the server share code only through src/shared. A test is
 // free of this rule: a client test can start the real server.
 
-import type { Rule } from 'eslint';
-
 import {
   CLIENT,
+  createRule,
   fileOf,
   onImports,
   SERVER,
@@ -21,7 +20,8 @@ function otherSide(from: string) {
   return within(from, SERVER) ? CLIENT : null;
 }
 
-const rule: Rule.RuleModule = {
+export default createRule({
+  name: 'client-server-apart',
   meta: {
     type: 'problem',
     docs: {
@@ -34,6 +34,7 @@ const rule: Rule.RuleModule = {
     },
     schema: []
   },
+  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     const other = otherSide(from);
@@ -43,6 +44,4 @@ const rule: Rule.RuleModule = {
       context.report({ node: source, messageId: 'cross' });
     });
   }
-};
-
-export default rule;
+});
