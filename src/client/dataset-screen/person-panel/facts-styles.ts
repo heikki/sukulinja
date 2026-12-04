@@ -3,8 +3,8 @@ import { css } from 'lit';
 // The styles of Facts. Each Fact is one line across the width of the panel,
 // with an ellipsis for text that does not fit. It has a tint on hover, and more
 // while its menu is open. Its kind is in a separate column. Under them is a
-// button for a new Fact. Its menu is fixed in the window, so the scroll of the
-// panel does not clip it.
+// button for a new Fact, at the right edge. Its menu is fixed in the window, so
+// the scroll of the panel does not clip it.
 export const personFactsStyles = css`
   .facts {
     display: grid;
@@ -67,7 +67,8 @@ export const personFactsStyles = css`
   }
 
   button.add {
-    margin-top: 0.35rem;
+    display: block;
+    margin: 0.35rem 0 0 auto;
     padding: 0;
     border: 0;
     background: none;
