@@ -167,3 +167,40 @@ test('an applied Proposal also reads the Reminders again', async () => {
     'reminders'
   ]);
 });
+
+test('the count of writes that are not done goes up and down', async () => {
+  const counts: number[] = [];
+  const { api } = client();
+  const wrapped = rereading(
+    api,
+    TABLE,
+    async () => {
+      await Promise.resolve();
+    },
+    (count) => {
+      counts.push(count);
+    }
+  );
+  await Promise.all([wrapped.save(), wrapped.save()]);
+  await wrapped.look();
+  expect(counts).toEqual([1, 2, 1, 0]);
+});
+
+test('a refused write also ends its count', async () => {
+  const counts: number[] = [];
+  const { api } = client(true);
+  const wrapped = rereading(
+    api,
+    TABLE,
+    async () => {
+      await Promise.resolve();
+    },
+    (count) => {
+      counts.push(count);
+    }
+  );
+  expect(await wrapped.save().catch((err: unknown) => err)).toBeInstanceOf(
+    ApiError
+  );
+  expect(counts).toEqual([1, 0]);
+});

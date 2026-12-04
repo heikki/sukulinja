@@ -33,6 +33,7 @@ import type { Photos } from './photos';
 import { openPhotoViewer } from './photos/viewer';
 import type { PhotoViewer } from './photos/viewer';
 import { rereading } from './refresh';
+import type { Writing } from './refresh';
 import { openViewer } from './viewer';
 import type { Viewer } from './viewer';
 
@@ -79,13 +80,22 @@ export interface AppState {
   assistant: Assistant;
 }
 
+// `writing` gets the number of writes of both APIs that are not done.
 export function openAppState(
   written: DatasetApi,
-  writtenApp: AppApi = openAppApi()
+  writtenApp: AppApi = openAppApi(),
+  writing: Writing = () => undefined
 ): AppState {
+  const counts = { api: 0, app: 0 };
+  function count(key: keyof typeof counts): Writing {
+    return (n) => {
+      counts[key] = n;
+      writing(counts.api + counts.app);
+    };
+  }
   // Each store gets these. After a write, they read the changed data again.
-  const api = rereading(written, OPERATIONS, reread);
-  const app = rereading(writtenApp, APP_OPERATIONS, reread);
+  const api = rereading(written, OPERATIONS, reread, count('api'));
+  const app = rereading(writtenApp, APP_OPERATIONS, reread, count('app'));
   const tree = openTree(api);
   const selected = openSelected(api);
   const photos = openPhotos(api);

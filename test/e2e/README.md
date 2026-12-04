@@ -30,5 +30,6 @@ A cloud session has no display. For a headed run there, use `xvfb-run -a bun run
 - Find elements as a person does: by role, label and text. When a test cannot name an element that way, give the element an accessible name in the app. Do not use a test id.
 - The data is invented, as in `fixtures/`, because the repo is public.
 - Astia is `astia.ts`. It has the archive of Juva (Volumes 1000001–3, with `fixtures/church-book-page.jpg` as every Image) and an invented parish for a search. Claude answers from the script of the test (`withApp(fn, { assistant: […] })`). Vision Match answers from `vision.ts` (`{ vision: findsOn(image, pagesOf) }`). Without them, the models refuse.
+- Before each step, Playwright waits until the app has no write that is not done (`aria-busy` on `sl-app`, from `withApp`). So a step after a save needs no wait of its own.
 - Wait for the result of a step before you act on it. A Mac can be faster than a cloud session. So a right-click immediately after the open of a photo can go to the photo that showed before.
 - Playwright waits 5 s for a step. Nothing here is slow, so a longer wait is a failure.

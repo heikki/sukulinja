@@ -89,6 +89,14 @@ async function openApp({
   const page = await context.newPage();
   // A step that waits longer than this failed, because nothing here is slow.
   page.setDefaultTimeout(5000);
+  // While a write is not done, the app is busy. Before each step, Playwright
+  // waits for the end of the busy state. So a step does not act on old data.
+  await page.addLocatorHandler(
+    page.locator('sl-app[aria-busy="true"]'),
+    async () => {
+      await Promise.resolve();
+    }
+  );
   await page.goto(server.url.toString());
   return {
     page,

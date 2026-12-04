@@ -66,7 +66,11 @@ function provideDataset(
   app: AppApi
 ) {
   if (slug === null) return null;
-  const state = openAppState(openDatasetApi(slug), app);
+  // aria-busy tells that a write is not done. The e2e tests wait for its end
+  // before each step.
+  const state = openAppState(openDatasetApi(slug), app, (count) => {
+    host.setAttribute('aria-busy', String(count > 0));
+  });
   return new ContextProvider(host, { context: appState, initialValue: state });
 }
 
