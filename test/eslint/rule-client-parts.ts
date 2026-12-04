@@ -20,7 +20,7 @@ import {
   resolved,
   SRC,
   within
-} from './source.ts';
+} from './helpers.ts';
 
 function isPart(dir: string) {
   const index = join(dir, 'index.ts');

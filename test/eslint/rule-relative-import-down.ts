@@ -11,7 +11,7 @@ import {
   SRC,
   target,
   within
-} from './source.ts';
+} from './helpers.ts';
 
 export default createRule({
   name: 'relative-import-down',

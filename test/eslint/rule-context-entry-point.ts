@@ -10,7 +10,7 @@ import {
   resolved,
   SRC,
   within
-} from './source.ts';
+} from './helpers.ts';
 
 const CONTEXTS = ['server/books', 'server/citations'].map((c) => join(SRC, c));
 const ENTRY_POINTS = new Set(['index.ts', 'testing.ts']);

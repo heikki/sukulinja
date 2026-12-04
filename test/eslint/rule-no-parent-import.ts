@@ -13,7 +13,7 @@ import {
   target,
   TEST,
   within
-} from './source.ts';
+} from './helpers.ts';
 
 // The path of `to` with an alias, or null when no alias reaches it.
 function aliasOf(to: string) {

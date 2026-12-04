@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { RuleTester, type RunTests } from '@typescript-eslint/rule-tester';
 import type { RuleModule } from '@typescript-eslint/utils/ts-eslint';
 
+import { SRC } from './helpers.ts';
 import plugin from './plugin.ts';
-import { SRC } from './source.ts';
 
 RuleTester.afterAll = afterAll;
 RuleTester.describe = describe;

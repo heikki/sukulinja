@@ -5,7 +5,7 @@
 // the side-effect imports after the "@/" imports and before the relative
 // imports.
 
-import { createRule } from './source.ts';
+import { createRule } from './helpers.ts';
 
 export default createRule({
   name: 'side-effect-import-order',
