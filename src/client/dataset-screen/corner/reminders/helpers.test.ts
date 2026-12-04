@@ -21,7 +21,7 @@ const IMAGE: ReminderOn = {
   personId: null
 };
 
-test('lists the open ones, then with Show done the done ones', () => {
+test('lists the open ones, then with All the done ones', () => {
   const all = [
     reminder(1, IMAGE),
     reminder(2, IMAGE, DONE),

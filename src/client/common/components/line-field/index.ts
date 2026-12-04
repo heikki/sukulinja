@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import { fitHeight } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 
 import { suggestionsFor } from './suggest';
@@ -144,10 +145,7 @@ class LineFieldElement extends LitElement {
 
   override updated(changed: PropertyValues) {
     if (!changed.has('value') && !changed.has('placeholder')) return;
-    const field = this.renderRoot.querySelector('textarea');
-    if (field === null) return;
-    field.style.height = 'auto';
-    field.style.height = `${field.scrollHeight + field.offsetHeight - field.clientHeight}px`;
+    fitHeight(this.renderRoot);
   }
 
   override render() {

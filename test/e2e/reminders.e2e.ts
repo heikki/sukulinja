@@ -13,32 +13,48 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await newTree(page);
     await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
 
-    // A Reminder on Juho, from his box.
+    // A Reminder on Juho, from his box. It is in a modal. Enter adds a line,
+    // and the field grows with it.
     await fromBox(page, 'Juho', 'Add reminder…');
-    await page.getByLabel('New reminder').fill('Find his baptism');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    const modal = page.getByRole('dialog', { name: 'Add a reminder' });
+    const field = modal.getByLabel('Reminder text');
+    const empty = await field.evaluate((el) => el.clientHeight);
+    await field.pressSequentially('Find\nhis\nbaptism\nin\nJuva');
+    expect(await field.evaluate((el) => el.clientHeight)).toBeGreaterThan(
+      empty
+    );
+    await shot(page, 'reminders-add-modal');
+    await field.fill('Find his baptism');
+    expect(await field.evaluate((el) => el.clientHeight)).toBe(empty);
+    await field.press('Meta+Enter');
+    await modal.waitFor({ state: 'detached' });
     const list = page.locator('sl-reminders');
     await list.getByText('Find his baptism').waitFor();
     await list.getByText('Juho Esimerkki').first().waitFor();
     await shot(page, 'reminders-written');
 
-    await list.getByRole('button', { name: 'Edit', exact: true }).click();
-    await page.getByLabel('Reminder', { exact: true }).fill('Find his birth');
-    await list.getByRole('button', { name: 'Save', exact: true }).click();
+    // A click on the text opens the same modal, with the text in it.
+    await list.getByRole('button', { name: 'Find his baptism' }).click();
+    const edit = page.getByRole('dialog', { name: 'Change the reminder' });
+    await shot(page, 'reminders-edit-modal');
+    await edit.getByLabel('Reminder text').fill('Find his birth');
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
+    await edit.waitFor({ state: 'detached' });
     await list.getByText('Find his birth').waitFor();
 
-    // After done, it is hidden until a request.
+    // After done, it is hidden until All shows it.
     await list.getByRole('button', { name: 'Done', exact: true }).click();
     await list.getByText('Find his birth').waitFor({ state: 'detached' });
-    await list.getByRole('button', { name: 'Show done (1)' }).click();
-    await list.getByRole('button', { name: 'Reopen' }).click();
+    await list.getByRole('button', { name: 'All', exact: true }).click();
+    await shot(page, 'reminders-done-shown');
+    await list.getByRole('button', { name: 'Done', exact: true }).click();
     await list.getByRole('button', { name: 'Delete', exact: true }).click();
     await list.getByText('Find his birth').waitFor({ state: 'detached' });
 
     // A Reminder on nothing, from the list itself.
     await list.getByRole('button', { name: 'Add reminder…' }).click();
     await shot(page, 'reminders-add-on-nothing');
-    await page.getByLabel('New reminder').fill('Order the Juva books');
+    await page.getByLabel('Reminder text').fill('Order the Juva books');
     await list.getByRole('button', { name: 'Save', exact: true }).click();
     await list.getByText('Order the Juva books').waitFor();
     await shot(page, 'reminders-on-nothing');

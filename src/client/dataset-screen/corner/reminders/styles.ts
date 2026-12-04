@@ -1,12 +1,10 @@
-import { css } from 'lit';
+import { css, svg } from 'lit';
 
-import { formButtonStyles } from '@/client/common/ui/form-styles';
+export const CHECK_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10" /></svg>`;
 
-const reminder = css`
-  :host {
-    display: block;
-  }
-
+// The muted lines of the targets of a Reminder. In the list, a line with a
+// target is a link (button.go). The modal of its text has the lines too.
+export const reminderLineStyles = css`
   .lines {
     display: flex;
     flex-direction: column;
@@ -42,43 +40,55 @@ const reminder = css`
     border-radius: 999px;
     background: color-mix(in srgb, var(--fg) 8%, transparent);
   }
+`;
 
-  p.text {
-    margin: 0 0 0.15rem;
-    font-size: 0.9rem;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+// The lines and the text under them are on the left. Done and Delete are at the end, at
+// the top. The text is a button without a frame, and its colour changes on
+// hover.
+const row = css`
+  :host {
+    display: block;
   }
 
-  textarea {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    min-height: 4.5rem;
-    margin: 0.35rem 0;
-    padding: 0.4rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg);
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+
+  .acts {
+    display: flex;
+    flex: none;
+    gap: 0.25rem;
+  }
+
+  button.text {
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--fg);
     font: inherit;
     font-size: 0.9rem;
-    resize: vertical;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
   }
 
-  .buttons {
-    display: flex;
-    gap: 0.25rem;
-    margin: 0.15rem -0.5rem 0;
+  /* The text keeps its newlines. The span has no space around the text. */
+  button.text span {
+    white-space: pre-line;
   }
 
-  .buttons.end {
-    justify-content: flex-end;
-    margin-right: 0;
-  }
-
-  .buttons button {
-    font-size: 0.8rem;
+  button.text:hover {
+    color: var(--accent);
   }
 
   p.error {
@@ -88,5 +98,4 @@ const reminder = css`
   }
 `;
 
-// The buttons come from the forms, with smaller text.
-export const reminderStyles = [formButtonStyles, reminder];
+export const reminderStyles = [reminderLineStyles, row];

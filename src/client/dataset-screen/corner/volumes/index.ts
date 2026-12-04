@@ -3,6 +3,7 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
+import { modeSwitch } from '@/client/common/components/corner-panel/tools';
 import type { VolumeOpen } from '@/client/common/components/volume-picker/picker';
 import { visionModel } from '@/client/common/data/prefs/assistant-choices';
 import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
@@ -70,30 +71,6 @@ class VolumesElement extends SignalWatcher(LitElement) {
         flex: 1;
         min-height: 0;
         flex-direction: column;
-      }
-
-      .modes {
-        flex: none;
-        display: flex;
-        padding: 2px;
-        border: 1px solid var(--border);
-        border-radius: 8px;
-      }
-
-      .modes button {
-        padding: 0.2rem 0.65rem;
-        border: 0;
-        border-radius: 6px;
-        background: none;
-        color: var(--muted);
-        font: inherit;
-        font-size: 0.85rem;
-        cursor: pointer;
-      }
-
-      .modes button[aria-pressed='true'] {
-        background: var(--border);
-        color: var(--fg);
       }
 
       p.empty {
@@ -304,20 +281,17 @@ class VolumesElement extends SignalWatcher(LitElement) {
       { label: 'This tree', treeOnly: true },
       { label: 'All trees', treeOnly: false }
     ];
-    return html`<div class="modes" role="group" aria-label="Volumes shown">
-      ${modes.map(
-        (m) =>
-          html`<button
-            aria-pressed=${treeOnly === m.treeOnly ? 'true' : 'false'}
-            ?disabled=${waiting}
-            @click=${() => {
-              this.state.volumes.setTreeOnly(m.treeOnly);
-            }}
-          >
-            ${m.label}
-          </button>`
-      )}
-    </div>`;
+    return modeSwitch(
+      'Volumes shown',
+      modes.map((m) => ({
+        label: m.label,
+        pressed: treeOnly === m.treeOnly,
+        pick: () => {
+          this.state.volumes.setTreeOnly(m.treeOnly);
+        }
+      })),
+      waiting
+    );
   }
 
   private renderCache() {

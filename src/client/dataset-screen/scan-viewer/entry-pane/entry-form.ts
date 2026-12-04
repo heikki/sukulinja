@@ -10,6 +10,7 @@ import type { AppState, PendingCite } from '@/client/common/state';
 import { parentRows, treeOf } from '@/client/common/state/viewer/entry/people';
 import type { ParentRow } from '@/client/common/state/viewer/entry/people';
 import { boxOn } from '@/client/common/state/viewer/places';
+import { fitHeight } from '@/client/common/ui/fit-height';
 import { selectStyles } from '@/client/common/ui/form-styles';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import {
@@ -457,21 +458,13 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     </label>`;
   }
 
-  // Grows or shrinks the text field to its text, with its border and scrollbar.
-  // This runs after the render of the fields around it.
+  // Grows or shrinks the text field to its text. This runs after the render
+  // of the fields around it.
   protected override updated() {
     const fields = this.renderRoot.querySelector('sl-entry-fields');
     void (fields?.updateComplete ?? Promise.resolve()).then(() => {
-      this.fitText();
+      fitHeight(this.renderRoot);
     });
-  }
-
-  private fitText() {
-    const area = this.renderRoot.querySelector('textarea');
-    if (area === null) return;
-    area.style.height = 'auto';
-    const border = area.offsetHeight - area.clientHeight;
-    area.style.height = `${area.scrollHeight + border}px`;
   }
 
   override render() {

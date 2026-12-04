@@ -5,38 +5,65 @@ import { customElement, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import {
+  cornerToolStyles,
+  modeSwitch
+} from '@/client/common/components/corner-panel/tools';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { targetOf } from '@/client/common/state/corner/reminders';
+import type { ReminderPlaces } from '@/client/common/state/corner/reminders';
 import type { Reminder } from '@/shared/types';
 
-import { listed } from './helpers';
+import { listed, openCount } from './helpers';
 
-import './add';
+import './form';
 import './row';
 
 // It shows every open Reminder, newest first, each with its targets. Each
-// target is a line that goes to it (`go`, from its row). Show done adds the
-// done Reminders, dim. Each row has its edit, done and delete. A new Reminder
-// starts at the top. It comes from the menu of a card or of the Scan viewer, or
-// from Add reminder under the list for a Reminder on nothing. This is a tab of
-// the corner panel. A move out of the tab drops the draft.
+// target is a line that goes to it (`go`, from its row). The switch in the bar
+// adds the done Reminders, dim. Each row has its edit, done and delete. A new
+// Reminder starts in a modal. It comes from the menu of a card or of the Scan
+// viewer, or from Add reminder in the bar for a Reminder on nothing. The foot
+// counts them. This is a tab of the corner panel, with the same bar and row
+// buttons as the Volumes tab. A move out of the tab drops the draft.
 @customElement('sl-reminders')
 class RemindersElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
+    cornerToolStyles,
     css`
+      /* A line under the bar, as the line over the foot. */
+      .bar {
+        margin-bottom: 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* Without a filter, Add reminder is at the end of the bar. */
+      .bar button.add {
+        margin-left: auto;
+      }
+
+      /* The list has the width of the bar and the foot. So the lines between
+         the rows are in line with the lines under the bar and over the foot. */
+      ul {
+        margin: 0 0 1rem;
+      }
+
       li {
-        padding: 0.45rem 0.75rem;
-        border-radius: 6px;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--border);
       }
 
       li.done {
         opacity: 0.55;
       }
 
-      sl-reminder-add {
-        flex: none;
-        margin-bottom: 0.75rem;
+      .foot p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.85rem;
       }
     `
   ];
@@ -53,6 +80,11 @@ class RemindersElement extends SignalWatcher(LitElement) {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.reminders.draft(null);
+  }
+
+  private loaded() {
+    const all = this.state.reminders.all.get();
+    return Array.isArray(all) ? all : null;
   }
 
   private renderList(all: Reminder[]) {
@@ -85,43 +117,66 @@ class RemindersElement extends SignalWatcher(LitElement) {
   private renderDraft() {
     const places = this.state.reminders.drafting.get();
     if (places === null) return nothing;
-    return html`<sl-reminder-add .places=${places}></sl-reminder-add>`;
+    const { reminders } = this.state;
+    return html`<sl-reminder-form
+      heading="Add a reminder"
+      .lines=${placeLines(places)}
+      .write=${(text: string) => reminders.remind(text, targetOf(places))}
+      @closed=${() => {
+        reminders.draft(null);
+      }}
+    ></sl-reminder-form>`;
   }
 
-  // It does not show while a draft is open.
-  private renderAdd() {
-    if (this.state.reminders.drafting.get() !== null) return nothing;
-    return html`<button
-      class="toggle"
-      @click=${() => {
-        this.state.reminders.draft({ person: null, image: null });
-      }}
-    >
-      Add reminder…
-    </button>`;
+  private renderModes() {
+    return modeSwitch('Reminders shown', [
+      {
+        label: 'Open',
+        pressed: !this.showDone,
+        pick: () => {
+          this.showDone = false;
+        }
+      },
+      {
+        label: 'All',
+        pressed: this.showDone,
+        pick: () => {
+          this.showDone = true;
+        }
+      }
+    ]);
   }
 
-  private renderShowDone() {
-    const all = this.state.reminders.all.get();
-    const done = Array.isArray(all)
-      ? all.filter((r) => r.done !== null).length
-      : 0;
-    if (done === 0) return nothing;
-    return html`<button
-      class="toggle"
-      aria-pressed=${this.showDone ? 'true' : 'false'}
-      @click=${() => {
-        this.showDone = !this.showDone;
-      }}
-    >
-      ${this.showDone ? 'Hide done' : `Show done (${done})`}
-    </button>`;
+  private renderFoot() {
+    const all = this.loaded();
+    if (all === null || all.length === 0) return nothing;
+    const open = openCount(all) ?? 0;
+    return html`<div class="foot">
+      <p>${open} open · ${all.length - open} done</p>
+    </div>`;
   }
 
   override render() {
-    return html`${this.renderDraft()} ${this.renderBody()}
-      <div class="actions">${this.renderAdd()} ${this.renderShowDone()}</div>`;
+    return html`
+      <div class="bar">
+        ${this.renderModes()}
+        <button
+          class="add"
+          @click=${() => {
+            this.state.reminders.draft({ person: null, image: null });
+          }}
+        >
+          Add reminder…
+        </button>
+      </div>
+      ${this.renderBody()} ${this.renderFoot()} ${this.renderDraft()}
+    `;
   }
+}
+
+// The Selected person, and the Image of the Scan viewer while it is open.
+function placeLines({ person, image }: ReminderPlaces) {
+  return [person, image].flatMap((p) => (p === null ? [] : [p.header]));
 }
 
 declare global {

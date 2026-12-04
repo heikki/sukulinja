@@ -1,15 +1,17 @@
+import {
+  actButton,
+  TRASH_ICON
+} from '@/client/common/components/corner-panel/tools';
 import { formatBytes } from '@/client/common/ui/bytes';
 import type { VolumesRow } from '@/shared/types';
 
 import type { DownloadAction } from './helpers';
 import {
-  actButton,
   BRING_BACK_ICON,
   DOWNLOAD_ICON,
   EMPTY_SLOT,
   OFFLOAD_ICON,
   STOP_ICON,
-  TRASH_ICON,
   UNLIST_ICON
 } from './table';
 

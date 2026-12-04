@@ -2,6 +2,7 @@ import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
 import {
   seriesName,
   volumeCode,
@@ -20,7 +21,6 @@ import type { ArchiveGroup } from './helpers';
 
 export const DOWNLOAD_ICON = svg`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12" /><path d="m6 11 6 6 6-6" /><path d="M5 20h14" /></svg>`;
 export const STOP_ICON = svg`<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>`;
-export const TRASH_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M6 7l1 13h10l1-13" /><path d="M9 7V4h6v3" /></svg>`;
 // A full circle: complete on this computer.
 const WHOLE_ICON = svg`<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="7" /></svg>`;
 // A dashed circle: in the offload folder.
@@ -117,39 +117,6 @@ export function renderBookTable(table: BookTable) {
   </div>`;
 }
 
-export function actButton(
-  label: string,
-  icon: unknown,
-  run: () => void,
-  {
-    title = label,
-    disabled = false,
-    pressed = null,
-    kind = '',
-    onHint
-  }: {
-    title?: string;
-    disabled?: boolean;
-    pressed?: boolean | null;
-    kind?: string;
-    // Gets a call before its title shows, on hover or focus.
-    onHint?: () => void;
-  } = {}
-) {
-  return html`<button
-    class="act ${kind}"
-    aria-label=${label}
-    aria-pressed=${pressed === null ? nothing : String(pressed)}
-    title=${title}
-    ?disabled=${disabled}
-    @click=${run}
-    @mouseenter=${onHint}
-    @focus=${onHint}
-  >
-    ${icon}
-  </button>`;
-}
-
 // The place of an icon button in a row without that button.
 export const EMPTY_SLOT = html`<span class="slot" aria-hidden="true"></span>`;
 
@@ -192,63 +159,11 @@ export function renderRefused(refused: string | null) {
 
 export const bookTableStyles = [
   cornerListStyles,
+  cornerToolStyles,
   css`
-    .bar {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin: 0.35rem 0 0.85rem;
-    }
-
-    .bar input {
-      flex: 1;
-      min-width: 0;
-      padding: 0.3rem 0.5rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--fg);
-      font: inherit;
-      font-size: 0.85rem;
-    }
-
-    button.act {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 1.6rem;
-      height: 1.6rem;
-      padding: 0;
-      vertical-align: middle;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: none;
-      color: var(--fg);
-      font-size: 0.8rem;
-    }
-
-    button.act[aria-pressed='true'] {
-      border-color: var(--accent);
-      background: color-mix(in srgb, var(--accent) 18%, transparent);
-      color: var(--accent);
-    }
-
-    button.act:hover,
-    button.add:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* It gets the colour of its action only on hover or focus. An offload
-       has the accent, as every button does, and a removal has the danger
-       colour. A removal from only the list is muted. */
+    /* A removal from only the list is muted (cornerToolStyles). */
     button.act.unlist {
       color: var(--muted);
-    }
-
-    button.act.remove:is(:hover, :focus-visible) {
-      border-color: var(--danger);
-      color: var(--danger);
     }
 
     button.act .now,
@@ -263,26 +178,6 @@ export const bookTableStyles = [
 
     button.act:is(:hover, :focus-visible):not(:disabled) .next {
       display: inline-flex;
-    }
-
-    button.act:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-
-    button.act:disabled:hover {
-      border-color: var(--border);
-      color: var(--fg);
-    }
-
-    button.add {
-      flex: none;
-      padding: 0.3rem 0.65rem;
-      border: 1px solid var(--accent);
-      border-radius: 6px;
-      background: none;
-      color: var(--accent);
-      font-size: 0.85rem;
     }
 
     /* Its scrollbar is in the margin of the panel, away from the buttons.

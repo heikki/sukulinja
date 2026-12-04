@@ -3,22 +3,29 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import {
+  actButton,
+  cornerToolStyles,
+  TRASH_ICON
+} from '@/client/common/components/corner-panel/tools';
 import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { isStale } from '@/client/common/state/on';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import { keepTyping } from '@/client/common/ui/typing';
 import type { Reminder } from '@/shared/types';
 
 import { onLines, renderLines } from './lines';
-import { reminderStyles } from './styles';
+import { CHECK_ICON, reminderStyles } from './styles';
 
-// Under it are Edit, Done or Reopen, and Delete. Edit changes the text into a
-// field, and Save saves it. A refused action gives its reason.
+import './form';
+
+// Its targets, and its text under them, as in the modal. A click on the text
+// opens it in the modal. At the end of the row are Done and Delete. A refused action gives its
+// reason.
 @customElement('sl-reminder-row')
 class ReminderRowElement extends SignalWatcher(LitElement) {
-  static override styles = [focusRingStyles, reminderStyles];
+  static override styles = [focusRingStyles, cornerToolStyles, reminderStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
@@ -26,97 +33,55 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
 
   @property({ attribute: false }) reminder!: Reminder;
 
-  @state() private typed: string | null = null;
+  @state() private editing = false;
 
   private get reminders() {
     return this.state.reminders;
   }
 
-  private async running(run: () => Promise<void>) {
-    await this.asking.run(run);
+  // The same modal that adds a Reminder, with its text and its target lines.
+  private renderEditing() {
+    if (!this.editing) return nothing;
+    const { id, text } = this.reminder;
+    return html`<sl-reminder-form
+      heading="Change the reminder"
+      .lines=${onLines(this.state, this.reminder).map((l) => l.text)}
+      .text=${text}
+      .write=${(typed: string) => this.reminders.change(id, { text: typed })}
+      @closed=${() => {
+        this.editing = false;
+      }}
+    ></sl-reminder-form>`;
   }
 
-  private async save() {
-    const text = this.typed;
-    if (text === null || text.trim() === '') return;
-    await this.running(async () => {
-      await this.reminders.change(this.reminder.id, { text });
-      this.typed = null;
-    });
-  }
-
-  // Edit sets this, so the field gets the focus after its draw.
-  private focusField = false;
-
-  override updated() {
-    if (!this.focusField) return;
-    this.focusField = false;
-    this.renderRoot.querySelector('textarea')?.focus();
-  }
-
-  private renderEditing(text: string) {
-    return html`<textarea
-        aria-label="Reminder"
-        .value=${text}
-        @keydown=${keepTyping}
-        @input=${(e: Event) => {
-          this.typed = (e.target as HTMLTextAreaElement).value;
-        }}
-      ></textarea>
-      <div class="buttons end">
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.typed = null;
-            this.asking.forget();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy || text.trim() === ''}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Saving…' : 'Save'}
-        </button>
-      </div>`;
-  }
-
-  private renderButtons() {
+  // The check is pressed while it is done. A press marks it done, or open
+  // again.
+  private renderActs() {
     const { id, done } = this.reminder;
-    return html`<div class="buttons">
-      <button
-        ?disabled=${this.asking.busy}
-        @click=${() => {
-          this.focusField = true;
-          this.typed = this.reminder.text;
-        }}
-      >
-        Edit
-      </button>
-      <button
-        ?disabled=${this.asking.busy}
-        @click=${() => {
-          void this.running(async () => {
-            await this.reminders.change(id, { done: done === null });
-          });
-        }}
-      >
-        ${done === null ? 'Done' : 'Reopen'}
-      </button>
-      <button
-        ?disabled=${this.asking.busy}
-        @click=${() => {
-          void this.running(async () => {
-            await this.reminders.remove(id);
-          });
-        }}
-      >
-        Delete
-      </button>
+    const busy = this.asking.busy;
+    return html`<div class="acts">
+      ${actButton(
+        'Done',
+        CHECK_ICON,
+        () => {
+          void this.asking.run(() =>
+            this.reminders.change(id, { done: done === null })
+          );
+        },
+        {
+          title: done === null ? 'Mark done' : 'Done. Press to open again.',
+          pressed: done !== null,
+          disabled: busy
+        }
+      )}
+      ${actButton(
+        'Delete',
+        TRASH_ICON,
+        () => {
+          void this.asking.run(() => this.reminders.remove(id));
+        },
+        { kind: 'remove', disabled: busy }
+      )}
     </div>`;
   }
 
@@ -127,14 +92,28 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
       reminder.on !== null && isStale(reminder.on)
     );
     return html`
-      ${
-        this.typed === null
-          ? html`<p class="text">${reminder.text}</p>`
-          : nothing
-      }
-      ${lines}
-      ${this.typed === null ? this.renderButtons() : this.renderEditing(this.typed)}
-      ${this.asking.refused === null ? nothing : html`<p class="error">${this.asking.refused}</p>`}
+      <div class="row">
+        <div class="body">
+          ${lines}
+          <button
+            class="text"
+            title="Edit"
+            @click=${() => {
+              this.asking.forget();
+              this.editing = true;
+            }}
+          >
+            <span>${reminder.text}</span>
+          </button>
+          ${
+            this.asking.refused === null
+              ? nothing
+              : html`<p class="error">${this.asking.refused}</p>`
+          }
+        </div>
+        ${this.renderActs()}
+      </div>
+      ${this.renderEditing()}
     `;
   }
 }
