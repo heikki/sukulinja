@@ -47,6 +47,26 @@ const ORIGIN: Point = { x: 0, y: 0 };
 // A revealed Box stops this far from the edges of the stage.
 const REVEAL = { marginPx: 24, ms: 250 };
 
+// Within half a pixel and a thousandth of the scale: the same view.
+function sameView(a: Transform, b: Transform) {
+  return (
+    Math.abs(a.pan.x - b.pan.x) < 0.5 &&
+    Math.abs(a.pan.y - b.pan.y) < 0.5 &&
+    Math.abs(a.scale / b.scale - 1) < 1e-3
+  );
+}
+
+// The view at the part `t` of the way from `a` to `b`.
+function between(a: Transform, b: Transform, t: number): Transform {
+  return {
+    scale: a.scale + (b.scale - a.scale) * t,
+    pan: {
+      x: a.pan.x + (b.pan.x - a.pan.x) * t,
+      y: a.pan.y + (b.pan.y - a.pan.y) * t
+    }
+  };
+}
+
 interface StageParts {
   stage: () => HTMLElement | null;
   // The size of the picture in pixels. It is null until known.
@@ -220,40 +240,72 @@ export class PictureStage implements ReactiveController {
     this.glide = null;
   }
 
-  // Glides the view at the same zoom until the Box shows whole above the foot of
-  // the stage. The picture stays within its usual bounds, so a Box at its edge
-  // can stop nearer to the edge of the stage. A Box that shows whole already
-  // does not move the view.
+  // Glides the view until the Box shows whole above the foot of the stage. The
+  // view zooms out only when the Box is too large for the stage at its zoom.
+  // The picture stays within its usual bounds, so a Box at its edge can stop
+  // nearer to the edge of the stage. A Box that shows whole already does not
+  // move the view.
   reveal(box: Box) {
-    const { view } = this;
-    const screen = this.screen();
-    if (view === null || screen === null) return;
-    const room = { ...screen, height: screen.height - this.parts.footRoom() };
-    const want = shiftInto(boxOnStage(box, view), room, REVEAL.marginPx);
-    const content = this.content({
-      ...view,
-      pan: { x: view.pan.x + want.x, y: view.pan.y + want.y }
-    });
-    if (content === null) return;
-    const over = overshoot(content, screen);
-    const shift = { x: want.x - over.x, y: want.y - over.y };
-    if (Math.abs(shift.x) < 0.5 && Math.abs(shift.y) < 0.5) return;
+    const from = this.view;
+    const to = this.revealView(box);
+    if (from === null || to === null || sameView(from, to)) return;
     this.stopMomentum();
-    const moveBy = (dx: number, dy: number) => {
-      if (this.view === null) return;
-      const { pan } = this.view;
-      this.setView({ ...this.view, pan: { x: pan.x + dx, y: pan.y + dy } });
-    };
     if (reducedMotion()) {
-      moveBy(shift.x, shift.y);
+      this.setView(to);
       return;
     }
-    this.glide = startGlide(shift.x, shift.y, REVEAL.ms, {
-      onTick: moveBy,
+    // The glide gives the eased part of the way in each tick.
+    let done = 0;
+    this.glide = startGlide(1, 0, REVEAL.ms, {
+      onTick: (part) => {
+        done += part;
+        this.setView(between(from, to, done));
+      },
       onEnd: () => {
         this.glide = null;
+        this.setView(to);
       }
     });
+  }
+
+  // The view that shows the whole Box, or null when there is no view.
+  private revealView(box: Box): Transform | null {
+    const { view } = this;
+    const screen = this.screen();
+    if (view === null || screen === null) return null;
+    const room = { ...screen, height: screen.height - this.parts.footRoom() };
+    const margin = REVEAL.marginPx;
+    const fits = Math.min(
+      (room.width - 2 * margin) / box.width,
+      (room.height - 2 * margin) / box.height
+    );
+    const scale = Math.max(
+      Math.min(view.scale, fits),
+      this.scaleBounds().minScale
+    );
+    // At the new scale, the point of the picture at the centre of the room
+    // stays in place before the shift.
+    const centre = { x: room.width / 2, y: room.height / 2 };
+    const k = scale / view.scale;
+    const zoomed = {
+      scale,
+      pan: {
+        x: centre.x - (centre.x - view.pan.x) * k,
+        y: centre.y - (centre.y - view.pan.y) * k
+      }
+    };
+    const want = shiftInto(boxOnStage(box, zoomed), room, margin);
+    const moved = {
+      scale,
+      pan: { x: zoomed.pan.x + want.x, y: zoomed.pan.y + want.y }
+    };
+    const content = this.content(moved);
+    if (content === null) return null;
+    const over = overshoot(content, screen);
+    return {
+      scale,
+      pan: { x: moved.pan.x - over.x, y: moved.pan.y - over.y }
+    };
   }
 
   readonly onWheel = (e: WheelEvent) => {

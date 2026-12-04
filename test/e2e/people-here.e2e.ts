@@ -1,5 +1,6 @@
 // People here next to the Scan viewer. The test zooms in away from an entry.
-// Then a click on its person moves the view to the Box of the entry.
+// Then a click on its person moves the view to the Box of the entry. A Box
+// that is wider than the stage makes the view zoom out.
 
 import { afterAll, test } from 'bun:test';
 
@@ -64,5 +65,17 @@ test('a click in People here moves a zoomed view to the entry', async () => {
       .click();
     await waitOnStage(page, entry, true);
     await shot(page, 'people-here-revealed');
+
+    // In a narrow window, the Box is wider than the stage. A click zooms out
+    // until it fits.
+    await page.setViewportSize({ width: 900, height: 800 });
+    await waitOnStage(page, entry, false);
+    await shot(page, 'people-here-too-wide');
+    await page
+      .locator('sl-scan-people')
+      .getByRole('button', { name: /Matti Esimerkki/ })
+      .click();
+    await waitOnStage(page, entry, true);
+    await shot(page, 'people-here-fitted');
   });
 });
