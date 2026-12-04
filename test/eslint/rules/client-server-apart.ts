@@ -1,6 +1,8 @@
 // The client and the server share code only through src/shared. A test is
 // free of this rule: a client test can start the real server.
 
+import type { Rule } from 'eslint';
+
 import {
   CLIENT,
   fileOf,
@@ -8,20 +10,18 @@ import {
   SERVER,
   target,
   within
-} from '../source.js';
+} from '../source.ts';
 
 /**
  * Find the other side of a file. A file in neither side has no other side.
- * @param {string} from
  */
-function otherSide(from) {
+function otherSide(from: string) {
   if (from.endsWith('.test.ts')) return null;
   if (within(from, CLIENT)) return SERVER;
   return within(from, SERVER) ? CLIENT : null;
 }
 
-/** @type {import('eslint').Rule.RuleModule} */
-export default {
+const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
@@ -44,3 +44,5 @@ export default {
     });
   }
 };
+
+export default rule;

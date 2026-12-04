@@ -11,6 +11,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
+import type { Rule } from 'eslint';
+
 import {
   CLIENT,
   COMMON,
@@ -19,10 +21,9 @@ import {
   resolved,
   SRC,
   within
-} from '../source.js';
+} from '../source.ts';
 
-/** @param {string} dir */
-function isPart(dir) {
+function isPart(dir: string) {
   const index = join(dir, 'index.ts');
   return (
     existsSync(index) && readFileSync(index, 'utf8').includes('@customElement(')
@@ -31,15 +32,13 @@ function isPart(dir) {
 
 // The part of a file is the nearest folder above it that is a part. For a file
 // in the root of client, it is client.
-/** @param {string} file */
-function partOf(file) {
+function partOf(file: string) {
   let dir = dirname(file);
   while (dir !== CLIENT && !isPart(dir)) dir = dirname(dir);
   return dir;
 }
 
-/** @type {import('eslint').Rule.RuleModule} */
-export default {
+const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
@@ -74,3 +73,5 @@ export default {
     });
   }
 };
+
+export default rule;

@@ -3,13 +3,14 @@
 
 import { join, relative } from 'node:path';
 
-import { fileOf, onImports, resolved, SRC, within } from '../source.js';
+import type { Rule } from 'eslint';
+
+import { fileOf, onImports, resolved, SRC, within } from '../source.ts';
 
 const CONTEXTS = ['server/books', 'server/citations'].map((c) => join(SRC, c));
 const ENTRY_POINTS = new Set(['index.ts', 'testing.ts']);
 
-/** @type {import('eslint').Rule.RuleModule} */
-export default {
+const rule: Rule.RuleModule = {
   meta: {
     type: 'problem',
     docs: {
@@ -41,3 +42,5 @@ export default {
     });
   }
 };
+
+export default rule;

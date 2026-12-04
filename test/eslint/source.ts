@@ -4,13 +4,20 @@
 import { existsSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
-/** @typedef {import('estree').Literal} Literal */
-/**
- * @typedef {import('estree').ImportDeclaration
- *   | import('estree').ExportNamedDeclaration
- *   | import('estree').ExportAllDeclaration
- *   | import('estree').ImportExpression} ImportNode
- */
+import type { Rule } from 'eslint';
+import type {
+  ExportAllDeclaration,
+  ExportNamedDeclaration,
+  ImportDeclaration,
+  ImportExpression,
+  Literal
+} from 'estree';
+
+type ImportNode =
+  | ImportDeclaration
+  | ExportNamedDeclaration
+  | ExportAllDeclaration
+  | ImportExpression;
 
 export const SRC = realpathSync(join(import.meta.dirname, '..', '..', 'src'));
 export const CLIENT = join(SRC, 'client');
@@ -20,9 +27,8 @@ export const SERVER = join(SRC, 'server');
 /**
  * The real path of the file that ESLint checks. A link in the path can give
  * another name for the same folder, and then SRC does not match.
- * @param {import('eslint').Rule.RuleContext} context
  */
-export function fileOf(context) {
+export function fileOf(context: Rule.RuleContext) {
   try {
     return realpathSync(context.filename);
   } catch {
@@ -33,19 +39,15 @@ export function fileOf(context) {
 
 /**
  * True when `path` is `dir` or is under it.
- * @param {string} path
- * @param {string} dir
  */
-export function within(path, dir) {
+export function within(path: string, dir: string) {
   return path === dir || path.startsWith(`${dir}/`);
 }
 
 /**
  * The path that `spec` names, before the file is found.
- * @param {string} from
- * @param {string} spec
  */
-export function target(from, spec) {
+export function target(from: string, spec: string) {
   return spec.startsWith('@/')
     ? join(SRC, spec.slice(2))
     : normalize(join(dirname(from), spec));
@@ -53,11 +55,8 @@ export function target(from, spec) {
 
 /**
  * The file that `spec` imports, or null for a package or a missing file.
- * @param {string} from
- * @param {string} spec
- * @returns {string | null}
  */
-export function resolved(from, spec) {
+export function resolved(from: string, spec: string): string | null {
   if (!spec.startsWith('@/') && !spec.startsWith('.')) return null;
   // An import can name a TypeScript file with the ".js" extension.
   const base = target(from, spec).replace(/\.js$/, '');
@@ -70,12 +69,11 @@ export function resolved(from, spec) {
 /**
  * The visitors that give each import of a file to `check`. An import is an
  * import or an export with "from", or a call of import() with a string.
- * @param {(source: Literal, spec: string) => void} check
- * @returns {import('eslint').Rule.RuleListener}
  */
-export function onImports(check) {
-  /** @param {ImportNode} node */
-  function visit(node) {
+export function onImports(
+  check: (source: Literal, spec: string) => void
+): Rule.RuleListener {
+  function visit(node: ImportNode) {
     const source = node.source;
     if (source?.type !== 'Literal' || typeof source.value !== 'string') return;
     check(source, source.value);
@@ -90,11 +88,8 @@ export function onImports(check) {
 
 /**
  * A fix that puts `spec` in place of the path in `source`.
- * @param {Literal} source
- * @param {string} spec
- * @returns {import('eslint').Rule.ReportFixer}
  */
-export function replaceSpec(source, spec) {
+export function replaceSpec(source: Literal, spec: string): Rule.ReportFixer {
   const quote = source.raw?.[0] ?? "'";
   return (fixer) => fixer.replaceText(source, `${quote}${spec}${quote}`);
 }

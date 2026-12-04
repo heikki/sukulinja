@@ -3,6 +3,8 @@
 
 import { dirname, relative } from 'node:path';
 
+import type { Rule } from 'eslint';
+
 import {
   fileOf,
   onImports,
@@ -10,10 +12,9 @@ import {
   SRC,
   target,
   within
-} from '../source.js';
+} from '../source.ts';
 
-/** @type {import('eslint').Rule.RuleModule} */
-export default {
+const rule: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: {
@@ -46,3 +47,5 @@ export default {
     });
   }
 };
+
+export default rule;

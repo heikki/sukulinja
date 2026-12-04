@@ -5,8 +5,9 @@
 // the side-effect imports after the "@/" imports and before the relative
 // imports.
 
-/** @type {import('eslint').Rule.RuleModule} */
-export default {
+import type { Rule } from 'eslint';
+
+const rule: Rule.RuleModule = {
   meta: {
     type: 'suggestion',
     docs: {
@@ -33,3 +34,5 @@ export default {
     };
   }
 };
+
+export default rule;

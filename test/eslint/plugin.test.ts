@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { RuleTester } from 'eslint';
 import love from 'eslint-config-love';
 
-import plugin from './plugin.js';
-import { SRC } from './source.js';
+import plugin from './plugin.ts';
+import { SRC } from './source.ts';
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -17,32 +17,25 @@ const tester = new RuleTester({
 
 /**
  * A test case for a file at `path` under src.
- * @param {string} path
- * @param {string} code
  */
-function at(path, code) {
+function at(path: string, code: string) {
   return { filename: join(SRC, path), code };
 }
 
 /**
- * A test case that expects one error with `messageId`.
- * @param {string} path
- * @param {string} code
- * @param {string} messageId
- * @param {string} [output] The code after the fix.
+ * A test case that expects one error with `messageId`. The `output` is the code
+ * after the fix.
  */
-function wrong(path, code, messageId, output) {
+function wrong(path: string, code: string, messageId: string, output?: string) {
   return { ...at(path, code), errors: [{ messageId }], output: output ?? null };
 }
 
-/**
- * @typedef {object} Cases
- * @property {import('eslint').RuleTester.ValidTestCase[]} valid
- * @property {import('eslint').RuleTester.InvalidTestCase[]} invalid
- */
+interface Cases {
+  valid: RuleTester.ValidTestCase[];
+  invalid: RuleTester.InvalidTestCase[];
+}
 
-/** @type {Record<string, Cases | undefined>} */
-const RULES = {
+const RULES: Record<string, Cases | undefined> = {
   'client-parts': {
     valid: [
       at('client/index.ts', "import '@/client/dataset-screen/chart';"),

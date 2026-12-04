@@ -1,6 +1,6 @@
 import love from 'eslint-config-love';
 
-import sukulinja from './test/eslint/plugin.js';
+import sukulinja from './test/eslint/plugin.ts';
 
 export default [
   {
