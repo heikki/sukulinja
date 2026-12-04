@@ -1,11 +1,13 @@
 import love from 'eslint-config-love';
 
+import sukulinja from './test/eslint/plugin.js';
+
 export default [
   {
     ignores: [
       '**/dist/**',
       '**/node_modules/**',
-      '**/build/**',
+      'build/**',
       '**/.hutch/**',
       'scratch-*'
     ]
@@ -13,6 +15,9 @@ export default [
   {
     ...love,
     files: ['**/*.js', '**/*.ts', '**/*.tsx'],
+    // These rules never checked the chart build code, and it breaks some of
+    // them. The project rules below check it.
+    ignores: ['src/**/build/**'],
     rules: {
       ...love.rules,
       '@typescript-eslint/explicit-function-return-type': 'off',
@@ -29,6 +34,19 @@ export default [
         { max: 500, skipBlankLines: true, skipComments: true }
       ],
       'require-unicode-regexp': 'off'
+    }
+  },
+  {
+    files: ['src/**/*.ts'],
+    languageOptions: { parser: love.languageOptions.parser },
+    plugins: { sukulinja },
+    rules: {
+      'sukulinja/client-parts': 'error',
+      'sukulinja/client-server-apart': 'error',
+      'sukulinja/context-entry-point': 'error',
+      'sukulinja/no-parent-import': 'error',
+      'sukulinja/relative-import-down': 'error',
+      'sukulinja/side-effect-import-order': 'error'
     }
   }
 ];

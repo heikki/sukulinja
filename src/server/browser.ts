@@ -1,3 +1,4 @@
+// eslint-disable-next-line sukulinja/client-server-apart -- The server serves the page of the client.
 import indexHtml from '@/client/index.html';
 
 import { lastViewRoute } from './app/last-view';
