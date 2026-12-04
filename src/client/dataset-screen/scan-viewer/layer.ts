@@ -71,10 +71,14 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
   @state() private popup: Popup | null = null;
 
   // The width of the Image, for the page of a Box in a spread (ADR-0039).
+  // The pick of a person closes when the pending Entry ends. The pane keeps the
+  // presses on its buttons, so a press on Cancel does not close the pick.
   protected override willUpdate(changed: PropertyValues<this>) {
     if (changed.has('frame')) {
       this.state.viewer.setImageWidth(this.frame?.size.width ?? null);
     }
+    const picking = this.popup?.show === 'pick';
+    if (picking && this.viewer.change.pending.get() === null) this.popup = null;
   }
   // The question about the removal or the confirm of the Box shows there. Null
   // puts it in the centre.

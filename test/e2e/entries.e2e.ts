@@ -9,6 +9,8 @@
 import { Database } from 'bun:sqlite';
 import { afterAll, test } from 'bun:test';
 
+import type { Page } from 'playwright';
+
 import { closeBrowser, shot, withApp } from './app';
 import {
   addRelative,
@@ -20,6 +22,14 @@ import {
 } from './steps';
 
 afterAll(closeBrowser);
+
+// A new marriage on line 3 of the page, with the pick of its other person open.
+async function chooseInMarriage(page: Page) {
+  await rightClickLine(page, 2, 3);
+  await page.getByRole('menuitem', { name: 'New entry' }).click();
+  await page.getByLabel('Kind of entry').selectOption({ label: 'Marriage' });
+  await page.getByRole('button', { name: 'Choose…' }).click();
+}
 
 test('a baptism is corrected and a marriage made and deleted', async () => {
   await withApp(async ({ page }) => {
@@ -87,11 +97,14 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     // The marriage of the couple on the next page. Matti, a man, starts as its
     // groom. The test chooses his wife as the bride.
     await page.getByRole('button', { name: 'Next image' }).click();
-    await rightClickLine(page, 2, 3);
-    await page.getByRole('menuitem', { name: 'New entry' }).click();
-    await page.getByLabel('Kind of entry').selectOption({ label: 'Marriage' });
-    await page.getByRole('button', { name: 'Choose…' }).click();
-    await page.getByRole('menuitem', { name: /Liisa Keksitty$/ }).click();
+    // A Cancel of the pane also closes the open pick of a person.
+    await chooseInMarriage(page);
+    const bride = page.getByRole('menuitem', { name: /Liisa Keksitty$/ });
+    await bride.waitFor();
+    await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await bride.waitFor({ state: 'detached' });
+    await chooseInMarriage(page);
+    await bride.click();
     await page.getByLabel('Married').fill('1.6.1820');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     const people = page.locator('sl-scan-people');
