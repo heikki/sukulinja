@@ -7,5 +7,10 @@ singleQuote = true
 trailingComma = "none"
 sortImports = true
 
+[run]
+# The scripts run "node" commands in Bun. ESLint then loads the TypeScript
+# plugin in test/eslint without a build step.
+bun = true
+
 [test]
 preload = ["./test/no-network.ts"]
