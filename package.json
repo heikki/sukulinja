@@ -18,7 +18,7 @@
     "typecheck": "bun check",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "lint": "eslint . --concurrency=auto",
+    "lint": "bun --bun eslint . --concurrency=auto",
     "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test"
   },
   "devDependencies": {

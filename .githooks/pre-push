@@ -11,7 +11,7 @@ fi
 SDK='electrobun.config.ts|src/server/index.ts|src/server/app/focus-webview.ts'
 echo 'pre-push: no .hutch/devkit, so the files using it are left to CI' >&2
 bun run format:check
-bunx eslint . --concurrency=auto --ignore-pattern electrobun.config.ts \
+bunx --bun eslint . --concurrency=auto --ignore-pattern electrobun.config.ts \
   --ignore-pattern src/server/index.ts \
   --ignore-pattern src/server/app/focus-webview.ts
 others=$(bun check 2>&1 | grep -E '^<error file=|error TS' |
