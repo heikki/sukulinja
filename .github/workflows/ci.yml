@@ -4,6 +4,8 @@ on:
   push:
     branches: [master]
   pull_request:
+  # The Actions tab can start a run by hand.
+  workflow_dispatch:
 
 permissions:
   contents: read
