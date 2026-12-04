@@ -331,6 +331,43 @@ test('moving the Box keeps the lines listed while they are asked again', async (
   expect(form.offers.get()).toBe(listed);
 });
 
+// The Entry gets the typed page 143, and the viewer shows Image 14.
+async function onOtherImage() {
+  const at = await viewing();
+  at.viewer.change.editEntry();
+  at.viewer.change.form.setField('page', '143');
+  await at.viewer.change.save();
+  at.viewer.show(14);
+  await until(() => at.viewer.image.get() === 14);
+  return at;
+}
+
+test('an Entry moved to another Image takes the page of that Image, over a typed page', async () => {
+  const { viewer, entryId } = await onOtherImage();
+  await viewer.pages.setHere([80]);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject({
+    kind: 'edit',
+    image: 14,
+    editing: { entryId, image: 12 },
+    cite: { fields: { page: '80' } }
+  });
+  // After the save, the viewer stays on the Citation, at its new Image.
+  await viewer.change.save();
+  expect(viewer.source.get()?.link).toMatchObject({ image: 14, box: BOX });
+  expect(viewer.image.get()).toBe(14);
+});
+
+test('an Entry moved to an Image with no sure page gets an empty page', async () => {
+  const { viewer } = await onOtherImage();
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()?.cite.fields.page).toBe('');
+  // A Box moved on the same Image keeps the typed page.
+  viewer.change.form.setField('page', '81');
+  viewer.change.setBox({ ...BOX, top: 260 });
+  expect(viewer.change.pending.get()?.cite.fields.page).toBe('81');
+});
+
 test("the Entry pane lists what the Entry's dates would do, and Save does those ticked", async () => {
   const { viewer, child, entryId } = await viewing();
   viewer.change.editEntry();

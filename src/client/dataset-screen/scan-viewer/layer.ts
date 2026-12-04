@@ -259,7 +259,8 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
           this.remind();
         },
         ...this.visionItem()
-      }
+      },
+      this.state.selected.details.get()?.name ?? null
     );
     return html`<sl-context-menu
       .items=${items}

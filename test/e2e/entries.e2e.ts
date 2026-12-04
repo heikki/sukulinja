@@ -5,6 +5,7 @@
 //   unticked.
 // - A marriage that names the couple.
 // - A delete.
+// - A move of a saved Entry to the next Image.
 
 import { Database } from 'bun:sqlite';
 import { afterAll, test } from 'bun:test';
@@ -194,5 +195,46 @@ test("a marriage's couple unlinked in the tree is said so, and offered no Marria
       )
       .waitFor();
     await shot(page, 'entry-lock-not-couple');
+  });
+});
+
+test('a saved entry moves to the next image, and its page follows the image', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await boxOf(page, 'Matti').click();
+    await openJuvaVolume(page, 'Syntyneiden ja kastettujen luettelot');
+    await rightClickLine(page, 1, 1);
+    await page.getByRole('menuitem', { name: 'New entry' }).click();
+    await page.getByLabel('Born').fill('3.3.1795');
+    await page.getByLabel('Page').fill('143');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.locator('[data-own]').waitFor();
+
+    // On the next image, the menu moves the entry. It names Matti and the page.
+    await page.getByRole('button', { name: 'Next image' }).click();
+    await rightClickLine(page, 2, 2);
+    const move = page.getByRole('menuitem', { name: /^Move entry/ });
+    await move.getByText('Matti Esimerkki').waitFor();
+    await move.getByText(/p\.\u00a0143$/).waitFor();
+    await shot(page, 'move-entry-menu');
+    await move.click();
+
+    // The next image has no known page, so the typed page goes.
+    await page.getByRole('heading', { name: 'Move entry' }).waitFor();
+    if ((await page.getByLabel('Page').inputValue()) !== '') {
+      throw new Error('the old page stayed on the moved entry');
+    }
+    await shot(page, 'move-entry-pane');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('heading', { name: 'Move entry' }).waitFor({
+      state: 'detached'
+    });
+    // The viewer stays on the entry, on its new image.
+    await page.locator('[data-own]').waitFor();
+    if (
+      (await page.getByLabel('Image', { exact: true }).inputValue()) !== '2'
+    ) {
+      throw new Error('the viewer went back to the old image');
+    }
   });
 });

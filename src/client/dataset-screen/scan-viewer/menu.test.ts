@@ -50,10 +50,12 @@ function citation(id: number, entryId: number | null): CitationRow {
   };
 }
 
-// The viewer, open on the Box of the citation.
+// The viewer, open on the Box of the citation. The Volume lists the citation.
 async function viewing(c: CitationRow, link = AT_ENTRY) {
   const api = memoryDatasetApi({
-    volumes: { '201': { images: 40, citations: [] } }
+    volumes: {
+      '201': { images: 40, citations: [{ personId: 1, citation: c, link }] }
+    }
   });
   const { viewer } = openAppState(api);
   viewer.open({ citation: c, link });
@@ -172,6 +174,29 @@ test('Place entry names one made in the app by its Image', async () => {
   const where = { onBox: false, canBox: true };
   expect(linkItems(viewer, where, NONE)[0]?.detail).toEqual([
     'I Aa:201, Image 18'
+  ]);
+});
+
+test('a saved Entry on another Image is moved, by the Selected person and its page', async () => {
+  const paged = {
+    ...citation(1, 1),
+    fields: { date: null, lifeDate: null, place: null, page: 143 }
+  };
+  const viewer = await viewing(paged);
+  viewer.show(19);
+  await Bun.sleep(0);
+  const where = { onBox: false, canBox: true };
+  expect(linkItems(viewer, where, NONE, 'Eva Lisa')[0]).toMatchObject({
+    label: 'Move entry',
+    detail: ['Eva Lisa', 'I Aa:201\u00a0· p.\u00a0143']
+  });
+  // With no page, the Entry gives its Image.
+  const unpaged = await viewing(citation(2, 1));
+  unpaged.show(19);
+  await Bun.sleep(0);
+  expect(linkItems(unpaged, where, NONE, 'Eva Lisa')[0]?.detail).toEqual([
+    'Eva Lisa',
+    'I Aa:201\u00a0· Image 18'
   ]);
 });
 

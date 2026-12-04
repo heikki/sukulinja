@@ -156,7 +156,11 @@ export function pendingChange(deps: PendingDeps): Pending {
     if (at === null) return;
     if (kind.kind === 'place' && source.get() === null) return;
     deps.placing();
-    const now = withPage(kind, box, fresh);
+    const now = withPage(
+      movedAway(kind, at.image) ? noPage(kind) : kind,
+      box,
+      fresh
+    );
     if (fresh) started = { page: now.cite.fields.page, text: now.cite.text };
     change.set({ ...at, box, ...now });
     if (moving) entry.refresh();
@@ -178,6 +182,24 @@ export function pendingChange(deps: PendingDeps): Pending {
     if (started.page === filled) started = { ...started, page };
     filled = page;
     return { ...kind, cite: { ...kind.cite, fields: { ...fields, page } } };
+  }
+
+  // The Box of an edited Entry that moved to another Image takes the page of
+  // that Image, also over a typed page. With no sure page there, the page
+  // becomes empty. The old page is almost surely wrong for the new Image.
+  function noPage(kind: Kind): Kind {
+    const fields = { ...kind.cite.fields, page: '' };
+    return { ...kind, cite: { ...kind.cite, fields } };
+  }
+
+  // True when the Box of an edited Entry goes to another Image than the Image of
+  // the page in the pane. That Image is the Image of the pending Box, else the
+  // saved Image of the Entry. The Volume is the same, because Place entry finds
+  // the Entry in the citations of the shown Volume.
+  function movedAway(kind: Kind, image: number) {
+    if (kind.kind !== 'edit') return false;
+    const was = change.get()?.image ?? kind.editing.image;
+    return was !== undefined && was !== image;
   }
 
   function moveBox(box: Box) {
@@ -252,11 +274,14 @@ export function pendingChange(deps: PendingDeps): Pending {
   // The Citation from the new read of the citations of the Volume. A Conversion
   // at the entry makes a reference a Citation of its Image (ADR-0016).
   function reread(citation: CitationRow) {
+    return rowOf(citation.id)?.citation ?? citation;
+  }
+
+  function rowOf(citationId: number) {
     const rows = citations.get();
-    const now = Array.isArray(rows)
-      ? rows.find((r) => r.citation.id === citation.id)
+    return Array.isArray(rows)
+      ? rows.find((r) => r.citation.id === citationId)
       : undefined;
-    return now?.citation ?? citation;
   }
 
   // A confirm is a Conversion at the Box of the Match. It moves its row, and a
@@ -283,7 +308,8 @@ export function pendingChange(deps: PendingDeps): Pending {
   }
 
   // After a change of the Entry of the source, the viewer stays on its Citation
-  // at the saved Box. When the edit removed the own person of the source, the
+  // at the saved Box. The new read of the citations gives the saved Link, also
+  // on another Image. When the edit removed the own person of the source, the
   // viewer stays on the Image.
   async function saveEdit(was: PendingChange & { kind: 'edit' }) {
     const shown = source.get();
@@ -292,7 +318,12 @@ export function pendingChange(deps: PendingDeps): Pending {
     const { link } = shown;
     const { volumeId, volume, image, box } = was;
     if (kept.includes(shown.citation.id) && link?.precision === 'entry') {
-      deps.openLink({ citation: shown.citation, link: { ...link, box } });
+      const saved = rowOf(shown.citation.id);
+      deps.openLink(
+        saved?.link.precision === 'entry'
+          ? { citation: saved.citation, link: saved.link }
+          : { citation: shown.citation, link: { ...link, image, box } }
+      );
       return;
     }
     deps.openImage({ volumeId, volume, image });

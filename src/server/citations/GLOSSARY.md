@@ -104,7 +104,7 @@ What an **Entry** says, in writing. Today it is the text of a Citation, as the v
 _Avoid_: text (alone), abstract.
 
 **Entry pane**:
-The pane next to the scan in the Scan viewer. The person makes, places, confirms and edits an **Entry** there. Its heading is _New entry_, _Place entry_, _Confirm match_ or _Edit entry_. It holds these things:
+The pane next to the scan in the Scan viewer. The person makes, places, confirms, edits and moves an **Entry** there. Its heading is _New entry_, _Place entry_, _Confirm match_, _Edit entry_ or _Move entry_. _Move entry_ shows when the Box of a saved Entry goes to another Image. Then the page of the Entry becomes the page of that Image, or empty. It holds these things:
 
 - the **Event** of the Entry;
 - each person that the Entry names, and the **Role** of each;

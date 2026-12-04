@@ -45,3 +45,11 @@ A Conversion puts every citation of the record into its Entry, also a citation o
 ## A change between the Entry pane check and the save
 
 The server checks the Entry pane before a Place entry, and `editNow` checks again. A change from another window between the two can let a Conversion happen before the second check refuses the save. No unchecked data is saved. A real fix needs a lock on the dataset for the whole write. From the Entry review, 2026-12-03.
+
+## Check the page logic of an Entry
+
+The Page field of an Entry should give the page where its Box is. Now the pane fills it from the page numbering of the Image, a typed page wins, and a Box moved to another Image takes the page of that Image or an empty page (2026-12-04). Check that these rules give the right page in real use, also when the numbering is not sure. Heikki, 2026-12-04.
+
+## Change the page during the edit of an Entry
+
+Let ←/→, Home, End and the Image number show another Image of the same Volume while a Box is pending, with no "discard or keep" question. The Box stays on its Image until Move entry puts it on the new one. Needs a "Box on Image N" note with a way back, Save only on the Image of the Box, and Esc that first goes back to the Box. The arrow keys are blocked during an edit only because each step now asks that question. Weighed with Heikki, 2026-12-04, not decided.

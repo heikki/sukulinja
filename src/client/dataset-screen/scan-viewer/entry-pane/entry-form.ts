@@ -422,16 +422,24 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   }
 
   // A reference with its Box already on this Image gets an edit. A Box from
-  // Vision Match gets a confirm.
+  // Vision Match gets a confirm. An edited Entry with its Box on another Image
+  // than its saved Image moves.
   private heading(kind: 'place' | 'new' | 'edit') {
     if (kind === 'new') return 'New entry';
-    if (kind === 'edit') return 'Edit entry';
+    if (kind === 'edit') return this.moving() ? 'Move entry' : 'Edit entry';
     const link = this.viewer.source.get()?.link;
     const volume = this.viewer.volume.get();
     if (link?.precision !== 'entry' || volume === null) return 'Place entry';
     const on = { volumeId: volume.id, image: this.viewer.image.get() };
     if (boxOn(link, on) === null) return 'Place entry';
     return link.certainty === 'match' ? 'Confirm match' : 'Edit entry';
+  }
+
+  private moving() {
+    const change = this.viewer.change.pending.get();
+    if (change?.kind !== 'edit') return false;
+    const saved = change.editing.image;
+    return saved !== undefined && saved !== change.image;
   }
 
   private renderMissing() {
