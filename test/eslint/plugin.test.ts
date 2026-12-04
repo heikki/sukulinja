@@ -10,7 +10,6 @@ import { SRC } from './source.ts';
 RuleTester.afterAll = afterAll;
 RuleTester.describe = describe;
 RuleTester.it = it;
-RuleTester.itOnly = it.only;
 
 const tester = new RuleTester();
 
