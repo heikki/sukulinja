@@ -44,9 +44,14 @@ export default [
       'sukulinja/client-parts': 'error',
       'sukulinja/client-server-apart': 'error',
       'sukulinja/context-entry-point': 'error',
-      'sukulinja/no-parent-import': 'error',
       'sukulinja/relative-import-down': 'error',
       'sukulinja/side-effect-import-order': 'error'
     }
+  },
+  {
+    files: ['**/*.js', '**/*.ts'],
+    languageOptions: { parser: love.languageOptions.parser },
+    plugins: { sukulinja },
+    rules: { 'sukulinja/no-parent-import': 'error' }
   }
 ];

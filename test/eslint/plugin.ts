@@ -3,12 +3,12 @@
 // each problem. test/folder-cycles.test.ts checks the cycles, because that
 // check needs all the files.
 
-import clientParts from './rules/client-parts.ts';
-import clientServerApart from './rules/client-server-apart.ts';
-import contextEntryPoint from './rules/context-entry-point.ts';
-import noParentImport from './rules/no-parent-import.ts';
-import relativeImportDown from './rules/relative-import-down.ts';
-import sideEffectImportOrder from './rules/side-effect-import-order.ts';
+import clientParts from './client-parts.ts';
+import clientServerApart from './client-server-apart.ts';
+import contextEntryPoint from './context-entry-point.ts';
+import noParentImport from './no-parent-import.ts';
+import relativeImportDown from './relative-import-down.ts';
+import sideEffectImportOrder from './side-effect-import-order.ts';
 
 export default {
   meta: { name: 'sukulinja' },

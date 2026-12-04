@@ -1,5 +1,6 @@
 // A relative path goes only down the tree. A file in another folder, also a
-// parent folder, takes the "@/" path.
+// parent folder, takes the "@/" path. A file under test takes the "@test/"
+// path. This rule applies to all files of the project.
 
 import { relative } from 'node:path';
 
@@ -10,15 +11,24 @@ import {
   replaceSpec,
   SRC,
   target,
+  TEST,
   within
-} from '../source.ts';
+} from './source.ts';
+
+// The path of `to` with an alias, or null when no alias reaches it.
+function aliasOf(to: string) {
+  if (within(to, SRC)) return `@/${relative(SRC, to)}`;
+  if (within(to, TEST)) return `@test/${relative(TEST, to)}`;
+  return null;
+}
 
 export default createRule({
   name: 'no-parent-import',
   meta: {
     type: 'suggestion',
     docs: {
-      description: 'A file imports up the tree only by an "@/" path.'
+      description:
+        'A file imports up the tree only by an "@/" or an "@test/" path.'
     },
     fixable: 'code',
     messages: {
@@ -30,15 +40,13 @@ export default createRule({
   defaultOptions: [],
   create(context) {
     const from = fileOf(context);
-    if (!within(from, SRC)) return {};
     return onImports((source, spec) => {
       if (spec !== '..' && !spec.startsWith('../')) return;
-      const to = target(from, spec);
-      if (!within(to, SRC)) {
+      const up = aliasOf(target(from, spec));
+      if (up === null) {
         context.report({ node: source, messageId: 'outside' });
         return;
       }
-      const up = `@/${relative(SRC, to)}`;
       context.report({
         node: source,
         messageId: 'parent',

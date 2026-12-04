@@ -87,7 +87,13 @@ run('no-parent-import', plugin.rules['no-parent-import'], {
       'parent',
       "export * from '@/client/dataset-screen/find-person';"
     ),
-    wrong('server/x.ts', "import p from '../../package.json';", 'outside')
+    wrong('server/x.ts', "import p from '../../package.json';", 'outside'),
+    wrong(
+      '../test/e2e/x.ts',
+      "import { a } from '../served-dataset';",
+      'parent',
+      "import { a } from '@test/served-dataset';"
+    )
   ]
 });
 

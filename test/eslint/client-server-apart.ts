@@ -9,7 +9,7 @@ import {
   SERVER,
   target,
   within
-} from '../source.ts';
+} from './source.ts';
 
 /**
  * Find the other side of a file. A file in neither side has no other side.
