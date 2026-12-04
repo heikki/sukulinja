@@ -2,7 +2,7 @@
 // parent folder, takes the "@/" path. A file under test takes the "@test/"
 // path. This rule applies to all files of the project.
 
-import { relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 
 import {
   createRule,
@@ -11,9 +11,10 @@ import {
   replaceSpec,
   SRC,
   target,
-  TEST,
   within
 } from './helpers.ts';
+
+const TEST = join(dirname(SRC), 'test');
 
 // The path of `to` with an alias, or null when no alias reaches it.
 function aliasOf(to: string) {

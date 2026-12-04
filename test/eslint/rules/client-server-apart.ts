@@ -1,15 +1,19 @@
 // The client and the server share code only through src/shared. A test is
 // free of this rule: a client test can start the real server.
 
+import { join } from 'node:path';
+
 import {
   CLIENT,
   createRule,
   fileOf,
   onImports,
-  SERVER,
+  SRC,
   target,
   within
 } from './helpers.ts';
+
+const SERVER = join(SRC, 'server');
 
 /**
  * Find the other side of a file. A file in neither side has no other side.

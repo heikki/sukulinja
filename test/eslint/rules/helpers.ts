@@ -20,15 +20,13 @@ type ImportNode =
 /** The function that makes each rule. It links each rule to its source. */
 export const createRule = ESLintUtils.RuleCreator(
   (name) =>
-    `https://github.com/heikki/sukulinja/blob/master/test/eslint/rule-${name}.ts`
+    `https://github.com/heikki/sukulinja/blob/master/test/eslint/rules/${name}.ts`
 );
 
-export const ROOT = realpathSync(join(import.meta.dirname, '..', '..'));
-export const SRC = join(ROOT, 'src');
-export const TEST = join(ROOT, 'test');
+export const SRC = realpathSync(
+  join(import.meta.dirname, '..', '..', '..', 'src')
+);
 export const CLIENT = join(SRC, 'client');
-export const COMMON = join(CLIENT, 'common');
-export const SERVER = join(SRC, 'server');
 
 /**
  * The real path of the file that ESLint checks. A link in the path can give

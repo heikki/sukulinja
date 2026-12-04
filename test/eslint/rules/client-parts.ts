@@ -13,7 +13,6 @@ import { dirname, join, relative } from 'node:path';
 
 import {
   CLIENT,
-  COMMON,
   createRule,
   fileOf,
   onImports,
@@ -21,6 +20,8 @@ import {
   SRC,
   within
 } from './helpers.ts';
+
+const COMMON = join(CLIENT, 'common');
 
 function isPart(dir: string) {
   const index = join(dir, 'index.ts');
