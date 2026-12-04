@@ -37,7 +37,18 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await list.getByRole('button', { name: 'Find his baptism' }).click();
     const edit = page.getByRole('dialog', { name: 'Change the reminder' });
     await shot(page, 'reminders-edit-modal');
-    await edit.getByLabel('Reminder text').fill('Find his birth');
+    await edit.getByLabel('Reminder text').fill('Find\nhis\nbirth\nin\nJuva');
+    await edit.getByRole('button', { name: 'Save', exact: true }).click();
+    await edit.waitFor({ state: 'detached' });
+
+    // The field opens with the height of all its lines.
+    await list.getByRole('button', { name: /Find\s+his\s+birth/ }).click();
+    const editField = edit.getByLabel('Reminder text');
+    const fits = await editField.evaluate(
+      (el) => el.scrollHeight <= el.clientHeight
+    );
+    expect(fits).toBe(true);
+    await editField.fill('Find his birth');
     await edit.getByRole('button', { name: 'Save', exact: true }).click();
     await edit.waitFor({ state: 'detached' });
     await list.getByText('Find his birth').waitFor();

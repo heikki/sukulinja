@@ -63,8 +63,13 @@ class ReminderFormElement extends LitElement {
     markModal(this);
   }
 
+  // The dialog opens in a microtask (formDialog). The field has no height
+  // before that, so the first fit comes after the open.
   override firstUpdated() {
-    this.renderRoot.querySelector('textarea')?.focus();
+    queueMicrotask(() => {
+      fitHeight(this.renderRoot);
+      this.renderRoot.querySelector('textarea')?.focus();
+    });
   }
 
   override updated() {
