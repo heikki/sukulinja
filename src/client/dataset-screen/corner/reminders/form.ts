@@ -25,9 +25,12 @@ class ReminderFormElement extends LitElement {
     formDialogStyles,
     reminderLineStyles,
     css`
-      /* The field has the full width of the modal, also while it is empty. */
+      /* The modal is wider than other forms, because a reminder can be
+         long. The field has the full width of the modal, also while it is
+         empty. */
       dialog.dialog {
-        width: min(26rem, calc(100vw - 2rem));
+        width: min(36rem, calc(100vw - 2rem));
+        max-width: none;
       }
 
       /* The field grows with its text (fitHeight), up to half of the
