@@ -54,6 +54,8 @@ The Page field of an Entry should give the page where its Box is. Now the pane f
 
 Let ←/→, Home, End and the Image number show another Image of the same Volume while a Box is pending, with no "discard or keep" question. The Box stays on its Image until Move entry puts it on the new one. Needs a "Box on Image N" note with a way back, Save only on the Image of the Box, and Esc that first goes back to the Box. The arrow keys are blocked during an edit only because each step now asks that question. Weighed with Heikki, 2026-12-04, not decided.
 
+Heikki finds the present way not intuitive (2026-12-05). To move an Entry, a person must first leave the edit, go to the other Image, and only then choose Move entry.
+
 ## Remove a person who is linked to a Photo without a Tag
 
 An import can link a person to a Photo with no Box. The Photo viewer lists that person in People here, but offers no way to remove them. Only a Box has a Delete. The workaround is to tag the person, then delete the Tag, because a deleted Tag also removes the link (2026-12-04). A Remove item on the row in People here would do it directly. In ylonen, 7 such links had no Tag (2026-12-04). Heikki, 2026-12-04.
