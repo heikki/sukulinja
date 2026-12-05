@@ -63,3 +63,7 @@ An import can link a person to a Photo with no Box. The Photo viewer lists that 
 ## An Add source link in the Sources list
 
 An "Add source" link in the Sources list of a person. It might open the Volume picker. There the person picks a church book of the parish, browses it, and maybe finds the reference. The idea is rough, and nothing is decided. Do not build it yet. Heikki, 2026-12-05.
+
+## A line of descent in one column
+
+In the chart, a line of descent with one shown child in each couple steps one card to the right in each generation. The child stands under the line between the parents. So a long line takes much width. The idea: when nothing else needs the width, the chart stacks such a line in one column. Then the whole line fits in the width of one couple, two cards. Not decided. Do not build it yet. Heikki, 2026-12-05, with a screenshot of five generations.
