@@ -59,3 +59,7 @@ Heikki is not sure that the present way is intuitive (2026-12-05). To move an En
 ## Remove a person who is linked to a Photo without a Tag
 
 An import can link a person to a Photo with no Box. The Photo viewer lists that person in People here, but offers no way to remove them. Only a Box has a Delete. The workaround is to tag the person, then delete the Tag, because a deleted Tag also removes the link (2026-12-04). A Remove item on the row in People here would do it directly. In ylonen, 7 such links had no Tag (2026-12-04). Heikki, 2026-12-04.
+
+## An Add source link in the Sources list
+
+An "Add source" link in the Sources list of a person. It might open the Volume picker. There the person picks a church book of the parish, browses it, and maybe finds the reference. The idea is rough, and nothing is decided. Do not build it yet. Heikki, 2026-12-05.
