@@ -223,33 +223,20 @@ export const personSourcesStyles = css`
     color: var(--tone);
   }
 
-  /* The search for the archive of the parish in Astia, its change, and the
-     delete of the Citation. They are quiet text buttons, one on each
-     line. */
-  button.delete {
-    display: block;
-    margin-top: 0.4rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--danger);
-    font: inherit;
-    cursor: pointer;
+  /* The menu takes the location of the pointer in the window. */
+  sl-context-menu {
+    position: fixed;
   }
 
-  button.delete:hover {
-    text-decoration: underline;
+  /* The source of an open menu. */
+  .source.menued {
+    background: color-mix(in srgb, var(--accent) 14%, var(--card));
   }
 
-  .actions {
-    display: contents;
-  }
-
-  .actions .finding {
-    flex-basis: 100%;
-  }
-
+  /* The search for the archive of the parish in Astia, and its change. It is a
+     quiet text button on its own line. */
   button.archive {
+    display: block;
     margin-top: 0.4rem;
     padding: 0;
     border: 0;

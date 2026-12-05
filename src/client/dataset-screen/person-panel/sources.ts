@@ -14,8 +14,10 @@ import type {
   Source,
   SourceGroup
 } from '@/client/common/state';
+import { editsInViewer } from '@/client/common/state/viewer/source-edit';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formStyles } from '@/client/common/ui/form-styles';
+import type { Point } from '@/client/common/ui/pan-zoom';
 import type {
   ChurchBookArchive,
   CitationRow,
@@ -25,8 +27,10 @@ import type {
 
 import '@/client/common/components/archive-search';
 import '@/client/common/components/ask';
+import '@/client/common/components/context-menu';
 import './fold';
 import './source-text';
+import './source-text-form';
 
 import { findsArchive, headingOf, titleText } from './helpers';
 import { personSourcesStyles } from './sources-styles';
@@ -119,19 +123,36 @@ function sourceClass(flags: Record<string, boolean>) {
   return ['source', ...on.map(([k]) => k)].join(' ');
 }
 
-// The record of the source and its actions. It shows a record as read, or else
-// its text, which an edit can change. The actions are next to Edit text.
-function renderBody(c: CitationRow, heading: string, actions: unknown) {
-  if (c.record !== null) return html`${renderRecord(c.record)} ${actions}`;
-  return html`<sl-source-text .citation=${c} .heading=${heading}>
-    <div slot="actions" class="actions">${actions}</div>
-  </sl-source-text>`;
+// The record of the source, and the search for its archive below it. It shows a
+// record as read, or else its text.
+function renderBody(c: CitationRow, heading: string, archive: unknown) {
+  if (c.record !== null) return html`${renderRecord(c.record)} ${archive}`;
+  return html`<sl-source-text .citation=${c} .heading=${heading}
+    >${archive}</sl-source-text
+  >`;
+}
+
+// With `deleting`, it asks before the delete.
+interface SourceMenu {
+  source: Source;
+  at: Point;
+  deleting: boolean;
+}
+
+// True for Shift+F10 and the menu key, which open the menu from the keyboard.
+function isMenuKey(e: KeyboardEvent) {
+  return e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey);
 }
 
 // The sources of the Selected person, in their groups. A church-book source
 // opens its scan in the Scan viewer, which marks the shown source. Another
 // source unfolds its record. Record links open outside the app, because the
 // desktop shell gives target=_blank to the browser.
+//
+// A right-click, Shift+F10 or the menu key shows _Edit_ and _Delete_, as Facts
+// does. _Edit_ of an Entry with a Box opens its Entry pane in the Scan viewer,
+// as _Edit_ on its Box does. _Edit_ of another source without a record edits
+// its text in a modal. A record has no edit. _Delete_ asks first.
 @customElement('sl-person-sources')
 class PersonSourcesElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -151,7 +172,9 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
   @state() private finding: number | null = null;
   private readonly linking = new Asking(this);
 
-  @state() private asking: number | null = null;
+  @state() private menu: SourceMenu | null = null;
+  // The source with its text in an edit.
+  @state() private retexting: CitationRow | null = null;
   private readonly deletion = new Asking(this);
 
   private shownId: number | null = null;
@@ -174,7 +197,18 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     if (id === this.shownId) return;
     this.shownId = id;
     this.unfolded = null;
-    this.ask(null);
+    this.closeMenu();
+    this.retexting = null;
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    window.addEventListener('scroll', this.onScroll, true);
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback();
+    window.removeEventListener('scroll', this.onScroll, true);
   }
 
   override updated() {
@@ -250,54 +284,103 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     });
   }
 
-  private ask(id: number | null) {
-    this.asking = id;
+  private openMenu(source: Source, at: Point) {
+    if (this.deletion.busy) return;
     this.deletion.forget();
+    this.menu = { source, at, deleting: false };
   }
+
+  private readonly closeMenu = () => {
+    if (this.deletion.busy) return;
+    this.deletion.forget();
+    this.menu = null;
+  };
+
+  // The menu stays at its open location, so a scroll of the list under it
+  // closes it. Its question stays.
+  private readonly onScroll = () => {
+    if (this.menu !== null && !this.menu.deleting) this.closeMenu();
+  };
 
   // Deletes the Citation (ADR-0021). The Scan viewer also gets the delete.
   private async deleteCitation(c: CitationRow) {
     const deleted = await this.deletion.run(async () => {
       await this.state.viewer.uncite(c.id);
     });
-    if (deleted) this.asking = null;
+    if (deleted) this.menu = null;
   }
 
-  private renderDelete(c: CitationRow) {
-    const ask: Ask = {
-      title: 'Delete citation?',
-      step: 'Delete',
-      tone: 'danger'
-    };
-    // A click on the source would fold it. So the clicks of the button and of
-    // the question do not go to it.
-    return html`<button
-        class="delete"
-        @click=${(e: Event) => {
-          e.stopPropagation();
-          this.ask(c.id);
+  // An Entry opens in the Scan viewer. Else its text goes into an edit.
+  private edit(source: Source) {
+    if (!this.state.viewer.editSource(source)) {
+      this.retexting = source.citation;
+    }
+  }
+
+  private menuItems(source: Source) {
+    const editable = editsInViewer(source) || source.citation.record === null;
+    const items = [
+      {
+        label: 'Delete',
+        run: () => {
+          if (this.menu !== null) this.menu = { ...this.menu, deleting: true };
+        }
+      }
+    ];
+    if (!editable) return items;
+    return [
+      {
+        label: 'Edit',
+        run: () => {
+          this.edit(source);
+        }
+      },
+      ...items
+    ];
+  }
+
+  private renderRetext() {
+    const { retexting } = this;
+    if (retexting === null) return nothing;
+    return html`<sl-source-text-form
+      .citation=${retexting}
+      @closed=${() => {
+        this.retexting = null;
+      }}
+    ></sl-source-text-form>`;
+  }
+
+  private renderMenu() {
+    const { menu } = this;
+    if (menu === null) return nothing;
+    const { citation } = menu.source;
+    if (menu.deleting) {
+      const ask: Ask = {
+        title: 'Delete citation?',
+        step: 'Delete',
+        tone: 'danger'
+      };
+      return html`<sl-ask
+        .ask=${ask}
+        .busy=${this.deletion.busy ? 'Deleting…' : null}
+        .refused=${this.deletion.refused}
+        @cancel=${this.closeMenu}
+        @confirm=${() => {
+          void this.deleteCitation(citation);
         }}
-      >
-        Delete citation
-      </button>
-      ${
-        this.asking === c.id
-          ? html`<sl-ask
-              .ask=${ask}
-              .busy=${this.deletion.busy ? 'Deleting…' : null}
-              .refused=${this.deletion.refused}
-              @click=${(e: Event) => {
-                e.stopPropagation();
-              }}
-              @cancel=${() => {
-                this.ask(null);
-              }}
-              @confirm=${() => {
-                void this.deleteCitation(c);
-              }}
-            ></sl-ask>`
-          : nothing
-      }`;
+      ></sl-ask>`;
+    }
+    return html`<sl-context-menu
+      .items=${this.menuItems(menu.source)}
+      .at=${menu.at}
+      @close=${() => {
+        // The menu asks to close before its choice runs. Delete then asks its
+        // question.
+        queueMicrotask(() => {
+          if (this.menu === menu) this.menu = null;
+        });
+      }}
+    ></sl-context-menu>`;
   }
 
   // The Astia search for the archive of the parish of the reference, when none
@@ -361,7 +444,8 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
   // open in the Scan viewer does not change them. A source that supports no
   // Fact is dim, as Facts dims a Fact with no source.
 
-  private renderCitation({ citation: c, status }: Source) {
+  private renderCitation(source: Source) {
+    const { citation: c, status } = source;
     const { viewing, elsewhere } = this.markOf(c);
     const heading = headingOf(c);
     const filed = isFiled(status);
@@ -374,12 +458,26 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
           viewing,
           elsewhere,
           linked: filed,
-          unsupporting: c.supports.length === 0
+          unsupporting: c.supports.length === 0,
+          menued: this.menu?.source.citation.id === c.id
         })}
         data-citation=${c.id}
         @click=${(e: Event) => {
           const on = e.target as Element;
           if (on.closest('a, .fold, .record') === null) act();
+        }}
+        @contextmenu=${(e: MouseEvent) => {
+          e.preventDefault();
+          this.openMenu(source, { x: e.clientX, y: e.clientY });
+        }}
+        @keydown=${(e: KeyboardEvent) => {
+          // From the keyboard, the menu opens under the start of the title.
+          if (!isMenuKey(e)) return;
+          e.preventDefault();
+          const row = e.currentTarget as Element;
+          const title = row.querySelector('button.title') ?? row;
+          const at = title.getBoundingClientRect();
+          this.openMenu(source, { x: at.left + 16, y: at.bottom });
         }}
       >
         <div class="top">
@@ -395,11 +493,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
         </div>
         <sl-fold .open=${open}>
           ${renderDetails(
-            renderBody(
-              c,
-              heading,
-              html`${this.renderArchive(c, status)} ${this.renderDelete(c)}`
-            )
+            renderBody(c, heading, this.renderArchive(c, status))
           )}
         </sl-fold>
       </article>
@@ -421,7 +515,8 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
 
   override render() {
     const groups = this.state.selected.sources.get();
-    return groups.map((g) => this.renderGroup(g));
+    return html`${groups.map((g) => this.renderGroup(g))} ${this.renderMenu()}
+    ${this.renderRetext()}`;
   }
 }
 

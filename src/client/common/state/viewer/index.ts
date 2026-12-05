@@ -23,6 +23,7 @@ import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
 import type { PendingDeps } from './pending-change';
 import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
+import { sourceEditing } from './source-edit';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
 
@@ -106,6 +107,8 @@ export interface Viewer {
   // Sources does not scroll to it. The result is false when there is nothing to
   // open, and then nothing opens.
   openSource: (source: Source, options: { reveal: boolean }) => boolean;
+  // Opens a source of an Entry with its Entry pane in an edit (source-edit.ts).
+  editSource: (source: Source) => boolean;
   // The open that Sources scrolls to. Each open makes a new one, so a new open
   // of the same source scrolls again. It is null for an open with `reveal:
   // false`, and while the viewer is away from its Link.
@@ -279,6 +282,7 @@ export function openViewer(
       pages.load(volumeId)
     ]);
     if (rows !== undefined) citations.set(rows ?? 'failed');
+    edits.known();
   }
 
   function showNow(n: number) {
@@ -320,6 +324,7 @@ export function openViewer(
 
   // The viewer keeps no pending change or request of it.
   function moveOff() {
+    edits.forget();
     onward.moved();
     changing.drop();
     discarding.set(false);
@@ -411,6 +416,7 @@ export function openViewer(
   }
 
   const cited = entryBox(api, selected, source, citations);
+  const edits = sourceEditing({ source, citations, leave, openNow, editEntry });
 
   function editEntry() {
     const box = boxHere.get();
@@ -578,6 +584,7 @@ export function openViewer(
     fileIdHere: () => fileIdOf(files[image.get() - 1]),
     open,
     openSource,
+    editSource: edits.edit,
     revealing: reveals.revealing,
     openImage,
     show,
