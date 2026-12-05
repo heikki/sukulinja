@@ -6,14 +6,20 @@ import {
   addableRelations,
   childFamilies,
   relativeItems,
-  startingSex
+  startingSex,
+  startingSurname
 } from './relations';
 
-function person(id: number, given: string, sex: string | null): PersonRow {
+function person(
+  id: number,
+  given: string,
+  sex: string | null,
+  surname = 'Esimerkki'
+): PersonRow {
   return {
     id,
     given,
-    surname: 'Esimerkki',
+    surname,
     sex,
     birth_year: null,
     death_year: null,
@@ -29,7 +35,7 @@ function person(id: number, given: string, sex: string | null): PersonRow {
 // has no other parent.
 const PERSONS = [
   person(1, 'Matti', 'M'),
-  person(2, 'Liisa', 'F'),
+  person(2, 'Liisa', 'F', 'Keksitty'),
   person(3, 'Juho', 'M')
 ];
 const FIRST: FamilyRow = { id: 1, husband_id: 1, wife_id: 2, child_ids: [3] };
@@ -109,7 +115,22 @@ test('a new parent’s sex is known, a spouse’s likely the other’s, else a m
 test('a child’s family is asked only of someone with more than one', () => {
   expect(childFamilies(2, indices([]))).toEqual([]);
   expect(childFamilies(1, indices([]))).toEqual([
-    { familyId: 1, label: 'with Liisa Esimerkki' },
-    { familyId: 2, label: 'with no other parent' }
+    { familyId: 1, surname: 'Esimerkki', label: 'with Liisa Keksitty' },
+    { familyId: 2, surname: 'Esimerkki', label: 'with no other parent' }
   ]);
+});
+
+test('a new child or sibling starts with the surname of a known father', () => {
+  const ix = indices([[3, FIRST]]);
+  expect(startingSurname(2, 'child', ix, FIRST)).toBe('Esimerkki');
+  expect(startingSurname(1, 'child', ix, undefined)).toBe('Esimerkki');
+  expect(startingSurname(3, 'sibling', ix, undefined)).toBe('Esimerkki');
+  // No father is known.
+  const noFather = { ...FIRST, husband_id: null };
+  expect(startingSurname(2, 'child', ix, noFather)).toBe('');
+  expect(startingSurname(2, 'child', ix, undefined)).toBe('');
+  expect(startingSurname(3, 'sibling', indices([]), undefined)).toBe('');
+  // Only a child or a sibling gets a surname.
+  expect(startingSurname(1, 'spouse', ix, FIRST)).toBe('');
+  expect(startingSurname(3, 'father', ix, undefined)).toBe('');
 });

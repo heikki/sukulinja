@@ -145,6 +145,7 @@ class PersonPickElement extends SignalWatcher(LitElement) {
       .relation=${relation}
       .heading=${form.heading}
       .sex=${form.sex}
+      .startSurname=${form.surname}
       .families=${form.families}
       .persons=${people.persons}
       @added=${(e: CustomEvent<{ id: number }>) => {

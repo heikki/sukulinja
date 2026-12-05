@@ -48,3 +48,39 @@ export function sexField(sex: Sex, set: (sex: Sex) => void) {
     </select>
   </label>`;
 }
+
+// The tick says that the person died. A typed date also says it, so the tick
+// is then on and fixed.
+export function deathField(died: {
+  date: string;
+  deceased: boolean;
+  setDate: (value: string) => void;
+  setDeceased: (on: boolean) => void;
+}) {
+  const dated = died.date.trim() !== '';
+  return html`<label>
+    <span>Died</span>
+    <span class="died">
+      <input
+        type="checkbox"
+        aria-label="Deceased"
+        title="Deceased"
+        .checked=${died.deceased}
+        ?disabled=${dated}
+        @change=${(e: Event) => {
+          died.setDeceased((e.target as HTMLInputElement).checked);
+        }}
+      />
+      <input
+        type="text"
+        autocomplete="off"
+        aria-label="Death date"
+        placeholder="date, if known"
+        .value=${died.date}
+        @input=${(e: Event) => {
+          died.setDate((e.target as HTMLInputElement).value);
+        }}
+      />
+    </span>
+  </label>`;
+}

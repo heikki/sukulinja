@@ -1,6 +1,6 @@
 import { formatName } from '@/client/common/data/person-labels';
 import type { FamilyIndices } from '@/client/common/state';
-import type { Relation, Sex } from '@/shared/types';
+import type { FamilyRow, Relation, Sex } from '@/shared/types';
 
 const RELATIONS: Relation[] = [
   'father',
@@ -21,6 +21,40 @@ export const RELATION_LABELS: Record<Relation, string> = {
 export interface ChildFamily {
   familyId: number;
   label: string;
+  // The surname of the father in the family, for a new child.
+  surname: string;
+}
+
+// The surname of the father among the parents: the first parent with the sex
+// M. It is empty when no parent is a known man.
+function fatherSurname(
+  parentIds: Array<number | null | undefined>,
+  ix: FamilyIndices
+) {
+  const father = parentIds
+    .map((id) =>
+      id === null || id === undefined ? undefined : ix.persons.get(id)
+    )
+    .find((p) => p?.sex === 'M');
+  return father?.surname ?? '';
+}
+
+// A new child or sibling starts with the surname of their father. For a child,
+// the parents are the person and the other parent in `family`. With no family,
+// the person is the only parent. For a sibling, the parents are those of the
+// person. Other relatives start with no surname.
+export function startingSurname(
+  personId: number,
+  relation: Relation,
+  ix: FamilyIndices,
+  family: FamilyRow | undefined
+) {
+  if (relation === 'sibling') {
+    const parents = ix.parentFamByPerson.get(personId);
+    return fatherSurname([parents?.husband_id, parents?.wife_id], ix);
+  }
+  if (relation !== 'child') return '';
+  return fatherSurname([personId, family?.husband_id, family?.wife_id], ix);
 }
 
 // A father or a mother is possible while they have fewer than two parents and
@@ -86,6 +120,7 @@ export function childFamilies(
     const other = otherId === null ? undefined : ix.persons.get(otherId);
     return {
       familyId: f.id,
+      surname: startingSurname(personId, 'child', ix, f),
       label:
         other === undefined
           ? 'with no other parent'
@@ -101,9 +136,14 @@ export function relativeFormProps(
 ) {
   const person = ix.persons.get(personId);
   const name = person === undefined ? '' : formatName(person);
+  const families = relation === 'child' ? childFamilies(personId, ix) : [];
+  // With many families, the form starts with the first. With one, the server
+  // puts the child into that one.
+  const family = ix.spouseFamsByPerson.get(personId)?.[0];
   return {
     heading: `${RELATION_LABELS[relation]} of ${name}`,
     sex: startingSex(relation, person?.sex ?? null),
-    families: relation === 'child' ? childFamilies(personId, ix) : []
+    surname: startingSurname(personId, relation, ix, family),
+    families
   };
 }

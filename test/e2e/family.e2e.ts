@@ -14,13 +14,30 @@ test('relatives are added, moved and deleted from their boxes', async () => {
     await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
     await addRelative(page, 'Matti', 'Add mother…', ['Maria', 'Malli']);
     await addRelative(page, 'Matti', 'Add spouse…', ['Liisa', 'Keksitty']);
-    // A daughter. A new child starts as a son.
+    // A daughter. A new child starts as a son, with the surname of the father.
     await fromBox(page, 'Matti', 'Add child…');
     await page.getByLabel('Given names').fill('Anna');
-    await page.getByLabel('Surname').fill('Esimerkki');
+    expect(await page.getByLabel('Surname').inputValue()).toBe('Esimerkki');
     await page.getByLabel('Sex').selectOption('Female');
+    // A wrong date stops the add.
+    await page.getByLabel('Born').fill('kesällä');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    const wrong = page.getByText('Write the date like this');
+    await wrong.waitFor();
+    await shot(page, 'add-child-wrong-date');
+    await page.getByLabel('Born').fill('3.3.1890');
+    await wrong.waitFor({ state: 'detached' });
+    await page.getByLabel('Deceased').check();
+    await shot(page, 'add-child-form');
     await page.getByRole('button', { name: 'Add', exact: true }).click();
     await boxOf(page, 'Anna').waitFor();
+    // The panel shows her birth, and a death with no date.
+    await boxOf(page, 'Anna').click();
+    await openSection(page, 'Facts');
+    const facts = page.locator('sl-person-panel');
+    await facts.getByRole('button', { name: 'Birth 3.3.1890' }).waitFor();
+    await facts.getByRole('button', { name: /^Death/ }).waitFor();
+    await shot(page, 'add-child-added');
     await addRelative(page, 'Matti', 'Add sibling…', ['Pekka', 'Esimerkki']);
     expect(await page.locator('[data-box-key]').count()).toBe(6);
 

@@ -1,7 +1,7 @@
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { People, Tree } from '@/client/common/state/people/tree';
 import type { MoveTarget } from '@/shared/tree-cut';
-import type { NewRelative, PersonName } from '@/shared/types';
+import type { NewFact, NewRelative, PersonName } from '@/shared/types';
 
 import type { Chart } from '.';
 
@@ -9,6 +9,8 @@ export interface PersonEdits {
   // After the add, the chart has the relative. The result is their id, so the
   // caller can select, cite or tag them.
   addRelative: (personId: number, relative: NewRelative) => Promise<number>;
+  // It adds the Fact to the person, as a new relative gets their dates.
+  addFact: (personId: number, fact: NewFact) => Promise<void>;
   edit: (personId: number, name: PersonName) => Promise<void>;
   unlink: (personId: number, familyId: number) => Promise<void>;
   move: (personId: number, from: number, to: MoveTarget) => Promise<void>;
@@ -52,6 +54,9 @@ export function openPersonEdits(
   return {
     async addRelative(personId, relative) {
       return await api.addRelative({ personId, relative });
+    },
+    async addFact(personId, fact) {
+      await api.addFact({ personId, fact });
     },
     async edit(personId, name) {
       await api.editPerson({ personId, name });
