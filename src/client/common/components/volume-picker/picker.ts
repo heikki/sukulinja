@@ -16,6 +16,7 @@ import type { AppState } from '@/client/common/state';
 import { openVolumePicker } from '@/client/common/state/corner/volume-picker';
 import type { VolumePicker } from '@/client/common/state/corner/volume-picker';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { keepPointer } from '@/client/common/ui/keep-pointer';
 import { markModal } from '@/client/common/ui/modals';
 import type {
   BookKind,
@@ -49,6 +50,8 @@ export interface VolumeOpen {
 //   shown Volume, with the Volume marked. For the reference of a source
 //   (`citationId`), the Volumes that the reference fits are on top, in place of
 //   the Volumes of the person.
+// - Its pointer events stay here. Over the Scan viewer, a wheel turn then
+//   scrolls the picker and does not zoom the scan.
 @customElement('sl-volume-picker')
 class VolumePickerElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, volumePickerStyles];
@@ -87,6 +90,7 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   constructor() {
     super();
     markModal(this);
+    keepPointer(this);
   }
 
   override connectedCallback() {

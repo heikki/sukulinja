@@ -6,11 +6,18 @@
 // - The books of another tree show under All trees.
 // - The picker first shows the Volumes that the Facts of the Selected person
 //   fit.
+// - Over the Scan viewer, a wheel turn on the picker does not zoom the scan.
 
 import { afterAll, expect, test } from 'bun:test';
 
 import { closeBrowser, shot, withApp } from './app';
-import { importTree, newTree, openList } from './steps';
+import {
+  importTree,
+  newTree,
+  openJuvaVolume,
+  openList,
+  rightClickLine
+} from './steps';
 
 afterAll(closeBrowser);
 
@@ -203,5 +210,30 @@ test("All trees shows every tree's books, cited by every tree", async () => {
       await list.getByRole('button', { name: 'Remove from the list' }).count()
     ).toBe(0);
     await shot(page, 'volumes-all-trees');
+  });
+});
+
+test('a wheel turn on Change volume does not zoom the scan', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await openJuvaVolume(page, 'Syntyneiden ja kastettujen luettelot');
+    const scan = page.getByRole('img', { name: 'Image 1' });
+    await scan.waitFor();
+    const before = await scan.boundingBox();
+
+    await rightClickLine(page, 1, 1);
+    await page.getByRole('menuitem', { name: 'Change Volume…' }).click();
+    const picker = page.getByRole('dialog', { name: 'Change volume' });
+    await picker
+      .getByRole('button', { name: 'Juvan seurakunnan arkisto' })
+      .waitFor();
+    const at = await picker.boundingBox();
+    if (at === null) throw new Error('the picker is not shown');
+    await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+    await page.mouse.wheel(0, -1600);
+    await page.waitForTimeout(500);
+    await picker.getByRole('button', { name: 'Close' }).click();
+
+    expect(await scan.boundingBox()).toEqual(before);
   });
 });
