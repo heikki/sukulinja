@@ -123,8 +123,10 @@ export function openAppCitations(db: Database) {
     "DELETE FROM media_links WHERE scope_type = 'citation' AND scope_id = ?"
   );
   const deleteRow = db.prepare('DELETE FROM citations WHERE id = ?');
+  // A Photo with the source as its Origin also keeps it (ADR-0044).
   const citedBy = db.prepare<{ id: number }, [number]>(
-    `SELECT id FROM ${CITATIONS_READ} WHERE source_id = ? LIMIT 1`
+    `SELECT id FROM ${CITATIONS_READ} WHERE source_id = ?1
+     UNION ALL SELECT id FROM media WHERE source_id = ?1 LIMIT 1`
   );
   const deleteSourceNotes = db.prepare(
     "DELETE FROM notes WHERE owner_type = 'source' AND owner_id = ?"

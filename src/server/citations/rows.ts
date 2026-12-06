@@ -189,7 +189,7 @@ export function citationRowWriter(db: Database) {
       deleteCitation(db, id);
     },
     // Removes the Entries that no Citation cites and the sources that nothing
-    // uses, except the ones in `keep`. The result counts them.
+    // uses, except the ones in `keep`. The Origin of a Photo is a use. The result counts them.
     removeUnused(keep: { sources: Set<number>; entries: Set<number> }) {
       const entries = dropUncitedEntries(db, keep.entries);
       const unused = db
@@ -197,7 +197,9 @@ export function citationRowWriter(db: Database) {
           `SELECT id FROM sources WHERE id NOT IN
              (SELECT source_id FROM citations WHERE source_id IS NOT NULL)
            AND id NOT IN
-             (SELECT source_id FROM entries WHERE source_id IS NOT NULL)`
+             (SELECT source_id FROM entries WHERE source_id IS NOT NULL)
+           AND id NOT IN
+             (SELECT source_id FROM media WHERE source_id IS NOT NULL)`
         )
         .all()
         .filter((s) => !keep.sources.has(s.id));

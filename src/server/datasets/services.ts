@@ -17,6 +17,7 @@ import { createTree } from '@/server/persons/tree';
 import { createUnlink } from '@/server/persons/unlink';
 import {
   createPhotos,
+  openOrigins,
   openPhotoFiles,
   openTags,
   photoName
@@ -57,6 +58,7 @@ export function openServices(
     facts: createFacts(db, changed),
     notes,
     tags: openTags(db, photos, changed),
+    origins: openOrigins(db, photos, changed),
     photoFiles: openPhotoFiles(db, mediaDir, photos, changed),
     relatives: createRelatives(db, changed),
     persons: createPersons(db, changed),

@@ -21,6 +21,7 @@ import { boxedOn, newTagBox } from './photo-boxes';
 import '@/client/common/components/ask';
 import '@/client/common/components/box-stage/handles';
 import '@/client/common/components/context-menu';
+import '@/client/common/components/origin-form';
 import '@/client/common/components/person-pick';
 
 interface Popup {
@@ -33,7 +34,8 @@ interface Popup {
 
 // The Tag layer over the Photo.
 //
-// - It has the menu of a right-click (`openMenu`).
+// - It has the menu of a right-click (`openMenu`), and the form of the Origin
+//   of the Photo (`openOrigin`).
 // - It has the possible people for a new Tag: the family of the Selected
 //   person, or a person from a search.
 // - It has the Box of the pending Tag, with handles to move and resize it.
@@ -51,7 +53,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     }
 
     sl-ask,
-    sl-context-menu {
+    sl-context-menu,
+    sl-origin-form {
       pointer-events: auto;
     }
   `;
@@ -63,6 +66,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
+  // The form of the Origin is open.
+  @state() private naming = false;
   // The confirm of the delete of a Tag or the Photo shows there, as the Scan
   // viewer asks about its Box.
   private menuAt: Point | null = null;
@@ -89,6 +94,12 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
+  openOrigin() {
+    this.state.photos.load();
+    this.popup = null;
+    this.naming = true;
+  }
+
   private isPortrait(personId: number) {
     const person = this.state.tree.people.get().persons.get(personId);
     return person !== undefined && person.photo_path === this.photo?.path;
@@ -106,6 +117,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
       {
         tag: () => {
           this.popup = { ...popup, show: 'pick' };
+        },
+        origin: () => {
+          this.openOrigin();
         }
       }
     );
@@ -145,6 +159,19 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
       }}
       @close=${this.onPopupClose}
     ></sl-person-pick>`;
+  }
+
+  private renderOrigin() {
+    if (!this.naming) return nothing;
+    return html`<sl-origin-form
+      heading="Origin of the photo"
+      .origin=${this.photo?.origin ?? ''}
+      .origins=${this.state.photos.origins.get()}
+      .write=${(origin: string | null) => this.viewer.setOrigin(origin)}
+      @closed=${() => {
+        this.naming = false;
+      }}
+    ></sl-origin-form>`;
   }
 
   private renderPopup() {
@@ -196,7 +223,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    return html`${this.renderBox()} ${this.renderPopup()} ${this.renderAsk()}`;
+    return html`${this.renderBox()} ${this.renderPopup()} ${this.renderAsk()}
+    ${this.renderOrigin()}`;
   }
 }
 

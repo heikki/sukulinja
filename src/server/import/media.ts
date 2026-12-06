@@ -1,7 +1,8 @@
 // Imports the media of a GEDCOM into the database. Each media file gets a link
 // to its holder: a person, a family, an event or a citation. The Photos with no
 // link are kept alone. The CROP of a person makes their link their Tag
-// (ADR-0020, ADR-0038).
+// (ADR-0020, ADR-0038). The first SOUR of an OBJE record that points to a source
+// with a title is the Origin of its files (ADR-0044).
 
 import { mediaRefsOf, objectsOf } from '@/server/gedcom/media-refs';
 import type {
@@ -9,6 +10,7 @@ import type {
   ObjectRecords,
   UnlinkedPhoto
 } from '@/server/gedcom/media-refs';
+import { findChildren } from '@/server/gedcom/parser';
 import type { GedNode } from '@/server/gedcom/parser';
 
 import type { ImportStatements, Scope } from './statements';
@@ -39,6 +41,8 @@ interface MediaLinker {
   count: (kind: 'media' | 'mediaLinks') => void;
   resolve: MediaResolver;
   records: ObjectRecords;
+  // The id of each source with a title, by its xref.
+  origins: ReadonlyMap<string, number>;
   importNotes: (node: GedNode, owner: 'media_link', ownerId: number) => void;
 }
 
@@ -48,9 +52,28 @@ export function mediaLinker({
   count,
   resolve,
   records,
+  origins,
   importNotes
 }: MediaLinker) {
   const { use, take, takeAll } = lines;
+
+  // The source of the first SOUR of a record that points to a source with a
+  // title. A written-out OBJE has no SOUR. The lines under the SOUR, such as a
+  // PAGE, are not kept.
+  function originOf(files: GedNode) {
+    for (const sour of findChildren(files, 'SOUR')) {
+      const id = origins.get(sour.value ?? '');
+      if (id === undefined) continue;
+      use(sour);
+      return id;
+    }
+    return null;
+  }
+
+  function setOrigin(mediaId: number, files: GedNode) {
+    const origin = originOf(files);
+    if (origin !== null) sql.setMediaOrigin.run(origin, mediaId);
+  }
 
   function resolveMediaId(
     storedPath: string,
@@ -102,11 +125,13 @@ export function mediaLinker({
   // file failed. The media ingest reports that failure.
   function importMediaLink(
     ref: MediaRef & { objectOrder: number },
-    { scope, scopeId }: { scope: MediaScope; scopeId: number }
+    { scope, scopeId }: { scope: MediaScope; scopeId: number },
+    files: GedNode
   ) {
     const storedPath = resolve(ref.path);
     if (storedPath === null) return null;
     const mediaId = resolveMediaId(storedPath, ref.path, ref.format);
+    setOrigin(mediaId, files);
     const { crop } = ref;
     const link = {
       mediaId,
@@ -162,7 +187,8 @@ export function mediaLinker({
     for (const { link, files } of objects) markMediaLines(link, files);
     const firstLink = new Map<number, number>();
     for (const ref of primaryFirst(mediaRefsOf(holder, records))) {
-      const linkId = importMediaLink(ref, { scope, scopeId });
+      const { files } = objects[ref.object]!;
+      const linkId = importMediaLink(ref, { scope, scopeId }, files);
       if (linkId !== null && !firstLink.has(ref.object)) {
         firstLink.set(ref.object, linkId);
       }
@@ -175,7 +201,8 @@ export function mediaLinker({
     });
   }
 
-  // The other lines of its record, a TITL or NOTE, have no place to go.
+  // The other lines of its record, a TITL or NOTE, have no place to go. A SOUR
+  // is its Origin.
   function importUnlinkedPhotos(photos: UnlinkedPhoto[]) {
     for (const { record, files } of photos) {
       use(record);
@@ -183,7 +210,8 @@ export function mediaLinker({
         use(file);
         take(file, 'FORM');
         const storedPath = resolve(path);
-        if (storedPath !== null) resolveMediaId(storedPath, path, format);
+        if (storedPath === null) continue;
+        setOrigin(resolveMediaId(storedPath, path, format), record);
       }
     }
   }

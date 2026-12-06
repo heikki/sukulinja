@@ -32,14 +32,15 @@ function idsOf(db: Database, sql: string) {
 }
 
 // The queries for unused records: shared notes with no note that points to
-// them, sources with no Citation or Entry, repositories with no source, and
+// them, sources with no Citation, Entry or Photo, repositories with no source, and
 // media with no link.
 const UNUSED = {
   shared_notes: `SELECT id FROM shared_notes WHERE id NOT IN
     (SELECT shared_note_id FROM notes WHERE shared_note_id IS NOT NULL)`,
   sources: `SELECT id FROM sources WHERE
     id NOT IN (SELECT source_id FROM citations WHERE source_id IS NOT NULL)
-    AND id NOT IN (SELECT source_id FROM entries WHERE source_id IS NOT NULL)`,
+    AND id NOT IN (SELECT source_id FROM entries WHERE source_id IS NOT NULL)
+    AND id NOT IN (SELECT source_id FROM media WHERE source_id IS NOT NULL)`,
   repositories: `SELECT id FROM repositories WHERE id NOT IN
     (SELECT repository_id FROM source_repositories)`,
   media:
@@ -59,6 +60,9 @@ function sweepOnce(db: Database, before: Map<Held, Set<number>>) {
     const was = before.get(record)!;
     return [...idsOf(db, UNUSED[record])].filter((id) => !was.has(id));
   }
+  // The media go first, because a Photo can hold a source as its Origin.
+  const media = gone('media');
+  for (const id of media) db.run('DELETE FROM media WHERE id = ?', [id]);
   const sources = gone('sources');
   for (const id of sources) {
     const notes = db
@@ -77,7 +81,7 @@ function sweepOnce(db: Database, before: Map<Held, Set<number>>) {
     deleteCitations(db, 'shared_note', id);
     db.run('DELETE FROM shared_notes WHERE id = ?', [id]);
   }
-  return sources.length + sharedNotes.length > 0;
+  return media.length + sources.length + sharedNotes.length > 0;
 }
 
 function sweep(db: Database, before: Map<Held, Set<number>>) {
@@ -85,11 +89,6 @@ function sweep(db: Database, before: Map<Held, Set<number>>) {
   for (const id of [...idsOf(db, UNUSED.repositories)]) {
     if (!before.get('repositories')!.has(id)) {
       db.run('DELETE FROM repositories WHERE id = ?', [id]);
-    }
-  }
-  for (const id of [...idsOf(db, UNUSED.media)]) {
-    if (!before.get('media')!.has(id)) {
-      db.run('DELETE FROM media WHERE id = ?', [id]);
     }
   }
 }

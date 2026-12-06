@@ -4,29 +4,60 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
-import type { PhotoRow } from '@/shared/types';
+import type { AddedPhoto, PhotoRow } from '@/shared/types';
 
 interface Adding {
   done: number;
   of: number;
 }
 
+// The Photos that the Photos view shows: all, those with no Origin, or those
+// with the Origin of this title (ADR-0044).
+export type PhotoFilter = { all: true } | { origin: string | null };
+
+export const ALL_PHOTOS: PhotoFilter = { all: true };
+
+export function passes(photo: PhotoRow, filter: PhotoFilter) {
+  return 'all' in filter || photo.origin === filter.origin;
+}
+
 // Every Photo of the dataset, as the Photos view lists them. The state asks for
 // them at the first show. It asks again after a save or removal of a Tag,
 // because that changes their people. It also asks again after an add or delete
-// of a Photo.
+// of a Photo, and after a change of an Origin.
+//
+// The view shows the Photos that pass its filter. In its Choose mode, a click
+// chooses a Photo, and the chosen Photos get one Origin together.
 export interface Photos {
   // The Photos with no link or Tag come first, then the others in the import
   // order. It is null until they come.
   all: Readable<PhotoRow[] | null | 'failed'>;
+  // The titles of the Origins, in alphabetic order.
+  origins: Readable<string[]>;
+  filter: Readable<PhotoFilter>;
+  setFilter: (filter: PhotoFilter) => void;
+  // The Photos that pass the filter, in the order of `all`.
+  shown: () => PhotoRow[];
+  selecting: Readable<boolean>;
+  // Starts or stops the Choose mode. A stop forgets the chosen Photos.
+  select: (on: boolean) => void;
+  chosen: Readable<ReadonlySet<number>>;
+  // Chooses the Photo, or takes it back when it is chosen.
+  choose: (photoId: number) => void;
+  // The chosen Photos become exactly these, for a drag over the list.
+  chooseOnly: (photoIds: Iterable<number>) => void;
+  // Gives the Photos the Origin of this title, or none for null. It throws
+  // ApiError for a refusal.
+  setOrigin: (photoIds: number[], origin: string | null) => Promise<void>;
   // Asks for them, unless they came or a request runs.
   load: () => void;
   // The result is null after a failure.
   loaded: () => Promise<PhotoRow[] | null>;
   refresh: () => void;
-  // Adds the pictures one after another. The result is the first new Photo,
-  // else the first existing Photo, else null.
-  add: (files: File[]) => Promise<PhotoRow | null>;
+  // Adds the pictures one after another, and gives the new Photos the Origin
+  // of this title, if any. The result is the first new Photo, else the first existing
+  // Photo, else null.
+  add: (files: File[], origin?: string | null) => Promise<PhotoRow | null>;
   adding: Readable<Adding | null>;
   refused: Readable<string[]>;
   dismiss: () => void;
@@ -34,55 +65,138 @@ export interface Photos {
 
 export function openPhotos(api: DatasetApi): Photos {
   const all = signal<PhotoRow[] | null | 'failed'>(null);
+  const origins = signal<string[]>([]);
+  const filter = signal<PhotoFilter>(ALL_PHOTOS);
+  const selecting = signal(false);
+  const chosen = signal<ReadonlySet<number>>(new Set());
   const adding = signal<Adding | null>(null);
   const refused = signal<string[]>([]);
   const req = new Latest();
   let asked = false;
   let asking: Promise<void> = Promise.resolve();
 
+  // An Origin with no Photos now is gone, so its filter goes too. A Photo that
+  // is gone is not chosen.
+  function came(rows: PhotoRow[], titles: string[]) {
+    all.set(rows);
+    origins.set(titles);
+    const was = filter.get();
+    if (
+      'origin' in was &&
+      was.origin !== null &&
+      !titles.includes(was.origin)
+    ) {
+      filter.set(ALL_PHOTOS);
+    }
+    const ids = new Set(rows.map((p) => p.id));
+    const kept = [...chosen.get()].filter((id) => ids.has(id));
+    if (kept.length !== chosen.get().size) chosen.set(new Set(kept));
+  }
+
   async function load() {
     asked = true;
-    const rows = await req.run(async (s) => await api.photos(s));
-    if (rows === undefined) return;
-    if (rows === null) asked = false;
+    const got = await req.run(
+      async (s) => await Promise.all([api.photos(s), api.origins(s)])
+    );
+    if (got === undefined) return;
+    if (got !== null) {
+      came(...got);
+      return;
+    }
+    asked = false;
     // A failed refresh keeps the shown Photos.
-    if (rows !== null || !Array.isArray(all.get())) all.set(rows ?? 'failed');
+    if (!Array.isArray(all.get())) all.set('failed');
   }
 
   function refresh() {
     if (asked || Array.isArray(all.get())) void load();
   }
 
-  async function add(files: File[]) {
+  // Sends the refusal of the app to `why`. Any other error is a bug.
+  async function noting<T>(why: string[], ask: () => Promise<T>) {
+    try {
+      return await ask();
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      why.push(err.message);
+      return null;
+    }
+  }
+
+  // Adds the files one at a time, to say how far it has got.
+  async function upload(files: File[], why: string[]) {
+    const got: AddedPhoto[] = [];
+    for (const [i, file] of files.entries()) {
+      // eslint-disable-next-line no-await-in-loop -- one at a time, to say how far it's got
+      const one = await noting(why, async () => await api.addPhoto(file));
+      if (one !== null) got.push(one);
+      adding.set({ done: i + 1, of: files.length });
+    }
+    return got;
+  }
+
+  // The new Photos get the Origin. A Photo that the dataset had keeps its own
+  // Origin. After a refusal, they stay as they were.
+  async function withOrigin(got: AddedPhoto[], origin: string, why: string[]) {
+    const photoIds = got.filter((g) => !g.already).map((g) => g.photo.id);
+    if (photoIds.length === 0) return got;
+    const set = await noting(
+      why,
+      async () => await api.setOrigin({ photoIds, origin })
+    );
+    const byId = new Map((set ?? []).map((p) => [p.id, p]));
+    return got.map((g) => ({ ...g, photo: byId.get(g.photo.id) ?? g.photo }));
+  }
+
+  async function add(files: File[], origin: string | null = null) {
     if (files.length === 0 || adding.get() !== null) return null;
     const why: string[] = [];
-    let added: PhotoRow | null = null;
-    let had: PhotoRow | null = null;
     refused.set([]);
     adding.set({ done: 0, of: files.length });
     try {
-      for (const [i, file] of files.entries()) {
-        try {
-          // eslint-disable-next-line no-await-in-loop -- one at a time, to say how far it's got
-          const { photo, already } = await api.addPhoto(file);
-          if (already) had ??= photo;
-          else added ??= photo;
-        } catch (err) {
-          if (!(err instanceof ApiError)) throw err;
-          why.push(err.message);
-        }
-        adding.set({ done: i + 1, of: files.length });
-      }
+      const got = await upload(files, why);
+      const named = origin === null ? got : await withOrigin(got, origin, why);
+      // The first new Photo, else the first that the dataset had.
+      return named.find((g) => !g.already)?.photo ?? named[0]?.photo ?? null;
     } finally {
       adding.set(null);
       refused.set(why);
       refresh();
     }
-    return added ?? had;
+  }
+
+  function shown() {
+    const rows = all.get();
+    if (!Array.isArray(rows)) return [];
+    const by = filter.get();
+    return rows.filter((p) => passes(p, by));
   }
 
   return {
     all,
+    origins,
+    filter,
+    setFilter(to) {
+      filter.set(to);
+    },
+    shown,
+    selecting,
+    select(on) {
+      selecting.set(on);
+      chosen.set(new Set());
+    },
+    chosen,
+    choose(photoId) {
+      const next = new Set(chosen.get());
+      if (!next.delete(photoId)) next.add(photoId);
+      chosen.set(next);
+    },
+    chooseOnly(photoIds) {
+      chosen.set(new Set(photoIds));
+    },
+    async setOrigin(photoIds, origin) {
+      await api.setOrigin({ photoIds, origin });
+    },
     load() {
       if (!asked) asking = load();
     },

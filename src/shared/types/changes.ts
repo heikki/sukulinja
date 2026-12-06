@@ -61,9 +61,16 @@ export type ChangeWhat =
   | { kind: 'untag'; photo: string }
   | { kind: 'portrait'; photo: string }
   // The Change names the file. A delete also gives the number of people on the
-  // Photo.
+  // Photo. 'origin' gives the Origin before and after, null for none.
   | { kind: 'photo'; did: 'add'; photo: string }
   | { kind: 'photo'; did: 'delete'; photo: string; people: number }
+  | {
+      kind: 'photo';
+      did: 'origin';
+      photo: string;
+      was: string | null;
+      now: string | null;
+    }
   // The Change gives its tag and its words before and after (factWords). Null
   // means no Fact.
   | {

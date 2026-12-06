@@ -76,7 +76,12 @@ describe('the Photos of a sync', () => {
     ]);
     photo('toinen', 'uusi.jpg', [{ uid: 'E', top: 3 }]);
     const report = run();
-    expect(report.photos).toEqual({ added: 1, removed: 1, links: 1 });
+    expect(report.photos).toEqual({
+      added: 1,
+      removed: 1,
+      links: 1,
+      origins: 0
+    });
     expect(report.tags).toEqual({ added: 1, changed: 1, removed: 1 });
     expect(tagsHere()).toEqual([
       { path: 'uusi.jpg', uid: 'E', top: 3, order: 0 },
@@ -142,6 +147,48 @@ describe('the Photos of a sync', () => {
     });
   });
 
+  test('brings the Origins of the Photos by the titles of their sources', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'a.jpg', []);
+    photo('tama', 'b.jpg', []);
+    photo('toinen', 'a.jpg', []);
+    photo('toinen', 'b.jpg', []);
+    function origin(slug: string, path: string, title: string) {
+      const db = open(slug);
+      db.run(`INSERT INTO sources (xref, title) VALUES (?, ?)`, [
+        `@${title}@`,
+        title
+      ]);
+      db.run(
+        `UPDATE media SET source_id = (SELECT id FROM sources WHERE title = ?)
+         WHERE file_path = ?`,
+        [title, path]
+      );
+    }
+    origin('tama', 'b.jpg', 'Vanha');
+    origin('toinen', 'a.jpg', 'Sedän kuvat');
+    expect(run(['photos']).photos).toMatchObject({ origins: 2 });
+    expect(
+      q<{ path: string; origin: string | null }>(
+        `SELECT file_path AS path,
+           (SELECT title FROM sources WHERE id = source_id) AS origin
+         FROM media ORDER BY file_path`
+      )
+    ).toEqual([
+      { path: 'a.jpg', origin: 'Sedän kuvat' },
+      { path: 'b.jpg', origin: null }
+    ]);
+    // The source of the tree stays, also with no Photo.
+    expect(q("SELECT title FROM sources WHERE title = 'Vanha'")).toHaveLength(
+      1
+    );
+    expect(changes.map((c) => c.what)).toMatchObject([
+      { kind: 'photo', did: 'origin', was: null, now: 'Sedän kuvat' },
+      { kind: 'photo', did: 'origin', was: 'Vanha', now: null }
+    ]);
+  });
+
   test('keeps the links of a person with no twin', async () => {
     await make('tama', BASE);
     await make('toinen', BASE);
@@ -172,6 +219,7 @@ test('copies only the missing files of the Photos', async () => {
     file_path: path,
     format: 'image/jpeg',
     original_path: null,
+    origin: null,
     links: []
   }));
   const missing = await copyPhotoFiles(photos, from, to);

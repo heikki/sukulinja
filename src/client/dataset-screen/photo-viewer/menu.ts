@@ -7,8 +7,9 @@ import type { PhotoViewer } from '@/client/common/state';
 // - With nothing pending, on the Box of a person (`onBox`, their id): the edit
 //   or delete of their Tag, as the Box of a Citation offers. Also the use as
 //   their portrait, unless it is already (`portrait`).
-// - At any other place: a new Tag after the Photo shows (`canTag`), and the
-//   delete of the Photo, also when it could not show.
+// - At any other place: a new Tag after the Photo shows (`canTag`), the
+//   Origin of the Photo (ADR-0044), and the delete of the Photo. The last two
+//   show also when the Photo could not show.
 export function photoItems(
   viewer: PhotoViewer,
   where: {
@@ -17,7 +18,7 @@ export function photoItems(
     portrait: boolean;
     canTag: boolean;
   },
-  open: { tag: () => void }
+  open: { tag: () => void; origin: () => void }
 ): MenuItem[] {
   if (viewer.pending.get() !== null) {
     return where.onPending
@@ -55,5 +56,9 @@ export function photoItems(
   const tag: MenuItem[] = where.canTag
     ? [{ label: 'Tag someone here…', run: open.tag }]
     : [];
-  return [...tag, { label: 'Delete photo', run: viewer.askDelete }];
+  return [
+    ...tag,
+    { label: 'Origin…', run: open.origin },
+    { label: 'Delete photo', run: viewer.askDelete }
+  ];
 }

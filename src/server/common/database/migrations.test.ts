@@ -309,6 +309,28 @@ describe('schema 18', () => {
   });
 });
 
+describe('schema 19', () => {
+  test('gives each Photo no Origin, and a deleted source clears an Origin', () => {
+    const before = oldest();
+    fill(before);
+    before.run(
+      "INSERT INTO media (id, file_path, format) VALUES (7, 'a.jpg', 'image/jpeg')"
+    );
+    before.close();
+    const migrated = openDb(path);
+    expect(
+      migrated.query('SELECT source_id FROM media WHERE id = 7').get()
+    ).toEqual({ source_id: null });
+    migrated.run("INSERT INTO sources (id, xref) VALUES (9, '@S9@')");
+    migrated.run('UPDATE media SET source_id = 9 WHERE id = 7');
+    migrated.run('DELETE FROM sources WHERE id = 9');
+    expect(
+      migrated.query('SELECT source_id FROM media WHERE id = 7').get()
+    ).toEqual({ source_id: null });
+    migrated.close();
+  });
+});
+
 describe('opening a database', () => {
   test('older than the oldest schema migrated, it has to be imported again', () => {
     oldest(OLDEST_MIGRATED - 1).close();

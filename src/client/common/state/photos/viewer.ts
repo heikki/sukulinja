@@ -53,6 +53,9 @@ export interface PhotoViewer {
   // throws ApiError for a refusal.
   save: () => Promise<void>;
   choosePortrait: (personId: number) => Promise<void>;
+  // Gives the shown Photo the Origin of this title, or none for null
+  // (ADR-0044). It throws ApiError for a refusal.
+  setOrigin: (origin: string | null) => Promise<void>;
   refused: Readable<string | null>;
 }
 
@@ -70,6 +73,11 @@ export function openPhotoViewer(
 
   function among() {
     if (from.get() === 'person') return selected.details.get()?.photos ?? [];
+    // A Photo that left the filter, for example by a new Origin, steps
+    // through all Photos.
+    const shown = photos.shown();
+    const id = opened.get()?.id;
+    if (shown.some((p) => p.id === id)) return shown;
     const all = photos.all.get();
     return Array.isArray(all) ? all : [];
   }
@@ -197,6 +205,12 @@ export function openPhotoViewer(
         if (!(err instanceof ApiError)) throw err;
         refused.set(err.message);
       }
+    },
+    async setOrigin(origin) {
+      const photo = opened.get();
+      if (photo === null) return;
+      const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
+      if (changed !== undefined) saved(changed);
     },
     refused
   };

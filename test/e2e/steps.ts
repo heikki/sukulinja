@@ -128,3 +128,16 @@ export async function rightClickLine(page: Page, image: number, line: number) {
     { button: 'right' }
   );
 }
+
+// Adds the pictures from the Photos list, with an Origin if one is given. The
+// first Photo then opens in the Photo viewer.
+export async function addPhotos(page: Page, files: string[], origin = '') {
+  await openList(page, 'Photos');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Add photos…' }).click();
+  await (await chooser).setFiles(files);
+  const form = page.getByRole('dialog', { name: /^Origin of / });
+  await form.getByRole('combobox', { name: 'Origin' }).fill(origin);
+  await form.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByRole('region', { name: 'Photo viewer' }).waitFor();
+}

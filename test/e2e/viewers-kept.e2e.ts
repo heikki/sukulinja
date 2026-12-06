@@ -6,10 +6,10 @@ import { resolve } from 'node:path';
 
 import { closeBrowser, withApp } from './app';
 import {
+  addPhotos,
   importTree,
   newTree,
   openJuvaVolume,
-  openList,
   openSection
 } from './steps';
 
@@ -38,12 +38,7 @@ test('the Scan viewer opens again on the Image it was left on', async () => {
 test('the Photo viewer opens again on the Photo it was left on', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
-    await openList(page, 'Photos');
-    const chooser = page.waitForEvent('filechooser');
-    await page.getByRole('button', { name: 'Add photos…' }).click();
-    await (
-      await chooser
-    ).setFiles([
+    await addPhotos(page, [
       resolve(import.meta.dir, 'fixtures/church-book-page.jpg'),
       resolve(import.meta.dir, '../../resources/icon.iconset/icon_256x256.png')
     ]);

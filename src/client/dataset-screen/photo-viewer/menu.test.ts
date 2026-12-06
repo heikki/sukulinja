@@ -15,7 +15,8 @@ function viewer() {
   photos.open({
     id: 11,
     path: 'b.jpg',
-    people: [{ personId: 3, box: BOX }]
+    people: [{ personId: 3, box: BOX }],
+    origin: null
   });
   return photos;
 }
@@ -32,14 +33,21 @@ function labels(
   return photoItems(
     photos,
     { onPending: false, onBox: null, portrait: false, canTag: true, ...where },
-    { tag: () => undefined }
+    { tag: () => undefined, origin: () => undefined }
   ).map((i) => i.label);
 }
 
 test('offers a new Tag on the Photo once it shows, and a Box its own', () => {
   const photos = viewer();
-  expect(labels(photos, {})).toEqual(['Tag someone here…', 'Delete photo']);
-  expect(labels(photos, { canTag: false })).toEqual(['Delete photo']);
+  expect(labels(photos, {})).toEqual([
+    'Tag someone here…',
+    'Origin…',
+    'Delete photo'
+  ]);
+  expect(labels(photos, { canTag: false })).toEqual([
+    'Origin…',
+    'Delete photo'
+  ]);
   expect(labels(photos, { onBox: 3 })).toEqual([
     'Use as portrait',
     'Edit',

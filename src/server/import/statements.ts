@@ -130,6 +130,10 @@ export function importStatements(db: Database) {
     getMediaByPath: db.prepare<{ id: number }, [string]>(
       'SELECT id FROM media WHERE file_path = ?'
     ),
+    // The first Origin that the file gets stays (ADR-0044).
+    setMediaOrigin: db.prepare<null, [number, number]>(
+      'UPDATE media SET source_id = ? WHERE id = ? AND source_id IS NULL'
+    ),
     insertMedia: insertInto(
       db,
       'media',

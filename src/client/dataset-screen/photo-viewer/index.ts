@@ -274,7 +274,11 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
         <sl-photo-people
           .people=${photo.people}
           .hovered=${this.hovered}
+          .origin=${photo.origin}
           @box-hover=${this.onHover}
+          @edit-origin=${() => {
+            this.renderRoot.querySelector('sl-photo-layer')?.openOrigin();
+          }}
         ></sl-photo-people>
       </div>
     `;

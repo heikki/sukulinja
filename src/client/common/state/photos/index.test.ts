@@ -9,7 +9,7 @@ import type { PhotoRow } from '@/shared/types';
 
 import { openPhotos } from '.';
 
-const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [] };
+const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [], origin: null };
 
 test('asks for every Photo once shown, and again only once asked for', async () => {
   const api = memoryDatasetApi({ photos: { 12: LONE } });
@@ -86,11 +86,66 @@ test('adds pictures one after another, and lists them again', async () => {
     expect(photos.all.get()).toHaveLength(2);
     expect(api.calls.map((c) => c.name)).toEqual([
       'photos',
+      'origins',
       'addPhoto',
       'addPhoto',
-      'photos'
+      'photos',
+      'origins'
     ]);
   });
+});
+
+test('gives the added pictures one Origin, and the filter shows them', async () => {
+  await served(async (photos, api) => {
+    photos.load();
+    const first = await photos.add(
+      [picture('a.jpg'), picture('b.jpg')],
+      'Sedän kuvat'
+    );
+    expect(first).toMatchObject({ origin: 'Sedän kuvat' });
+    expect(api.inputsOf('setOrigin')).toMatchObject([
+      { photoIds: [expect.any(Number), expect.any(Number)] }
+    ]);
+    await photos.loaded();
+    for (let turn = 0; turn < 100; turn++) {
+      if (photos.origins.get().length === 1) break;
+      // eslint-disable-next-line no-await-in-loop -- a turn at a time
+      await Bun.sleep(1);
+    }
+    expect(photos.origins.get()).toEqual(['Sedän kuvat']);
+    photos.setFilter({ origin: 'Sedän kuvat' });
+    expect(photos.shown()).toHaveLength(2);
+    photos.setFilter({ origin: null });
+    expect(photos.shown()).toEqual([]);
+    // The last Photo leaves the Origin, so its filter goes.
+    photos.setFilter({ origin: 'Sedän kuvat' });
+    await photos.setOrigin(
+      photos.shown().map((p) => p.id),
+      null
+    );
+    photos.refresh();
+    await photos.loaded();
+    for (let turn = 0; turn < 100; turn++) {
+      if (photos.origins.get().length === 0) break;
+      // eslint-disable-next-line no-await-in-loop -- a turn at a time
+      await Bun.sleep(1);
+    }
+    expect(photos.filter.get()).toEqual({ all: true });
+  });
+});
+
+test('chooses Photos in the Choose mode, and forgets them at its end', () => {
+  const photos = openPhotos(memoryDatasetApi({ photos: { 12: LONE } }));
+  photos.select(true);
+  photos.choose(12);
+  photos.choose(13);
+  photos.choose(13);
+  expect([...photos.chosen.get()]).toEqual([12]);
+  photos.chooseOnly([12, 13]);
+  expect([...photos.chosen.get()]).toEqual([12, 13]);
+  photos.select(false);
+  expect(photos.selecting.get()).toBe(false);
+  expect(photos.chosen.get().size).toBe(0);
 });
 
 test('one the dataset has already is the one answered', async () => {

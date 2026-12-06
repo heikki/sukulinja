@@ -57,6 +57,28 @@ function factDetail({ was, now }: FactChange | NoteChange) {
 
 type NoteChange = Extract<ChangeWhat, { kind: 'note' }>;
 
+type PhotoChange = Extract<ChangeWhat, { kind: 'photo' }>;
+
+function photoDone(what: PhotoChange) {
+  if (what.did === 'add') return 'Added a photo';
+  if (what.did === 'delete') return 'Deleted a photo';
+  return what.now === null ? 'Took away the origin' : 'Set the origin';
+}
+
+// An Origin change gives the Origin before and after: "Talo.jpg: A → B".
+function photoDetail(what: PhotoChange) {
+  if (what.did === 'add') return what.photo;
+  if (what.did === 'delete') {
+    return what.people === 0
+      ? what.photo
+      : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
+  }
+  const { was, now } = what;
+  const origins =
+    was === null || now === null ? (was ?? now) : `${was} → ${now}`;
+  return `${what.photo}: ${origins}`;
+}
+
 // A note of a Fact names the Fact: "Added a note to the birth".
 function noteDone({ did, tag }: NoteChange) {
   const verb = { add: 'Added', edit: 'Changed', delete: 'Deleted' }[did];
@@ -128,7 +150,7 @@ export function doneLabel(what: ChangeWhat) {
     case 'portrait':
       return 'Chose the portrait';
     case 'photo':
-      return what.did === 'add' ? 'Added a photo' : 'Deleted a photo';
+      return photoDone(what);
     case 'fact':
       return factDone(what);
     case 'note':
@@ -199,9 +221,7 @@ export function detailOf(what: ChangeWhat) {
     case 'portrait':
       return what.photo;
     case 'photo':
-      return what.did === 'add' || what.people === 0
-        ? what.photo
-        : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
+      return photoDetail(what);
     case 'fact':
     case 'note':
       return factDetail(what);

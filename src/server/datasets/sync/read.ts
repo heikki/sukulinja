@@ -49,8 +49,10 @@ export interface FamilyData {
 
 export type LinkData = { id: number; person: number } & LinkFields;
 
+// `origin` is the title of the source of its Origin (ADR-0044).
 export interface PhotoData extends PhotoMedia {
   id: number;
+  origin: string | null;
   links: LinkData[];
 }
 
@@ -58,8 +60,10 @@ export interface PhotoData extends PhotoMedia {
 export function readPhotos(db: Database): PhotoData[] {
   const photos = db
     .query<Omit<PhotoData, 'links'>, []>(
-      `SELECT id, file_path, format, original_path FROM media
-       WHERE format LIKE 'image/%' ORDER BY id`
+      `SELECT id, file_path, format, original_path,
+         (SELECT NULLIF(title, '') FROM sources WHERE id = media.source_id)
+           AS origin
+       FROM media WHERE format LIKE 'image/%' ORDER BY id`
     )
     .all()
     .map((p) => ({ ...p, links: [] as LinkData[] }));

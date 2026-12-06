@@ -6,6 +6,7 @@
 import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
+import { deleteSource } from '@/server/common/database/records';
 
 // The name of a Photo for the user: the name of its original file.
 export function photoName(m: {
@@ -50,6 +51,30 @@ export interface PhotoMedia {
 
 type Values = Array<string | number | null>;
 
+// The xref of a source that the app made for an Origin, by its number. No
+// import gives such an xref, so it never clashes with an imported source.
+export function originXref(n: number) {
+  return `@ORIGIN_${n}@`;
+}
+
+const ORIGIN_XREF = /^@ORIGIN_\d+@$/u;
+
+// Deletes the source of an Origin that nothing uses now: no Photo, Citation or
+// Entry. So an Origin with no Photos goes, also a mistyped one (ADR-0044).
+// Only a source that the app made for an Origin goes. Another source belongs
+// to the tree, so it stays.
+export function removeUnusedOrigin(db: Database, sourceId: number) {
+  const row = db
+    .query<{ xref: string; n: number }, [number]>(
+      `SELECT xref, (SELECT COUNT(*) FROM media WHERE source_id = s.id)
+         + (SELECT COUNT(*) FROM citations WHERE source_id = s.id)
+         + (SELECT COUNT(*) FROM entries WHERE source_id = s.id) AS n
+       FROM sources s WHERE id = ?`
+    )
+    .get(sourceId);
+  if (row?.n === 0 && ORIGIN_XREF.test(row.xref)) deleteSource(db, sourceId);
+}
+
 export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   const insert = db.prepare<{ id: number }, Values>(
     `INSERT INTO media (file_path, format, original_path) VALUES (?, ?, ?)
@@ -62,6 +87,9 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   // Its links go with it (ON DELETE CASCADE). Its Changes stay on their person
   // (ON DELETE SET NULL).
   const remove = db.prepare<null, [number]>('DELETE FROM media WHERE id = ?');
+  const originOf = db.prepare<{ source_id: number | null }, [number]>(
+    'SELECT source_id FROM media WHERE id = ?'
+  );
   const marks = LINK_FIELDS.map(() => '?').join(', ');
   const insertLink = db.prepare<null, Values>(
     `INSERT INTO media_links (media_id, scope_type, scope_id,
@@ -106,8 +134,10 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
       m: Pick<PhotoMedia, 'file_path' | 'original_path'>,
       people: number
     ) {
+      const origin = originOf.get(id)?.source_id ?? null;
       removeLinkNotes.run(id);
       remove.run(id);
+      if (origin !== null) removeUnusedOrigin(db, origin);
       changed({
         on: null,
         what: { kind: 'photo', did: 'delete', photo: photoName(m), people }

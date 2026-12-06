@@ -7,11 +7,14 @@ import type { Handlers } from '@/server/common/operations';
 import type { PHOTO_OPERATIONS } from '@/shared/operations/photos';
 
 import type { PhotoFiles, PhotoRefused } from './files';
+import type { OriginRefused, Origins } from './origins';
 import type { Photos } from './photos';
 import type { TagRefused, Tags } from './tags';
 
 // Gives the answer, or throws a Refusal: 404 for missing data.
-function done<T extends object>(result: T | TagRefused | PhotoRefused) {
+function done<T extends object>(
+  result: T | TagRefused | PhotoRefused | OriginRefused
+) {
   if (!('refused' in result)) return result;
   throw new Refusal(result.missing ? 404 : 400, result.refused);
 }
@@ -19,14 +22,18 @@ function done<T extends object>(result: T | TagRefused | PhotoRefused) {
 export function photoOperations({
   photos,
   tags,
+  origins,
   photoFiles
 }: {
   photos: Photos;
   tags: Tags;
+  origins: Origins;
   photoFiles: PhotoFiles;
 }): Handlers<typeof PHOTO_OPERATIONS> {
   return {
     photos: () => photos.all(),
+    origins: () => photos.origins(),
+    setOrigin: ({ photoIds, origin }) => done(origins.set(photoIds, origin)),
     async deletePhoto({ photoId }) {
       done(await photoFiles.remove(photoId));
     },

@@ -18,18 +18,23 @@ A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation do
 The Photo of a person that the chart and the person panel show, cropped to the Box of the person. It is the first Photo of the person in link order. _Use as portrait_ on the Box in the Photo viewer makes that Photo the portrait. It puts the Tag first.
 _Avoid_: profile picture, avatar.
 
+**Origin**:
+The source that a Photo came from, for example the photo album of an uncle (ADR-0044). The Photo cites the source, and a source is an Origin when a Photo cites it. A Photo has one Origin at most. The person types its title in _Origin…_ of the Photo viewer or of the **Photos** view.
+_Avoid_: album, folder (only as words that Heikki uses for it).
+
 **Photo viewer**:
 The place where the person looks at a Photo.
 
 - It opens from _Photos_ in the person panel, or from the **Photos** view with no person.
 - It pans and zooms the Photo as the Scan viewer pans and zooms a scan.
 - It shows the Boxes of the people over the Photo, and lists those people next to it. Each item in the list opens its person.
-- A right-click tags a person, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also delete the Photo with all its links and its file.
+- A right-click tags a person, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Origin** of the Photo, or delete the Photo with all its links and its file.
+- It shows the **Origin** of the Photo under the people.
 - ←/→ go through the Photos that it opened among.
 
 It belongs to the Selected person, as the Scan viewer does. Only one of the two viewers is open at a time.
 _Avoid_: Photoweaver (only as the nickname that Heikki uses).
 
 **Photos**:
-The view of each Photo of the dataset. It is a tab of the corner lists, next to **Church books**. It shows thumbnails, each with the number of people that have a link or a Tag on it. Photos with no people come first. The others follow in the order of the import. A click on a thumbnail opens the Photo in the Photo viewer. _Add photos…_ adds pictures from disk. They have no links until the person tags someone in them.
+The view of each Photo of the dataset. It is a tab of the corner lists, next to **Church books**. It shows thumbnails, each with the number of people that have a link or a Tag on it. Photos with no people come first. The others follow in the order of the import. A click on a thumbnail opens the Photo in the Photo viewer. Its bar filters the Photos by **Origin**. _Add photos…_ adds pictures from disk, with one Origin for all of them. They have no links until the person tags someone in them. A right-click on a Photo opens its menu, with _Origin…_. _Choose_ in its foot starts the Choose mode, where a click or a drag chooses Photos. Then the menu of a chosen Photo is for all the chosen Photos.
 _Avoid_: gallery, media.

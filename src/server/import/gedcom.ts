@@ -90,6 +90,8 @@ export function importGedcom(
   const personXrefs = new Map<string, number>();
   const familyXrefs = new Map<string, number>();
   const sourceXrefs = new Map<string, number>();
+  // The sources with a title, which can be the Origin of a Photo.
+  const originXrefs = new Map<string, number>();
   const sharedNoteXrefs = new Map<string, number>();
   const repositoryXrefs = new Map<string, number>();
   const stats: ImportStats = {
@@ -127,6 +129,7 @@ export function importGedcom(
     },
     resolve: mediaResolver,
     records: objectRecords(roots),
+    origins: originXrefs,
     importNotes
   });
 
@@ -235,9 +238,10 @@ export function importGedcom(
     lines.use(root);
     const change = changeOf(root);
     const data = take(root, 'DATA');
+    const title = takeValue(root, 'TITL');
     const res = sql.insertSource.run({
       $xref: root.xref,
-      $title: takeValue(root, 'TITL'),
+      $title: title,
       $author: takeValue(root, 'AUTH'),
       $publisher: takeValue(root, 'PUBL'),
       $text: takeValue(root, 'TEXT'),
@@ -245,6 +249,10 @@ export function importGedcom(
       ...change
     });
     sourceXrefs.set(root.xref, Number(res.lastInsertRowid));
+    // The person names an Origin by its title (ADR-0044).
+    if (title !== null && title.trim() !== '') {
+      originXrefs.set(root.xref, Number(res.lastInsertRowid));
+    }
     stats.sources += 1;
   }
 

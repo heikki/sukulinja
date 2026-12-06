@@ -41,7 +41,7 @@ export interface SyncReport {
   removed: string[];
   names: number;
   facts: { added: number; changed: number; removed: number };
-  photos: { added: number; removed: number; links: number };
+  photos: { added: number; removed: number; links: number; origins: number };
   tags: { added: number; changed: number; removed: number };
   notes: { added: number; removed: number };
   citations: {

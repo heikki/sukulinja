@@ -10,11 +10,20 @@
 // Change on the person, and so is a new portrait, as by hand. A link without a
 // Box comes from an import. The app has no Change for it, so the sync counts
 // it in the report only.
+//
+// The Photo here also gets the Origin of its twin, by the title of the source
+// (ADR-0044). The change of an Origin is a Change, as by hand.
 
 import { copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { LINK_FIELDS, photoName, photoRecords } from '@/server/photos';
+import {
+  createPhotos,
+  LINK_FIELDS,
+  openOrigins,
+  photoName,
+  photoRecords
+} from '@/server/photos';
 import type { PhotoRecords } from '@/server/photos';
 
 import { readPhotos } from './read';
@@ -72,12 +81,14 @@ function byKey(links: LinkData[]) {
 interface PhotoHere {
   id: number;
   name: string;
+  origin: string | null;
   links: LinkData[];
 }
 
 function photoSync(run: Run) {
   const { report } = run;
   const records = photoRecords(run.db, run.changed);
+  const origins = openOrigins(run.db, createPhotos(run.db), run.changed);
   const twins = new Set(run.twins.persons.values());
 
   function told(photo: PhotoHere, personId: number, what: TagWhat) {
@@ -116,6 +127,11 @@ function photoSync(run: Run) {
   return {
     records,
     twins,
+    origin(photo: PhotoHere, there: string | null) {
+      if (photo.origin === there) return;
+      origins.set([photo.id], there);
+      report.photos.origins += 1;
+    },
     // Only the links of twins count here. A person with no twin keeps their
     // links, because the people part of the sync decides about that person.
     links(photo: PhotoHere, there: LinkData[]) {
@@ -174,10 +190,16 @@ export function syncPhotos(run: Run, there: PhotoData[]) {
     const name = photoName(p);
     const had = here.get(p.file_path);
     here.delete(p.file_path);
-    if (had !== undefined) return { id: had.id, name, links: had.links };
+    if (had !== undefined) {
+      return { id: had.id, name, origin: had.origin, links: had.links };
+    }
     report.photos.added += 1;
-    return { id: write.records.add(p), name, links: [] };
+    return { id: write.records.add(p), name, origin: null, links: [] };
   }
-  for (const p of there) write.links(photoHere(p), linksHere(run, p.links));
+  for (const p of there) {
+    const photo = photoHere(p);
+    write.links(photo, linksHere(run, p.links));
+    write.origin(photo, p.origin);
+  }
   for (const p of here.values()) removePhoto(run, write, p);
 }

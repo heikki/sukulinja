@@ -208,11 +208,20 @@ function marksAreConversions(db: Database) {
   );
 }
 
+// Schema 19: a Photo can have an Origin, the source that it came from
+// (ADR-0044).
+function photoOrigins(db: Database) {
+  db.run(
+    'ALTER TABLE media ADD COLUMN source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL'
+  );
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
   { to: 17, up: convertedSays },
-  { to: 18, up: marksAreConversions }
+  { to: 18, up: marksAreConversions },
+  { to: 19, up: photoOrigins }
 ];
 
 export function latestOf(steps: Migration[]) {

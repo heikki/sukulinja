@@ -370,6 +370,28 @@ describe('the answers', () => {
     ]);
   });
 
+  test('the Origin of a Photo set, listed and taken away', async () => {
+    const file = new File([new Uint8Array([0xff, 0xd8, 0xff])], 'Talo.jpg', {
+      type: 'image/jpeg'
+    });
+    const { photo } = await api.addPhoto(file);
+    const photoIds = [photo.id];
+    const [set] = await api.setOrigin({ photoIds, origin: ' Sedän kuvat ' });
+    expect(set).toMatchObject({ id: photo.id, origin: 'Sedän kuvat' });
+    expect(await api.origins()).toEqual(['Sedän kuvat']);
+    const [cleared] = await api.setOrigin({ photoIds, origin: '' });
+    expect(cleared!.origin).toBeNull();
+    expect(await api.origins()).toEqual([]);
+    expect(await failure(api.setOrigin({ photoIds: [999], origin: 'X' }))).toBe(
+      'That photo no longer exists.'
+    );
+    expect((await api.changes()).map((c) => c.what)).toMatchObject([
+      { kind: 'photo', did: 'origin', was: 'Sedän kuvat', now: null },
+      { kind: 'photo', did: 'origin', was: null, now: 'Sedän kuvat' },
+      { kind: 'photo', did: 'add' }
+    ]);
+  });
+
   test("a Volume's Images and archive, and its citations", async () => {
     const volume = await api.volume({ volumeId: VOLUME });
     expect(volume.images).toHaveLength(IMAGES);

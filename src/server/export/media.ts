@@ -5,6 +5,7 @@
 // - Each Photo with no link becomes an OBJE record with no pointer to it.
 // - A Tag is an OBJE of a person, and its record has a note that the app added
 //   it (ADR-0017).
+// - The Origin of a Photo is a SOUR of each of its records (ADR-0044).
 //
 // The GEDZIP keeps each file under its import path, when that path is safe. So
 // the names stay readable.
@@ -83,7 +84,8 @@ function formOf(row: MediaRow) {
 export function mediaExport(
   rows: ExportRows,
   takenXrefs: Set<string>,
-  notes: (ownerType: string, ownerId: number) => OutLine[]
+  notes: (ownerType: string, ownerId: number) => OutLine[],
+  sourceXref: Map<number, string>
 ) {
   const records: OutLine[] = [];
   const entries = new Map<string, string>();
@@ -115,6 +117,18 @@ export function mediaExport(
     return line('FILE', fileUrl(entryOf(row)), [line('FORM', formOf(row))]);
   }
 
+  // One SOUR for each Origin of the files of a record.
+  function originsOf(group: MediaRow[]) {
+    const xrefs = new Set(
+      group.flatMap((row) => {
+        const xref =
+          row.source_id === null ? undefined : sourceXref.get(row.source_id);
+        return xref === undefined ? [] : [xref];
+      })
+    );
+    return [...xrefs].map((xref) => pointer('SOUR', xref));
+  }
+
   // One OBJE line for each OBJE of the holder, in order. The notes went with
   // its first stored file.
   function linksOf(scopeType: string, scopeId: number) {
@@ -130,7 +144,11 @@ export function mediaExport(
       records.push({
         tag: 'OBJE',
         xref,
-        children: [...group.map(fileOf), ...notes('media_link', first.id)]
+        children: [
+          ...group.map(fileOf),
+          ...notes('media_link', first.id),
+          ...originsOf(group)
+        ]
       });
       return pointer('OBJE', xref, [
         ...cropOf(group),
@@ -143,7 +161,7 @@ export function mediaExport(
     return rows.unlinkedMedia.map((row) => ({
       tag: 'OBJE',
       xref: newXref(),
-      children: [fileOf(row)]
+      children: [fileOf(row), ...originsOf([row])]
     }));
   }
 

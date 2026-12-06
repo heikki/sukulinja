@@ -16,7 +16,8 @@ import '@/client/common/components/box-stage/side-pane';
 
 // A click on a person selects them. The Selected person is marked. A hover on
 // the row of a person with a Box sends their key with `box-hover`. The row of
-// the hovered Box on the Photo (`hovered`) is highlighted.
+// the hovered Box on the Photo (`hovered`) is highlighted. Under the people,
+// the Origin of the Photo shows, if any. A click on it sends `edit-origin`.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -26,6 +27,31 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
       :host {
         display: contents;
       }
+
+      .origin {
+        flex: none;
+        padding: 0.4rem 0.75rem 0.6rem;
+        border-top: 1px solid var(--border);
+      }
+
+      .origin h3 {
+        margin: 0 0 0.25rem;
+      }
+
+      .origin button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--fg);
+        font: inherit;
+        font-size: 0.85rem;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+
+      .origin button:hover {
+        color: var(--accent);
+      }
     `
   ];
 
@@ -33,6 +59,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
 
   @property({ attribute: false }) people: PhotoPerson[] = [];
   @property({ attribute: false }) hovered: string | null = null;
+  @property({ attribute: false }) origin: string | null = null;
 
   private hover(key: string | null) {
     this.dispatchEvent(new CustomEvent('box-hover', { detail: key }));
@@ -68,6 +95,21 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     `;
   }
 
+  private renderOrigin() {
+    if (this.origin === null) return nothing;
+    return html`<div slot="foot" class="origin">
+      <h3>Origin</h3>
+      <button
+        title="Change the origin"
+        @click=${() => {
+          this.dispatchEvent(new Event('edit-origin'));
+        }}
+      >
+        ${this.origin}
+      </button>
+    </div>`;
+  }
+
   override render() {
     return html`<sl-side-pane heading="People here">
       ${
@@ -77,6 +119,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
               ${this.people.map((p) => this.renderRow(p))}
             </ul>`
       }
+      ${this.renderOrigin()}
     </sl-side-pane>`;
   }
 }

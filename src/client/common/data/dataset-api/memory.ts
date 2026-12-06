@@ -222,6 +222,16 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
     },
     photos: async () =>
       await Promise.resolve(structuredClone(Object.values(data.photos ?? {}))),
+    origins: async () =>
+      await Promise.resolve(
+        [
+          ...new Set(
+            Object.values(data.photos ?? {}).flatMap((p) =>
+              p.origin === null ? [] : [p.origin]
+            )
+          )
+        ].toSorted()
+      ),
     changes: async () => await Promise.resolve([...(data.changes ?? [])]),
     reminders: async () => await Promise.resolve([...(data.reminders ?? [])]),
     places: async () => await Promise.resolve([...(data.places ?? [])]),

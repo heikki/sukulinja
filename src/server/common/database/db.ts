@@ -102,7 +102,9 @@ const SCHEMA_SQL = `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     file_path TEXT UNIQUE NOT NULL,
     format TEXT,
-    original_path TEXT
+    original_path TEXT,
+    -- The Origin of a Photo: the source that it came from (ADR-0044).
+    source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL
   );
 
   CREATE TABLE IF NOT EXISTS media_links (

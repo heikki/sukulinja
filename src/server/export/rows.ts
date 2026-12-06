@@ -102,6 +102,8 @@ export interface MediaRow {
   file_path: string;
   format: string | null;
   original_path: string | null;
+  // The source of the Origin of the Photo (ADR-0044).
+  source_id: number | null;
 }
 
 export interface MediaLinkRow extends MediaRow {
@@ -228,13 +230,14 @@ export function readExportRows(db: Database) {
     ),
     mediaOf: grouped(
       all<MediaLinkRow>(
-        `SELECT ml.*, m.file_path, m.format, m.original_path FROM media_links ml
+        `SELECT ml.*, m.file_path, m.format, m.original_path, m.source_id
+         FROM media_links ml
          JOIN media m ON m.id = ml.media_id ORDER BY ml.sort_order, ml.id`
       ),
       (r) => ownerKey(r.scope_type, r.scope_id)
     ),
     unlinkedMedia: all<MediaRow>(
-      `SELECT file_path, format, original_path FROM media m
+      `SELECT file_path, format, original_path, source_id FROM media m
        WHERE NOT EXISTS (SELECT 1 FROM media_links ml WHERE ml.media_id = m.id)
        ORDER BY id`
     ),

@@ -47,7 +47,8 @@ test('tags someone in a Photo, and they have it among their Photos', () => {
         box: { left: 40, top: 5, width: 30, height: 35 }
       },
       { personId: 3, box: BOX }
-    ]
+    ],
+    origin: null
   });
   expect(photos.ofPerson(3).map((p) => p.id)).toEqual([10]);
   expect(changes).toEqual([
@@ -98,7 +99,12 @@ test('takes back a Tag; the Photo stays, linked to no one if so', () => {
   const { db, tags, photos, changes } = dataset();
   db.run('DELETE FROM media_links');
   tags.tag(10, 3, BOX);
-  expect(tags.untag(10, 3)).toEqual({ id: 10, path: 'abc.jpg', people: [] });
+  expect(tags.untag(10, 3)).toEqual({
+    id: 10,
+    path: 'abc.jpg',
+    people: [],
+    origin: null
+  });
   expect(photos.photo(10)).not.toBeNull();
   expect(changes.at(-1)).toEqual({
     on: { personId: 3, photoId: 10 },

@@ -159,7 +159,13 @@ test('a Tag also reads the Photos again', async () => {
   const { api, state } = await opened();
   await state.api.untag({ photoId: 1, personId: 1 });
   await Bun.sleep(0);
-  expect(readsOf(api)).toEqual(['person', 'personLinks', 'persons', 'photos']);
+  expect(readsOf(api)).toEqual([
+    'origins',
+    'person',
+    'personLinks',
+    'persons',
+    'photos'
+  ]);
 });
 
 test('an applied Proposal also reads the Reminders again', async () => {

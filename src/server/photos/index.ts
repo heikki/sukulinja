@@ -7,6 +7,8 @@ export { createPhotos } from './photos';
 export type { Photos } from './photos';
 export { LINK_FIELDS, photoName, photoRecords } from './records';
 export type { LinkFields, PhotoMedia, PhotoRecords } from './records';
+export { openOrigins } from './origins';
+export type { Origins } from './origins';
 export { openTags } from './tags';
 export type { Tags } from './tags';
 export { photoOperations, routeAddPhoto } from './operations';

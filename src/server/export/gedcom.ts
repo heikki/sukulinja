@@ -89,7 +89,7 @@ function gedcomTree(db: Database) {
       ...rows.submitters
     ].map((r) => r.xref)
   );
-  const media = mediaExport(rows, taken, notes);
+  const media = mediaExport(rows, taken, notes, sourceXref);
   const links = astiaLinkExport(taken);
 
   function notes(ownerType: string, ownerId: number): OutLine[] {

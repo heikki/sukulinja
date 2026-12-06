@@ -4,7 +4,7 @@
 import type { Box, PhotoRow } from '@/shared/types';
 
 import { asksNothing, writes } from './operation';
-import { boxOf, isId } from './read';
+import { boxOf, isId, listOf, optionalString } from './read';
 
 interface InPhoto {
   photoId: number;
@@ -19,6 +19,26 @@ export const PHOTO_OPERATIONS = {
   // Photos with no links and no Tags come first. The others follow in the order
   // of the import.
   photos: asksNothing<PhotoRow[]>('Photos'),
+
+  // The titles of the sources that some Photo came from, in alphabetic order
+  // (ADR-0044).
+  origins: asksNothing<string[]>('Origins'),
+
+  // Gives each Photo the Origin with this title. A new title makes a new
+  // source. An empty title or null takes the Origin away. The answer is the
+  // changed Photos.
+  setOrigin: writes<{ photoIds: number[]; origin: string | null }, PhotoRow[]>(
+    'Saving the origin',
+    '{ photoIds: [id, ...], origin: "title" | null }',
+    ({ photoIds, origin }) => {
+      const ids = listOf(photoIds, (v) => (isId(v) ? v : null));
+      const title = optionalString(origin);
+      if (ids === null || ids.length === 0 || title === undefined) return null;
+      const trimmed = title?.trim() ?? '';
+      return { photoIds: ids, origin: trimmed === '' ? null : trimmed };
+    },
+    ['person', 'photos']
+  ),
 
   deletePhoto: writes<{ photoId: number }, undefined>(
     'Deleting the photo',
