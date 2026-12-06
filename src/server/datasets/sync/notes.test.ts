@@ -39,3 +39,15 @@ test('the notes of twins and their Facts become the same as there', async () => 
   ]);
   expect(run(['people']).notes).toEqual({ added: 0, removed: 0 });
 });
+
+test('a note comes in its place in the order there', async () => {
+  await make('tama', BASE);
+  await make('toinen', BASE);
+  note('tama', 'A', 'toinen');
+  note('toinen', 'A', 'ensin');
+  note('toinen', 'A', 'toinen');
+  run(['people']);
+  expect(
+    q<{ text: string }>('SELECT text FROM notes ORDER BY sort_order, id')
+  ).toEqual([{ text: 'ensin' }, { text: 'toinen' }]);
+});

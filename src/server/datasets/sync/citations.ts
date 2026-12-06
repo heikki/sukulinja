@@ -33,7 +33,7 @@ import type {
   EntryRow
 } from '@/server/citations';
 
-import { factTwins } from './run';
+import { factTwins } from './facts';
 import type { Run } from './run';
 
 export { readCitationRows as readCitations };

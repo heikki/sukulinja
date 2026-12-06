@@ -9,8 +9,9 @@ import { touchRecord } from '@/server/common/database/records';
 import { BIRTH_TAGS, createChildOrder } from '@/server/persons/child-order';
 import { factWords, onceOnly } from '@/shared/facts';
 
-import { FACT_FIELDS } from './read';
-import type { FactData } from './read';
+import type { Twins } from './match';
+import { FACT_FIELDS, readTree } from './read';
+import type { FactData, TreeData } from './read';
 
 export interface Owner {
   scope: 'person' | 'family';
@@ -171,4 +172,28 @@ export function factWriter(db: Database, changed: (c: NewChange) => void) {
       });
     }
   };
+}
+
+// The id here of each Fact there of a twin person or a twin family. Only a
+// Fact that is the same in both counts. It reads the Facts here again, because
+// a step before it can change them.
+export function factTwins(run: {
+  db: Database;
+  there: TreeData;
+  twins: Twins;
+}) {
+  const now = readTree(run.db);
+  const facts = new Map<number, number>();
+  function pair(there: FactData[] | undefined, here: FactData[] | undefined) {
+    for (const [t, h] of pairFacts(there ?? [], here ?? []).pairs) {
+      if (sameFact(t, h)) facts.set(t.id, h.id);
+    }
+  }
+  for (const [t, h] of run.twins.persons) {
+    pair(run.there.persons.get(t)?.facts, now.persons.get(h)?.facts);
+  }
+  for (const [t, h] of run.twins.families) {
+    pair(run.there.families.get(t)?.facts, now.families.get(h)?.facts);
+  }
+  return facts;
 }
