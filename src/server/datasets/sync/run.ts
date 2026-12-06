@@ -35,11 +35,47 @@ export function emptyReport(from: string): SyncReport {
     removed: [],
     names: 0,
     facts: { added: 0, changed: 0, removed: 0 },
+    photos: { added: 0, removed: 0 },
+    tags: { added: 0, changed: 0, removed: 0 },
     families: 0,
     links: 0,
     paired: 0,
     apart: 0,
     skipped: []
+  };
+}
+
+const GROUPS = ['facts', 'photos', 'tags'] as const;
+
+// True when the report tells a change. `paired` is not a change here, because
+// the sync only writes a UID for it.
+export function changedAny(r: SyncReport) {
+  const counts = GROUPS.flatMap((g) => Object.values(r[g]));
+  const sum = [r.added.length, r.removed.length, r.names, r.families, r.links]
+    .concat(counts)
+    .reduce((a, n) => a + n, 0);
+  return sum > 0;
+}
+
+function sumOf<T extends Record<string, number>>(a: T, b: T): T {
+  const sums = Object.entries(a).map(([k, n]) => [k, n + (b[k] ?? 0)]);
+  return Object.fromEntries(sums) as T;
+}
+
+// The counts and people of both reports together. `apart` and `skipped` come
+// from `b`, the later report.
+export function sumReports(a: SyncReport, b: SyncReport): SyncReport {
+  return {
+    ...b,
+    added: [...a.added, ...b.added],
+    removed: [...a.removed, ...b.removed],
+    names: a.names + b.names,
+    families: a.families + b.families,
+    links: a.links + b.links,
+    paired: a.paired + b.paired,
+    facts: sumOf(a.facts, b.facts),
+    photos: sumOf(a.photos, b.photos),
+    tags: sumOf(a.tags, b.tags)
   };
 }
 

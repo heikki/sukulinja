@@ -16,12 +16,26 @@ import { createTree } from '@/server/persons/tree';
 import { createUnlink } from '@/server/persons/unlink';
 import { createPhotos, openPhotoFiles, openTags } from '@/server/photos';
 import { createReminders } from '@/server/reminders/reminders';
+import type { SyncPart } from '@/shared/types';
 
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
+import { copyPhotoFiles } from './sync/photos';
 import { readTree } from './sync/read';
 import type { TreeData } from './sync/read';
 import { sync, syncPreview } from './sync/sync';
+
+// The other dataset of a sync: its tree and its media folder.
+interface SyncSource {
+  tree: TreeData;
+  mediaDir: string;
+}
+
+// The name of the other dataset, and the parts that the sync brings.
+interface SyncChoice {
+  from: string;
+  parts: readonly SyncPart[];
+}
 
 export function openServices(
   db: Database,
@@ -49,15 +63,19 @@ export function openServices(
     deletion: createDeletion(db, changed),
     moving: createMove(db, changed),
     backUp: () => backUp(db),
-    // The people, families and Facts, as a sync from this dataset reads them.
-    treeData: () => readTree(db),
+    // The tree and the media folder, as a sync from this dataset reads them.
+    syncSource: (): SyncSource => ({ tree: readTree(db), mediaDir }),
     // Makes this dataset the same as another dataset (sync/sync.ts). The run
-    // first makes a backup.
+    // first makes a backup, and copies the files of the Photos there.
     sync: {
-      preview: (there: TreeData, from: string) => syncPreview(db, there, from),
-      run(there: TreeData, from: string) {
+      preview: (there: SyncSource, o: SyncChoice) =>
+        syncPreview(db, there.tree, o),
+      async run(there: SyncSource, o: SyncChoice) {
         backUp(db);
-        return db.transaction(() => sync(db, there, from, changed))();
+        if (o.parts.includes('photos')) {
+          await copyPhotoFiles(there.tree.photos, there.mediaDir, mediaDir);
+        }
+        return db.transaction(() => sync(db, there.tree, { ...o, changed }))();
       }
     }
   };

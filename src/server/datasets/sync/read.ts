@@ -44,9 +44,58 @@ export interface FamilyData {
   facts: FactData[];
 }
 
+// The fields of a link of a person on a Photo that a sync compares and copies.
+export const LINK_FIELDS = [
+  'crop_top',
+  'crop_left',
+  'crop_width',
+  'crop_height',
+  'object_order',
+  'title',
+  'sort_order'
+] as const;
+
+type LinkField = (typeof LINK_FIELDS)[number];
+
+export type LinkData = { id: number; person: number } & Record<
+  LinkField,
+  string | number | null
+>;
+
+export interface PhotoData {
+  id: number;
+  path: string;
+  format: string | null;
+  original: string | null;
+  links: LinkData[];
+}
+
+// The Photos (pictures only) with the links of people on them.
+export function readPhotos(db: Database): PhotoData[] {
+  const photos = db
+    .query<Omit<PhotoData, 'links'>, []>(
+      `SELECT id, file_path AS path, format, original_path AS original
+       FROM media WHERE format LIKE 'image/%' ORDER BY id`
+    )
+    .all()
+    .map((p) => ({ ...p, links: [] as LinkData[] }));
+  const byId = new Map(photos.map((p) => [p.id, p]));
+  const links = db
+    .query<LinkData & { media_id: number }, []>(
+      `SELECT id, media_id, scope_id AS person, ${LINK_FIELDS.join(', ')}
+       FROM media_links WHERE scope_type = 'person' ORDER BY id`
+    )
+    .all();
+  for (const { media_id: media, ...link } of links) {
+    byId.get(media)?.links.push(link);
+  }
+  return photos;
+}
+
 export interface TreeData {
   persons: Map<number, PersonData>;
   families: Map<number, FamilyData>;
+  photos: PhotoData[];
 }
 
 interface FactRow extends FactData {
@@ -103,7 +152,7 @@ export function readTree(db: Database): TreeData {
       scope === 'person' ? persons.get(owner) : families.get(owner);
     holder?.facts.push(fact);
   }
-  return { persons, families };
+  return { persons, families, photos: readPhotos(db) };
 }
 
 // The families where the person is a parent, and the families where the person

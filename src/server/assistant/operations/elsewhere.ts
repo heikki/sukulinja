@@ -11,6 +11,7 @@ import type { PersonRef, TreeView } from '@/server/assistant/tree-view';
 import { folded } from '@/server/common/text';
 import { syncWords } from '@/server/datasets/sync/words';
 import { factKindLabel, factWords } from '@/shared/facts';
+import type { SyncPart } from '@/shared/types';
 
 import { readOperation, writeOperation } from './operation';
 import { formFields, relativesOf } from './persons';
@@ -187,33 +188,41 @@ export const otherPerson = readOperation<Other>({
 
 interface Sync {
   dataset: string;
+  part: SyncPart;
 }
+
+const PART_WORDS: Record<SyncPart, string> = {
+  people: 'people and Facts',
+  photos: 'Photos and Tags'
+};
 
 export const syncFromDataset = writeOperation<Sync>({
   name: 'sync_from_dataset',
   // The API takes no more strict tools (MAX_STRICT).
   strict: false,
   description:
-    "Proposes one sync that makes this tree the same as another dataset (the other dataset is the model and doesn't change): people there that connect to this tree come here in their places, with their facts; names, sexes and facts here become as there; and facts, people and family places here that the other lacks are removed. It pairs people by UID, and people added by hand in both by name, birth year and family. It brings no sources, citations, notes or photos. The app backs this dataset up first. Use it, not add_relative or edit_fact one by one, when the user asks to bring the changes or the missing people of another dataset; the item's label tells what it will change.",
+    "Proposes one part of a sync that makes this tree the same as another dataset (the other dataset is the model and doesn't change). Part `people`: people there that connect to this tree come here in their places, with their facts; names, sexes and facts here become as there; and facts, people and family places here that the other lacks are removed. Part `photos`: photos there come here, the tags and other links of people on them become as there, and photos here that the other lacks are removed. It pairs people by UID, and people added by hand in both by name, birth year and family. It brings no sources, citations or notes. The app backs this dataset up first. Propose both parts, people first, as two items so the user can untick one, unless the user asks for only one part. Use it, not add_relative or edit_fact one by one, when the user asks to bring the changes, the missing people or the photos of another dataset; the item's label tells what it will change.",
   input: {
     type: 'object',
     properties: {
-      dataset: { type: 'string', description: 'The slug' }
+      dataset: { type: 'string', description: 'The slug' },
+      part: { type: 'string', enum: ['people', 'photos'] }
     },
-    required: ['dataset'],
+    required: ['dataset', 'part'],
     additionalProperties: false
   },
-  asks(view, { dataset }) {
+  asks(view, { dataset, part }) {
     const there = view.elsewhere(dataset);
     if (there === null) return { rejected: 'No such other dataset.' };
-    const report = view.services.sync.preview(
-      there.services.treeData(),
-      dataset
-    );
+    if (!(part in PART_WORDS)) return { rejected: 'No such part.' };
+    const report = view.services.sync.preview(there.services.syncSource(), {
+      from: dataset,
+      parts: [part]
+    });
     return {
       operation: 'syncFrom',
-      body: { dataset },
-      label: `Make this tree the same as ${dataset}: ${syncWords(report)}`
+      body: { dataset, parts: [part] },
+      label: `Make the ${PART_WORDS[part]} the same as in ${dataset}: ${syncWords(report)}`
     };
   }
 });

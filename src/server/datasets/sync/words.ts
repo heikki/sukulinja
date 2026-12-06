@@ -15,7 +15,12 @@ export function syncWords(r: SyncReport) {
     ['add', r.facts.added, 'Fact', 'Facts'],
     ['change', r.facts.changed, 'Fact', 'Facts'],
     ['remove', r.facts.removed, 'Fact', 'Facts'],
-    ['move', r.links, 'place in a family', 'places in families']
+    ['move', r.links, 'place in a family', 'places in families'],
+    ['add', r.photos.added, 'Photo', 'Photos'],
+    ['remove', r.photos.removed, 'Photo', 'Photos'],
+    ['add', r.tags.added, 'Tag', 'Tags'],
+    ['change', r.tags.changed, 'Tag', 'Tags'],
+    ['remove', r.tags.removed, 'Tag', 'Tags']
   ] as const;
   const said = parts
     .filter(([, n]) => n > 0)

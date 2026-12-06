@@ -14,22 +14,33 @@
 // (ADR-0021), and it tells each step that the app refused. A person or family
 // that the sync brings, or pairs by name, keeps the UID from there. So the
 // next sync finds the twin by UID. Each change is a Change here, as the same
-// change by hand is. The sync does not bring notes, media, sources or
+// change by hand is.
+//
+// The sync can also bring the Photos and the Tags of people (photos.ts). The
+// caller chooses the parts. The sync does not bring notes, sources or
 // Citations.
 
 import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
-import type { SyncReport } from '@/shared/types';
+import type { SyncPart, SyncReport } from '@/shared/types';
 
 import { bringPeople } from './bring';
 import { pairFacts, sameFact } from './facts';
 import type { Owner } from './facts';
 import { leaveOut } from './leave';
 import { matchTwins } from './match';
+import { syncPhotos } from './photos';
 import { readTree } from './read';
 import type { FactData, PersonData, TreeData } from './read';
-import { emptyReport, nameOf, openRun, sexOf } from './run';
+import {
+  changedAny,
+  emptyReport,
+  nameOf,
+  openRun,
+  sexOf,
+  sumReports
+} from './run';
 import type { Run } from './run';
 
 // The maximum number of passes. One pass is enough, unless a refused step
@@ -122,61 +133,49 @@ function syncTwins(run: Run) {
   }
 }
 
-function changedAny(r: SyncReport) {
-  return (
-    r.added.length +
-      r.removed.length +
-      r.names +
-      r.families +
-      r.links +
-      r.facts.added +
-      r.facts.changed +
-      r.facts.removed >
-    0
-  );
+// The parts of a sync, both by default.
+export const SYNC_PARTS: readonly SyncPart[] = ['people', 'photos'];
+
+interface Options {
+  from: string;
+  parts: readonly SyncPart[];
+  changed: (change: NewChange) => void;
 }
 
+// The sync always finds the twins, because each part needs them. The Photos
+// come after the people, so that a Tag can be on a person that the pass
+// brought. A person that the pass brought has a twin from the next pass.
 function onePass(
   db: Database,
   there: TreeData,
   report: SyncReport,
-  changed: (change: NewChange) => void
+  o: Options
 ) {
   const here = readTree(db);
   const twins = matchTwins(there, here);
-  const run = openRun({ db, there, here, twins, report, changed });
-  takeUids(run);
-  syncTwins(run);
-  bringPeople(run);
-  leaveOut(run);
+  const run = openRun({ db, there, here, twins, report, changed: o.changed });
+  if (o.parts.includes('people')) {
+    takeUids(run);
+    syncTwins(run);
+    bringPeople(run);
+    leaveOut(run);
+  }
+  if (o.parts.includes('photos')) syncPhotos(run, there.photos);
   return twins;
 }
 
 // The passes repeat until a pass changes nothing, because a step that the app
 // refused can go after the steps of the pass. Run it in a transaction, so that
 // a failure leaves no half sync.
-export function sync(
-  db: Database,
-  there: TreeData,
-  from: string,
-  changed: (change: NewChange) => void
-): SyncReport {
-  const total = emptyReport(from);
+export function sync(db: Database, there: TreeData, o: Options): SyncReport {
+  let total = emptyReport(o.from);
   for (let pass = 0; pass < PASSES; pass += 1) {
-    const report = emptyReport(from);
-    const twins = onePass(db, there, report, changed);
-    total.added.push(...report.added);
-    total.removed.push(...report.removed);
-    total.names += report.names;
-    total.facts.added += report.facts.added;
-    total.facts.changed += report.facts.changed;
-    total.facts.removed += report.facts.removed;
-    total.families += report.families;
-    total.links += report.links;
-    total.paired += report.paired;
-    total.apart = there.persons.size - twins.persons.size;
+    const report = emptyReport(o.from);
+    const twins = onePass(db, there, report, o);
+    report.apart = there.persons.size - twins.persons.size;
     // The refusals of the last pass are the steps that stay refused.
-    total.skipped = [...new Set(report.skipped)];
+    report.skipped = [...new Set(report.skipped)];
+    total = sumReports(total, report);
     if (!changedAny(report)) break;
   }
   return total;
@@ -190,12 +189,12 @@ class DryRun extends Error {}
 export function syncPreview(
   db: Database,
   there: TreeData,
-  from: string
+  o: Omit<Options, 'changed'>
 ): SyncReport {
   let report: SyncReport | null = null;
   try {
     db.transaction(() => {
-      report = sync(db, there, from, () => undefined);
+      report = sync(db, there, { ...o, changed: () => undefined });
       throw new DryRun();
     })();
   } catch (e) {
