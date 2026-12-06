@@ -13,7 +13,6 @@ import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import { markModal } from '@/client/common/ui/modals';
-import { TYPED_DATE_FORMS, typedDate } from '@/shared/dates';
 import type {
   NewFact,
   PersonRow,
@@ -22,7 +21,8 @@ import type {
   Sex
 } from '@/shared/types';
 
-import { deathField, nameField, sexField } from './fields';
+import { draftStyles, PersonDraft } from './draft';
+import { sexField } from './fields';
 import type { ChildFamily } from './relations';
 
 const ALIKE_MAX = 5;
@@ -90,25 +90,14 @@ class RelativeFormElement extends LitElement {
       .muted {
         color: var(--muted);
       }
-
-      .died {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: center;
-        gap: 0.4rem;
-      }
-
-      .died input[type='checkbox'] {
-        margin: 0;
-        padding: 0;
-        accent-color: var(--accent);
-      }
-    `
+    `,
+    draftStyles
   ];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
   private readonly asking = new Asking(this);
+  private readonly draft = new PersonDraft(this);
 
   @property({ attribute: false }) personId = 0;
   @property({ attribute: false }) relation: Relation = 'child';
@@ -122,15 +111,8 @@ class RelativeFormElement extends LitElement {
   @property({ attribute: false }) askSex = true;
   @property({ attribute: false }) startSurname = '';
 
-  @state() private given = '';
-  @state() private surname = '';
   @state() private chosenSex: Sex | null = null;
   @state() private familyId: number | null = null;
-  @state() private born = '';
-  @state() private died = '';
-  @state() private deceased = false;
-  // The form shows it when a date has the wrong form.
-  @state() private dateError: string | null = null;
   // The person and the facts that the form added already. After a refusal of a
   // fact, a second Add adds only the other facts, and no second person.
   private addedId: number | null = null;
@@ -147,7 +129,7 @@ class RelativeFormElement extends LitElement {
   }
 
   override willUpdate(changed: Map<PropertyKey, unknown>) {
-    if (changed.has('startSurname')) this.surname = this.startSurname;
+    if (changed.has('startSurname')) this.draft.surname = this.startSurname;
   }
 
   override firstUpdated() {
@@ -164,7 +146,8 @@ class RelativeFormElement extends LitElement {
     const others = [...this.persons.values()].filter(
       (p) => p.id !== this.personId
     );
-    return alikePersons(others, `${this.given} ${this.surname}`, ALIKE_MAX);
+    const { given, surname } = this.draft;
+    return alikePersons(others, `${given} ${surname}`, ALIKE_MAX);
   }
 
   private async save(who: RelativeWho, facts: NewFact[] = []) {
@@ -198,16 +181,12 @@ class RelativeFormElement extends LitElement {
   // DEAT with no date ("DEAT Y"). The result is null when a date has the wrong
   // form. Then the form shows an error.
   private facts(): NewFact[] | null {
-    const born = this.born.trim();
-    const died = this.died.trim();
-    if ([born, died].some((d) => d !== '' && typedDate(d) === null)) {
-      this.dateError = `Write the date like this: ${TYPED_DATE_FORMS}.`;
-      return null;
-    }
-    this.dateError = null;
+    const born = this.draft.born.trim();
+    const died = this.draft.died.trim();
+    if (!this.draft.datesRight([born, died])) return null;
     return [
       ...(born === '' ? [] : [fact('BIRT', born)]),
-      ...(died === '' && !this.deceased ? [] : [fact('DEAT', died)])
+      ...(this.draft.dead ? [fact('DEAT', died)] : [])
     ];
   }
 
@@ -216,8 +195,8 @@ class RelativeFormElement extends LitElement {
     if (facts === null) return;
     void this.save(
       {
-        given: this.given,
-        surname: this.surname,
+        given: this.draft.given,
+        surname: this.draft.surname,
         sex: this.chosenSex ?? this.sex
       },
       facts
@@ -231,35 +210,11 @@ class RelativeFormElement extends LitElement {
     const before = this.families.find((f) => f.familyId === chosen);
     const after = this.families.find((f) => f.familyId === familyId);
     if (before !== undefined && after !== undefined) {
-      if (this.surname === before.surname) this.surname = after.surname;
+      if (this.draft.surname === before.surname) {
+        this.draft.surname = after.surname;
+      }
     }
     this.familyId = familyId;
-  }
-
-  private renderDates() {
-    if (this.deferred) return nothing;
-    return html`
-      ${nameField('Born', 'e.g. 3.3.1761', this.born, (v) => {
-        this.born = v;
-        this.dateError = null;
-      })}
-      ${deathField({
-        date: this.died,
-        deceased: this.deceased || this.died.trim() !== '',
-        setDate: (v) => {
-          this.died = v;
-          this.dateError = null;
-        },
-        setDeceased: (on) => {
-          this.deceased = on;
-        }
-      })}
-      ${
-        this.dateError === null
-          ? nothing
-          : html`<p class="error">${this.dateError}</p>`
-      }
-    `;
   }
 
   private renderFamily() {
@@ -322,13 +277,7 @@ class RelativeFormElement extends LitElement {
         this.saveNew();
       },
       fields: html`
-        ${nameField('Given names', 'e.g. Matti', this.given, (v) => {
-          this.given = v;
-        })}
-        ${nameField('Surname', 'e.g. Esimerkki', this.surname, (v) => {
-          this.surname = v;
-        })}
-        ${this.renderAlike(alike)}
+        ${this.draft.renderNames()} ${this.renderAlike(alike)}
         ${
           this.askSex
             ? sexField(this.chosenSex ?? this.sex, (sex) => {
@@ -336,7 +285,8 @@ class RelativeFormElement extends LitElement {
               })
             : nothing
         }
-        ${this.renderFamily()} ${this.renderDates()}
+        ${this.renderFamily()}
+        ${this.deferred ? nothing : this.draft.renderDates()}
         ${
           this.asking.refused === null
             ? nothing

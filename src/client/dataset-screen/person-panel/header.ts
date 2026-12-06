@@ -10,7 +10,7 @@ import { silhouette } from '@/client/common/ui/avatars/silhouette';
 import { gedcomDate } from '@/shared/dates';
 import type { FactRow, PersonDetails, PersonRow } from '@/shared/types';
 
-import '@/client/common/components/person-form/name';
+import '@/client/common/components/person-form/edit';
 
 import { factLabel } from './helpers';
 import { personHeaderStyles } from './styles';
@@ -76,7 +76,8 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
-// A click on the name opens a modal for the name and sex.
+// A click on the name opens a modal for the name, sex and dates. The modal
+// shows when the details of the person are ready.
 @customElement('sl-person-header')
 class PersonHeaderElement extends SignalWatcher(LitElement) {
   static override styles = personHeaderStyles;
@@ -98,7 +99,7 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
       <div class="who">
         <button
           class="name"
-          title="Change the name"
+          title="Edit the name and dates"
           @click=${(e: Event) => {
             stop(e);
             this.editing = p.id;
@@ -115,14 +116,15 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
         </dl>
       </div>
       ${
-        this.editing === p.id
-          ? html`<sl-name-form
+        this.editing === p.id && details?.id === p.id
+          ? html`<sl-person-edit-form
               .person=${p}
+              .details=${details}
               @click=${stop}
               @closed=${() => {
                 this.editing = null;
               }}
-            ></sl-name-form>`
+            ></sl-person-edit-form>`
           : nothing
       }
     `;

@@ -21,7 +21,7 @@ test('only the dock opens and closes itself', async () => {
 
     // A Space typed into the name form in its header keeps it open.
     await openDock(page);
-    await page.getByTitle('Change the name').click();
+    await page.getByTitle('Edit the name and dates').click();
     await page.getByLabel('Given names').pressSequentially(' Juhani');
     expect(await page.getByLabel('Given names').inputValue()).toBe(
       'Matti Juhani'

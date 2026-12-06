@@ -38,6 +38,19 @@ test('relatives are added, moved and deleted from their boxes', async () => {
     await facts.getByRole('button', { name: 'Birth 3.3.1890' }).waitFor();
     await facts.getByRole('button', { name: /^Death/ }).waitFor();
     await shot(page, 'add-child-added');
+    // Her edit form has the fields of the add form. It starts with her dates,
+    // and a change of a date changes her Fact.
+    await page.getByTitle('Edit the name and dates').click();
+    expect(await page.getByLabel('Born').inputValue()).toBe('3.3.1890');
+    expect(await page.getByLabel('Deceased').isDisabled()).toBe(true);
+    await shot(page, 'edit-form');
+    await page.getByLabel('Born').fill('4.3.1890');
+    await page.getByLabel('Death date').fill('1950');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await facts.getByRole('button', { name: 'Birth 4.3.1890' }).waitFor();
+    await facts.getByRole('button', { name: 'Death 1950' }).waitFor();
+    expect(await facts.getByRole('button', { name: /^Birth/ }).count()).toBe(1);
+    await shot(page, 'edit-saved');
     await addRelative(page, 'Matti', 'Add sibling…', ['Pekka', 'Esimerkki']);
     expect(await page.locator('[data-box-key]').count()).toBe(6);
 

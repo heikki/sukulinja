@@ -50,10 +50,12 @@ export function sexField(sex: Sex, set: (sex: Sex) => void) {
 }
 
 // The tick says that the person died. A typed date also says it, so the tick
-// is then on and fixed.
+// is then on and fixed. With `fixed`, the tick is on and fixed for another
+// reason.
 export function deathField(died: {
   date: string;
   deceased: boolean;
+  fixed?: boolean;
   setDate: (value: string) => void;
   setDeceased: (on: boolean) => void;
 }) {
@@ -66,7 +68,7 @@ export function deathField(died: {
         aria-label="Deceased"
         title="Deceased"
         .checked=${died.deceased}
-        ?disabled=${dated}
+        ?disabled=${dated || died.fixed === true}
         @change=${(e: Event) => {
           died.setDeceased((e.target as HTMLInputElement).checked);
         }}
