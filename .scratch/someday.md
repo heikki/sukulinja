@@ -67,3 +67,7 @@ An "Add source" link in the Sources list of a person. It might open the Volume p
 ## A line of descent in one column
 
 In the chart, a line of descent with one shown child in each couple steps one card to the right in each generation. The child stands under the line between the parents. So a long line takes much width. The idea: when nothing else needs the width, the chart stacks such a line in one column. Then the whole line fits in the width of one couple, two cards. Not decided. Do not build it yet. Heikki, 2026-12-05, with a screenshot of five generations.
+
+## Map coordinates of a place
+
+Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`LONG`. A Citation often names a farm and a parish, for example Tuorila, Väisälä, Haukivuori. Often the farm is still on the map, so the place can get its exact coordinates. Not decided. Heikki, 2026-12-06.
