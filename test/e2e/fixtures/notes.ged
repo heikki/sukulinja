@@ -1,0 +1,30 @@
+0 HEAD
+1 SOUR MYHERITAGE
+1 GEDC
+2 VERS 5.5.1
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Matti /Esimerkki/
+1 SEX M
+1 BIRT
+2 DATE 3 MAR 1880
+2 PLAC Juva, Suomi
+2 NOTE http://hiski.genealogia.fi/hiski/esim?fi+0332+kastetut+1
+1 DEAT
+2 DATE 9 OCT 1913
+2 PLAC Mikkeli, Suomi
+1 NOTE <p><strong>Uutinen Esimerkkilehdessä 09.10.1913</strong></p>
+2 CONT <p>"Mies pudonnut 4:st&auml; kerroksesta. Wainaja oli 33-wuotias."</p>
+2 CONT <p><a href="https://digi.kansalliskirjasto.fi/sanomalehti/binding/1?page=3">https://digi.kansalliskirjasto.fi/sanomalehti/binding/1?page=3</a></p>
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Liisa /Malli/
+1 SEX F
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 MARR
+2 DATE 1905
+2 NOTE Vihitty kotona.
+0 TRLR

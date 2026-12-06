@@ -24,6 +24,8 @@ import { openVolumes } from './corner/volumes';
 import type { Volumes } from './corner/volumes';
 import { openFacts } from './people/facts';
 import type { Facts } from './people/facts';
+import { openNotes } from './people/notes';
+import type { Notes } from './people/notes';
 import { openSelected } from './people/selected';
 import type { Selected } from './people/selected';
 import { openTree } from './people/tree';
@@ -42,6 +44,7 @@ export type { Changes } from './corner/changes';
 export type { Chart, ChartView, UrlView } from './chart';
 export type { FamilyIndices, People, Tree } from './people/tree';
 export type { Facts } from './people/facts';
+export type { Notes } from './people/notes';
 export type { Selected } from './people/selected';
 export { NO_TYPED } from './viewer/entry/lines';
 export type { EntryLine, TypedFields } from './viewer/entry/lines';
@@ -76,6 +79,7 @@ export interface AppState {
   reminders: Reminders;
   changes: Changes;
   facts: Facts;
+  notes: Notes;
   personEdits: PersonEdits;
   assistant: Assistant;
 }
@@ -138,6 +142,7 @@ export function openAppState(
     reminders,
     changes: openChanges(api),
     facts: openFacts(api, selected),
+    notes: openNotes(api, selected),
     personEdits: openPersonEdits(api, tree, chart),
     assistant: openAssistant(api, {
       // As a list goes to its target.

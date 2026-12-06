@@ -21,7 +21,7 @@ function changeStamp(now = new Date()) {
 
 export function touchRecord(
   db: Database,
-  record: { table: 'persons' | 'families'; id: number },
+  record: { table: 'persons' | 'families' | 'shared_notes'; id: number },
   now = new Date()
 ) {
   const { date, time } = changeStamp(now);

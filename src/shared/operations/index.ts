@@ -4,6 +4,7 @@ import { CHANGE_OPERATIONS } from './changes';
 import { CITATION_OPERATIONS } from './citations';
 import { DATASET_OPERATIONS } from './datasets';
 import { FACT_OPERATIONS } from './facts';
+import { NOTE_OPERATIONS } from './notes';
 import { PHOTO_OPERATIONS } from './photos';
 import { REMINDER_OPERATIONS } from './reminders';
 import { SYNC_OPERATIONS } from './sync';
@@ -12,6 +13,7 @@ import { TREE_OPERATIONS } from './tree';
 export const OPERATIONS = {
   ...TREE_OPERATIONS,
   ...FACT_OPERATIONS,
+  ...NOTE_OPERATIONS,
   ...CITATION_OPERATIONS,
   ...BOOK_OPERATIONS,
   ...PHOTO_OPERATIONS,

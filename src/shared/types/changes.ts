@@ -73,6 +73,16 @@ export type ChangeWhat =
       was: string | null;
       now: string | null;
     }
+  // The Change gives the tag of the Fact of the note, or null for a note of
+  // the person. `was` and `now` are the start of its text (noteWords). Null
+  // means no note.
+  | {
+      kind: 'note';
+      did: 'add' | 'edit' | 'delete';
+      tag: string | null;
+      was: string | null;
+      now: string | null;
+    }
   // The Change gives the tag and the words of the Fact at that time
   // (factWords).
   | {

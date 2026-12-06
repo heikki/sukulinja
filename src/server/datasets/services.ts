@@ -8,6 +8,7 @@ import { openChanges } from '@/server/changes/changes';
 import type { NewChange } from '@/server/changes/changes';
 import type { DatasetCitations } from '@/server/citations';
 import { createFacts } from '@/server/facts/facts';
+import { createNotes } from '@/server/notes/notes';
 import { createDeletion } from '@/server/persons/delete';
 import { createMove } from '@/server/persons/move';
 import { createPersons } from '@/server/persons/persons';
@@ -45,14 +46,16 @@ export function openServices(
     changes.add(change);
   }
   const photos = createPhotos(db);
+  const notes = createNotes(db, changed);
   return {
     changes,
     scans,
     tree: createTree(db),
-    personDetails: createPersonDetails(db, scans),
+    personDetails: createPersonDetails(db, scans, notes),
     reminders: createReminders(db, scans),
     photos,
     facts: createFacts(db, changed),
+    notes,
     tags: openTags(db, photos, changed),
     photoFiles: openPhotoFiles(db, mediaDir, photos, changed),
     relatives: createRelatives(db, changed),

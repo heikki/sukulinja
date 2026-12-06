@@ -67,6 +67,7 @@ function person(): PersonDetails {
     sex: 'U',
     facts: [],
     marriages: [],
+    notes: [],
     citations: [C1],
     photos: []
   };

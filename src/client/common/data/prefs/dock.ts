@@ -25,6 +25,7 @@ export function sectionsOpened() {
   return {
     family: on.has('family'),
     facts: on.has('facts'),
+    notes: on.has('notes'),
     photos: on.has('photos'),
     sources: on.has('sources')
   };

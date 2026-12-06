@@ -29,6 +29,7 @@ const DETAILS: PersonDetails = {
   sex: 'M',
   facts: [],
   marriages: [],
+  notes: [],
   citations: [],
   photos: []
 };

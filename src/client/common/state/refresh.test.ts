@@ -96,6 +96,7 @@ function details(id: number): PersonDetails {
     sex: null,
     facts: [],
     marriages: [],
+    notes: [],
     citations: [],
     photos: []
   };

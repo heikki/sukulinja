@@ -36,6 +36,18 @@ export interface PersonDetails {
   marriages: Marriage[];
   citations: CitationRow[];
   photos: PhotoRow[];
+  // The notes of the person, then the notes of each Fact in `facts`.
+  notes: NoteRow[];
+}
+
+// A note of a person, or of one of their Facts (`factId`). The text can be
+// HTML, as MyHeritage writes it. `shared` tells that other records point to the
+// same text, so an edit changes it for them too.
+export interface NoteRow {
+  id: number;
+  factId: number | null;
+  text: string;
+  shared: boolean;
 }
 
 export interface Marriage {

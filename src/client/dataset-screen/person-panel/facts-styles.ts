@@ -61,6 +61,11 @@ export const personFactsStyles = css`
     position: fixed;
   }
 
+  /* The notes of a Fact are under its text. */
+  sl-notes {
+    grid-column: 2 / -1;
+  }
+
   sl-fact-form {
     grid-column: 1 / -1;
     margin: 0.35rem 0;

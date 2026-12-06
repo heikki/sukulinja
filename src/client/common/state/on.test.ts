@@ -89,6 +89,7 @@ function appState() {
           sex: 'U',
           facts: [],
           marriages: [],
+          notes: [],
           citations: [C11],
           photos: []
         }

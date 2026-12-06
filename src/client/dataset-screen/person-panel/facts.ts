@@ -10,11 +10,13 @@ import type { AppState, Source } from '@/client/common/state';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import { factKindLabel } from '@/shared/facts';
-import type { FactRow, Marriage } from '@/shared/types';
+import type { FactRow, Marriage, NoteRow } from '@/shared/types';
 
 import '@/client/common/components/ask';
 import '@/client/common/components/context-menu';
 import './fact-form';
+import './note-form';
+import './notes';
 
 import { personFactsStyles } from './facts-styles';
 import { factLabel, factText, sourcesOf } from './helpers';
@@ -35,8 +37,9 @@ interface FactMenu {
 // - A click opens its first source in the Scan viewer. When the viewer cannot
 //   open it, the click sends `show-source` with the id of its Citation for
 //   Sources.
-// - A right-click, Shift+F10 or the menu key shows _Edit_ and _Delete_. _Edit_
-//   opens it in a modal. _Delete_ asks first.
+// - A right-click, Shift+F10 or the menu key shows _Edit_, _Add note_ and
+//   _Delete_. _Edit_ opens it in a modal. _Delete_ asks first.
+// - The notes of a Fact are under it (notes.ts).
 // - _Add fact_ opens the form of a new Fact. Only one form is open at a time.
 // - The Entry pane sets the sources that support a Fact (ADR-0033).
 @customElement('sl-person-facts')
@@ -49,9 +52,12 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
 
   @property({ attribute: false }) facts: FactRow[] = [];
   @property({ attribute: false }) marriages: Marriage[] = [];
+  @property({ attribute: false }) notes: NoteRow[] = [];
 
   @state() private editing: Editing = null;
   @state() private menu: FactMenu | null = null;
+  // The Fact of a new note.
+  @state() private noting: FactRow | null = null;
 
   private readonly close = () => {
     this.editing = null;
@@ -146,7 +152,26 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
         <span class="kind">${factLabel(f)}</span>
         <span class="text" title=${factText(f)}>${factText(f)}</span>
       </button>
+      ${this.renderNotes(f)}
       ${this.editing === f.id ? this.renderForm(f) : nothing}`;
+  }
+
+  private renderNotes(f: FactRow) {
+    const notes = this.notes.filter((n) => n.factId === f.id);
+    if (notes.length === 0) return nothing;
+    return html`<sl-notes compact .notes=${notes}></sl-notes>`;
+  }
+
+  private renderNoteForm() {
+    const fact = this.noting;
+    if (fact === null) return nothing;
+    return html`<sl-note-form
+      .factId=${fact.id}
+      factLabel=${factKindLabel(fact.tag).toLowerCase()}
+      @closed=${() => {
+        this.noting = null;
+      }}
+    ></sl-note-form>`;
   }
 
   private renderMenu() {
@@ -177,6 +202,12 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
           label: 'Edit',
           run: () => {
             this.editing = fact.id;
+          }
+        },
+        {
+          label: 'Add note',
+          run: () => {
+            this.noting = fact;
           }
         },
         {
@@ -211,7 +242,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
       >
         Add fact
       </button>
-      ${adding ? this.renderForm(null) : nothing} ${this.renderMenu()}`;
+      ${adding ? this.renderForm(null) : nothing} ${this.renderNoteForm()}
+      ${this.renderMenu()}`;
   }
 }
 

@@ -1,3 +1,4 @@
+import type { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,6 +8,7 @@ import { openCitations } from '@/server/citations';
 import { openDb } from '@/server/common/database/db';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
+import { createNotes } from '@/server/notes/notes';
 
 import { createPersonDetails } from './person-details';
 
@@ -15,6 +17,14 @@ const SCANS = openCitations(join(tmpdir(), 'person-details-unread'), {
   astia: memoryAstia({}),
   datasets: async () => await Promise.resolve([])
 });
+
+function detailsOf(db: Database) {
+  return createPersonDetails(
+    db,
+    SCANS.forDataset(db),
+    createNotes(db, () => undefined)
+  );
+}
 
 const RIPPI =
   'https://www.myheritage.fi/research/collection-10509/x?itemId=1&action=showRecord';
@@ -25,11 +35,13 @@ const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /Esimerkki/',
   '1 SEX M',
+  '1 NOTE Lehdessä 1913',
   '1 DEAT',
   '2 DATE 1820',
   '1 BIRT',
   '2 DATE 1757',
   '2 PLAC Pitäjä',
+  '2 NOTE Kotona',
   '1 RESI',
   '2 DATE BET 1794 AND 1808',
   '2 ADDR',
@@ -52,16 +64,17 @@ const GEDCOM = [
 test('serves facts in date order, and the Citations', () => {
   const db = openDb(':memory:');
   importGedcom(db, parseGedcom(GEDCOM), () => null);
-  const { citations, ...details } = createPersonDetails(
-    db,
-    SCANS.forDataset(db)
-  )(1)!;
+  const { citations, ...details } = detailsOf(db)(1)!;
   expect(citations.map((c) => c.id)).toEqual([2, 1]);
   expect(details).toEqual({
     id: 1,
     name: 'Matti Esimerkki',
     sex: 'M',
     photos: [],
+    notes: [
+      { id: 2, factId: null, text: 'Lehdessä 1913', shared: false },
+      { id: 1, factId: 2, text: 'Kotona', shared: false }
+    ],
     marriages: [{ familyId: 1, spouse: 'Liisa Malli' }],
     facts: [
       {
@@ -110,7 +123,7 @@ test('serves facts in date order, and the Citations', () => {
       }
     ]
   });
-  expect(createPersonDetails(db, SCANS.forDataset(db))(99)).toBeNull();
+  expect(detailsOf(db)(99)).toBeNull();
 });
 
 test('serves birth and christening first and death last, whatever their dates', () => {
@@ -129,9 +142,6 @@ test('serves birth and christening first and death last, whatever their dates', 
   ].join('\n');
   const db = openDb(':memory:');
   importGedcom(db, parseGedcom(gedcom), () => null);
-  const tags = createPersonDetails(
-    db,
-    SCANS.forDataset(db)
-  )(1)?.facts.map((f) => f.tag);
+  const tags = detailsOf(db)(1)?.facts.map((f) => f.tag);
   expect(tags).toEqual(['BIRT', 'CHR', 'RESI', 'OCCU', 'DEAT', 'BURI']);
 });

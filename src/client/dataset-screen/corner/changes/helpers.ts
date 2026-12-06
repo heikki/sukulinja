@@ -50,9 +50,20 @@ function aOrAn(word: string) {
   return /^[aeiou]/.test(word) ? 'an' : 'a';
 }
 
-function factDetail({ was, now }: FactChange) {
+function factDetail({ was, now }: FactChange | NoteChange) {
   if (was === null || now === null) return was ?? now;
   return `${was} → ${now}`;
+}
+
+type NoteChange = Extract<ChangeWhat, { kind: 'note' }>;
+
+// A note of a Fact names the Fact: "Added a note to the birth".
+function noteDone({ did, tag }: NoteChange) {
+  const verb = { add: 'Added', edit: 'Changed', delete: 'Deleted' }[did];
+  const note = did === 'add' ? 'a note' : 'the note';
+  if (tag === null) return `${verb} ${note}`;
+  const kind = factKindLabel(tag).toLowerCase();
+  return `${verb} ${note} ${did === 'add' ? 'to' : 'of'} the ${kind}`;
 }
 
 type SupportChange = Extract<ChangeWhat, { kind: 'support' }>;
@@ -120,6 +131,8 @@ export function doneLabel(what: ChangeWhat) {
       return what.did === 'add' ? 'Added a photo' : 'Deleted a photo';
     case 'fact':
       return factDone(what);
+    case 'note':
+      return noteDone(what);
     case 'support':
       return supportDone(what);
     case 'person':
@@ -190,6 +203,7 @@ export function detailOf(what: ChangeWhat) {
         ? what.photo
         : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
     case 'fact':
+    case 'note':
       return factDetail(what);
     case 'support':
       return what.fact;

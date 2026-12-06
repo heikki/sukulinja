@@ -280,6 +280,52 @@ describe('the answers', () => {
     ]);
   });
 
+  test("a person's notes and a note of a Fact, added, changed and deleted", async () => {
+    const blank = { date: '', place: '', address: '', value: '', type: '' };
+    const birth = await api.addFact({
+      personId: 3,
+      fact: { ...blank, tag: 'BIRT', familyId: null }
+    });
+    const own = await api.addNote({
+      personId: 3,
+      factId: null,
+      text: 'Lehdessä'
+    });
+    const ofBirth = await api.addNote({
+      personId: 3,
+      factId: birth,
+      text: 'Kotona'
+    });
+    await api.editNote({ personId: 3, noteId: ofBirth, text: 'Pappilassa' });
+    expect((await api.person({ personId: 3 })).notes).toEqual([
+      { id: own, factId: null, text: 'Lehdessä', shared: false },
+      { id: ofBirth, factId: birth, text: 'Pappilassa', shared: false }
+    ]);
+    await api.deleteNote({ personId: 3, noteId: own });
+    expect((await api.person({ personId: 3 })).notes).toHaveLength(1);
+    expect(await failure(api.deleteNote({ personId: 3, noteId: own }))).toBe(
+      'note not found'
+    );
+    expect(
+      await failure(api.addNote({ personId: 3, factId: null, text: ' ' }))
+    ).toBe('A note needs some text.');
+    expect(
+      await failure(api.editNote({ personId: 1, noteId: ofBirth, text: 'x' }))
+    ).toBe('note not found');
+    const did = (await api.changes()).map((c) => c.what);
+    expect(did.slice(0, 3)).toMatchObject([
+      { kind: 'note', did: 'delete', tag: null },
+      {
+        kind: 'note',
+        did: 'edit',
+        tag: 'BIRT',
+        was: 'Kotona',
+        now: 'Pappilassa'
+      },
+      { kind: 'note', did: 'add', tag: 'BIRT' }
+    ]);
+  });
+
   test('the Changes, cleared', async () => {
     const blank = { date: '', place: '', address: '', value: '', type: '' };
     await api.addFact({

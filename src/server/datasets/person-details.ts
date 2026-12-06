@@ -1,5 +1,6 @@
 import type { Database } from 'bun:sqlite';
 
+import type { Notes } from '@/server/notes/notes';
 import { createPhotos } from '@/server/photos';
 import type { CitationRow, FactRow, PersonDetails } from '@/shared/types';
 
@@ -30,7 +31,11 @@ function byLife(a: FactRow, b: FactRow) {
   return order === 0 ? yearOf(a.date) - yearOf(b.date) : order;
 }
 
-export function createPersonDetails(db: Database, citations: CitationsOf) {
+export function createPersonDetails(
+  db: Database,
+  citations: CitationsOf,
+  notes: Pick<Notes, 'ofPerson'>
+) {
   const photos = createPhotos(db);
   const person = db.prepare<{ id: number; sex: string | null }, [number]>(
     'SELECT id, sex FROM persons WHERE id = ?'
@@ -107,7 +112,8 @@ export function createPersonDetails(db: Database, citations: CitationsOf) {
         spouse: fullName(m.given, m.surname)
       })),
       citations: citations.ofPerson(id),
-      photos: photos.ofPerson(id)
+      photos: photos.ofPerson(id),
+      notes: notes.ofPerson(id)
     };
   };
 }

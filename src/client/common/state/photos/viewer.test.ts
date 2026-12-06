@@ -31,6 +31,7 @@ function person(id: number, photos: PhotoRow[]): PersonDetails {
     sex: null,
     facts: [],
     marriages: [],
+    notes: [],
     citations: [],
     photos
   };

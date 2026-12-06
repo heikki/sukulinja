@@ -30,6 +30,7 @@ import type { DatasetServices } from './datasets/services';
 import { syncOperations } from './datasets/sync-operations';
 import { treeOperations } from './datasets/tree-operations';
 import { factOperations } from './facts/operations';
+import { noteOperations } from './notes/operations';
 import {
   FOREVER,
   photoOperations,
@@ -82,11 +83,12 @@ function createDatasetHandlers(
   assistant: AssistantDeps & { others: OtherDatasets },
   copies: Handlers<typeof DATASET_OPERATIONS>
 ): DatasetHandlers {
-  const { reminders, changes, facts, photoFiles, scans } = services;
+  const { reminders, changes, facts, notes, photoFiles, scans } = services;
   // The app also applies the Proposals of the assistant through them.
   const own = {
     ...treeOperations(services),
     ...factOperations(facts),
+    ...noteOperations(notes),
     ...scans.operations,
     ...bookOperations(services),
     ...photoOperations(services),

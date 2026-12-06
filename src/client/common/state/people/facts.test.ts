@@ -13,6 +13,7 @@ const MATTI: PersonDetails = {
   sex: 'M',
   facts: [],
   marriages: [],
+  notes: [],
   citations: [],
   photos: []
 };

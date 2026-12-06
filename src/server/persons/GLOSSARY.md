@@ -53,6 +53,10 @@ The person that the chart moves to when the app deletes the person in the middle
 The children of a family in the order of their birth. The app uses the birth date, or the baptism date when there is no birth date. Without dates, it uses the order of addition. Only an added child or a child with a changed date moves. So an imported order stays.
 _Avoid_: sort order (the column that keeps the order).
 
+**Note**:
+A free text of a person or of one of their **Facts**, as a GEDCOM `NOTE`. A note from MyHeritage is HTML. The person panel shows its bold text, lists and links, and the app edits it as plain text. A note can point to a shared note (`SNOTE`). An edit of it changes the text for each record that points there.
+_Avoid_: comment, remark, memo.
+
 **New dataset**:
 A dataset that starts from its first person, not from an import. The chart starts from this person. Each person after the first is a **Relative**.
 

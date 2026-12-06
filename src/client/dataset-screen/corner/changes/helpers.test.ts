@@ -238,6 +238,30 @@ test('says what was done to a Fact, and what it said before and after', () => {
   expect(detailOf(fact('add', null, null))).toBeNull();
 });
 
+test('says what was done to a note, and the Fact of the note', () => {
+  function note(
+    did: 'add' | 'edit' | 'delete',
+    tag: string | null,
+    was: string | null,
+    now: string | null
+  ) {
+    return { kind: 'note', did, tag, was, now } as const;
+  }
+  expect(doneLabel(note('add', null, null, 'Lehdessä'))).toBe('Added a note');
+  expect(doneLabel(note('add', 'BIRT', null, 'Kotona'))).toBe(
+    'Added a note to the birth'
+  );
+  expect(doneLabel(note('edit', 'BIRT', 'Kotona', 'Pappilassa'))).toBe(
+    'Changed the note of the birth'
+  );
+  expect(detailOf(note('edit', 'BIRT', 'Kotona', 'Pappilassa'))).toBe(
+    'Kotona → Pappilassa'
+  );
+  expect(doneLabel(note('delete', null, 'Lehdessä', null))).toBe(
+    'Deleted the note'
+  );
+});
+
 test('says which Fact a Citation was made to support, or no longer', () => {
   const add = {
     kind: 'support',

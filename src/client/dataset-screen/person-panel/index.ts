@@ -22,6 +22,7 @@ import type { PhotoRow } from '@/shared/types';
 import './facts';
 import './fold';
 import './header';
+import './notes';
 import './sources';
 
 import { lifeText } from './life';
@@ -219,10 +220,20 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
             html`<sl-person-facts
               .facts=${d.facts}
               .marriages=${d.marriages}
+              .notes=${d.notes}
               @show-source=${(e: CustomEvent<number>) => {
                 void this.showSource(e.detail);
               }}
             ></sl-person-facts>`
+        )}
+        ${this.renderSection(
+          'notes',
+          'Notes',
+          () =>
+            html`<sl-notes
+              adding
+              .notes=${d.notes.filter((n) => n.factId === null)}
+            ></sl-notes>`
         )}
         ${
           d.citations.length === 0

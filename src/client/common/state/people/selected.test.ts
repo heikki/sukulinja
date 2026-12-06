@@ -40,6 +40,7 @@ function person(id: number, citations: CitationRow[]): PersonDetails {
     sex: 'U',
     facts: [],
     marriages: [],
+    notes: [],
     citations,
     photos: []
   };
