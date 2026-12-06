@@ -148,6 +148,19 @@ test('chooses Photos in the Choose mode, and forgets them at its end', () => {
   expect(photos.chosen.get().size).toBe(0);
 });
 
+test('a Photo that the filter hides is not chosen', async () => {
+  const photos = openPhotos(
+    memoryDatasetApi({
+      photos: { 12: LONE, 13: { ...LONE, id: 13, origin: 'Sedän kuvat' } }
+    })
+  );
+  await photos.loaded();
+  photos.select(true);
+  photos.chooseOnly([12, 13]);
+  photos.setFilter({ origin: 'Sedän kuvat' });
+  expect([...photos.chosen.get()]).toEqual([13]);
+});
+
 test('one the dataset has already is the one answered', async () => {
   await served(async (photos) => {
     const first = await photos.add([picture('c.jpg')]);

@@ -51,8 +51,9 @@ export interface PhotoMedia {
 
 type Values = Array<string | number | null>;
 
-// The xref of a source that the app made for an Origin, by its number. No
-// import gives such an xref, so it never clashes with an imported source.
+// The xref of a source that the app made for an Origin, by its number. The
+// export keeps the xref, so an import of that export keeps it too. Then the
+// source still goes with its last Photo, as in the dataset of the export.
 export function originXref(n: number) {
   return `@ORIGIN_${n}@`;
 }

@@ -230,7 +230,7 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
               p.origin === null ? [] : [p.origin]
             )
           )
-        ].toSorted()
+        ].toSorted((a, b) => a.localeCompare(b, 'fi'))
       ),
     changes: async () => await Promise.resolve([...(data.changes ?? [])]),
     reminders: async () => await Promise.resolve([...(data.reminders ?? [])]),

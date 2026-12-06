@@ -56,6 +56,15 @@ function pointIn(grid: HTMLElement, e: PointerEvent): Point {
   };
 }
 
+// A press on the scrollbar of the list is no click and no drag.
+function onScrollbar(grid: HTMLElement, e: PointerEvent) {
+  const at = grid.getBoundingClientRect();
+  return (
+    e.clientX - at.left - grid.clientLeft >= grid.clientWidth ||
+    e.clientY - at.top - grid.clientTop >= grid.clientHeight
+  );
+}
+
 // The places of the thumbnails (`button.photo` with `data-id`), in the content
 // of the list.
 function photoBoxes(grid: HTMLElement) {
@@ -113,9 +122,10 @@ export class DragChoose implements ReactiveController {
 
   private readonly down = (e: PointerEvent) => {
     this.dragged = false;
-    if (e.button !== 0) return;
+    const grid = e.currentTarget as HTMLElement;
+    if (e.button !== 0 || onScrollbar(grid, e)) return;
     this.press = {
-      from: pointIn(e.currentTarget as HTMLElement, e),
+      from: pointIn(grid, e),
       before: this.photos().chosen.get(),
       moved: false,
       onPhoto: e

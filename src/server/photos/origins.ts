@@ -4,9 +4,8 @@
 // Nothing else marks it.
 //
 // The person types the title of the Origin. A source with that title becomes
-// the Origin. Else the app makes a new source with that title. When the last
-// Photo leaves a source that the app made, the source goes, unless a Citation
-// or an Entry uses it.
+// the Origin. Else the app makes a new source with that title. A source that
+// the app made goes with its last Photo. A Citation or an Entry keeps it.
 // Each changed Photo gets a Change on nothing that names the Photo.
 
 import type { Database } from 'bun:sqlite';
@@ -75,7 +74,7 @@ export function openOrigins(
         const left = new Set<number>();
         for (const { id, row } of rows) {
           const media = mediaOf.get(id)!;
-          if (media.source_id === sourceId) continue;
+          if (media.source_id === sourceId || row!.origin === title) continue;
           setSource.run(sourceId, id);
           if (media.source_id !== null) left.add(media.source_id);
           changed({

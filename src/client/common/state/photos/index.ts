@@ -46,9 +46,9 @@ export interface Photos {
   choose: (photoId: number) => void;
   // The chosen Photos become exactly these, for a drag over the list.
   chooseOnly: (photoIds: Iterable<number>) => void;
-  // Gives the Photos the Origin of this title, or none for null. It throws
-  // ApiError for a refusal.
-  setOrigin: (photoIds: number[], origin: string | null) => Promise<void>;
+  // Gives the Photos the Origin of this title, or none for null. The result is
+  // the changed Photos. It throws ApiError for a refusal.
+  setOrigin: (photoIds: number[], origin: string | null) => Promise<PhotoRow[]>;
   // Asks for them, unless they came or a request runs.
   load: () => void;
   // The result is null after a failure.
@@ -176,8 +176,13 @@ export function openPhotos(api: DatasetApi): Photos {
     all,
     origins,
     filter,
+    // A chosen Photo that the filter hides is not chosen now.
     setFilter(to) {
       filter.set(to);
+      const rows = all.get();
+      if (!Array.isArray(rows) || chosen.get().size === 0) return;
+      const ids = new Set(rows.filter((p) => passes(p, to)).map((p) => p.id));
+      chosen.set(new Set([...chosen.get()].filter((id) => ids.has(id))));
     },
     shown,
     selecting,
@@ -195,7 +200,7 @@ export function openPhotos(api: DatasetApi): Photos {
       chosen.set(new Set(photoIds));
     },
     async setOrigin(photoIds, origin) {
-      await api.setOrigin({ photoIds, origin });
+      return await api.setOrigin({ photoIds, origin });
     },
     load() {
       if (!asked) asking = load();

@@ -56,6 +56,9 @@ export interface PhotoViewer {
   // Gives the shown Photo the Origin of this title, or none for null
   // (ADR-0044). It throws ApiError for a refusal.
   setOrigin: (origin: string | null) => Promise<void>;
+  // Shows the new state of the shown Photo, when it is one of these, after a
+  // change from another place.
+  changed: (photos: PhotoRow[]) => void;
   refused: Readable<string | null>;
 }
 
@@ -114,6 +117,9 @@ export function openPhotoViewer(
 
   return {
     opened,
+    changed(rows) {
+      for (const p of rows) saved(p);
+    },
     open(photo, at = 'person') {
       from.set(at);
       show(photo);

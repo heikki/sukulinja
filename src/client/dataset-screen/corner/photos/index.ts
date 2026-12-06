@@ -1,6 +1,6 @@
 import { SignalWatcher } from '@lit-labs/signals';
 import { consume } from '@lit/context';
-import { css, html, LitElement, nothing } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
@@ -15,6 +15,7 @@ import { DragChoose } from './drag-choose';
 import { chosenLine, peopleLine, photosSummary } from './helpers';
 import { menuPhotos, photosHeading, renderPhotosMenu } from './menus';
 import type { PhotosMenu } from './menus';
+import { photosStyles } from './styles';
 
 import '@/client/common/components/origin-form';
 
@@ -38,8 +39,9 @@ export function preloadPhotos({ photos, api }: AppState) {
 // the shown Photo. This is a tab of the corner panel, with the same bar and
 // foot as the Volumes and Reminders tabs.
 //
-// - The mode switch of the bar filters the Photos by their Origin (ADR-0044):
-//   all, no Origin, or one Origin from the list under its Origin button.
+// - The mode switch of the bar filters the Photos by their Origin (ADR-0044).
+//   It shows all, those with no Origin, or those of one Origin. The Origin
+//   button lists the Origins.
 // - _Add photos…_ picks pictures from disk. A form then asks one Origin for all
 //   of them. It starts with the Origin of the filter. The new Photos have no
 //   link, and the first opens in the Photo viewer for Tags.
@@ -51,179 +53,7 @@ export function preloadPhotos({ photos, api }: AppState) {
 //   Photo opens the menu for all the chosen Photos.
 @customElement('sl-photos')
 class PhotosElement extends SignalWatcher(LitElement) {
-  static override styles = [
-    cornerListStyles,
-    cornerToolStyles,
-    css`
-      /* The menus are at points in the view. */
-      :host {
-        position: relative;
-      }
-
-      /* A line under the bar, as the line over the foot. */
-      .bar {
-        margin-bottom: 0;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid var(--border);
-      }
-
-      /* The bar has no text filter, so Add photos is at the end of the bar. */
-      .bar button.add {
-        margin-left: auto;
-      }
-
-      /* A long title of an Origin ends with an ellipsis. */
-      .modes {
-        min-width: 0;
-      }
-
-      .modes button.origin {
-        min-width: 0;
-        max-width: 12rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .modes button:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-
-      button.add:disabled {
-        opacity: 0.45;
-        cursor: default;
-      }
-
-      .grid {
-        position: relative;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-        align-content: start;
-        gap: 0.75rem 0.5rem;
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        /* Space for the ring of the shown Photo. */
-        margin: 0 -0.25rem 1rem;
-        padding: 0.75rem 0.25rem 0.25rem;
-      }
-
-      p.muted {
-        margin-top: 0.75rem;
-      }
-
-      button.photo {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--muted);
-        font-size: 0.8rem;
-        text-align: left;
-      }
-
-      .thumb {
-        position: relative;
-        aspect-ratio: 1;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--bg);
-      }
-
-      button.photo:hover .thumb {
-        border-color: var(--accent);
-      }
-
-      button.photo.viewing .thumb,
-      button.photo[aria-pressed='true'] .thumb {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
-      }
-
-      .thumb img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-
-      /* The mark of a Photo in the Choose mode, filled when it is chosen. */
-      .check {
-        position: absolute;
-        top: 0.3rem;
-        right: 0.3rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 1.1rem;
-        height: 1.1rem;
-        border: 1.5px solid white;
-        border-radius: 50%;
-        background: rgb(0 0 0 / 30%);
-        color: white;
-        font-size: 0.7rem;
-        line-height: 1;
-      }
-
-      button.photo[aria-pressed='true'] .check {
-        border-color: var(--accent);
-        background: var(--accent);
-      }
-
-      .grid.choosing {
-        user-select: none;
-      }
-
-      /* The rectangle of a drag in the Choose mode. */
-      .lasso {
-        position: absolute;
-        border: 1px solid var(--accent);
-        border-radius: 2px;
-        background: color-mix(in srgb, var(--accent) 15%, transparent);
-        pointer-events: none;
-      }
-
-      input[type='file'] {
-        display: none;
-      }
-
-      p.refused {
-        margin: 0.5rem 0;
-        color: var(--danger);
-        font-size: 0.85rem;
-      }
-
-      .foot p {
-        margin: 0 auto 0 0;
-        color: var(--muted);
-        font-size: 0.85rem;
-      }
-
-      /* The actions of the foot look like links, so the foot stays one line
-         high. */
-      button.link {
-        padding: 0;
-        border: 0;
-        background: none;
-        color: var(--accent);
-        font-size: 0.85rem;
-      }
-
-      button.link:hover {
-        text-decoration: underline;
-      }
-
-      button.link:disabled {
-        color: var(--muted);
-        text-decoration: none;
-        cursor: default;
-      }
-    `
-  ];
+  static override styles = [cornerListStyles, cornerToolStyles, photosStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
@@ -432,7 +262,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .origin=${this.chosenOrigin(naming.photoIds)}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
-        await photos.setOrigin(naming.photoIds, origin);
+        const rows = await photos.setOrigin(naming.photoIds, origin);
+        this.state.photoViewer.changed(rows);
         photos.select(false);
       }}
       @closed=${done}
@@ -493,7 +324,10 @@ class PhotosElement extends SignalWatcher(LitElement) {
       aria-label=${`Photo, ${line ?? 'no one'}`}
       data-id=${p.id}
       @click=${() => {
-        if (this.drag.dragged) return;
+        if (this.drag.dragged) {
+          this.drag.dragged = false;
+          return;
+        }
         if (choosing) this.state.photos.choose(p.id);
         else this.state.chart.openPhoto(p, 'all');
       }}
@@ -531,7 +365,11 @@ class PhotosElement extends SignalWatcher(LitElement) {
     }
     const rows = photos.shown();
     if (rows.length === 0) {
-      return html`<p class="muted">No photos have this origin.</p>`;
+      const filter = photos.filter.get();
+      const none = 'origin' in filter && filter.origin === null;
+      return html`<p class="muted">
+        ${none ? 'Every photo has an origin.' : 'No photos have this origin.'}
+      </p>`;
     }
     const shown = this.state.photoViewer.opened.get()?.id ?? null;
     const choosing = photos.selecting.get();
@@ -558,7 +396,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     return html`
       ${photos.refused.get().map((why) => html`<p class="refused">${why}</p>`)}
       ${
-        rows.length === 0
+        rows.length === 0 && !photos.selecting.get()
           ? nothing
           : html`<div class="foot">${this.renderFootActs(rows)}</div>`
       }

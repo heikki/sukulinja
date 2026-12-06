@@ -127,3 +127,11 @@ test('a source of the tree stays when no Photo uses it', () => {
   origins.set([10], null);
   expect(sourceTitles(db)).toEqual(['Kirje', 'Albumi']);
 });
+
+test('a source with the same title as the Origin changes nothing', () => {
+  const { db, origins, changes } = dataset();
+  db.run(`INSERT INTO sources (id, xref, title) VALUES (2, '@S2@', 'Kirje')`);
+  db.run('UPDATE media SET source_id = 2 WHERE id = 10');
+  origins.set([10], 'Kirje');
+  expect(changes).toEqual([]);
+});

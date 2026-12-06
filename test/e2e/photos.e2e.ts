@@ -299,6 +299,6 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await shown.getByRole('button', { name: 'Äidin albumi ▾' }).waitFor();
     await shot(page, 'origin-filtered');
     await shown.getByRole('button', { name: 'No origin' }).click();
-    await list.getByText('No photos have this origin.').waitFor();
+    await list.getByText('Every photo has an origin.').waitFor();
   });
 });
