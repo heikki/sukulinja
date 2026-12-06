@@ -11,28 +11,12 @@ import type { NewChange } from '@/server/changes/changes';
 import type { Box, PhotoRow } from '@/shared/types';
 
 import type { Photos } from './photos';
+import { photoName, photoRecords } from './records';
 
 // A failed Tag: 404 for missing data, else 400.
 export interface TagRefused {
   refused: string;
   missing: boolean;
-}
-
-export function photoName(m: {
-  original_path: string | null;
-  file_path: string;
-}) {
-  const path = (m.original_path ?? m.file_path).split(/[?#]/u)[0]!;
-  const name =
-    path
-      .split('/')
-      .filter((p) => p !== '')
-      .at(-1) ?? path;
-  try {
-    return decodeURIComponent(name);
-  } catch {
-    return name;
-  }
 }
 
 function isBox(box: Box) {
@@ -80,10 +64,7 @@ export function openTags(
      SET crop_left = ?, crop_top = ?, crop_width = ?, crop_height = ?
      WHERE id = ?`
   );
-  const removeAll = db.prepare<null, [number, number]>(
-    `DELETE FROM media_links
-     WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?`
-  );
+  const records = photoRecords(db, changed);
   // The link comes first, and the others keep their order.
   const toFront = db.prepare<null, [number, number]>(
     `UPDATE media_links SET sort_order = ranked.n
@@ -135,7 +116,7 @@ export function openTags(
       if ('refused' in at) return at;
       const had = tagOf.get(photoId, personId);
       if (had === null) return { refused: 'tag not found', missing: true };
-      removeAll.run(photoId, personId);
+      records.unlinkPerson(photoId, personId);
       changed({
         on: { personId, photoId },
         what: { kind: 'untag', photo: at.name }

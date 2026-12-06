@@ -21,6 +21,6 @@ Heikki decided (2026-12-06):
 ## Consequences
 
 - The sync does not bring sources, Citations or notes. A Citation on a deleted Fact moves to its person, as a delete by hand does.
-- The sync has two parts: `people` (people, names, Facts and places in families) and `photos` (Photos and the Tags and other links of people on them). The caller chooses the parts, and the assistant proposes each part as its own item. A Photo is the same Photo in both datasets when it has the same file, because the content of a file gives its name. The sync copies the missing files first. A Photo here that is not there goes, but its file stays, because the backup holds only the database.
+- The sync has two parts: `people` (people, names, Facts and places in families) and `photos` (Photos and the Tags and other links of people on them). The caller chooses the parts, and the assistant proposes each part as its own item. A Photo is the same Photo in both datasets when it has the same file, because the content of a file gives its name. The sync copies the missing files first. A Photo here that is not there goes, but its file stays, because the backup holds only the database. The sync does not bring the links of a family, a Fact or a Citation to a Photo. A Tag change is a Change as by hand. A link without a Box comes from an import and has no Change.
 - A person there with no connection to a twin does not come. The report counts such people.
 - A person who is a child in two families there stays in the family that they have here.

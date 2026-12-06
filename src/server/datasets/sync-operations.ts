@@ -6,7 +6,6 @@ import type { Handlers } from '@/server/common/operations';
 import type { SYNC_OPERATIONS } from '@/shared/operations/sync';
 
 import type { DatasetServices } from './services';
-import { SYNC_PARTS } from './sync/sync';
 
 // The other datasets of the app, by slug, with their names.
 interface Others {
@@ -25,7 +24,7 @@ export function syncOperations(
       const named = (await others.list()).find((d) => d.slug === dataset);
       return await services.sync.run(there.syncSource(), {
         from: named?.name ?? dataset,
-        parts: parts ?? SYNC_PARTS
+        parts
       });
     }
   };

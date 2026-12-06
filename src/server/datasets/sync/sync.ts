@@ -23,7 +23,8 @@
 import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
-import type { SyncPart, SyncReport } from '@/shared/types';
+import type { SyncPart } from '@/shared/operations/sync';
+import type { SyncReport } from '@/shared/types';
 
 import { bringPeople } from './bring';
 import { pairFacts, sameFact } from './facts';
@@ -32,7 +33,7 @@ import { leaveOut } from './leave';
 import { matchTwins } from './match';
 import { syncPhotos } from './photos';
 import { readTree } from './read';
-import type { FactData, PersonData, TreeData } from './read';
+import type { FactData, PersonData, PhotoData, TreeData } from './read';
 import {
   changedAny,
   emptyReport,
@@ -133,46 +134,57 @@ function syncTwins(run: Run) {
   }
 }
 
-// The parts of a sync, both by default.
-export const SYNC_PARTS: readonly SyncPart[] = ['people', 'photos'];
+// The other dataset of a sync: its tree and its Photos.
+export interface SyncSource {
+  tree: TreeData;
+  photos: PhotoData[];
+}
 
-interface Options {
+// The name of the other dataset, and the parts that the sync brings.
+export interface SyncChoice {
   from: string;
   parts: readonly SyncPart[];
-  changed: (change: NewChange) => void;
 }
+
+type Changed = (change: NewChange) => void;
 
 // The sync always finds the twins, because each part needs them. The Photos
 // come after the people, so that a Tag can be on a person that the pass
 // brought. A person that the pass brought has a twin from the next pass.
 function onePass(
   db: Database,
-  there: TreeData,
-  report: SyncReport,
-  o: Options
+  there: SyncSource,
+  parts: readonly SyncPart[],
+  out: { report: SyncReport; changed: Changed }
 ) {
   const here = readTree(db);
-  const twins = matchTwins(there, here);
-  const run = openRun({ db, there, here, twins, report, changed: o.changed });
-  if (o.parts.includes('people')) {
-    takeUids(run);
-    syncTwins(run);
-    bringPeople(run);
-    leaveOut(run);
+  const twins = matchTwins(there.tree, here);
+  const { report, changed } = out;
+  const pass = openRun({ db, there: there.tree, here, twins, report, changed });
+  if (parts.includes('people')) {
+    takeUids(pass);
+    syncTwins(pass);
+    bringPeople(pass);
+    leaveOut(pass);
   }
-  if (o.parts.includes('photos')) syncPhotos(run, there.photos);
+  if (parts.includes('photos')) syncPhotos(pass, there.photos);
   return twins;
 }
 
 // The passes repeat until a pass changes nothing, because a step that the app
 // refused can go after the steps of the pass. Run it in a transaction, so that
 // a failure leaves no half sync.
-export function sync(db: Database, there: TreeData, o: Options): SyncReport {
-  let total = emptyReport(o.from);
+export function sync(
+  db: Database,
+  there: SyncSource,
+  choice: SyncChoice,
+  changed: Changed
+): SyncReport {
+  let total = emptyReport(choice.from);
   for (let pass = 0; pass < PASSES; pass += 1) {
-    const report = emptyReport(o.from);
-    const twins = onePass(db, there, report, o);
-    report.apart = there.persons.size - twins.persons.size;
+    const report = emptyReport(choice.from);
+    const twins = onePass(db, there, choice.parts, { report, changed });
+    report.apart = there.tree.persons.size - twins.persons.size;
     // The refusals of the last pass are the steps that stay refused.
     report.skipped = [...new Set(report.skipped)];
     total = sumReports(total, report);
@@ -188,13 +200,13 @@ class DryRun extends Error {}
 // transaction that rolls back.
 export function syncPreview(
   db: Database,
-  there: TreeData,
-  o: Omit<Options, 'changed'>
+  there: SyncSource,
+  choice: SyncChoice
 ): SyncReport {
   let report: SyncReport | null = null;
   try {
     db.transaction(() => {
-      report = sync(db, there, { ...o, changed: () => undefined });
+      report = sync(db, there, choice, () => undefined);
       throw new DryRun();
     })();
   } catch (e) {

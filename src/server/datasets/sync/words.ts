@@ -18,6 +18,7 @@ export function syncWords(r: SyncReport) {
     ['move', r.links, 'place in a family', 'places in families'],
     ['add', r.photos.added, 'Photo', 'Photos'],
     ['remove', r.photos.removed, 'Photo', 'Photos'],
+    ['change', r.photos.links, 'link on a Photo', 'links on Photos'],
     ['add', r.tags.added, 'Tag', 'Tags'],
     ['change', r.tags.changed, 'Tag', 'Tags'],
     ['remove', r.tags.removed, 'Tag', 'Tags']

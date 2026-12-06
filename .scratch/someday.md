@@ -74,4 +74,4 @@ Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`
 
 ## Sync sources and Citations from another dataset
 
-The sync from another dataset (ADR-0043) brings people, Facts, Photos and Tags. It does not bring sources, Citations, scan links or Entries. Heikki wants them next. Heikki, 2026-12-06.
+The sync from another dataset (ADR-0043) brings people, Facts, Photos and Tags. It does not bring sources, Citations, scan links or Entries. Heikki chose to sync Photos first and these after them. Heikki, 2026-12-06.

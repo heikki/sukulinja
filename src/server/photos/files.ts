@@ -17,7 +17,7 @@ import { mimeOf } from '@/server/gedcom/media-refs';
 import type { AddedPhoto } from '@/shared/types';
 
 import type { Photos } from './photos';
-import { photoName } from './tags';
+import { photoRecords } from './records';
 import { removeThumbnail } from './thumbs';
 
 const PICTURES = new Set([
@@ -44,21 +44,11 @@ export function openPhotoFiles(
   const stored = db.prepare<{ id: number }, [string]>(
     'SELECT id FROM media WHERE file_path = ?'
   );
-  const insert = db.prepare<{ id: number }, [string, string, string]>(
-    `INSERT INTO media (file_path, format, original_path) VALUES (?, ?, ?)
-     RETURNING id`
-  );
   const mediaOf = db.prepare<
     { file_path: string; original_path: string | null },
     [number]
   >('SELECT file_path, original_path FROM media WHERE id = ?');
-  const removeLinkNotes = db.prepare<null, [number]>(
-    `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
-       (SELECT id FROM media_links WHERE media_id = ?)`
-  );
-  // Its links go with it (ON DELETE CASCADE). Its Changes stay on their person
-  // (ON DELETE SET NULL).
-  const remove = db.prepare<null, [number]>('DELETE FROM media WHERE id = ?');
+  const records = photoRecords(db, changed);
 
   return {
     // `name` is its file name. When the dataset has the same file, the function
@@ -77,11 +67,13 @@ export function openPhotoFiles(
       if (had !== null) {
         return { photo: photos.photo(had.id)!, already: true };
       }
-      const { id } = db.transaction(() => {
-        const row = insert.get(path, format, encodeURIComponent(name))!;
-        changed({ on: null, what: { kind: 'photo', did: 'add', photo: name } });
-        return row;
-      })();
+      const id = db.transaction(() =>
+        records.add({
+          file_path: path,
+          format,
+          original_path: encodeURIComponent(name)
+        })
+      )();
       return { photo: photos.photo(id)!, already: false };
     },
 
@@ -94,17 +86,7 @@ export function openPhotoFiles(
       }
       const people = photo.people.map((p) => p.personId);
       db.transaction(() => {
-        removeLinkNotes.run(photoId);
-        remove.run(photoId);
-        changed({
-          on: null,
-          what: {
-            kind: 'photo',
-            did: 'delete',
-            photo: photoName(media),
-            people: people.length
-          }
-        });
+        records.remove(photoId, media, people.length);
       })();
       await removeMediaFile(media.file_path, mediaDir);
       await removeThumbnail(mediaDir, media.file_path);

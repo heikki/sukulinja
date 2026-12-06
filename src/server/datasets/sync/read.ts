@@ -4,6 +4,9 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { LINK_FIELDS } from '@/server/photos';
+import type { LinkFields, PhotoMedia } from '@/server/photos';
+
 // The fields of a Fact that a sync compares and copies. The sync does not copy
 // the notes, media and Citations of a Fact.
 export const FACT_FIELDS = [
@@ -44,29 +47,10 @@ export interface FamilyData {
   facts: FactData[];
 }
 
-// The fields of a link of a person on a Photo that a sync compares and copies.
-export const LINK_FIELDS = [
-  'crop_top',
-  'crop_left',
-  'crop_width',
-  'crop_height',
-  'object_order',
-  'title',
-  'sort_order'
-] as const;
+export type LinkData = { id: number; person: number } & LinkFields;
 
-type LinkField = (typeof LINK_FIELDS)[number];
-
-export type LinkData = { id: number; person: number } & Record<
-  LinkField,
-  string | number | null
->;
-
-export interface PhotoData {
+export interface PhotoData extends PhotoMedia {
   id: number;
-  path: string;
-  format: string | null;
-  original: string | null;
   links: LinkData[];
 }
 
@@ -74,8 +58,8 @@ export interface PhotoData {
 export function readPhotos(db: Database): PhotoData[] {
   const photos = db
     .query<Omit<PhotoData, 'links'>, []>(
-      `SELECT id, file_path AS path, format, original_path AS original
-       FROM media WHERE format LIKE 'image/%' ORDER BY id`
+      `SELECT id, file_path, format, original_path FROM media
+       WHERE format LIKE 'image/%' ORDER BY id`
     )
     .all()
     .map((p) => ({ ...p, links: [] as LinkData[] }));
@@ -95,7 +79,6 @@ export function readPhotos(db: Database): PhotoData[] {
 export interface TreeData {
   persons: Map<number, PersonData>;
   families: Map<number, FamilyData>;
-  photos: PhotoData[];
 }
 
 interface FactRow extends FactData {
@@ -152,7 +135,7 @@ export function readTree(db: Database): TreeData {
       scope === 'person' ? persons.get(owner) : families.get(owner);
     holder?.facts.push(fact);
   }
-  return { persons, families, photos: readPhotos(db) };
+  return { persons, families };
 }
 
 // The families where the person is a parent, and the families where the person

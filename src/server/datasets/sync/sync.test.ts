@@ -5,11 +5,12 @@ import { join } from 'node:path';
 
 import type { NewChange } from '@/server/changes/changes';
 import { DatasetRegistry } from '@/server/datasets/registry';
-import type { SyncPart } from '@/shared/types';
+import { SYNC_PARTS } from '@/shared/operations/sync';
+import type { SyncPart } from '@/shared/operations/sync';
 
 import { copyPhotoFiles } from './photos';
-import { readTree } from './read';
-import { sync, SYNC_PARTS, syncPreview } from './sync';
+import { readPhotos, readTree } from './read';
+import { sync, syncPreview } from './sync';
 
 // Made-up people. Matti (A) and Liisa (B) have Juho (C). Juho married Anna (D),
 // and they had Kalle (E).
@@ -80,15 +81,20 @@ async function make(slug: string, lines: string[]) {
   });
 }
 
+function source() {
+  const db = registry.open('toinen');
+  return { tree: readTree(db), photos: readPhotos(db) };
+}
+
 function run(parts: readonly SyncPart[] = SYNC_PARTS) {
-  const there = readTree(registry.open('toinen'));
-  return sync(registry.open('tama'), there, {
-    from: 'Toinen',
-    parts,
-    changed: (c) => {
+  return sync(
+    registry.open('tama'),
+    source(),
+    { from: 'Toinen', parts },
+    (c) => {
       changes.push(c);
     }
-  });
+  );
 }
 
 function q<T>(sql: string) {
@@ -339,11 +345,10 @@ describe('a sync from another dataset', () => {
       'toinen',
       BASE.map((l) => (l === '2 DATE 1750' ? '2 DATE 1751' : l))
     );
-    const preview = syncPreview(
-      registry.open('tama'),
-      readTree(registry.open('toinen')),
-      { from: 'Toinen', parts: SYNC_PARTS }
-    );
+    const preview = syncPreview(registry.open('tama'), source(), {
+      from: 'Toinen',
+      parts: SYNC_PARTS
+    });
     expect(preview.facts).toEqual({ added: 0, changed: 1, removed: 0 });
     expect(births()).toContainEqual({ given: 'Matti', date: '1750' });
   });
@@ -405,8 +410,8 @@ describe('the Photos of a sync', () => {
     ]);
     photo('toinen', 'uusi.jpg', [{ uid: 'E', top: 3 }]);
     const report = run();
-    expect(report.photos).toEqual({ added: 1, removed: 1 });
-    expect(report.tags).toEqual({ added: 2, changed: 1, removed: 1 });
+    expect(report.photos).toEqual({ added: 1, removed: 1, links: 1 });
+    expect(report.tags).toEqual({ added: 1, changed: 1, removed: 1 });
     expect(tagsHere()).toEqual([
       { path: 'uusi.jpg', uid: 'E', top: 3, order: 0 },
       { path: 'yhteinen.jpg', uid: 'A', top: 5, order: 1 },
@@ -417,17 +422,39 @@ describe('the Photos of a sync', () => {
     ]);
     const kinds = changes.map((c) => c.what.kind);
     expect(kinds.filter((k) => k === 'photo')).toHaveLength(2);
-    expect(kinds.filter((k) => k === 'tag')).toHaveLength(2 + 1);
+    expect(changes.filter((c) => c.what.kind === 'tag')).toMatchObject([
+      { what: { moved: true } },
+      { what: { moved: false } }
+    ]);
     expect(kinds.filter((k) => k === 'untag')).toHaveLength(1);
     expect(
-      syncPreview(registry.open('tama'), readTree(registry.open('toinen')), {
+      syncPreview(registry.open('tama'), source(), {
         from: 'Toinen',
         parts: SYNC_PARTS
       })
     ).toMatchObject({
-      photos: { added: 0, removed: 0 },
+      photos: { added: 0, removed: 0, links: 0 },
       tags: { added: 0, changed: 0, removed: 0 }
     });
+  });
+
+  test('removes an extra link, and tells a new portrait', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [
+      { uid: 'A', top: 1, order: 2 },
+      { uid: 'A' },
+      { uid: 'A' }
+    ]);
+    photo('toinen', 'kuva.jpg', [{ uid: 'A', top: 1 }, { uid: 'A' }]);
+    expect(run(['photos'])).toMatchObject({
+      photos: { added: 0, removed: 0, links: 1 },
+      tags: { added: 0, changed: 1, removed: 0 }
+    });
+    expect(changes.map((c) => c.what)).toEqual([
+      { kind: 'portrait', photo: 'kesa.jpg' }
+    ]);
+    expect(tagsHere()).toHaveLength(2);
   });
 
   test('brings only the chosen part', async () => {
@@ -462,8 +489,11 @@ describe('the Photos of a sync', () => {
       .run(
         "UPDATE names SET given = 'Toinen' WHERE person_id = (SELECT id FROM persons WHERE uid = 'X')"
       );
-    expect(run(['photos']).tags).toEqual({ added: 0, changed: 0, removed: 0 });
-    expect(tagsHere()).toHaveLength(1);
+    photo('tama', 'vanha.jpg', [{ uid: 'X' }]);
+    const report = run(['photos']);
+    expect(report.tags).toEqual({ added: 0, changed: 0, removed: 0 });
+    expect(report.skipped).toEqual(['kesa.jpg: on a person who is not there']);
+    expect(tagsHere()).toHaveLength(2);
   });
 });
 
@@ -475,12 +505,13 @@ test('copies only the missing files of the Photos', async () => {
   await Bun.write(join(to, 'yhteinen.jpg'), 'here');
   const photos = ['uusi.jpg', 'yhteinen.jpg', 'puuttuu.jpg'].map((path) => ({
     id: 1,
-    path,
+    file_path: path,
     format: 'image/jpeg',
-    original: null,
+    original_path: null,
     links: []
   }));
-  await copyPhotoFiles(photos, from, to);
+  const missing = await copyPhotoFiles(photos, from, to);
+  expect(missing.map((p) => p.file_path)).toEqual(['puuttuu.jpg']);
   expect(await Bun.file(join(to, 'uusi.jpg')).text()).toBe('there');
   expect(await Bun.file(join(to, 'yhteinen.jpg')).text()).toBe('here');
   expect(await Bun.file(join(to, 'puuttuu.jpg')).exists()).toBe(false);

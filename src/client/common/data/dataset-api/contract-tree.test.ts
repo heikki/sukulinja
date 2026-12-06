@@ -215,12 +215,15 @@ describe("the tree's edits", () => {
 
   test('a sync from another dataset, or a refusal', async () => {
     await api.copyToNewDataset({ name: 'Kopio', personIds: [1] });
-    const report = await api.syncFrom({ dataset: 'kopio' });
+    const report = await api.syncFrom({
+      dataset: 'kopio',
+      parts: ['people', 'photos']
+    });
     expect(report).toMatchObject({ from: 'Kopio', added: [] });
     expect(report.removed).toHaveLength(2);
-    expect(await failure(api.syncFrom({ dataset: 'none' }))).toBe(
-      'No such other dataset.'
-    );
+    expect(
+      await failure(api.syncFrom({ dataset: 'none', parts: ['people'] }))
+    ).toBe('No such other dataset.');
   });
 });
 

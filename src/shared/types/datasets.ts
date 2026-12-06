@@ -30,8 +30,8 @@ export interface ExportSaved {
 // moved to another family or left a family. `paired` counts the people with no
 // shared UID that the sync took as the same person by their name, birth year
 // and family. `apart` counts the people there with no connection to a person
-// here, which the sync does not bring. `photos` and `tags` count the Photos
-// and Tags. `skipped` tells each change that the app refused, for example a
+// here, which the sync does not bring. `photos` counts the Photos and the
+// changed links without a Box. `tags` counts the Tags. `skipped` tells each change that the app refused, for example a
 // delete that cuts the tree.
 export interface SyncReport {
   from: string;
@@ -39,7 +39,7 @@ export interface SyncReport {
   removed: string[];
   names: number;
   facts: { added: number; changed: number; removed: number };
-  photos: { added: number; removed: number };
+  photos: { added: number; removed: number; links: number };
   tags: { added: number; changed: number; removed: number };
   families: number;
   links: number;
@@ -47,7 +47,3 @@ export interface SyncReport {
   apart: number;
   skipped: string[];
 }
-
-// The parts that a sync brings. `people` is the people, their names, Facts and
-// places in families. `photos` is the Photos and the Tags of people.
-export type SyncPart = 'people' | 'photos';

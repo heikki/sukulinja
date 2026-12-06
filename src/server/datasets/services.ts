@@ -14,28 +14,24 @@ import { createPersons } from '@/server/persons/persons';
 import { createRelatives } from '@/server/persons/relatives';
 import { createTree } from '@/server/persons/tree';
 import { createUnlink } from '@/server/persons/unlink';
-import { createPhotos, openPhotoFiles, openTags } from '@/server/photos';
+import {
+  createPhotos,
+  openPhotoFiles,
+  openTags,
+  photoName
+} from '@/server/photos';
 import { createReminders } from '@/server/reminders/reminders';
-import type { SyncPart } from '@/shared/types';
 
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
 import { copyPhotoFiles } from './sync/photos';
-import { readTree } from './sync/read';
-import type { TreeData } from './sync/read';
+import { readPhotos, readTree } from './sync/read';
+import type { PhotoData } from './sync/read';
 import { sync, syncPreview } from './sync/sync';
+import type { SyncChoice, SyncSource } from './sync/sync';
 
-// The other dataset of a sync: its tree and its media folder.
-interface SyncSource {
-  tree: TreeData;
-  mediaDir: string;
-}
-
-// The name of the other dataset, and the parts that the sync brings.
-interface SyncChoice {
-  from: string;
-  parts: readonly SyncPart[];
-}
+// The other dataset of a sync, with its media folder.
+type SyncFiles = SyncSource & { mediaDir: string };
 
 export function openServices(
   db: Database,
@@ -63,19 +59,35 @@ export function openServices(
     deletion: createDeletion(db, changed),
     moving: createMove(db, changed),
     backUp: () => backUp(db),
-    // The tree and the media folder, as a sync from this dataset reads them.
-    syncSource: (): SyncSource => ({ tree: readTree(db), mediaDir }),
+    // The tree, the Photos and the media folder, as a sync from this dataset
+    // reads them.
+    syncSource: (): SyncFiles => ({
+      tree: readTree(db),
+      photos: readPhotos(db),
+      mediaDir
+    }),
     // Makes this dataset the same as another dataset (sync/sync.ts). The run
-    // first makes a backup, and copies the files of the Photos there.
+    // first makes a backup, and copies the files of the Photos there. A Photo
+    // with no file in either folder does not come.
     sync: {
-      preview: (there: SyncSource, o: SyncChoice) =>
-        syncPreview(db, there.tree, o),
-      async run(there: SyncSource, o: SyncChoice) {
+      preview: (there: SyncSource, choice: SyncChoice) =>
+        syncPreview(db, there, choice),
+      async run(there: SyncFiles, choice: SyncChoice) {
         backUp(db);
-        if (o.parts.includes('photos')) {
-          await copyPhotoFiles(there.tree.photos, there.mediaDir, mediaDir);
+        let missing: PhotoData[] = [];
+        if (choice.parts.includes('photos')) {
+          missing = await copyPhotoFiles(
+            there.photos,
+            there.mediaDir,
+            mediaDir
+          );
         }
-        return db.transaction(() => sync(db, there.tree, { ...o, changed }))();
+        const photos = there.photos.filter((p) => !missing.includes(p));
+        const report = db.transaction(() =>
+          sync(db, { ...there, photos }, choice, changed)
+        )();
+        const lost = missing.map((p) => `${photoName(p)}: no file`);
+        return { ...report, skipped: [...report.skipped, ...lost] };
       }
     }
   };

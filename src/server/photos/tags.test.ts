@@ -5,7 +5,8 @@ import { openDb } from '@/server/common/database/db';
 import { createTree } from '@/server/persons/tree';
 
 import { createPhotos } from './photos';
-import { openTags, photoName } from './tags';
+import { photoName } from './records';
+import { openTags } from './tags';
 
 const BOX = { left: 10, top: 20, width: 30, height: 40 };
 
