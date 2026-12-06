@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { BASE, make, open, q, run, useTrees } from './testing';
+import { BASE, changes, make, open, q, run, useTrees } from './testing';
 
 useTrees();
 
@@ -37,6 +37,20 @@ test('the notes of twins and their Facts become the same as there', async () => 
     { owner: 'person', text: '<p>uusi</p>' },
     { owner: 'person', text: 'sama' }
   ]);
+  expect(changes.map((c) => c.what)).toContainEqual({
+    kind: 'note',
+    did: 'add',
+    tag: 'BIRT',
+    was: null,
+    now: 'kaste'
+  });
+  expect(changes.map((c) => c.what)).toContainEqual({
+    kind: 'note',
+    did: 'delete',
+    tag: null,
+    was: 'vanha',
+    now: null
+  });
   expect(run(['people']).notes).toEqual({ added: 0, removed: 0 });
 });
 
