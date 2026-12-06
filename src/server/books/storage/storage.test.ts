@@ -1,5 +1,14 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  rename,
+  rm,
+  stat,
+  utimes,
+  writeFile
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -224,6 +233,25 @@ test('an offload moves the rest into the Offload folder, read from there', async
   const refused = await offload('102', []).catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(FolderAwayError);
   expect(await offloaded('102')).toBe(false);
+});
+
+test('an offload copies only the Images that the Offload folder does not have whole', async () => {
+  const away = await attachFolder();
+  await Promise.all([1, 2, 3].map(async (n) => await open('103', n)));
+  await copiesSettled(away, '103');
+  // An old time shows that the offload did not write the file again.
+  const whole = join(away, '103', '103-f2.jpg');
+  const old = new Date(2000, 0, 1);
+  await utimes(whole, old, old);
+  // A stopped copy has another size, so the offload copies the file again.
+  const stopped = join(away, '103', '103-f3.jpg');
+  await writeFile(stopped, new Uint8Array(10));
+  await offload('103', [1]);
+  expect((await stat(whole)).mtimeMs).toBe(old.getTime());
+  expect((await stat(stopped)).size).toBe(IMAGE_BYTES);
+  expect(await readdir(join(dir, '.astia-images', '103'))).not.toContain(
+    '103-f2.jpg'
+  );
 });
 
 test('downloading an offloaded Volume brings it back from the Offload folder first', async () => {

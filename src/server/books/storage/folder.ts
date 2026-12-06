@@ -94,9 +94,17 @@ export function openFolder(settingsFile: string) {
       await mkdir(dir, { recursive: true });
       await Promise.all(
         files.map(async ({ from, fileId }) => {
+          // The folder usually has the file already, because the app keeps a
+          // copy of each fetched Image there. A file of the same size is the
+          // same file, so the function does not copy it again.
+          const at = join(dir, `${fileId}.jpg`);
+          const [source, there] = await Promise.all([
+            stat(from),
+            stat(at).catch(() => null)
+          ]);
           // The function copies and then removes, because the folder is on
           // another drive.
-          await copyFile(from, join(dir, `${fileId}.jpg`));
+          if (there?.size !== source.size) await copyFile(from, at);
           await rm(from, { force: true });
         })
       );
