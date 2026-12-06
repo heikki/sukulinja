@@ -127,6 +127,23 @@ test('lists entries in the order written on the Image', () => {
   ]);
 });
 
+test('lists the people of an entry in the order of their Roles', () => {
+  const box = { left: 0.1, top: 0.4, width: 0.3, height: 0.03 };
+  function inRole(personId: number, role: string | null) {
+    const r = row(personId, vision(7, box), 'record 500');
+    return { ...r, citation: { ...r.citation, event: 'CHR' as const, role } };
+  }
+  const rows = [
+    inRole(3, 'MOTH'),
+    inRole(6, null),
+    inRole(1, 'CHIL'),
+    inRole(4, 'FATH')
+  ];
+  expect(shown(rows, 7)).toEqual([
+    { label: 'Matches', people: ['Matti', 'Juho', 'Anna', 'Pekka'] }
+  ]);
+});
+
 test('marks one entry per record on the Image, shared by those citing it', () => {
   const box = { left: 0.1, top: 0.4, width: 0.3, height: 0.03 };
   const other = { ...box, top: 0.6 };

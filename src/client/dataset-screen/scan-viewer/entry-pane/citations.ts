@@ -1,5 +1,6 @@
 import { certaintyHeading } from '@/client/common/data/link-labels';
 import { formatDates } from '@/client/common/data/person-labels';
+import { eventRoles } from '@/shared/entries/events';
 import type { Box, Certainty, PersonRow, VolumeCitation } from '@/shared/types';
 
 // The years of the person of a row, because names repeat in a family. A person
@@ -9,12 +10,23 @@ export function rowDates(persons: Map<number, PersonRow>, row: VolumeCitation) {
   return person === undefined ? '' : formatDates(person);
 }
 
+// The place of the Role of a row in the Roles of its Event. A baptism thus
+// gives the child, the father and the mother. A row with no Role comes after.
+function roleRank({ citation }: VolumeCitation) {
+  const roles = eventRoles(citation.event).map((r) => r.role);
+  const rank = citation.role === null ? -1 : roles.indexOf(citation.role);
+  return rank === -1 ? roles.length : rank;
+}
+
 // Entries in their order on the Image, where the model gave the location. The
-// others are by name.
+// people of one entry are in the order of their Roles. The others are by name.
 function byPlace(nameOf: (row: VolumeCitation) => string) {
   return (a: VolumeCitation, b: VolumeCitation) => {
     const top = (boxOf(a)?.top ?? Infinity) - (boxOf(b)?.top ?? Infinity);
     if (top !== 0 && !Number.isNaN(top)) return top;
+    const same = a.citation.recordKey === b.citation.recordKey;
+    const role = same ? roleRank(a) - roleRank(b) : 0;
+    if (role !== 0) return role;
     return nameOf(a).localeCompare(nameOf(b), 'fi');
   };
 }
