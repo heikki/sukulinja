@@ -152,14 +152,20 @@ trackFocusRings();
 quietUnhandledKeys();
 
 // The app draws its own menus. The WebKit menu is only useful for copy and
-// paste in a text field, so the app keeps it only there.
-window.addEventListener('contextmenu', (e) => {
-  const [target] = e.composedPath();
-  if (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement
-  ) {
-    return;
-  }
-  e.preventDefault();
-});
+// paste in a text field, so the app keeps it only there. The listener runs in
+// the capture phase. A panel stops the bubble of a right-click (keepPointer),
+// and the WebKit menu then showed in the panel.
+window.addEventListener(
+  'contextmenu',
+  (e) => {
+    const [target] = e.composedPath();
+    if (
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    ) {
+      return;
+    }
+    e.preventDefault();
+  },
+  { capture: true }
+);

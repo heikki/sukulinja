@@ -190,3 +190,29 @@ test("a person's Photo clicked again leaves the Photo viewer open, its × closes
     await viewer.waitFor({ state: 'detached' });
   });
 });
+
+// The corner panel stops the bubble of a right-click. The app must still keep
+// the WebKit menu away from a thumbnail.
+test('a right-click on a thumbnail in the Photos list shows no WebKit menu', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await openList(page, 'Photos');
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: 'Add photos…' }).click();
+    await (await chooser).setFiles(PHOTOS.slice(0, 1));
+    await page.getByText('Photo', { exact: true }).waitFor();
+    await openList(page, 'Photos');
+    const thumb = page.locator('sl-photos button.photo img');
+    await thumb.waitFor();
+    const shown = await thumb.evaluate((img) =>
+      img.dispatchEvent(
+        new MouseEvent('contextmenu', {
+          bubbles: true,
+          composed: true,
+          cancelable: true
+        })
+      )
+    );
+    expect(shown).toBe(false);
+  });
+});
