@@ -1,8 +1,8 @@
 // Only this module reads and writes the meta of a dataset.
 
 import type { Database } from 'bun:sqlite';
-import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
+import { constants, existsSync, renameSync } from 'node:fs';
+import { cp, mkdir, mkdtemp, readdir, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import {
@@ -33,10 +33,13 @@ export class DatasetNotFound extends Error {
 }
 
 export class DatasetExists extends Error {
+  readonly taken: string;
+
   constructor(name: string) {
     super(
       `There's a dataset named ${name} already. Import this under another name.`
     );
+    this.taken = name;
   }
 }
 
@@ -184,6 +187,56 @@ export class DatasetRegistry {
       throw err;
     }
     return info;
+  }
+
+  // Copies the whole dataset under a new slug and name. The copy keeps every
+  // record with its id and UID, and also its Changes, Reminders and photos. So
+  // the two datasets can sync later. The media copy is a clone where the disk
+  // can clone, so it uses no space until a file changes.
+  async duplicate(from: string, to: { slug: string; displayName: string }) {
+    const db = this.open(from);
+    if (this.has(to.slug)) throw new DatasetExists(to.displayName);
+    await mkdir(this.root, { recursive: true });
+    const stagingDir = await mkdtemp(join(this.root, '.staging-'));
+    try {
+      const path = join(stagingDir, 'db.sqlite');
+      db.prepare('VACUUM INTO ?').run(path);
+      const media = join(stagingDir, 'media');
+      if (existsSync(this.mediaDir(from))) {
+        await cp(this.mediaDir(from), media, {
+          recursive: true,
+          mode: constants.COPYFILE_FICLONE
+        });
+      } else await mkdir(media);
+      const copy = openDb(path);
+      try {
+        setDisplayName(copy, to.displayName);
+      } finally {
+        copy.close();
+      }
+      await rename(stagingDir, this.datasetDir(to.slug));
+    } catch (err) {
+      await rm(stagingDir, { recursive: true, force: true });
+      throw err;
+    }
+    return this.info(to.slug)!;
+  }
+
+  // Gives the dataset a new name. The folder moves when the slug of the name
+  // changes, so the old name is free for another dataset. Like a delete, the
+  // move closes the Database, so work that still uses it fails.
+  rename(slug: string, to: { slug: string; displayName: string }) {
+    if (to.slug !== slug && this.has(to.slug)) {
+      throw new DatasetExists(to.displayName);
+    }
+    setDisplayName(this.open(slug), to.displayName);
+    if (to.slug !== slug) {
+      // The move is synchronous, so no open() of the old slug comes between
+      // the close and the move.
+      this.forget(slug);
+      renameSync(this.datasetDir(slug), this.datasetDir(to.slug));
+    }
+    return this.info(to.slug)!;
   }
 
   // No GEDZIP carries them.
@@ -337,6 +390,13 @@ function writeMeta(db: Database, meta: Record<string, string | null>) {
   for (const [key, value] of Object.entries(meta)) {
     if (value !== null) write.run(key, value);
   }
+}
+
+function setDisplayName(db: Database, name: string) {
+  db.run(
+    "INSERT INTO meta (key, value) VALUES ('display_name', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+    [name]
+  );
 }
 
 function readInfo(

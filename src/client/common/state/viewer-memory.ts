@@ -101,6 +101,16 @@ export function forgetViewer(slug: string) {
   dropCookie(`${COOKIE_PREFIX}${slug}`);
 }
 
+// Moves the view to the new slug of a renamed dataset.
+export function moveViewer(from: string, to: string) {
+  if (from === to) return;
+  const kept = readCookie(`${COOKIE_PREFIX}${from}`);
+  forgetViewer(from);
+  if (kept !== undefined && kept !== '') {
+    keepCookie(`${COOKIE_PREFIX}${to}`, kept);
+  }
+}
+
 function keptOn(kept: ViewerKept): ChangeOn {
   if (kept.kind === 'citation') {
     return { ...kept, source: null, reference: null };

@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { ApiError } from '@/client/common/data/dataset-api';
@@ -9,6 +9,8 @@ import { markModal } from '@/client/common/ui/modals';
 import { slugFromFilename, withoutExtension } from '@/shared/slug';
 import type { DatasetInfo } from '@/shared/types';
 
+import './name-dataset';
+import type { Naming } from './name-dataset';
 import './new-dataset';
 
 import { confirmDialog, errorNote, runAction } from './dialogs';
@@ -18,19 +20,6 @@ import type { ExportNote } from './exports';
 import { menuButton, renderRowMenu } from './row-menu';
 import type { RowMenu, RowMenuActions } from './row-menu';
 import { datasetListStyles } from './styles';
-
-const TRASH_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
-  ${svg`
-    <path
-      d="M 2.5 4.5 H 13.5 M 6 4.5 V 3 H 10 V 4.5 M 4 4.5 L 4.6 13 H 11.4 L 12 4.5 M 6.75 7 V 10.5 M 9.25 7 V 10.5"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-  `}
-</svg>`;
 
 function renderLink(d: DatasetInfo) {
   return html`
@@ -82,6 +71,8 @@ class DatasetListElement extends LitElement {
   @state() private importError: string | null = null;
   @state() private creating = false;
   @state() private confirming: Confirming | null = null;
+  @state() private naming: { naming: Naming; dataset: DatasetInfo } | null =
+    null;
 
   override connectedCallback() {
     super.connectedCallback();
@@ -185,8 +176,17 @@ class DatasetListElement extends LitElement {
   }
 
   private readonly menuActions: RowMenuActions = {
+    rename: (dataset) => {
+      this.naming = { naming: 'rename', dataset };
+    },
+    duplicate: (dataset) => {
+      this.naming = { naming: 'duplicate', dataset };
+    },
     export: (d) => {
       void this.exportAs(d);
+    },
+    delete: (d) => {
+      this.request('delete', d);
     }
   };
 
@@ -336,6 +336,7 @@ class DatasetListElement extends LitElement {
             ></sl-new-dataset>`
           : nothing
       }
+      ${this.renderNaming()}
       ${
         this.confirming === null
           ? nothing
@@ -347,6 +348,24 @@ class DatasetListElement extends LitElement {
             })
       }
     `;
+  }
+
+  private renderNaming() {
+    const n = this.naming;
+    if (n === null) return nothing;
+    return html`<sl-name-dataset
+      .lifecycle=${this.lifecycle}
+      .datasets=${this.datasets ?? []}
+      .target=${n.dataset}
+      .naming=${n.naming}
+      @closed=${() => {
+        this.naming = null;
+      }}
+      @done=${() => {
+        this.naming = null;
+        void this.loadDatasets();
+      }}
+    ></sl-name-dataset>`;
   }
 
   private renderLanding() {
@@ -388,15 +407,6 @@ class DatasetListElement extends LitElement {
                 ${d.outdated === null ? renderLink(d) : renderOutdated(d)}
                 <div class="row-actions">
                   ${menuButton(d, this.menu, this, this.setMenu)}
-                  <button
-                    class="icon delete"
-                    aria-label=${`Delete ${d.displayName}`}
-                    @click=${() => {
-                      this.request('delete', d);
-                    }}
-                  >
-                    ${TRASH_ICON}
-                  </button>
                 </div>
               </li>
             `

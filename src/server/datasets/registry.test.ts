@@ -295,3 +295,76 @@ describe('create', () => {
     ).rejects.toThrow(DatasetExists);
   });
 });
+
+describe('duplicate', () => {
+  test('copies the whole dataset with its ids, UIDs and photos', async () => {
+    const { personId } = await registry.create({
+      slug: 'suku',
+      displayName: 'Suku',
+      first: { given: 'Matti', surname: 'Esimerkki', sex: 'M' }
+    });
+    registry
+      .open('suku')
+      .run('UPDATE persons SET uid = ? WHERE id = ?', ['U-1', personId]);
+    await Bun.write(join(registry.mediaDir('suku'), 'kuva.jpg'), 'x');
+    const info = await registry.duplicate('suku', {
+      slug: 'suku-copy',
+      displayName: 'Suku copy'
+    });
+    expect(info).toMatchObject({
+      slug: 'suku-copy',
+      displayName: 'Suku copy',
+      personCount: 1
+    });
+    expect(
+      registry.open('suku-copy').query('SELECT id, uid FROM persons').all()
+    ).toEqual([{ id: personId, uid: 'U-1' }]);
+    expect(
+      await Bun.file(join(registry.mediaDir('suku-copy'), 'kuva.jpg')).text()
+    ).toBe('x');
+    // The old dataset keeps its name.
+    expect(registry.info('suku')?.displayName).toBe('Suku');
+    expect(
+      registry.duplicate('suku', { slug: 'suku', displayName: 'Suku' })
+    ).rejects.toThrow(DatasetExists);
+    expect((await readdir(root)).sort()).toEqual(['suku', 'suku-copy']);
+  });
+});
+
+describe('rename', () => {
+  test('moves the dataset to the slug of its new name', async () => {
+    await registry.create({
+      slug: 'suku',
+      displayName: 'Suku',
+      first: { given: 'Matti', surname: 'Esimerkki', sex: 'M' }
+    });
+    registry.open('suku');
+    const info = registry.rename('suku', {
+      slug: 'uusi-suku',
+      displayName: 'Uusi suku'
+    });
+    expect(info).toMatchObject({ slug: 'uusi-suku', displayName: 'Uusi suku' });
+    expect(registry.has('suku')).toBe(false);
+    expect(
+      registry.open('uusi-suku').query('SELECT id FROM persons').all()
+    ).toHaveLength(1);
+  });
+
+  test('keeps the folder when the slug stays', async () => {
+    await make('suku');
+    const info = registry.rename('suku', {
+      slug: 'suku',
+      displayName: 'SUKU'
+    });
+    expect(info.displayName).toBe('SUKU');
+  });
+
+  test('refuses the name of another dataset', async () => {
+    await make('suku');
+    await make('toinen');
+    expect(() =>
+      registry.rename('suku', { slug: 'toinen', displayName: 'Toinen' })
+    ).toThrow(DatasetExists);
+    expect(registry.has('suku')).toBe(true);
+  });
+});

@@ -5,6 +5,8 @@
 //   given, surname, sex }`.
 // - DELETE /datasets/<slug> deletes a dataset.
 // - POST …/export saves its GEDZIP.
+// - POST …/duplicate copies it whole under the new `{ name }`.
+// - POST …/rename gives it the new `{ name }`.
 //
 // POST /import streams the import as newline-delimited ImportEvents: log lines,
 // then done or error. The server sends the headers before the import runs. So a
@@ -25,11 +27,17 @@ import { DatasetExists, DatasetNotFound } from './registry';
 import type { DatasetRegistry } from './registry';
 
 const DATASET_RE =
-  /^\/datasets\/(?<slug>[a-z0-9][a-z0-9_-]*)(?<verb>\/export)?$/u;
+  /^\/datasets\/(?<slug>[a-z0-9][a-z0-9_-]*)(?<verb>\/(?:export|duplicate|rename))?$/u;
 
 function refused(err: unknown) {
   if (err instanceof DatasetNotFound) {
     return new Response(err.message, { status: 404 });
+  }
+  // Another request took the name after the check of the route.
+  if (err instanceof DatasetExists) {
+    return new Response(`There's a dataset named ${err.taken} already.`, {
+      status: 409
+    });
   }
   if (err instanceof OutdatedDatasetError) {
     return new Response(`This dataset was ${err.message}.`, { status: 409 });
@@ -91,6 +99,21 @@ async function readNew(req: Request) {
   const slug = slugFromFilename(displayName);
   if (slug === '') return 'The name needs a letter or a digit.';
   return refusedName(first)?.rejected ?? { slug, displayName, first };
+}
+
+// Reads `{ name }` as the name of a dataset and its slug. Else the result is
+// the reason in words.
+async function readName(req: Request) {
+  const body = (await req.json().catch(() => null)) as unknown;
+  const name =
+    typeof body === 'object' && body !== null
+      ? (body as Record<string, unknown>).name
+      : undefined;
+  if (typeof name !== 'string') return 'expected { name }';
+  const displayName = name.trim();
+  const slug = slugFromFilename(displayName);
+  if (slug === '') return 'The name needs a letter or a digit.';
+  return { slug, displayName };
 }
 
 type Upload = Exclude<Awaited<ReturnType<typeof readUpload>>, string>;
@@ -172,13 +195,52 @@ export function lifecycleRoutes(
     return Response.json(info, { status: 201 });
   }
 
-  async function onDataset(slug: string, verb: string | undefined) {
+  // A rename can keep the slug of the dataset itself. So `self` is that slug,
+  // or null for a duplicate. Any other dataset with the slug refuses the name.
+  function nameTaken(self: string | null, to: { slug: string }) {
+    if (to.slug === self || !registry.has(to.slug)) return null;
+    const taken = registry.info(to.slug)?.displayName ?? to.slug;
+    return new Response(`There's a dataset named ${taken} already.`, {
+      status: 409
+    });
+  }
+
+  async function renamed(req: Request, slug: string, verb: string) {
+    const to = await readName(req);
+    if (typeof to === 'string') return new Response(to, { status: 400 });
+    const taken = nameTaken(verb === '/rename' ? slug : null, to);
+    if (taken !== null) return taken;
+    if (verb === '/rename') {
+      return Response.json(registry.rename(slug, to));
+    }
+    const info = await registry.duplicate(slug, to);
+    changed(to.slug, {
+      on: null,
+      what: {
+        kind: 'new-dataset',
+        copied: {
+          from: registry.info(slug)?.displayName ?? slug,
+          people: info.personCount
+        }
+      }
+    });
+    return Response.json(info, { status: 201 });
+  }
+
+  async function onDataset(
+    req: Request,
+    slug: string,
+    verb: string | undefined
+  ) {
     if (verb === undefined) {
       return (await registry.delete(slug))
         ? new Response(null, { status: 204 })
         : new Response('dataset not found', { status: 404 });
     }
-    return Response.json(await registry.export(slug, { dir: exportDir }));
+    if (verb === '/export') {
+      return Response.json(await registry.export(slug, { dir: exportDir }));
+    }
+    return await renamed(req, slug, verb);
   }
 
   return async function routeLifecycle(req: Request, pathname: string) {
@@ -193,6 +255,6 @@ export function lifecycleRoutes(
     if (req.method !== (verb === undefined ? 'DELETE' : 'POST')) {
       return notAllowed();
     }
-    return await onDataset(slug!, verb).catch(refused);
+    return await onDataset(req, slug!, verb).catch(refused);
   };
 }

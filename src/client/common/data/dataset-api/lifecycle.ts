@@ -1,5 +1,5 @@
 // The calls of the chooser to the app about whole datasets: list, start,
-// import, export and delete. This is the twin of the Dataset API for the verbs
+// import, export, duplicate, rename and delete. This is the twin of the Dataset API for the verbs
 // of the registry. It also has their route strings.
 
 import type {
@@ -27,6 +27,10 @@ export interface LifecycleApi {
   create: (fields: PersonName & { name: string }) => Promise<DatasetInfo>;
   // Saves the GEDZIP of the dataset into Downloads.
   exportAs: (slug: string) => Promise<ExportSaved>;
+  // The copy keeps every record with its id and UID.
+  duplicate: (slug: string, name: string) => Promise<DatasetInfo>;
+  // The slug changes with the name.
+  rename: (slug: string, name: string) => Promise<DatasetInfo>;
   remove: (slug: string) => Promise<void>;
 }
 
@@ -85,6 +89,24 @@ export function openLifecycleApi({
         method: 'POST'
       });
       return (await res.json()) as ExportSaved;
+    },
+
+    async duplicate(slug, name) {
+      const res = await ask('Duplicating', `${datasets}/${slug}/duplicate`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      return (await res.json()) as DatasetInfo;
+    },
+
+    async rename(slug, name) {
+      const res = await ask('Renaming', `${datasets}/${slug}/rename`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      return (await res.json()) as DatasetInfo;
     },
 
     async remove(slug) {

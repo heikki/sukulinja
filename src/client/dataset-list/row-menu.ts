@@ -1,5 +1,5 @@
-// The menu of a dataset row on the chooser. It holds the export behind a
-// button, so the row shows only its name and its most important actions.
+// The menu of a dataset row on the chooser. It holds the items Rename,
+// Duplicate, Export and Delete behind a button. So the row shows only its name.
 
 import { html, nothing, svg } from 'lit';
 
@@ -30,18 +30,30 @@ export interface RowMenu {
 }
 
 export interface RowMenuActions {
+  rename: (dataset: DatasetInfo) => void;
+  duplicate: (dataset: DatasetInfo) => void;
   export: (dataset: DatasetInfo) => void;
+  delete: (dataset: DatasetInfo) => void;
 }
 
+// An outdated dataset does not open. So the menu gives only the Delete item.
 function menuItems(d: DatasetInfo, on: RowMenuActions): MenuItem[] {
   const { name, detail } = EXPORT_FORMAT;
-  return [
-    {
-      label: `Export ${name} (${detail})`,
+  function item(label: string, run: (dataset: DatasetInfo) => void) {
+    return {
+      label,
       run: () => {
-        on.export(d);
+        run(d);
       }
-    }
+    };
+  }
+  const remove = item('Delete…', on.delete);
+  if (d.outdated !== null) return [remove];
+  return [
+    item('Rename…', on.rename),
+    item('Duplicate…', on.duplicate),
+    item(`Export ${name} (${detail})`, on.export),
+    remove
   ];
 }
 
@@ -55,8 +67,6 @@ export function menuButton(
   host: HTMLElement,
   set: (menu: RowMenu | null) => void
 ) {
-  // An outdated dataset does not open, so an export is not possible.
-  if (d.outdated !== null) return nothing;
   const open = menu?.dataset.slug === d.slug;
   return html`<button
     class="icon"

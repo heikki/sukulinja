@@ -181,3 +181,46 @@ test("an export of a dataset that isn't there, or won't open, says why", async (
     'This dataset was made by an older version of the app, from before schema 14.'
   );
 });
+
+test('a duplicate keeps the Changes, and a Change tells its origin', async () => {
+  await upload();
+  const info = await api.duplicate('tree', 'Tree copy');
+  expect(info).toMatchObject({
+    slug: 'tree-copy',
+    displayName: 'Tree copy',
+    personCount: 1
+  });
+  expect(await changesDone('tree-copy')).toEqual([
+    { kind: 'new-dataset', copied: { from: 'Tree', people: 1 } },
+    { kind: 'import', file: 'tree.ged' }
+  ]);
+  expect(await failure(api.duplicate('tree', 'Tree'))).toBe(
+    "There's a dataset named Tree already."
+  );
+  expect(await failure(api.duplicate('tree', '!!!'))).toBe(
+    'The name needs a letter or a digit.'
+  );
+  expect(await failure(api.duplicate('nope', 'Other'))).toBe(
+    'dataset not found: nope'
+  );
+});
+
+test('a rename moves the dataset to the slug of its new name', async () => {
+  await upload();
+  await upload('Other', 'other.ged');
+  expect(await api.rename('tree', 'Puu')).toMatchObject({
+    slug: 'puu',
+    displayName: 'Puu'
+  });
+  expect(await api.rename('puu', 'PUU')).toMatchObject({
+    slug: 'puu',
+    displayName: 'PUU'
+  });
+  expect(await failure(api.rename('puu', 'Other'))).toBe(
+    "There's a dataset named Other already."
+  );
+  expect((await api.list()).map((d) => d.slug)).toEqual(['other', 'puu']);
+  expect(await changesDone('puu')).toEqual([
+    { kind: 'import', file: 'tree.ged' }
+  ]);
+});

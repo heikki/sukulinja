@@ -145,13 +145,6 @@ export const datasetListStyles = css`
     color: var(--accent);
     border-color: var(--accent);
   }
-  button.delete {
-    margin-right: 0.6rem;
-  }
-  button.delete:hover {
-    color: var(--danger);
-    border-color: var(--danger);
-  }
   .dialog .muted {
     color: var(--muted);
   }
