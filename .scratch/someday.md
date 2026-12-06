@@ -71,3 +71,7 @@ In the chart, a line of descent with one shown child in each couple steps one ca
 ## Map coordinates of a place
 
 Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`LONG`. A Citation often names a farm and a parish, for example Tuorila, Väisälä, Haukivuori. Often the farm is still on the map, so the place can get its exact coordinates. A map helper in the app would help to find the place and pick its point. Not decided. Heikki, 2026-12-06.
+
+## Photos of tombstones
+
+Bring photos of tombstones into the app. GEDCOM gives the kind of a media file as `FILE` > `FORM` > `MEDI`, and `TOMBSTONE` is one of its values. The GEDCOM way links the photo to the burial (`BURI`) of each person on the stone. The place of the burial is the cemetery. The database can already link a Photo to a Fact, but the app has no way to make that link. A Tag on each name on the stone marks the people, as on other Photos. Not decided. Heikki, 2026-12-06, during the design of photo albums.
