@@ -70,4 +70,4 @@ In the chart, a line of descent with one shown child in each couple steps one ca
 
 ## Map coordinates of a place
 
-Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`LONG`. A Citation often names a farm and a parish, for example Tuorila, Väisälä, Haukivuori. Often the farm is still on the map, so the place can get its exact coordinates. Not decided. Heikki, 2026-12-06.
+Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`LONG`. A Citation often names a farm and a parish, for example Tuorila, Väisälä, Haukivuori. Often the farm is still on the map, so the place can get its exact coordinates. A map helper in the app would help to find the place and pick its point. Not decided. Heikki, 2026-12-06.
