@@ -114,3 +114,16 @@ test('a new pin follows how the Volume numbers its pages', () => {
   ]);
   expect(pageNumbering([pin(3, 4)], 100, 'lasten').pinPages(40)).toEqual([40]);
 });
+
+test('a pace of one page on each Image between two pins gives one page on each Image', () => {
+  // Haukivuori I Aa:6 (Heikki, 2026-12-07). In floating point, 6/95 * 95 is
+  // less than 7. The count then put pages 168 and 169 on Image 169.
+  const n = pageNumbering(
+    [pin(162, 162), pin(163, 162), pin(258, 257), pin(259, 259)],
+    286,
+    'rippi'
+  );
+  const shown = n.pages().filter((p) => p.image > 163 && p.image < 258);
+  expect(shown.filter((p) => p.pages.length !== 1)).toEqual([]);
+  expect(shown.every((p) => p.pages[0] === p.image - 1)).toBe(true);
+});

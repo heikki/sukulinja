@@ -112,8 +112,10 @@ function countedImage(numbered: Pace[], page: number) {
   }
   if (page < lo.first + lo.pagesPerImage) return lo.image;
   if (hi.image > lo.image) {
-    const share = (page - lo.first) / (hi.first - lo.first);
-    return lo.image + Math.floor(share * (hi.image - lo.image));
+    // The function multiplies before it divides. Thus the whole numbers stay
+    // exact, and a page does not fall on the Image before its own.
+    const steps = (page - lo.first) * (hi.image - lo.image);
+    return lo.image + Math.floor(steps / (hi.first - lo.first));
   }
   return imageFor(page - lo.first <= hi.first - page ? lo : hi, page);
 }
