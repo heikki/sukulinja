@@ -2,14 +2,18 @@
 // datasets, the people of one dataset that this tree does not have, and one
 // such person. A person from one export has the same UID in both datasets. So
 // the tools can find the twin of each person here. A person added in the app
-// has no such twin. For that person, Claude decides by name and years.
+// has no such twin. For that person, Claude decides by name and years. The
+// last operation proposes a sync from another dataset. The sync finds the
+// twins itself (datasets/sync).
 
 import { nameOf } from '@/server/assistant/tree-view';
 import type { PersonRef, TreeView } from '@/server/assistant/tree-view';
+import { folded } from '@/server/common/text';
+import { syncWords } from '@/server/datasets/sync/words';
 import { factKindLabel, factWords } from '@/shared/facts';
 
-import { readOperation } from './operation';
-import { folded, formFields, relativesOf } from './persons';
+import { readOperation, writeOperation } from './operation';
+import { formFields, relativesOf } from './persons';
 
 // The number of missing people on one page.
 const PAGE = 40;
@@ -177,6 +181,39 @@ export const otherPerson = readOperation<Other>({
       parents,
       spouses,
       children
+    };
+  }
+});
+
+interface Sync {
+  dataset: string;
+}
+
+export const syncFromDataset = writeOperation<Sync>({
+  name: 'sync_from_dataset',
+  // The API takes no more strict tools (MAX_STRICT).
+  strict: false,
+  description:
+    "Proposes one sync that makes this tree the same as another dataset (the other dataset is the model and doesn't change): people there that connect to this tree come here in their places, with their facts; names, sexes and facts here become as there; and facts, people and family places here that the other lacks are removed. It pairs people by UID, and people added by hand in both by name, birth year and family. It brings no sources, citations, notes or photos. The app backs this dataset up first. Use it, not add_relative or edit_fact one by one, when the user asks to bring the changes or the missing people of another dataset; the item's label tells what it will change.",
+  input: {
+    type: 'object',
+    properties: {
+      dataset: { type: 'string', description: 'The slug' }
+    },
+    required: ['dataset'],
+    additionalProperties: false
+  },
+  asks(view, { dataset }) {
+    const there = view.elsewhere(dataset);
+    if (there === null) return { rejected: 'No such other dataset.' };
+    const report = view.services.sync.preview(
+      there.services.treeData(),
+      dataset
+    );
+    return {
+      operation: 'syncFrom',
+      body: { dataset },
+      label: `Make this tree the same as ${dataset}: ${syncWords(report)}`
     };
   }
 });

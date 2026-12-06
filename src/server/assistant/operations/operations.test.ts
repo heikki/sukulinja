@@ -203,6 +203,7 @@ test('every operation is a tool with a closed input, strict but for batches', ()
     'add_relative',
     'remind',
     'copy_to_new_dataset',
+    'sync_from_dataset',
     'add_fact_many',
     'edit_fact_many',
     'support_fact_many',

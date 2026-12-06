@@ -1,13 +1,10 @@
+import { folded } from '@/server/common/text';
 import { factKindLabel } from '@/shared/facts';
 
 import { readOperation } from './operation';
 
 // The maximum number of places, or of Facts at one place, in an answer.
 const MAX = 400;
-
-function folded(s: string) {
-  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
 
 export const places = readOperation<{ contains: string | null }>({
   name: 'places',

@@ -55,3 +55,11 @@ _Avoid_: sort order (the column that keeps the order).
 
 **New dataset**:
 A dataset that starts from its first person, not from an import. The chart starts from this person. Each person after the first is a **Relative**.
+
+**Sync**:
+The app makes this dataset the same as another dataset, one way (ADR-0043). The other dataset is the model. The sync adds, changes and deletes people, names, Facts and places in families here. It finds the **Twin** of each person there.
+_Avoid_: merge, import (an import makes a new dataset).
+
+**Twin**:
+The same person or family in another dataset. A twin has the same `UID`. A person added by hand in both datasets becomes a twin by name, birth year and family, and then takes the `UID` from there.
+_Avoid_: duplicate, copy.

@@ -22,3 +22,25 @@ export type ImportEvent =
 export interface ExportSaved {
   path: string;
 }
+
+// What a sync from another dataset brought, or would bring (ADR-0043). The
+// other dataset is the model, so this dataset becomes the same. `added` and
+// `removed` name the people that came and went. `names` counts the changed
+// names and sexes, and `facts` counts the Facts. `links` counts the people who
+// moved to another family or left a family. `paired` counts the people with no
+// shared UID that the sync took as the same person by their name, birth year
+// and family. `apart` counts the people there with no connection to a person
+// here, which the sync does not bring. `skipped` tells each change that the
+// app refused, for example a delete that cuts the tree.
+export interface SyncReport {
+  from: string;
+  added: string[];
+  removed: string[];
+  names: number;
+  facts: { added: number; changed: number; removed: number };
+  families: number;
+  links: number;
+  paired: number;
+  apart: number;
+  skipped: string[];
+}

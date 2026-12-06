@@ -4,7 +4,12 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import { supportFact } from './citations';
 import { copyToNewDataset } from './datasets';
-import { missingPeople, otherDatasets, otherPerson } from './elsewhere';
+import {
+  missingPeople,
+  otherDatasets,
+  otherPerson,
+  syncFromDataset
+} from './elsewhere';
 import { addFact, editFact } from './facts';
 import { changes, remind, reminders } from './notes';
 import type {
@@ -38,7 +43,8 @@ export const WRITE_OPERATIONS: readonly AnyWriteOperation[] = [
   movePerson,
   addRelative,
   remind,
-  copyToNewDataset
+  copyToNewDataset,
+  syncFromDataset
 ];
 
 export const SHOW_OPERATIONS: readonly AnyShowOperation[] = [

@@ -6,6 +6,7 @@ import { DATASET_OPERATIONS } from './datasets';
 import { FACT_OPERATIONS } from './facts';
 import { PHOTO_OPERATIONS } from './photos';
 import { REMINDER_OPERATIONS } from './reminders';
+import { SYNC_OPERATIONS } from './sync';
 import { TREE_OPERATIONS } from './tree';
 
 export const OPERATIONS = {
@@ -17,6 +18,7 @@ export const OPERATIONS = {
   ...REMINDER_OPERATIONS,
   ...CHANGE_OPERATIONS,
   ...DATASET_OPERATIONS,
+  ...SYNC_OPERATIONS,
   ...ASSISTANT_OPERATIONS
 };
 

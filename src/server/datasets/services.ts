@@ -19,6 +19,9 @@ import { createReminders } from '@/server/reminders/reminders';
 
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
+import { readTree } from './sync/read';
+import type { TreeData } from './sync/read';
+import { sync, syncPreview } from './sync/sync';
 
 export function openServices(
   db: Database,
@@ -45,7 +48,18 @@ export function openServices(
     unlinking: createUnlink(db, changed),
     deletion: createDeletion(db, changed),
     moving: createMove(db, changed),
-    backUp: () => backUp(db)
+    backUp: () => backUp(db),
+    // The people, families and Facts, as a sync from this dataset reads them.
+    treeData: () => readTree(db),
+    // Makes this dataset the same as another dataset (sync/sync.ts). The run
+    // first makes a backup.
+    sync: {
+      preview: (there: TreeData, from: string) => syncPreview(db, there, from),
+      run(there: TreeData, from: string) {
+        backUp(db);
+        return db.transaction(() => sync(db, there, from, changed))();
+      }
+    }
   };
 }
 

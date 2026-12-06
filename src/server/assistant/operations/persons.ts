@@ -1,5 +1,6 @@
 import { LEFT_OUT, nameOf } from '@/server/assistant/tree-view';
 import type { TreeView } from '@/server/assistant/tree-view';
+import { folded } from '@/server/common/text';
 import { gedcomDate } from '@/shared/dates';
 import { factKindLabel, factWords } from '@/shared/facts';
 import type { CitationRow, FactFields, FactRow } from '@/shared/types';
@@ -15,10 +16,6 @@ interface Find {
   name: string | null;
   bornFrom: number | null;
   bornTo: number | null;
-}
-
-export function folded(s: string) {
-  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 export const findPersons = readOperation<Find>({

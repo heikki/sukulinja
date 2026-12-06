@@ -10,7 +10,8 @@ export const ASKED_ELSEWHERE = {
     'unlink',
     'move',
     'deletePerson',
-    'copyToNewDataset'
+    'copyToNewDataset',
+    'syncFrom'
   ],
   'contract-pages': [
     'volumePages',

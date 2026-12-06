@@ -1,7 +1,7 @@
 // Tests the fetch adapter against the server of the app, in-process, for the
 // edits of the tree. The tests add a relative. They remove a person from a
 // family, and move, delete or rename a person, or get a refusal with its
-// reason. They also copy people as a new dataset.
+// reason. They also copy people as a new dataset, and sync from it.
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
@@ -211,6 +211,16 @@ describe("the tree's edits", () => {
       displayName: 'Kopio',
       personCount: 1
     });
+  });
+
+  test('a sync from another dataset, or a refusal', async () => {
+    await api.copyToNewDataset({ name: 'Kopio', personIds: [1] });
+    const report = await api.syncFrom({ dataset: 'kopio' });
+    expect(report).toMatchObject({ from: 'Kopio', added: [] });
+    expect(report.removed).toHaveLength(2);
+    expect(await failure(api.syncFrom({ dataset: 'none' }))).toBe(
+      'No such other dataset.'
+    );
   });
 });
 

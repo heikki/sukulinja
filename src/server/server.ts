@@ -27,6 +27,7 @@ import { mediaDirOf, slugOf } from './datasets/registry';
 import type { DatasetRegistry } from './datasets/registry';
 import { openServices } from './datasets/services';
 import type { DatasetServices } from './datasets/services';
+import { syncOperations } from './datasets/sync-operations';
 import { treeOperations } from './datasets/tree-operations';
 import { factOperations } from './facts/operations';
 import {
@@ -78,7 +79,7 @@ async function serveMedia(mediaDir: string, rest: string, thumb: boolean) {
 function createDatasetHandlers(
   services: DatasetServices,
   mediaDir: string,
-  assistant: AssistantDeps,
+  assistant: AssistantDeps & { others: OtherDatasets },
   copies: Handlers<typeof DATASET_OPERATIONS>
 ): DatasetHandlers {
   const { reminders, changes, facts, photoFiles, scans } = services;
@@ -91,7 +92,8 @@ function createDatasetHandlers(
     ...photoOperations(services),
     ...reminderOperations(reminders),
     ...changeOperations(changes),
-    ...copies
+    ...copies,
+    ...syncOperations(services, assistant.others)
   };
   async function run(...[name, input]: Parameters<RunOperation>) {
     if (!Object.hasOwn(own, name)) throw new Error(`no operation ${name}`);

@@ -1,6 +1,6 @@
-import type { PersonName, Sex } from '@/shared/types';
+import type { PersonName } from '@/shared/types';
 
-const SEXES = new Set<Sex>(['M', 'F', 'X', 'U']);
+export const SEXES = new Set<string>(['M', 'F', 'X', 'U']);
 
 // A name as GEDCOM writes it, with the surname between slashes: "Matti
 // /Virtanen/", "Matti //", "/Virtanen/".

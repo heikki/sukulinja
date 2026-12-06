@@ -7,7 +7,7 @@ import type { Database } from 'bun:sqlite';
 import type { FamilyRow, PersonRow } from '@/shared/types';
 
 // The year of a written date ("ABT 1757", "12 MAR 1820").
-function yearOf(date: string | null) {
+export function yearOf(date: string | null) {
   if (date === null) return null;
   const m = /(?<year>\d{4})/u.exec(date);
   return m === null ? null : parseInt(m.groups!.year!, 10);

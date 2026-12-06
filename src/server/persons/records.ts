@@ -1,5 +1,6 @@
 // Makes a person or family record in the app. It gets a new xref after all
-// import xrefs, a new UID (ADR-0013), and a CHAN of now.
+// import xrefs, a UID (ADR-0013), and a CHAN of now. The UID is new, or the UID
+// of the same record in another dataset.
 
 import type { Database } from 'bun:sqlite';
 
@@ -46,12 +47,12 @@ export function createRecords(db: Database) {
 
   return {
     // An empty string means none.
-    person(name: { given: string; surname: string }, sex: Sex) {
-      const { id } = insertPerson.get(
-        nextXref(db, 'persons'),
-        crypto.randomUUID(),
-        sex
-      )!;
+    person(
+      name: { given: string; surname: string },
+      sex: Sex,
+      uid: string = crypto.randomUUID()
+    ) {
+      const { id } = insertPerson.get(nextXref(db, 'persons'), uid, sex)!;
       insertName.run(
         id,
         gedcomName(name.given, name.surname),
@@ -63,10 +64,14 @@ export function createRecords(db: Database) {
     },
 
     // One or both of them can be null.
-    family(husbandId: number | null, wifeId: number | null) {
+    family(
+      husbandId: number | null,
+      wifeId: number | null,
+      uid: string = crypto.randomUUID()
+    ) {
       const { id } = insertFamily.get(
         nextXref(db, 'families'),
-        crypto.randomUUID(),
+        uid,
         husbandId,
         wifeId
       )!;

@@ -1,0 +1,24 @@
+// What a sync changes, in words for the user: "add 2 people, change 5 Facts".
+// The words give only counts. So they name no person who may be living.
+
+import type { SyncReport } from '@/shared/types';
+
+function count(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+export function syncWords(r: SyncReport) {
+  const parts = [
+    ['add', r.added.length, 'person', 'people'],
+    ['remove', r.removed.length, 'person', 'people'],
+    ['rename', r.names, 'person', 'people'],
+    ['add', r.facts.added, 'Fact', 'Facts'],
+    ['change', r.facts.changed, 'Fact', 'Facts'],
+    ['remove', r.facts.removed, 'Fact', 'Facts'],
+    ['move', r.links, 'place in a family', 'places in families']
+  ] as const;
+  const said = parts
+    .filter(([, n]) => n > 0)
+    .map(([verb, n, one, many]) => `${verb} ${count(n, one, many)}`);
+  return said.length === 0 ? 'nothing to change' : said.join(', ');
+}

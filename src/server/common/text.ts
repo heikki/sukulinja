@@ -2,6 +2,12 @@ import type { Years } from '@/shared/types';
 
 export type { BookKind, Years } from '@/shared/types';
 
+// The text with no accents and in lower case. Searches and name comparisons
+// use it ("Häkkinen" and "hakkinen" are the same).
+export function folded(s: string) {
+  return s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+}
+
 export function decodeEntities(s: string) {
   return s
     .replace(/&#x(?<n>[0-9a-f]+);/gi, (_, n: string) =>
