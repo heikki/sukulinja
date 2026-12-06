@@ -1,124 +1,23 @@
-import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { describe, expect, test } from 'bun:test';
 
-import type { NewChange } from '@/server/changes/changes';
-import { DatasetRegistry } from '@/server/datasets/registry';
 import { SYNC_PARTS } from '@/shared/operations/sync';
-import type { SyncPart } from '@/shared/operations/sync';
 
-import { copyPhotoFiles } from './photos';
-import { readPhotos, readTree } from './read';
-import { sync, syncPreview } from './sync';
+import { syncPreview } from './sync';
+import {
+  BASE,
+  base,
+  births,
+  changes,
+  make,
+  open,
+  person,
+  q,
+  run,
+  source,
+  useTrees
+} from './testing';
 
-// Made-up people. Matti (A) and Liisa (B) have Juho (C). Juho married Anna (D),
-// and they had Kalle (E).
-function gedcom(lines: string[]) {
-  return ['0 HEAD', '1 GEDC', '2 VERS 7.0', ...lines, '0 TRLR', ''].join('\n');
-}
-
-function person(xref: string, uid: string, name: string, more: string[] = []) {
-  return [`0 @${xref}@ INDI`, `1 NAME ${name}`, `1 UID ${uid}`, ...more];
-}
-
-// `kalle` names the family where Kalle is a child, F2 by default.
-function base(
-  more: { f1?: string[]; f2?: string[]; kalle?: 'F1' | 'F2' | null } = {}
-) {
-  const kalle = more.kalle === undefined ? 'F2' : more.kalle;
-  function childIn(f: string) {
-    return kalle === f ? ['1 CHIL @I5@'] : [];
-  }
-  return [
-    ...person('I1', 'A', 'Matti /Esimerkki/', [
-      '1 SEX M',
-      '1 BIRT',
-      '2 DATE 1750',
-      '1 FAMS @F1@'
-    ]),
-    ...person('I2', 'B', 'Liisa /Malli/', ['1 SEX F', '1 FAMS @F1@']),
-    ...person('I3', 'C', 'Juho /Esimerkki/', [
-      '1 SEX M',
-      '1 BIRT',
-      '2 DATE 1780',
-      '1 FAMC @F1@',
-      '1 FAMS @F2@'
-    ]),
-    ...person('I4', 'D', 'Anna /Muu/', ['1 SEX F', '1 FAMS @F2@']),
-    ...person('I5', 'E', 'Kalle /Esimerkki/', [
-      '1 SEX M',
-      ...(kalle === null ? [] : [`1 FAMC @${kalle}@`])
-    ]),
-    '0 @F1@ FAM',
-    '1 UID F1',
-    '1 HUSB @I1@',
-    '1 WIFE @I2@',
-    '1 CHIL @I3@',
-    ...childIn('F1'),
-    ...(more.f1 ?? []),
-    '0 @F2@ FAM',
-    '1 UID F2',
-    '1 HUSB @I3@',
-    '1 WIFE @I4@',
-    ...childIn('F2'),
-    ...(more.f2 ?? [])
-  ];
-}
-
-const BASE = base();
-
-let root = '';
-let registry = new DatasetRegistry('/');
-let changes: NewChange[] = [];
-
-async function make(slug: string, lines: string[]) {
-  await registry.import({
-    slug,
-    displayName: slug,
-    source: { gedcom: gedcom(lines) },
-    sourceFilename: `${slug}.ged`
-  });
-}
-
-function source() {
-  const db = registry.open('toinen');
-  return { tree: readTree(db), photos: readPhotos(db) };
-}
-
-function run(parts: readonly SyncPart[] = SYNC_PARTS) {
-  return sync(
-    registry.open('tama'),
-    source(),
-    { from: 'Toinen', parts },
-    (c) => {
-      changes.push(c);
-    }
-  );
-}
-
-function q<T>(sql: string) {
-  return registry.open('tama').query<T, []>(sql).all();
-}
-
-function births() {
-  return q<{ given: string; date: string | null }>(
-    `SELECT n.given, f.date_text AS date FROM persons p
-     JOIN names n ON n.person_id = p.id
-     LEFT JOIN facts f ON f.scope_type = 'person' AND f.scope_id = p.id AND f.tag = 'BIRT'
-     ORDER BY n.given`
-  );
-}
-
-beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), 'dataset-sync-'));
-  registry = new DatasetRegistry(root);
-  changes = [];
-});
-
-afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
-});
+useTrees();
 
 describe('a sync from another dataset', () => {
   test('brings changed dates and names, and new people in their place', async () => {
@@ -165,7 +64,7 @@ describe('a sync from another dataset', () => {
       'person'
     ]);
     // The second sync finds nothing more.
-    changes = [];
+    changes.length = 0;
     expect(run()).toMatchObject({
       added: [],
       removed: [],
@@ -345,174 +244,11 @@ describe('a sync from another dataset', () => {
       'toinen',
       BASE.map((l) => (l === '2 DATE 1750' ? '2 DATE 1751' : l))
     );
-    const preview = syncPreview(registry.open('tama'), source(), {
+    const preview = syncPreview(open('tama'), source(), {
       from: 'Toinen',
       parts: SYNC_PARTS
     });
     expect(preview.facts).toEqual({ added: 0, changed: 1, removed: 0 });
     expect(births()).toContainEqual({ given: 'Matti', date: '1750' });
   });
-});
-
-// Puts a Photo with links of people (by UID) into a dataset. A link with a
-// `top` has a Box, so it is a Tag.
-function photo(
-  slug: string,
-  path: string,
-  links: Array<{ uid: string; top?: number; order?: number }>
-) {
-  const db = registry.open(slug);
-  const { id } = db
-    .query<{ id: number }, [string]>(
-      `INSERT INTO media (file_path, format, original_path)
-       VALUES (?, 'image/jpeg', 'kesa.jpg') RETURNING id`
-    )
-    .get(path)!;
-  for (const l of links) {
-    db.run(
-      `INSERT INTO media_links (media_id, scope_type, scope_id, crop_top,
-         crop_left, crop_width, crop_height, sort_order)
-       SELECT ?, 'person', id, ?, ?, ?, ?, ? FROM persons WHERE uid = ?`,
-      [
-        id,
-        l.top ?? null,
-        l.top === undefined ? null : 0,
-        l.top === undefined ? null : 10,
-        l.top === undefined ? null : 10,
-        l.order ?? 0,
-        l.uid
-      ]
-    );
-  }
-}
-
-function tagsHere() {
-  return q<{ path: string; uid: string; top: number | null; order: number }>(
-    `SELECT m.file_path AS path, p.uid, l.crop_top AS top, l.sort_order AS "order"
-     FROM media_links l JOIN media m ON m.id = l.media_id
-     JOIN persons p ON p.id = l.scope_id
-     ORDER BY m.file_path, p.uid, l.crop_top`
-  );
-}
-
-describe('the Photos of a sync', () => {
-  test('brings Photos and Tags, and removes the Photos and Tags that are not there', async () => {
-    await make('tama', BASE);
-    await make('toinen', BASE);
-    photo('tama', 'vanha.jpg', [{ uid: 'A', top: 1 }]);
-    photo('tama', 'yhteinen.jpg', [
-      { uid: 'A', top: 1 },
-      { uid: 'B', top: 2 }
-    ]);
-    photo('toinen', 'yhteinen.jpg', [
-      { uid: 'A', top: 5, order: 1 },
-      { uid: 'C' }
-    ]);
-    photo('toinen', 'uusi.jpg', [{ uid: 'E', top: 3 }]);
-    const report = run();
-    expect(report.photos).toEqual({ added: 1, removed: 1, links: 1 });
-    expect(report.tags).toEqual({ added: 1, changed: 1, removed: 1 });
-    expect(tagsHere()).toEqual([
-      { path: 'uusi.jpg', uid: 'E', top: 3, order: 0 },
-      { path: 'yhteinen.jpg', uid: 'A', top: 5, order: 1 },
-      { path: 'yhteinen.jpg', uid: 'C', top: null, order: 0 }
-    ]);
-    expect(q<{ n: number }>('SELECT COUNT(*) AS n FROM media')).toEqual([
-      { n: 2 }
-    ]);
-    const kinds = changes.map((c) => c.what.kind);
-    expect(kinds.filter((k) => k === 'photo')).toHaveLength(2);
-    expect(changes.filter((c) => c.what.kind === 'tag')).toMatchObject([
-      { what: { moved: true } },
-      { what: { moved: false } }
-    ]);
-    expect(kinds.filter((k) => k === 'untag')).toHaveLength(1);
-    expect(
-      syncPreview(registry.open('tama'), source(), {
-        from: 'Toinen',
-        parts: SYNC_PARTS
-      })
-    ).toMatchObject({
-      photos: { added: 0, removed: 0, links: 0 },
-      tags: { added: 0, changed: 0, removed: 0 }
-    });
-  });
-
-  test('removes an extra link, and tells a new portrait', async () => {
-    await make('tama', BASE);
-    await make('toinen', BASE);
-    photo('tama', 'kuva.jpg', [
-      { uid: 'A', top: 1, order: 2 },
-      { uid: 'A' },
-      { uid: 'A' }
-    ]);
-    photo('toinen', 'kuva.jpg', [{ uid: 'A', top: 1 }, { uid: 'A' }]);
-    expect(run(['photos'])).toMatchObject({
-      photos: { added: 0, removed: 0, links: 1 },
-      tags: { added: 0, changed: 1, removed: 0 }
-    });
-    expect(changes.map((c) => c.what)).toEqual([
-      { kind: 'portrait', photo: 'kesa.jpg' }
-    ]);
-    expect(tagsHere()).toHaveLength(2);
-  });
-
-  test('brings only the chosen part', async () => {
-    await make('tama', BASE);
-    await make(
-      'toinen',
-      BASE.map((l) => (l === '2 DATE 1750' ? '2 DATE 1751' : l))
-    );
-    photo('toinen', 'uusi.jpg', [{ uid: 'A', top: 3 }]);
-    expect(run(['photos'])).toMatchObject({
-      facts: { added: 0, changed: 0, removed: 0 },
-      photos: { added: 1, removed: 0 }
-    });
-    expect(births()).toContainEqual({ given: 'Matti', date: '1750' });
-    photo('toinen', 'toinen.jpg', []);
-    expect(run(['people'])).toMatchObject({
-      facts: { added: 0, changed: 1, removed: 0 },
-      photos: { added: 0, removed: 0 }
-    });
-  });
-
-  test('keeps the links of a person with no twin', async () => {
-    await make('tama', BASE);
-    await make('toinen', BASE);
-    photo('tama', 'yhteinen.jpg', [{ uid: 'A', top: 1 }]);
-    photo('toinen', 'yhteinen.jpg', []);
-    // Only the Photos come, so Matti stays here and keeps a twin. Remove his
-    // UID there, so that he has no twin by UID.
-    registry.open('tama').run("UPDATE persons SET uid = 'X' WHERE uid = 'A'");
-    registry
-      .open('tama')
-      .run(
-        "UPDATE names SET given = 'Toinen' WHERE person_id = (SELECT id FROM persons WHERE uid = 'X')"
-      );
-    photo('tama', 'vanha.jpg', [{ uid: 'X' }]);
-    const report = run(['photos']);
-    expect(report.tags).toEqual({ added: 0, changed: 0, removed: 0 });
-    expect(report.skipped).toEqual(['kesa.jpg: on a person who is not there']);
-    expect(tagsHere()).toHaveLength(2);
-  });
-});
-
-test('copies only the missing files of the Photos', async () => {
-  const from = join(root, 'from');
-  const to = join(root, 'to');
-  await Bun.write(join(from, 'uusi.jpg'), 'there');
-  await Bun.write(join(from, 'yhteinen.jpg'), 'there');
-  await Bun.write(join(to, 'yhteinen.jpg'), 'here');
-  const photos = ['uusi.jpg', 'yhteinen.jpg', 'puuttuu.jpg'].map((path) => ({
-    id: 1,
-    file_path: path,
-    format: 'image/jpeg',
-    original_path: null,
-    links: []
-  }));
-  const missing = await copyPhotoFiles(photos, from, to);
-  expect(missing.map((p) => p.file_path)).toEqual(['puuttuu.jpg']);
-  expect(await Bun.file(join(to, 'uusi.jpg')).text()).toBe('there');
-  expect(await Bun.file(join(to, 'yhteinen.jpg')).text()).toBe('here');
-  expect(await Bun.file(join(to, 'puuttuu.jpg')).exists()).toBe(false);
 });

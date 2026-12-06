@@ -4,8 +4,10 @@ import { writes } from './operation';
 import { isString, listOf } from './read';
 
 // The parts of a sync. `people` is the people, their names, Facts and places in
-// families. `photos` is the Photos and the links of people on them.
-export const SYNC_PARTS = ['people', 'photos'] as const;
+// families. `sources` is the sources, Entries and Citations of people, and the
+// Facts that the Citations support. `photos` is the Photos and the links of
+// people on them.
+export const SYNC_PARTS = ['people', 'sources', 'photos'] as const;
 
 export type SyncPart = (typeof SYNC_PARTS)[number];
 

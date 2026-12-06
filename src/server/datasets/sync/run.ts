@@ -37,6 +37,7 @@ export function emptyReport(from: string): SyncReport {
     facts: { added: 0, changed: 0, removed: 0 },
     photos: { added: 0, removed: 0, links: 0 },
     tags: { added: 0, changed: 0, removed: 0 },
+    citations: { added: 0, removed: 0, supports: 0, sources: 0, entries: 0 },
     families: 0,
     links: 0,
     paired: 0,
@@ -45,7 +46,7 @@ export function emptyReport(from: string): SyncReport {
   };
 }
 
-const GROUPS = ['facts', 'photos', 'tags'] as const;
+const GROUPS = ['facts', 'photos', 'tags', 'citations'] as const;
 
 // True when the report tells a change. `paired` is not a change here, because
 // the sync only writes a UID for it.
@@ -75,7 +76,8 @@ export function sumReports(a: SyncReport, b: SyncReport): SyncReport {
     paired: a.paired + b.paired,
     facts: sumOf(a.facts, b.facts),
     photos: sumOf(a.photos, b.photos),
-    tags: sumOf(a.tags, b.tags)
+    tags: sumOf(a.tags, b.tags),
+    citations: sumOf(a.citations, b.citations)
   };
 }
 

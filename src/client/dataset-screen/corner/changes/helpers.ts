@@ -98,6 +98,8 @@ export function doneLabel(what: ChangeWhat) {
       return 'Cited the entry';
     case 'uncite':
       return 'Deleted a Citation';
+    case 'citations':
+      return `Brought the Citations from ${what.from}`;
     case 'transcribe':
       return 'Changed what the entry says';
     case 'move':
@@ -157,6 +159,13 @@ export function detailOf(what: ChangeWhat) {
       return eventDetail(what);
     case 'uncite':
       return what.cited;
+    case 'citations':
+      return [
+        what.added > 0 ? `added ${what.added}` : null,
+        what.removed > 0 ? `removed ${what.removed}` : null
+      ]
+        .filter((t) => t !== null)
+        .join(', ');
     case 'transcribe':
       return what.text === null
         ? imageLabel(what.volume, what.image)

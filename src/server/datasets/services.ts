@@ -24,6 +24,7 @@ import { createReminders } from '@/server/reminders/reminders';
 
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
+import { readCitations } from './sync/citations';
 import { copyPhotoFiles } from './sync/photos';
 import { readPhotos, readTree } from './sync/read';
 import type { PhotoData } from './sync/read';
@@ -59,10 +60,11 @@ export function openServices(
     deletion: createDeletion(db, changed),
     moving: createMove(db, changed),
     backUp: () => backUp(db),
-    // The tree, the Photos and the media folder, as a sync from this dataset
+    // The tree, the Citations, the Photos and the media folder, as a sync from this dataset
     // reads them.
     syncSource: (): SyncFiles => ({
       tree: readTree(db),
+      citations: readCitations(db),
       photos: readPhotos(db),
       mediaDir
     }),

@@ -1,0 +1,182 @@
+import { describe, expect, test } from 'bun:test';
+import { join } from 'node:path';
+
+import { SYNC_PARTS } from '@/shared/operations/sync';
+
+import { copyPhotoFiles } from './photos';
+import { syncPreview } from './sync';
+import {
+  BASE,
+  births,
+  changes,
+  make,
+  open,
+  q,
+  rootDir,
+  run,
+  source,
+  useTrees
+} from './testing';
+
+useTrees();
+
+// Puts a Photo with links of people (by UID) into a dataset. A link with a
+// `top` has a Box, so it is a Tag.
+function photo(
+  slug: string,
+  path: string,
+  links: Array<{ uid: string; top?: number; order?: number }>
+) {
+  const db = open(slug);
+  const { id } = db
+    .query<{ id: number }, [string]>(
+      `INSERT INTO media (file_path, format, original_path)
+       VALUES (?, 'image/jpeg', 'kesa.jpg') RETURNING id`
+    )
+    .get(path)!;
+  for (const l of links) {
+    db.run(
+      `INSERT INTO media_links (media_id, scope_type, scope_id, crop_top,
+         crop_left, crop_width, crop_height, sort_order)
+       SELECT ?, 'person', id, ?, ?, ?, ?, ? FROM persons WHERE uid = ?`,
+      [
+        id,
+        l.top ?? null,
+        l.top === undefined ? null : 0,
+        l.top === undefined ? null : 10,
+        l.top === undefined ? null : 10,
+        l.order ?? 0,
+        l.uid
+      ]
+    );
+  }
+}
+
+function tagsHere() {
+  return q<{ path: string; uid: string; top: number | null; order: number }>(
+    `SELECT m.file_path AS path, p.uid, l.crop_top AS top, l.sort_order AS "order"
+     FROM media_links l JOIN media m ON m.id = l.media_id
+     JOIN persons p ON p.id = l.scope_id
+     ORDER BY m.file_path, p.uid, l.crop_top`
+  );
+}
+
+describe('the Photos of a sync', () => {
+  test('brings Photos and Tags, and removes the Photos and Tags that are not there', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'vanha.jpg', [{ uid: 'A', top: 1 }]);
+    photo('tama', 'yhteinen.jpg', [
+      { uid: 'A', top: 1 },
+      { uid: 'B', top: 2 }
+    ]);
+    photo('toinen', 'yhteinen.jpg', [
+      { uid: 'A', top: 5, order: 1 },
+      { uid: 'C' }
+    ]);
+    photo('toinen', 'uusi.jpg', [{ uid: 'E', top: 3 }]);
+    const report = run();
+    expect(report.photos).toEqual({ added: 1, removed: 1, links: 1 });
+    expect(report.tags).toEqual({ added: 1, changed: 1, removed: 1 });
+    expect(tagsHere()).toEqual([
+      { path: 'uusi.jpg', uid: 'E', top: 3, order: 0 },
+      { path: 'yhteinen.jpg', uid: 'A', top: 5, order: 1 },
+      { path: 'yhteinen.jpg', uid: 'C', top: null, order: 0 }
+    ]);
+    expect(q<{ n: number }>('SELECT COUNT(*) AS n FROM media')).toEqual([
+      { n: 2 }
+    ]);
+    const kinds = changes.map((c) => c.what.kind);
+    expect(kinds.filter((k) => k === 'photo')).toHaveLength(2);
+    expect(changes.filter((c) => c.what.kind === 'tag')).toMatchObject([
+      { what: { moved: true } },
+      { what: { moved: false } }
+    ]);
+    expect(kinds.filter((k) => k === 'untag')).toHaveLength(1);
+    expect(
+      syncPreview(open('tama'), source(), {
+        from: 'Toinen',
+        parts: SYNC_PARTS
+      })
+    ).toMatchObject({
+      photos: { added: 0, removed: 0, links: 0 },
+      tags: { added: 0, changed: 0, removed: 0 }
+    });
+  });
+
+  test('removes an extra link, and tells a new portrait', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [
+      { uid: 'A', top: 1, order: 2 },
+      { uid: 'A' },
+      { uid: 'A' }
+    ]);
+    photo('toinen', 'kuva.jpg', [{ uid: 'A', top: 1 }, { uid: 'A' }]);
+    expect(run(['photos'])).toMatchObject({
+      photos: { added: 0, removed: 0, links: 1 },
+      tags: { added: 0, changed: 1, removed: 0 }
+    });
+    expect(changes.map((c) => c.what)).toEqual([
+      { kind: 'portrait', photo: 'kesa.jpg' }
+    ]);
+    expect(tagsHere()).toHaveLength(2);
+  });
+
+  test('brings only the chosen part', async () => {
+    await make('tama', BASE);
+    await make(
+      'toinen',
+      BASE.map((l) => (l === '2 DATE 1750' ? '2 DATE 1751' : l))
+    );
+    photo('toinen', 'uusi.jpg', [{ uid: 'A', top: 3 }]);
+    expect(run(['photos'])).toMatchObject({
+      facts: { added: 0, changed: 0, removed: 0 },
+      photos: { added: 1, removed: 0 }
+    });
+    expect(births()).toContainEqual({ given: 'Matti', date: '1750' });
+    photo('toinen', 'toinen.jpg', []);
+    expect(run(['people'])).toMatchObject({
+      facts: { added: 0, changed: 1, removed: 0 },
+      photos: { added: 0, removed: 0 }
+    });
+  });
+
+  test('keeps the links of a person with no twin', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'yhteinen.jpg', [{ uid: 'A', top: 1 }]);
+    photo('toinen', 'yhteinen.jpg', []);
+    // Only the Photos come, so Matti stays here and keeps a twin. Remove his
+    // UID there, so that he has no twin by UID.
+    open('tama').run("UPDATE persons SET uid = 'X' WHERE uid = 'A'");
+    open('tama').run(
+      "UPDATE names SET given = 'Toinen' WHERE person_id = (SELECT id FROM persons WHERE uid = 'X')"
+    );
+    photo('tama', 'vanha.jpg', [{ uid: 'X' }]);
+    const report = run(['photos']);
+    expect(report.tags).toEqual({ added: 0, changed: 0, removed: 0 });
+    expect(report.skipped).toEqual(['kesa.jpg: on a person who is not there']);
+    expect(tagsHere()).toHaveLength(2);
+  });
+});
+
+test('copies only the missing files of the Photos', async () => {
+  const from = join(rootDir(), 'from');
+  const to = join(rootDir(), 'to');
+  await Bun.write(join(from, 'uusi.jpg'), 'there');
+  await Bun.write(join(from, 'yhteinen.jpg'), 'there');
+  await Bun.write(join(to, 'yhteinen.jpg'), 'here');
+  const photos = ['uusi.jpg', 'yhteinen.jpg', 'puuttuu.jpg'].map((path) => ({
+    id: 1,
+    file_path: path,
+    format: 'image/jpeg',
+    original_path: null,
+    links: []
+  }));
+  const missing = await copyPhotoFiles(photos, from, to);
+  expect(missing.map((p) => p.file_path)).toEqual(['puuttuu.jpg']);
+  expect(await Bun.file(join(to, 'uusi.jpg')).text()).toBe('there');
+  expect(await Bun.file(join(to, 'yhteinen.jpg')).text()).toBe('here');
+  expect(await Bun.file(join(to, 'puuttuu.jpg')).exists()).toBe(false);
+});
