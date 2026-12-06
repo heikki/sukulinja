@@ -27,6 +27,16 @@ export const HELD = [
   ['link_box_height', 'box_height']
 ] as const;
 
+// Each column of an Entry, other than its id: the columns that it holds for its
+// Citations, and what it says (ADR-0033).
+export const ENTRY_COLUMNS = [
+  ...HELD.map(([, held]) => held),
+  'date',
+  'life_date',
+  'place',
+  'book_page'
+] as const;
+
 const OWN = [
   'id',
   'scope_type',

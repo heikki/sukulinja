@@ -85,21 +85,27 @@ function deleteMediaLinks(db: Database, scope: Holder, id: number) {
   ]);
 }
 
+// Deletes one Citation with its notes and media links. Its Entry stays.
+export function deleteCitation(db: Database, id: number) {
+  deleteNotes(db, 'citation', id);
+  deleteMediaLinks(db, 'citation', id);
+  db.run('DELETE FROM citations WHERE id = ?', [id]);
+}
+
 export function deleteCitations(db: Database, scope: Holder, id: number) {
   const ids = db
     .query<{ id: number }, [string, number]>(
       'SELECT id FROM citations WHERE scope_type = ? AND scope_id = ?'
     )
     .all(scope, id);
-  for (const c of ids) {
-    deleteNotes(db, 'citation', c.id);
-    deleteMediaLinks(db, 'citation', c.id);
-  }
-  db.run('DELETE FROM citations WHERE scope_type = ? AND scope_id = ?', [
-    scope,
-    id
-  ]);
+  for (const c of ids) deleteCitation(db, c.id);
   dropUncitedEntries(db);
+}
+
+// Deletes a source with its notes. Its Citations and Entries keep no source.
+export function deleteSource(db: Database, id: number) {
+  deleteNotes(db, 'source', id);
+  db.run('DELETE FROM sources WHERE id = ?', [id]);
 }
 
 function deleteFacts(db: Database, scope: 'person' | 'family', id: number) {
@@ -155,13 +161,22 @@ export function deleteFamily(db: Database, id: number) {
   db.run('DELETE FROM families WHERE id = ?', [id]);
 }
 
-// Removes the Entries that no Citation cites any more. Thus the removal of the
-// last Citation of an Entry removes the Entry.
-export function dropUncitedEntries(db: Database) {
-  db.run(
-    `DELETE FROM entries WHERE id NOT IN
-       (SELECT entry_id FROM citations WHERE entry_id IS NOT NULL)`
-  );
+// Removes the Entries that no Citation cites any more, except the Entries in
+// `keep`. Thus the removal of the last Citation of an Entry removes the Entry.
+// The result is the number of removed Entries.
+export function dropUncitedEntries(
+  db: Database,
+  keep: ReadonlySet<number> = new Set()
+) {
+  const uncited = db
+    .query<{ id: number }, []>(
+      `SELECT id FROM entries WHERE id NOT IN
+         (SELECT entry_id FROM citations WHERE entry_id IS NOT NULL)`
+    )
+    .all()
+    .filter((e) => !keep.has(e.id));
+  for (const e of uncited) db.run('DELETE FROM entries WHERE id = ?', [e.id]);
+  return uncited.length;
 }
 
 // The person leaves the family as a spouse, so their Citations stop the support

@@ -37,7 +37,14 @@ export function emptyReport(from: string): SyncReport {
     facts: { added: 0, changed: 0, removed: 0 },
     photos: { added: 0, removed: 0, links: 0 },
     tags: { added: 0, changed: 0, removed: 0 },
-    citations: { added: 0, removed: 0, supports: 0, sources: 0, entries: 0 },
+    citations: {
+      added: 0,
+      changed: 0,
+      removed: 0,
+      supports: 0,
+      sources: 0,
+      entries: 0
+    },
     families: 0,
     links: 0,
     paired: 0,

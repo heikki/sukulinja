@@ -42,6 +42,7 @@ describe('the sources and Citations of a sync', () => {
     const report = run(['sources']);
     expect(report.citations).toEqual({
       added: 1,
+      changed: 0,
       removed: 1,
       supports: 1,
       sources: 1,
@@ -54,7 +55,8 @@ describe('the sources and Citations of a sync', () => {
       { title: 'Kastetut 1750' }
     ]);
     expect(changes.map((c) => c.what)).toEqual([
-      { kind: 'citations', from: 'Toinen', added: 1, removed: 1 }
+      { kind: 'citations', from: 'Toinen', added: 1, changed: 0, removed: 1 },
+      { kind: 'support', did: 'add', tag: 'BIRT', fact: '1750' }
     ]);
     const again = syncPreview(open('tama'), source(), {
       from: 'Toinen',
@@ -62,6 +64,7 @@ describe('the sources and Citations of a sync', () => {
     });
     expect(again.citations).toEqual({
       added: 0,
+      changed: 0,
       removed: 0,
       supports: 0,
       sources: 0,
@@ -77,7 +80,7 @@ describe('the sources and Citations of a sync', () => {
       .query<{ id: number }, []>(
         `INSERT INTO entries (source_id, page, event, volume_id, volume, image,
            file_id, box_left, box_top, box_width, box_height)
-         VALUES (1, 's. 3', 'baptism', 'v1', 'Kastetut', 3, 'f3', 1, 2, 30, 40)
+         VALUES (1, 's. 3', 'CHR', 'v1', 'Kastetut', 3, 'f3', 1, 2, 30, 40)
          RETURNING id`
       )
       .get()!;
@@ -100,5 +103,56 @@ describe('the sources and Citations of a sync', () => {
     ).toEqual([
       { uid: 'A', role: 'CHIL', volume: 'Kastetut', title: 'Kastetut 1750' }
     ]);
+  });
+
+  test('changes the words of a Citation, and keeps its notes', async () => {
+    await make(
+      'tama',
+      cited(KIRJA, ['2 SOUR @S1@', '3 PAGE s. 12', '3 QUAY 1'])
+    );
+    await make(
+      'toinen',
+      cited(KIRJA, ['2 SOUR @S1@', '3 PAGE s. 12', '3 QUAY 3'])
+    );
+    open('tama').run(
+      "INSERT INTO notes (owner_type, owner_id, text) SELECT 'citation', id, 'oma' FROM citations"
+    );
+    expect(run(['sources']).citations).toMatchObject({
+      added: 0,
+      changed: 1,
+      removed: 0,
+      supports: 0
+    });
+    expect(q<{ quality: number }>('SELECT quality FROM citations')).toEqual([
+      { quality: 3 }
+    ]);
+    expect(
+      q<{ n: number }>(
+        "SELECT COUNT(*) AS n FROM notes WHERE owner_type = 'citation'"
+      )
+    ).toEqual([{ n: 1 }]);
+  });
+
+  test('pairs two sources of one title in their order', async () => {
+    const two = [
+      '0 @S1@ SOUR',
+      '1 TITL Sama',
+      '0 @S2@ SOUR',
+      '1 TITL Sama',
+      '1 AUTH Toinen'
+    ];
+    await make('tama', cited(two, ['2 SOUR @S1@', '3 PAGE a']));
+    await make('toinen', cited(two, ['2 SOUR @S2@', '3 PAGE a']));
+    run(['sources']);
+    const again = syncPreview(open('tama'), source(), {
+      from: 'Toinen',
+      parts: ['sources']
+    });
+    expect(again.citations.sources).toBe(0);
+    expect(
+      q<{ author: string | null }>(
+        'SELECT s.author FROM citations c JOIN sources s ON s.id = c.source_id'
+      )
+    ).toEqual([{ author: 'Toinen' }]);
   });
 });

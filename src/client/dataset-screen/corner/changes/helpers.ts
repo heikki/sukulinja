@@ -139,6 +139,20 @@ export function doneLabel(what: ChangeWhat) {
   }
 }
 
+type CitationsChange = Extract<ChangeWhat, { kind: 'citations' }>;
+
+function citationsDetail(what: CitationsChange) {
+  const counts = [
+    ['added', what.added],
+    ['changed', what.changed],
+    ['removed', what.removed]
+  ] as const;
+  return counts
+    .filter(([, n]) => n > 0)
+    .map(([did, n]) => `${did} ${n}`)
+    .join(', ');
+}
+
 export function detailOf(what: ChangeWhat) {
   switch (what.kind) {
     case 'convert': {
@@ -160,12 +174,7 @@ export function detailOf(what: ChangeWhat) {
     case 'uncite':
       return what.cited;
     case 'citations':
-      return [
-        what.added > 0 ? `added ${what.added}` : null,
-        what.removed > 0 ? `removed ${what.removed}` : null
-      ]
-        .filter((t) => t !== null)
-        .join(', ');
+      return citationsDetail(what);
     case 'transcribe':
       return what.text === null
         ? imageLabel(what.volume, what.image)

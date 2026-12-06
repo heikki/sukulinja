@@ -48,7 +48,7 @@ export interface CitationValues {
   entryId?: number | null;
 }
 
-const COLUMNS = [
+export const ANNOTATION_COLUMNS = [
   'link_volume_id',
   'link_volume',
   'link_image',
@@ -59,6 +59,8 @@ const COLUMNS = [
   'link_box_height',
   'link_by'
 ] as const;
+
+const COLUMNS = ANNOTATION_COLUMNS;
 
 type Column = (typeof COLUMNS)[number];
 type Row = Partial<Record<string, SQLQueryBindings | undefined>>;

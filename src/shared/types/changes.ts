@@ -30,8 +30,14 @@ export type ChangeWhat =
   | { kind: 'cite'; volume: string; image: number }
   | { kind: 'uncite'; cited: string | null }
   // A sync made the Citations of the person the same as in another dataset.
-  // It counts the new and the removed Citations.
-  | { kind: 'citations'; from: string; added: number; removed: number }
+  // It counts the new, the changed and the removed Citations.
+  | {
+      kind: 'citations';
+      from: string;
+      added: number;
+      changed: number;
+      removed: number;
+    }
   | { kind: 'transcribe'; volume: string; image: number; text: string | null }
   | { kind: 'move'; volume: string; image: number }
   // `from` and `to` are GEDCOM citation ROLE values, or null for no Role.

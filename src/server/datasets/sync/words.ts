@@ -19,6 +19,7 @@ export function syncWords(r: SyncReport) {
     ['change', r.citations.sources, 'source', 'sources'],
     ['change', r.citations.entries, 'Entry', 'Entries'],
     ['add', r.citations.added, 'Citation', 'Citations'],
+    ['change', r.citations.changed, 'Citation', 'Citations'],
     ['remove', r.citations.removed, 'Citation', 'Citations'],
     ['change', r.citations.supports, 'support of a Fact', 'supports of Facts'],
     ['add', r.photos.added, 'Photo', 'Photos'],

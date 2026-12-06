@@ -49,7 +49,22 @@ export {
   putBookPages,
   putEntryFields
 } from './entries';
-export { dropUnownedSupport, openSupport } from './support';
+export {
+  CITATION_COLUMNS,
+  citationRowWriter,
+  ENTRY_OWN,
+  ENTRY_PLACE,
+  readCitationRows,
+  SOURCE_COLUMNS
+} from './rows';
+export type {
+  CitationRow,
+  CitationRows,
+  CitationRowWriter,
+  EntryRow,
+  SourceRow
+} from './rows';
+export { createSupport, dropUnownedSupport, openSupport } from './support';
 export type { FactScope } from './support';
 export { BAPTISM_COLLECTION, collectionOf } from './myheritage';
 

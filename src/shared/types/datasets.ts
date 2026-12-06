@@ -31,7 +31,7 @@ export interface ExportSaved {
 // shared UID that the sync took as the same person by their name, birth year
 // and family. `apart` counts the people there with no connection to a person
 // here, which the sync does not bring. `photos` counts the Photos and the
-// changed links without a Box. `tags` counts the Tags. `citations` counts the new and removed Citations, the
+// changed links without a Box. `tags` counts the Tags. `citations` counts the new, changed and removed Citations, the
 // changed support, and the changed sources and Entries. `skipped` tells each change that the app refused, for example a
 // delete that cuts the tree.
 export interface SyncReport {
@@ -44,6 +44,7 @@ export interface SyncReport {
   tags: { added: number; changed: number; removed: number };
   citations: {
     added: number;
+    changed: number;
     removed: number;
     supports: number;
     sources: number;
