@@ -128,12 +128,18 @@ function readsOf(api: { calls: Array<{ name: string }> }) {
     .toSorted();
 }
 
-test('a Fact reads the cards and the Selected person again', async () => {
+// A birth date can move the person among their siblings.
+test('a Fact reads the tree and the Selected person again', async () => {
   const { api, state } = await opened();
   const fact = { tag: 'BIRT', familyId: null, date: '1761', place: '' };
   await state.facts.add({ ...fact, address: '', value: '', type: '' });
   expect(api.calls[0]?.name).toBe('addFact');
-  expect(readsOf(api)).toEqual(['person', 'personLinks', 'persons']);
+  expect(readsOf(api)).toEqual([
+    'families',
+    'person',
+    'personLinks',
+    'persons'
+  ]);
 });
 
 test('a move reads the tree and the Selected person again', async () => {

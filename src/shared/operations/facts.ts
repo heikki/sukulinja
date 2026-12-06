@@ -22,6 +22,8 @@ function newFactOf(value: unknown): NewFact | null {
   return { ...read, tag, familyId };
 }
 
+// A Fact write reads the tree again. A new birth date can move the person
+// among their siblings.
 export const FACT_OPERATIONS = {
   // The most frequent place is first.
   places: asksNothing<string[]>('Places'),
@@ -34,7 +36,7 @@ export const FACT_OPERATIONS = {
       const read = newFactOf(fact);
       return isId(personId) && read !== null ? { personId, fact: read } : null;
     },
-    ['cards', 'person']
+    ['tree', 'person']
   ),
 
   editFact: writes<
@@ -49,7 +51,7 @@ export const FACT_OPERATIONS = {
         ? { personId, factId, fields: read }
         : null;
     },
-    ['cards', 'person']
+    ['tree', 'person']
   ),
 
   // Its Citations move to its person or family.
@@ -58,6 +60,6 @@ export const FACT_OPERATIONS = {
     '{ personId, factId }',
     ({ personId, factId }) =>
       isId(personId) && isId(factId) ? { personId, factId } : null,
-    ['cards', 'person']
+    ['tree', 'person']
   )
 };
