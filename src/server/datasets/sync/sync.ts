@@ -16,9 +16,10 @@
 // next sync finds the twin by UID. Each change is a Change here, as the same
 // change by hand is.
 //
-// The sync can also bring the sources and Citations (citations.ts), and the
-// Photos and the Tags of people (photos.ts). The caller chooses the parts. The
-// sync does not bring notes.
+// The people part also brings the notes of people, families and Facts
+// (notes.ts). The sync can also bring the sources and Citations
+// (citations.ts), and the Photos and the Tags of people (photos.ts). The
+// caller chooses the parts.
 
 import type { Database } from 'bun:sqlite';
 
@@ -33,6 +34,8 @@ import { pairFacts, sameFact } from './facts';
 import type { Owner } from './facts';
 import { leaveOut } from './leave';
 import { matchTwins } from './match';
+import { syncNotes } from './notes';
+import type { NoteData } from './notes';
 import { syncPhotos } from './photos';
 import { readTree } from './read';
 import type { FactData, PersonData, PhotoData, TreeData } from './read';
@@ -139,6 +142,7 @@ function syncTwins(run: Run) {
 // The other dataset of a sync: its tree and its Photos.
 export interface SyncSource {
   tree: TreeData;
+  notes: NoteData[];
   citations: CitationsData;
   photos: PhotoData[];
 }
@@ -169,6 +173,7 @@ function onePass(
     syncTwins(pass);
     bringPeople(pass);
     leaveOut(pass);
+    syncNotes(pass, there.notes);
   }
   if (parts.includes('sources')) syncCitations(pass, there.citations);
   if (parts.includes('photos')) syncPhotos(pass, there.photos);

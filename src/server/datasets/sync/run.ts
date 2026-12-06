@@ -13,9 +13,10 @@ import { createRecords } from '@/server/persons/records';
 import { createUnlink } from '@/server/persons/unlink';
 import type { Sex, SyncReport } from '@/shared/types';
 
-import { factWriter } from './facts';
+import { factWriter, pairFacts, sameFact } from './facts';
 import type { Twins } from './match';
-import type { PersonData, TreeData } from './read';
+import { readTree } from './read';
+import type { FactData, PersonData, TreeData } from './read';
 
 export function nameOf(p: Pick<PersonData, 'given' | 'surname'>) {
   const name = plainName(`${p.given ?? ''} ${p.surname ?? ''}`);
@@ -37,6 +38,7 @@ export function emptyReport(from: string): SyncReport {
     facts: { added: 0, changed: 0, removed: 0 },
     photos: { added: 0, removed: 0, links: 0 },
     tags: { added: 0, changed: 0, removed: 0 },
+    notes: { added: 0, removed: 0 },
     citations: {
       added: 0,
       changed: 0,
@@ -53,7 +55,7 @@ export function emptyReport(from: string): SyncReport {
   };
 }
 
-const GROUPS = ['facts', 'photos', 'tags', 'citations'] as const;
+const GROUPS = ['facts', 'notes', 'photos', 'tags', 'citations'] as const;
 
 // True when the report tells a change. `paired` is not a change here, because
 // the sync only writes a UID for it.
@@ -84,6 +86,7 @@ export function sumReports(a: SyncReport, b: SyncReport): SyncReport {
     facts: sumOf(a.facts, b.facts),
     photos: sumOf(a.photos, b.photos),
     tags: sumOf(a.tags, b.tags),
+    notes: sumOf(a.notes, b.notes),
     citations: sumOf(a.citations, b.citations)
   };
 }
@@ -112,3 +115,23 @@ export function openRun(pass: Pass) {
 }
 
 export type Run = ReturnType<typeof openRun>;
+
+// The id here of each Fact there of a twin person or a twin family. Only a
+// Fact that is the same in both counts. It reads the Facts here again, because
+// a step before it can change them.
+export function factTwins(run: Run) {
+  const now = readTree(run.db);
+  const facts = new Map<number, number>();
+  function pair(there: FactData[] | undefined, here: FactData[] | undefined) {
+    for (const [t, h] of pairFacts(there ?? [], here ?? []).pairs) {
+      if (sameFact(t, h)) facts.set(t.id, h.id);
+    }
+  }
+  for (const [t, h] of run.twins.persons) {
+    pair(run.there.persons.get(t)?.facts, now.persons.get(h)?.facts);
+  }
+  for (const [t, h] of run.twins.families) {
+    pair(run.there.families.get(t)?.facts, now.families.get(h)?.facts);
+  }
+  return facts;
+}

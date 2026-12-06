@@ -73,6 +73,14 @@ function deleteNotes(db: Database, owner: string, id: number) {
   ]);
 }
 
+// Deletes one note with the Citations on it.
+export function deleteNote(db: Database, id: number) {
+  db.run("DELETE FROM citations WHERE scope_type = 'note' AND scope_id = ?", [
+    id
+  ]);
+  db.run('DELETE FROM notes WHERE id = ?', [id]);
+}
+
 function deleteMediaLinks(db: Database, scope: Holder, id: number) {
   db.run(
     `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN

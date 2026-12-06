@@ -9,6 +9,7 @@ import { SYNC_PARTS } from '@/shared/operations/sync';
 import type { SyncPart } from '@/shared/operations/sync';
 
 import { readCitations } from './citations';
+import { readNotes } from './notes';
 import { readPhotos, readTree } from './read';
 import { sync } from './sync';
 
@@ -91,6 +92,7 @@ export function source() {
   const db = registry.open('toinen');
   return {
     tree: readTree(db),
+    notes: readNotes(db),
     citations: readCitations(db),
     photos: readPhotos(db)
   };

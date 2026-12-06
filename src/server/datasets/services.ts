@@ -25,6 +25,7 @@ import { createReminders } from '@/server/reminders/reminders';
 import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
 import { readCitations } from './sync/citations';
+import { readNotes } from './sync/notes';
 import { copyPhotoFiles } from './sync/photos';
 import { readPhotos, readTree } from './sync/read';
 import type { PhotoData } from './sync/read';
@@ -64,6 +65,7 @@ export function openServices(
     // reads them.
     syncSource: (): SyncFiles => ({
       tree: readTree(db),
+      notes: readNotes(db),
       citations: readCitations(db),
       photos: readPhotos(db),
       mediaDir
