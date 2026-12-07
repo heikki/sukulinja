@@ -70,6 +70,62 @@ test('a Tag gives someone the import linked without a Box their Box', () => {
   });
 });
 
+test('a Tag gives the link of a related person the Box, with no second link', () => {
+  const { tags, db } = dataset();
+  tags.tag(10, 1, BOX);
+  const links = db
+    .query<{ n: number }, []>(
+      `SELECT COUNT(*) AS n FROM media_links
+       WHERE media_id = 10 AND scope_type = 'person' AND scope_id = 1`
+    )
+    .get();
+  expect(links?.n).toBe(1);
+});
+
+test('relates someone to a Photo with no Box, and removes them', () => {
+  const { tags, photos, changes } = dataset();
+  const related = tags.relate(10, 3);
+  expect('refused' in related ? null : related.people.at(-1)).toEqual({
+    personId: 3,
+    box: null
+  });
+  expect(photos.ofPerson(3).map((p) => p.id)).toEqual([10]);
+  const removed = tags.unrelate(10, 3);
+  expect('refused' in removed ? null : removed.people).toHaveLength(2);
+  expect(photos.ofPerson(3)).toEqual([]);
+  expect(changes.map((c) => c.what)).toEqual([
+    { kind: 'relate', photo: 'Kesä talo.jpg' },
+    { kind: 'unrelate', photo: 'Kesä talo.jpg' }
+  ]);
+});
+
+test('removes the link that the import made with no Box', () => {
+  const { tags, photos } = dataset();
+  expect('refused' in tags.unrelate(10, 1)).toBe(false);
+  expect(photos.ofPerson(1)).toEqual([]);
+});
+
+test('refuses to relate someone on the Photo, or to remove a Tag so', () => {
+  const { tags, changes } = dataset();
+  expect(tags.relate(10, 1)).toEqual({
+    refused: 'already on the photo',
+    missing: false
+  });
+  expect(tags.unrelate(10, 2)).toEqual({
+    refused: 'the person has a tag',
+    missing: false
+  });
+  expect(tags.unrelate(10, 3)).toEqual({
+    refused: 'link not found',
+    missing: true
+  });
+  expect(tags.relate(12, 3)).toEqual({
+    refused: 'photo not found',
+    missing: true
+  });
+  expect(changes).toEqual([]);
+});
+
 test("moves a Tag, the app's or the import's", () => {
   const { tags, changes } = dataset();
   tags.tag(10, 3, BOX);

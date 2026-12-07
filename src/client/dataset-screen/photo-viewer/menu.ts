@@ -7,10 +7,11 @@ import type { PhotoViewer } from '@/client/common/state';
 // - With nothing pending, on the Box of a person (`onBox`, their id): the edit
 //   or delete of their Tag, as the Box of a Citation offers. Also the use as
 //   their portrait, unless it is already (`portrait`).
-// - At any other place: a new Tag after the Photo shows (`canTag`). Then the
-//   title and description of the Photo (ADR-0045) and its Origin (ADR-0044).
-//   Then a Reminder on the Photo, and the delete of the Photo. These last four
-//   show also when the Photo could not show.
+// - At any other place: a new Tag after the Photo shows (`canTag`). Then a
+//   related person with no Box (ADR-0046), the title and description of the
+//   Photo (ADR-0045) and its Origin (ADR-0044). Then a Reminder on the Photo,
+//   and the delete of the Photo. These last five show also when the Photo
+//   could not show.
 export function photoItems(
   viewer: PhotoViewer,
   where: {
@@ -21,6 +22,7 @@ export function photoItems(
   },
   open: {
     tag: () => void;
+    relate: () => void;
     title: () => void;
     origin: () => void;
     remind: () => void;
@@ -64,6 +66,7 @@ export function photoItems(
     : [];
   return [
     ...tag,
+    { label: 'Add related person…', run: open.relate },
     { label: 'Title…', run: open.title },
     { label: 'Origin…', run: open.origin },
     { label: 'Add reminder…', run: open.remind },

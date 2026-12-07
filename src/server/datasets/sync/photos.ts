@@ -8,8 +8,9 @@
 //
 // A link with a Box is a Tag (ADR-0020). A new, moved or removed Tag is a
 // Change on the person, and so is a new portrait, as by hand. A link without a
-// Box comes from an import. The app has no Change for it, so the sync counts
-// it in the report only.
+// Box is a related person (ADR-0046). A new or removed related person is also
+// a Change. A Tag there of a related person here gives the link here the Box,
+// as a Tag by hand does.
 //
 // The Photo here also gets the Origin of its twin, by the title of the source
 // (ADR-0044), and the title and description of its twin (ADR-0045). The change
@@ -102,30 +103,43 @@ function photoSync(run: Run) {
     });
   }
 
-  function added(photo: PhotoHere, link: LinkData) {
+  // `tagged` tells that the person also has a Tag on the Photo. Then the link
+  // makes no new related person.
+  function added(photo: PhotoHere, link: LinkData, tagged: boolean) {
     records.link(photo.id, link.person, link);
     if (hasBox(link)) {
       report.tags.added += 1;
       told(photo, link.person, 'tag');
-    } else report.photos.links += 1;
+    } else {
+      report.photos.links += 1;
+      if (!tagged) told(photo, link.person, 'relate');
+    }
   }
 
   function edited(photo: PhotoHere, had: LinkData, link: LinkData) {
     if (!differs(had, link, LINK_FIELDS)) return;
     records.relink(had.id, link);
-    if (hasBox(link)) {
+    if (!hasBox(had) && hasBox(link)) {
+      report.tags.added += 1;
+      told(photo, link.person, 'tag');
+    } else if (hasBox(link)) {
       report.tags.changed += 1;
       if (differs(had, link, BOX)) told(photo, link.person, 'moved');
       else if (link.sort_order === 0) told(photo, link.person, 'portrait');
     } else report.photos.links += 1;
   }
 
-  function removed(photo: PhotoHere, link: LinkData) {
+  // `stays` tells that the person keeps a link on the Photo. Then the removal
+  // of a link without a Box removes no related person.
+  function removed(photo: PhotoHere, link: LinkData, stays: boolean) {
     records.unlink(link.id);
     if (hasBox(link)) {
       report.tags.removed += 1;
       told(photo, link.person, 'untag');
-    } else report.photos.links += 1;
+    } else {
+      report.photos.links += 1;
+      if (!stays) told(photo, link.person, 'unrelate');
+    }
   }
 
   return {
@@ -150,24 +164,48 @@ function photoSync(run: Run) {
     // links, because the people part of the sync decides about that person.
     links(photo: PhotoHere, there: LinkData[]) {
       const here = byKey(photo.links.filter((l) => twins.has(l.person)));
-      for (const link of byKey(there).first.values()) {
+      const wanted = byKey(there).first;
+      tagRelated(here.first, wanted);
+      const kept = new Set([...wanted.values()].map((l) => l.person));
+      for (const link of wanted.values()) {
         const had = here.first.get(keyOf(link));
         here.first.delete(keyOf(link));
-        if (had === undefined) added(photo, link);
+        const tagged = wanted.has(`${link.person}:tag`);
+        if (had === undefined) added(photo, link, tagged);
         else edited(photo, had, link);
       }
-      for (const l of [...here.first.values(), ...here.extra]) {
-        removed(photo, l);
+      // A person tells one removal. A removed Tag tells it before a link.
+      const gone = [...here.first.values(), ...here.extra].toSorted(
+        (a, b) => Number(hasBox(b)) - Number(hasBox(a))
+      );
+      for (const l of gone) {
+        removed(photo, l, kept.has(l.person));
+        kept.add(l.person);
       }
     }
   };
 }
 
-type TagWhat = 'tag' | 'moved' | 'untag' | 'portrait';
+// A related person here with a Tag there, and with no link without a Box
+// there: their link here becomes the Tag.
+function tagRelated(here: Map<string, LinkData>, there: Map<string, LinkData>) {
+  for (const [key, link] of there) {
+    const plain = `${link.person}:link`;
+    const had = here.get(plain);
+    const tags = hasBox(link) && !here.has(key) && !there.has(plain);
+    if (!tags || had === undefined) continue;
+    here.delete(plain);
+    here.set(key, had);
+  }
+}
+
+type TagWhat = 'tag' | 'moved' | 'untag' | 'portrait' | 'relate' | 'unrelate';
 
 function tagChange(what: TagWhat, photo: string) {
-  if (what === 'untag' || what === 'portrait') return { kind: what, photo };
-  return { kind: 'tag' as const, photo, moved: what === 'moved' };
+  if (what === 'tag' || what === 'moved') {
+    return { kind: 'tag' as const, photo, moved: what === 'moved' };
+  }
+  return { kind: what, photo };
 }
 
 // The links of the Photo there, on the twins here. A link of a person with no

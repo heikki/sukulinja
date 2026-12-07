@@ -44,6 +44,8 @@ export function photoOperations({
     },
     tag: ({ photoId, personId, box }) => done(tags.tag(photoId, personId, box)),
     untag: ({ photoId, personId }) => done(tags.untag(photoId, personId)),
+    relate: ({ photoId, personId }) => done(tags.relate(photoId, personId)),
+    unrelate: ({ photoId, personId }) => done(tags.unrelate(photoId, personId)),
     choosePortrait: ({ photoId, personId }) =>
       done(tags.choosePortrait(photoId, personId))
   };

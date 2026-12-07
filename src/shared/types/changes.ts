@@ -59,6 +59,7 @@ export type ChangeWhat =
   | { kind: 'retext'; cited: string | null; text: string | null }
   | { kind: 'tag'; photo: string; moved: boolean }
   | { kind: 'untag'; photo: string }
+  | { kind: 'relate' | 'unrelate'; photo: string }
   | { kind: 'portrait'; photo: string }
   // The Change names the file. A delete also gives the number of people on the
   // Photo. 'origin', 'title' and 'description' give the text before and after,

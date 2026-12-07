@@ -156,6 +156,10 @@ export function doneLabel(what: ChangeWhat) {
       return what.moved ? 'Moved the Tag in a photo' : 'Tagged in a photo';
     case 'untag':
       return 'Deleted the Tag in a photo';
+    case 'relate':
+      return 'Added as related to a photo';
+    case 'unrelate':
+      return 'Removed as related to a photo';
     case 'portrait':
       return 'Chose the portrait';
     case 'photo':
@@ -229,6 +233,8 @@ export function detailOf(what: ChangeWhat) {
     // name when the Photo is gone.
     case 'tag':
     case 'untag':
+    case 'relate':
+    case 'unrelate':
     case 'portrait':
       return null;
     case 'photo':
@@ -367,6 +373,8 @@ export function topicOf(what: ChangeWhat): ChangeTopic {
     case 'photo':
     case 'tag':
     case 'untag':
+    case 'relate':
+    case 'unrelate':
     case 'portrait':
       return 'photos';
     case 'import':

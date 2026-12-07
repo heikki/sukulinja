@@ -176,6 +176,34 @@ describe('exporting a GEDZIP', () => {
     expect(gedcom7Errors(text)).toEqual([]);
   });
 
+  test('carries a related person as an OBJE link with no CROP', async () => {
+    await importFixture();
+    const db = registry.open('a');
+    function relatedOf(of: Database) {
+      const child = "(SELECT id FROM persons WHERE xref = '@I3@')";
+      return of
+        .query<{ top: number | null }, []>(
+          `SELECT crop_top AS top FROM media_links
+           WHERE scope_type = 'person' AND scope_id = ${child}`
+        )
+        .all();
+    }
+    const { id } = db
+      .query<{ id: number }, []>(
+        "SELECT id FROM media WHERE original_path LIKE '%Bront%'"
+      )
+      .get()!;
+    const child = db
+      .query<{ id: number }, []>("SELECT id FROM persons WHERE xref = '@I3@'")
+      .get()!.id;
+    const tags = openTags(db, createPhotos(db), () => undefined);
+    expect(tags.relate(id, child)).toMatchObject({ id });
+    expect(relatedOf(db)).toContainEqual({ top: null });
+    const zip = await roundTrip();
+    expect(relatedOf(registry.open('b'))).toEqual(relatedOf(db));
+    expect(gedcom7Errors(gedcomOf(zip))).toEqual([]);
+  });
+
   test('writes the chosen portrait first, and an import gives it back', async () => {
     await importFixture();
     const db = registry.open('a');

@@ -1,7 +1,7 @@
 import { SignalWatcher } from '@lit-labs/signals';
 import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 
 import {
   controlStyles,
@@ -10,10 +10,16 @@ import {
 import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import type { Point } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoPerson } from '@/shared/types';
 
 import '@/client/common/components/box-stage/side-pane';
+import '@/client/common/components/context-menu';
 
+// The people with a Box come first. Under them, the related people, with no Box
+// (ADR-0046), have their own heading. A right-click on a related person offers
+// their removal from the Photo.
+//
 // A click on a person selects them. A row with a Box also sends the Box with
 // `box-reveal`, so a zoomed view moves to it. The Selected person is marked. A
 // hover on the row of a person with a Box sends their key with `box-hover`. The
@@ -73,12 +79,35 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   @property({ attribute: false }) people: PhotoPerson[] = [];
+  // The Photo of the people. The menu of a related person closes when it
+  // changes.
+  @property({ attribute: false }) photoId: number | null = null;
   @property({ attribute: false }) hovered: string | null = null;
   @property({ attribute: false }) origin: string | null = null;
   @property({ attribute: false }) texts: {
     title: string | null;
     description: string | null;
   } = { title: null, description: null };
+
+  // The menu of a related person, at its place in the positioned parent.
+  @state() private menu: { personId: number; at: Point } | null = null;
+
+  private openMenu(personId: number, row: HTMLElement, client: Point) {
+    // A pending Tag comes first.
+    if (this.state.photoViewer.pending.get() !== null) return;
+    const parent = row.offsetParent?.getBoundingClientRect();
+    this.menu = {
+      personId,
+      at: {
+        x: client.x - (parent?.left ?? 0),
+        y: client.y - (parent?.top ?? 0)
+      }
+    };
+  }
+
+  override willUpdate(changed: Map<string, unknown>) {
+    if (changed.has('photoId')) this.menu = null;
+  }
 
   private hover(key: string | null) {
     this.dispatchEvent(new CustomEvent('box-hover', { detail: key }));
@@ -109,6 +138,24 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
           }}
           @mouseleave=${() => {
             if (key !== null) this.hover(null);
+          }}
+          @contextmenu=${(e: MouseEvent) => {
+            e.preventDefault();
+            if (box !== null) return;
+            const row = e.currentTarget as HTMLElement;
+            this.openMenu(personId, row, { x: e.clientX, y: e.clientY });
+          }}
+          @keydown=${(e: KeyboardEvent) => {
+            // From the keyboard, Shift+F10 or the menu key opens it under the
+            // row.
+            if (box !== null) return;
+            if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) {
+              return;
+            }
+            e.preventDefault();
+            const row = e.currentTarget as HTMLElement;
+            const at = row.getBoundingClientRect();
+            this.openMenu(personId, row, { x: at.left + 16, y: at.bottom });
           }}
         >
           <span class="name">${formatName(person)}</span>${
@@ -154,16 +201,51 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
+  private renderPeople() {
+    if (this.people.length === 0) {
+      return html`<p class="muted">No one is linked to or tagged here.</p>`;
+    }
+    const tagged = this.people.filter((p) => p.box !== null);
+    const related = this.people.filter((p) => p.box === null);
+    return html`${
+      tagged.length === 0
+        ? nothing
+        : html`<ul>
+            ${tagged.map((p) => this.renderRow(p))}
+          </ul>`
+    }${
+      related.length === 0
+        ? nothing
+        : html`<h3>Related people</h3>
+            <ul aria-label="Related people">
+              ${related.map((p) => this.renderRow(p))}
+            </ul>`
+    }`;
+  }
+
+  private renderMenu() {
+    const { menu } = this;
+    if (menu === null) return nothing;
+    return html`<sl-context-menu
+      .items=${[
+        {
+          label: 'Remove from photo',
+          run: () => {
+            void this.state.photoViewer.unrelate(menu.personId);
+          }
+        }
+      ]}
+      .at=${menu.at}
+      @close=${() => {
+        this.menu = null;
+      }}
+    ></sl-context-menu>`;
+  }
+
   override render() {
     return html`<sl-side-pane heading="People here">
-      ${
-        this.people.length === 0
-          ? html`<p class="muted">No one is linked to or tagged here.</p>`
-          : html`<ul>
-              ${this.people.map((p) => this.renderRow(p))}
-            </ul>`
-      }
-      ${this.renderTexts()} ${this.renderOrigin()}
+      ${this.renderPeople()} ${this.renderTexts()} ${this.renderOrigin()}
+      ${this.renderMenu()}
     </sl-side-pane>`;
   }
 }

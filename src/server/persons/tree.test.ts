@@ -106,6 +106,35 @@ test('takes the photo marked primary, else the first, with its crop', () => {
   });
 });
 
+test('takes a photo with no Box only when no one has a Tag on it', () => {
+  const db = openDb(':memory:');
+  importGedcom(db, parseGedcom(GEDCOM), (path) => path);
+  const t = createTree(db);
+  const idOf = new Map(t.persons().map((p) => [p.given, p.id]));
+  db.run(`INSERT INTO media (id, file_path, format) VALUES
+    (90, 'funeral.jpg', 'image/jpeg'), (91, 'alone.jpg', 'image/jpeg')`);
+  db.run(
+    `INSERT INTO media_links (media_id, scope_type, scope_id, sort_order,
+       crop_top, crop_left, crop_width, crop_height)
+     VALUES (90, 'person', ?1, 0, NULL, NULL, NULL, NULL),
+       (90, 'person', ?2, 9, 1, 1, 5, 5),
+       (91, 'person', ?1, 1, NULL, NULL, NULL, NULL)`,
+    [idOf.get('Liisa')!, idOf.get('Matti')!]
+  );
+  function liisa() {
+    return t.persons().find((p) => p.given === 'Liisa');
+  }
+  expect(liisa()).toMatchObject({ photo_path: 'alone.jpg', crop: null });
+  db.run('DELETE FROM media WHERE id = 91');
+  expect(liisa()).toMatchObject({ photo_path: null, crop: null });
+  // Her own Tag on the funeral makes it her portrait again.
+  db.run(
+    `UPDATE media_links SET scope_id = ? WHERE media_id = 90 AND crop_top = 1`,
+    [idOf.get('Liisa')!]
+  );
+  expect(liisa()).toMatchObject({ photo_path: 'funeral.jpg' });
+});
+
 test('lists each family with its children in GEDCOM order', () => {
   const t = tree();
   const idOf = new Map(t.persons().map((p) => [p.given, p.id]));

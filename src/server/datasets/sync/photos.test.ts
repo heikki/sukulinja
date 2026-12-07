@@ -129,6 +129,43 @@ describe('the Photos of a sync', () => {
     expect(tagsHere()).toHaveLength(2);
   });
 
+  test('brings a new related person, and takes away a gone one', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [{ uid: 'A' }]);
+    photo('toinen', 'kuva.jpg', [{ uid: 'B' }]);
+    run(['photos']);
+    expect(changes.map((c) => c.what)).toEqual([
+      { kind: 'relate', photo: 'kesa.jpg' },
+      { kind: 'unrelate', photo: 'kesa.jpg' }
+    ]);
+    expect(tagsHere().map((l) => l.uid)).toEqual(['B']);
+  });
+
+  test('tells one removal for a person with a Tag and a link', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [{ uid: 'A', top: 1 }, { uid: 'A' }]);
+    photo('toinen', 'kuva.jpg', []);
+    run(['photos']);
+    expect(changes.map((c) => c.what.kind)).toEqual(['untag']);
+  });
+
+  test('a Tag there gives the related person here the Box', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [{ uid: 'A' }]);
+    photo('toinen', 'kuva.jpg', [{ uid: 'A', top: 1 }]);
+    expect(run(['photos'])).toMatchObject({
+      photos: { links: 0 },
+      tags: { added: 1, changed: 0, removed: 0 }
+    });
+    expect(changes.map((c) => c.what)).toEqual([
+      { kind: 'tag', photo: 'kesa.jpg', moved: false }
+    ]);
+    expect(tagsHere()).toMatchObject([{ uid: 'A', top: 1 }]);
+  });
+
   test('brings only the chosen part', async () => {
     await make('tama', BASE);
     await make(

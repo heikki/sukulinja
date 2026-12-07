@@ -32,7 +32,8 @@ interface Popup {
   onPending: boolean;
   onBox: number | null;
   portrait: boolean;
-  show: 'menu' | 'pick';
+  // 'pick' chooses the person of a new Tag. 'relate' chooses a related person.
+  show: 'menu' | 'pick' | 'relate';
 }
 
 // The Tag layer over the Photo.
@@ -40,8 +41,9 @@ interface Popup {
 // - It has the menu of a right-click (`openMenu`), the form of the title and
 //   description of the Photo (`openTitle`), and the form of its Origin
 //   (`openOrigin`).
-// - It has the possible people for a new Tag: the family of the Selected
-//   person, or a person from a search.
+// - It has the possible people for a new Tag or a new related person: the
+//   family of the Selected person, or a person from a search. A related person
+//   cannot be someone who is already on the Photo.
 // - It has the Box of the pending Tag, with handles to move and resize it.
 // - Presses on its own items stay here, so they do not pan the Photo. At other
 //   places, the Photo pans as usual.
@@ -130,6 +132,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         tag: () => {
           this.popup = { ...popup, show: 'pick' };
         },
+        relate: () => {
+          this.popup = { ...popup, show: 'relate' };
+        },
         title: () => {
           this.openTitle();
         },
@@ -171,18 +176,27 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  private renderPick(at: Point) {
-    const left = boxedOn(this.photo?.people ?? []);
+  private relate(personId: number) {
+    this.popup = null;
+    void this.viewer.relate(personId);
+  }
+
+  // A new Tag can go to a related person. A related person can be no one on
+  // the Photo.
+  private renderPick(at: Point, relating: boolean) {
+    const on = this.photo?.people ?? [];
+    const left = relating ? new Set(on.map((p) => p.personId)) : boxedOn(on);
     const selected = this.state.selected.id.get();
     const people = this.state.tree.people.get();
     return html`<sl-person-pick
-      .heading=${'Who is here?'}
+      .heading=${relating ? 'Who is related?' : 'Who is here?'}
       .at=${at}
       .relativesOf=${selected}
       .choices=${selected === null ? [] : familyChoices(selected, people, left)}
       .persons=${searchable(people.persons, left)}
       @pick=${(e: CustomEvent<{ id: number }>) => {
-        this.tag(at, e.detail.id);
+        if (relating) this.relate(e.detail.id);
+        else this.tag(at, e.detail.id);
       }}
       @close=${this.onPopupClose}
     ></sl-person-pick>`;
@@ -216,7 +230,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   private renderPopup() {
     const { popup } = this;
     if (popup === null) return nothing;
-    if (popup.show === 'pick') return this.renderPick(popup.at);
+    if (popup.show !== 'menu') {
+      return this.renderPick(popup.at, popup.show === 'relate');
+    }
     return html`<sl-context-menu
       .items=${this.items(popup)}
       .at=${popup.at}

@@ -179,7 +179,17 @@ function groupTags(): Partial<DatasetApi> {
       return await Promise.resolve(structuredClone(shown));
     },
     choosePortrait: async ({ photoId }) =>
-      await Promise.resolve(structuredClone(photo(photoId)))
+      await Promise.resolve(structuredClone(photo(photoId))),
+    relate: async ({ photoId, personId }) => {
+      const people = photo(photoId).people;
+      shown.people = [...people, { personId, box: null }];
+      return await Promise.resolve(structuredClone(shown));
+    },
+    unrelate: async ({ photoId, personId }) => {
+      const people = photo(photoId).people;
+      shown.people = people.filter((p) => p.personId !== personId);
+      return await Promise.resolve(structuredClone(shown));
+    }
   };
 }
 
@@ -287,6 +297,21 @@ test('chooses the Photo as a tagged person’s portrait, and says why not when r
   expect(photos.refused.get()).toBe('photo not found');
   photos.cancel();
   expect(photos.refused.get()).toBeNull();
+});
+
+test('adds a related person and removes them, each at once', async () => {
+  const { photos } = await tagging();
+  await photos.relate(5);
+  expect(photos.opened.get()?.people.at(-1)).toEqual({
+    personId: 5,
+    box: null
+  });
+  await photos.unrelate(5);
+  expect(photos.opened.get()?.people.map((p) => p.personId)).not.toContain(5);
+
+  photos.open({ ...GROUP, id: 99 });
+  await photos.relate(5);
+  expect(photos.refused.get()).toBe('photo not found');
 });
 
 async function deleting() {

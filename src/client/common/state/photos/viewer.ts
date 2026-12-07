@@ -32,7 +32,8 @@ export type PhotoMove = Move | 'up' | 'down';
 //
 // People get Tags in it (ADR-0017, ADR-0020). A person places a Tag, then saves
 // or drops it. A removal of a Tag asks first. The portrait choice for a Tag
-// saves immediately. A delete of the Photo also asks first. Then the viewer
+// saves immediately. The add and the removal of a related person, with no
+// Box, also save immediately. A delete of the Photo also asks first. Then the viewer
 // shows the next Photo, else the Photo before, else it closes.
 export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
@@ -66,6 +67,11 @@ export interface PhotoViewer {
   // throws ApiError for a refusal.
   save: () => Promise<void>;
   choosePortrait: (personId: number) => Promise<void>;
+  // Links the person to the shown Photo with no Box, or removes that link
+  // (ADR-0046). Each saves immediately. A refusal shows in `refused`. While a
+  // Tag is pending, each does nothing.
+  relate: (personId: number) => Promise<void>;
+  unrelate: (personId: number) => Promise<void>;
   // Gives the shown Photo the Origin of this title, or none for null
   // (ADR-0044). It throws ApiError for a refusal.
   setOrigin: (origin: string | null) => Promise<void>;
@@ -135,6 +141,19 @@ export function openPhotoViewer(
 
   function saved(photo: PhotoRow) {
     if (opened.get()?.id === photo.id) show(photo);
+  }
+
+  // Runs a write on the shown Photo, and shows the new Photo or the refusal.
+  async function write(run: (photoId: number) => Promise<PhotoRow>) {
+    const photo = opened.get();
+    if (photo === null) return;
+    refused.set(null);
+    try {
+      saved(await run(photo.id));
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      refused.set(err.message);
+    }
   }
 
   async function remove(photo: PhotoRow) {
@@ -236,15 +255,16 @@ export function openPhotoViewer(
       }
     },
     async choosePortrait(personId) {
-      const photo = opened.get();
-      if (photo === null || tagOf(personId) === undefined) return;
-      refused.set(null);
-      try {
-        saved(await api.choosePortrait({ photoId: photo.id, personId }));
-      } catch (err) {
-        if (!(err instanceof ApiError)) throw err;
-        refused.set(err.message);
-      }
+      if (tagOf(personId) === undefined) return;
+      await write((photoId) => api.choosePortrait({ photoId, personId }));
+    },
+    async relate(personId) {
+      if (pending.get() !== null) return;
+      await write((photoId) => api.relate({ photoId, personId }));
+    },
+    async unrelate(personId) {
+      if (pending.get() !== null) return;
+      await write((photoId) => api.unrelate({ photoId, personId }));
     },
     async setOrigin(origin) {
       const photo = opened.get();

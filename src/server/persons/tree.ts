@@ -37,7 +37,9 @@ export function createTree(db: Database) {
   // The first name of each person, and their portrait, sorted by surname and
   // then given name. The portrait is the first linked Photo. The import puts
   // the primary Photo first, and a choice of portrait also puts it first. The
-  // query crops it to the Box of their Tag on it (ADR-0020).
+  // query crops it to the Box of their Tag on it (ADR-0020). A Photo of a
+  // related person, with no Box, is a portrait only when no one else has a Tag
+  // on it (ADR-0046). So a group photo of their funeral is not their portrait.
   const listPersons = db.prepare<PersonDbRow, []>(`
     SELECT
       p.id,
@@ -58,6 +60,11 @@ export function createTree(db: Database) {
       SELECT ml2.id FROM media_links ml2
       JOIN media m2 ON m2.id = ml2.media_id
       WHERE ml2.scope_type='person' AND ml2.scope_id=p.id
+        AND (ml2.crop_top IS NOT NULL OR NOT EXISTS (
+          SELECT 1 FROM media_links t
+          WHERE t.media_id = ml2.media_id AND t.scope_type = 'person'
+            AND t.crop_top IS NOT NULL AND t.scope_id <> p.id
+        ))
       ORDER BY ml2.sort_order ASC, ml2.id ASC
       LIMIT 1
     )

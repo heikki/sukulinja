@@ -4,6 +4,10 @@
 // that the import made, so the person leaves the Photo. The portrait choice puts the Tag
 // first among the links of the person, because GEDCOM 7 takes the first as
 // preferred.
+//
+// A related person has a link to the Photo with no Box (ADR-0046). For example,
+// the Photo shows their funeral. A new Tag of a related person gives their
+// link the Box. A new or removed related person is a Change on the person.
 
 import type { Database } from 'bun:sqlite';
 
@@ -45,6 +49,11 @@ export function openTags(
      WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?
        AND crop_top IS NOT NULL`
   );
+  const linkOf = db.prepare<{ id: number }, [number, number]>(
+    `SELECT id FROM media_links
+     WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?
+     ORDER BY crop_top IS NULL, id`
+  );
   // After the other photos of the person, in its own OBJE.
   const next = db.prepare<{ sort: number; object: number }, [number]>(
     `SELECT COALESCE(MAX(sort_order) + 1, 0) AS sort,
@@ -58,6 +67,11 @@ export function openTags(
     `INSERT INTO media_links (media_id, scope_type, scope_id, object_order,
        crop_left, crop_top, crop_width, crop_height, sort_order)
      VALUES (?, 'person', ?, ?, ?, ?, ?, ?, ?)`
+  );
+  const insertPlain = db.prepare<null, [number, number, number, number]>(
+    `INSERT INTO media_links (media_id, scope_type, scope_id, object_order,
+       sort_order)
+     VALUES (?, 'person', ?, ?, ?)`
   );
   const move = db.prepare<null, [number, number, number, number, number]>(
     `UPDATE media_links
@@ -96,11 +110,12 @@ export function openTags(
       if ('refused' in at) return at;
       const { left, top, width, height } = box;
       const had = tagOf.get(photoId, personId);
-      if (had === null) {
+      const plain = had ?? linkOf.get(photoId, personId);
+      if (plain === null) {
         const { sort, object } = next.get(personId)!;
         insert.run(photoId, personId, object, left, top, width, height, sort);
       } else {
-        move.run(left, top, width, height, had.id);
+        move.run(left, top, width, height, plain.id);
       }
       changed({
         on: { personId, photoId },
@@ -120,6 +135,42 @@ export function openTags(
       changed({
         on: { personId, photoId },
         what: { kind: 'untag', photo: at.name }
+      });
+      return photos.photo(photoId)!;
+    },
+
+    // Links the person to the Photo with no Box, and gives the new Photo. It
+    // refuses a person who is already on the Photo.
+    relate(photoId: number, personId: number): PhotoRow | TagRefused {
+      const at = found(photoId, personId);
+      if ('refused' in at) return at;
+      if (linkOf.get(photoId, personId) !== null) {
+        return { refused: 'already on the photo', missing: false };
+      }
+      const { sort, object } = next.get(personId)!;
+      insertPlain.run(photoId, personId, object, sort);
+      changed({
+        on: { personId, photoId },
+        what: { kind: 'relate', photo: at.name }
+      });
+      return photos.photo(photoId)!;
+    },
+
+    // Removes the link of a related person, and gives the new Photo. It
+    // refuses a person with a Tag, because the removal of a Tag asks first.
+    unrelate(photoId: number, personId: number): PhotoRow | TagRefused {
+      const at = found(photoId, personId);
+      if ('refused' in at) return at;
+      if (tagOf.get(photoId, personId) !== null) {
+        return { refused: 'the person has a tag', missing: false };
+      }
+      if (linkOf.get(photoId, personId) === null) {
+        return { refused: 'link not found', missing: true };
+      }
+      records.unlinkPerson(photoId, personId);
+      changed({
+        on: { personId, photoId },
+        what: { kind: 'unrelate', photo: at.name }
       });
       return photos.photo(photoId)!;
     },

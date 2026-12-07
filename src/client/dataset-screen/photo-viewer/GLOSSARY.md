@@ -12,10 +12,14 @@ _Avoid_: image (an **Image** is the Astia scan of a church-book page), media (th
 The same term as on an Image. A Box is a rectangle in whole pixels of the full-size picture, as the GEDCOM `CROP` holds it. On a Photo, the Box shows where a person is. It is always the Box of the **Tag** of that person.
 
 **Tag**:
-A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation does on an Image. The person makes, moves and removes Tags in the Photo viewer (ADR-0017). Each Box is a Tag: an import makes one Tag from each `CROP` of a person (ADR-0020). An import can link a person to a Photo without a Box. The Photo lists that person all the same. A removed Tag also removes that link, so the person leaves the Photo.
+A person in a Photo, with a **Box**. A Tag tells who and where, as a Citation does on an Image. The person makes, moves and removes Tags in the Photo viewer (ADR-0017). Each Box is a Tag: an import makes one Tag from each `CROP` of a person (ADR-0020). A Tag of a **related person** gives their link the Box. A removed Tag also removes each other link of the person, so the person leaves the Photo.
+
+**Related person**:
+A person with a link to a Photo and no **Box** (ADR-0046). For example, the Photo shows their funeral, and they are not in it. The person adds one with _Add related person…_ in the Photo viewer, and removes one with _Remove from photo_ on their row. An import also makes one from an `OBJE` of a person with no `CROP`. People here lists them under their own heading.
+_Avoid_: linked person (a Tag is a link too), untagged person.
 
 **Portrait**:
-The Photo of a person that the chart and the person panel show, cropped to the Box of the person. It is the first Photo of the person in link order. _Use as portrait_ on the Box in the Photo viewer makes that Photo the portrait. It puts the Tag first.
+The Photo of a person that the chart and the person panel show, cropped to the Box of the person. It is the first Photo of the person in link order. A Photo of a **related person** counts only when no one has a Tag on it (ADR-0046). _Use as portrait_ on the Box in the Photo viewer makes that Photo the portrait. It puts the Tag first.
 _Avoid_: profile picture, avatar.
 
 **Origin**:
@@ -31,8 +35,8 @@ The place where the person looks at a Photo.
 
 - It opens from _Photos_ in the person panel, or from the **Photos** view with no person.
 - It pans and zooms the Photo as the Scan viewer pans and zooms a scan.
-- It shows the Boxes of the people over the Photo, and lists those people next to it. Each item in the list opens its person.
-- A right-click tags a person, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Title** and **description** or the **Origin** of the Photo, or delete the Photo with all its links and its file.
+- It shows the Boxes of the people over the Photo, and lists those people next to it. The **related people** follow under their own heading. Each item in the list opens its person.
+- A right-click tags a person, adds a **related person**, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Title** and **description** or the **Origin** of the Photo, or delete the Photo with all its links and its file.
 - It shows the **Title**, the **description** and the **Origin** of the Photo under the people.
 - ←/→ go through the Photos that it opened among.
 

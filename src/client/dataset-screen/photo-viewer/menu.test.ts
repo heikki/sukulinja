@@ -37,6 +37,7 @@ function labels(
     { onPending: false, onBox: null, portrait: false, canTag: true, ...where },
     {
       tag: () => undefined,
+      relate: () => undefined,
       title: () => undefined,
       origin: () => undefined,
       remind: () => undefined
@@ -48,12 +49,14 @@ test('offers a new Tag on the Photo once it shows, and a Box its own', () => {
   const photos = viewer();
   expect(labels(photos, {})).toEqual([
     'Tag someone here…',
+    'Add related person…',
     'Title…',
     'Origin…',
     'Add reminder…',
     'Delete photo'
   ]);
   expect(labels(photos, { canTag: false })).toEqual([
+    'Add related person…',
     'Title…',
     'Origin…',
     'Add reminder…',

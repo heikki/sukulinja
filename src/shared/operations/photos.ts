@@ -92,6 +92,23 @@ export const PHOTO_OPERATIONS = {
     ['cards', 'person', 'photos']
   ),
 
+  // Links a related person to the Photo with no Box (ADR-0046). The answer is
+  // the changed Photo.
+  relate: writes<InPhoto, PhotoRow>(
+    'Adding the related person',
+    '{ photoId, personId }',
+    ({ photoId, personId }) => inPhotoOf(photoId, personId),
+    ['cards', 'person', 'photos']
+  ),
+
+  // Removes the link of a related person. The answer is the changed Photo.
+  unrelate: writes<InPhoto, PhotoRow>(
+    'Removing the related person',
+    '{ photoId, personId }',
+    ({ photoId, personId }) => inPhotoOf(photoId, personId),
+    ['cards', 'person', 'photos']
+  ),
+
   // The answer is the changed Photo.
   choosePortrait: writes<InPhoto, PhotoRow>(
     'Choosing the portrait',

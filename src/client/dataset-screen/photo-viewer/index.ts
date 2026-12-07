@@ -306,6 +306,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
         ${this.renderStage(photo)}
         <sl-photo-people
           .people=${photo.people}
+          .photoId=${photo.id}
           .hovered=${this.shownKey}
           .origin=${photo.origin}
           .texts=${{ title: photo.title, description: photo.description }}
