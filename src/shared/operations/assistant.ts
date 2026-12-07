@@ -71,7 +71,7 @@ export const ASSISTANT_OPERATIONS = {
       items.every(isId)
         ? { conversation, items }
         : null,
-    ['tree', 'person', 'reminders']
+    ['tree', 'person', 'photos', 'reminders']
   ),
 
   forgetConversation: answers<{ id: string }, undefined>(

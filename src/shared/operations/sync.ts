@@ -29,6 +29,6 @@ export const SYNC_OPERATIONS = {
     'Bringing the changes',
     '{ dataset, parts }',
     syncBody,
-    ['tree', 'person', 'photos']
+    ['tree', 'person', 'photos', 'reminders']
   )
 };

@@ -168,15 +168,34 @@ test('a Tag also reads the Photos again', async () => {
   ]);
 });
 
-test('an applied Proposal also reads the Reminders again', async () => {
+// A sync through the assistant can bring new Photos and Origins.
+test('an applied Proposal also reads the Photos and the Reminders again', async () => {
   const { api, state } = await opened();
   await state.api.applyProposal({ conversation: 'c', items: [1] });
   await Bun.sleep(0);
   expect(readsOf(api)).toEqual([
     'families',
+    'origins',
     'person',
     'personLinks',
     'persons',
+    'photos',
+    'reminders'
+  ]);
+});
+
+// A sync can remove people and Photos, and their Reminders go with them.
+test('a sync reads the Photos and the Reminders again', async () => {
+  const { api, state } = await opened();
+  await state.api.syncFrom({ dataset: 'other', parts: ['photos'] });
+  await Bun.sleep(0);
+  expect(readsOf(api)).toEqual([
+    'families',
+    'origins',
+    'person',
+    'personLinks',
+    'persons',
+    'photos',
     'reminders'
   ]);
 });
