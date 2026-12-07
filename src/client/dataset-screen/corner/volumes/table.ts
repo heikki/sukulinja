@@ -1,7 +1,10 @@
 import { css, html, nothing, svg } from 'lit';
 import type { TemplateResult } from 'lit';
 
-import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import {
+  cornerListStyles,
+  scrollbarInMargin
+} from '@/client/common/components/corner-panel/list-styles';
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
 import {
   seriesName,
@@ -180,17 +183,11 @@ export const bookTableStyles = [
       display: inline-flex;
     }
 
-    /* Its scrollbar is in the margin of the panel, away from the buttons.
-       The buttons stay in line with the bar above. */
     .table {
       flex: 1;
       min-height: 0;
       overflow: auto;
-      margin-right: -1rem;
-      padding-right: 1rem;
-      /* An exact clip at its edge. Else WebKit shows one pixel of the rows
-         above it at some scroll positions. */
-      clip-path: inset(0);
+      ${scrollbarInMargin}
     }
 
     table {

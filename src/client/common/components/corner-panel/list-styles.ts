@@ -2,6 +2,18 @@ import { css } from 'lit';
 
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 
+// A list that scrolls puts its scrollbar in the right margin of the panel. The
+// panel has a padding of 1rem (popoverStyles). So the scrollbar is not on the
+// buttons at the end of the rows. The rows keep the width of the bar above.
+// Put it after the margin and the padding of the list.
+export const scrollbarInMargin = css`
+  margin-right: -1rem;
+  padding-right: 1rem;
+  /* An exact clip at its edge. Else WebKit shows one pixel of the rows above
+     it at some scroll positions. */
+  clip-path: inset(0);
+`;
+
 // - Rows scroll between the tabs of the panel and the actions of the list. Each
 //   row is a button with its text and its target.
 // - A note shows when the list is empty.

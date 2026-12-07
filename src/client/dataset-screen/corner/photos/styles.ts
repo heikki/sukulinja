@@ -1,5 +1,7 @@
 import { css } from 'lit';
 
+import { scrollbarInMargin } from '@/client/common/components/corner-panel/list-styles';
+
 // The Photos view: its bar, the grid of thumbnails, the Choose mode and the
 // foot.
 export const photosStyles = css`
@@ -52,9 +54,11 @@ export const photosStyles = css`
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    /* Space for the ring of the shown Photo. */
-    margin: 0 -0.25rem 1rem;
-    padding: 0.75rem 0.25rem 0.25rem;
+    /* Space for the ring of the shown Photo. The grid goes down to the line
+       over the foot, with the same space at its top and its bottom. */
+    margin: 0 -0.25rem;
+    padding: 0.75rem 0.25rem;
+    ${scrollbarInMargin}
   }
 
   /* The text fills the list, so the foot stays at the bottom. */

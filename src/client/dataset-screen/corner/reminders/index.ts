@@ -4,7 +4,10 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import {
+  cornerListStyles,
+  scrollbarInMargin
+} from '@/client/common/components/corner-panel/list-styles';
 import {
   cornerToolStyles,
   modeSwitch
@@ -46,14 +49,21 @@ class RemindersElement extends SignalWatcher(LitElement) {
       }
 
       /* The list has the width of the bar and the foot. So the lines between
-         the rows are in line with the lines under the bar and over the foot. */
+         the rows are in line with the lines under the bar and over the foot.
+         The list goes down to the line over the foot, as in Volumes. */
       ul {
-        margin: 0 0 1rem;
+        margin: 0;
+        ${scrollbarInMargin}
       }
 
       li {
         padding: 0.75rem 0;
         border-bottom: 1px solid var(--border);
+      }
+
+      /* The line over the foot is under the last row. */
+      li:last-child {
+        border-bottom: 0;
       }
 
       li.done {

@@ -4,7 +4,10 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import type { Ask } from '@/client/common/components/ask';
-import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import {
+  cornerListStyles,
+  scrollbarInMargin
+} from '@/client/common/components/corner-panel/list-styles';
 import {
   cornerToolStyles,
   modeSwitch
@@ -67,12 +70,12 @@ class ChangesElement extends SignalWatcher(LitElement) {
         margin-top: 0.75rem;
       }
 
-      /* It scrolls between the bar and the foot. */
+      /* It scrolls between the line under the bar and the line over the foot. */
       .days {
         flex: 1;
         min-height: 0;
         overflow: hidden auto;
-        margin-bottom: 1rem;
+        ${scrollbarInMargin}
       }
 
       /* The day stays at the top while its Changes scroll under it. */
