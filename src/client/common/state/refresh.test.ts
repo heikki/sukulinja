@@ -200,6 +200,14 @@ test('a sync reads the Photos and the Reminders again', async () => {
   ]);
 });
 
+// The chart reads the tree itself after it moves away from the person.
+test('a delete of a person reads the Photos and the Reminders again', async () => {
+  const { api, state } = await opened();
+  await state.api.deletePerson({ personId: 2 });
+  await Bun.sleep(0);
+  expect(readsOf(api)).toEqual(['origins', 'photos', 'reminders']);
+});
+
 test('the count of writes that are not done goes up and down', async () => {
   const counts: number[] = [];
   const { api } = client();

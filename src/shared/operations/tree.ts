@@ -110,11 +110,13 @@ export const TREE_OPERATIONS = {
     ['tree', 'person']
   ),
 
-  // It names no changed data. The chart moves Root and the selection away from
-  // the person first, and then it reads the tree again (Chart.removed).
-  deletePerson: answers<{ personId: number }, undefined>(
+  // The Tags and the Reminders of the person go with the person. The chart
+  // moves Root and the selection away from the person first. Then it reads the
+  // tree again (Chart.removed). So the operation does not name the tree.
+  deletePerson: writes<{ personId: number }, undefined>(
     'Deleting the person',
     '{ personId }',
-    ({ personId }) => (isId(personId) ? { personId } : null)
+    ({ personId }) => (isId(personId) ? { personId } : null),
+    ['photos', 'reminders']
   )
 };
