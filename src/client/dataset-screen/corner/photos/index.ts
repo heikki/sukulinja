@@ -10,6 +10,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
 import type { PhotoFilter } from '@/client/common/state/photos';
+import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import type { PhotoRow } from '@/shared/types';
 
 import { DragChoose } from './drag-choose';
@@ -109,8 +110,9 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   // The list scrolls the thumbnail of the shown Photo into the view. It does
   // this at the open of the tab and at each change of the shown Photo. The
-  // first scroll puts the thumbnail at the middle of the list. A later scroll
-  // moves the list only by the smallest distance.
+  // first scroll puts the thumbnail at the middle of the list immediately. A
+  // later scroll is smooth, and it moves the list only by the smallest
+  // distance.
   override updated() {
     const id = this.state.photoViewer.opened.get()?.id ?? null;
     if (id === null || id === this.scrolledTo) return;
@@ -119,8 +121,10 @@ class PhotosElement extends SignalWatcher(LitElement) {
     );
     // The list can be still loading, or the filter can hide the Photo.
     if (thumb === null) return;
+    const first = this.scrolledTo === null;
     thumb.scrollIntoView({
-      block: this.scrolledTo === null ? 'center' : 'nearest'
+      block: first ? 'center' : 'nearest',
+      behavior: first || reducedMotion() ? 'instant' : 'smooth'
     });
     this.scrolledTo = id;
   }

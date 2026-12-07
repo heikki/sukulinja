@@ -398,17 +398,24 @@ test('a click in People here moves a zoomed Photo to the Tag', async () => {
   });
 });
 
-// Whether the thumbnail of the shown Photo is in the grid of the list.
-async function shownInView(page: Page) {
-  const thumb = page.locator('button.photo[aria-current="true"]');
-  return await thumb.evaluate((el) => {
-    const grid = el.closest('.grid');
-    if (grid === null) return false;
-    const at = el.getBoundingClientRect();
-    const box = grid.getBoundingClientRect();
-    // The scroll can leave a part of a pixel out.
-    return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
-  });
+// Waits until the thumbnail of the shown Photo is in the grid of the list. A
+// scroll after a step is smooth, so it takes some time.
+async function waitShownInView(page: Page) {
+  const thumb = await page
+    .locator('button.photo[aria-current="true"]')
+    .elementHandle();
+  await page.waitForFunction(
+    (el) => {
+      const grid = el.closest('.grid');
+      if (grid === null) return false;
+      const at = el.getBoundingClientRect();
+      const box = grid.getBoundingClientRect();
+      // The scroll can leave a part of a pixel out.
+      return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
+    },
+    thumb,
+    { timeout: 2000 }
+  );
 }
 
 test('the list scrolls the shown photo into view', async () => {
@@ -433,17 +440,17 @@ test('the list scrolls the shown photo into view', async () => {
     // A step to the last Photo scrolls the list down to it.
     await page.keyboard.press('End');
     await page.getByText('Photo 40 of 40').waitFor();
-    expect(await shownInView(page)).toBe(true);
+    await waitShownInView(page);
     await shot(page, 'photos-scrolled');
 
     // The list scrolls to the shown Photo at the open of the tab, too.
     await page.getByRole('button', { name: /^Volumes, Photos/ }).click();
     await openList(page, 'Photos');
-    expect(await shownInView(page)).toBe(true);
+    await waitShownInView(page);
 
     // A step back to the first Photo scrolls the list up to it.
     await page.keyboard.press('Home');
     await page.getByText('Photo 1 of 40').waitFor();
-    expect(await shownInView(page)).toBe(true);
+    await waitShownInView(page);
   });
 });
