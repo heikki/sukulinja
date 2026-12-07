@@ -20,10 +20,12 @@ function inVolume(volume: string, image: number | null) {
 type RoleChange = Extract<ChangeWhat, { kind: 'role' }>;
 
 // An import can put other text, such as a MyHeritage record id, in the Role.
-// The list does not show that text.
+// The list shows a word, such as a GEDCOM role, but not other text.
 function roleName(role: string | null) {
   if (role === null) return 'no Role';
-  return roleLabel(role) ?? 'unknown Role';
+  return (
+    roleLabel(role) ?? (/^[\p{L} _]+$/u.test(role) ? role : 'unknown Role')
+  );
 }
 
 function roleDetail({ volume, image, from, to }: RoleChange) {
@@ -70,9 +72,9 @@ function photoDone(what: PhotoChange) {
 }
 
 // An Origin change gives the Origin before and after: "A → B". An add gives
-// its Origin, if any. The rows of an add and of an Origin open the Photo, so
-// they need no file name. The Photo of a delete is gone, so its row names the
-// file.
+// its Origin, if any. These rows open the Photo, so they need no file name.
+// whereLabel adds the file name when the Photo is gone. The Photo of a delete
+// is always gone, so its row names the file.
 function photoDetail(what: PhotoChange) {
   if (what.did === 'add') return what.origin ?? null;
   if (what.did === 'delete') {
@@ -221,8 +223,8 @@ export function detailOf(what: ChangeWhat) {
         : `${imageLabel(what.volume, what.image)}: ${what.text}`;
     case 'retext':
       return [what.cited, what.text].filter((t) => t !== null).join(': ');
-    // The row names the person and opens the Photo. The file name says
-    // nothing more.
+    // The row names the person and opens the Photo. whereLabel adds the file
+    // name when the Photo is gone.
     case 'tag':
     case 'untag':
     case 'portrait':
@@ -266,8 +268,19 @@ export function whoseLabel(change: Change, persons: Map<number, PersonRow>) {
   return who === null ? null : plainName(who);
 }
 
+// The file name of a Photo, when the row cannot open the Photo. A row of a
+// delete names its file in its detail.
+function goneFile({ what, on }: Change) {
+  if (on?.kind === 'photo' || !('photo' in what)) return null;
+  return what.kind === 'photo' && what.did === 'delete' ? null : what.photo;
+}
+
 export function whereLabel(change: Change, persons: Map<number, PersonRow>) {
-  const parts = [whoseLabel(change, persons), detailOf(change.what)];
+  const parts = [
+    whoseLabel(change, persons),
+    goneFile(change),
+    detailOf(change.what)
+  ];
   return parts.filter((p) => p !== null).join(' · ');
 }
 

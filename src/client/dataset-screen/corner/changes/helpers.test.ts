@@ -130,6 +130,15 @@ test('says where, and what more it did', () => {
   ).toEndWith(': unknown Role → no Role');
   expect(
     detailOf({
+      kind: 'role',
+      volume: 'I C:1',
+      image: 3,
+      from: 'WITN',
+      to: null
+    })
+  ).toEndWith(': WITN → no Role');
+  expect(
+    detailOf({
       kind: 'event',
       volume: 'I C:1',
       image: 3,
@@ -198,6 +207,13 @@ test('names only the person of a Tag, not the file of the Photo', () => {
     detailOf({ kind: 'photo', did: 'add', photo: 'a.jpg', origin: 'Albumi' })
   ).toBe('Albumi');
   expect(detailOf({ kind: 'portrait', photo: 'a.jpg' })).toBeNull();
+  // Once the Photo is gone, the row names its file.
+  expect(whereLabel(change(origin), PERSONS)).toBe('a.jpg · A → B');
+  expect(whereLabel(change(tag, { who: 'Maija' }), PERSONS)).toBe(
+    'Maija · 500047_4573_G.jpg'
+  );
+  const deleted = { kind: 'photo', did: 'delete', photo: 'a.jpg', people: 0 };
+  expect(whereLabel(change(deleted as ChangeWhat), PERSONS)).toBe('a.jpg');
 });
 
 test('leads to what it was on, but nowhere from nothing or a stale Image', () => {

@@ -76,6 +76,9 @@ export function openChanges(db: Database, sources: OnSources) {
   const newestOnPhoto = db.prepare<ChangeRow, [number]>(
     'SELECT * FROM changes WHERE media_id = ? ORDER BY id DESC LIMIT 1'
   );
+  const after = db.prepare<{ what: string }, [number]>(
+    'SELECT what FROM changes WHERE id > ?'
+  );
   const rewriteWhat = db.prepare<null, [string, number]>(
     'UPDATE changes SET what = ? WHERE id = ?'
   );
@@ -121,15 +124,25 @@ export function openChanges(db: Database, sources: OnSources) {
     return personId === null ? null : (nameOf.get(personId)?.full_text ?? null);
   }
 
+  // True when only adds of Photos came after the Change. "Add photos…" adds
+  // all its Photos first, then gives them the Origin.
+  function onlyAddsAfter(id: number) {
+    return after.all(id).every((r) => {
+      const what = JSON.parse(r.what) as ChangeWhat;
+      return what.kind === 'photo' && what.did === 'add';
+    });
+  }
+
   // The first Origin of a new Photo goes into the add of the Photo. The add
-  // keeps its place and its time. The result is true when the Change went
-  // into the add.
+  // must be in the newest run of adds, with the same via. The add keeps its
+  // place and its time. The result is true when the Change went into the add.
   function intoAdd(what: ChangeWhat, mediaId: number | null) {
     if (mediaId === null) return false;
     const last = newestOnPhoto.get(mediaId);
     if (last === null) return false;
+    if (last.via !== viaNow()) return false;
     const add = addWithOrigin(JSON.parse(last.what) as ChangeWhat, what);
-    if (add === null) return false;
+    if (add === null || !onlyAddsAfter(last.id)) return false;
     rewriteWhat.run(JSON.stringify(add), last.id);
     return true;
   }
@@ -152,9 +165,10 @@ export function openChanges(db: Database, sources: OnSources) {
     },
 
     // When its person or Citation is not in the dataset, the Change has no
-    // target. When its Photo is not in the dataset, the target is its person. A
-    // Change that combines with the newest Change, on the same target, replaces
-    // it. The first Origin of a new Photo goes into its add.
+    // target, unless it is on a Photo. When its Photo is not in the dataset, the
+    // target is its person. A Change that combines with the newest Change, on
+    // the same target, replaces it. The first Origin of a new Photo can go into
+    // its add (intoAdd).
     add(change: NewChange) {
       const { on, mediaId } = columnsOf(change.on);
       if (on === null && intoAdd(change.what, mediaId)) return;

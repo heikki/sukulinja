@@ -152,6 +152,44 @@ test('the first Origin of a new Photo goes into its add', async () => {
   ]);
 });
 
+test('an Origin after other work, or through the assistant, is a Change of its own', async () => {
+  const db = await dataset();
+  db.run(
+    "INSERT INTO media (id, file_path) VALUES (10, 'a.jpg'), (11, 'b.jpg')"
+  );
+  const changes = changesOf(db);
+  function add(photoId: number, photo: string) {
+    changes.add({
+      on: { photoId },
+      what: { kind: 'photo', did: 'add', photo }
+    });
+  }
+  function origin(photo: string) {
+    return {
+      kind: 'photo',
+      did: 'origin',
+      photo,
+      was: null,
+      now: 'A'
+    } as const;
+  }
+  add(10, 'a.jpg');
+  changes.add({ on: { personId: 1 }, what: DISCARD });
+  changes.add({ on: { photoId: 10 }, what: origin('a.jpg') });
+  add(11, 'b.jpg');
+  await madeVia('assistant', () => {
+    changes.add({ on: { photoId: 11 }, what: origin('b.jpg') });
+  });
+
+  expect((await changes.list()).map((c) => c.what.kind)).toEqual([
+    'photo',
+    'photo',
+    'photo',
+    'discard',
+    'photo'
+  ]);
+});
+
 test("one on a Citation that's gone is its person's; one whose person is gone is on nothing, and says who", async () => {
   const db = await dataset();
   const changes = changesOf(db);

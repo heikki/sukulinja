@@ -9,8 +9,7 @@ import type { ChangeWhat } from '@/shared/types';
 
 // An add of a Photo takes the first Origin of the Photo, so an add with an
 // Origin shows as one Change. The result is the new add, or null when the two
-// do not go together. changes.ts checks that no other Change on the Photo
-// came between.
+// do not go together. changes.ts checks that the add is recent.
 export function addWithOrigin(
   last: ChangeWhat,
   next: ChangeWhat

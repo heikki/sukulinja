@@ -246,9 +246,10 @@ const SCHEMA_SQL = `
 
   -- The Changes: what was done in the app, oldest first. Its what is a
   -- ChangeWhat as JSON. What it was on is held as a Reminder's is, with
-  -- who naming the person as they were then, and a Tag's media_id its
-  -- Photo. A person or Citation gone leaves it on nothing, or on the
-  -- Citation's person, and a Photo gone, on its person. No export writes them.
+  -- who naming the person as they were then. The media_id of a Change on a
+  -- Photo is its Photo. A person or Citation gone leaves it on its Photo, on
+  -- nothing, or on the Citation's person. A Photo gone leaves it on its person
+  -- or on nothing. No export writes them.
   CREATE TABLE IF NOT EXISTS changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     at TEXT NOT NULL,
