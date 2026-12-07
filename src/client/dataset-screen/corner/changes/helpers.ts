@@ -216,10 +216,12 @@ export function detailOf(what: ChangeWhat) {
         : `${imageLabel(what.volume, what.image)}: ${what.text}`;
     case 'retext':
       return [what.cited, what.text].filter((t) => t !== null).join(': ');
+    // The row names the person and opens the Photo. The file name says
+    // nothing more.
     case 'tag':
     case 'untag':
     case 'portrait':
-      return what.photo;
+      return null;
     case 'photo':
       return photoDetail(what);
     case 'fact':

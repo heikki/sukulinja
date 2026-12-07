@@ -167,6 +167,16 @@ test("names whom it was on, live, or as they were named once they're gone", () =
   expect(whereLabel(change({ kind: 'new-dataset' }), PERSONS)).toBe('');
 });
 
+test('names only the person of a Tag, not the file of the Photo', () => {
+  const on = { kind: 'photo', personId: 1, photoId: 10 } as const;
+  const tag = { kind: 'tag', photo: '500047_4573_G.jpg', moved: true } as const;
+  expect(whereLabel(change(tag, { on }), PERSONS)).toBe(
+    whoseLabel(change(tag, { on }), PERSONS)!
+  );
+  expect(detailOf({ kind: 'untag', photo: 'a.jpg' })).toBeNull();
+  expect(detailOf({ kind: 'portrait', photo: 'a.jpg' })).toBeNull();
+});
+
 test('leads to what it was on, but nowhere from nothing or a stale Image', () => {
   const citation = {
     kind: 'citation',
