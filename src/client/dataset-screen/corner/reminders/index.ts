@@ -23,9 +23,9 @@ import './row';
 // It shows every open Reminder, newest first, each with its targets. Each
 // target is a line that goes to it (`go`, from its row). The switch in the bar
 // adds the done Reminders, dim. Each row has its edit, done and delete. A new
-// Reminder starts in a modal. It comes from the menu of a card or of the Scan
-// viewer, or from Add reminder in the bar for a Reminder on nothing. The foot
-// counts them. This is a tab of the corner panel, with the same bar and row
+// Reminder starts in a modal. The menus of a card, the Scan viewer and the
+// Photo viewer start one. Add reminder in the bar starts one on nothing. The
+// foot counts them. This is a tab of the corner panel, with the same bar and row
 // buttons as the Volumes tab. A move out of the tab drops the draft.
 @customElement('sl-reminders')
 class RemindersElement extends SignalWatcher(LitElement) {
@@ -174,8 +174,11 @@ class RemindersElement extends SignalWatcher(LitElement) {
   }
 }
 
-// The Selected person, and the Image of the Scan viewer while it is open.
-function placeLines({ person, image }: ReminderPlaces) {
+// The Photo, or the Selected person and the Image of the Scan viewer while it
+// is open.
+function placeLines(places: ReminderPlaces) {
+  if ('photo' in places) return [places.photo.header];
+  const { person, image } = places;
   return [person, image].flatMap((p) => (p === null ? [] : [p.header]));
 }
 

@@ -9,7 +9,7 @@ import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { goTo } from '@/client/common/state/on';
-import type { On } from '@/shared/types';
+import type { ChangeOn } from '@/shared/types';
 
 import type { ChangePickEvent } from './changes';
 import { listsLabel, tabsShown } from './helpers';
@@ -68,7 +68,7 @@ class CornerElement extends SignalWatcher(LitElement) {
     if (tab !== undefined) this.tab = tab.id;
   };
 
-  private readonly onReminderGo = (e: CustomEvent<On>) => {
+  private readonly onReminderGo = (e: CustomEvent<ChangeOn>) => {
     goTo(this.state, e.detail);
   };
 

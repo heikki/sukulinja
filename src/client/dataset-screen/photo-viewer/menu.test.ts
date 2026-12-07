@@ -35,7 +35,12 @@ function labels(
   return photoItems(
     photos,
     { onPending: false, onBox: null, portrait: false, canTag: true, ...where },
-    { tag: () => undefined, title: () => undefined, origin: () => undefined }
+    {
+      tag: () => undefined,
+      title: () => undefined,
+      origin: () => undefined,
+      remind: () => undefined
+    }
   ).map((i) => i.label);
 }
 
@@ -45,11 +50,13 @@ test('offers a new Tag on the Photo once it shows, and a Box its own', () => {
     'Tag someone here…',
     'Title…',
     'Origin…',
+    'Add reminder…',
     'Delete photo'
   ]);
   expect(labels(photos, { canTag: false })).toEqual([
     'Title…',
     'Origin…',
+    'Add reminder…',
     'Delete photo'
   ]);
   expect(labels(photos, { onBox: 3 })).toEqual([

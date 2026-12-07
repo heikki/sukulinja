@@ -7,10 +7,10 @@ import type { PhotoViewer } from '@/client/common/state';
 // - With nothing pending, on the Box of a person (`onBox`, their id): the edit
 //   or delete of their Tag, as the Box of a Citation offers. Also the use as
 //   their portrait, unless it is already (`portrait`).
-// - At any other place: a new Tag after the Photo shows (`canTag`), the
-//   title and description of the Photo (ADR-0045), its Origin (ADR-0044), and
-//   the delete of the Photo. The last three show also when the Photo could
-//   not show.
+// - At any other place: a new Tag after the Photo shows (`canTag`). Then the
+//   title and description of the Photo (ADR-0045) and its Origin (ADR-0044).
+//   Then a Reminder on the Photo, and the delete of the Photo. These last four
+//   show also when the Photo could not show.
 export function photoItems(
   viewer: PhotoViewer,
   where: {
@@ -19,7 +19,12 @@ export function photoItems(
     portrait: boolean;
     canTag: boolean;
   },
-  open: { tag: () => void; title: () => void; origin: () => void }
+  open: {
+    tag: () => void;
+    title: () => void;
+    origin: () => void;
+    remind: () => void;
+  }
 ): MenuItem[] {
   if (viewer.pending.get() !== null) {
     return where.onPending
@@ -61,6 +66,7 @@ export function photoItems(
     ...tag,
     { label: 'Title…', run: open.title },
     { label: 'Origin…', run: open.origin },
+    { label: 'Add reminder…', run: open.remind },
     { label: 'Delete photo', run: viewer.askDelete }
   ];
 }

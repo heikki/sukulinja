@@ -2,12 +2,12 @@ import { html } from 'lit';
 
 import type { AppState } from '@/client/common/state';
 import { headerOf } from '@/client/common/state/corner/reminder-places';
-import type { On, Reminder } from '@/shared/types';
+import type { ChangeOn, On, Reminder } from '@/shared/types';
 
 // The target is null when the click goes nowhere.
 interface OnLine {
   text: string;
-  to: On | null;
+  to: ChangeOn | null;
 }
 
 // An Image from an earlier filming goes nowhere. A Reminder on nothing has
@@ -16,7 +16,9 @@ export function onLines(state: AppState, reminder: Reminder): OnLine[] {
   const { on } = reminder;
   if (on === null) return [];
   const header = headerOf(state, reminder);
-  if (on.kind === 'person') return [{ text: header[0] ?? '', to: on }];
+  if (on.kind === 'person' || on.kind === 'photo') {
+    return [{ text: header[0] ?? '', to: on }];
+  }
   const image = { text: header.at(-1) ?? '', to: on.stale ? null : on };
   if (on.personId === null) return [image];
   const about: On = { kind: 'person', personId: on.personId };

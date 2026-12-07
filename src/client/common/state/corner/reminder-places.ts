@@ -24,11 +24,17 @@ function imageHeader(at: { volume: string; image: number }) {
   return [`${volumeTitle(at.volume)} · Image ${at.image}`];
 }
 
+// The line of a Photo has its title. A Photo with no title is only "Photo".
+export function photoHeader(title: string | null) {
+  return title === null ? 'Photo' : `Photo · ${title}`;
+}
+
 // A Reminder on nothing has none.
 export function headerOf(state: Persons, reminder: Reminder) {
   const { on } = reminder;
   if (on === null) return [];
   if (on.kind === 'person') return personHeader(state, on.personId);
+  if (on.kind === 'photo') return [photoHeader(on.title)];
   const image = imageHeader(on);
   if (on.personId === null) return image;
   return [nameOf(state, on.personId), ...image];
@@ -41,7 +47,7 @@ export function placesHere(
     selected: Pick<Selected, 'id'>;
     viewer: Pick<Viewer, 'volume' | 'fileIdHere' | 'opened' | 'image'>;
   }
-): ReminderPlaces | null {
+): Exclude<ReminderPlaces, { photo: unknown }> | null {
   const personId = state.selected.id.get();
   const person =
     personId === null

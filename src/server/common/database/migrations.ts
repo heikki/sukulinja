@@ -299,6 +299,14 @@ function photoTitles(db: Database) {
   db.run('CREATE INDEX notes_owner_idx ON notes(owner_type, owner_id)');
 }
 
+// Schema 22: a Reminder can be on a Photo. The delete of the Photo deletes its
+// Reminders, as the delete of a person does.
+function photoReminders(db: Database) {
+  db.run(
+    'ALTER TABLE reminders ADD COLUMN media_id INTEGER REFERENCES media(id) ON DELETE CASCADE'
+  );
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
@@ -306,7 +314,8 @@ export const MIGRATIONS: Migration[] = [
   { to: 18, up: marksAreConversions },
   { to: 19, up: photoOrigins },
   { to: 20, up: noUnknownRelations },
-  { to: 21, up: photoTitles }
+  { to: 21, up: photoTitles },
+  { to: 22, up: photoReminders }
 ];
 
 export function latestOf(steps: Migration[]) {

@@ -83,3 +83,18 @@ test('one on nothing has no header and no lines', () => {
   expect(headerOf(state, reminder(null))).toEqual([]);
   expect(onLines(state, reminder(null))).toEqual([]);
 });
+
+test("a Photo's one line gives its title and goes to it", () => {
+  const state = openAppState(memoryDatasetApi({}));
+  const on: ReminderOn = {
+    kind: 'photo',
+    personId: null,
+    photoId: 7,
+    title: 'Kesä 1952'
+  };
+  expect(onLines(state, reminder(on))).toEqual([
+    { text: 'Photo · Kesä 1952', to: on }
+  ]);
+  const untitled: ReminderOn = { ...on, title: null };
+  expect(onLines(state, reminder(untitled))[0]?.text).toBe('Photo');
+});

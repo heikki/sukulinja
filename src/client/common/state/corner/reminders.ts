@@ -5,21 +5,28 @@ import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
 import type { Reminder, ReminderChange, ReminderTarget } from '@/shared/types';
 
-// A Reminder on nothing has neither.
-export interface ReminderPlaces {
-  person: { personId: number; header: string } | null;
-  image: {
-    at: { volumeId: string; volume: string; image: number; fileId: string };
-    header: string;
-  } | null;
-}
+// The places for a new Reminder: a person, an Image, or both, or a Photo
+// alone. A Reminder on nothing has no person and no Image.
+export type ReminderPlaces =
+  | {
+      person: { personId: number; header: string } | null;
+      image: {
+        at: {
+          volumeId: string;
+          volume: string;
+          image: number;
+          fileId: string;
+        };
+        header: string;
+      } | null;
+    }
+  | { photo: { photoId: number; header: string } };
 
-// It is the Image, and also about the person. With no Image, it is the person.
-// With neither, it is nothing.
-export function targetOf({
-  person,
-  image
-}: ReminderPlaces): ReminderTarget | null {
+// It is the Photo, or the Image and also about the person. With no Image, it is
+// the person. With neither, it is nothing.
+export function targetOf(places: ReminderPlaces): ReminderTarget | null {
+  if ('photo' in places) return { photoId: places.photo.photoId };
+  const { person, image } = places;
   if (image === null) {
     return person === null ? null : { personId: person.personId };
   }

@@ -41,7 +41,8 @@ export const PHOTO_OPERATIONS = {
   ),
 
   // Gives the Photo its title and description (ADR-0045). An empty text or
-  // null clears it. The title is one line. The answer is the changed Photo.
+  // null clears it. The title is one line. The answer is the changed Photo. A
+  // Reminder on the Photo shows its title, so the Reminders change too.
   describePhoto: writes<
     { photoId: number; title: string | null; description: string | null },
     PhotoRow
@@ -60,14 +61,15 @@ export const PHOTO_OPERATIONS = {
         description: text === '' ? null : text
       };
     },
-    ['person', 'photos']
+    ['person', 'photos', 'reminders']
   ),
 
+  // The Reminders of the Photo go with it.
   deletePhoto: writes<{ photoId: number }, undefined>(
     'Deleting the photo',
     '{ photoId }',
     ({ photoId }) => (isId(photoId) ? { photoId } : null),
-    ['cards', 'person', 'photos']
+    ['cards', 'person', 'photos', 'reminders']
   ),
 
   // The answer is the changed Photo.

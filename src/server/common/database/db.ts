@@ -229,8 +229,9 @@ const SCHEMA_SQL = `
     volume_id TEXT PRIMARY KEY,
     archive_id TEXT NOT NULL
   );
-  -- Reminders, on a person, an Image (maybe about a person too) or
-  -- nothing. No export writes them.
+  -- Reminders, on a person, an Image (maybe about a person too), a
+  -- Photo or nothing. A Reminder on a Photo has no person and no Image.
+  -- No export writes them.
   CREATE TABLE IF NOT EXISTS reminders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     text TEXT NOT NULL,
@@ -241,6 +242,7 @@ const SCHEMA_SQL = `
     file_id TEXT,
     created_at TEXT NOT NULL,
     done_at TEXT,
+    media_id INTEGER REFERENCES media(id) ON DELETE CASCADE,
     CHECK ((volume_id IS NULL) = (volume IS NULL)),
     CHECK ((volume_id IS NULL) = (image IS NULL)),
     CHECK ((volume_id IS NULL) = (file_id IS NULL))

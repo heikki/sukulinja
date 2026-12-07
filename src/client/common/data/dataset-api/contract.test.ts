@@ -352,15 +352,16 @@ describe('the answers', () => {
     expect((await api.untag({ photoId, personId: 1 })).people).toEqual([]);
     expect(await status(api.mediaUrl(added.photo.path))).toBe(200);
     expect(await status(api.photoThumbUrl(added.photo.path))).toBe(200);
+    const { on } = await api.remind({ text: 'Who?', on: { photoId } });
+    expect(on).toMatchObject({ kind: 'photo', photoId, title: null });
     expect(await failure(api.addPhoto(new File(['x'], 'kirje.txt')))).toBe(
       "kirje.txt isn't a picture"
     );
-    await api.deletePhoto({ photoId: added.photo.id });
+    await api.deletePhoto({ photoId });
     expect(await api.photos()).toEqual([]);
+    expect(await api.reminders()).toEqual([]);
     expect(await status(api.mediaUrl(added.photo.path))).toBe(404);
-    expect(await failure(api.deletePhoto({ photoId: added.photo.id }))).toBe(
-      'photo not found'
-    );
+    expect(await failure(api.deletePhoto({ photoId }))).toBe('photo not found');
     expect((await api.changes()).map((c) => c.what)).toMatchObject([
       { kind: 'photo', did: 'delete', photo: 'Talo.jpg', people: 0 },
       { kind: 'untag', photo: 'Talo.jpg' },

@@ -10,7 +10,10 @@ export function reminderOperations(
   return {
     reminders: async () => await reminders.list(),
     remind: async ({ text, on }) =>
-      answered(await reminders.add(text, on), 'person'),
+      answered(
+        await reminders.add(text, on),
+        on !== null && 'photoId' in on ? 'photo' : 'person'
+      ),
     changeReminder: async ({ id, change }) =>
       answered(await reminders.change(id, change), 'reminder'),
     deleteReminder({ id }) {

@@ -407,6 +407,19 @@ describe('schema 21', () => {
   });
 });
 
+describe('schema 22', () => {
+  test('keeps each Reminder on what it was on, and on no Photo', () => {
+    const before = oldest();
+    fill(before);
+    before.close();
+    const migrated = openDb(path);
+    expect(
+      migrated.query('SELECT text, person_id, media_id FROM reminders').all()
+    ).toEqual([{ text: 'Etsi kuolinpäivä', person_id: 1, media_id: null }]);
+    migrated.close();
+  });
+});
+
 describe('opening a database', () => {
   test('older than the oldest schema migrated, it has to be imported again', () => {
     oldest(OLDEST_MIGRATED - 1).close();

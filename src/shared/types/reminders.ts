@@ -32,11 +32,15 @@ export interface Reminder {
   done: string | null;
 }
 
-// An Image can also have a person.
-export type ReminderOn = Exclude<On, { kind: 'citation' }>;
+// An Image can also have a person. A Photo has no person. `title` is the title
+// of the Photo, or null when it has none.
+export type ReminderOn =
+  | Exclude<On, { kind: 'citation' }>
+  | { kind: 'photo'; personId: null; photoId: number; title: string | null };
 
 // Null gives it no target.
-export type ReminderTarget = Exclude<OnTarget, { citationId: number }>;
+export type ReminderTarget =
+  Exclude<OnTarget, { citationId: number }> | { photoId: number };
 
 export type OnTarget =
   | { personId: number }

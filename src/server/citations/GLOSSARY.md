@@ -41,11 +41,12 @@ What the app adds to a Citation. This is its Conversion or Match, the page that 
 _Avoid_: note (a GEDCOM NOTE is the text of the source), extras, link columns.
 
 **Reminder**:
-Something to come back to. It is on a person, on an **Image** (possibly about a person too), or on nothing. It stays open until the person marks it done.
+Something to come back to. It is on a person, on an **Image** (possibly about a person too), on a **Photo**, or on nothing. It stays open until the person marks it done.
 
 - Reminders are only in their list. The list writes, edits and completes them, and links to what each one is on.
 - The menu of a card starts a new Reminder on its person.
 - The menu of the Scan viewer starts one on its Image, about the Selected person.
+- The menu of the Photo viewer starts one on its Photo. The delete of the Photo deletes its Reminders.
 - The list itself starts one on nothing.
 - Only the app keeps Reminders. No export writes them.
 - A Reminder on an Image applies to one filming. After a **Re-scan**, it is stale. The list shows it, but it leads nowhere.

@@ -13,6 +13,7 @@ import type { PhotoTexts } from '@/client/common/components/title-form';
 import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { photoHeader } from '@/client/common/state/corner/reminder-places';
 import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoRow } from '@/shared/types';
 
@@ -134,9 +135,21 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         },
         origin: () => {
           this.openOrigin();
+        },
+        remind: () => {
+          this.remind();
         }
       }
     );
+  }
+
+  // The Reminders list holds its form.
+  private remind() {
+    this.popup = null;
+    const { photo } = this;
+    if (photo === null) return;
+    const header = photoHeader(photo.title);
+    this.state.reminders.draft({ photo: { photoId: photo.id, header } });
   }
 
   private readonly onPopupClose = () => {

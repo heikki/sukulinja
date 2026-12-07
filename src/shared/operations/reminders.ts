@@ -15,7 +15,12 @@ function imageOf(on: Fields) {
 function targetOf(value: unknown): ReminderTarget | undefined {
   const on = fieldsOf(value);
   if (on === null) return undefined;
-  const { personId } = on;
+  const { personId, photoId } = on;
+  // A Reminder on a Photo has no person and no Image.
+  if ('photoId' in on) {
+    const alone = Object.keys(on).length === 1;
+    return alone && isId(photoId) ? { photoId } : undefined;
+  }
   if ('volumeId' in on) {
     const image = imageOf(on);
     if (image === null) return undefined;

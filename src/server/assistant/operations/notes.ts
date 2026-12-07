@@ -1,11 +1,15 @@
 import type { TreeView } from '@/server/assistant/tree-view';
-import type { ChangeOn } from '@/shared/types';
+import type { ChangeOn, ReminderOn } from '@/shared/types';
 
 import { readOperation, writeOperation } from './operation';
 
-// The person of the target, unless the person is left out.
-function about(view: TreeView, on: ChangeOn | null) {
+// The person of the target, unless the person is left out. A Reminder on a
+// Photo gives the title of the Photo.
+function about(view: TreeView, on: ChangeOn | ReminderOn | null) {
   if (on === null) return null;
+  if (on.kind === 'photo' && 'title' in on) {
+    return { photo: on.title ?? 'a photo with no title' };
+  }
   if (on.kind === 'image') {
     return {
       image: `${on.volume}, image ${on.image}`,
@@ -18,7 +22,7 @@ function about(view: TreeView, on: ChangeOn | null) {
 export const reminders = readOperation<{ includeDone: boolean }>({
   name: 'reminders',
   description:
-    "The Reminders written in the app (things to come back to), newest first: each one's text, whom or which church-book image it's on (if anything), and whether it's done.",
+    "The Reminders written in the app (things to come back to), newest first: each one's text, whom, which church-book image or which photo it's on (if anything), and whether it's done.",
   input: {
     type: 'object',
     properties: { includeDone: { type: 'boolean' } },
