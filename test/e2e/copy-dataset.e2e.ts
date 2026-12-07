@@ -91,3 +91,48 @@ test('the assistant proposes a copy of the chart, opened once applied', async ()
     }
   );
 });
+
+test('the assistant proposes a sync with one line for each change', async () => {
+  await withApp(
+    async ({ page }) => {
+      await family(page);
+      const here = page.url();
+      await boxOf(page, 'Juho').click({ button: 'right' });
+      await page
+        .getByRole('menuitem', { name: 'New dataset from the chart…' })
+        .click();
+      const dialog = page.getByRole('dialog');
+      await dialog.getByLabel('Name', { exact: true }).fill('Esimerkin kopio');
+      await dialog.getByRole('button', { name: 'Copy', exact: true }).click();
+      await page.waitForURL(/\/d\/esimerkin-kopio\//u);
+      await addRelative(page, 'Matti', 'Add spouse…', ['Liisa', 'Lehto']);
+      await addRelative(page, 'Juho', 'Add father…', ['Antti', 'Esimerkki']);
+      await page.goto(here);
+      await boxOf(page, 'Juho').waitFor();
+      await turnAssistantOn(page);
+      await openList(page, 'Assistant');
+      await page
+        .getByLabel('Ask the assistant')
+        .fill('Tuo muutokset Esimerkin kopiosta.');
+      await page.getByRole('button', { name: 'Ask', exact: true }).click();
+      await page.getByText('Ehdotin synkkausta.').waitFor();
+      const items = page.getByRole('list', { name: 'Proposed changes' });
+      await items.getByText('add 2 people').waitFor();
+      await shot(page, 'sync-proposed');
+    },
+    {
+      assistant: [
+        answer(
+          (['people', 'sources', 'photos'] as const).map((part, i) =>
+            call(`t${i + 1}`, 'sync_from_dataset', {
+              dataset: 'esimerkin-kopio',
+              part
+            })
+          ),
+          'tool_use'
+        ),
+        answer([{ type: 'text', text: 'Ehdotin synkkausta.' }], 'end_turn')
+      ]
+    }
+  );
+});

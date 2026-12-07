@@ -98,6 +98,16 @@ function outcomeOf(
   return `${failed.changes} of ${total} not applied: ${failed.words[0]!}`;
 }
 
+// The words of an item with one change. It has no examples.
+function singleWords({ lines = [], changesNothing, opens }: Asked) {
+  return {
+    examples: [],
+    ...(lines.length === 0 ? {} : { lines }),
+    ...(changesNothing === true ? { changesNothing } : {}),
+    ...(opens === undefined ? {} : { opens })
+  };
+}
+
 export function openProposal() {
   const items: Proposed[] = [];
   // The assistant gets them with the next question.
@@ -123,15 +133,13 @@ export function openProposal() {
       if ('rejected' in part) return part;
       parts.push(part);
     }
-    const examples =
-      asks.length === 1 ? [] : asks.slice(0, EXAMPLES).map((a) => a.label);
-    const opens = asks.length === 1 ? asks[0]!.opens : undefined;
     const item: ProposalItem = {
       id: items.length + 1,
       label,
       reason,
-      examples,
-      ...(opens === undefined ? {} : { opens })
+      ...(asks.length === 1
+        ? singleWords(asks[0]!)
+        : { examples: asks.slice(0, EXAMPLES).map((a) => a.label) })
     };
     items.push({ item, parts, done: null, person: null });
     return item;

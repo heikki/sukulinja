@@ -98,6 +98,12 @@ export function withReason(input: InputSchema): InputSchema {
   };
 }
 
+// The input schema of the tool of a write. It adds the reason, unless the
+// item of the write tells its own reason.
+export function writeInput(op: AnyWriteOperation): InputSchema {
+  return op.reason === false ? op.input : withReason(op.input);
+}
+
 // The batch tool of a write: many of its inputs, and one reason for all of
 // them. It is not strict, because an array of the whole input of a write makes
 // a grammar that the API refuses as too large. So the app checks its input when
@@ -158,7 +164,7 @@ export function toolsOf(
     ...writes.map((op) => ({
       name: op.name,
       description: op.description,
-      input_schema: withReason(op.input),
+      input_schema: writeInput(op),
       ...(op.strict === false ? {} : { strict: true as const })
     })),
     ...writes.filter((op) => op.many !== undefined).map(batchTool),

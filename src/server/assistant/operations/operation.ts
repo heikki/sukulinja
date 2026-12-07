@@ -38,6 +38,10 @@ export interface Asked {
   operation: OperationName;
   body: Record<string, unknown>;
   label: string;
+  // The parts of the change, one on each line under the label.
+  lines?: string[];
+  // True when the change changes nothing in the tree.
+  changesNothing?: true;
   then?: LaterStep[];
   // True when it adds a person and answers their id, so a later item can be on
   // that person.
@@ -57,12 +61,15 @@ interface WriteOperation<Input = Record<string, unknown>> {
   name: string;
   // For Claude: its change, and when to use it.
   description: string;
-  // The catalogue adds the `reason` of every write to them.
+  // The catalogue adds the `reason` of a write to them (writeInput).
   input: InputSchema;
   // A person is left out, or the named data does not exist.
   asks: (view: TreeView, input: Input) => Asked | { rejected: string };
   // An operation without it has no batch tool.
   many?: (count: number) => string;
+  // False when the label of the item already tells why. Its tool then takes
+  // no reason, and the item shows none.
+  reason?: false;
   // A large input schema makes a grammar that the API refuses as too large. The
   // input is then checked against the schema when it is run (fits.ts).
   strict?: false;

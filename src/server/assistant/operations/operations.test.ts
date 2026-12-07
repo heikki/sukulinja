@@ -219,8 +219,9 @@ test('every operation is a tool with a closed input, strict but for batches', ()
   expect(tools.filter((t) => t.strict === true).length).toBeLessThanOrEqual(
     MAX_STRICT
   );
-  // Each write has a reason for the user.
+  // Each write has a reason for the user, unless its label tells why.
   for (const t of tools.slice(11, -1)) {
+    if (t.name === 'sync_from_dataset') continue;
     expect(t.input_schema.required).toContain('reason');
   }
 });

@@ -1,5 +1,6 @@
-// What a sync changes, in words for the user: "add 2 people, change 5 Facts".
-// The words give only counts. So they name no person who may be living.
+// What a sync changes, in words for the user: one line for each kind of change,
+// such as "add 2 people". The words give only counts. So they name no person
+// who may be living. A sync with no change gives no lines.
 
 import type { SyncReport } from '@/shared/types';
 
@@ -7,7 +8,7 @@ function count(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-export function syncWords(r: SyncReport) {
+export function syncLines(r: SyncReport) {
   const parts = [
     ['add', r.added.length, 'person', 'people'],
     ['remove', r.removed.length, 'person', 'people'],
@@ -38,8 +39,7 @@ export function syncWords(r: SyncReport) {
     ['change', r.tags.changed, 'Tag', 'Tags'],
     ['remove', r.tags.removed, 'Tag', 'Tags']
   ] as const;
-  const said = parts
+  return parts
     .filter(([, n]) => n > 0)
     .map(([verb, n, one, many]) => `${verb} ${count(n, one, many)}`);
-  return said.length === 0 ? 'nothing to change' : said.join(', ');
 }

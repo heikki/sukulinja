@@ -45,6 +45,10 @@ export interface ProposalItem {
   reason: string;
   // A single change has no examples.
   examples: string[];
+  // The parts of a single change, one on each line under the label.
+  lines?: string[];
+  // True when the item changes nothing. The person cannot tick it.
+  changesNothing?: true;
   opens?: { slug: string; name: string };
 }
 

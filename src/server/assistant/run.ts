@@ -20,8 +20,8 @@ import {
   showNamed,
   toolsOf,
   WITHDRAW,
-  withReason,
   WRITE_OPERATIONS,
+  writeInput,
   writeNamed
 } from './operations/catalogue';
 import { misfit } from './operations/fits';
@@ -127,10 +127,10 @@ function propose(
   tell: (event: AssistantEvent) => void
 ) {
   if (op.strict === false) {
-    const wrong = misfit(withReason(op.input), call.input);
+    const wrong = misfit(writeInput(op), call.input);
     if (wrong !== null) return result(call, `Not proposed: ${wrong}.`, true);
   }
-  const { reason, ...input } = call.input as { reason: string };
+  const { reason = '', ...input } = call.input as { reason?: string };
   const asked = op.asks(view, input as never);
   const added = 'rejected' in asked ? asked : proposal.propose(asked, reason);
   if ('rejected' in added) return result(call, added.rejected, true);

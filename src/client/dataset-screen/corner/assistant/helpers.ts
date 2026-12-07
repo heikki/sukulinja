@@ -27,7 +27,7 @@ export function spendWords(spend: Spend | null) {
 }
 
 export function stateWords(state: ProposedItem['state']) {
-  if (state === 'open') return null;
+  if (state === 'open' || state === 'empty') return null;
   if (state === 'applied') return 'Applied';
   if (state === 'withdrawn') return 'Taken back';
   return `Not applied: ${state.refused}`;

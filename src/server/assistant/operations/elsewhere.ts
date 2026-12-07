@@ -9,7 +9,7 @@
 import { nameOf } from '@/server/assistant/tree-view';
 import type { PersonRef, TreeView } from '@/server/assistant/tree-view';
 import { folded } from '@/server/common/text';
-import { syncWords } from '@/server/datasets/sync/words';
+import { syncLines } from '@/server/datasets/sync/words';
 import { factKindLabel, factWords } from '@/shared/facts';
 import { isSyncPart, SYNC_PARTS } from '@/shared/operations/sync';
 import type { SyncPart } from '@/shared/operations/sync';
@@ -202,6 +202,8 @@ export const syncFromDataset = writeOperation<Sync>({
   name: 'sync_from_dataset',
   // The API takes no more strict tools (MAX_STRICT).
   strict: false,
+  // The label tells the dataset and the changes. A reason adds nothing to it.
+  reason: false,
   description:
     "Proposes one part of a sync that makes this tree the same as another dataset (the other dataset is the model and doesn't change). Part `people`: people there that connect to this tree come here in their places, with their facts; names, sexes, facts and the notes of people and facts here become as there; and facts, people and family places here that the other lacks are removed. Part `sources`: sources, church-book entries and the citations of people here become as there, with the facts they support. Part `photos`: photos there come here, the tags and other links of people on them become as there, and photos here that the other lacks are removed. It pairs people by UID, and people added by hand in both by name, birth year and family. It brings no notes of sources or citations. The app backs this dataset up first. Propose each part, in the order people, sources, photos, as its own item so the user can untick one, unless the user asks for only one part. The labels of the later items count before the people item runs, so it can bring more. Use it, not add_relative or edit_fact one by one, when the user asks to bring the changes, the missing people or the photos of another dataset; the item's label tells what it will change.",
   input: {
@@ -222,10 +224,14 @@ export const syncFromDataset = writeOperation<Sync>({
       there.services.syncSource(),
       choice
     );
+    const lines = syncLines(report);
     return {
       operation: 'syncFrom',
       body: { dataset, parts: [part] },
-      label: `Make the ${PART_WORDS[part]} the same as in ${dataset}: ${syncWords(report)}`
+      label: `Make the ${PART_WORDS[part]} the same as in ${dataset}:`,
+      ...(lines.length === 0
+        ? { lines: ['nothing to change'], changesNothing: true }
+        : { lines })
     };
   }
 });

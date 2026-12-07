@@ -139,9 +139,10 @@ class AssistantElement extends SignalWatcher(LitElement) {
         border-radius: 8px;
         list-style: none;
         font-size: 0.85rem;
+        line-height: 1.4;
       }
       .items li {
-        padding: 0.25rem 0;
+        padding: 0.3rem 0;
       }
       .items label {
         display: flex;
@@ -155,15 +156,18 @@ class AssistantElement extends SignalWatcher(LitElement) {
       .items .what {
         overflow-wrap: anywhere;
       }
-      .items .example {
+      /* A long line wraps under its words, not under its dash. */
+      .items .example,
+      .items .line {
         display: block;
-        padding-left: 0.6rem;
+        padding-left: 1.4em;
+        text-indent: -0.8em;
         color: var(--muted);
         font-size: 0.92em;
-        line-height: 1.35;
         overflow-wrap: anywhere;
       }
-      .items .example::before {
+      .items .example::before,
+      .items .line::before {
         content: '– ';
       }
       .items .why {
@@ -309,6 +313,7 @@ class AssistantElement extends SignalWatcher(LitElement) {
         />
         <span>
           <span class="what">${p.label}</span>
+          ${(p.lines ?? []).map((x) => html`<span class="line">${x}</span>`)}
           ${p.examples.map((x) => html`<span class="example">${x}</span>`)}
           ${p.reason === '' ? nothing : html`<span class="why">${p.reason}</span>`}
           ${state === null ? nothing : html`<span class="state">${state}</span>`}
@@ -331,7 +336,14 @@ class AssistantElement extends SignalWatcher(LitElement) {
         (p) => this.renderItem(p, applying)
       )}
     </ol>`;
-    if (applying || items.some((p) => p.state === 'open')) return list;
+    // A list of empty items stays open. It tells that there is nothing to do.
+    if (
+      applying ||
+      items.some((p) => p.state === 'open') ||
+      items.every((p) => p.state === 'empty')
+    ) {
+      return list;
+    }
     return html`<details class="settled">
         <summary>${settledWords(items)}</summary>
         ${list}

@@ -52,4 +52,7 @@ test('folds a settled box to what became of it', () => {
   expect(
     settledWords([item('applied'), item({ refused: 'No.' }), item('withdrawn')])
   ).toBe('Changes: 1 applied, 1 not applied, 1 taken back');
+  expect(settledWords([item('applied'), item('empty')])).toBe(
+    'Changes: 1 applied'
+  );
 });

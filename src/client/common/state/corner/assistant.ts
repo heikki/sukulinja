@@ -22,12 +22,12 @@ export interface Exchange {
 }
 
 // It has its tick for the apply, and its state: waiting, applied, refused with
-// its reason, or withdrawn by the assistant. It also has the position of the
+// its reason, withdrawn by the assistant, or empty when it changes nothing. It also has the position of the
 // exchange that proposed it.
 export interface ProposedItem extends ProposalItem {
   exchange: number;
   ticked: boolean;
-  state: 'open' | 'applied' | 'withdrawn' | { refused: string };
+  state: 'open' | 'applied' | 'withdrawn' | 'empty' | { refused: string };
 }
 
 // Only this window and the memory of the app keep it. It goes with a new
@@ -146,8 +146,8 @@ export function openAssistant(
               {
                 ...event.item,
                 exchange: exchanges.get().length - 1,
-                ticked: true,
-                state: 'open'
+                ticked: event.item.changesNothing !== true,
+                state: event.item.changesNothing === true ? 'empty' : 'open'
               }
             ]);
             break;
