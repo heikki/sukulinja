@@ -15,7 +15,7 @@ afterAll(closeBrowser);
 async function photosOf(page: Page, slug: string) {
   await page.goto(new URL(`/d/${slug}/`, page.url()).toString());
   await openList(page, 'Photos');
-  const photos = page.getByRole('button', { name: /^Photo, / });
+  const photos = page.locator('sl-photos button.photo');
   await photos.first().waitFor();
   return await photos.count();
 }
