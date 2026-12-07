@@ -122,6 +122,36 @@ test("one on a Photo alone is on it, and once it's gone, on nothing", async () =
   expect((await changes.list())[0]!.on).toBeNull();
 });
 
+test('the first Origin of a new Photo goes into its add', async () => {
+  const db = await dataset();
+  db.run(
+    "INSERT INTO media (id, file_path) VALUES (10, 'a.jpg'), (11, 'b.jpg')"
+  );
+  const changes = changesOf(db);
+  function add(photo: string) {
+    return { kind: 'photo', did: 'add', photo } as const;
+  }
+  function origin(photo: string, was: string | null, now: string) {
+    return { kind: 'photo', did: 'origin', photo, was, now } as const;
+  }
+  // Two adds, then one Origin for both, as "Add photos…" does it.
+  changes.add({ on: { photoId: 10 }, what: add('a.jpg') });
+  changes.add({ on: { photoId: 11 }, what: add('b.jpg') });
+  changes.add({ on: { photoId: 10 }, what: origin('a.jpg', null, 'Albumi') });
+  changes.add({ on: { photoId: 11 }, what: origin('b.jpg', null, 'Albumi') });
+  // A later Origin is a Change of its own.
+  changes.add({
+    on: { photoId: 11 },
+    what: origin('b.jpg', 'Albumi', 'Laatikko')
+  });
+
+  expect((await changes.list()).map((c) => c.what)).toEqual([
+    origin('b.jpg', 'Albumi', 'Laatikko'),
+    { ...add('b.jpg'), origin: 'Albumi' },
+    { ...add('a.jpg'), origin: 'Albumi' }
+  ]);
+});
+
 test("one on a Citation that's gone is its person's; one whose person is gone is on nothing, and says who", async () => {
   const db = await dataset();
   const changes = changesOf(db);

@@ -61,8 +61,9 @@ export type ChangeWhat =
   | { kind: 'untag'; photo: string }
   | { kind: 'portrait'; photo: string }
   // The Change names the file. A delete also gives the number of people on the
-  // Photo. 'origin' gives the Origin before and after, null for none.
-  | { kind: 'photo'; did: 'add'; photo: string }
+  // Photo. 'origin' gives the Origin before and after, null for none. An add
+  // gives the Origin that the add gave the Photo, if any (combine.ts).
+  | { kind: 'photo'; did: 'add'; photo: string; origin?: string }
   | { kind: 'photo'; did: 'delete'; photo: string; people: number }
   | {
       kind: 'photo';

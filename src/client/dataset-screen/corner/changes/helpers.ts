@@ -62,14 +62,17 @@ type PhotoChange = Extract<ChangeWhat, { kind: 'photo' }>;
 function photoDone(what: PhotoChange) {
   if (what.did === 'add') return 'Added a photo';
   if (what.did === 'delete') return 'Deleted a photo';
-  return what.now === null ? 'Took away the origin' : 'Set the origin';
+  return what.now === null
+    ? 'Removed the origin of a photo'
+    : 'Set the origin of a photo';
 }
 
-// An Origin change gives the Origin before and after: "A → B". The rows of
-// an add and of an Origin open the Photo, so they need no file name. The
-// Photo of a delete is gone, so its row names the file.
+// An Origin change gives the Origin before and after: "A → B". An add gives
+// its Origin, if any. The rows of an add and of an Origin open the Photo, so
+// they need no file name. The Photo of a delete is gone, so its row names the
+// file.
 function photoDetail(what: PhotoChange) {
-  if (what.did === 'add') return null;
+  if (what.did === 'add') return what.origin ?? null;
   if (what.did === 'delete') {
     return what.people === 0
       ? what.photo
@@ -144,9 +147,9 @@ export function doneLabel(what: ChangeWhat) {
     case 'retext':
       return 'Changed what the source says';
     case 'tag':
-      return what.moved ? 'Moved the Tag' : 'Tagged in a photo';
+      return what.moved ? 'Moved the Tag in a photo' : 'Tagged in a photo';
     case 'untag':
-      return 'Took back the Tag';
+      return 'Deleted the Tag in a photo';
     case 'portrait':
       return 'Chose the portrait';
     case 'photo':

@@ -7,6 +7,21 @@
 
 import type { ChangeWhat } from '@/shared/types';
 
+// An add of a Photo takes the first Origin of the Photo, so an add with an
+// Origin shows as one Change. The result is the new add, or null when the two
+// do not go together. changes.ts checks that no other Change on the Photo
+// came between.
+export function addWithOrigin(
+  last: ChangeWhat,
+  next: ChangeWhat
+): ChangeWhat | null {
+  if (last.kind !== 'photo' || last.did !== 'add') return null;
+  if (last.origin !== undefined) return null;
+  if (next.kind !== 'photo' || next.did !== 'origin') return null;
+  if (next.was !== null || next.now === null) return null;
+  return { ...last, origin: next.now };
+}
+
 export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
   if (last.kind !== next.kind) return false;
   switch (next.kind) {

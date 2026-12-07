@@ -15,7 +15,7 @@ import type {
   OnTarget
 } from '@/shared/types';
 
-import { replaces } from './combine';
+import { addWithOrigin, replaces } from './combine';
 import { viaNow } from './via';
 
 interface ChangeRow extends OnRow {
@@ -73,6 +73,12 @@ export function openChanges(db: Database, sources: OnSources) {
   const rewrite = db.prepare<null, [string, string, Binding, Binding, number]>(
     'UPDATE changes SET at = ?, what = ?, who = ?, via = ? WHERE id = ?'
   );
+  const newestOnPhoto = db.prepare<ChangeRow, [number]>(
+    'SELECT * FROM changes WHERE media_id = ? ORDER BY id DESC LIMIT 1'
+  );
+  const rewriteWhat = db.prepare<null, [string, number]>(
+    'UPDATE changes SET what = ? WHERE id = ?'
+  );
   const removeAll = db.prepare('DELETE FROM changes');
   const nameOf = db.prepare<{ full_text: string }, [number]>(
     'SELECT full_text FROM names WHERE person_id = ? ORDER BY sort_order LIMIT 1'
@@ -110,6 +116,24 @@ export function openChanges(db: Database, sources: OnSources) {
     return { kind: 'photo', personId: on.personId, photoId: row.media_id };
   }
 
+  // The name that the person has now, or null for no person.
+  function whoOf(personId: number | null) {
+    return personId === null ? null : (nameOf.get(personId)?.full_text ?? null);
+  }
+
+  // The first Origin of a new Photo goes into the add of the Photo. The add
+  // keeps its place and its time. The result is true when the Change went
+  // into the add.
+  function intoAdd(what: ChangeWhat, mediaId: number | null) {
+    if (mediaId === null) return false;
+    const last = newestOnPhoto.get(mediaId);
+    if (last === null) return false;
+    const add = addWithOrigin(JSON.parse(last.what) as ChangeWhat, what);
+    if (add === null) return false;
+    rewriteWhat.run(JSON.stringify(add), last.id);
+    return true;
+  }
+
   async function changeOf(row: ChangeRow): Promise<Change> {
     return {
       id: row.id,
@@ -130,12 +154,11 @@ export function openChanges(db: Database, sources: OnSources) {
     // When its person or Citation is not in the dataset, the Change has no
     // target. When its Photo is not in the dataset, the target is its person. A
     // Change that combines with the newest Change, on the same target, replaces
-    // it.
+    // it. The first Origin of a new Photo goes into its add.
     add(change: NewChange) {
       const { on, mediaId } = columnsOf(change.on);
-      const personId = on?.person_id ?? null;
-      const who =
-        personId === null ? null : (nameOf.get(personId)?.full_text ?? null);
+      if (on === null && intoAdd(change.what, mediaId)) return;
+      const who = whoOf(on?.person_id ?? null);
       const at = new Date().toISOString();
       const via = viaNow();
       const onValues = ON_COLUMNS.map((c) => on?.[c] ?? null);

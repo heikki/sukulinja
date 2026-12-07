@@ -387,8 +387,8 @@ describe('the answers', () => {
     );
     expect((await api.changes()).map((c) => c.what)).toMatchObject([
       { kind: 'photo', did: 'origin', was: 'Sedän kuvat', now: null },
-      { kind: 'photo', did: 'origin', was: null, now: 'Sedän kuvat' },
-      { kind: 'photo', did: 'add' }
+      // The first Origin of a new Photo goes into its add.
+      { kind: 'photo', did: 'add', origin: 'Sedän kuvat' }
     ]);
   });
 

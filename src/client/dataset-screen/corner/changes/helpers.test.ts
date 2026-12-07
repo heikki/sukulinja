@@ -185,6 +185,9 @@ test('names only the person of a Tag, not the file of the Photo', () => {
   } as const;
   expect(whereLabel(change(origin, { on: alone }), PERSONS)).toBe('A → B');
   expect(detailOf({ kind: 'photo', did: 'add', photo: 'a.jpg' })).toBeNull();
+  expect(
+    detailOf({ kind: 'photo', did: 'add', photo: 'a.jpg', origin: 'Albumi' })
+  ).toBe('Albumi');
   expect(detailOf({ kind: 'portrait', photo: 'a.jpg' })).toBeNull();
 });
 
