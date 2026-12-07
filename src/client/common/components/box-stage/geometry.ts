@@ -126,23 +126,44 @@ export function newBox(
   return wholeBox({ left, top, width, height }, size);
 }
 
-// True when the two Boxes overlap from top to bottom by at least half of the
-// lower Box height.
-function sameRow(a: Box, b: Box) {
+function centreX(box: Box) {
+  return box.left + box.width / 2;
+}
+
+function centreY(box: Box) {
+  return box.top + box.height / 2;
+}
+
+// A Box must overlap its nearest Box in the row from top to bottom by this
+// part of the lower height.
+const SAME_ROW = 0.5;
+
+// True when `box` overlaps enough the Box of `row` that is nearest to it from
+// side to side. A comparison with the whole row lets the rows of a dense group
+// Photo run together.
+function inRow(row: Box[], box: Box) {
+  const x = centreX(box);
+  const nearest = row.reduce((a, b) =>
+    Math.abs(centreX(b) - x) < Math.abs(centreX(a) - x) ? b : a
+  );
   const overlap =
-    Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
-  return overlap >= Math.min(a.height, b.height) / 2;
+    Math.min(nearest.top + nearest.height, box.top + box.height) -
+    Math.max(nearest.top, box.top);
+  return overlap >= SAME_ROW * Math.min(nearest.height, box.height);
 }
 
 // The items in the order that a reader reads their Boxes: the top row first,
-// and each row from left to right. A Box joins the last row when it is in the
-// same row as a Box of that row. Else it starts a new row.
+// and each row from left to right. The Boxes come in the order of their
+// centres from the top. A Box joins the last row when it overlaps the row
+// enough. Else it starts a new row.
 export function readingOrder<T>(items: T[], boxOf: (item: T) => Box) {
-  const sorted = items.toSorted((a, b) => boxOf(a).top - boxOf(b).top);
+  const sorted = items.toSorted(
+    (a, b) => centreY(boxOf(a)) - centreY(boxOf(b))
+  );
   const rows: T[][] = [];
   for (const item of sorted) {
     const row = rows.at(-1);
-    if (row?.some((other) => sameRow(boxOf(other), boxOf(item))) === true) {
+    if (row !== undefined && inRow(row.map(boxOf), boxOf(item))) {
       row.push(item);
     } else {
       rows.push([item]);

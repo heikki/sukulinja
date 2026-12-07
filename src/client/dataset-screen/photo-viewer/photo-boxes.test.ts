@@ -61,13 +61,20 @@ test('reads the Boxes like a caption: the top row first, each from the left', ()
   expect(captionOrder(people).map((p) => p.personId)).toEqual([5, 3, 4, 1]);
 });
 
-test('Boxes that only touch at their edges are in different rows', () => {
+test('a Box goes by its nearest Box in the row, not by the whole row', () => {
+  // Box 4 sits level with Box 3, its neighbour, though the row starts higher.
+  // Box 5 is under Box 1, so it starts the next row.
   const people = [
-    { personId: 1, box: at(10, 8) },
-    { personId: 2, box: at(50, 0) },
-    { personId: 3, box: at(90, 4) }
+    { personId: 1, box: at(0, 0) },
+    { personId: 2, box: at(20, 3) },
+    { personId: 3, box: at(40, 6) },
+    { personId: 4, box: at(60, 9) },
+    { personId: 5, box: at(2, 12) }
   ];
-  expect(captionOrder(people).map((p) => p.personId)).toEqual([1, 2, 3]);
+  expect(captionOrder(people).map((p) => p.personId)).toEqual([1, 2, 3, 4, 5]);
+});
+
+test('Boxes that only touch at their edges are in different rows', () => {
   const apart = [
     { personId: 1, box: at(10, 7) },
     { personId: 2, box: at(50, 0) }
