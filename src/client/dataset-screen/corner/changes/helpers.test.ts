@@ -4,9 +4,12 @@ import type { Change, ChangeWhat, PersonRow } from '@/shared/types';
 
 import {
   byDay,
+  changesSummary,
   detailOf,
   doneLabel,
   leadsTo,
+  shownChanges,
+  topicOf,
   whereLabel,
   whoseLabel
 } from './helpers';
@@ -354,4 +357,32 @@ test('says whose relative a person was added as', () => {
   } as const;
   expect(doneLabel(edited)).toBe('Changed the name');
   expect(detailOf(edited)).toBe('Matti Esimerkki, male → Matti Malli, male');
+});
+
+test('puts each Change under the people, the sources, the photos or the dataset', () => {
+  expect(topicOf({ kind: 'person', did: 'delete' })).toBe('people');
+  expect(
+    topicOf({ kind: 'note', did: 'add', tag: null, was: null, now: 'x' })
+  ).toBe('people');
+  expect(topicOf(CONVERT)).toBe('sources');
+  expect(
+    topicOf({ kind: 'support', did: 'add', tag: 'BIRT', fact: null })
+  ).toBe('sources');
+  expect(topicOf({ kind: 'tag', photo: 'a.jpg', moved: false })).toBe('photos');
+  expect(topicOf({ kind: 'portrait', photo: 'a.jpg' })).toBe('photos');
+  expect(topicOf({ kind: 'import', file: 'a.ged' })).toBe('dataset');
+});
+
+test('shows the Changes of one topic, or all of them', () => {
+  const tag = change({ kind: 'tag', photo: 'a.jpg', moved: false });
+  const all = [change(CONVERT), tag, change({ kind: 'new-dataset' })];
+  expect(shownChanges(all, null)).toEqual(all);
+  expect(shownChanges(all, 'photos')).toEqual([tag]);
+  expect(shownChanges(all, 'people')).toEqual([]);
+});
+
+test('counts the shown Changes, and all of them under a filter', () => {
+  expect(changesSummary(1, 1)).toBe('1 Change');
+  expect(changesSummary(48, 48)).toBe('48 Changes');
+  expect(changesSummary(12, 48)).toBe('12 of 48 Changes');
 });

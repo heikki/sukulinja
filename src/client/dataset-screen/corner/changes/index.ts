@@ -5,6 +5,10 @@ import { customElement, state } from 'lit/decorators.js';
 
 import type { Ask } from '@/client/common/components/ask';
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
+import {
+  cornerToolStyles,
+  modeSwitch
+} from '@/client/common/components/corner-panel/tools';
 import { ApiError } from '@/client/common/data/dataset-api';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
@@ -12,62 +16,164 @@ import type { Change, ChangeOn } from '@/shared/types';
 
 import '@/client/common/components/ask';
 
-import { byDay, doneLabel, leadsTo, timeLabel, whereLabel } from './helpers';
+import {
+  byDay,
+  changesSummary,
+  doneLabel,
+  leadsTo,
+  shownChanges,
+  timeLabel,
+  whereLabel
+} from './helpers';
+import type { ChangeTopic } from './helpers';
 
 export type ChangePickEvent = CustomEvent<ChangeOn>;
 
-// Every Change of the dataset, newest first, by day. Each row has the time, the
-// action (and if the assistant did it), the person and the location. A click on
-// a Change with a target sends `pick`. A Change on nothing shows, but a pick is
-// not possible. Clear forgets all of them, after a confirm. This is a tab of
-// the corner panel.
+const TOPICS: Array<{ label: string; topic: ChangeTopic | null }> = [
+  { label: 'All', topic: null },
+  { label: 'People', topic: 'people' },
+  { label: 'Sources', topic: 'sources' },
+  { label: 'Photos', topic: 'photos' }
+];
+
+// Every Change of the dataset, newest first, by day. This is a tab of the
+// corner panel, with the same bar and foot as the Reminders and Photos tabs.
+//
+// - The mode switch of the bar filters the Changes by their topic: the people,
+//   the sources or the photos. _All_ also shows the Changes of the dataset as a
+//   whole, such as the import.
+// - Each row has the action, the time, and if the assistant did it. Under the
+//   action are the person and the location. A click on a Change with a target
+//   sends `pick`. A Change on nothing shows, but a pick is not possible.
+// - The foot counts the Changes. Its _Clear…_ forgets all of them, after a
+//   confirm.
 @customElement('sl-changes')
 class ChangesElement extends SignalWatcher(LitElement) {
   static override styles = [
     cornerListStyles,
+    cornerToolStyles,
     css`
-      h3 {
-        margin: 0.5rem 0 0.15rem;
-        color: var(--muted);
-        font-size: 0.8rem;
-        font-weight: 500;
+      /* A line under the bar, as the line over the foot. */
+      .bar {
+        margin-bottom: 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
       }
 
-      h3:first-child {
-        margin-top: 0;
+      /* The text fills the list, so the foot stays at the bottom. */
+      p.muted {
+        flex: 1;
+        margin-top: 0.75rem;
       }
 
-      ul.day {
-        flex: none;
-        overflow: visible;
-        margin-bottom: 0.25rem;
-      }
-
-      /* Scrolls between the heading and the foot of the panel. Its rows go
-         to the edges of the panel, as the rows of a list do. */
+      /* It scrolls between the bar and the foot. */
       .days {
         flex: 1;
         min-height: 0;
         overflow: hidden auto;
-        margin: 0 -0.75rem 0.75rem;
-        padding: 0 0.75rem;
+        margin-bottom: 1rem;
+      }
+
+      /* The day stays at the top while its Changes scroll under it. */
+      h3 {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        margin: 0;
+        padding: 0.75rem 0 0.3rem;
+        background: var(--card);
+        color: var(--muted);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        box-shadow: inset 0 -1px 0 var(--border);
+      }
+
+      /* The list has the width of the bar and the foot. So the lines between
+         the rows are in line with the lines under the bar and over the foot. */
+      ul.day {
+        flex: none;
+        overflow: visible;
+        margin: 0;
+      }
+
+      li {
+        border-bottom: 1px solid color-mix(in srgb, var(--fg) 6%, transparent);
+      }
+
+      li:last-child {
+        border-bottom: 0;
+      }
+
+      /* The row has no background on hover. Its action gets the accent. */
+      button.row {
+        gap: 0.15rem;
+        padding: 0.55rem 0;
+        border-radius: 0;
+      }
+
+      button.row:hover {
+        background: none;
+      }
+
+      button.row:enabled:hover .text {
+        color: var(--accent);
+      }
+
+      .head {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+
+      .head .text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .chip {
+        flex: none;
+        margin-left: 0;
+        color: var(--muted);
+        font-size: 0.75rem;
       }
 
       .time {
+        flex: none;
         color: var(--muted);
+        font-size: 0.8rem;
         font-variant-numeric: tabular-nums;
-        margin-right: 0.5rem;
       }
 
-      .via {
+      .on {
+        overflow-wrap: anywhere;
+      }
+
+      .foot p {
+        margin: 0 auto 0 0;
         color: var(--muted);
-        font-size: 0.85em;
-        margin-left: 0.4rem;
+        font-size: 0.85rem;
+      }
+
+      /* Clear looks like a link, so the foot stays one line high. */
+      button.link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--accent);
+        font-size: 0.85rem;
+      }
+
+      button.link:hover {
+        text-decoration: underline;
       }
     `
   ];
 
   @consume({ context: appState }) private readonly state!: AppState;
+
+  @state() private topic: ChangeTopic | null = null;
 
   @state() private asking: null | 'open' | 'clearing' | { refused: string } =
     null;
@@ -77,9 +183,15 @@ class ChangesElement extends SignalWatcher(LitElement) {
     this.state.changes.load();
   }
 
+  private loaded() {
+    const all = this.state.changes.all.get();
+    return Array.isArray(all) ? all : null;
+  }
+
   private renderRow(change: Change) {
     const persons = this.state.tree.people.get().persons;
     const to = leadsTo(change);
+    const where = whereLabel(change, persons);
     return html`<li>
       <button
         class="row"
@@ -89,18 +201,31 @@ class ChangesElement extends SignalWatcher(LitElement) {
           this.dispatchEvent(new CustomEvent('pick', { detail: to }));
         }}
       >
-        <span class="text"
-          ><span class="time">${timeLabel(change.at)}</span>${doneLabel(
-            change.what
-          )}${
+        <span class="head"
+          ><span class="text">${doneLabel(change.what)}</span>${
             change.via === 'assistant'
-              ? html`<span class="via">via assistant</span>`
+              ? html`<span class="chip">via assistant</span>`
               : nothing
-          }</span
+          }<span class="time">${timeLabel(change.at)}</span></span
         >
-        <span class="on">${whereLabel(change, persons)}</span>
+        ${where === '' ? nothing : html`<span class="on">${where}</span>`}
       </button>
     </li>`;
+  }
+
+  private renderModes() {
+    const all = this.loaded();
+    return modeSwitch(
+      'Changes shown',
+      TOPICS.map((t) => ({
+        label: t.label,
+        pressed: this.topic === t.topic,
+        pick: () => {
+          this.topic = t.topic;
+        }
+      })),
+      all === null || all.length === 0
+    );
   }
 
   private renderBody() {
@@ -112,8 +237,12 @@ class ChangesElement extends SignalWatcher(LitElement) {
     if (all.length === 0) {
       return html`<p class="muted">Nothing done here yet.</p>`;
     }
+    const shown = shownChanges(all, this.topic);
+    if (shown.length === 0) {
+      return html`<p class="muted">No Changes of this kind.</p>`;
+    }
     return html`<div class="days">
-      ${byDay(all).map(
+      ${byDay(shown).map(
         (d) =>
           html`<h3>${d.day}</h3>
             <ul class="day">
@@ -137,12 +266,14 @@ class ChangesElement extends SignalWatcher(LitElement) {
     }
   }
 
-  private renderClear() {
-    const all = this.state.changes.all.get();
-    if (!Array.isArray(all) || all.length === 0) return nothing;
-    return html`<div class="actions">
+  private renderFoot() {
+    const all = this.loaded();
+    if (all === null || all.length === 0) return nothing;
+    const shown = shownChanges(all, this.topic).length;
+    return html`<div class="foot">
+      <p>${changesSummary(shown, all.length)}</p>
       <button
-        class="toggle"
+        class="link"
         @click=${() => {
           this.asking = 'open';
         }}
@@ -180,8 +311,8 @@ class ChangesElement extends SignalWatcher(LitElement) {
   }
 
   override render() {
-    return html`${this.renderBody()} ${this.renderClear()}
-    ${this.renderDialog()}`;
+    return html`<div class="bar">${this.renderModes()}</div>
+      ${this.renderBody()} ${this.renderFoot()} ${this.renderDialog()}`;
   }
 }
 

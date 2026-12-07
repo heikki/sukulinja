@@ -320,6 +320,63 @@ export function byDay(changes: Change[], now = new Date()) {
   return days;
 }
 
+// What a Change is about, for the filter of the bar.
+//
+// - 'people': the people and their Facts and notes.
+// - 'sources': the Citations, the Entries and the Volumes. A Support links a
+//   Citation to a Fact, so it is here too.
+// - 'photos': the Photos, their Tags and the portraits.
+// - 'dataset': the dataset as a whole. Only _All_ shows these.
+export type ChangeTopic = 'people' | 'sources' | 'photos' | 'dataset';
+
+export function topicOf(what: ChangeWhat): ChangeTopic {
+  switch (what.kind) {
+    case 'person':
+    case 'fact':
+    case 'note':
+      return 'people';
+    case 'convert':
+    case 'discard':
+    case 'cite':
+    case 'uncite':
+    case 'citations':
+    case 'transcribe':
+    case 'move':
+    case 'role':
+    case 'event':
+    case 'retext':
+    case 'support':
+    case 'switch-filming':
+      return 'sources';
+    case 'photo':
+    case 'tag':
+    case 'untag':
+    case 'portrait':
+      return 'photos';
+    case 'import':
+    case 'new-dataset':
+    case 'addresses-to-places':
+    case 'places-tidied':
+      return 'dataset';
+  }
+}
+
+// Null shows every Change.
+export function shownChanges(changes: Change[], topic: ChangeTopic | null) {
+  return topic === null
+    ? changes
+    : changes.filter((c) => topicOf(c.what) === topic);
+}
+
+function changesCount(n: number) {
+  return count(n, 'Change', 'Changes');
+}
+
+// The foot: "48 Changes", or "12 of 48 Changes" while a filter hides some.
+export function changesSummary(shown: number, all: number) {
+  return shown === all ? changesCount(all) : `${shown} of ${changesCount(all)}`;
+}
+
 export function timeLabel(at: string) {
   return new Date(at).toLocaleTimeString('en-GB', {
     hour: '2-digit',

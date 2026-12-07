@@ -75,6 +75,16 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     const changes = page.locator('sl-changes');
     await changes.getByText('Started the dataset').waitFor();
     await shot(page, 'reminders-changes');
+
+    // The filter of the bar shows the Changes of one topic.
+    const modes = changes.getByRole('group', { name: 'Changes shown' });
+    await modes.getByRole('button', { name: 'Photos' }).click();
+    await changes.getByText('No Changes of this kind.').waitFor();
+    await modes.getByRole('button', { name: 'People' }).click();
+    await changes
+      .getByText('Started the dataset')
+      .waitFor({ state: 'detached' });
+    await shot(page, 'reminders-changes-people');
     await changes.getByRole('button', { name: /Added as father/ }).click();
     await page
       .locator('sl-side-dock .rail-heading')
@@ -88,6 +98,6 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
       .getByRole('button', { name: 'Clear', exact: true })
       .click();
     await changes.getByText('Nothing done here yet.').waitFor();
-    expect(await changes.getByRole('button').count()).toBe(0);
+    expect(await changes.locator('button.row').count()).toBe(0);
   });
 });
