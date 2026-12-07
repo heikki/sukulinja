@@ -94,12 +94,11 @@ test('opened from the Photos view, steps through every Photo', async () => {
 test('a new open of the shown Photo changes only the list of the steps', async () => {
   const photos = await opened();
   photos.open(GROUP, 'all');
-  expect(photos.shownIn('all')).toBe(GROUP.id);
-  expect(photos.shownIn('person')).toBeNull();
+  expect(photos.among().map((p) => p.id)).toEqual([]);
   photos.tagFor(2, BOX);
   photos.open(GROUP, 'person');
-  expect(photos.shownIn('person')).toBe(GROUP.id);
-  expect(photos.shownIn('all')).toBeNull();
+  expect(photos.among()).toEqual([PORTRAIT, GROUP]);
+  expect(photos.opened.get()).toBe(GROUP);
   expect(photos.pending.get()?.personId).toBe(2);
   photos.open(PORTRAIT, 'person');
   expect(photos.pending.get()).toBeNull();

@@ -21,7 +21,7 @@ function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
 }
 
 // A click opens one in the Photo viewer, and the steps then go through these
-// Photos. The shown Photo is marked while the steps go through them.
+// Photos. The shown Photo is marked.
 export function renderPhotos(
   photos: PhotoRow[],
   { personId, shown }: { personId: number; shown: number | null },

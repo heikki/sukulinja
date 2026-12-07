@@ -170,7 +170,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
   // A click on the shown Photo makes these Photos the list of the steps.
   private renderPhotos(personId: number, photos: PhotoRow[]) {
     const { photoViewer, chart, api } = this.state;
-    const shown = photoViewer.shownIn('person');
+    const shown = photoViewer.opened.get()?.id ?? null;
     return renderPhotos(
       photos,
       { personId, shown },
