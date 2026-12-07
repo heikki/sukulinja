@@ -19,9 +19,11 @@ function inVolume(volume: string, image: number | null) {
 
 type RoleChange = Extract<ChangeWhat, { kind: 'role' }>;
 
+// An import can put other text, such as a MyHeritage record id, in the Role.
+// The list does not show that text.
 function roleName(role: string | null) {
   if (role === null) return 'no Role';
-  return roleLabel(role) ?? role;
+  return roleLabel(role) ?? 'unknown Role';
 }
 
 function roleDetail({ volume, image, from, to }: RoleChange) {

@@ -121,6 +121,15 @@ test('says where, and what more it did', () => {
   ).toEndWith(': no Role → Mother');
   expect(
     detailOf({
+      kind: 'role',
+      volume: 'I C:1',
+      image: 3,
+      from: '10509:25072564-:0720fd91',
+      to: null
+    })
+  ).toEndWith(': unknown Role → no Role');
+  expect(
+    detailOf({
       kind: 'event',
       volume: 'I C:1',
       image: 3,
