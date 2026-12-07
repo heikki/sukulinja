@@ -398,8 +398,8 @@ test('a click in People here moves a zoomed Photo to the Tag', async () => {
   });
 });
 
-// Waits until the thumbnail of the shown Photo is in the grid of the list. A
-// scroll after a step is smooth, so it takes some time.
+// Waits until the thumbnail of the shown Photo and its ring are in the grid of
+// the list. A scroll after a step is smooth, so it takes some time.
 async function waitShownInView(page: Page) {
   const thumb = await page
     .locator('button.photo[aria-current="true"]')
@@ -410,8 +410,8 @@ async function waitShownInView(page: Page) {
       if (grid === null) return false;
       const at = el.getBoundingClientRect();
       const box = grid.getBoundingClientRect();
-      // The scroll can leave a part of a pixel out.
-      return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
+      // The ring of the shown Photo is 3 pixels out from the thumbnail.
+      return at.top >= box.top + 3 && at.bottom <= box.bottom - 3;
     },
     thumb,
     { timeout: 2000 }

@@ -77,6 +77,9 @@ export const photosStyles = css`
     color: var(--muted);
     font-size: 0.8rem;
     text-align: left;
+    /* A scroll to the shown Photo keeps the space of the grid around it. So
+       its ring stays fully in the view. */
+    scroll-margin-block: 0.75rem;
   }
 
   .thumb {
