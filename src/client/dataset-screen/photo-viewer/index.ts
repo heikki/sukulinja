@@ -12,7 +12,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
-import type { PhotoRow } from '@/shared/types';
+import type { Box, PhotoRow } from '@/shared/types';
 
 import { photoBoxes } from './photo-boxes';
 
@@ -286,6 +286,9 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
           .origin=${photo.origin}
           .texts=${{ title: photo.title, description: photo.description }}
           @box-hover=${this.onHover}
+          @box-reveal=${(e: CustomEvent<Box>) => {
+            this.stage.reveal(e.detail);
+          }}
           @edit-title=${() => {
             this.renderRoot.querySelector('sl-photo-layer')?.openTitle();
           }}

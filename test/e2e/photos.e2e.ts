@@ -1,11 +1,12 @@
 // Photos added to a dataset, with Tags for their people. The first Photo with a
 // Tag of a person is their portrait, until a person chooses another. A Tag and
-// a Photo can be deleted.
+// a Photo can be deleted. A click on a person in People here moves a zoomed
+// Photo to their Tag.
 
 import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
 
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 
 import { closeBrowser, shot, withApp } from './app';
 import { addPhotos, boxOf, newTree, openList, openSection } from './steps';
@@ -337,5 +338,60 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await shot(page, 'origin-filtered');
     await shown.getByRole('button', { name: 'No origin' }).click();
     await list.getByText('Every photo has an origin.').waitFor();
+  });
+});
+
+// True when the whole element is on the stage of the Photo viewer.
+async function onStage(page: Page, element: Locator) {
+  const stage = await page
+    .getByRole('region', { name: 'Photo viewer' })
+    .locator('.stage')
+    .boundingBox();
+  const at = await element.boundingBox();
+  if (stage === null || at === null) return false;
+  return (
+    at.x >= stage.x &&
+    at.y >= stage.y &&
+    at.x + at.width <= stage.x + stage.width &&
+    at.y + at.height <= stage.y + stage.height
+  );
+}
+
+// Waits until `onStage` gives `shown`. The wait stops after about 5 s.
+async function waitOnStage(
+  page: Page,
+  element: Locator,
+  shown: boolean,
+  tries = 50
+): Promise<void> {
+  if ((await onStage(page, element)) === shown) return;
+  if (tries === 0) {
+    throw new Error(`the Tag is not ${shown ? 'on' : 'off'} the stage`);
+  }
+  await page.waitForTimeout(100);
+  await waitOnStage(page, element, shown, tries - 1);
+}
+
+test('a click in People here moves a zoomed Photo to the Tag', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addPhotos(page, PHOTOS.slice(0, 1));
+    await tag(page, 0.85, 0.85, 'Matti Esimerkki');
+    const viewer = page.getByRole('region', { name: 'Photo viewer' });
+    const box = viewer.locator('[data-key]');
+    await box.waitFor();
+
+    // A zoom in at the top left corner of the Photo.
+    const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
+    const at = await photo.boundingBox();
+    if (at === null) throw new Error("the Photo isn't shown");
+    await page.mouse.move(at.x + 5, at.y + 5);
+    await page.mouse.wheel(0, -1600);
+    await waitOnStage(page, box, false);
+    await shot(page, 'photo-people-zoomed');
+
+    await viewer.getByRole('button', { name: /Matti Esimerkki/ }).click();
+    await waitOnStage(page, box, true);
+    await shot(page, 'photo-people-revealed');
   });
 });

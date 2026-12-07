@@ -10,16 +10,17 @@ import {
 import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import type { PhotoPerson } from '@/shared/types';
+import type { Box, PhotoPerson } from '@/shared/types';
 
 import '@/client/common/components/box-stage/side-pane';
 
-// A click on a person selects them. The Selected person is marked. A hover on
-// the row of a person with a Box sends their key with `box-hover`. The row of
-// the hovered Box on the Photo (`hovered`) is highlighted. Under the people,
-// the title and description of the Photo show, if any. A click on them sends
-// `edit-title`. Under them, the Origin of the Photo shows, if any. A click on
-// it sends `edit-origin`.
+// A click on a person selects them. A row with a Box also sends the Box with
+// `box-reveal`, so a zoomed view moves to it. The Selected person is marked. A
+// hover on the row of a person with a Box sends their key with `box-hover`. The
+// row of the hovered Box on the Photo (`hovered`) is highlighted. Under the
+// people, the title and description of the Photo show, if any. A click on them
+// sends `edit-title`. Under them, the Origin of the Photo shows, if any. A
+// click on it sends `edit-origin`.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -83,6 +84,10 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('box-hover', { detail: key }));
   }
 
+  private reveal(box: Box) {
+    this.dispatchEvent(new CustomEvent('box-reveal', { detail: box }));
+  }
+
   private renderRow({ personId, box }: PhotoPerson) {
     const person = this.state.tree.people.get().persons.get(personId);
     if (person === undefined) return nothing;
@@ -97,6 +102,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
           aria-current=${current ? 'true' : nothing}
           @click=${() => {
             this.state.chart.select(personId);
+            if (box !== null) this.reveal(box);
           }}
           @mouseenter=${() => {
             if (key !== null) this.hover(key);
