@@ -465,3 +465,31 @@ test('the list scrolls the shown photo into view', async () => {
     await page.getByText('Photo 1 of 40').waitFor();
   });
 });
+
+test('the search of a Tag near the right edge stays inside the viewer', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addPhotos(page, PHOTOS.slice(0, 1));
+
+    await rightClickPhoto(page, 0.98, 0.98);
+    await page.getByRole('menuitem', { name: 'Tag someone here…' }).click();
+    await page.getByRole('menuitem', { name: 'Someone else…' }).click();
+    await page.getByRole('combobox').fill('Matti');
+    const results = page.getByRole('listbox');
+    await results.waitFor();
+    await shot(page, 'photos-search-edge');
+
+    // People here is to the right of the stage.
+    const viewer = page.getByRole('region', { name: 'Photo viewer' });
+    const side = await viewer
+      .getByRole('heading', { name: 'People here' })
+      .boundingBox();
+    const frame = await viewer.boundingBox();
+    const list = await results.boundingBox();
+    if (side === null || frame === null || list === null) {
+      throw new Error('nothing is shown');
+    }
+    expect(list.x + list.width).toBeLessThanOrEqual(side.x);
+    expect(list.y + list.height).toBeLessThanOrEqual(frame.y + frame.height);
+  });
+});

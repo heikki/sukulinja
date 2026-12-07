@@ -28,6 +28,11 @@ function stop(e: Event) {
   e.stopPropagation();
 }
 
+// The search keeps this much room below its top for its input and the full
+// list of results (person-search/index.ts).
+const SEARCH_HEIGHT_PX = 32 + 2 + 320;
+const EDGE_PX = 4;
+
 // The pick of a person at the menu of a viewer, for the new item there.
 //
 // - A menu of `choices` under `heading` comes first.
@@ -38,6 +43,8 @@ function stop(e: Event) {
 //   at another place.
 // - With `newOne`, its "New …" makes nobody. It sends the typed name with
 //   `pick-new`, so an Entry can make the person (ADR-0033).
+// - The search stays inside its positioned parent, with room for its results.
+//   So a sidebar next to the viewer does not hide it.
 // - Presses on it stay on it, so they do not pan the picture under it.
 @customElement('sl-person-pick')
 class PersonPickElement extends SignalWatcher(LitElement) {
@@ -90,11 +97,26 @@ class PersonPickElement extends SignalWatcher(LitElement) {
 
   // The search gets the typing when it opens, after the draw of its input.
   override updated(changed: Map<string, unknown>) {
+    if (this.searching) this.keepSearchInside();
     if (!changed.has('searching') || !this.searching) return;
     const search = this.renderRoot.querySelector('sl-person-search');
     void search?.updateComplete.then(() => {
       search.focusInput();
     });
+  }
+
+  // It moves the search in from the right and bottom edges of its positioned
+  // parent. The results hang below the input, so the room below includes them.
+  private keepSearchInside() {
+    const search = this.renderRoot.querySelector<HTMLElement>('.search');
+    const parent = search?.offsetParent ?? null;
+    if (search === null || parent === null) return;
+    const maxX = parent.clientWidth - search.offsetWidth - EDGE_PX;
+    const maxY = parent.clientHeight - SEARCH_HEIGHT_PX - EDGE_PX;
+    const x = Math.max(EDGE_PX, Math.min(this.at.x, maxX));
+    const y = Math.max(EDGE_PX, Math.min(this.at.y, maxY));
+    search.style.left = `${x}px`;
+    search.style.top = `${y}px`;
   }
 
   private close() {
@@ -116,7 +138,6 @@ class PersonPickElement extends SignalWatcher(LitElement) {
   private renderSearch() {
     return html`<div
       class="search"
-      style="left: ${this.at.x}px; top: ${this.at.y}px"
       @mousedown=${stop}
       @wheel=${stop}
       @dblclick=${stop}
