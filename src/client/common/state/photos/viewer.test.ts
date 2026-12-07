@@ -91,6 +91,32 @@ test('opened from the Photos view, steps through every Photo', async () => {
   expect(photos.opened.get()?.id).toBe(11);
 });
 
+test('moves ten Photos, or to the first or the last Photo', async () => {
+  const rows: Record<number, PhotoRow> = {};
+  for (let id = 1; id <= 25; id++) {
+    rows[id] = { ...PORTRAIT, id, people: [], path: `${id}.jpg` };
+  }
+  const api = memoryDatasetApi({ photos: rows });
+  const all = openPhotos(api);
+  all.load();
+  await Bun.sleep(0);
+  const photos = openPhotoViewer(api, openSelected(api, { grace: 0 }), all);
+  photos.open(rows[3]!, 'all');
+  photos.step(10);
+  expect(photos.opened.get()?.id).toBe(13);
+  photos.step(-10);
+  expect(photos.opened.get()?.id).toBe(3);
+  photos.step(-10);
+  expect(photos.opened.get()?.id).toBe(1);
+  photos.step('last');
+  expect(photos.opened.get()?.id).toBe(25);
+  photos.step(-10);
+  photos.step(10);
+  expect(photos.opened.get()?.id).toBe(25);
+  photos.step('first');
+  expect(photos.opened.get()?.id).toBe(1);
+});
+
 test('stays open for someone in the Photo, and closes for anyone else', async () => {
   const photos = await opened();
   photos.open(GROUP);

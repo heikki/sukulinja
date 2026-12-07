@@ -1,6 +1,8 @@
 import { clampImage } from '@/client/common/state/viewer/places';
+import { moveOf } from '@/client/common/ui/step-keys';
+import type { Move } from '@/client/common/ui/step-keys';
 
-export type ImageMove = -10 | -1 | 1 | 10 | 'first' | 'last';
+export type ImageMove = Move;
 
 interface Step {
   image?: ImageMove;
@@ -9,18 +11,9 @@ interface Step {
 
 // ←/→ step through the Images of the Volume, with Shift for ten at a time.
 // Home/End (Fn+←/→) go to its ends. ↑/↓ step through the sources of the person.
-const STEPS: Record<string, Step> = {
-  ArrowLeft: { image: -1 },
-  ArrowRight: { image: 1 },
-  Home: { image: 'first' },
-  End: { image: 'last' },
+const SOURCES: Record<string, Step> = {
   ArrowUp: { source: -1 },
   ArrowDown: { source: 1 }
-};
-
-const SHIFTED: Record<string, Step> = {
-  ArrowLeft: { image: -10 },
-  ArrowRight: { image: 10 }
 };
 
 // The step of a key press, if any. There is none during the edit of a Box, so a
@@ -35,7 +28,9 @@ export function stepOf(e: KeyboardEvent, editing: boolean) {
     on instanceof HTMLSelectElement ||
     (on instanceof HTMLElement && on.isContentEditable);
   if (typing) return null;
-  return (e.shiftKey ? SHIFTED[e.key] : undefined) ?? STEPS[e.key] ?? null;
+  const image = moveOf(e);
+  if (image !== null) return { image };
+  return SOURCES[e.key] ?? null;
 }
 
 // The result is null when the move has no target: at the end in its direction,

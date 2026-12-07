@@ -12,6 +12,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
+import { moveOf } from '@/client/common/ui/step-keys';
 import type { Box, PhotoRow } from '@/shared/types';
 
 import { photoBoxes } from './photo-boxes';
@@ -22,8 +23,6 @@ import '@/client/common/components/box-stage/toolbar';
 import './edit';
 import './layer';
 import './people';
-
-const STEPS: Record<string, 1 | -1> = { ArrowLeft: -1, ArrowRight: 1 };
 
 function typing(e: KeyboardEvent) {
   const on = e.composedPath()[0];
@@ -45,6 +44,8 @@ function typing(e: KeyboardEvent) {
 // - Each Box and row goes to its person.
 // - A right-click adds a Tag there, moves or removes a Tag (ADR-0017), or
 //   deletes the Photo.
+// - ←/→ step through the Photos, with Shift for ten at a time. Home/End
+//   (Fn+←/→) go to the first and the last Photo, as in the Scan viewer.
 // - Esc drops a pending Tag. Else it closes the viewer, as its × does.
 @customElement('sl-photo-viewer')
 class PhotoViewerElement extends SignalWatcher(LitElement) {
@@ -141,10 +142,10 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       else viewer.close();
       return;
     }
-    const by = STEPS[e.key];
-    if (by === undefined || typing(e)) return;
+    const move = moveOf(e);
+    if (move === null || typing(e)) return;
     e.preventDefault();
-    this.state.photoViewer.step(by);
+    this.state.photoViewer.step(move);
   };
 
   private get editing() {

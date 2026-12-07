@@ -4,6 +4,8 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Selected } from '@/client/common/state/people/selected';
 import type { Readable } from '@/client/common/state/store';
+import { indexAfter } from '@/client/common/ui/step-keys';
+import type { Move } from '@/client/common/ui/step-keys';
 import type { Box, PhotoRow } from '@/shared/types';
 
 import type { Photos } from '.';
@@ -38,9 +40,10 @@ export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
   among: () => PhotoRow[];
-  // Moves to the Photo before or after. It does nothing while a Tag is pending
-  // or waits for its removal.
-  step: (by: 1 | -1) => void;
+  // Moves one or ten Photos back or forward, or to the first or last Photo. A
+  // move of ten stops at either end. It does nothing while a Tag is pending or
+  // waits for its removal.
+  step: (move: Move) => void;
   close: () => void;
   selected: (id: number) => void;
 
@@ -154,14 +157,15 @@ export function openPhotoViewer(
       show(photo);
     },
     among,
-    step(by) {
+    step(move) {
       if (pending.get() !== null || removing.get() !== null) return;
       if (deleting.get()) return;
       const shown = opened.get();
       const list = among();
       const at = list.findIndex((p) => p.id === shown?.id);
-      const next = at === -1 ? undefined : list[at + by];
-      if (next !== undefined) show(next);
+      if (at === -1) return;
+      const to = indexAfter(move, at, list.length);
+      if (to !== null) show(list[to]!);
     },
     close,
     selected(id) {
