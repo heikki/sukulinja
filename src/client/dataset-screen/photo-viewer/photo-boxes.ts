@@ -49,27 +49,25 @@ export function boxedOn(people: PhotoPerson[]) {
   return new Set(people.filter((p) => p.box !== null).map((p) => p.personId));
 }
 
-function centreY(box: Box) {
-  return box.top + box.height / 2;
+// True when the two Boxes overlap from top to bottom by at least half of the
+// lower Box height.
+function sameRow(a: Box, b: Box) {
+  const overlap =
+    Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+  return overlap >= Math.min(a.height, b.height) / 2;
 }
 
 // The people with a Box in the order that a caption reads them: the top row
-// first, and each row from left to right. The highest centre that has no row
-// starts a row. A lower Box joins that row when its centre is above the bottom
-// of the first Box of the row.
+// first, and each row from left to right. A Box joins the last row when it is
+// in the same row as a Box of that row. Else it starts a new row.
 export function readingOrder(people: PhotoPerson[]) {
   const boxed = people
     .filter((p): p is PhotoPerson & { box: Box } => p.box !== null)
-    .sort((a, b) => centreY(a.box) - centreY(b.box));
+    .sort((a, b) => a.box.top - b.box.top);
   const rows: Array<typeof boxed> = [];
   for (const person of boxed) {
     const row = rows.at(-1);
-    const first = row?.[0]?.box;
-    if (
-      row !== undefined &&
-      first !== undefined &&
-      centreY(person.box) < first.top + first.height
-    ) {
+    if (row?.some((other) => sameRow(other.box, person.box)) === true) {
       row.push(person);
     } else {
       rows.push([person]);

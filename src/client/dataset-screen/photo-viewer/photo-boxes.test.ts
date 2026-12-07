@@ -60,3 +60,17 @@ test('reads the Boxes like a caption: the top row first, each from the left', ()
   ];
   expect(readingOrder(people).map((p) => p.personId)).toEqual([5, 3, 4, 1]);
 });
+
+test('Boxes that only touch at their edges are in different rows', () => {
+  const people = [
+    { personId: 1, box: at(10, 8) },
+    { personId: 2, box: at(50, 0) },
+    { personId: 3, box: at(90, 4) }
+  ];
+  expect(readingOrder(people).map((p) => p.personId)).toEqual([1, 2, 3]);
+  const apart = [
+    { personId: 1, box: at(10, 7) },
+    { personId: 2, box: at(50, 0) }
+  ];
+  expect(readingOrder(apart).map((p) => p.personId)).toEqual([2, 1]);
+});
