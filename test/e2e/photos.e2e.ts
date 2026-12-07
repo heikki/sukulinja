@@ -185,9 +185,9 @@ test("a person's Photo clicked again leaves the Photo viewer open, its × closes
   });
 });
 
-// The tile of the shown Photo in the person panel shows the Tag of the person
-// on the Photo, only during the hover.
-test("a hover on the tile of the shown Photo shows the person's Tag", async () => {
+// The Tag of the Selected person shows while the pointer is off the Photo. On
+// the Photo, it shows only during a hover of its Box.
+test('the Tag of the Selected person hides under the pointer', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
     await addPhotos(page, PHOTOS.slice(0, 1));
@@ -199,16 +199,21 @@ test("a hover on the tile of the shown Photo shows the person's Tag", async () =
 
     await boxOf(page, 'Matti').click();
     await openSection(page, 'Photos');
-    const tile = page.locator('sl-person-panel button.photo');
-    await tile.click();
+    await page.locator('sl-person-panel button.photo').click();
     await viewer.locator('img[alt="Photo"]:not(.hidden)').waitFor();
     const hovered = viewer.locator('.box.hovered');
     await hovered.waitFor();
-    await shot(page, 'photo-tile-hover');
+    await shot(page, 'photo-tag-off-photo');
 
-    await page.mouse.move(0, 0);
+    const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
+    const at = await photo.boundingBox();
+    if (at === null) throw new Error("the Photo isn't shown");
+    await page.mouse.move(at.x + at.width * 0.8, at.y + at.height * 0.8);
     await hovered.waitFor({ state: 'detached' });
-    await shot(page, 'photo-tile-left');
+    await shot(page, 'photo-tag-on-photo');
+
+    await page.mouse.move(at.x + at.width * 0.3, at.y + at.height * 0.3);
+    await hovered.waitFor();
   });
 });
 

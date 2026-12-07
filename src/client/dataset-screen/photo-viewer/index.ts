@@ -43,11 +43,9 @@ function typing(e: KeyboardEvent) {
 // The Photo viewer. It shows a Photo of the Selected person, or a Photo from
 // the Photos view, over the chart. It pans and zooms as the Scan viewer does.
 //
-// - The Boxes of the marked people show only on hover of the Box or of its row.
-//   So the Photo can show without Boxes, also the Box of the Selected person
-//   during the edit of a Tag.
-// - A hover on the tile of the shown Photo in the person panel also shows the
-//   Box of that person.
+// - The Box of the Selected person shows while the pointer is off the Photo.
+//   On the Photo, a Box shows only during a hover of the Box. So the Photo can
+//   show without Boxes. A hover on the row of a person also shows their Box.
 // - Each Box and row goes to its person.
 // - A right-click adds a Tag there, moves or removes a Tag (ADR-0017), or
 //   deletes the Photo.
@@ -74,6 +72,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   @state() private size: Viewport | null = null;
   @state() private failed = false;
   @state() private hovered: string | null = null;
+  // The pointer is on the Photo, in the stage.
+  @state() private onStage = false;
   private focusing = false;
 
   private readonly stage = new PictureStage(this, {
@@ -92,7 +92,20 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.setAttribute('aria-label', 'Photo viewer');
     if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
     window.addEventListener('keydown', this.onKeyDown);
+    this.addEventListener('pointerover', this.onPointerOver);
+    this.addEventListener('pointerleave', this.onPointerLeave);
   }
+
+  // Each move of the pointer onto a new element tells if it is in the stage.
+  private readonly onPointerOver = (e: PointerEvent) => {
+    this.onStage = e
+      .composedPath()
+      .some((t) => t instanceof HTMLElement && t.classList.contains('stage'));
+  };
+
+  private readonly onPointerLeave = () => {
+    this.onStage = false;
+  };
 
   override disconnectedCallback() {
     super.disconnectedCallback();
@@ -167,11 +180,12 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // The hover in the viewer comes first. Else the tile in the panel can show a
-  // Box.
+  // The hover of a Box or a row comes first. Else the Box of the Selected
+  // person shows while the pointer is off the Photo.
   private get shownKey() {
-    const pointed = this.state.photoViewer.pointed();
-    return this.hovered ?? (pointed === null ? null : String(pointed));
+    if (this.hovered !== null) return this.hovered;
+    const id = this.state.selected.id.get();
+    return this.onStage || id === null ? null : String(id);
   }
 
   private readonly onHover = (e: CustomEvent<string | null>) => {

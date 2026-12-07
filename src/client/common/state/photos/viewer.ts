@@ -25,12 +25,6 @@ export type PhotosFrom = 'person' | 'all';
 // the Photos, in the Photos view or in the person panel.
 export type PhotoMove = Move | 'up' | 'down';
 
-// The pointer is on the tile of this Photo in the panel of this person.
-export interface PointedTile {
-  photoId: number;
-  personId: number;
-}
-
 // The view of the Photo viewer: a Photo of the Selected person, or any Photo
 // from the Photos view, with no person. As the Scan viewer, it belongs to the
 // Selected person (ADR-0011). A selection of a person in the Photo keeps it
@@ -85,15 +79,6 @@ export interface PhotoViewer {
   // change from another place.
   changed: (photos: PhotoRow[]) => void;
   refused: Readable<string | null>;
-
-  // The panel tells the viewer about the tile under the pointer, or null when
-  // the pointer leaves it.
-  pointTile: (tile: PointedTile | null) => void;
-  // The person whose Tag shows because the pointer is on the tile of the shown
-  // Photo. It is null for the tile of another Photo, or for no Tag. It is also
-  // null after the selection of another person, because a removed tile sends
-  // no pointerleave.
-  pointed: () => number | null;
 }
 
 export function openPhotoViewer(
@@ -107,7 +92,6 @@ export function openPhotoViewer(
   const deleting = signal(false);
   const from = signal<PhotosFrom>('person');
   const refused = signal<string | null>(null);
-  const tile = signal<PointedTile | null>(null);
   const columns: Record<PhotosFrom, number | null> = {
     person: null,
     all: null
@@ -147,13 +131,6 @@ export function openPhotoViewer(
     return opened
       .get()
       ?.people.find((p) => p.personId === personId && p.box !== null);
-  }
-
-  function pointed() {
-    const at = tile.get();
-    if (at === null || opened.get()?.id !== at.photoId) return null;
-    if (selected.id.get() !== at.personId) return null;
-    return tagOf(at.personId) === undefined ? null : at.personId;
   }
 
   function saved(photo: PhotoRow) {
@@ -280,10 +257,6 @@ export function openPhotoViewer(
       if (photo === null) return;
       saved(await api.describePhoto({ photoId: photo.id, ...texts }));
     },
-    refused,
-    pointTile(at) {
-      tile.set(at);
-    },
-    pointed
+    refused
   };
 }
