@@ -21,8 +21,8 @@ export interface PendingTag {
 // the Photos view, they go through all Photos.
 export type PhotosFrom = 'person' | 'all';
 
-// A move of a Photo viewer step. 'up' and 'down' move one row of the grid in
-// the Photos view.
+// A move of a Photo viewer step. 'up' and 'down' move one row of the grid of
+// the Photos, in the Photos view or in the person panel.
 export type PhotoMove = Move | 'up' | 'down';
 
 // The pointer is on the tile of this Photo in the panel of this person.
@@ -48,12 +48,12 @@ export interface PhotoViewer {
   // move of more than one Photo stops at either end. It does nothing while a
   // Tag is pending or waits for its removal.
   //
-  // 'up' and 'down' move one row of the grid in the Photos view. The steps
-  // from the person panel have no grid, so there they move one Photo.
+  // 'up' and 'down' move one row of the grid that the steps go through. With
+  // no grid on the page, they move one Photo.
   step: (move: PhotoMove) => void;
-  // The Photos view tells the viewer the number of columns in its grid, or
-  // null when the view closes.
-  setColumns: (count: number | null) => void;
+  // The Photos view and the person panel tell the viewer the number of
+  // columns in their grids. The count is null when the grid closes.
+  setColumns: (grid: PhotosFrom, count: number | null) => void;
   close: () => void;
   selected: (id: number) => void;
 
@@ -108,7 +108,10 @@ export function openPhotoViewer(
   const from = signal<PhotosFrom>('person');
   const refused = signal<string | null>(null);
   const tile = signal<PointedTile | null>(null);
-  let columns: number | null = null;
+  const columns: Record<PhotosFrom, number | null> = {
+    person: null,
+    all: null
+  };
 
   function among() {
     if (from.get() === 'person') return selected.details.get()?.photos ?? [];
@@ -124,7 +127,7 @@ export function openPhotoViewer(
   // A move of rows as a move of Photos.
   function numbered(move: PhotoMove) {
     if (move !== 'up' && move !== 'down') return move;
-    const row = from.get() === 'all' ? (columns ?? 1) : 1;
+    const row = columns[from.get()] ?? 1;
     return move === 'up' ? -row : row;
   }
 
@@ -185,8 +188,8 @@ export function openPhotoViewer(
       const to = indexAfter(numbered(move), at, list.length);
       if (to !== null) show(list[to]!);
     },
-    setColumns(count) {
-      columns = count;
+    setColumns(grid, count) {
+      columns[grid] = count;
     },
     close,
     selected(id) {

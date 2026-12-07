@@ -91,7 +91,7 @@ test('opened from the Photos view, steps through every Photo', async () => {
   expect(photos.opened.get()?.id).toBe(11);
 });
 
-test('moves one row of the grid, else one Photo', async () => {
+test('moves one row of its grid, else one Photo', async () => {
   const rows: Record<number, PhotoRow> = {};
   for (let id = 1; id <= 10; id++) {
     rows[id] = { ...PORTRAIT, id, people: [], path: `${id}.jpg` };
@@ -102,9 +102,11 @@ test('moves one row of the grid, else one Photo', async () => {
   await Bun.sleep(0);
   const photos = openPhotoViewer(api, openSelected(api, { grace: 0 }), all);
   photos.open(rows[2]!, 'all');
+  // The grid of the person panel is not the grid of these steps.
+  photos.setColumns('person', 3);
   photos.step('down');
   expect(photos.opened.get()?.id).toBe(3);
-  photos.setColumns(4);
+  photos.setColumns('all', 4);
   photos.step('down');
   expect(photos.opened.get()?.id).toBe(7);
   // The last row has no Photo under the 7th, so the move stops at the end.
@@ -112,7 +114,7 @@ test('moves one row of the grid, else one Photo', async () => {
   expect(photos.opened.get()?.id).toBe(10);
   photos.step('up');
   expect(photos.opened.get()?.id).toBe(6);
-  photos.setColumns(null);
+  photos.setColumns('all', null);
   photos.step('up');
   expect(photos.opened.get()?.id).toBe(5);
 });

@@ -25,7 +25,7 @@ import './edit';
 import './layer';
 import './people';
 
-// The keys that move one row of the grid in the Photos view.
+// The keys that move one row of the grid of the Photos.
 const ROWS: Record<string, PhotoMove> = {
   ArrowUp: 'up',
   ArrowDown: 'down'
@@ -53,8 +53,8 @@ function typing(e: KeyboardEvent) {
 //   deletes the Photo.
 // - ←/→ step through the Photos, with Shift for ten at a time. Home/End
 //   (Fn+←/→) go to the first and the last Photo, as in the Scan viewer.
-// - ↑/↓ move one row of the grid in the Photos view. For the Photos of a
-//   person, they move one Photo.
+// - ↑/↓ move one row of the grid of the Photos, in the Photos view or in the
+//   person panel.
 // - Esc drops a pending Tag. Else it closes the viewer, as its × does.
 @customElement('sl-photo-viewer')
 class PhotoViewerElement extends SignalWatcher(LitElement) {

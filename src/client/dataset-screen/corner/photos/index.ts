@@ -10,6 +10,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
 import type { PhotoFilter } from '@/client/common/state/photos';
+import { gridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import type { PhotoRow } from '@/shared/types';
 
@@ -113,17 +114,13 @@ class PhotosElement extends SignalWatcher(LitElement) {
     super.disconnectedCallback();
     this.state.photos.select(false);
     this.resize.disconnect();
-    this.state.photoViewer.setColumns(null);
+    this.state.photoViewer.setColumns('all', null);
   }
 
   // The Photo viewer moves one row of the grid for ↑/↓.
   private tellColumns() {
-    const grid = this.renderRoot.querySelector('.grid');
-    const count =
-      grid === null
-        ? null
-        : getComputedStyle(grid).gridTemplateColumns.split(' ').length;
-    this.state.photoViewer.setColumns(count);
+    const count = gridColumns(this.renderRoot.querySelector('.grid'));
+    this.state.photoViewer.setColumns('all', count);
   }
 
   // The list scrolls the thumbnail of the shown Photo into the view. It does
