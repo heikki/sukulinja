@@ -4,7 +4,9 @@
 // Photo to their Tag.
 
 import { afterAll, expect, test } from 'bun:test';
-import { resolve } from 'node:path';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 
 import type { Locator, Page } from 'playwright';
 
@@ -393,5 +395,55 @@ test('a click in People here moves a zoomed Photo to the Tag', async () => {
     await viewer.getByRole('button', { name: /Matti Esimerkki/ }).click();
     await waitOnStage(page, box, true);
     await shot(page, 'photo-people-revealed');
+  });
+});
+
+// Whether the thumbnail of the shown Photo is in the grid of the list.
+async function shownInView(page: Page) {
+  const thumb = page.locator('button.photo[aria-current="true"]');
+  return await thumb.evaluate((el) => {
+    const grid = el.closest('.grid');
+    if (grid === null) return false;
+    const at = el.getBoundingClientRect();
+    const box = grid.getBoundingClientRect();
+    // The scroll can leave a part of a pixel out.
+    return at.top >= box.top - 1 && at.bottom <= box.bottom + 1;
+  });
+}
+
+test('the list scrolls the shown photo into view', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    // Many copies of one picture make the grid longer than the list. The app
+    // keeps one Photo for the same bytes. So a different byte at the end of
+    // each copy makes each copy a new Photo.
+    const dir = await mkdtemp(join(tmpdir(), 'sl-photos-'));
+    const picture = await readFile(PHOTOS[1]!);
+    const files = await Promise.all(
+      Array.from({ length: 40 }, async (_, i) => {
+        const file = join(dir, `photo-${i}.png`);
+        await writeFile(file, Buffer.concat([picture, Buffer.from([i])]));
+        return file;
+      })
+    );
+    await addPhotos(page, files);
+    // The add of all the Photos takes some seconds.
+    await page.getByText('Photo 1 of 40').waitFor({ timeout: 20_000 });
+
+    // A step to the last Photo scrolls the list down to it.
+    await page.keyboard.press('End');
+    await page.getByText('Photo 40 of 40').waitFor();
+    expect(await shownInView(page)).toBe(true);
+    await shot(page, 'photos-scrolled');
+
+    // The list scrolls to the shown Photo at the open of the tab, too.
+    await page.getByRole('button', { name: /^Volumes, Photos/ }).click();
+    await openList(page, 'Photos');
+    expect(await shownInView(page)).toBe(true);
+
+    // A step back to the first Photo scrolls the list up to it.
+    await page.keyboard.press('Home');
+    await page.getByText('Photo 1 of 40').waitFor();
+    expect(await shownInView(page)).toBe(true);
   });
 });

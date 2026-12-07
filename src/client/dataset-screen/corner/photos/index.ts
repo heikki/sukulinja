@@ -38,8 +38,8 @@ export function preloadPhotos({ photos, api }: AppState) {
 
 // Photos with no link or Tag come first. A pick opens the Photo in the Photo
 // viewer with no person, for a step through the shown Photos. The list marks
-// the shown Photo. This is a tab of the corner panel, with the same bar and
-// foot as the Volumes and Reminders tabs.
+// the shown Photo and scrolls it into the view. This is a tab of the corner
+// panel, with the same bar and foot as the Volumes and Reminders tabs.
 //
 // - The mode switch of the bar filters the Photos by their Origin (ADR-0044).
 //   It shows all, those with no Origin, or those of one Origin. The Origin
@@ -78,8 +78,13 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   private readonly drag = new DragChoose(this, () => this.state.photos);
 
+  // The id of the shown Photo that the list last scrolled to. A new id
+  // scrolls its thumbnail into the view.
+  private scrolledTo: number | null = null;
+
   override connectedCallback() {
     super.connectedCallback();
+    this.scrolledTo = null;
     this.state.photos.load();
     this.addEventListener('keydown', this.onKey);
   }
@@ -100,6 +105,24 @@ class PhotosElement extends SignalWatcher(LitElement) {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.photos.select(false);
+  }
+
+  // The list scrolls the thumbnail of the shown Photo into the view. It does
+  // this at the open of the tab and at each change of the shown Photo. The
+  // first scroll puts the thumbnail at the middle of the list. A later scroll
+  // moves the list only by the smallest distance.
+  override updated() {
+    const id = this.state.photoViewer.opened.get()?.id ?? null;
+    if (id === null || id === this.scrolledTo) return;
+    const thumb = this.renderRoot.querySelector(
+      `button.photo[data-id="${id}"]`
+    );
+    // The list can be still loading, or the filter can hide the Photo.
+    if (thumb === null) return;
+    thumb.scrollIntoView({
+      block: this.scrolledTo === null ? 'center' : 'nearest'
+    });
+    this.scrolledTo = id;
   }
 
   private pick() {
