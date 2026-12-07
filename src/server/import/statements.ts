@@ -134,6 +134,16 @@ export function importStatements(db: Database) {
     setMediaOrigin: db.prepare<null, [number, number]>(
       'UPDATE media SET source_id = ? WHERE id = ? AND source_id IS NULL'
     ),
+    // The first title and description that a Photo gets stay (ADR-0045).
+    setMediaTitle: db.prepare<null, [string, number]>(
+      'UPDATE media SET title = ? WHERE id = ? AND title IS NULL'
+    ),
+    setMediaDescription: db.prepare<null, [string, number]>(
+      'UPDATE media SET description = ? WHERE id = ? AND description IS NULL'
+    ),
+    sharedNoteText: db.prepare<{ text: string }, [number]>(
+      'SELECT text FROM shared_notes WHERE id = ?'
+    ),
     insertMedia: insertInto(
       db,
       'media',
@@ -145,7 +155,6 @@ export function importStatements(db: Database) {
       'scope_type',
       'scope_id',
       'object_order',
-      'title',
       'crop_top',
       'crop_left',
       'crop_width',

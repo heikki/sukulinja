@@ -9,7 +9,14 @@ import type { PhotoRow } from '@/shared/types';
 
 import { openPhotos } from '.';
 
-const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [], origin: null };
+const LONE: PhotoRow = {
+  id: 12,
+  path: 'c.jpg',
+  people: [],
+  origin: null,
+  title: null,
+  description: null
+};
 
 test('asks for every Photo once shown, and again only once asked for', async () => {
   const api = memoryDatasetApi({ photos: { 12: LONE } });

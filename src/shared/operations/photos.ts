@@ -40,6 +40,29 @@ export const PHOTO_OPERATIONS = {
     ['person', 'photos']
   ),
 
+  // Gives the Photo its title and description (ADR-0045). An empty text or
+  // null clears it. The title is one line. The answer is the changed Photo.
+  describePhoto: writes<
+    { photoId: number; title: string | null; description: string | null },
+    PhotoRow
+  >(
+    'Saving the title',
+    '{ photoId, title: "text" | null, description: "text" | null }',
+    ({ photoId, title, description }) => {
+      const t = optionalString(title);
+      const d = optionalString(description);
+      if (!isId(photoId) || t === undefined || d === undefined) return null;
+      const line = t?.replaceAll(/\s+/gu, ' ').trim() ?? '';
+      const text = d?.trim() ?? '';
+      return {
+        photoId,
+        title: line === '' ? null : line,
+        description: text === '' ? null : text
+      };
+    },
+    ['person', 'photos']
+  ),
+
   deletePhoto: writes<{ photoId: number }, undefined>(
     'Deleting the photo',
     '{ photoId }',

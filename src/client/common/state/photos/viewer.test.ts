@@ -14,7 +14,9 @@ const PORTRAIT: PhotoRow = {
   id: 10,
   path: 'a.jpg',
   people: [{ personId: 1, box: null }],
-  origin: null
+  origin: null,
+  title: null,
+  description: null
 };
 const GROUP: PhotoRow = {
   id: 11,
@@ -23,7 +25,9 @@ const GROUP: PhotoRow = {
     { personId: 1, box: BOX },
     { personId: 2, box: BOX }
   ],
-  origin: null
+  origin: null,
+  title: null,
+  description: null
 };
 
 function person(id: number, photos: PhotoRow[]): PersonDetails {
@@ -60,7 +64,14 @@ test("steps through the Selected person's Photos, stopping at the ends", async (
 });
 
 test('opened from the Photos view, steps through every Photo', async () => {
-  const LONE: PhotoRow = { id: 12, path: 'c.jpg', people: [], origin: null };
+  const LONE: PhotoRow = {
+    id: 12,
+    path: 'c.jpg',
+    people: [],
+    origin: null,
+    title: null,
+    description: null
+  };
   const api = memoryDatasetApi({
     details: { 1: person(1, [PORTRAIT, GROUP]) },
     photos: { 10: PORTRAIT, 11: GROUP, 12: LONE }

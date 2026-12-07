@@ -294,7 +294,7 @@ test('puts the photo marked _PRIM first', () => {
   expect(
     db
       .query(
-        `SELECT m.file_path AS file, ml.title, ml.sort_order AS n FROM media_links ml
+        `SELECT m.file_path AS file, m.title, ml.sort_order AS n FROM media_links ml
          JOIN media m ON m.id = ml.media_id ORDER BY ml.sort_order`
       )
       .all()
@@ -420,7 +420,6 @@ test('stores what other programs write: change dates, map, citations and media o
   ).toEqual([
     { owner_type: 'name', text: null, shared: 1 },
     { owner_type: 'place', text: 'Old church', shared: null },
-    { owner_type: 'media_link', text: 'Before the fire', shared: null },
     { owner_type: 'association', text: 'Named after her', shared: null },
     { owner_type: 'person', text: null, shared: 1 },
     { owner_type: 'person', text: 'Written out', shared: null }
@@ -446,16 +445,22 @@ test('stores what other programs write: change dates, map, citations and media o
   expect(
     db
       .query(
-        `SELECT ml.scope_type, m.file_path AS file, ml.title FROM media_links ml
-         JOIN media m ON m.id = ml.media_id ORDER BY ml.id`
+        `SELECT ml.scope_type, m.file_path AS file, m.title, m.description
+         FROM media_links ml JOIN media m ON m.id = ml.media_id ORDER BY ml.id`
       )
       .all()
   ).toEqual([
-    { scope_type: 'fact', file: 'photos/church.jpg', title: null },
+    {
+      scope_type: 'fact',
+      file: 'photos/church.jpg',
+      title: null,
+      description: 'Before the fire'
+    },
     {
       scope_type: 'citation',
       file: 'actes/baptism.jpg',
-      title: 'Baptism record'
+      title: 'Baptism record',
+      description: null
     }
   ]);
   expect(db.query('SELECT relation FROM associations').all()).toEqual([

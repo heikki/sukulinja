@@ -2,7 +2,8 @@
 // to its holder: a person, a family, an event or a citation. The Photos with no
 // link are kept alone. The CROP of a person makes their link their Tag
 // (ADR-0020, ADR-0038). The first SOUR of an OBJE record that points to a source
-// with a title is the Origin of its files (ADR-0044).
+// with a title is the Origin of its files (ADR-0044). The TITL and the NOTEs of
+// an OBJE are the title and the description of its Photos (ADR-0045).
 
 import { mediaRefsOf, objectsOf } from '@/server/gedcom/media-refs';
 import type {
@@ -43,7 +44,8 @@ interface MediaLinker {
   records: ObjectRecords;
   // The id of each source with a title, by its xref.
   origins: ReadonlyMap<string, number>;
-  importNotes: (node: GedNode, owner: 'media_link', ownerId: number) => void;
+  // The text of the NOTEs under a line, or null for none.
+  noteTextOf: (node: GedNode) => string | null;
 }
 
 export function mediaLinker({
@@ -53,7 +55,7 @@ export function mediaLinker({
   resolve,
   records,
   origins,
-  importNotes
+  noteTextOf
 }: MediaLinker) {
   const { use, take, takeAll } = lines;
 
@@ -73,6 +75,20 @@ export function mediaLinker({
   function setOrigin(mediaId: number, files: GedNode) {
     const origin = originOf(files);
     if (origin !== null) sql.setMediaOrigin.run(origin, mediaId);
+  }
+
+  // The first title and the first description that a Photo gets stay, as its
+  // Origin does. The linker reads the notes of an OBJE one time. The texts get
+  // the same form as an edit in the app gives them (describePhoto).
+  const described = new Map<GedNode, string | null>();
+  function describe(mediaId: number, title: string | null, files: GedNode) {
+    if (!described.has(files)) described.set(files, noteTextOf(files));
+    const description = described.get(files)?.trim() ?? '';
+    const line = title?.replaceAll(/\s+/gu, ' ').trim() ?? '';
+    if (line !== '') sql.setMediaTitle.run(line, mediaId);
+    if (description !== '') {
+      sql.setMediaDescription.run(description, mediaId);
+    }
   }
 
   function resolveMediaId(
@@ -97,7 +113,6 @@ export function mediaLinker({
       scope: MediaScope;
       scopeId: number;
       objectOrder: number;
-      title: string | null;
       order: number;
     },
     crop: MediaRef['crop'] | null
@@ -107,7 +122,6 @@ export function mediaLinker({
       $scope_type: link.scope,
       $scope_id: link.scopeId,
       $object_order: link.objectOrder,
-      $title: link.title,
       $crop_top: crop?.top ?? null,
       $crop_left: crop?.left ?? null,
       $crop_width: crop?.width ?? null,
@@ -132,13 +146,13 @@ export function mediaLinker({
     if (storedPath === null) return null;
     const mediaId = resolveMediaId(storedPath, ref.path, ref.format);
     setOrigin(mediaId, files);
+    describe(mediaId, ref.title, files);
     const { crop } = ref;
     const link = {
       mediaId,
       scope,
       scopeId,
       objectOrder: ref.objectOrder,
-      title: ref.title,
       order: ref.order
     };
     if (scope !== 'person') return insertLink(link, crop);
@@ -165,8 +179,6 @@ export function mediaLinker({
     }
   }
 
-  // The notes of an OBJE record are kept one time, with the first link to it.
-  const noted = new Set<GedNode>();
   // A person has one Tag in a Photo, by "<media>:<person>".
   const tags = new Set<string>();
 
@@ -177,7 +189,6 @@ export function mediaLinker({
     return true;
   }
 
-  // The notes of an OBJE go with its first stored file.
   function importMediaLinks(
     holder: GedNode,
     scope: MediaScope,
@@ -185,33 +196,28 @@ export function mediaLinker({
   ) {
     const objects = objectsOf(holder, records);
     for (const { link, files } of objects) markMediaLines(link, files);
-    const firstLink = new Map<number, number>();
     for (const ref of primaryFirst(mediaRefsOf(holder, records))) {
       const { files } = objects[ref.object]!;
-      const linkId = importMediaLink(ref, { scope, scopeId }, files);
-      if (linkId !== null && !firstLink.has(ref.object)) {
-        firstLink.set(ref.object, linkId);
-      }
+      importMediaLink(ref, { scope, scopeId }, files);
     }
-    objects.forEach(({ files }, object) => {
-      const linkId = firstLink.get(object);
-      if (linkId === undefined || noted.has(files)) return;
-      noted.add(files);
-      importNotes(files, 'media_link', linkId);
-    });
   }
 
-  // The other lines of its record, a TITL or NOTE, have no place to go. A SOUR
-  // is its Origin.
+  // A SOUR of the record is the Origin of each Photo, its TITL and NOTEs their
+  // title and description. A FILE can have its own TITL, which counts only
+  // when the record has none, as for a Photo with a link.
   function importUnlinkedPhotos(photos: UnlinkedPhoto[]) {
     for (const { record, files } of photos) {
       use(record);
+      const recordTitle = take(record, 'TITL')?.value ?? null;
       for (const { file, path, format } of files) {
         use(file);
         take(file, 'FORM');
+        const fileTitle = take(file, 'TITL')?.value ?? null;
         const storedPath = resolve(path);
         if (storedPath === null) continue;
-        setOrigin(resolveMediaId(storedPath, path, format), record);
+        const mediaId = resolveMediaId(storedPath, path, format);
+        setOrigin(mediaId, record);
+        describe(mediaId, recordTitle ?? fileTitle, record);
       }
     }
   }

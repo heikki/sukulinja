@@ -219,6 +219,30 @@ test('names only the person of a Tag, not the file of the Photo', () => {
   expect(whereLabel(change(deleted as ChangeWhat), PERSONS)).toBe('a.jpg');
 });
 
+test('names the title of a Photo before and after, and its new description', () => {
+  const what = { kind: 'photo', photo: 'a.jpg' } as const;
+  const title = { ...what, did: 'title', was: 'A', now: 'B' } as const;
+  expect(doneLabel(title)).toBe('Set the title of a photo');
+  expect(detailOf(title)).toBe('A → B');
+  const cleared = {
+    ...what,
+    did: 'description',
+    was: 'Kesä',
+    now: null
+  } as const;
+  expect(doneLabel(cleared)).toBe('Removed the description of a photo');
+  expect(detailOf(cleared)).toBe('Kesä');
+  const described = { ...cleared, now: 'Talvi' } as const;
+  expect(detailOf(described)).toBe('Talvi');
+  // A row on a Photo names its title, unless the title is its detail.
+  const on = { kind: 'photo', personId: null, photoId: 10 } as const;
+  const titles = new Map([[10, 'Sauna']]);
+  expect(whereLabel(change(described, { on }), PERSONS, titles)).toBe(
+    'Sauna · Talvi'
+  );
+  expect(whereLabel(change(title, { on }), PERSONS, titles)).toBe('A → B');
+});
+
 test('leads to what it was on, but nowhere from nothing or a stale Image', () => {
   const citation = {
     kind: 'citation',

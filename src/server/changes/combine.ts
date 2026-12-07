@@ -21,6 +21,14 @@ export function addWithOrigin(
   return { ...last, origin: next.now };
 }
 
+// The same text of a Photo changed again, from the value of the last Change.
+// So the edits of a title show as one Change.
+function textAgain(last: ChangeWhat, next: ChangeWhat) {
+  if (last.kind !== 'photo' || next.kind !== 'photo') return false;
+  if (next.did !== 'title' && next.did !== 'description') return false;
+  return last.did === next.did && last.now === next.was;
+}
+
 export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
   if (last.kind !== next.kind) return false;
   switch (next.kind) {
@@ -30,6 +38,9 @@ export function replaces(last: ChangeWhat, next: ChangeWhat): boolean {
     case 'convert':
     case 'portrait':
       return true;
+    // The title or the description of a Photo changed again.
+    case 'photo':
+      return textAgain(last, next);
     // The same Fact edited again: an edit of the same tag that starts from the
     // value of the last Change. Changes do not keep the id of a Fact. An add or
     // a delete of a Fact stays a separate Change. So the edits after an add

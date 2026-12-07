@@ -38,17 +38,12 @@ export function deletePlaceHeld(db: Database, owner: { fact: number }) {
   ]);
 }
 
-// Removes the notes, media links (with their notes), place notes and address of
-// a Fact. Its Citations belong to its owner. Their support of the Fact goes
-// with the row of the Fact (ADR-0022).
+// Removes the notes, media links, place notes and address of a Fact. Its
+// Citations belong to its owner. Their support of the Fact goes with the row
+// of the Fact (ADR-0022).
 export function deleteHeld(db: Database, owner: { fact: number }) {
   const id = owner.fact;
   deletePlaceHeld(db, owner);
-  db.run(
-    `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
-       (SELECT id FROM media_links WHERE scope_type = 'fact' AND scope_id = ?)`,
-    [id]
-  );
   db.run("DELETE FROM media_links WHERE scope_type = 'fact' AND scope_id = ?", [
     id
   ]);
@@ -82,11 +77,6 @@ export function deleteNote(db: Database, id: number) {
 }
 
 function deleteMediaLinks(db: Database, scope: Holder, id: number) {
-  db.run(
-    `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
-       (SELECT id FROM media_links WHERE scope_type = ? AND scope_id = ?)`,
-    [scope, id]
-  );
   db.run('DELETE FROM media_links WHERE scope_type = ? AND scope_id = ?', [
     scope,
     id

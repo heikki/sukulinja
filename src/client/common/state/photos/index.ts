@@ -49,6 +49,12 @@ export interface Photos {
   // Gives the Photos the Origin of this title, or none for null. The result is
   // the changed Photos. It throws ApiError for a refusal.
   setOrigin: (photoIds: number[], origin: string | null) => Promise<PhotoRow[]>;
+  // Gives the Photo its title and description, or none for null (ADR-0045).
+  // The result is the changed Photo. It throws ApiError for a refusal.
+  describe: (
+    photoId: number,
+    texts: { title: string | null; description: string | null }
+  ) => Promise<PhotoRow>;
   // Asks for them, unless they came or a request runs.
   load: () => void;
   // The result is null after a failure.
@@ -201,6 +207,9 @@ export function openPhotos(api: DatasetApi): Photos {
     },
     async setOrigin(photoIds, origin) {
       return await api.setOrigin({ photoIds, origin });
+    },
+    async describe(photoId, texts) {
+      return await api.describePhoto({ photoId, ...texts });
     },
     load() {
       if (!asked) asking = load();

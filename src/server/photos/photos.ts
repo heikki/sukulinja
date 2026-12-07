@@ -1,5 +1,6 @@
 // The Photos of a dataset, each with its linked people and the Box of their Tag
-// (ADR-0020), and its Origin (ADR-0044). It gives the Photos of a person, or
+// (ADR-0020), its Origin (ADR-0044), and its title and description
+// (ADR-0045). It gives the Photos of a person, or
 // all Photos. It leaves out files that are not pictures, and the links of a
 // family or an event.
 
@@ -28,12 +29,16 @@ interface MediaRow {
   id: number;
   path: string;
   origin: string | null;
+  title: string | null;
+  description: string | null;
 }
 
 // The title of the source of the Origin. A source with no title is no Origin,
 // because the person names an Origin by its title.
 const ORIGIN = `(SELECT NULLIF(s.title, '') FROM sources s
   WHERE s.id = m.source_id) AS origin`;
+
+const PHOTO = `m.id, m.file_path AS path, ${ORIGIN}, m.title, m.description`;
 
 // One row for each person, in the order of the first link, with the Box of
 // their Tag.
@@ -51,7 +56,7 @@ function peopleOf(links: LinkRow[]): PhotoPerson[] {
 
 export function createPhotos(db: Database) {
   const ofPerson = db.prepare<MediaRow, [number]>(
-    `SELECT m.id, m.file_path AS path, ${ORIGIN}
+    `SELECT ${PHOTO}
      FROM media_links ml JOIN media m ON m.id = ml.media_id
      WHERE ml.scope_type = 'person' AND ml.scope_id = ?
        AND m.format LIKE 'image/%'
@@ -59,7 +64,7 @@ export function createPhotos(db: Database) {
      ORDER BY MIN(ml.sort_order), MIN(ml.id)`
   );
   const ofId = db.prepare<MediaRow, [number]>(
-    `SELECT m.id, m.file_path AS path, ${ORIGIN} FROM media m
+    `SELECT ${PHOTO} FROM media m
      WHERE m.id = ? AND m.format LIKE 'image/%'`
   );
   const linksOf = db.prepare<LinkRow, [number]>(
@@ -70,7 +75,7 @@ export function createPhotos(db: Database) {
      ORDER BY id`
   );
   const allMedia = db.prepare<MediaRow, []>(
-    `SELECT m.id, m.file_path AS path, ${ORIGIN} FROM media m
+    `SELECT ${PHOTO} FROM media m
      WHERE m.format LIKE 'image/%'
      ORDER BY m.id`
   );

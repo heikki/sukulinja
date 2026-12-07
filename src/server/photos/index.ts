@@ -10,6 +10,8 @@ export type { LinkFields, PhotoMedia, PhotoRecords } from './records';
 export { openOrigins } from './origins';
 export type { Origins } from './origins';
 export { openTags } from './tags';
+export type { PhotoTexts, Titles } from './titles';
+export { openTitles } from './titles';
 export type { Tags } from './tags';
 export { photoOperations, routeAddPhoto } from './operations';
 export { FOREVER, removeThumbnail, thumbnail, warmThumbnails } from './thumbs';

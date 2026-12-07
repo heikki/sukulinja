@@ -1,11 +1,13 @@
 // The media of a dataset in GEDCOM 7:
 //
 // - Each OBJE of a person, family, event or citation becomes an OBJE record
-//   with its FILEs, and a link to the record with the CROP and TITL.
+//   with its FILEs, and a link to the record with the CROP.
 // - Each Photo with no link becomes an OBJE record with no pointer to it.
 // - A Tag is an OBJE of a person, and its record has a note that the app added
 //   it (ADR-0017).
 // - The Origin of a Photo is a SOUR of each of its records (ADR-0044).
+// - The title of a Photo is the TITL of its FILE. Its description is a NOTE of
+//   each of its records (ADR-0045).
 //
 // The GEDZIP keeps each file under its import path, when that path is safe. So
 // the names stay readable.
@@ -84,7 +86,6 @@ function formOf(row: MediaRow) {
 export function mediaExport(
   rows: ExportRows,
   takenXrefs: Set<string>,
-  notes: (ownerType: string, ownerId: number) => OutLine[],
   sourceXref: Map<number, string>
 ) {
   const records: OutLine[] = [];
@@ -114,7 +115,20 @@ export function mediaExport(
   }
 
   function fileOf(row: MediaRow) {
-    return line('FILE', fileUrl(entryOf(row)), [line('FORM', formOf(row))]);
+    return line('FILE', fileUrl(entryOf(row)), [
+      line('FORM', formOf(row)),
+      ...optional('TITL', row.title)
+    ]);
+  }
+
+  // One NOTE for each description of the files of a record.
+  function descriptionsOf(group: MediaRow[]) {
+    const said = new Set(
+      group.flatMap((row) =>
+        row.description === null ? [] : [row.description]
+      )
+    );
+    return [...said].map((text) => line('NOTE', text));
   }
 
   // One SOUR for each Origin of the files of a record.
@@ -129,8 +143,7 @@ export function mediaExport(
     return [...xrefs].map((xref) => pointer('SOUR', xref));
   }
 
-  // One OBJE line for each OBJE of the holder, in order. The notes went with
-  // its first stored file.
+  // One OBJE line for each OBJE of the holder, in order.
   function linksOf(scopeType: string, scopeId: number) {
     const groups = new Map<number, MediaLinkRow[]>();
     for (const row of rows.mediaOf(ownerKey(scopeType, scopeId))) {
@@ -140,20 +153,16 @@ export function mediaExport(
     }
     return [...groups.values()].map((group) => {
       const xref = newXref();
-      const first = group.reduce((a, b) => (a.id < b.id ? a : b));
       records.push({
         tag: 'OBJE',
         xref,
         children: [
           ...group.map(fileOf),
-          ...notes('media_link', first.id),
+          ...descriptionsOf(group),
           ...originsOf(group)
         ]
       });
-      return pointer('OBJE', xref, [
-        ...cropOf(group),
-        ...optional('TITL', group[0]!.title)
-      ]);
+      return pointer('OBJE', xref, cropOf(group));
     });
   }
 
@@ -161,7 +170,7 @@ export function mediaExport(
     return rows.unlinkedMedia.map((row) => ({
       tag: 'OBJE',
       xref: newXref(),
-      children: [fileOf(row), ...originsOf([row])]
+      children: [fileOf(row), ...descriptionsOf([row]), ...originsOf([row])]
     }));
   }
 

@@ -241,6 +241,25 @@ test('a Fact edited again and again shows as its last edit', async () => {
   ]);
 });
 
+test('a title of a Photo edited again shows as its last edit', async () => {
+  const db = await dataset();
+  db.run(
+    "INSERT INTO media (id, file_path) VALUES (10, 'a.jpg'), (11, 'b.jpg')"
+  );
+  const changes = changesOf(db);
+  function title(was: string | null, now: string | null) {
+    return { kind: 'photo', did: 'title', photo: 'a.jpg', was, now } as const;
+  }
+  changes.add({ on: { photoId: 10 }, what: title(null, 'A') });
+  changes.add({ on: { photoId: 10 }, what: title('A', 'B') });
+  changes.add({ on: { photoId: 11 }, what: title('B', 'C') });
+
+  expect((await changes.list()).map((c) => c.what)).toEqual([
+    title('B', 'C'),
+    title('A', 'B')
+  ]);
+});
+
 test('stays apart from one of another kind, on something else, or with one between', async () => {
   const db = await dataset();
   db.run("INSERT INTO media (id, file_path) VALUES (10, 'kesa.jpg')");

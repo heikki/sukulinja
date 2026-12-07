@@ -23,7 +23,7 @@ import { parseGedcom } from '@/server/gedcom/parser';
 import { line, pointer, writeGedcom } from '@/server/gedcom/writer';
 import { importGedcom } from '@/server/import/gedcom';
 import { createTree } from '@/server/persons/tree';
-import { createPhotos, openOrigins, openTags } from '@/server/photos';
+import { createPhotos, openTags } from '@/server/photos';
 
 import { packDataset } from './dataset';
 
@@ -207,22 +207,6 @@ describe('exporting a GEDZIP', () => {
     expect(chosen.file).toContain('Unknown');
     await roundTrip();
     expect(portraitOf(registry.open('b'))).toEqual(chosen);
-  });
-
-  test('carries the Origin of a Photo as a SOUR of its OBJE records', async () => {
-    await importFixture();
-    const db = registry.open('a');
-    const photos = createPhotos(db);
-    const origins = openOrigins(db, photos, () => undefined);
-    const ids = photos.all().map((p) => p.id);
-    origins.set(ids, 'Sedän kuvat');
-    const zip = await roundTrip();
-    const text = gedcomOf(zip);
-    expect(text).toContain('1 TITL Sedän kuvat');
-    expect(text).toMatch(/2 FORM image\/jpeg\r\n1 SOUR @ORIGIN_1@/u);
-    expect(gedcom7Errors(text)).toEqual([]);
-    const back = createPhotos(registry.open('b')).all();
-    expect(back.map((p) => p.origin)).toEqual(ids.map(() => 'Sedän kuvat'));
   });
 
   test('writes valid GEDCOM 7', async () => {

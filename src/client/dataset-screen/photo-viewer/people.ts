@@ -17,7 +17,9 @@ import '@/client/common/components/box-stage/side-pane';
 // A click on a person selects them. The Selected person is marked. A hover on
 // the row of a person with a Box sends their key with `box-hover`. The row of
 // the hovered Box on the Photo (`hovered`) is highlighted. Under the people,
-// the Origin of the Photo shows, if any. A click on it sends `edit-origin`.
+// the title and description of the Photo show, if any. A click on them sends
+// `edit-title`. Under them, the Origin of the Photo shows, if any. A click on
+// it sends `edit-origin`.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -28,17 +30,17 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
         display: contents;
       }
 
-      .origin {
+      .about {
         flex: none;
         padding: 0.4rem 0.75rem 0.6rem;
         border-top: 1px solid var(--border);
       }
 
-      .origin h3 {
+      .about h3 {
         margin: 0 0 0.25rem;
       }
 
-      .origin button {
+      .about button {
         padding: 0;
         border: 0;
         background: none;
@@ -49,8 +51,20 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
         overflow-wrap: anywhere;
       }
 
-      .origin button:hover {
+      .about button:hover {
         color: var(--accent);
+      }
+
+      /* A long description scrolls, so the people keep their room. */
+      .about .description {
+        display: block;
+        max-height: 8rem;
+        margin-top: 0.2rem;
+        overflow-y: auto;
+        color: var(--muted);
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
       }
     `
   ];
@@ -60,6 +74,10 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) people: PhotoPerson[] = [];
   @property({ attribute: false }) hovered: string | null = null;
   @property({ attribute: false }) origin: string | null = null;
+  @property({ attribute: false }) texts: {
+    title: string | null;
+    description: string | null;
+  } = { title: null, description: null };
 
   private hover(key: string | null) {
     this.dispatchEvent(new CustomEvent('box-hover', { detail: key }));
@@ -95,9 +113,29 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     `;
   }
 
+  private renderTexts() {
+    const { title, description } = this.texts;
+    if (title === null && description === null) return nothing;
+    return html`<div slot="foot" class="about">
+      <h3>${title === null ? 'Description' : 'Title'}</h3>
+      <button
+        title="Change the title"
+        @click=${() => {
+          this.dispatchEvent(new Event('edit-title'));
+        }}
+      >
+        ${title}${
+          description === null
+            ? nothing
+            : html`<span class="description">${description}</span>`
+        }
+      </button>
+    </div>`;
+  }
+
   private renderOrigin() {
     if (this.origin === null) return nothing;
-    return html`<div slot="foot" class="origin">
+    return html`<div slot="foot" class="about">
       <h3>Origin</h3>
       <button
         title="Change the origin"
@@ -119,7 +157,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
               ${this.people.map((p) => this.renderRow(p))}
             </ul>`
       }
-      ${this.renderOrigin()}
+      ${this.renderTexts()} ${this.renderOrigin()}
     </sl-side-pane>`;
   }
 }

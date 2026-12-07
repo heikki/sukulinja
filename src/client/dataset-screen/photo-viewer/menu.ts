@@ -8,8 +8,9 @@ import type { PhotoViewer } from '@/client/common/state';
 //   or delete of their Tag, as the Box of a Citation offers. Also the use as
 //   their portrait, unless it is already (`portrait`).
 // - At any other place: a new Tag after the Photo shows (`canTag`), the
-//   Origin of the Photo (ADR-0044), and the delete of the Photo. The last two
-//   show also when the Photo could not show.
+//   title and description of the Photo (ADR-0045), its Origin (ADR-0044), and
+//   the delete of the Photo. The last three show also when the Photo could
+//   not show.
 export function photoItems(
   viewer: PhotoViewer,
   where: {
@@ -18,7 +19,7 @@ export function photoItems(
     portrait: boolean;
     canTag: boolean;
   },
-  open: { tag: () => void; origin: () => void }
+  open: { tag: () => void; title: () => void; origin: () => void }
 ): MenuItem[] {
   if (viewer.pending.get() !== null) {
     return where.onPending
@@ -58,6 +59,7 @@ export function photoItems(
     : [];
   return [
     ...tag,
+    { label: 'Title…', run: open.title },
     { label: 'Origin…', run: open.origin },
     { label: 'Delete photo', run: viewer.askDelete }
   ];

@@ -392,6 +392,35 @@ describe('the answers', () => {
     ]);
   });
 
+  test('the title and the description of a Photo set and cleared', async () => {
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff]);
+    const file = new File([jpeg], 'Sauna.jpg', { type: 'image/jpeg' });
+    const photoId = (await api.addPhoto(file)).photo.id;
+    const title = 'Sauna kesällä 1950';
+    const description = 'Mummolan rantasauna.';
+    expect(
+      await api.describePhoto({
+        photoId,
+        title: ' Sauna  kesällä\n1950 ',
+        description: ` ${description} \n`
+      })
+    ).toMatchObject({ id: photoId, title, description });
+    const none = { title: null, description: null };
+    const cleared = { photoId, title: '', description: '  ' };
+    expect(await api.describePhoto(cleared)).toMatchObject(none);
+    const gone = { photoId: 999, title: 'X', description: null };
+    expect(await failure(api.describePhoto(gone))).toBe(
+      'That photo no longer exists.'
+    );
+    expect((await api.changes()).map((c) => c.what)).toMatchObject([
+      { kind: 'photo', did: 'description', was: description, now: null },
+      { kind: 'photo', did: 'title', was: title, now: null },
+      { kind: 'photo', did: 'description', was: null, now: description },
+      { kind: 'photo', did: 'title', was: null, now: title },
+      { kind: 'photo', did: 'add', photo: 'Sauna.jpg' }
+    ]);
+  });
+
   test("a Volume's Images and archive, and its citations", async () => {
     const volume = await api.volume({ volumeId: VOLUME });
     expect(volume.images).toHaveLength(IMAGES);

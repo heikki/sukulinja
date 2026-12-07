@@ -48,7 +48,9 @@ test('tags someone in a Photo, and they have it among their Photos', () => {
       },
       { personId: 3, box: BOX }
     ],
-    origin: null
+    origin: null,
+    title: null,
+    description: null
   });
   expect(photos.ofPerson(3).map((p) => p.id)).toEqual([10]);
   expect(changes).toEqual([
@@ -103,7 +105,9 @@ test('takes back a Tag; the Photo stays, linked to no one if so', () => {
     id: 10,
     path: 'abc.jpg',
     people: [],
-    origin: null
+    origin: null,
+    title: null,
+    description: null
   });
   expect(photos.photo(10)).not.toBeNull();
   expect(changes.at(-1)).toEqual({

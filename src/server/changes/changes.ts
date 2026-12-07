@@ -167,7 +167,7 @@ export function openChanges(db: Database, sources: OnSources) {
     // When its person or Citation is not in the dataset, the Change has no
     // target, unless it is on a Photo. When its Photo is not in the dataset, the
     // target is its person. A Change that combines with the newest Change, on
-    // the same target, replaces it. The first Origin of a new Photo can go into
+    // the same target, replaces it. A Photo alone is a target too. The first Origin of a new Photo can go into
     // its add (intoAdd).
     add(change: NewChange) {
       const { on, mediaId } = columnsOf(change.on);
@@ -179,7 +179,7 @@ export function openChanges(db: Database, sources: OnSources) {
       const last = newest.get();
       if (
         last !== null &&
-        on !== null &&
+        (on !== null || mediaId !== null) &&
         sameOn(last, onValues, mediaId) &&
         replaces(JSON.parse(last.what) as ChangeWhat, change.what)
       ) {

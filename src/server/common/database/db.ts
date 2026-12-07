@@ -104,7 +104,10 @@ const SCHEMA_SQL = `
     format TEXT,
     original_path TEXT,
     -- The Origin of a Photo: the source that it came from (ADR-0044).
-    source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL
+    source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL,
+    -- The title and the description of a Photo, as its OBJE record gives them.
+    title TEXT,
+    description TEXT
   );
 
   CREATE TABLE IF NOT EXISTS media_links (
@@ -114,7 +117,6 @@ const SCHEMA_SQL = `
       CHECK (scope_type IN ('person','family','fact','citation')),
     scope_id INTEGER NOT NULL,
     object_order INTEGER NOT NULL DEFAULT 0,
-    title TEXT,
     crop_top INTEGER,
     crop_left INTEGER,
     crop_width INTEGER,
@@ -276,7 +278,7 @@ const SCHEMA_SQL = `
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     owner_type TEXT NOT NULL CHECK (owner_type IN (
       'person','family','fact','place','name','source','citation',
-      'media_link','association'
+      'association'
     )),
     owner_id INTEGER NOT NULL,
     -- Written out, or a pointer to a shared note.

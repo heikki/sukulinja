@@ -357,6 +357,56 @@ describe('schema 20', () => {
   });
 });
 
+describe('schema 21', () => {
+  test('moves the title and the notes of the links to their Photo', () => {
+    const before = oldest();
+    fill(before);
+    before.run(`
+      INSERT INTO media (id, file_path, format) VALUES
+        (7, 'a.jpg', 'image/jpeg'), (8, 'b.jpg', 'image/jpeg');
+      INSERT INTO media_links (id, media_id, scope_type, scope_id, title) VALUES
+        (20, 7, 'person', 1, NULL), (21, 7, 'person', 2, 'Sauna'),
+        (22, 7, 'family', 1, 'Toinen'), (23, 8, 'person', 1, ' ');
+      INSERT INTO shared_notes (id, xref, text) VALUES (3, '@N3@', 'Jaettu');
+      INSERT INTO notes (id, owner_type, owner_id, text, shared_note_id,
+        sort_order) VALUES
+        (30, 'media_link', 22, 'Kesä', NULL, 0),
+        (31, 'media_link', 21, NULL, 3, 0),
+        (33, 'media_link', 20, 'Kesä', NULL, 0),
+        (32, 'person', 1, 'Muistiin', NULL, 0);
+      INSERT INTO citations (scope_type, scope_id, source_id)
+        VALUES ('note', 30, 1);
+    `);
+    before.close();
+    const migrated = openDb(path);
+    expect(
+      migrated
+        .query(
+          'SELECT id, title, description FROM media WHERE id > 1 ORDER BY id'
+        )
+        .all()
+    ).toEqual([
+      // The same text on two links shows one time, at its first place.
+      { id: 7, title: 'Sauna', description: 'Kesä\n\nJaettu' },
+      { id: 8, title: null, description: null }
+    ]);
+    expect(
+      migrated.query('SELECT id, owner_type FROM notes ORDER BY id').all()
+    ).toEqual([{ id: 32, owner_type: 'person' }]);
+    expect(
+      migrated
+        .query("SELECT COUNT(*) AS n FROM citations WHERE scope_type = 'note'")
+        .get()
+    ).toEqual({ n: 0 });
+    expect(() =>
+      migrated.run(
+        "INSERT INTO notes (owner_type, owner_id, text) VALUES ('media_link', 20, 'x')"
+      )
+    ).toThrow(/CHECK/u);
+    migrated.close();
+  });
+});
+
 describe('opening a database', () => {
   test('older than the oldest schema migrated, it has to be imported again', () => {
     oldest(OLDEST_MIGRATED - 1).close();

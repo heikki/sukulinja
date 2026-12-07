@@ -43,7 +43,8 @@ const TOPICS: Array<{ label: string; topic: ChangeTopic | null }> = [
 //   the sources or the photos. _All_ also shows the Changes of the dataset as a
 //   whole, such as the import.
 // - Each row has the action, the time, and if the assistant did it. Under the
-//   action are the person and the location. A click on a Change with a target
+//   action are the person and the location. A row on a Photo also names the
+//   title of the Photo, if any (ADR-0045). A click on a Change with a target
 //   sends `pick`. A Change on nothing shows, but a pick is not possible.
 // - The foot counts the Changes. Its _Clear…_ forgets all of them, after a
 //   confirm.
@@ -181,6 +182,7 @@ class ChangesElement extends SignalWatcher(LitElement) {
   override connectedCallback() {
     super.connectedCallback();
     this.state.changes.load();
+    this.state.photos.load();
   }
 
   private loaded() {
@@ -188,10 +190,20 @@ class ChangesElement extends SignalWatcher(LitElement) {
     return Array.isArray(all) ? all : null;
   }
 
-  private renderRow(change: Change) {
+  // The titles of the Photos, by their id.
+  private photoTitles() {
+    const all = this.state.photos.all.get();
+    return new Map(
+      (Array.isArray(all) ? all : []).flatMap((p) =>
+        p.title === null ? [] : [[p.id, p.title] as const]
+      )
+    );
+  }
+
+  private renderRow(change: Change, titles: Map<number, string>) {
     const persons = this.state.tree.people.get().persons;
     const to = leadsTo(change);
-    const where = whereLabel(change, persons);
+    const where = whereLabel(change, persons, titles);
     return html`<li>
       <button
         class="row"
@@ -241,12 +253,13 @@ class ChangesElement extends SignalWatcher(LitElement) {
     if (shown.length === 0) {
       return html`<p class="muted">No Changes of this kind.</p>`;
     }
+    const titles = this.photoTitles();
     return html`<div class="days">
       ${byDay(shown).map(
         (d) =>
           html`<h3>${d.day}</h3>
             <ul class="day">
-              ${d.changes.map((c) => this.renderRow(c))}
+              ${d.changes.map((c) => this.renderRow(c, titles))}
             </ul>`
       )}
     </div>`;

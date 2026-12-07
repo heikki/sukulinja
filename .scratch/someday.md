@@ -10,10 +10,6 @@ A name at birth, a married name, a farm name. The `names` table can hold several
 
 The duplicate check stops new copies, but two people already in the tree cannot be made one. The AI assistant's duplicate finding waits on this operation.
 
-## A Photo's title
-
-Give a Photo a title or a description, with or without tagging.
-
 ## Who made a transcription
 
 A Citation's transcription can be the person's own reading or MyHeritage's index text. Store which, as Provenance does for pins. Good practice copies an entry as written and gives a summary or translation apart. Needs a schema change. From the citation-practices note, Heikki, 2026-11-11.

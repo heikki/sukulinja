@@ -80,7 +80,8 @@ describe('the Photos of a sync', () => {
       added: 1,
       removed: 1,
       links: 1,
-      origins: 0
+      origins: 0,
+      titles: 0
     });
     expect(report.tags).toEqual({ added: 1, changed: 1, removed: 1 });
     expect(tagsHere()).toEqual([
@@ -189,6 +190,34 @@ describe('the Photos of a sync', () => {
     ]);
   });
 
+  test('brings the title and description of each Photo', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'a.jpg', []);
+    photo('tama', 'b.jpg', []);
+    photo('toinen', 'a.jpg', []);
+    photo('toinen', 'b.jpg', []);
+    open('tama').run(
+      "UPDATE media SET title = 'Vanha', description = 'Pois' WHERE file_path = 'b.jpg'"
+    );
+    open('toinen').run(
+      "UPDATE media SET title = 'Sauna', description = 'Kesä' WHERE file_path = 'a.jpg'"
+    );
+    expect(run(['photos']).photos).toMatchObject({ titles: 2 });
+    expect(
+      q('SELECT file_path, title, description FROM media ORDER BY file_path')
+    ).toEqual([
+      { file_path: 'a.jpg', title: 'Sauna', description: 'Kesä' },
+      { file_path: 'b.jpg', title: null, description: null }
+    ]);
+    expect(changes.map((c) => c.what)).toMatchObject([
+      { kind: 'photo', did: 'title', was: null, now: 'Sauna' },
+      { kind: 'photo', did: 'description', was: null, now: 'Kesä' },
+      { kind: 'photo', did: 'title', was: 'Vanha', now: null },
+      { kind: 'photo', did: 'description', was: 'Pois', now: null }
+    ]);
+  });
+
   test('keeps the links of a person with no twin', async () => {
     await make('tama', BASE);
     await make('toinen', BASE);
@@ -220,6 +249,8 @@ test('copies only the missing files of the Photos', async () => {
     format: 'image/jpeg',
     original_path: null,
     origin: null,
+    title: null,
+    description: null,
     links: []
   }));
   const missing = await copyPhotoFiles(photos, from, to);

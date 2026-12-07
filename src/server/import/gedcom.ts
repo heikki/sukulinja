@@ -77,7 +77,6 @@ type NoteOwner =
   | 'name'
   | 'source'
   | 'citation'
-  | 'media_link'
   | 'association';
 
 type CitationScope = Scope | 'fact' | 'name' | 'note' | 'shared_note';
@@ -130,7 +129,7 @@ export function importGedcom(
     resolve: mediaResolver,
     records: objectRecords(roots),
     origins: originXrefs,
-    importNotes
+    noteTextOf
   });
 
   const { importFacts, importAddress } = factImporter({
@@ -328,6 +327,25 @@ export function importGedcom(
       }
       stats.notes += 1;
     }
+  }
+
+  // The text of the notes under a line, one after the other, for a Photo
+  // (ADR-0045). A Citation of a note has no place to go.
+  function noteTextOf(node: GedNode) {
+    const said = node.children.flatMap((note) => {
+      if (note.tag !== 'NOTE' && note.tag !== 'SNOTE') return [];
+      const shared = isPointer(note.value)
+        ? sharedNoteXrefs.get(note.value!)
+        : null;
+      if (shared === undefined) return [];
+      lines.use(note);
+      const text =
+        shared === null
+          ? (note.value ?? '')
+          : sql.sharedNoteText.get(shared)!.text;
+      return text.trim() === '' ? [] : [text];
+    });
+    return said.length === 0 ? null : said.join('\n\n');
   }
 
   function importName(name: GedNode, personId: number, order: number) {

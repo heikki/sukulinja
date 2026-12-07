@@ -20,6 +20,7 @@ import {
   openOrigins,
   openPhotoFiles,
   openTags,
+  openTitles,
   photoName
 } from '@/server/photos';
 import { createReminders } from '@/server/reminders/reminders';
@@ -59,6 +60,7 @@ export function openServices(
     notes,
     tags: openTags(db, photos, changed),
     origins: openOrigins(db, photos, changed),
+    titles: openTitles(db, photos, changed),
     photoFiles: openPhotoFiles(db, mediaDir, photos, changed),
     relatives: createRelatives(db, changed),
     persons: createPersons(db, changed),

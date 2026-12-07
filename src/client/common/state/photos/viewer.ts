@@ -62,6 +62,12 @@ export interface PhotoViewer {
   // Gives the shown Photo the Origin of this title, or none for null
   // (ADR-0044). It throws ApiError for a refusal.
   setOrigin: (origin: string | null) => Promise<void>;
+  // Gives the shown Photo its title and description, or none for null
+  // (ADR-0045). It throws ApiError for a refusal.
+  describe: (texts: {
+    title: string | null;
+    description: string | null;
+  }) => Promise<void>;
   // Shows the new state of the shown Photo, when it is one of these, after a
   // change from another place.
   changed: (photos: PhotoRow[]) => void;
@@ -240,6 +246,11 @@ export function openPhotoViewer(
       if (photo === null) return;
       const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
       if (changed !== undefined) saved(changed);
+    },
+    async describe(texts) {
+      const photo = opened.get();
+      if (photo === null) return;
+      saved(await api.describePhoto({ photoId: photo.id, ...texts }));
     },
     refused,
     pointTile(at) {

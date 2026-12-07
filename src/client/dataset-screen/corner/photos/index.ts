@@ -5,6 +5,7 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
+import type { PhotoTexts } from '@/client/common/components/title-form';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
@@ -18,6 +19,7 @@ import type { PhotosMenu } from './menus';
 import { photosStyles } from './styles';
 
 import '@/client/common/components/origin-form';
+import '@/client/common/components/title-form';
 
 // Asks for the Photos of the dataset when it opens. The browser gets and
 // decodes their thumbnails. So the first open of the tab draws them
@@ -45,12 +47,19 @@ export function preloadPhotos({ photos, api }: AppState) {
 // - _Add photos…_ picks pictures from disk. A form then asks one Origin for all
 //   of them. It starts with the Origin of the filter. The new Photos have no
 //   link, and the first opens in the Photo viewer for Tags.
-// - A right-click on a Photo opens its menu, with _Origin…_.
+// - A thumbnail shows the number of people on its Photo. A hover on it shows
+//   the title of the Photo (ADR-0045).
+// - A right-click on a Photo opens its menu, with _Title…_ and _Origin…_.
+//   _Title…_ is only for one Photo.
 // - The foot counts the shown Photos. Its _Choose_ starts the Choose mode.
 //   There a click chooses a Photo or takes it back. A drag over the list
 //   chooses the Photos in its rectangle, too. A click on no Photo takes them
 //   all back. _Done_ or Esc ends the mode. A right-click on a chosen
 //   Photo opens the menu for all the chosen Photos.
+function photoLabel(title: string | null, people: string | null) {
+  return `${title ?? 'Photo'}, ${people ?? 'no one'}`;
+}
+
 @customElement('sl-photos')
 class PhotosElement extends SignalWatcher(LitElement) {
   static override styles = [cornerListStyles, cornerToolStyles, photosStyles];
@@ -64,6 +73,9 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   @state() private menu: PhotosMenu | null = null;
 
+  // The Photo whose title and description are in the form.
+  @state() private titling: PhotoRow | null = null;
+
   private readonly drag = new DragChoose(this, () => this.state.photos);
 
   override connectedCallback() {
@@ -76,7 +88,9 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // form takes its own Esc first.
   private readonly onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !this.state.photos.selecting.get()) return;
-    if (this.menu !== null || this.naming !== null) return;
+    if (this.menu !== null || this.naming !== null || this.titling !== null) {
+      return;
+    }
     e.preventDefault();
     e.stopPropagation();
     this.state.photos.select(false);
@@ -233,6 +247,26 @@ class PhotosElement extends SignalWatcher(LitElement) {
     return origins.size === 1 ? ([...origins][0] ?? '') : '';
   }
 
+  private photoOf(photoId: number) {
+    const all = this.state.photos.all.get();
+    return Array.isArray(all) ? all.find((p) => p.id === photoId) : undefined;
+  }
+
+  private renderTitling() {
+    const photo = this.titling;
+    if (photo === null) return nothing;
+    return html`<sl-title-form
+      .texts=${{ title: photo.title, description: photo.description }}
+      .write=${async (texts: PhotoTexts) => {
+        const row = await this.state.photos.describe(photo.id, texts);
+        this.state.photoViewer.changed([row]);
+      }}
+      @closed=${() => {
+        this.titling = null;
+      }}
+    ></sl-title-form>`;
+  }
+
   private renderNaming() {
     const { naming } = this;
     if (naming === null) return nothing;
@@ -302,7 +336,20 @@ class PhotosElement extends SignalWatcher(LitElement) {
       return renderPhotosMenu(menu, items, null, close);
     }
     const ids = menu.photos;
+    const one = ids.length === 1 ? this.photoOf(ids[0]!) : undefined;
+    const title =
+      one === undefined
+        ? []
+        : [
+            {
+              label: 'Title…',
+              run: run(() => {
+                this.titling = one;
+              })
+            }
+          ];
     const items = [
+      ...title,
       {
         label: 'Origin…',
         run: run(() => {
@@ -321,7 +368,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
       class="photo ${viewing ? 'viewing' : ''}"
       aria-current=${viewing ? 'true' : 'false'}
       aria-pressed=${choosing ? String(chosen) : nothing}
-      aria-label=${`Photo, ${line ?? 'no one'}`}
+      aria-label=${photoLabel(p.title, line)}
+      title=${p.title ?? ''}
       data-id=${p.id}
       @click=${() => {
         if (this.drag.dragged) {
@@ -407,7 +455,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const failed = this.state.photos.all.get() === 'failed';
     if (failed) return this.renderList();
     return html`${this.renderBar()} ${this.renderList()} ${this.renderFoot()}
-    ${this.renderNaming()} ${this.renderMenu()}`;
+    ${this.renderNaming()} ${this.renderTitling()} ${this.renderMenu()}`;
   }
 }
 

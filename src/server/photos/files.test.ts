@@ -37,9 +37,6 @@ async function dataset() {
     (2, 10, 'person', 2, 0, 5, 40, 30, 35),
     (3, 10, 'family', 1, 0, NULL, NULL, NULL, NULL),
     (4, 11, 'person', 1, 1, NULL, NULL, NULL, NULL)`);
-  db.run(
-    `INSERT INTO notes (owner_type, owner_id, text) VALUES ('media_link', 1, 'Kesä 1920')`
-  );
   await writeFile(join(mediaDir, 'group.jpg'), 'jpeg');
   const changes: NewChange[] = [];
   const photos = createPhotos(db);
@@ -101,7 +98,7 @@ test("refuses what isn't a picture", async () => {
   expect(photos.all()).toHaveLength(2);
 });
 
-test('deletes a Photo with its links, their notes and its file', async () => {
+test('deletes a Photo with its links and its file', async () => {
   const { db, files, photos, changes } = await dataset();
   expect(await files.remove(10)).toEqual([1, 2]);
   expect(photos.photo(10)).toBeNull();
@@ -109,8 +106,7 @@ test('deletes a Photo with its links, their notes and its file', async () => {
   expect(photos.ofPerson(2)).toEqual([]);
   const left = db
     .query<{ n: number }, []>(
-      `SELECT (SELECT COUNT(*) FROM media_links WHERE media_id = 10)
-         + (SELECT COUNT(*) FROM notes) AS n`
+      'SELECT COUNT(*) AS n FROM media_links WHERE media_id = 10'
     )
     .get();
   expect(left).toEqual({ n: 0 });

@@ -235,13 +235,78 @@ function noUnknownRelations(db: Database) {
   `);
 }
 
+// Schema 21: a Photo has its own title and description. They were the TITL and
+// NOTE of each link to it. The step gives the Photo the title of its oldest
+// link with a title. The notes of its links become its description, one after
+// the other. A text that more than one link has shows one time. Then the links lose their title, and a note cannot be on a link.
+// The Citations on those notes go too.
+function photoTitles(db: Database) {
+  db.run('ALTER TABLE media ADD COLUMN title TEXT');
+  db.run('ALTER TABLE media ADD COLUMN description TEXT');
+  db.run(`
+    UPDATE media SET title = (
+      SELECT TRIM(ml.title) FROM media_links ml
+      WHERE ml.media_id = media.id AND NULLIF(TRIM(ml.title), '') IS NOT NULL
+      ORDER BY ml.id LIMIT 1)
+  `);
+  db.run(`
+    UPDATE media SET description = (
+      SELECT GROUP_CONCAT(said, char(10) || char(10) ORDER BY first)
+      FROM (
+        SELECT said, MIN(n) AS first FROM (
+          SELECT TRIM(COALESCE(n.text, sn.text)) AS said,
+            ROW_NUMBER() OVER (ORDER BY ml.id, n.sort_order, n.id) AS n
+          FROM media_links ml
+          JOIN notes n ON n.owner_type = 'media_link' AND n.owner_id = ml.id
+          LEFT JOIN shared_notes sn ON sn.id = n.shared_note_id
+          WHERE ml.media_id = media.id
+            AND NULLIF(TRIM(COALESCE(n.text, sn.text)), '') IS NOT NULL)
+        GROUP BY said))
+  `);
+  db.run(`
+    DELETE FROM citations WHERE scope_type = 'note' AND scope_id IN
+      (SELECT id FROM notes WHERE owner_type = 'media_link')
+  `);
+  db.run("DELETE FROM notes WHERE owner_type = 'media_link'");
+  db.run('ALTER TABLE media_links DROP COLUMN title');
+  db.run(`
+    CREATE TABLE new_notes (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      owner_type TEXT NOT NULL CHECK (owner_type IN (
+        'person','family','fact','place','name','source','citation',
+        'association'
+      )),
+      owner_id INTEGER NOT NULL,
+      text TEXT,
+      shared_note_id INTEGER REFERENCES shared_notes(id) ON DELETE CASCADE,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      CHECK ((text IS NULL) <> (shared_note_id IS NULL))
+    )
+  `);
+  db.run(`
+    INSERT INTO new_notes (id, owner_type, owner_id, text, shared_note_id,
+      sort_order)
+    SELECT id, owner_type, owner_id, text, shared_note_id, sort_order
+    FROM notes
+  `);
+  db.run("DELETE FROM sqlite_sequence WHERE name = 'new_notes'");
+  db.run(`
+    INSERT INTO sqlite_sequence (name, seq)
+    SELECT 'new_notes', seq FROM sqlite_sequence WHERE name = 'notes'
+  `);
+  db.run('DROP TABLE notes');
+  db.run('ALTER TABLE new_notes RENAME TO notes');
+  db.run('CREATE INDEX notes_owner_idx ON notes(owner_type, owner_id)');
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
   { to: 17, up: convertedSays },
   { to: 18, up: marksAreConversions },
   { to: 19, up: photoOrigins },
-  { to: 20, up: noUnknownRelations }
+  { to: 20, up: noUnknownRelations },
+  { to: 21, up: photoTitles }
 ];
 
 export function latestOf(steps: Migration[]) {

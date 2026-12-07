@@ -33,7 +33,9 @@ test("lists a person's pictures in their order, with everyone in each", () => {
       id: 11,
       path: 'portrait.png',
       people: [{ personId: 1, box: null }],
-      origin: null
+      origin: null,
+      title: null,
+      description: null
     },
     {
       id: 10,
@@ -48,7 +50,9 @@ test("lists a person's pictures in their order, with everyone in each", () => {
           box: { left: 40, top: 5, width: 30, height: 35 }
         }
       ],
-      origin: null
+      origin: null,
+      title: null,
+      description: null
     }
   ]);
 });

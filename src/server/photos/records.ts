@@ -34,7 +34,6 @@ export const LINK_FIELDS = [
   'crop_width',
   'crop_height',
   'object_order',
-  'title',
   'sort_order'
 ] as const;
 
@@ -81,10 +80,6 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
     `INSERT INTO media (file_path, format, original_path) VALUES (?, ?, ?)
      RETURNING id`
   );
-  const removeLinkNotes = db.prepare<null, [number]>(
-    `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
-       (SELECT id FROM media_links WHERE media_id = ?)`
-  );
   // Its links go with it (ON DELETE CASCADE). Its Changes stay on their person
   // (ON DELETE SET NULL).
   const remove = db.prepare<null, [number]>('DELETE FROM media WHERE id = ?');
@@ -102,15 +97,8 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   );
   const personLinks = `SELECT id FROM media_links
      WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?`;
-  const removePersonNotes = db.prepare<null, [number, number]>(
-    `DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id IN
-       (${personLinks})`
-  );
   const removePerson = db.prepare<null, [number, number]>(
     `DELETE FROM media_links WHERE id IN (${personLinks})`
-  );
-  const removeOneNotes = db.prepare<null, [number]>(
-    "DELETE FROM notes WHERE owner_type = 'media_link' AND owner_id = ?"
   );
   const removeOne = db.prepare<null, [number]>(
     'DELETE FROM media_links WHERE id = ?'
@@ -136,7 +124,6 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
       people: number
     ) {
       const origin = originOf.get(id)?.source_id ?? null;
-      removeLinkNotes.run(id);
       remove.run(id);
       if (origin !== null) removeUnusedOrigin(db, origin);
       changed({
@@ -150,14 +137,11 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
     relink(linkId: number, fields: LinkFields) {
       updateLink.run(...values(fields), linkId);
     },
-    // Removes one link, with its notes.
     unlink(linkId: number) {
-      removeOneNotes.run(linkId);
       removeOne.run(linkId);
     },
-    // Removes each link of the person on the Photo, with their notes.
+    // Removes each link of the person on the Photo.
     unlinkPerson(photoId: number, personId: number) {
-      removePersonNotes.run(photoId, personId);
       removePerson.run(photoId, personId);
     }
   };

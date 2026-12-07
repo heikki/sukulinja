@@ -12,7 +12,8 @@
 // it in the report only.
 //
 // The Photo here also gets the Origin of its twin, by the title of the source
-// (ADR-0044). The change of an Origin is a Change, as by hand.
+// (ADR-0044), and the title and description of its twin (ADR-0045). The change
+// of an Origin or a text is a Change, as by hand.
 
 import { copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -21,10 +22,11 @@ import {
   createPhotos,
   LINK_FIELDS,
   openOrigins,
+  openTitles,
   photoName,
   photoRecords
 } from '@/server/photos';
-import type { PhotoRecords } from '@/server/photos';
+import type { PhotoRecords, PhotoTexts } from '@/server/photos';
 
 import { readPhotos } from './read';
 import type { LinkData, PhotoData } from './read';
@@ -78,7 +80,7 @@ function byKey(links: LinkData[]) {
   return { first, extra };
 }
 
-interface PhotoHere {
+interface PhotoHere extends PhotoTexts {
   id: number;
   name: string;
   origin: string | null;
@@ -88,7 +90,9 @@ interface PhotoHere {
 function photoSync(run: Run) {
   const { report } = run;
   const records = photoRecords(run.db, run.changed);
-  const origins = openOrigins(run.db, createPhotos(run.db), run.changed);
+  const photos = createPhotos(run.db);
+  const origins = openOrigins(run.db, photos, run.changed);
+  const titles = openTitles(run.db, photos, run.changed);
   const twins = new Set(run.twins.persons.values());
 
   function told(photo: PhotoHere, personId: number, what: TagWhat) {
@@ -131,6 +135,16 @@ function photoSync(run: Run) {
       if (photo.origin === there) return;
       origins.set([photo.id], there);
       report.photos.origins += 1;
+    },
+    texts(photo: PhotoHere, there: PhotoTexts) {
+      if (
+        photo.title === there.title &&
+        photo.description === there.description
+      ) {
+        return;
+      }
+      titles.describe(photo.id, there);
+      report.photos.titles += 1;
     },
     // Only the links of twins count here. A person with no twin keeps their
     // links, because the people part of the sync decides about that person.
@@ -191,15 +205,25 @@ export function syncPhotos(run: Run, there: PhotoData[]) {
     const had = here.get(p.file_path);
     here.delete(p.file_path);
     if (had !== undefined) {
-      return { id: had.id, name, origin: had.origin, links: had.links };
+      const { id, origin, links, title, description } = had;
+      return { id, name, origin, links, title, description };
     }
     report.photos.added += 1;
-    return { id: write.records.add(p), name, origin: null, links: [] };
+    const id = write.records.add(p);
+    return {
+      id,
+      name,
+      origin: null,
+      links: [],
+      title: null,
+      description: null
+    };
   }
   for (const p of there) {
     const photo = photoHere(p);
     write.links(photo, linksHere(run, p.links));
     write.origin(photo, p.origin);
+    write.texts(photo, p);
   }
   for (const p of here.values()) removePhoto(run, write, p);
 }

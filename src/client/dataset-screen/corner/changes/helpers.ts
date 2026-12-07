@@ -67,14 +67,15 @@ function photoDone(what: PhotoChange) {
   if (what.did === 'add') return 'Added a photo';
   if (what.did === 'delete') return 'Deleted a photo';
   return what.now === null
-    ? 'Removed the origin of a photo'
-    : 'Set the origin of a photo';
+    ? `Removed the ${what.did} of a photo`
+    : `Set the ${what.did} of a photo`;
 }
 
-// An Origin change gives the Origin before and after: "A → B". An add gives
-// its Origin, if any. These rows open the Photo, so they need no file name.
-// whereLabel adds the file name when the Photo is gone. The Photo of a delete
-// is always gone, so its row names the file.
+// An Origin or title change gives the text before and after: "A → B". A
+// description change gives only the new description, because it can be long.
+// An add gives its Origin, if any. These rows open the Photo, so they need no
+// file name. whereLabel adds the file name when the Photo is gone. The Photo
+// of a delete is always gone, so its row names the file.
 function photoDetail(what: PhotoChange) {
   if (what.did === 'add') return what.origin ?? null;
   if (what.did === 'delete') {
@@ -83,6 +84,7 @@ function photoDetail(what: PhotoChange) {
       : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
   }
   const { was, now } = what;
+  if (what.did === 'description') return now ?? was;
   return was === null || now === null ? (was ?? now) : `${was} → ${now}`;
 }
 
@@ -275,9 +277,23 @@ function goneFile({ what, on }: Change) {
   return what.kind === 'photo' && what.did === 'delete' ? null : what.photo;
 }
 
-export function whereLabel(change: Change, persons: Map<number, PersonRow>) {
+// The title of the Photo of the Change, when the Photo has one (ADR-0045).
+// `titles` gives the titles of the Photos by their id. A change of the title
+// names the title in its detail.
+function photoTitle({ what, on }: Change, titles: Map<number, string>) {
+  if (on?.kind !== 'photo') return null;
+  if (what.kind === 'photo' && what.did === 'title') return null;
+  return titles.get(on.photoId) ?? null;
+}
+
+export function whereLabel(
+  change: Change,
+  persons: Map<number, PersonRow>,
+  titles = new Map<number, string>()
+) {
   const parts = [
     whoseLabel(change, persons),
+    photoTitle(change, titles),
     goneFile(change),
     detailOf(change.what)
   ];
