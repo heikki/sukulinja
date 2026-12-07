@@ -206,3 +206,19 @@ test('the cited Images are those any row links, in order, each once', () => {
   ];
   expect(citedImages(rows)).toEqual([3, 12]);
 });
+
+test('reads the entries of a spread row by row, each row from the left', () => {
+  function at(left: number, top: number) {
+    return { left, top, width: 0.4, height: 0.05 };
+  }
+  const rows = [
+    row(1, vision(7, at(0.5, 0.42))),
+    row(2, vision(7, at(0.05, 0.6))),
+    row(3, vision(7, at(0.5, 0.2))),
+    row(4, vision(7, at(0.05, 0.4))),
+    row(5, vision(7, at(0.05, 0.21)))
+  ];
+  expect(shown(rows, 7)).toEqual([
+    { label: 'Matches', people: ['Kaisa', 'Anna', 'Juho', 'Matti', 'Liisa'] }
+  ]);
+});

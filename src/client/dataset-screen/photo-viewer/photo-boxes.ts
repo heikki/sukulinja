@@ -1,5 +1,8 @@
 import type { StageBox } from '@/client/common/components/box-stage/boxes';
-import { newBox } from '@/client/common/components/box-stage/geometry';
+import {
+  newBox,
+  readingOrder
+} from '@/client/common/components/box-stage/geometry';
 import type { Point, Viewport } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoPerson } from '@/shared/types';
 
@@ -49,29 +52,11 @@ export function boxedOn(people: PhotoPerson[]) {
   return new Set(people.filter((p) => p.box !== null).map((p) => p.personId));
 }
 
-// True when the two Boxes overlap from top to bottom by at least half of the
-// lower Box height.
-function sameRow(a: Box, b: Box) {
-  const overlap =
-    Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
-  return overlap >= Math.min(a.height, b.height) / 2;
-}
-
-// The people with a Box in the order that a caption reads them: the top row
-// first, and each row from left to right. A Box joins the last row when it is
-// in the same row as a Box of that row. Else it starts a new row.
-export function readingOrder(people: PhotoPerson[]) {
-  const boxed = people
-    .filter((p): p is PhotoPerson & { box: Box } => p.box !== null)
-    .sort((a, b) => a.box.top - b.box.top);
-  const rows: Array<typeof boxed> = [];
-  for (const person of boxed) {
-    const row = rows.at(-1);
-    if (row?.some((other) => sameRow(other.box, person.box)) === true) {
-      row.push(person);
-    } else {
-      rows.push([person]);
-    }
-  }
-  return rows.flatMap((row) => row.sort((a, b) => a.box.left - b.box.left));
+// The people with a Box in the order that a caption reads them. See
+// `readingOrder`.
+export function captionOrder(people: PhotoPerson[]) {
+  const boxed = people.filter(
+    (p): p is PhotoPerson & { box: Box } => p.box !== null
+  );
+  return readingOrder(boxed, (p) => p.box);
 }

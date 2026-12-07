@@ -125,3 +125,30 @@ export function newBox(
   const top = Math.min(Math.max(0, at.y - height / 2), size.height - height);
   return wholeBox({ left, top, width, height }, size);
 }
+
+// True when the two Boxes overlap from top to bottom by at least half of the
+// lower Box height.
+function sameRow(a: Box, b: Box) {
+  const overlap =
+    Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top);
+  return overlap >= Math.min(a.height, b.height) / 2;
+}
+
+// The items in the order that a reader reads their Boxes: the top row first,
+// and each row from left to right. A Box joins the last row when it is in the
+// same row as a Box of that row. Else it starts a new row.
+export function readingOrder<T>(items: T[], boxOf: (item: T) => Box) {
+  const sorted = items.toSorted((a, b) => boxOf(a).top - boxOf(b).top);
+  const rows: T[][] = [];
+  for (const item of sorted) {
+    const row = rows.at(-1);
+    if (row?.some((other) => sameRow(boxOf(other), boxOf(item))) === true) {
+      row.push(item);
+    } else {
+      rows.push([item]);
+    }
+  }
+  return rows.flatMap((row) =>
+    row.sort((a, b) => boxOf(a).left - boxOf(b).left)
+  );
+}

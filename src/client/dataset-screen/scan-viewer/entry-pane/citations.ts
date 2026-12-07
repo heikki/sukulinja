@@ -1,3 +1,4 @@
+import { readingOrder } from '@/client/common/components/box-stage/geometry';
 import { certaintyHeading } from '@/client/common/data/link-labels';
 import { formatDates } from '@/client/common/data/person-labels';
 import { eventRoles } from '@/shared/entries/events';
@@ -18,17 +19,26 @@ function roleRank({ citation }: VolumeCitation) {
   return rank === -1 ? roles.length : rank;
 }
 
-// Entries in their order on the Image, where the model gave the location. The
-// people of one entry are in the order of their Roles. The others are by name.
-function byPlace(nameOf: (row: VolumeCitation) => string) {
-  return (a: VolumeCitation, b: VolumeCitation) => {
-    const top = (boxOf(a)?.top ?? Infinity) - (boxOf(b)?.top ?? Infinity);
-    if (top !== 0 && !Number.isNaN(top)) return top;
-    const same = a.citation.recordKey === b.citation.recordKey;
-    const role = same ? roleRank(a) - roleRank(b) : 0;
-    if (role !== 0) return role;
+// The rows of one group in their order on the Image. The entries come in the
+// order that a reader reads their Boxes. The people of one entry are in the
+// order of their Roles. The rows with no Box come last, by name.
+function byPlace(
+  rows: VolumeCitation[],
+  image: number,
+  nameOf: (row: VolumeCitation) => string
+) {
+  function byName(a: VolumeCitation, b: VolumeCitation) {
     return nameOf(a).localeCompare(nameOf(b), 'fi');
-  };
+  }
+  function byRole(a: VolumeCitation, b: VolumeCitation) {
+    const role = roleRank(a) - roleRank(b);
+    return role === 0 ? byName(a, b) : role;
+  }
+  const entries = readingOrder(entriesOn(rows, image), (e) => e.box);
+  return [
+    ...entries.flatMap((e) => e.rows.toSorted(byRole)),
+    ...rows.filter((r) => boxOf(r) === null).toSorted(byName)
+  ];
 }
 
 // The groups in order. The Entries placed by hand come first, under no heading.
@@ -44,10 +54,13 @@ export function groupCitations(
   nameOf: (row: VolumeCitation) => string
 ) {
   const shown = rows.filter((r) => imageOf(r) === image);
-  const order = byPlace(nameOf);
   return GROUPED.map((certainty) => ({
     label: certaintyHeading(certainty),
-    rows: shown.filter((r) => r.link.certainty === certainty).toSorted(order)
+    rows: byPlace(
+      shown.filter((r) => r.link.certainty === certainty),
+      image,
+      nameOf
+    )
   })).filter((g) => g.rows.length > 0);
 }
 

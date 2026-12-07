@@ -13,7 +13,7 @@ import type { AppState } from '@/client/common/state';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoPerson } from '@/shared/types';
 
-import { readingOrder } from './photo-boxes';
+import { captionOrder } from './photo-boxes';
 
 import '@/client/common/components/box-stage/side-pane';
 import '@/client/common/components/context-menu';
@@ -208,7 +208,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     if (this.people.length === 0) {
       return html`<p class="muted">No one is linked to or tagged here.</p>`;
     }
-    const tagged = readingOrder(this.people);
+    const tagged = captionOrder(this.people);
     const related = this.people.filter((p) => p.box === null);
     return html`${
       tagged.length === 0

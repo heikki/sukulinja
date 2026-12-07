@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { boxedOn, newTagBox, photoBoxes, readingOrder } from './photo-boxes';
+import { boxedOn, captionOrder, newTagBox, photoBoxes } from './photo-boxes';
 
 const BOX = { left: 10, top: 20, width: 30, height: 40 };
 const PEOPLE = [
@@ -58,7 +58,7 @@ test('reads the Boxes like a caption: the top row first, each from the left', ()
     { personId: 4, box: at(10, 45) },
     { personId: 5, box: at(40, 4) }
   ];
-  expect(readingOrder(people).map((p) => p.personId)).toEqual([5, 3, 4, 1]);
+  expect(captionOrder(people).map((p) => p.personId)).toEqual([5, 3, 4, 1]);
 });
 
 test('Boxes that only touch at their edges are in different rows', () => {
@@ -67,10 +67,10 @@ test('Boxes that only touch at their edges are in different rows', () => {
     { personId: 2, box: at(50, 0) },
     { personId: 3, box: at(90, 4) }
   ];
-  expect(readingOrder(people).map((p) => p.personId)).toEqual([1, 2, 3]);
+  expect(captionOrder(people).map((p) => p.personId)).toEqual([1, 2, 3]);
   const apart = [
     { personId: 1, box: at(10, 7) },
     { personId: 2, box: at(50, 0) }
   ];
-  expect(readingOrder(apart).map((p) => p.personId)).toEqual([2, 1]);
+  expect(captionOrder(apart).map((p) => p.personId)).toEqual([2, 1]);
 });
