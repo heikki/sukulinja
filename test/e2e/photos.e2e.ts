@@ -227,6 +227,16 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await form.getByRole('button', { name: 'Save' }).click();
     await viewer.getByRole('button', { name: 'Äidin albumi' }).waitFor();
     await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'detached' });
+
+    // Its row in Changes opens the Photo again.
+    await openList(page, 'Changes');
+    const row = page.getByRole('button', { name: /Set the origin/ }).first();
+    await row.waitFor();
+    await shot(page, 'origin-changes');
+    await row.click();
+    await viewer.getByRole('button', { name: 'Äidin albumi' }).waitFor();
+    await page.keyboard.press('Escape');
 
     // The other Photo has no Origin, until the Choose mode gives it one.
     await addPhotos(page, PHOTOS.slice(1));

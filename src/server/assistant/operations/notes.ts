@@ -12,7 +12,7 @@ function about(view: TreeView, on: ChangeOn | null) {
       person: on.personId === null ? null : view.ref(on.personId)
     };
   }
-  return { person: view.ref(on.personId) };
+  return { person: on.personId === null ? null : view.ref(on.personId) };
 }
 
 export const reminders = readOperation<{ includeDone: boolean }>({

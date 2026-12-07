@@ -134,9 +134,10 @@ export type ChangeWhat =
       stale: number;
     };
 
-// A Photo also gives the tagged or untagged person.
+// A Photo also gives the tagged or untagged person. A Change on the Photo
+// alone, such as its Origin, gives null for the person.
 export type ChangeOn =
-  On | { kind: 'photo'; personId: number; photoId: number };
+  On | { kind: 'photo'; personId: number | null; photoId: number };
 
 // `at` is the time (ISO 8601). `on` is null when the Change had no target, or
 // the target is gone. `who` gives the name that its person had then. `via` is

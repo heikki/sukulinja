@@ -27,7 +27,8 @@ interface ChangeRow extends OnRow {
   via: ChangeVia | null;
 }
 
-type ChangeTarget = OnTarget | { personId: number; photoId: number };
+type ChangeTarget =
+  OnTarget | { personId: number; photoId: number } | { photoId: number };
 
 export interface NewChange {
   on: ChangeTarget | null;
@@ -82,21 +83,29 @@ export function openChanges(db: Database, sources: OnSources) {
 
   // The columns that a new Change on the target fills. These are the on.ts
   // columns, which are null when the person or Citation is gone. They also
-  // include the Photo of a Tag, which is null when the Photo is gone.
+  // include the Photo of a Tag or of a Change on the Photo alone. The Photo is
+  // null when it is gone.
   function columnsOf(target: ChangeTarget | null) {
     if (target === null) return { on: null, mediaId: null };
     if (!('photoId' in target)) {
       return { on: ons.columnsOf(target), mediaId: null };
+    }
+    if (!('personId' in target)) {
+      const photo = photoExists.get(target.photoId);
+      return { on: null, mediaId: photo?.id ?? null };
     }
     const on = ons.columnsOf({ personId: target.personId });
     const photo = on === null ? null : photoExists.get(target.photoId);
     return { on, mediaId: photo?.id ?? null };
   }
 
-  // The target is the Photo while the Photo and its person exist. Else on.ts
-  // describes the target.
+  // The target is the Photo while the Photo exists. With no person, the
+  // target is the Photo alone. Else on.ts describes the target.
   async function onOf(row: ChangeRow): Promise<ChangeOn | null> {
     const on = await ons.describe(row);
+    if (on === null && row.media_id !== null) {
+      return { kind: 'photo', personId: null, photoId: row.media_id };
+    }
     if (on?.kind !== 'person' || row.media_id === null) return on;
     return { kind: 'photo', personId: on.personId, photoId: row.media_id };
   }

@@ -65,18 +65,18 @@ function photoDone(what: PhotoChange) {
   return what.now === null ? 'Took away the origin' : 'Set the origin';
 }
 
-// An Origin change gives the Origin before and after: "Talo.jpg: A → B".
+// An Origin change gives the Origin before and after: "A → B". The rows of
+// an add and of an Origin open the Photo, so they need no file name. The
+// Photo of a delete is gone, so its row names the file.
 function photoDetail(what: PhotoChange) {
-  if (what.did === 'add') return what.photo;
+  if (what.did === 'add') return null;
   if (what.did === 'delete') {
     return what.people === 0
       ? what.photo
       : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
   }
   const { was, now } = what;
-  const origins =
-    was === null || now === null ? (was ?? now) : `${was} → ${now}`;
-  return `${what.photo}: ${origins}`;
+  return was === null || now === null ? (was ?? now) : `${was} → ${now}`;
 }
 
 // A note of a Fact names the Fact: "Added a note to the birth".
@@ -255,7 +255,9 @@ function plainName(name: string) {
 export function whoseLabel(change: Change, persons: Map<number, PersonRow>) {
   const { on, who } = change;
   if (on?.kind === 'image') return onLabel(on, persons);
-  if (on !== null) return personLabel(persons, on.personId);
+  if (on !== null && on.personId !== null) {
+    return personLabel(persons, on.personId);
+  }
   return who === null ? null : plainName(who);
 }
 

@@ -101,6 +101,27 @@ test("one on a Photo is on it, and once it's gone, on its person", async () => {
   });
 });
 
+test("one on a Photo alone is on it, and once it's gone, on nothing", async () => {
+  const db = await dataset();
+  db.run("INSERT INTO media (id, file_path) VALUES (10, 'kesa.jpg')");
+  const changes = changesOf(db);
+  const origin = {
+    kind: 'photo',
+    did: 'origin',
+    photo: 'kesa.jpg',
+    was: null,
+    now: 'Albumi'
+  } as const;
+  changes.add({ on: { photoId: 10 }, what: origin });
+  expect((await changes.list())[0]!.on).toEqual({
+    kind: 'photo',
+    personId: null,
+    photoId: 10
+  });
+  db.run('DELETE FROM media WHERE id = 10');
+  expect((await changes.list())[0]!.on).toBeNull();
+});
+
 test("one on a Citation that's gone is its person's; one whose person is gone is on nothing, and says who", async () => {
   const db = await dataset();
   const changes = changesOf(db);

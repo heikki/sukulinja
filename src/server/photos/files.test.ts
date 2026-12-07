@@ -60,7 +60,7 @@ test('adds a picture as a Photo linked to no one, listed first', async () => {
   expect(photos.all()[0]).toEqual(added.photo);
   expect(changes).toEqual([
     {
-      on: null,
+      on: { photoId: added.photo.id },
       what: { kind: 'photo', did: 'add', photo: 'Mummola 1950.JPG' }
     }
   ]);

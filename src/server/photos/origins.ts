@@ -78,7 +78,7 @@ export function openOrigins(
           setSource.run(sourceId, id);
           if (media.source_id !== null) left.add(media.source_id);
           changed({
-            on: null,
+            on: { photoId: id },
             what: {
               kind: 'photo',
               did: 'origin',

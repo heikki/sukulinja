@@ -34,19 +34,24 @@ export function isStale(on: ChangeOn) {
   return on.kind === 'image' && on.stale;
 }
 
-// Selects the person and opens the Photo. The viewer steps through the Photos
-// of the person when they are in it, else through all Photos. A Photo that is
-// gone or cannot be read stays closed.
-async function openPhotoOf(state: AppState, personId: number, id: number) {
-  state.chart.select(personId);
+// Selects the person, if any, and opens the Photo. The viewer steps through the
+// Photos of the person when they are in it, else through all Photos. A Photo
+// that is gone or cannot be read stays closed.
+async function openPhotoOf(
+  state: AppState,
+  personId: number | null,
+  id: number
+) {
+  if (personId !== null) state.chart.select(personId);
   const photos = await state.api.photos().catch(() => null);
   const photo = photos?.find((p) => p.id === id);
   if (photo === undefined) return;
-  const theirs = photo.people.some((p) => p.personId === personId);
+  const theirs =
+    personId !== null && photo.people.some((p) => p.personId === personId);
   state.chart.openPhoto(photo, theirs ? 'person' : 'all');
 }
 
-// It selects its person. For a Citation, it opens its source in the Scan viewer
+// It selects its person, if any. For a Citation, it opens its source in the Scan viewer
 // after the Links of the person come. For a Photo, it opens the Photo viewer.
 // For an Image, it opens the Scan viewer at the Image. For a stale Image, it
 // does nothing.

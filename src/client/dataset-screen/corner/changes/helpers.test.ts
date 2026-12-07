@@ -174,6 +174,17 @@ test('names only the person of a Tag, not the file of the Photo', () => {
     whoseLabel(change(tag, { on }), PERSONS)!
   );
   expect(detailOf({ kind: 'untag', photo: 'a.jpg' })).toBeNull();
+  // A Change on the Photo alone names no one and no file.
+  const alone = { kind: 'photo', personId: null, photoId: 10 } as const;
+  const origin = {
+    kind: 'photo',
+    did: 'origin',
+    photo: 'a.jpg',
+    was: 'A',
+    now: 'B'
+  } as const;
+  expect(whereLabel(change(origin, { on: alone }), PERSONS)).toBe('A → B');
+  expect(detailOf({ kind: 'photo', did: 'add', photo: 'a.jpg' })).toBeNull();
   expect(detailOf({ kind: 'portrait', photo: 'a.jpg' })).toBeNull();
 });
 

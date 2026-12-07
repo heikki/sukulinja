@@ -124,7 +124,7 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
     add(m: PhotoMedia): number {
       const { id } = insert.get(m.file_path, m.format, m.original_path)!;
       changed({
-        on: null,
+        on: { photoId: id },
         what: { kind: 'photo', did: 'add', photo: photoName(m) }
       });
       return id;
