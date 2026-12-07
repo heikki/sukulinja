@@ -22,9 +22,13 @@ export function moveOf(
   return (e.shiftKey ? SHIFTED[e.key] : undefined) ?? MOVES[e.key] ?? null;
 }
 
-// The index after the move in a list of this length. A move of ten stops at
-// either end. The result is null when the move has no target.
-export function indexAfter(move: Move, at: number, length: number) {
+// The index after the move in a list of this length. A move of more than one
+// item stops at either end. The result is null when the move has no target.
+export function indexAfter(
+  move: number | 'first' | 'last',
+  at: number,
+  length: number
+) {
   if (length === 0) return null;
   const to =
     move === 'first'

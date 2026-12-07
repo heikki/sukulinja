@@ -10,6 +10,7 @@ import {
 } from '@/client/common/components/box-stage/styles';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import type { PhotoMove } from '@/client/common/state/photos/viewer';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
 import { moveOf } from '@/client/common/ui/step-keys';
@@ -23,6 +24,12 @@ import '@/client/common/components/box-stage/toolbar';
 import './edit';
 import './layer';
 import './people';
+
+// The keys that move one row of the grid in the Photos view.
+const ROWS: Record<string, PhotoMove> = {
+  ArrowUp: 'up',
+  ArrowDown: 'down'
+};
 
 function typing(e: KeyboardEvent) {
   const on = e.composedPath()[0];
@@ -46,6 +53,8 @@ function typing(e: KeyboardEvent) {
 //   deletes the Photo.
 // - ←/→ step through the Photos, with Shift for ten at a time. Home/End
 //   (Fn+←/→) go to the first and the last Photo, as in the Scan viewer.
+// - ↑/↓ move one row of the grid in the Photos view. For the Photos of a
+//   person, they move one Photo.
 // - Esc drops a pending Tag. Else it closes the viewer, as its × does.
 @customElement('sl-photo-viewer')
 class PhotoViewerElement extends SignalWatcher(LitElement) {
@@ -142,7 +151,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       else viewer.close();
       return;
     }
-    const move = moveOf(e);
+    const move = moveOf(e) ?? ROWS[e.key] ?? null;
     if (move === null || typing(e)) return;
     e.preventDefault();
     this.state.photoViewer.step(move);

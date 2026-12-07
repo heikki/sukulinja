@@ -452,5 +452,11 @@ test('the list scrolls the shown photo into view', async () => {
     await page.keyboard.press('Home');
     await page.getByText('Photo 1 of 40').waitFor();
     await waitShownInView(page);
+
+    // ↓ moves one row of the grid, with four columns at this width.
+    await page.keyboard.press('ArrowDown');
+    await page.getByText('Photo 5 of 40').waitFor();
+    await page.keyboard.press('ArrowUp');
+    await page.getByText('Photo 1 of 40').waitFor();
   });
 });

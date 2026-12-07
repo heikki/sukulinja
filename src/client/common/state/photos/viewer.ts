@@ -21,6 +21,10 @@ export interface PendingTag {
 // the Photos view, they go through all Photos.
 export type PhotosFrom = 'person' | 'all';
 
+// A move of a Photo viewer step. 'up' and 'down' move one row of the grid in
+// the Photos view.
+export type PhotoMove = Move | 'up' | 'down';
+
 // The pointer is on the tile of this Photo in the panel of this person.
 export interface PointedTile {
   photoId: number;
@@ -41,9 +45,15 @@ export interface PhotoViewer {
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
   among: () => PhotoRow[];
   // Moves one or ten Photos back or forward, or to the first or last Photo. A
-  // move of ten stops at either end. It does nothing while a Tag is pending or
-  // waits for its removal.
-  step: (move: Move) => void;
+  // move of more than one Photo stops at either end. It does nothing while a
+  // Tag is pending or waits for its removal.
+  //
+  // 'up' and 'down' move one row of the grid in the Photos view. The steps
+  // from the person panel have no grid, so there they move one Photo.
+  step: (move: PhotoMove) => void;
+  // The Photos view tells the viewer the number of columns in its grid, or
+  // null when the view closes.
+  setColumns: (count: number | null) => void;
   close: () => void;
   selected: (id: number) => void;
 
@@ -98,6 +108,7 @@ export function openPhotoViewer(
   const from = signal<PhotosFrom>('person');
   const refused = signal<string | null>(null);
   const tile = signal<PointedTile | null>(null);
+  let columns: number | null = null;
 
   function among() {
     if (from.get() === 'person') return selected.details.get()?.photos ?? [];
@@ -108,6 +119,13 @@ export function openPhotoViewer(
     if (shown.some((p) => p.id === id)) return shown;
     const all = photos.all.get();
     return Array.isArray(all) ? all : [];
+  }
+
+  // A move of rows as a move of Photos.
+  function numbered(move: PhotoMove) {
+    if (move !== 'up' && move !== 'down') return move;
+    const row = from.get() === 'all' ? (columns ?? 1) : 1;
+    return move === 'up' ? -row : row;
   }
 
   function show(photo: PhotoRow | null) {
@@ -164,8 +182,11 @@ export function openPhotoViewer(
       const list = among();
       const at = list.findIndex((p) => p.id === shown?.id);
       if (at === -1) return;
-      const to = indexAfter(move, at, list.length);
+      const to = indexAfter(numbered(move), at, list.length);
       if (to !== null) show(list[to]!);
+    },
+    setColumns(count) {
+      columns = count;
     },
     close,
     selected(id) {
