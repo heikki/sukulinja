@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { boxedOn, newTagBox, photoBoxes } from './photo-boxes';
+import { boxedOn, newTagBox, photoBoxes, readingOrder } from './photo-boxes';
 
 const BOX = { left: 10, top: 20, width: 30, height: 40 };
 const PEOPLE = [
@@ -44,4 +44,19 @@ test("a new Tag's Box is square on its own, else as big as the others", () => {
 
 test('those marked on the Photo are not tagged there again', () => {
   expect([...boxedOn(PEOPLE)]).toEqual([1, 3]);
+});
+
+function at(left: number, top: number) {
+  return { left, top, width: 10, height: 10 };
+}
+
+test('reads the Boxes like a caption: the top row first, each from the left', () => {
+  const people = [
+    { personId: 1, box: at(50, 42) },
+    { personId: 2, box: null },
+    { personId: 3, box: at(80, 0) },
+    { personId: 4, box: at(10, 45) },
+    { personId: 5, box: at(40, 4) }
+  ];
+  expect(readingOrder(people).map((p) => p.personId)).toEqual([5, 3, 4, 1]);
 });

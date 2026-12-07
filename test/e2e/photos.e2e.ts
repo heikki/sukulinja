@@ -11,7 +11,14 @@ import { join, resolve } from 'node:path';
 import type { Locator, Page } from 'playwright';
 
 import { closeBrowser, shot, withApp } from './app';
-import { addPhotos, boxOf, newTree, openList, openSection } from './steps';
+import {
+  addPhotos,
+  addRelative,
+  boxOf,
+  newTree,
+  openList,
+  openSection
+} from './steps';
 
 afterAll(closeBrowser);
 
@@ -400,6 +407,32 @@ test('a click in People here moves a zoomed Photo to the Tag', async () => {
     await viewer.getByRole('button', { name: /Matti Esimerkki/ }).click();
     await waitOnStage(page, box, true);
     await shot(page, 'photo-people-revealed');
+  });
+});
+
+test('People here lists the Tags like a caption reads them', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
+    await addRelative(page, 'Matti', 'Add mother…', ['Maria', 'Malli']);
+    await boxOf(page, 'Matti').click();
+    await addPhotos(page, PHOTOS.slice(0, 1));
+
+    // The order of the Tags is not the order of the rows.
+    await tag(page, 0.5, 0.75, 'Matti Esimerkki');
+    await tag(page, 0.7, 0.3, 'Juho Esimerkki');
+    await tag(page, 0.3, 0.35, 'Maria Malli');
+    const viewer = page.getByRole('region', { name: 'Photo viewer' });
+    const names = viewer.locator('.row .name');
+    await names.nth(2).waitFor();
+    expect(await names.allInnerTexts()).toEqual([
+      'Maria Malli',
+      'Juho Esimerkki',
+      'Matti Esimerkki'
+    ]);
+    // A hover on a row shows the Tag of the row in the shot.
+    await names.first().hover();
+    await shot(page, 'photo-people-caption-order');
   });
 });
 
