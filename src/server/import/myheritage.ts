@@ -19,6 +19,7 @@
 // - It moves the FORM of each OBJE under its FILE as a MIME type. It changes
 //   `_POSITION x1 y1 x2 y2` to a standard `CROP { TOP, LEFT, WIDTH, HEIGHT }`.
 // - It cites a baptism index entry by its bare number, for every citation.
+// - It drops the empty event that tells that the kind of a couple is unknown.
 
 import { createHash } from 'node:crypto';
 import { mkdir, rename, rm } from 'node:fs/promises';
@@ -445,6 +446,33 @@ async function gatherPhotos(
   return { succeeded, failed, downloaded };
 }
 
+// MyHeritage writes an unknown kind of couple as an EVEN with this TYPE. GEDCOM
+// tells the kind with events, such as MARR. So no event already means an
+// unknown kind, and the converter drops the EVEN. An EVEN with more data, such
+// as a date, stays.
+const UNKNOWN_RELATION = 'MYHERITAGE:REL_UNKNOWN';
+
+function isUnknownRelation(n: GedNode) {
+  return (
+    n.tag === 'EVEN' &&
+    (n.value === undefined || n.value === '') &&
+    n.children.length === 1 &&
+    n.children[0]!.tag === 'TYPE' &&
+    n.children[0]!.value === UNKNOWN_RELATION
+  );
+}
+
+export function dropUnknownRelations(roots: GedNode[]) {
+  let dropped = 0;
+  for (const root of roots) {
+    if (root.tag !== 'FAM') continue;
+    const kept = root.children.filter((c) => !isUnknownRelation(c));
+    dropped += root.children.length - kept.length;
+    root.children = kept;
+  }
+  return dropped;
+}
+
 // The MyHeritage id of a person or family becomes the GEDCOM 7 UID, as written.
 export function standardUids(roots: GedNode[]) {
   for (const root of roots) {
@@ -459,7 +487,7 @@ export async function convertMyHeritage(
   options: MyHeritageOptions
 ): Promise<MyHeritageResult> {
   const stripped = stripCutouts(roots);
-  const dropped = dropTags(roots, DROP_TAGS);
+  const dropped = dropTags(roots, DROP_TAGS) + dropUnknownRelations(roots);
   unparkUnassociatedPhotos(roots);
   standardUids(roots);
   plainEntryPages(roots);

@@ -331,6 +331,32 @@ describe('schema 19', () => {
   });
 });
 
+describe('schema 20', () => {
+  test('deletes an empty Fact of an unknown kind of couple, and keeps the rest', () => {
+    const before = oldest();
+    fill(before);
+    before.run(`
+      INSERT INTO families (id, xref) VALUES (5, '@F5@');
+      INSERT INTO facts (id, scope_type, scope_id, tag, type, date_text) VALUES
+        (10, 'family', 5, 'EVEN', 'MYHERITAGE:REL_UNKNOWN', NULL),
+        (11, 'family', 5, 'EVEN', 'MYHERITAGE:REL_UNKNOWN', '1900'),
+        (12, 'family', 5, 'EVEN', 'MYHERITAGE:REL_UNKNOWN', NULL),
+        (13, 'family', 5, 'EVEN', 'MYHERITAGE:REL_PARTNERS', NULL);
+      INSERT INTO notes (owner_type, owner_id, text) VALUES ('fact', 12, 'Kirje');
+    `);
+    before.close();
+    const migrated = openDb(path);
+    const ids = migrated
+      .query<{ id: number }, []>(
+        "SELECT id FROM facts WHERE scope_type = 'family' ORDER BY id"
+      )
+      .all()
+      .map((r) => r.id);
+    expect(ids).toEqual([11, 12, 13]);
+    migrated.close();
+  });
+});
+
 describe('opening a database', () => {
   test('older than the oldest schema migrated, it has to be imported again', () => {
     oldest(OLDEST_MIGRATED - 1).close();

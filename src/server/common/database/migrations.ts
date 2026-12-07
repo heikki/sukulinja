@@ -216,12 +216,32 @@ function photoOrigins(db: Database) {
   );
 }
 
+// Schema 20: MyHeritage wrote an unknown kind of couple as a family EVEN with
+// the TYPE `MYHERITAGE:REL_UNKNOWN`. GEDCOM has no such statement, so the step
+// deletes such a Fact. It deletes only a Fact with no other data and with
+// nothing that holds it. The import now drops the event too.
+function noUnknownRelations(db: Database) {
+  db.run(`
+    DELETE FROM facts
+    WHERE scope_type = 'family' AND tag = 'EVEN'
+      AND type = 'MYHERITAGE:REL_UNKNOWN'
+      AND COALESCE(date_text, place, latitude, longitude, address, age, cause,
+        agency, value) IS NULL
+      AND id NOT IN (SELECT fact_id FROM fact_citations)
+      AND id NOT IN (SELECT owner_id FROM notes WHERE owner_type = 'fact')
+      AND id NOT IN (SELECT owner_id FROM addresses WHERE owner_type = 'fact')
+      AND id NOT IN
+        (SELECT scope_id FROM media_links WHERE scope_type = 'fact')
+  `);
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
   { to: 17, up: convertedSays },
   { to: 18, up: marksAreConversions },
-  { to: 19, up: photoOrigins }
+  { to: 19, up: photoOrigins },
+  { to: 20, up: noUnknownRelations }
 ];
 
 export function latestOf(steps: Migration[]) {

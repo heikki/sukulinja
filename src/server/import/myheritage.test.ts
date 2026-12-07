@@ -10,6 +10,7 @@ import {
   collectFileUrls,
   convertMyHeritage,
   dropTags,
+  dropUnknownRelations,
   isMyHeritageExport,
   photoNameOf,
   plainEntryPages,
@@ -98,6 +99,31 @@ describe('dropTags', () => {
     const obj = findChild(root, 'OBJE')!;
     expect(findChild(obj, '_FILESIZE')).toBeUndefined();
     expect(findChild(obj, '_PRIM')?.value).toBe('Y');
+  });
+});
+
+describe('dropUnknownRelations', () => {
+  test('drops the empty event of an unknown kind of couple, and keeps the rest', () => {
+    function unknown(...more: GedNode[]) {
+      return node(1, 'EVEN', undefined, [
+        node(2, 'TYPE', 'MYHERITAGE:REL_UNKNOWN'),
+        ...more
+      ]);
+    }
+    const partners = node(1, 'EVEN', undefined, [
+      node(2, 'TYPE', 'MYHERITAGE:REL_PARTNERS')
+    ]);
+    const dated = unknown(node(2, 'DATE', '1900'));
+    const fam = node(0, 'FAM', undefined, [
+      node(1, 'HUSB', '@I1@'),
+      unknown(),
+      partners,
+      dated
+    ]);
+    const person = indi(unknown());
+    expect(dropUnknownRelations([fam, person])).toBe(1);
+    expect(fam.children).toEqual([node(1, 'HUSB', '@I1@'), partners, dated]);
+    expect(person.children).toHaveLength(1);
   });
 });
 
