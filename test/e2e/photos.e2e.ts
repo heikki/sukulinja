@@ -182,6 +182,33 @@ test("a person's Photo clicked again leaves the Photo viewer open, its × closes
   });
 });
 
+// The tile of the shown Photo in the person panel shows the Tag of the person
+// on the Photo, only during the hover.
+test("a hover on the tile of the shown Photo shows the person's Tag", async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addPhotos(page, PHOTOS.slice(0, 1));
+    await tag(page, 0.3, 0.3, 'Matti Esimerkki');
+    const viewer = page.getByRole('region', { name: 'Photo viewer' });
+    await viewer.getByRole('button', { name: /Matti Esimerkki/ }).waitFor();
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({ state: 'detached' });
+
+    await boxOf(page, 'Matti').click();
+    await openSection(page, 'Photos');
+    const tile = page.locator('sl-person-panel button.photo');
+    await tile.click();
+    await viewer.locator('img[alt="Photo"]:not(.hidden)').waitFor();
+    const hovered = viewer.locator('.box.hovered');
+    await hovered.waitFor();
+    await shot(page, 'photo-tile-hover');
+
+    await page.mouse.move(0, 0);
+    await hovered.waitFor({ state: 'detached' });
+    await shot(page, 'photo-tile-left');
+  });
+});
+
 // The corner panel stops the bubble of a right-click. The app must still keep
 // the WebKit menu away from a thumbnail.
 test('a right-click on a thumbnail in the Photos list shows no WebKit menu', async () => {

@@ -21,11 +21,19 @@ function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
 }
 
 // A click opens one in the Photo viewer. The shown Photo is marked, and a click
-// on it does nothing.
+// on it does nothing. `point` gets the Photo under the pointer, or null when the
+// pointer leaves it.
 export function renderPhotos(
   photos: PhotoRow[],
   { personId, shown }: { personId: number; shown: number | null },
-  { open, ...urls }: Urls & { open: (p: PhotoRow) => void }
+  {
+    open,
+    point,
+    ...urls
+  }: Urls & {
+    open: (p: PhotoRow) => void;
+    point: (p: PhotoRow | null) => void;
+  }
 ) {
   return html`<div class="photos">
     ${photos.map((p, i) => {
@@ -36,6 +44,12 @@ export function renderPhotos(
         aria-label=${`Photo ${i + 1}`}
         @click=${() => {
           open(p);
+        }}
+        @pointerenter=${() => {
+          point(p);
+        }}
+        @pointerleave=${() => {
+          point(null);
         }}
       >
         ${src === null ? '' : html`<img src=${src} alt="" draggable="false" />`}

@@ -271,3 +271,26 @@ test('a deletion asked is dropped by Cancel, and not asked while tagging', async
   photos.askDelete();
   expect(photos.deleting.get()).toBe(false);
 });
+
+test('the pointed tile shows a Tag only on the shown Photo', async () => {
+  const photos = await opened();
+  photos.open(GROUP);
+  photos.pointTile({ photoId: GROUP.id, personId: 1 });
+  expect(photos.pointed()).toBe(1);
+  photos.pointTile({ photoId: PORTRAIT.id, personId: 1 });
+  expect(photos.pointed()).toBeNull();
+  photos.open(PORTRAIT);
+  expect(photos.pointed()).toBeNull();
+  photos.pointTile(null);
+  photos.open(GROUP);
+  expect(photos.pointed()).toBeNull();
+});
+
+test('the pointed tile of another person shows no Tag', async () => {
+  const photos = await opened();
+  photos.open(GROUP);
+  photos.pointTile({ photoId: GROUP.id, personId: 1 });
+  expect(photos.pointed()).toBe(1);
+  photos.pointTile({ photoId: GROUP.id, personId: 2 });
+  expect(photos.pointed()).toBeNull();
+});

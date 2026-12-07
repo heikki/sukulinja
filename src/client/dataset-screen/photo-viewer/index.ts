@@ -40,6 +40,8 @@ function typing(e: KeyboardEvent) {
 // - The Boxes of the marked people show only on hover of the Box or of its row.
 //   So the Photo can show without Boxes, also the Box of the Selected person
 //   during the edit of a Tag.
+// - A hover on the tile of the shown Photo in the person panel also shows the
+//   Box of that person.
 // - Each Box and row goes to its person.
 // - A right-click adds a Tag there, moves or removes a Tag (ADR-0017), or
 //   deletes the Photo.
@@ -155,6 +157,13 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     );
   }
 
+  // The hover in the viewer comes first. Else the tile in the panel can show a
+  // Box.
+  private get shownKey() {
+    const pointed = this.state.photoViewer.pointed();
+    return this.hovered ?? (pointed === null ? null : String(pointed));
+  }
+
   private readonly onHover = (e: CustomEvent<string | null>) => {
     this.hovered = e.detail;
   };
@@ -243,7 +252,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
                 live
                 .boxes=${this.boxes(photo)}
                 .view=${view}
-                .hovered=${this.hovered}
+                .hovered=${this.shownKey}
                 @box-hover=${this.onHover}
                 @box-pick=${this.onPick}
               ></sl-stage-boxes>`
@@ -273,7 +282,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
         ${this.renderStage(photo)}
         <sl-photo-people
           .people=${photo.people}
-          .hovered=${this.hovered}
+          .hovered=${this.shownKey}
           .origin=${photo.origin}
           @box-hover=${this.onHover}
           @edit-origin=${() => {

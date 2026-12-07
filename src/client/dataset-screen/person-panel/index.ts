@@ -95,6 +95,8 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     super.disconnectedCallback();
     this.avatarUnsub?.();
     this.avatarUnsub = null;
+    // A tile that leaves the page sends no pointerleave.
+    this.state.photoViewer.pointTile(null);
   }
 
   private sourcesShown() {
@@ -162,6 +164,11 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
         media: api.mediaUrl,
         open: (p) => {
           if (p.id !== shown) chart.openPhoto(p);
+        },
+        point: (p) => {
+          photoViewer.pointTile(
+            p === null ? null : { photoId: p.id, personId }
+          );
         }
       }
     );
