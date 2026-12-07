@@ -1,10 +1,10 @@
 // The title and the description of a Photo (ADR-0045). The Photo viewer and
 // the Photos list both change them. The viewer, the list and Changes show them.
 
-import { afterAll, test } from 'bun:test';
+import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
 
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 
 import { closeBrowser, shot, withApp } from './app';
 import { addPhotos, newTree, openList } from './steps';
@@ -79,5 +79,62 @@ test('a Photo gets a title and a description', async () => {
       .getByRole('button', { name: /Set the description of a photo/ })
       .waitFor();
     await shot(page, 'title-changes');
+  });
+});
+
+// Whether the field has the focus.
+async function focused(field: Locator) {
+  return await field.evaluate((el) => el.matches(':focus'));
+}
+
+// A press in the title form or the Origin form stays in the form. The Photo under it does not pan or
+// zoom, and the fields get the focus and the caret as usual.
+test('a press in a form over the Photo stays in the form', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addPhotos(page, PHOTOS.slice(0, 1), 'Sedän kuvat');
+    const viewer = page.getByRole('region', { name: 'Photo viewer' });
+    const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
+    await rightClickPhoto(page);
+    await page.getByRole('menuitem', { name: 'Title…' }).click();
+    const form = page.getByRole('dialog', { name: 'Title of the photo' });
+    const title = form.getByRole('textbox', { name: 'Title' });
+    const text = form.getByRole('textbox', { name: 'Description' });
+    await title.fill('Kirkonkirjan sivu');
+
+    // A click puts the focus in the other field.
+    await text.click();
+    expect(await focused(text)).toBe(true);
+
+    // A click near the start of the title puts the caret there.
+    const at = await title.boundingBox();
+    if (at === null) throw new Error("the title isn't shown");
+    await page.mouse.click(at.x + 6, at.y + at.height / 2);
+    expect(await focused(title)).toBe(true);
+    await page.keyboard.type('X');
+    expect(await title.inputValue()).toBe('XKirkonkirjan sivu');
+
+    // A double-click on the card does not zoom the Photo.
+    const zoom = await photo.getAttribute('style');
+    const heading = form.getByRole('heading', { name: 'Title of the photo' });
+    await heading.dblclick();
+    expect(await photo.getAttribute('style')).toBe(zoom);
+
+    // A click on the card takes the focus from the field.
+    await heading.click();
+    expect(await focused(title)).toBe(false);
+    await form.getByRole('button', { name: 'Cancel' }).click();
+
+    // The form of the Origin is in the viewer too, so it gets the same checks.
+    await rightClickPhoto(page);
+    await page.getByRole('menuitem', { name: 'Origin…' }).click();
+    const origin = page.getByRole('dialog', { name: 'Origin of the photo' });
+    const field = origin.getByRole('combobox', { name: 'Origin' });
+    const named = origin.getByRole('heading', { name: 'Origin of the photo' });
+    await named.dblclick();
+    expect(await photo.getAttribute('style')).toBe(zoom);
+    expect(await focused(field)).toBe(false);
+    await field.click();
+    expect(await focused(field)).toBe(true);
   });
 });

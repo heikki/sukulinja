@@ -2,6 +2,8 @@ import { css, html } from 'lit';
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 
+import { stop } from './keep-pointer';
+
 // The dialogs with a press that started on their backdrop. Only a press that
 // starts and ends there closes a dialog. So a drag out of a field does not
 // close it.
@@ -17,8 +19,10 @@ function showModal(el: Element | undefined) {
 }
 
 // Esc and a press on the scrim send `close`, as Cancel does. Enter sends
-// `save` from any field, unless `enterSaves` refuses the key. Keys and presses
-// on the card stay there.
+// `save` from any field, unless `enterSaves` refuses the key. Keys and pointer
+// events on the dialog stay there. A form can be in a viewer, such as the
+// title form of a Photo. Without the stop, the viewer takes the presses and
+// the fields get no focus or caret.
 export function formDialog(form: {
   title: string;
   close: () => void;
@@ -50,7 +54,11 @@ export function formDialog(form: {
       e.preventDefault();
       form.close();
     }}
+    @wheel=${stop}
+    @dblclick=${stop}
+    @contextmenu=${stop}
     @mousedown=${(e: MouseEvent) => {
+      e.stopPropagation();
       const dialog = e.currentTarget as Element;
       if (e.target === dialog) pressedOutside.add(dialog);
       else pressedOutside.delete(dialog);
