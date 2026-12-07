@@ -37,7 +37,12 @@ export type PhotoMove = Move | 'up' | 'down';
 // shows the next Photo, else the Photo before, else it closes.
 export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
+  // A new open of the shown Photo only changes the list of the steps. So it
+  // keeps a pending Tag.
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
+  // The id of the shown Photo while the steps go through this list, else
+  // null. Only that list marks the shown Photo.
+  shownIn: (list: PhotosFrom) => number | null;
   among: () => PhotoRow[];
   // Moves one or ten Photos back or forward, or to the first or last Photo. A
   // move of more than one Photo stops at either end. It does nothing while a
@@ -171,7 +176,11 @@ export function openPhotoViewer(
     },
     open(photo, at = 'person') {
       from.set(at);
-      show(photo);
+      if (opened.get()?.id === photo.id) opened.set(photo);
+      else show(photo);
+    },
+    shownIn(list) {
+      return from.get() === list ? (opened.get()?.id ?? null) : null;
     },
     among,
     step(move) {

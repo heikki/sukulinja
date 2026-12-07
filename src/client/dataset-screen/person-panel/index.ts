@@ -167,10 +167,10 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // A click while the Photo viewer shows it does nothing.
+  // A click on the shown Photo makes these Photos the list of the steps.
   private renderPhotos(personId: number, photos: PhotoRow[]) {
     const { photoViewer, chart, api } = this.state;
-    const shown = photoViewer.opened.get()?.id ?? null;
+    const shown = photoViewer.shownIn('person');
     return renderPhotos(
       photos,
       { personId, shown },
@@ -178,7 +178,7 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
         thumb: api.photoThumbUrl,
         media: api.mediaUrl,
         open: (p) => {
-          if (p.id !== shown) chart.openPhoto(p);
+          chart.openPhoto(p);
         }
       }
     );

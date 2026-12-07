@@ -20,8 +20,8 @@ function tileSrc(p: PhotoRow, personId: number, urls: Urls) {
   return face === 'cropping' ? null : face.cropped;
 }
 
-// A click opens one in the Photo viewer. The shown Photo is marked, and a click
-// on it does nothing.
+// A click opens one in the Photo viewer, and the steps then go through these
+// Photos. The shown Photo is marked while the steps go through them.
 export function renderPhotos(
   photos: PhotoRow[],
   { personId, shown }: { personId: number; shown: number | null },

@@ -91,6 +91,20 @@ test('opened from the Photos view, steps through every Photo', async () => {
   expect(photos.opened.get()?.id).toBe(11);
 });
 
+test('a new open of the shown Photo changes only the list of the steps', async () => {
+  const photos = await opened();
+  photos.open(GROUP, 'all');
+  expect(photos.shownIn('all')).toBe(GROUP.id);
+  expect(photos.shownIn('person')).toBeNull();
+  photos.tagFor(2, BOX);
+  photos.open(GROUP, 'person');
+  expect(photos.shownIn('person')).toBe(GROUP.id);
+  expect(photos.shownIn('all')).toBeNull();
+  expect(photos.pending.get()?.personId).toBe(2);
+  photos.open(PORTRAIT, 'person');
+  expect(photos.pending.get()).toBeNull();
+});
+
 test('moves one row of its grid, else one Photo', async () => {
   const rows: Record<number, PhotoRow> = {};
   for (let id = 1; id <= 10; id++) {

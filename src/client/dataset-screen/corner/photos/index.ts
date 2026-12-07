@@ -39,9 +39,10 @@ export function preloadPhotos({ photos, api }: AppState) {
 }
 
 // Photos with no link or Tag come first. A pick opens the Photo in the Photo
-// viewer with no person, for a step through the shown Photos. The list marks
-// the shown Photo and scrolls it into the view. This is a tab of the corner
-// panel, with the same bar and foot as the Volumes and Reminders tabs.
+// viewer with no person, for a step through the shown Photos. While the steps
+// go through this list, it marks the shown Photo and scrolls it into the view.
+// This is a tab of the corner panel, with the same bar and foot as the Volumes
+// and Reminders tabs.
 //
 // - The mode switch of the bar filters the Photos by their Origin (ADR-0044).
 //   It shows all, those with no Origin, or those of one Origin. The Origin
@@ -133,7 +134,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // columns in the grid.
   override updated() {
     this.tellColumns();
-    const id = this.state.photoViewer.opened.get()?.id ?? null;
+    const id = this.state.photoViewer.shownIn('all');
     if (id === null || id === this.scrolledTo) return;
     const thumb = this.renderRoot.querySelector(
       `button.photo[data-id="${id}"]`
@@ -465,7 +466,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
         ${none ? 'Every photo has an origin.' : 'No photos have this origin.'}
       </p>`;
     }
-    const shown = this.state.photoViewer.opened.get()?.id ?? null;
+    const shown = this.state.photoViewer.shownIn('all');
     const choosing = photos.selecting.get();
     if (!choosing) {
       return html`<div class="grid">
