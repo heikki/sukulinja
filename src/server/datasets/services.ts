@@ -20,6 +20,7 @@ import {
   openOrigins,
   openPhotoFiles,
   openTags,
+  openTimeline,
   openTitles,
   photoName
 } from '@/server/photos';
@@ -48,6 +49,7 @@ export function openServices(
     changes.add(change);
   }
   const photos = createPhotos(db);
+  const timeline = openTimeline(db);
   const notes = createNotes(db, changed);
   return {
     changes,
@@ -60,7 +62,8 @@ export function openServices(
     notes,
     tags: openTags(db, photos, changed),
     origins: openOrigins(db, photos, changed),
-    titles: openTitles(db, photos, changed),
+    timeline,
+    titles: openTitles(db, photos, timeline, changed),
     photoFiles: openPhotoFiles(db, mediaDir, photos, changed),
     relatives: createRelatives(db, changed),
     persons: createPersons(db, changed),

@@ -46,7 +46,7 @@ async function dataset() {
   return { db, photos, files, changes };
 }
 
-test('adds a picture as a Photo linked to no one, listed first', async () => {
+test('adds a picture as a Photo linked to no one, last on the Timeline', async () => {
   const { files, photos, changes } = await dataset();
   const added = await files.add('Mummola 1950.JPG', JPEG);
   if ('refused' in added) throw new Error(added.refused);
@@ -54,7 +54,7 @@ test('adds a picture as a Photo linked to no one, listed first', async () => {
   expect(added.photo.people).toEqual([]);
   expect(added.photo.path).toMatch(/^[0-9a-f]{12}\.jpg$/u);
   expect(await readdir(mediaDir)).toContain(added.photo.path);
-  expect(photos.all()[0]).toEqual(added.photo);
+  expect(photos.all().at(-1)).toEqual(added.photo);
   expect(changes).toEqual([
     {
       on: { photoId: added.photo.id },

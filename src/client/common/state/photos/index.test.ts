@@ -15,7 +15,9 @@ const LONE: PhotoRow = {
   people: [],
   origin: null,
   title: null,
-  description: null
+  description: null,
+  date: null,
+  place: null
 };
 
 test('asks for every Photo once shown, and again only once asked for', async () => {

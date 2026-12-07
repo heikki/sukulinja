@@ -9,13 +9,13 @@ import {
   familyChoices,
   searchable
 } from '@/client/common/components/person-pick/choices';
-import type { PhotoTexts } from '@/client/common/components/title-form';
+import { detailsOf } from '@/client/common/components/photo-details-form';
 import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { photoHeader } from '@/client/common/state/corner/reminder-places';
 import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
-import type { Box, PhotoRow } from '@/shared/types';
+import type { Box, PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 import { photoItems } from './menu';
 import { boxedOn, newTagBox } from './photo-boxes';
@@ -23,8 +23,7 @@ import { boxedOn, newTagBox } from './photo-boxes';
 import '@/client/common/components/ask';
 import '@/client/common/components/box-stage/handles';
 import '@/client/common/components/context-menu';
-import '@/client/common/components/origin-form';
-import '@/client/common/components/title-form';
+import '@/client/common/components/photo-details-form';
 import '@/client/common/components/person-pick';
 
 interface Popup {
@@ -60,8 +59,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
 
     sl-ask,
     sl-context-menu,
-    sl-origin-form,
-    sl-title-form {
+    sl-photo-details-form {
       pointer-events: auto;
     }
   `;
@@ -73,10 +71,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
-  // The form of the Origin is open.
-  @state() private naming = false;
-  // The form of the title and description is open.
-  @state() private titling = false;
+  // The form of the details is open.
+  @state() private describing = false;
   // The confirm of the delete of a Tag or the Photo shows there, as the Scan
   // viewer asks about its Box.
   private menuAt: Point | null = null;
@@ -103,15 +99,12 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
-  openTitle() {
-    this.popup = null;
-    this.titling = true;
-  }
-
-  openOrigin() {
+  // The form suggests the Origins and the places of the dataset.
+  openDetails() {
     this.state.photos.load();
+    this.state.facts.loadPlaces();
     this.popup = null;
-    this.naming = true;
+    this.describing = true;
   }
 
   private isPortrait(personId: number) {
@@ -135,11 +128,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         relate: () => {
           this.popup = { ...popup, show: 'relate' };
         },
-        title: () => {
-          this.openTitle();
-        },
-        origin: () => {
-          this.openOrigin();
+        details: () => {
+          this.openDetails();
         },
         remind: () => {
           this.remind();
@@ -202,29 +192,18 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-person-pick>`;
   }
 
-  private renderOrigin() {
-    if (!this.naming) return nothing;
-    return html`<sl-origin-form
-      heading="Origin of the photo"
-      .origin=${this.photo?.origin ?? ''}
-      .origins=${this.state.photos.origins.get()}
-      .write=${(origin: string | null) => this.viewer.setOrigin(origin)}
-      @closed=${() => {
-        this.naming = false;
-      }}
-    ></sl-origin-form>`;
-  }
-
-  private renderTitle() {
+  private renderDetails() {
     const { photo } = this;
-    if (!this.titling || photo === null) return nothing;
-    return html`<sl-title-form
-      .texts=${{ title: photo.title, description: photo.description }}
-      .write=${(texts: PhotoTexts) => this.viewer.describe(texts)}
+    if (!this.describing || photo === null) return nothing;
+    return html`<sl-photo-details-form
+      .details=${detailsOf(photo)}
+      .places=${this.state.facts.places.get()}
+      .origins=${this.state.photos.origins.get()}
+      .write=${(details: TypedPhotoDetails) => this.viewer.describe(details)}
       @closed=${() => {
-        this.titling = false;
+        this.describing = false;
       }}
-    ></sl-title-form>`;
+    ></sl-photo-details-form>`;
   }
 
   private renderPopup() {
@@ -279,7 +258,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
 
   override render() {
     return html`${this.renderBox()} ${this.renderPopup()} ${this.renderAsk()}
-    ${this.renderTitle()} ${this.renderOrigin()}`;
+    ${this.renderDetails()}`;
   }
 }
 

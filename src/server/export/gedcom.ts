@@ -17,7 +17,7 @@ import { line, optional, pointer, writeGedcom } from '@/server/gedcom/writer';
 import type { OutLine } from '@/server/gedcom/writer';
 import { eventDates, isEntryEvent } from '@/shared/entries/events';
 
-import { mediaExport } from './media';
+import { EXTENSION_TAGS, mediaExport } from './media';
 import { ownerKey, readExportRows } from './rows';
 import type {
   CitationRow,
@@ -368,8 +368,21 @@ function gedcomTree(db: Database) {
     }
     const submitterXref = meta('submitter');
     const placeForm = meta('place_form');
+    // The SCHMA declares the extension tags that the OBJE records use.
+    const used = [...EXTENSION_TAGS].filter(([tag]) => media.tags.has(tag));
+    const schema =
+      used.length === 0
+        ? []
+        : [
+            line(
+              'SCHMA',
+              null,
+              used.map(([tag, uri]) => line('TAG', `${tag} ${uri}`))
+            )
+          ];
     return line('HEAD', null, [
       line('GEDC', null, [line('VERS', '7.0')]),
+      ...schema,
       line('SOUR', 'SUKULINJA', [line('NAME', 'Sukulinja')]),
       ...(submitterXref !== null &&
       rows.submitters.some((s) => s.xref === submitterXref)
@@ -392,10 +405,12 @@ function gedcomTree(db: Database) {
     ...rows.sharedNotes.map(sharedNote),
     ...rows.submitters.map(submitter)
   ];
+  // The header comes after the Photos, because it declares their tags.
+  const photos = [...media.records, ...media.unlinked()];
   return {
     header: header(),
     records,
-    photos: [...media.records, ...media.unlinked()],
+    photos,
     images: links.records,
     entries: media.entries
   };

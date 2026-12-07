@@ -107,6 +107,11 @@ export interface MediaRow {
   // The title and the description of the Photo (ADR-0045).
   title: string | null;
   description: string | null;
+  // The date, the place and the place on the Timeline of the Photo
+  // (ADR-0047).
+  date_text: string | null;
+  place: string | null;
+  timeline: number;
 }
 
 export interface MediaLinkRow extends MediaRow {
@@ -230,20 +235,27 @@ export function readExportRows(db: Database) {
     notesOf: grouped(all<NoteRow>(`SELECT * FROM notes ${ordered}`), (r) =>
       ownerKey(r.owner_type, r.owner_id)
     ),
+    // The first link of a holder stays first. GEDCOM 7 takes it as the
+    // preferred one, which is the portrait of a person. The others follow in the order
+    // of the Timeline (ADR-0047).
     mediaOf: grouped(
       all<MediaLinkRow>(
         `SELECT ml.*, m.file_path, m.format, m.original_path, m.source_id,
-           m.title, m.description
-         FROM media_links ml
-         JOIN media m ON m.id = ml.media_id ORDER BY ml.sort_order, ml.id`
+           m.title, m.description, m.date_text, m.place, m.timeline
+         FROM (SELECT *, ROW_NUMBER() OVER (
+             PARTITION BY scope_type, scope_id ORDER BY sort_order, id) AS n
+           FROM media_links) ml
+         JOIN media m ON m.id = ml.media_id
+         ORDER BY ml.n > 1, m.timeline, ml.sort_order, ml.id`
       ),
       (r) => ownerKey(r.scope_type, r.scope_id)
     ),
     unlinkedMedia: all<MediaRow>(
-      `SELECT file_path, format, original_path, source_id, title, description
+      `SELECT file_path, format, original_path, source_id, title, description,
+         date_text, place, timeline
        FROM media m
        WHERE NOT EXISTS (SELECT 1 FROM media_links ml WHERE ml.media_id = m.id)
-       ORDER BY id`
+       ORDER BY timeline, id`
     ),
     associationsOf: grouped(
       all<AssociationRow>(`SELECT * FROM associations ${ordered}`),

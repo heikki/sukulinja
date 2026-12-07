@@ -9,6 +9,7 @@ import type { GedNode } from '@/server/gedcom/parser';
 import {
   collectFileUrls,
   convertMyHeritage,
+  dropLooseDates,
   dropTags,
   dropUnknownRelations,
   isMyHeritageExport,
@@ -100,6 +101,16 @@ describe('dropTags', () => {
     expect(findChild(obj, '_FILESIZE')).toBeUndefined();
     expect(findChild(obj, '_PRIM')?.value).toBe('Y');
   });
+});
+
+test('dropLooseDates keeps the date and the place of a photo only', () => {
+  const root = indi(
+    node(1, 'NAME', 'Liisa', [node(2, '_DATE', '2017')]),
+    obje('a.jpg', node(2, '_DATE', '1937'), node(2, '_PLACE', 'Juva'))
+  );
+  expect(dropLooseDates([root])).toBe(1);
+  expect(findChild(findChild(root, 'NAME')!, '_DATE')).toBeUndefined();
+  expect(findChild(findChild(root, 'OBJE')!, '_DATE')?.value).toBe('1937');
 });
 
 describe('dropUnknownRelations', () => {
@@ -210,6 +221,18 @@ describe('transformObjes', () => {
     expect(findChild(crop, 'LEFT')?.value).toBe('217');
     expect(findChild(crop, 'WIDTH')?.value).toBe(String(1318 - 217));
     expect(findChild(crop, 'HEIGHT')?.value).toBe(String(1693 - 225));
+  });
+
+  test('keeps the _DATE of an OBJE, and makes its _PLACE a _PLAC', () => {
+    const root = indi(
+      obje('a.jpg', node(2, '_DATE', '1957'), node(2, '_PLACE', 'Koulu'))
+    );
+    dropTags([root], new Set(['2\t_ALBUM']));
+    transformObjes([root]);
+    const obj = findChild(root, 'OBJE')!;
+    expect(findChild(obj, '_DATE')?.value).toBe('1957');
+    expect(findChild(obj, '_PLACE')).toBeUndefined();
+    expect(findChild(obj, '_PLAC')?.value).toBe('Koulu');
   });
 
   test('leaves a malformed _POSITION untouched', () => {

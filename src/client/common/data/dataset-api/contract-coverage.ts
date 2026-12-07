@@ -32,7 +32,7 @@ export const ASKED_ELSEWHERE = {
     'surveyPages',
     'locateVolume'
   ],
-  'contract-photos': ['relate', 'unrelate'],
+  'contract-photos': ['relate', 'unrelate', 'describePhoto', 'movePhoto'],
   'place-entry': ['entryOffers', 'placeEntry'],
   'entry-edit': ['retext', 'uncite'],
   'proposal': ['applyProposal']

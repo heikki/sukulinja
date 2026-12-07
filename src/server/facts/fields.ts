@@ -1,4 +1,4 @@
-import { gedcomDate, TYPED_DATE_FORMS, typedDate } from '@/shared/dates';
+import { storedDate } from '@/shared/dates';
 import { factKindLabel, hasType, hasValue } from '@/shared/facts';
 import type { FactFields } from '@/shared/types';
 
@@ -19,19 +19,6 @@ function textOf(typed: string) {
 
 function kindOf(tag: string) {
   return factKindLabel(tag).toLowerCase();
-}
-
-// The stored date. When the typed text is the same as the panel shows, the
-// stored date stays. So a date of another calendar, or a span, stays after an
-// edit of the place. Else the function reads the typed text.
-function dateOf(typed: string, stored: string | null): Read<string | null> {
-  const text = typed.trim();
-  if (text === '') return { ok: null };
-  if (stored !== null && text === gedcomDate(stored)) return { ok: stored };
-  const date = typedDate(text);
-  return date === null
-    ? { rejected: `Write the date like this: ${TYPED_DATE_FORMS}.` }
-    : { ok: date };
 }
 
 // The type of an Event, which must have a type. The type of any other kind
@@ -72,7 +59,7 @@ export function readFields(
   fields: FactFields,
   stored: Said | null
 ): Read<Said> {
-  const date = dateOf(fields.date, stored?.date ?? null);
+  const date = storedDate(fields.date, stored?.date ?? null);
   if ('rejected' in date) return date;
   const type = typeOf(tag, fields.type, stored?.type ?? null);
   if ('rejected' in type) return type;

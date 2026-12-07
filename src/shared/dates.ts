@@ -101,6 +101,23 @@ export function typedDate(text: string) {
 export const TYPED_DATE_FORMS =
   '3.3.1761, 3/1761, 1761, n. 1761, ennen 1761, 1761 jälkeen, 1870–1879';
 
+// The date to store from a typed date. When the typed text is the same as the
+// panel shows, the stored date stays. So a date of another calendar, or a
+// span, stays after an edit of another field. Else the function reads the typed
+// text. An empty text clears the date.
+export function storedDate(
+  typed: string,
+  stored: string | null
+): { ok: string | null } | { rejected: string } {
+  const text = typed.trim();
+  if (text === '') return { ok: null };
+  if (stored !== null && text === gedcomDate(stored)) return { ok: stored };
+  const date = typedDate(text);
+  return date === null
+    ? { rejected: `Write the date like this: ${TYPED_DATE_FORMS}.` }
+    : { ok: date };
+}
+
 // The number is the first day of the date: "BET 1867 AND 1879" gives 1867. A
 // missing month or day sorts before all others. The result is null when the
 // date has no year.

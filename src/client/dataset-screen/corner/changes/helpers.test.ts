@@ -243,6 +243,15 @@ test('names the title of a Photo before and after, and its new description', () 
   expect(whereLabel(change(title, { on }), PERSONS, titles)).toBe('A → B');
 });
 
+test('shows the date of a Photo as the app shows dates', () => {
+  const what = { kind: 'photo', photo: 'a.jpg' } as const;
+  const date = { ...what, did: 'date', was: 'ABT 1937', now: '1938' } as const;
+  expect(doneLabel(date)).toBe('Set the date of a photo');
+  expect(detailOf(date)).toBe('n. 1937 → 1938');
+  const place = { ...what, did: 'place', was: null, now: 'Juva' } as const;
+  expect(detailOf(place)).toBe('Juva');
+});
+
 test('leads to what it was on, but nowhere from nothing or a stale Image', () => {
   const citation = {
     kind: 'citation',

@@ -77,7 +77,8 @@ export function removeUnusedOrigin(db: Database, sourceId: number) {
 
 export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   const insert = db.prepare<{ id: number }, Values>(
-    `INSERT INTO media (file_path, format, original_path) VALUES (?, ?, ?)
+    `INSERT INTO media (file_path, format, original_path, timeline)
+     VALUES (?, ?, ?, (SELECT COALESCE(MAX(timeline) + 1, 0) FROM media))
      RETURNING id`
   );
   // Its links go with it (ON DELETE CASCADE). Its Changes stay on their person
@@ -108,7 +109,7 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   }
 
   return {
-    // The result is the id of the new Photo.
+    // The result is the id of the new Photo. It is last on the Timeline.
     add(m: PhotoMedia): number {
       const { id } = insert.get(m.file_path, m.format, m.original_path)!;
       changed({

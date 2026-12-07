@@ -29,12 +29,7 @@ export function syncLines(r: SyncReport) {
     ['remove', r.photos.removed, 'Photo', 'Photos'],
     ['change', r.photos.links, 'link on a Photo', 'links on Photos'],
     ['change', r.photos.origins, 'origin of a Photo', 'origins of Photos'],
-    [
-      'change',
-      r.photos.titles,
-      'title or description of a Photo',
-      'titles or descriptions of Photos'
-    ],
+    ['change', r.photos.titles, 'detail of a Photo', 'details of Photos'],
     ['add', r.tags.added, 'Tag', 'Tags'],
     ['change', r.tags.changed, 'Tag', 'Tags'],
     ['remove', r.tags.removed, 'Tag', 'Tags']

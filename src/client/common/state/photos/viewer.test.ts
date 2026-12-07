@@ -16,7 +16,9 @@ const PORTRAIT: PhotoRow = {
   people: [{ personId: 1, box: null }],
   origin: null,
   title: null,
-  description: null
+  description: null,
+  date: null,
+  place: null
 };
 const GROUP: PhotoRow = {
   id: 11,
@@ -27,7 +29,9 @@ const GROUP: PhotoRow = {
   ],
   origin: null,
   title: null,
-  description: null
+  description: null,
+  date: null,
+  place: null
 };
 
 function person(id: number, photos: PhotoRow[]): PersonDetails {
@@ -70,7 +74,9 @@ test('opened from the Photos view, steps through every Photo', async () => {
     people: [],
     origin: null,
     title: null,
-    description: null
+    description: null,
+    date: null,
+    place: null
   };
   const api = memoryDatasetApi({
     details: { 1: person(1, [PORTRAIT, GROUP]) },

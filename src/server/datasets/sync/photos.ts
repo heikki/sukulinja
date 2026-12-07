@@ -13,8 +13,10 @@
 // as a Tag by hand does.
 //
 // The Photo here also gets the Origin of its twin, by the title of the source
-// (ADR-0044), and the title and description of its twin (ADR-0045). The change
-// of an Origin or a text is a Change, as by hand.
+// (ADR-0044), the title and description of its twin (ADR-0045), and its date
+// and place (ADR-0047). The change of an Origin or a detail is a Change, as by
+// hand. The Photos here get the order of the Timeline there. A move on the
+// Timeline is no Change.
 
 import { copyFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -23,11 +25,12 @@ import {
   createPhotos,
   LINK_FIELDS,
   openOrigins,
+  openTimeline,
   openTitles,
   photoName,
   photoRecords
 } from '@/server/photos';
-import type { PhotoRecords, PhotoTexts } from '@/server/photos';
+import type { PhotoDetails, PhotoRecords } from '@/server/photos';
 
 import { readPhotos } from './read';
 import type { LinkData, PhotoData } from './read';
@@ -81,7 +84,7 @@ function byKey(links: LinkData[]) {
   return { first, extra };
 }
 
-interface PhotoHere extends PhotoTexts {
+interface PhotoHere extends PhotoDetails {
   id: number;
   name: string;
   origin: string | null;
@@ -93,7 +96,8 @@ function photoSync(run: Run) {
   const records = photoRecords(run.db, run.changed);
   const photos = createPhotos(run.db);
   const origins = openOrigins(run.db, photos, run.changed);
-  const titles = openTitles(run.db, photos, run.changed);
+  const timeline = openTimeline(run.db);
+  const titles = openTitles(run.db, photos, timeline, run.changed);
   const twins = new Set(run.twins.persons.values());
 
   function told(photo: PhotoHere, personId: number, what: TagWhat) {
@@ -150,15 +154,31 @@ function photoSync(run: Run) {
       origins.set([photo.id], there);
       report.photos.origins += 1;
     },
-    texts(photo: PhotoHere, there: PhotoTexts) {
+    details(photo: PhotoHere, there: PhotoDetails) {
+      const { title, description, date, place } = there;
       if (
-        photo.title === there.title &&
-        photo.description === there.description
+        photo.title === title &&
+        photo.description === description &&
+        photo.date === date &&
+        photo.place === place
       ) {
         return;
       }
-      titles.describe(photo.id, there);
+      // The sync writes the whole Timeline at its end (order).
+      const details = { title, description, date, place };
+      titles.describe(photo.id, details, { keepPlace: true });
       report.photos.titles += 1;
+    },
+    // Gives the Photos here the order of the Timeline there. The Photos that
+    // are only here come last. They are not pictures, because the sync removes
+    // the other Photos.
+    order(ids: number[]) {
+      const kept = new Set(ids);
+      const rest = timeline
+        .order()
+        .map((o) => o.id)
+        .filter((id) => !kept.has(id));
+      timeline.write([...ids, ...rest]);
     },
     // Only the links of twins count here. A person with no twin keeps their
     // links, because the people part of the sync decides about that person.
@@ -243,8 +263,8 @@ export function syncPhotos(run: Run, there: PhotoData[]) {
     const had = here.get(p.file_path);
     here.delete(p.file_path);
     if (had !== undefined) {
-      const { id, origin, links, title, description } = had;
-      return { id, name, origin, links, title, description };
+      const { id, origin, links, title, description, date, place } = had;
+      return { id, name, origin, links, title, description, date, place };
     }
     report.photos.added += 1;
     const id = write.records.add(p);
@@ -254,14 +274,19 @@ export function syncPhotos(run: Run, there: PhotoData[]) {
       origin: null,
       links: [],
       title: null,
-      description: null
+      description: null,
+      date: null,
+      place: null
     };
   }
+  const order: Array<{ id: number; timeline: number }> = [];
   for (const p of there) {
     const photo = photoHere(p);
     write.links(photo, linksHere(run, p.links));
     write.origin(photo, p.origin);
-    write.texts(photo, p);
+    write.details(photo, p);
+    order.push({ id: photo.id, timeline: p.timeline });
   }
   for (const p of here.values()) removePhoto(run, write, p);
+  write.order(order.sort((a, b) => a.timeline - b.timeline).map((o) => o.id));
 }

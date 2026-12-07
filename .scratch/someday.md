@@ -71,3 +71,19 @@ Store map coordinates with a place. GEDCOM has them as `PLAC` > `MAP` > `LATI`/`
 ## Photos of tombstones
 
 Bring photos of tombstones into the app. GEDCOM gives the kind of a media file as `FILE` > `FORM` > `MEDI`, and `TOMBSTONE` is one of its values. The GEDCOM way links the photo to the burial (`BURI`) of each person on the stone. The place of the burial is the cemetery. The database can already link a Photo to a Fact, but the app has no way to make that link. A Tag on each name on the stone marks the people, as on other Photos. Not decided. Heikki, 2026-12-06, during the design of photo albums.
+
+## Photos grouped by decade
+
+The Photos view could show a heading for each decade of the Timeline. A Photo with no date would go under the heading of the Photos around it. From the photo-dates work, 2026-12-07.
+
+## The age of a person in a Photo
+
+The Photo viewer could show the age of each tagged person, from the date of the Photo and the birth date of the person. An estimated date gives an estimated age. From the photo-dates work, 2026-12-07.
+
+## The MyHeritage date "29 NOV 2017" on photos
+
+In Heikki's export, 8 photos with no title have the `_DATE` "29 NOV 2017". It is likely the date of the upload, not of the picture. The import keeps it now, so these Photos go to the end of the Timeline. An import could drop this date, or a check could list the Photos that have it. From the photo-dates work, 2026-12-07.
+
+## Other names from MyHeritage
+
+MyHeritage writes `_MARNM`, `_AKA` and `_FORMERNAME` under `NAME`. Check if the import keeps them, or drops them with no word. From the photo-dates work, 2026-12-07.

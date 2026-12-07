@@ -23,8 +23,7 @@ export function photoItems(
   open: {
     tag: () => void;
     relate: () => void;
-    title: () => void;
-    origin: () => void;
+    details: () => void;
     remind: () => void;
   }
 ): MenuItem[] {
@@ -67,8 +66,7 @@ export function photoItems(
   return [
     ...tag,
     { label: 'Add related person…', run: open.relate },
-    { label: 'Title…', run: open.title },
-    { label: 'Origin…', run: open.origin },
+    { label: 'Details…', run: open.details },
     { label: 'Add reminder…', run: open.remind },
     { label: 'Delete photo', run: viewer.askDelete }
   ];

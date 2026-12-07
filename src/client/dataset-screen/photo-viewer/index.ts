@@ -14,6 +14,7 @@ import type { PhotoMove } from '@/client/common/state/photos/viewer';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
 import { moveOf } from '@/client/common/ui/step-keys';
+import { gedcomDate } from '@/shared/dates';
 import type { Box, PhotoRow } from '@/shared/types';
 
 import { photoBoxes } from './photo-boxes';
@@ -309,16 +310,18 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
           .photoId=${photo.id}
           .hovered=${this.shownKey}
           .origin=${photo.origin}
-          .texts=${{ title: photo.title, description: photo.description }}
+          .details=${{
+            title: photo.title,
+            description: photo.description,
+            date: photo.date === null ? null : gedcomDate(photo.date),
+            place: photo.place
+          }}
           @box-hover=${this.onHover}
           @box-reveal=${(e: CustomEvent<Box>) => {
             this.stage.reveal(e.detail);
           }}
-          @edit-title=${() => {
-            this.renderRoot.querySelector('sl-photo-layer')?.openTitle();
-          }}
-          @edit-origin=${() => {
-            this.renderRoot.querySelector('sl-photo-layer')?.openOrigin();
+          @edit-details=${() => {
+            this.renderRoot.querySelector('sl-photo-layer')?.openDetails();
           }}
         ></sl-photo-people>
       </div>

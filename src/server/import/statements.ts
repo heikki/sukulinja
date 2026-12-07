@@ -141,6 +141,19 @@ export function importStatements(db: Database) {
     setMediaDescription: db.prepare<null, [string, number]>(
       'UPDATE media SET description = ? WHERE id = ? AND description IS NULL'
     ),
+    // The first date and place that a Photo gets stay (ADR-0047).
+    setMediaDate: db.prepare<null, [string, number]>(
+      'UPDATE media SET date_text = ? WHERE id = ? AND date_text IS NULL'
+    ),
+    setMediaPlace: db.prepare<null, [string, number]>(
+      'UPDATE media SET place = ? WHERE id = ? AND place IS NULL'
+    ),
+    mediaDates: db.prepare<{ id: number; date: string | null }, []>(
+      'SELECT id, date_text AS date FROM media ORDER BY id'
+    ),
+    setMediaTimeline: db.prepare<null, [number, number]>(
+      'UPDATE media SET timeline = ? WHERE id = ?'
+    ),
     sharedNoteText: db.prepare<{ text: string }, [number]>(
       'SELECT text FROM shared_notes WHERE id = ?'
     ),

@@ -6,9 +6,10 @@ import type { Database } from 'bun:sqlite';
 
 type Row = Record<string, unknown> & { id?: number };
 
-// Columns about the method of an import, not about the data of the tree.
+// Columns about the method of an import, not about the data of the tree. The
+// GEDCOM keeps no Timeline, so an import guesses it (ADR-0047).
 const LEFT_OUT: Record<string, string[]> = {
-  media: ['original_path']
+  media: ['original_path', 'timeline']
 };
 const META_KEPT = new Set([
   'header_note',

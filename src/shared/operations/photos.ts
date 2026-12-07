@@ -15,9 +15,20 @@ function inPhotoOf(photoId: unknown, personId: unknown): InPhoto | null {
   return isId(photoId) && isId(personId) ? { photoId, personId } : null;
 }
 
+// One line of text, with its spaces made single, or null for none.
+function lineOf(text: string | null) {
+  const line = text?.replaceAll(/\s+/gu, ' ').trim() ?? '';
+  return line === '' ? null : line;
+}
+
+// The text with no spaces at its ends, or null for none.
+function keptText(text: string | null) {
+  const kept = text?.trim() ?? '';
+  return kept === '' ? null : kept;
+}
+
 export const PHOTO_OPERATIONS = {
-  // Photos with no links and no Tags come first. The others follow in the order
-  // of the import.
+  // Each Photo, in the order of the Timeline (ADR-0047).
   photos: asksNothing<PhotoRow[]>('Photos'),
 
   // The titles of the sources that some Photo came from, in alphabetic order
@@ -40,28 +51,51 @@ export const PHOTO_OPERATIONS = {
     ['person', 'photos']
   ),
 
-  // Gives the Photo its title and description (ADR-0045). An empty text or
-  // null clears it. The title is one line. The answer is the changed Photo. A
-  // Reminder on the Photo shows its title, so the Reminders change too.
+  // Gives the Photo its title and description (ADR-0045), and its date and
+  // place (ADR-0047). An empty text or null clears it. The title is one line.
+  // The date has the form that the app shows, for example "n. 1937". A new
+  // date can move the Photo on the Timeline. The answer is the changed Photo.
+  // A Reminder on the Photo shows its title, so the Reminders change too.
   describePhoto: writes<
-    { photoId: number; title: string | null; description: string | null },
+    {
+      photoId: number;
+      title: string | null;
+      description: string | null;
+      date: string;
+      place: string | null;
+    },
     PhotoRow
   >(
-    'Saving the title',
-    '{ photoId, title: "text" | null, description: "text" | null }',
-    ({ photoId, title, description }) => {
+    'Saving the details',
+    '{ photoId, title: "text" | null, description: "text" | null, date: "n. 1937" | "", place: "text" | null }',
+    ({ photoId, title, description, date, place }) => {
       const t = optionalString(title);
       const d = optionalString(description);
+      const p = optionalString(place);
       if (!isId(photoId) || t === undefined || d === undefined) return null;
-      const line = t?.replaceAll(/\s+/gu, ' ').trim() ?? '';
-      const text = d?.trim() ?? '';
+      if (p === undefined || typeof date !== 'string') return null;
       return {
         photoId,
-        title: line === '' ? null : line,
-        description: text === '' ? null : text
+        title: lineOf(t),
+        description: keptText(d),
+        date,
+        place: lineOf(p)
       };
     },
     ['person', 'photos', 'reminders']
+  ),
+
+  // Moves the Photo on the Timeline, before another Photo, or last for null. A
+  // dated Photo cannot go past a Photo with a date that does not overlap its
+  // date. The answer is each Photo in the new order.
+  movePhoto: writes<{ photoId: number; before: number | null }, PhotoRow[]>(
+    'Moving the photo',
+    '{ photoId, before: id | null }',
+    ({ photoId, before }) =>
+      isId(photoId) && (before === null || isId(before))
+        ? { photoId, before }
+        : null,
+    ['person', 'photos']
   ),
 
   // The Reminders of the Photo go with it.

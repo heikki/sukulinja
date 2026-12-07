@@ -3,7 +3,9 @@
 // link are kept alone. The CROP of a person makes their link their Tag
 // (ADR-0020, ADR-0038). The first SOUR of an OBJE record that points to a source
 // with a title is the Origin of its files (ADR-0044). The TITL and the NOTEs of
-// an OBJE are the title and the description of its Photos (ADR-0045).
+// an OBJE are the title and the description of its Photos (ADR-0045). Its
+// _DATE and _PLAC are their date and place (ADR-0047). The order of the links
+// of each holder gives the Timeline.
 
 import { mediaRefsOf, objectsOf } from '@/server/gedcom/media-refs';
 import type {
@@ -13,6 +15,8 @@ import type {
 } from '@/server/gedcom/media-refs';
 import { findChildren } from '@/server/gedcom/parser';
 import type { GedNode } from '@/server/gedcom/parser';
+import { gedcom7Date } from '@/server/gedcom/values';
+import { timelineOf } from '@/shared/timeline';
 
 import type { ImportStatements, Scope } from './statements';
 import type { LineReader } from './unstored';
@@ -91,6 +95,33 @@ export function mediaLinker({
     }
   }
 
+  // The first date and place that a Photo gets stay, as its title does.
+  function dateAndPlace(mediaId: number, files: GedNode) {
+    const date = gedcom7Date(take(files, '_DATE')?.value?.trim() ?? null) ?? '';
+    const place = take(files, '_PLAC')?.value?.trim() ?? '';
+    if (date !== '') sql.setMediaDate.run(date, mediaId);
+    if (place !== '') sql.setMediaPlace.run(place, mediaId);
+  }
+
+  function readRecord(mediaId: number, files: GedNode) {
+    setOrigin(mediaId, files);
+    dateAndPlace(mediaId, files);
+  }
+
+  // The Photos of each holder in the order of its links, after the first link,
+  // and the Photos with no link. The first link is the preferred one, for
+  // example the portrait. So the export writes it first, not in the order of
+  // the Timeline.
+  const sequences: number[][] = [];
+
+  // Gives each Photo its place on the Timeline (timelineOf).
+  function putTimeline() {
+    const ids = timelineOf(sql.mediaDates.all(), sequences);
+    ids.forEach((id, n) => {
+      sql.setMediaTimeline.run(n, id);
+    });
+  }
+
   function resolveMediaId(
     storedPath: string,
     originalPath: string,
@@ -133,6 +164,7 @@ export function mediaLinker({
   }
 
   // Writes a media row for the stored file and a link to it from its holder.
+  // The result is the id of the media row.
   // Files with the same content share the row. The Box of a person makes the
   // link their Tag (ADR-0020). Only the first Box in the Photo counts, because
   // a person has one Tag in a Photo. The result is null when the store of the
@@ -145,7 +177,7 @@ export function mediaLinker({
     const storedPath = resolve(ref.path);
     if (storedPath === null) return null;
     const mediaId = resolveMediaId(storedPath, ref.path, ref.format);
-    setOrigin(mediaId, files);
+    readRecord(mediaId, files);
     describe(mediaId, ref.title, files);
     const { crop } = ref;
     const link = {
@@ -155,10 +187,14 @@ export function mediaLinker({
       objectOrder: ref.objectOrder,
       order: ref.order
     };
-    if (scope !== 'person') return insertLink(link, crop);
+    if (scope !== 'person') {
+      insertLink(link, crop);
+      return mediaId;
+    }
     const boxed = Object.values(crop).every((side) => side !== null);
     const tag = boxed && takeTag(mediaId, scopeId);
-    return insertLink(link, tag ? crop : null);
+    insertLink(link, tag ? crop : null);
+    return mediaId;
   }
 
   function markCrop(holder: GedNode) {
@@ -196,16 +232,20 @@ export function mediaLinker({
   ) {
     const objects = objectsOf(holder, records);
     for (const { link, files } of objects) markMediaLines(link, files);
+    const ids: number[] = [];
     for (const ref of primaryFirst(mediaRefsOf(holder, records))) {
       const { files } = objects[ref.object]!;
-      importMediaLink(ref, { scope, scopeId }, files);
+      const id = importMediaLink(ref, { scope, scopeId }, files);
+      if (id !== null && !ids.includes(id)) ids.push(id);
     }
+    if (ids.length > 2) sequences.push(ids.slice(1));
   }
 
   // A SOUR of the record is the Origin of each Photo, its TITL and NOTEs their
   // title and description. A FILE can have its own TITL, which counts only
   // when the record has none, as for a Photo with a link.
   function importUnlinkedPhotos(photos: UnlinkedPhoto[]) {
+    const ids: number[] = [];
     for (const { record, files } of photos) {
       use(record);
       const recordTitle = take(record, 'TITL')?.value ?? null;
@@ -216,11 +256,15 @@ export function mediaLinker({
         const storedPath = resolve(path);
         if (storedPath === null) continue;
         const mediaId = resolveMediaId(storedPath, path, format);
-        setOrigin(mediaId, record);
+        readRecord(mediaId, record);
         describe(mediaId, recordTitle ?? fileTitle, record);
+        // Two files with the same content are one Photo.
+        if (!ids.includes(mediaId)) ids.push(mediaId);
       }
     }
+    // The export writes them in the order of the Timeline.
+    sequences.push(ids);
   }
 
-  return { importMediaLinks, importUnlinkedPhotos };
+  return { importMediaLinks, importUnlinkedPhotos, putTimeline };
 }

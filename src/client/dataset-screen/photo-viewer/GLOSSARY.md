@@ -23,12 +23,23 @@ The Photo of a person that the chart and the person panel show, cropped to the B
 _Avoid_: profile picture, avatar.
 
 **Origin**:
-The source that a Photo came from, for example the photo album of an uncle (ADR-0044). The Photo cites the source, and a source is an Origin when a Photo cites it. A Photo has one Origin at most. The person types its title in _Origin…_ of the Photo viewer or of the **Photos** view.
+The source that a Photo came from, for example the photo album of an uncle (ADR-0044). The Photo cites the source, and a source is an Origin when a Photo cites it. A Photo has one Origin at most. The person types its title in _Details…_ of one Photo, or in _Origin…_ of the chosen Photos in the **Photos** view.
 _Avoid_: album, folder (only as words that Heikki uses for it).
 
 **Title** and **description**:
-The texts of a Photo itself, with or without Tags (ADR-0045). The title is one line, for example "Hilman 50v syntymäpäivä". The description is free text. The person changes both in _Title…_ of the Photo viewer or of the **Photos** view.
+The texts of a Photo itself, with or without Tags (ADR-0045). The title is one line, for example "Hilman 50v syntymäpäivä". The description is free text. The person changes both in _Details…_ of the Photo viewer or of the **Photos** view.
 _Avoid_: caption, note (a note is on a person or a Fact).
+
+**Date** and **place** of a Photo:
+When and where the picture was taken (ADR-0047). The date is a GEDCOM date, as on a Fact, so it can be an estimate or a range. The place is one line of text. The person changes both in _Details…_.
+_Avoid_: year (a date can be more or less than a year).
+
+**Details**:
+The title, the description, the date, the place and the Origin of one Photo. The form _Details…_ changes them all.
+
+**Timeline**:
+The one order of each Photo of the dataset (ADR-0047). A dated Photo is always at a place that its date allows. A Photo with no date can be at any place. A drag moves a Photo on the Timeline. A new Photo goes last.
+_Avoid_: sort order (a link also has one), chronology.
 
 **Photo viewer**:
 The place where the person looks at a Photo.
@@ -36,13 +47,13 @@ The place where the person looks at a Photo.
 - It opens from _Photos_ in the person panel, or from the **Photos** view with no person.
 - It pans and zooms the Photo as the Scan viewer pans and zooms a scan.
 - It shows the Boxes of the people over the Photo, and lists those people next to it. The **related people** follow under their own heading. Each item in the list opens its person.
-- A right-click tags a person, adds a **related person**, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Title** and **description** or the **Origin** of the Photo, or delete the Photo with all its links and its file.
-- It shows the **Title**, the **description** and the **Origin** of the Photo under the people.
+- A right-click tags a person, adds a **related person**, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Details** of the Photo, or delete the Photo with all its links and its file.
+- It shows the **Details** of the Photo under the people.
 - ←/→ go through the Photos that it opened among.
 
 It belongs to the Selected person, as the Scan viewer does. Only one of the two viewers is open at a time.
 _Avoid_: Photoweaver (only as the nickname that Heikki uses).
 
 **Photos**:
-The view of each Photo of the dataset. It is a tab of the corner lists, next to **Church books**. It shows thumbnails, each with the number of people that have a link or a Tag on it. A hover shows the **Title** of the Photo. Photos with no people come first. The others follow in the order of the import. A click on a thumbnail opens the Photo in the Photo viewer. Its bar filters the Photos by **Origin**. _Add photos…_ adds pictures from disk, with one Origin for all of them. They have no links until the person tags someone in them. A right-click on a Photo opens its menu, with _Title…_ and _Origin…_. _Choose_ in its foot starts the Choose mode, where a click or a drag chooses Photos. Then the menu of a chosen Photo is for all the chosen Photos.
+The view of each Photo of the dataset. It is a tab of the corner lists, next to **Church books**. It shows thumbnails, each with the number of people that have a link or a Tag on it. A hover shows the **Title**, the date and the place of the Photo. The Photos are in the order of the **Timeline**, and a drag moves one. A click on a thumbnail opens the Photo in the Photo viewer. Its bar filters the Photos by **Origin**. _Add photos…_ adds pictures from disk, with one Origin for all of them. They have no links until the person tags someone in them. A right-click on a Photo opens its menu, with _Details…_. _Choose_ in its foot starts the Choose mode, where a click or a drag chooses Photos. Then the menu of a chosen Photo is for all the chosen Photos, with _Origin…_.
 _Avoid_: gallery, media.

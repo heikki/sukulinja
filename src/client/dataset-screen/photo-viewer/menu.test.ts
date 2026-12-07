@@ -18,7 +18,9 @@ function viewer() {
     people: [{ personId: 3, box: BOX }],
     origin: null,
     title: null,
-    description: null
+    description: null,
+    date: null,
+    place: null
   });
   return photos;
 }
@@ -38,8 +40,7 @@ function labels(
     {
       tag: () => undefined,
       relate: () => undefined,
-      title: () => undefined,
-      origin: () => undefined,
+      details: () => undefined,
       remind: () => undefined
     }
   ).map((i) => i.label);
@@ -50,15 +51,13 @@ test('offers a new Tag on the Photo once it shows, and a Box its own', () => {
   expect(labels(photos, {})).toEqual([
     'Tag someone here…',
     'Add related person…',
-    'Title…',
-    'Origin…',
+    'Details…',
     'Add reminder…',
     'Delete photo'
   ]);
   expect(labels(photos, { canTag: false })).toEqual([
     'Add related person…',
-    'Title…',
-    'Origin…',
+    'Details…',
     'Add reminder…',
     'Delete photo'
   ]);

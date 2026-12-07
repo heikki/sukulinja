@@ -120,7 +120,7 @@ export function importGedcom(
   }
 
   const sql = importStatements(db);
-  const { importMediaLinks, importUnlinkedPhotos } = mediaLinker({
+  const { importMediaLinks, importUnlinkedPhotos, putTimeline } = mediaLinker({
     sql,
     lines,
     count: (kind) => {
@@ -524,6 +524,8 @@ export function importGedcom(
     factSours.fold((sour, owner, sortOrder) =>
       importCitation(sour, owner.scope, owner.id, sortOrder)
     );
+    // A Citation can link a Photo too, so the Timeline comes after them.
+    putTimeline();
     // The Citations of the app for one entry cite one Entry (ADR-0026).
     gatherEntries(db);
     putEntryFields(db, entryNotes.said());

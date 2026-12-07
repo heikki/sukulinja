@@ -5,6 +5,7 @@ import {
   onLabel,
   personLabel
 } from '@/client/common/state/on';
+import { gedcomDate } from '@/shared/dates';
 import { eventLabel, roleLabel } from '@/shared/entries/events';
 import { factKindLabel } from '@/shared/facts';
 import type { Change, ChangeOn, ChangeWhat, PersonRow } from '@/shared/types';
@@ -71,9 +72,9 @@ function photoDone(what: PhotoChange) {
     : `Set the ${what.did} of a photo`;
 }
 
-// An Origin or title change gives the text before and after: "A → B". A
-// description change gives only the new description, because it can be long.
-// An add gives its Origin, if any. These rows open the Photo, so they need no
+// An Origin, title, date or place change gives the text before and after:
+// "A → B". A description change gives only the new description, because it
+// can be long. An add gives its Origin, if any. These rows open the Photo, so they need no
 // file name. whereLabel adds the file name when the Photo is gone. The Photo
 // of a delete is always gone, so its row names the file.
 function photoDetail(what: PhotoChange) {
@@ -83,8 +84,12 @@ function photoDetail(what: PhotoChange) {
       ? what.photo
       : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
   }
-  const { was, now } = what;
-  if (what.did === 'description') return now ?? was;
+  if (what.did === 'description') return what.now ?? what.was;
+  // A date shows in the form of the app: "ABT 1937" is "n. 1937".
+  function shown(text: string | null) {
+    return text !== null && what.did === 'date' ? gedcomDate(text) : text;
+  }
+  const [was, now] = [shown(what.was), shown(what.now)];
   return was === null || now === null ? (was ?? now) : `${was} → ${now}`;
 }
 

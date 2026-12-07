@@ -5,14 +5,16 @@ import { customElement, state } from 'lit/decorators.js';
 
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
-import type { PhotoTexts } from '@/client/common/components/title-form';
+import { detailsOf } from '@/client/common/components/photo-details-form';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
 import type { PhotoFilter } from '@/client/common/state/photos';
 import { gridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
-import type { PhotoRow } from '@/shared/types';
+import { TimelineDrag } from '@/client/common/ui/timeline-drag';
+import { gedcomDate } from '@/shared/dates';
+import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 import { DragChoose } from './drag-choose';
 import { chosenLine, peopleLine, photosSummary } from './helpers';
@@ -21,7 +23,7 @@ import type { PhotosMenu } from './menus';
 import { photosStyles } from './styles';
 
 import '@/client/common/components/origin-form';
-import '@/client/common/components/title-form';
+import '@/client/common/components/photo-details-form';
 
 // Asks for the Photos of the dataset when it opens. The browser gets and
 // decodes their thumbnails. So the first open of the tab draws them
@@ -38,8 +40,9 @@ export function preloadPhotos({ photos, api }: AppState) {
   });
 }
 
-// Photos with no link or Tag come first. A pick opens the Photo in the Photo
-// viewer with no person, for a step through the shown Photos. The list marks
+// The Photos are in the order of the Timeline (ADR-0047). A drag of a Photo
+// moves it on the Timeline, where its date allows. A pick opens the Photo in
+// the Photo viewer with no person, for a step through the shown Photos. The list marks
 // the shown Photo and scrolls it into the view. This is a tab of the corner
 // panel, with the same bar and foot as the Volumes and Reminders tabs.
 //
@@ -50,9 +53,10 @@ export function preloadPhotos({ photos, api }: AppState) {
 //   of them. It starts with the Origin of the filter. The new Photos have no
 //   link, and the first opens in the Photo viewer for Tags.
 // - A thumbnail shows the number of people on its Photo. A hover on it shows
-//   the title of the Photo (ADR-0045).
-// - A right-click on a Photo opens its menu, with _Title…_ and _Origin…_.
-//   _Title…_ is only for one Photo.
+//   the title, the date and the place of the Photo (ADR-0045, ADR-0047).
+// - A right-click on a Photo opens its menu. For one Photo, _Details…_ opens
+//   the form of all its details. For the chosen Photos, _Origin…_ gives them
+//   one Origin.
 // - The foot counts the shown Photos. Its _Choose_ starts the Choose mode.
 //   There a click chooses a Photo or takes it back. A drag over the list
 //   chooses the Photos in its rectangle, too. A click on no Photo takes them
@@ -60,6 +64,20 @@ export function preloadPhotos({ photos, api }: AppState) {
 //   Photo opens the menu for all the chosen Photos.
 function photoLabel(title: string | null, people: string | null) {
   return `${title ?? 'Photo'}, ${people ?? 'no one'}`;
+}
+
+// No handlers of a drag on the Timeline.
+const NO_DRAG = {
+  dragstart: nothing,
+  dragover: nothing,
+  drop: nothing,
+  dragend: nothing
+};
+
+// The title, the date and the place of the Photo, for a hover.
+function photoTip({ title, date, place }: PhotoRow) {
+  const shown = date === null ? null : gedcomDate(date);
+  return [title, shown, place].filter((t) => t !== null).join(' · ');
 }
 
 @customElement('sl-photos')
@@ -75,10 +93,22 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   @state() private menu: PhotosMenu | null = null;
 
-  // The Photo whose title and description are in the form.
-  @state() private titling: PhotoRow | null = null;
+  // The Photo whose details are in the form.
+  @state() private describing: PhotoRow | null = null;
 
   private readonly drag = new DragChoose(this, () => this.state.photos);
+
+  // Each Photo is in the drag order, also the Photos that the filter hides.
+  private readonly timeline = new TimelineDrag(
+    this,
+    () => {
+      const all = this.state.photos.all.get();
+      return Array.isArray(all) ? all : null;
+    },
+    (photoId, before) => {
+      void this.state.photos.move(photoId, before);
+    }
+  );
 
   // The id of the shown Photo that the list last scrolled to. A new id
   // scrolls its thumbnail into the view.
@@ -101,7 +131,11 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // form takes its own Esc first.
   private readonly onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape' || !this.state.photos.selecting.get()) return;
-    if (this.menu !== null || this.naming !== null || this.titling !== null) {
+    if (
+      this.menu !== null ||
+      this.naming !== null ||
+      this.describing !== null
+    ) {
       return;
     }
     e.preventDefault();
@@ -298,19 +332,21 @@ class PhotosElement extends SignalWatcher(LitElement) {
     return Array.isArray(all) ? all.find((p) => p.id === photoId) : undefined;
   }
 
-  private renderTitling() {
-    const photo = this.titling;
+  private renderDescribing() {
+    const photo = this.describing;
     if (photo === null) return nothing;
-    return html`<sl-title-form
-      .texts=${{ title: photo.title, description: photo.description }}
-      .write=${async (texts: PhotoTexts) => {
-        const row = await this.state.photos.describe(photo.id, texts);
+    return html`<sl-photo-details-form
+      .details=${detailsOf(photo)}
+      .places=${this.state.facts.places.get()}
+      .origins=${this.state.photos.origins.get()}
+      .write=${async (details: TypedPhotoDetails) => {
+        const row = await this.state.photos.describe(photo.id, details);
         this.state.photoViewer.changed([row]);
       }}
       @closed=${() => {
-        this.titling = null;
+        this.describing = null;
       }}
-    ></sl-title-form>`;
+    ></sl-photo-details-form>`;
   }
 
   private renderNaming() {
@@ -381,42 +417,56 @@ class PhotosElement extends SignalWatcher(LitElement) {
       }));
       return renderPhotosMenu(menu, items, null, close);
     }
+    // One Photo has all its details in one form. Many Photos get one Origin.
     const ids = menu.photos;
     const one = ids.length === 1 ? this.photoOf(ids[0]!) : undefined;
-    const title =
+    const items =
       one === undefined
-        ? []
+        ? [
+            {
+              label: 'Origin…',
+              run: run(() => {
+                this.naming = { photoIds: ids };
+              })
+            }
+          ]
         : [
             {
-              label: 'Title…',
+              label: 'Details…',
               run: run(() => {
-                this.titling = one;
+                this.state.facts.loadPlaces();
+                this.describing = one;
               })
             }
           ];
-    const items = [
-      ...title,
-      {
-        label: 'Origin…',
-        run: run(() => {
-          this.naming = { photoIds: ids };
-        })
-      }
-    ];
     return renderPhotosMenu(menu, items, photosHeading(ids.length), close);
+  }
+
+  // In the Choose mode, a drag chooses Photos (DragChoose), so a Photo does
+  // not move.
+  private dragOf(photoId: number, choosing: boolean) {
+    return choosing
+      ? { mark: '', on: NO_DRAG }
+      : { mark: this.timeline.mark(photoId), on: this.timeline.on(photoId) };
   }
 
   private renderPhoto(p: PhotoRow, shown: number | null, choosing: boolean) {
     const line = peopleLine(p.people.length);
     const viewing = !choosing && p.id === shown;
     const chosen = choosing && this.state.photos.chosen.get().has(p.id);
+    const drag = this.dragOf(p.id, choosing);
     return html`<button
-      class="photo ${viewing ? 'viewing' : ''}"
+      class="photo ${viewing ? 'viewing' : ''} ${drag.mark}"
       aria-current=${viewing ? 'true' : 'false'}
       aria-pressed=${choosing ? String(chosen) : nothing}
       aria-label=${photoLabel(p.title, line)}
-      title=${p.title ?? ''}
+      title=${photoTip(p)}
       data-id=${p.id}
+      draggable=${choosing ? 'false' : 'true'}
+      @dragstart=${drag.on.dragstart}
+      @dragover=${drag.on.dragover}
+      @drop=${drag.on.drop}
+      @dragend=${drag.on.dragend}
       @click=${() => {
         if (this.drag.dragged) {
           this.drag.dragged = false;
@@ -501,7 +551,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const failed = this.state.photos.all.get() === 'failed';
     if (failed) return this.renderList();
     return html`${this.renderBar()} ${this.renderList()} ${this.renderFoot()}
-    ${this.renderNaming()} ${this.renderTitling()} ${this.renderMenu()}`;
+    ${this.renderNaming()} ${this.renderDescribing()} ${this.renderMenu()}`;
   }
 }
 

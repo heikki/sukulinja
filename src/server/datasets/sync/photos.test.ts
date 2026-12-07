@@ -255,6 +255,29 @@ describe('the Photos of a sync', () => {
     ]);
   });
 
+  test('brings the date and place of each Photo, and the order of the Timeline', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'a.jpg', []);
+    photo('tama', 'b.jpg', []);
+    photo('toinen', 'b.jpg', []);
+    photo('toinen', 'a.jpg', []);
+    open('toinen').run(
+      "UPDATE media SET date_text = 'ABT 1937', place = 'Haukivuori' WHERE file_path = 'a.jpg'"
+    );
+    expect(run(['photos']).photos).toMatchObject({ titles: 1 });
+    expect(
+      q('SELECT file_path, date_text, place FROM media ORDER BY timeline')
+    ).toEqual([
+      { file_path: 'b.jpg', date_text: null, place: null },
+      { file_path: 'a.jpg', date_text: 'ABT 1937', place: 'Haukivuori' }
+    ]);
+    expect(changes.map((c) => c.what)).toMatchObject([
+      { kind: 'photo', did: 'date', was: null, now: 'ABT 1937' },
+      { kind: 'photo', did: 'place', was: null, now: 'Haukivuori' }
+    ]);
+  });
+
   test('keeps the links of a person with no twin', async () => {
     await make('tama', BASE);
     await make('toinen', BASE);
@@ -288,6 +311,9 @@ test('copies only the missing files of the Photos', async () => {
     origin: null,
     title: null,
     description: null,
+    date: null,
+    place: null,
+    timeline: 0,
     links: []
   }));
   const missing = await copyPhotoFiles(photos, from, to);

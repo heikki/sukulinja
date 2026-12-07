@@ -108,6 +108,40 @@ export const photosStyles = css`
     object-fit: cover;
   }
 
+  /* A drag on the Timeline: the dragged Photo fades, and a line shows where
+     the drop puts it. */
+  button.photo.dragged {
+    opacity: 0.4;
+  }
+
+  /* The line is in the gap of the grid, at the side of the thumbnail. It
+     stays in the padding of the grid, so the first column shows it too. It
+     covers the ring of the shown Photo. */
+  button.photo.drop-before,
+  button.photo.drop-after {
+    position: relative;
+  }
+
+  button.photo.drop-before::before,
+  button.photo.drop-after::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 1;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  button.photo.drop-before::before {
+    left: -4px;
+  }
+
+  button.photo.drop-after::before {
+    right: -4px;
+  }
+
   /* The mark of a Photo in the Choose mode, filled when it is chosen. */
   .check {
     position: absolute;

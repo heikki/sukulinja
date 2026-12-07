@@ -1,7 +1,7 @@
 // The Photos of a dataset, each with its linked people and the Box of their Tag
-// (ADR-0020), its Origin (ADR-0044), and its title and description
-// (ADR-0045). It gives the Photos of a person, or
-// all Photos. It leaves out files that are not pictures, and the links of a
+// (ADR-0020), its Origin (ADR-0044), its title and description (ADR-0045),
+// and its date and place (ADR-0047). It gives the Photos of a person, or all
+// Photos, in the order of the Timeline. It leaves out files that are not pictures, and the links of a
 // family or an event.
 
 import type { Database } from 'bun:sqlite';
@@ -31,6 +31,8 @@ interface MediaRow {
   origin: string | null;
   title: string | null;
   description: string | null;
+  date: string | null;
+  place: string | null;
 }
 
 // The title of the source of the Origin. A source with no title is no Origin,
@@ -38,7 +40,8 @@ interface MediaRow {
 const ORIGIN = `(SELECT NULLIF(s.title, '') FROM sources s
   WHERE s.id = m.source_id) AS origin`;
 
-const PHOTO = `m.id, m.file_path AS path, ${ORIGIN}, m.title, m.description`;
+const PHOTO = `m.id, m.file_path AS path, ${ORIGIN}, m.title, m.description,
+  m.date_text AS date, m.place`;
 
 // One row for each person, in the order of the first link, with the Box of
 // their Tag.
@@ -61,7 +64,7 @@ export function createPhotos(db: Database) {
      WHERE ml.scope_type = 'person' AND ml.scope_id = ?
        AND m.format LIKE 'image/%'
      GROUP BY m.id
-     ORDER BY MIN(ml.sort_order), MIN(ml.id)`
+     ORDER BY m.timeline, m.id`
   );
   const ofId = db.prepare<MediaRow, [number]>(
     `SELECT ${PHOTO} FROM media m
@@ -77,7 +80,7 @@ export function createPhotos(db: Database) {
   const allMedia = db.prepare<MediaRow, []>(
     `SELECT ${PHOTO} FROM media m
      WHERE m.format LIKE 'image/%'
-     ORDER BY m.id`
+     ORDER BY m.timeline, m.id`
   );
   const allLinks = db.prepare<LinkRow, []>(
     `SELECT media_id, scope_id AS person_id, crop_top, crop_left,
@@ -101,17 +104,12 @@ export function createPhotos(db: Database) {
       return ofPerson.all(personId).map(withPeople);
     },
 
-    // The Photos with no link or Tag come first, then the others, in the import
-    // order.
+    // Each Photo, in the order of the Timeline.
     all(): PhotoRow[] {
       const links = Map.groupBy(allLinks.all(), (l) => l.media_id);
-      const photos = allMedia
+      return allMedia
         .all()
         .map((m) => ({ ...m, people: peopleOf(links.get(m.id) ?? []) }));
-      return [
-        ...photos.filter((p) => p.people.length === 0),
-        ...photos.filter((p) => p.people.length > 0)
-      ];
     },
 
     // The titles of the sources that some Photo came from, in alphabetic order.

@@ -18,6 +18,7 @@ import type {
 import { onAvatarReady } from '@/client/common/ui/avatars/cache';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { gridColumns } from '@/client/common/ui/grid-columns';
+import { TimelineDrag } from '@/client/common/ui/timeline-drag';
 import type { PhotoRow } from '@/shared/types';
 
 import './facts';
@@ -84,6 +85,19 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
   private revealed: LinkOpen | null = null;
 
   private avatarUnsub: (() => void) | null = null;
+
+  // A drag of a Photo moves it on the Timeline (ADR-0047). The order holds
+  // every Photo, so it waits for the Photos of the dataset.
+  private readonly timeline = new TimelineDrag(
+    this,
+    () => {
+      const all = this.state.photos.all.get();
+      return Array.isArray(all) ? all : null;
+    },
+    (photoId, before) => {
+      void this.state.photos.move(photoId, before);
+    }
+  );
 
   // A change of the width of the panel can change the number of columns of
   // the Photos.
@@ -167,10 +181,12 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     );
   }
 
-  // A click on the shown Photo makes these Photos the list of the steps.
+  // A click on the shown Photo makes these Photos the list of the steps. They
+  // are in the order of the Timeline.
   private renderPhotos(personId: number, photos: PhotoRow[]) {
     const { photoViewer, chart, api } = this.state;
     const shown = photoViewer.opened.get()?.id ?? null;
+    if (photos.length > 1) this.state.photos.load();
     return renderPhotos(
       photos,
       { personId, shown },
@@ -179,7 +195,8 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
         media: api.mediaUrl,
         open: (p) => {
           chart.openPhoto(p);
-        }
+        },
+        drag: this.timeline
       }
     );
   }

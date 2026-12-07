@@ -15,6 +15,8 @@ export interface PhotoCrop {
 // Photo (ADR-0020). The Box is null when the link has no Tag. `origin` is the
 // title of the source that the Photo came from, or null (ADR-0044). `title`
 // and `description` are the texts of the Photo itself, or null (ADR-0045).
+// `date` is the date of the Photo in the GEDCOM form, and `place` is its place,
+// or null (ADR-0047).
 export interface PhotoRow {
   id: number;
   path: string;
@@ -22,6 +24,19 @@ export interface PhotoRow {
   origin: string | null;
   title: string | null;
   description: string | null;
+  date: string | null;
+  place: string | null;
+}
+
+// The details of a Photo as the person types them in its form. `date` has the
+// form that the app shows, for example "n. 1937". An empty date means no date.
+// `origin` is the title of the Origin.
+export interface TypedPhotoDetails {
+  title: string | null;
+  description: string | null;
+  date: string;
+  place: string | null;
+  origin: string | null;
 }
 
 export interface PhotoPerson {

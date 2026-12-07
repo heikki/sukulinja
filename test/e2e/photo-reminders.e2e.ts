@@ -54,9 +54,9 @@ test('a Reminder on a Photo opens the Photo, and goes with it', async () => {
     await page.keyboard.press('Escape');
     await list.waitFor({ state: 'detached' });
     await rightClickPhoto(page);
-    await page.getByRole('menuitem', { name: 'Title…' }).click();
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
     const title = page
-      .getByRole('dialog', { name: 'Title of the photo' })
+      .getByRole('dialog', { name: 'Details of the photo' })
       .getByRole('textbox', { name: 'Title' });
     await title.fill('Kirkonkirjan sivu');
     await title.press('Enter');

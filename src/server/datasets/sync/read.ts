@@ -5,7 +5,7 @@
 import type { Database } from 'bun:sqlite';
 
 import { LINK_FIELDS } from '@/server/photos';
-import type { LinkFields, PhotoMedia, PhotoTexts } from '@/server/photos';
+import type { LinkFields, PhotoDetails, PhotoMedia } from '@/server/photos';
 
 // The fields of a Fact that a sync compares and copies. The sync does not copy
 // the notes, media and Citations of a Fact.
@@ -50,11 +50,13 @@ export interface FamilyData {
 export type LinkData = { id: number; person: number } & LinkFields;
 
 // `origin` is the title of the source of its Origin (ADR-0044). `title` and
-// `description` are the texts of the Photo (ADR-0045).
-export interface PhotoData extends PhotoMedia, PhotoTexts {
+// `description` are the texts of the Photo (ADR-0045). `date` and `place` are
+// its date and place, and `timeline` is its place on the Timeline (ADR-0047).
+export interface PhotoData extends PhotoMedia, PhotoDetails {
   id: number;
   origin: string | null;
   links: LinkData[];
+  timeline: number;
 }
 
 // The Photos (pictures only) with the links of people on them.
@@ -64,7 +66,7 @@ export function readPhotos(db: Database): PhotoData[] {
       `SELECT id, file_path, format, original_path,
          (SELECT NULLIF(title, '') FROM sources WHERE id = media.source_id)
            AS origin,
-         title, description
+         title, description, date_text AS date, place, timeline
        FROM media WHERE format LIKE 'image/%' ORDER BY id`
     )
     .all()

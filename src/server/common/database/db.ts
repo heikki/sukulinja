@@ -107,7 +107,13 @@ const SCHEMA_SQL = `
     source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL,
     -- The title and the description of a Photo, as its OBJE record gives them.
     title TEXT,
-    description TEXT
+    description TEXT,
+    -- The date and the place of a Photo, as the _DATE and the _PLAC of its
+    -- OBJE record give them (ADR-0047). The date has the GEDCOM form.
+    date_text TEXT,
+    place TEXT,
+    -- The place of the Photo on the Timeline: 0 is the first (ADR-0047).
+    timeline INTEGER NOT NULL DEFAULT 0
   );
 
   CREATE TABLE IF NOT EXISTS media_links (

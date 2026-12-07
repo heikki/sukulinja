@@ -52,8 +52,6 @@ const DROP_TAGS = new Set([
   '2\t_ALBUM',
   '2\t_FILESIZE',
   '2\t_PERSONALPHOTO',
-  '2\t_PLACE',
-  '2\t_DATE',
   '2\tEMAIL',
   // These have a meaning only while their sibling cutout OBJE exists, and the
   // converter removes the cutouts.
@@ -145,6 +143,22 @@ export function dropTags(roots: GedNode[], dropSet: Set<string>) {
   return dropped;
 }
 
+// MyHeritage writes `_DATE` and `_PLACE` in the link to a photo. The import
+// keeps them there as the date and the place of the Photo (ADR-0047). The
+// same tags under another structure have no meaning for the app.
+export function dropLooseDates(roots: GedNode[]) {
+  let dropped = 0;
+  for (const holder of roots.flatMap((r) => r.children)) {
+    if (holder.tag === 'OBJE') continue;
+    const kept = holder.children.filter(
+      (c) => c.tag !== '_DATE' && c.tag !== '_PLACE'
+    );
+    dropped += holder.children.length - kept.length;
+    holder.children = kept;
+  }
+  return dropped;
+}
+
 export function pruneEmptyLeaves(roots: GedNode[]) {
   let pruned = 0;
   function visit(children: GedNode[]): GedNode[] {
@@ -181,6 +195,9 @@ function transformObje(obje: GedNode): void {
     form.value = mimeOf(form.value ?? null) ?? undefined;
     file.children.unshift(form);
   }
+
+  const place = findChild(obje, '_PLACE');
+  if (place !== undefined) place.tag = '_PLAC';
 
   const position = findChild(obje, '_POSITION');
   if (position === undefined) return;
@@ -487,7 +504,10 @@ export async function convertMyHeritage(
   options: MyHeritageOptions
 ): Promise<MyHeritageResult> {
   const stripped = stripCutouts(roots);
-  const dropped = dropTags(roots, DROP_TAGS) + dropUnknownRelations(roots);
+  const dropped =
+    dropTags(roots, DROP_TAGS) +
+    dropLooseDates(roots) +
+    dropUnknownRelations(roots);
   unparkUnassociatedPhotos(roots);
   standardUids(roots);
   plainEntryPages(roots);

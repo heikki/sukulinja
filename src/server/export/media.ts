@@ -8,6 +8,10 @@
 // - The Origin of a Photo is a SOUR of each of its records (ADR-0044).
 // - The title of a Photo is the TITL of its FILE. Its description is a NOTE of
 //   each of its records (ADR-0045).
+// - The date and the place of a Photo are the _DATE and the _PLAC of each of
+//   its records (ADR-0047). The header declares these tags (EXTENSION_TAGS).
+// - The links of a holder are in the order of the Timeline, after the first
+//   link (rows.ts).
 //
 // The GEDZIP keeps each file under its import path, when that path is safe. So
 // the names stay readable.
@@ -83,6 +87,14 @@ function formOf(row: MediaRow) {
   );
 }
 
+// The tags that the export adds to an OBJE record, and their URIs for the
+// SCHMA of the header. GEDCOM 7 gives no date or place to an OBJE record. So
+// _DATE and _PLAC are the standard DATE and PLAC, relocated to it.
+export const EXTENSION_TAGS = new Map([
+  ['_DATE', 'https://gedcom.io/terms/v7/DATE'],
+  ['_PLAC', 'https://gedcom.io/terms/v7/PLAC']
+]);
+
 export function mediaExport(
   rows: ExportRows,
   takenXrefs: Set<string>,
@@ -92,6 +104,21 @@ export function mediaExport(
   const entries = new Map<string, string>();
   const used = new Set<string>();
   let counter = 0;
+  // The extension tags that the records use.
+  const tags = new Set<string>();
+
+  // The date and the place of the files of a record. A record has more than
+  // one file only from an import. Then the first date and place count.
+  function whenAndWhere(group: MediaRow[]) {
+    const date = group.find((row) => row.date_text !== null)?.date_text;
+    const place = group.find((row) => row.place !== null)?.place;
+    const said = [
+      ...optional('_DATE', date ?? null),
+      ...optional('_PLAC', place ?? null)
+    ];
+    for (const l of said) tags.add(l.tag);
+    return said;
+  }
 
   function newXref() {
     for (;;) {
@@ -159,7 +186,8 @@ export function mediaExport(
         children: [
           ...group.map(fileOf),
           ...descriptionsOf(group),
-          ...originsOf(group)
+          ...originsOf(group),
+          ...whenAndWhere(group)
         ]
       });
       return pointer('OBJE', xref, cropOf(group));
@@ -170,9 +198,14 @@ export function mediaExport(
     return rows.unlinkedMedia.map((row) => ({
       tag: 'OBJE',
       xref: newXref(),
-      children: [fileOf(row), ...descriptionsOf([row]), ...originsOf([row])]
+      children: [
+        fileOf(row),
+        ...descriptionsOf([row]),
+        ...originsOf([row]),
+        ...whenAndWhere([row])
+      ]
     }));
   }
 
-  return { linksOf, unlinked, records, entries };
+  return { linksOf, unlinked, records, entries, tags };
 }

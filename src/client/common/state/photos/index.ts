@@ -4,7 +4,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
-import type { AddedPhoto, PhotoRow } from '@/shared/types';
+import type { AddedPhoto, PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 interface Adding {
   done: number;
@@ -16,6 +16,23 @@ interface Adding {
 export type PhotoFilter = { all: true } | { origin: string | null };
 
 export const ALL_PHOTOS: PhotoFilter = { all: true };
+
+// Saves the details, and then the Origin when it changed. The result is the
+// Photo after both. `saved` gets the Photo after each save. So a refused Origin
+// does not hide the saved details.
+export async function describePhoto(
+  api: DatasetApi,
+  photoId: number,
+  { origin, ...details }: TypedPhotoDetails,
+  saved: (row: PhotoRow) => void = () => undefined
+) {
+  const row = await api.describePhoto({ photoId, ...details });
+  saved(row);
+  if (row.origin === origin) return row;
+  const [changed] = await api.setOrigin({ photoIds: [photoId], origin });
+  if (changed !== undefined) saved(changed);
+  return changed ?? row;
+}
 
 export function passes(photo: PhotoRow, filter: PhotoFilter) {
   return 'all' in filter || photo.origin === filter.origin;
@@ -29,8 +46,8 @@ export function passes(photo: PhotoRow, filter: PhotoFilter) {
 // The view shows the Photos that pass its filter. In its Choose mode, a click
 // chooses a Photo, and the chosen Photos get one Origin together.
 export interface Photos {
-  // The Photos with no link or Tag come first, then the others in the import
-  // order. It is null until they come.
+  // Each Photo, in the order of the Timeline (ADR-0047). It is null until they
+  // come.
   all: Readable<PhotoRow[] | null | 'failed'>;
   // The titles of the Origins, in alphabetic order.
   origins: Readable<string[]>;
@@ -49,12 +66,13 @@ export interface Photos {
   // Gives the Photos the Origin of this title, or none for null. The result is
   // the changed Photos. It throws ApiError for a refusal.
   setOrigin: (photoIds: number[], origin: string | null) => Promise<PhotoRow[]>;
-  // Gives the Photo its title and description, or none for null (ADR-0045).
-  // The result is the changed Photo. It throws ApiError for a refusal.
-  describe: (
-    photoId: number,
-    texts: { title: string | null; description: string | null }
-  ) => Promise<PhotoRow>;
+  // Gives the Photo its details (ADR-0045, ADR-0047), and its Origin when that
+  // changed. The result is the changed Photo. It throws ApiError for a
+  // refusal.
+  describe: (photoId: number, details: TypedPhotoDetails) => Promise<PhotoRow>;
+  // Moves the Photo on the Timeline, before another Photo, or last for null.
+  // After a refusal, it asks for the Photos again.
+  move: (photoId: number, before: number | null) => Promise<void>;
   // Asks for them, unless they came or a request runs.
   load: () => void;
   // The result is null after a failure.
@@ -208,8 +226,16 @@ export function openPhotos(api: DatasetApi): Photos {
     async setOrigin(photoIds, origin) {
       return await api.setOrigin({ photoIds, origin });
     },
-    async describe(photoId, texts) {
-      return await api.describePhoto({ photoId, ...texts });
+    async describe(photoId, details) {
+      return await describePhoto(api, photoId, details);
+    },
+    async move(photoId, before) {
+      const rows = await noting(
+        [],
+        async () => await api.movePhoto({ photoId, before })
+      );
+      if (rows === null) refresh();
+      else all.set(rows);
     },
     load() {
       if (!asked) asking = load();

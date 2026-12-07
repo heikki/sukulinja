@@ -11,7 +11,12 @@ import { gedcom7Errors } from '@test/gedcom7/validate';
 import { unzipSync } from 'fflate';
 
 import { DatasetRegistry } from '@/server/datasets/registry';
-import { createPhotos, openOrigins, openTitles } from '@/server/photos';
+import {
+  createPhotos,
+  openOrigins,
+  openTimeline,
+  openTitles
+} from '@/server/photos';
 
 import { packDataset } from './dataset';
 
@@ -59,14 +64,17 @@ test('carries the title and description of a Photo, also with no link', async ()
   await importFixture();
   const db = registry.open('a');
   const photos = createPhotos(db);
-  const titles = openTitles(db, photos, () => undefined);
+  const titles = openTitles(db, photos, openTimeline(db), () => undefined);
   const texts = new Map(
-    photos
-      .all()
-      .map((p, n) => [
-        p.path,
-        { title: `Kuva ${n}`, description: `Kesä 19${n}0\nMummola` }
-      ])
+    photos.all().map((p, n) => [
+      p.path,
+      {
+        title: `Kuva ${n}`,
+        description: `Kesä 19${n}0\nMummola`,
+        date: null,
+        place: null
+      }
+    ])
   );
   for (const p of photos.all()) titles.describe(p.id, texts.get(p.path)!);
   const text = await roundTrip();
@@ -78,6 +86,51 @@ test('carries the title and description of a Photo, also with no link', async ()
     .map((p) => ({ title: p.title, description: p.description }))
     .toSorted((a, b) => a.title!.localeCompare(b.title!));
   expect(back).toEqual(
-    [...texts.values()].toSorted((a, b) => a.title.localeCompare(b.title))
+    [...texts.values()]
+      .map(({ title, description }) => ({ title, description }))
+      .toSorted((a, b) => a.title.localeCompare(b.title))
   );
+});
+
+test('carries the date and place of a Photo as standard structures, and guesses the Timeline back', async () => {
+  await importFixture();
+  const db = registry.open('a');
+  const photos = createPhotos(db);
+  const timeline = openTimeline(db);
+  const titles = openTitles(db, photos, timeline, () => undefined);
+  const [first, second, ...rest] = photos.all();
+  titles.describe(first!.id, {
+    title: null,
+    description: null,
+    date: 'ABT 1937',
+    place: 'Haukivuori'
+  });
+  titles.describe(second!.id, {
+    title: null,
+    description: null,
+    date: '1920',
+    place: null
+  });
+  // The undated Photos go last, in the reverse order.
+  for (const p of rest) timeline.move(p.id, null);
+  const order = photos.all().map((p) => p.path);
+  const text = await roundTrip();
+  expect(text).toContain(
+    '1 SCHMA\r\n2 TAG _DATE https://gedcom.io/terms/v7/DATE\r\n2 TAG _PLAC https://gedcom.io/terms/v7/PLAC'
+  );
+  expect(text).toContain('1 _DATE ABT 1937\r\n1 _PLAC Haukivuori');
+  expect(text).toContain('1 _DATE 1920');
+  expect(gedcom7Errors(text)).toEqual([]);
+  const back = createPhotos(registry.open('b')).all();
+  expect(
+    back.map((p) => ({ path: p.path, date: p.date, place: p.place }))
+  ).toContainEqual({
+    path: first!.path,
+    date: 'ABT 1937',
+    place: 'Haukivuori'
+  });
+  // The import guesses the place of a Photo with no date. The dated Photos
+  // keep the order of their dates.
+  const dated = back.filter((p) => p.date !== null).map((p) => p.path);
+  expect(dated).toEqual(order.slice(0, 2));
 });

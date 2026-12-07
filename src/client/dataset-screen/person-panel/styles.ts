@@ -194,6 +194,20 @@ export const personPanelStyles = css`
     height: 100%;
     object-fit: cover;
   }
+
+  /* A drag on the Timeline: the dragged Photo fades, and a line shows where
+     the drop puts it. */
+  button.photo.dragged {
+    opacity: 0.4;
+  }
+
+  button.photo.drop-before {
+    box-shadow: -4px 0 0 0 var(--accent);
+  }
+
+  button.photo.drop-after {
+    box-shadow: 4px 0 0 0 var(--accent);
+  }
 `;
 
 export const personHeaderStyles = [

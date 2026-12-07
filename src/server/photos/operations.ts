@@ -10,11 +10,13 @@ import type { PhotoFiles, PhotoRefused } from './files';
 import type { OriginRefused, Origins } from './origins';
 import type { Photos } from './photos';
 import type { TagRefused, Tags } from './tags';
+import type { MoveRefused, Timeline } from './timeline';
 import type { TitleRefused, Titles } from './titles';
 
 // Gives the answer, or throws a Refusal: 404 for missing data.
 function done<T extends object>(
-  result: T | TagRefused | PhotoRefused | OriginRefused | TitleRefused
+  result:
+    T | TagRefused | PhotoRefused | OriginRefused | TitleRefused | MoveRefused
 ) {
   if (!('refused' in result)) return result;
   throw new Refusal(result.missing ? 404 : 400, result.refused);
@@ -25,20 +27,27 @@ export function photoOperations({
   tags,
   origins,
   titles,
+  timeline,
   photoFiles
 }: {
   photos: Photos;
   tags: Tags;
   origins: Origins;
   titles: Titles;
+  timeline: Timeline;
   photoFiles: PhotoFiles;
 }): Handlers<typeof PHOTO_OPERATIONS> {
   return {
     photos: () => photos.all(),
     origins: () => photos.origins(),
     setOrigin: ({ photoIds, origin }) => done(origins.set(photoIds, origin)),
-    describePhoto: ({ photoId, title, description }) =>
-      done(titles.describe(photoId, { title, description })),
+    describePhoto: ({ photoId, ...details }) =>
+      done(titles.edit(photoId, details)),
+    movePhoto({ photoId, before }) {
+      const refused = timeline.move(photoId, before);
+      if (refused !== null) done(refused);
+      return photos.all();
+    },
     async deletePhoto({ photoId }) {
       done(await photoFiles.remove(photoId));
     },

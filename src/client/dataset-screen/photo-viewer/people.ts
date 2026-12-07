@@ -27,9 +27,9 @@ import '@/client/common/components/context-menu';
 // `box-reveal`, so a zoomed view moves to it. The Selected person is marked. A
 // hover on the row of a person with a Box sends their key with `box-hover`. The
 // row of the hovered Box on the Photo (`hovered`) is highlighted. Under the
-// people, the title and description of the Photo show, if any. A click on them
-// sends `edit-title`. Under them, the Origin of the Photo shows, if any. A
-// click on it sends `edit-origin`.
+// people, the details of the Photo show, if any: its title, its date and place,
+// and its description. Under them, the Origin of the Photo shows, if any. A
+// click on either sends `edit-details`.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -65,6 +65,13 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
         color: var(--accent);
       }
 
+      .about .when {
+        display: block;
+        margin-top: 0.1rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
       /* A long description scrolls, so the people keep their room. */
       .about .description {
         display: block;
@@ -87,10 +94,13 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) photoId: number | null = null;
   @property({ attribute: false }) hovered: string | null = null;
   @property({ attribute: false }) origin: string | null = null;
-  @property({ attribute: false }) texts: {
+  // The date has the form that the app shows.
+  @property({ attribute: false }) details: {
     title: string | null;
     description: string | null;
-  } = { title: null, description: null };
+    date: string | null;
+    place: string | null;
+  } = { title: null, description: null, date: null, place: null };
 
   // The menu of a related person, at its place in the positioned parent.
   @state() private menu: { personId: number; at: Point } | null = null;
@@ -169,18 +179,23 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     `;
   }
 
-  private renderTexts() {
-    const { title, description } = this.texts;
-    if (title === null && description === null) return nothing;
+  private edit() {
+    this.dispatchEvent(new Event('edit-details'));
+  }
+
+  private renderDetails() {
+    const { title, description, date, place } = this.details;
+    const when = [date, place].filter((t) => t !== null).join(' · ');
+    if (title === null && description === null && when === '') return nothing;
     return html`<div slot="foot" class="about">
-      <h3>${title === null ? 'Description' : 'Title'}</h3>
+      <h3>Details</h3>
       <button
-        title="Change the title"
+        title="Change the details"
         @click=${() => {
-          this.dispatchEvent(new Event('edit-title'));
+          this.edit();
         }}
       >
-        ${title}${
+        ${title}${when === '' ? nothing : html`<span class="when">${when}</span>`}${
           description === null
             ? nothing
             : html`<span class="description">${description}</span>`
@@ -196,7 +211,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
       <button
         title="Change the origin"
         @click=${() => {
-          this.dispatchEvent(new Event('edit-origin'));
+          this.edit();
         }}
       >
         ${this.origin}
@@ -247,7 +262,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
 
   override render() {
     return html`<sl-side-pane heading="People here">
-      ${this.renderPeople()} ${this.renderTexts()} ${this.renderOrigin()}
+      ${this.renderPeople()} ${this.renderDetails()} ${this.renderOrigin()}
       ${this.renderMenu()}
     </sl-side-pane>`;
   }

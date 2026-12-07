@@ -307,6 +307,20 @@ function photoReminders(db: Database) {
   );
 }
 
+// Schema 23: a Photo has a date, a place and a place on the Timeline. No Photo
+// has a date yet. So the Timeline keeps the order of the import.
+function photoDates(db: Database) {
+  db.run('ALTER TABLE media ADD COLUMN date_text TEXT');
+  db.run('ALTER TABLE media ADD COLUMN place TEXT');
+  db.run('ALTER TABLE media ADD COLUMN timeline INTEGER NOT NULL DEFAULT 0');
+  db.run(`
+    UPDATE media SET timeline = ranked.n
+    FROM (SELECT id, ROW_NUMBER() OVER (ORDER BY id) - 1 AS n FROM media)
+      AS ranked
+    WHERE media.id = ranked.id
+  `);
+}
+
 export const MIGRATIONS: Migration[] = [
   { to: 15, up: remindersOnNothing },
   { to: 16, up: noAddedInApp },
@@ -315,7 +329,8 @@ export const MIGRATIONS: Migration[] = [
   { to: 19, up: photoOrigins },
   { to: 20, up: noUnknownRelations },
   { to: 21, up: photoTitles },
-  { to: 22, up: photoReminders }
+  { to: 22, up: photoReminders },
+  { to: 23, up: photoDates }
 ];
 
 export function latestOf(steps: Migration[]) {

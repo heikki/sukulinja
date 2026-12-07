@@ -6,8 +6,9 @@ import type { Selected } from '@/client/common/state/people/selected';
 import type { Readable } from '@/client/common/state/store';
 import { indexAfter } from '@/client/common/ui/step-keys';
 import type { Move } from '@/client/common/ui/step-keys';
-import type { Box, PhotoRow } from '@/shared/types';
+import type { Box, PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
+import { describePhoto } from '.';
 import type { Photos } from '.';
 
 // `moving` is true for an edit of their Tag, not a new Tag.
@@ -77,12 +78,9 @@ export interface PhotoViewer {
   // Gives the shown Photo the Origin of this title, or none for null
   // (ADR-0044). It throws ApiError for a refusal.
   setOrigin: (origin: string | null) => Promise<void>;
-  // Gives the shown Photo its title and description, or none for null
-  // (ADR-0045). It throws ApiError for a refusal.
-  describe: (texts: {
-    title: string | null;
-    description: string | null;
-  }) => Promise<void>;
+  // Gives the shown Photo its details (ADR-0045, ADR-0047), and its Origin
+  // when that changed. It throws ApiError for a refusal.
+  describe: (details: TypedPhotoDetails) => Promise<void>;
   // Shows the new state of the shown Photo, when it is one of these, after a
   // change from another place.
   changed: (photos: PhotoRow[]) => void;
@@ -275,10 +273,10 @@ export function openPhotoViewer(
       const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
       if (changed !== undefined) saved(changed);
     },
-    async describe(texts) {
+    async describe(details) {
       const photo = opened.get();
       if (photo === null) return;
-      saved(await api.describePhoto({ photoId: photo.id, ...texts }));
+      await describePhoto(api, photo.id, details, saved);
     },
     refused
   };

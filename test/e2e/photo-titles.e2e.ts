@@ -1,5 +1,6 @@
-// The title and the description of a Photo (ADR-0045). The Photo viewer and
-// the Photos list both change them. The viewer, the list and Changes show them.
+// The details of a Photo: its title, description, date and place (ADR-0045,
+// ADR-0047). The Photo viewer and the Photos list both change them. The
+// viewer, the list and Changes show them.
 
 import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
@@ -35,16 +36,18 @@ test('a Photo gets a title and a description', async () => {
     const viewer = page.getByRole('region', { name: 'Photo viewer' });
     await page.getByText('Photo 1 of 2').waitFor();
 
-    // The viewer gives the first Photo its texts from its menu.
+    // The viewer gives the first Photo its details from its menu.
     await rightClickPhoto(page);
-    const item = page.getByRole('menuitem', { name: 'Title…' });
+    const item = page.getByRole('menuitem', { name: 'Details…' });
     await item.waitFor();
     await shot(page, 'title-menu');
     await item.click();
-    const form = page.getByRole('dialog', { name: 'Title of the photo' });
+    const form = page.getByRole('dialog', { name: 'Details of the photo' });
     await form
       .getByRole('textbox', { name: 'Title' })
       .fill('Kirkonkirjan sivu');
+    await form.getByRole('textbox', { name: 'Date' }).fill('n. 1825');
+    await form.getByRole('combobox', { name: 'Place' }).fill('Juva');
     const text = form.getByRole('textbox', { name: 'Description' });
     await text.fill('Juvan rippikirja, 1820-luku.');
     await text.press('Enter');
@@ -53,6 +56,7 @@ test('a Photo gets a title and a description', async () => {
     await text.press('Meta+Enter');
     await form.waitFor({ state: 'detached' });
     await viewer.getByRole('button', { name: /Kirkonkirjan sivu/ }).waitFor();
+    await viewer.getByText('n. 1825 · Juva').waitFor();
     await shot(page, 'title-in-viewer');
 
     // The list shows the title under the thumbnail, and its menu changes it.
@@ -65,8 +69,8 @@ test('a Photo gets a title and a description', async () => {
     await list.getByRole('button', { name: /^Photo, / }).click({
       button: 'right'
     });
-    await page.getByRole('menuitem', { name: 'Title…' }).click();
-    const other = page.getByRole('dialog', { name: 'Title of the photo' });
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
+    const other = page.getByRole('dialog', { name: 'Details of the photo' });
     await other
       .getByRole('textbox', { name: 'Title' })
       .fill('Sukulinjan kuvake');
@@ -87,8 +91,8 @@ async function focused(field: Locator) {
   return await field.evaluate((el) => el.matches(':focus'));
 }
 
-// A press in the title form or the Origin form stays in the form. The Photo under it does not pan or
-// zoom, and the fields get the focus and the caret as usual.
+// A press in the details form stays in the form. The Photo under it does not
+// pan or zoom, and the fields get the focus and the caret as usual.
 test('a press in a form over the Photo stays in the form', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
@@ -96,8 +100,8 @@ test('a press in a form over the Photo stays in the form', async () => {
     const viewer = page.getByRole('region', { name: 'Photo viewer' });
     const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
     await rightClickPhoto(page);
-    await page.getByRole('menuitem', { name: 'Title…' }).click();
-    const form = page.getByRole('dialog', { name: 'Title of the photo' });
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
+    const form = page.getByRole('dialog', { name: 'Details of the photo' });
     const title = form.getByRole('textbox', { name: 'Title' });
     const text = form.getByRole('textbox', { name: 'Description' });
     await title.fill('Kirkonkirjan sivu');
@@ -116,7 +120,7 @@ test('a press in a form over the Photo stays in the form', async () => {
 
     // A double-click on the card does not zoom the Photo.
     const zoom = await photo.getAttribute('style');
-    const heading = form.getByRole('heading', { name: 'Title of the photo' });
+    const heading = form.getByRole('heading', { name: 'Details of the photo' });
     await heading.dblclick();
     expect(await photo.getAttribute('style')).toBe(zoom);
 
@@ -124,16 +128,12 @@ test('a press in a form over the Photo stays in the form', async () => {
     await heading.click();
     expect(await focused(title)).toBe(false);
     await form.getByRole('button', { name: 'Cancel' }).click();
+    await form.waitFor({ state: 'detached' });
 
-    // The form of the Origin is in the viewer too, so it gets the same checks.
+    // A click in the field of the Origin gives it the focus too.
     await rightClickPhoto(page);
-    await page.getByRole('menuitem', { name: 'Origin…' }).click();
-    const origin = page.getByRole('dialog', { name: 'Origin of the photo' });
-    const field = origin.getByRole('combobox', { name: 'Origin' });
-    const named = origin.getByRole('heading', { name: 'Origin of the photo' });
-    await named.dblclick();
-    expect(await photo.getAttribute('style')).toBe(zoom);
-    expect(await focused(field)).toBe(false);
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
+    const field = form.getByRole('combobox', { name: 'Origin' });
     await field.click();
     expect(await focused(field)).toBe(true);
   });

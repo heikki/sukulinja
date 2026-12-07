@@ -23,4 +23,4 @@ Heikki decided (2026-12-07):
 - `PhotoRow` has `title` and `description`, and `describePhoto` sets both.
 - A change of a text is a Change on the Photo alone, as for its Origin. A new edit of the same text replaces the last Change.
 - The sync brings the texts with the Photo.
-- The MyHeritage `_DATE` and `_PLACE` of a photo are still dropped.
+- The MyHeritage `_DATE` and `_PLACE` of a photo are still dropped. ADR-0047 later keeps them.

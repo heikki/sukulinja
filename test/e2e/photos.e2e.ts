@@ -258,10 +258,10 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await page.getByRole('button', { name: /^Volumes, Photos/ }).click();
     await shot(page, 'origin-in-viewer');
 
-    // The viewer changes it from its menu.
+    // The viewer changes it in the details of the Photo.
     await rightClickPhoto(page, 0.5, 0.5);
-    await page.getByRole('menuitem', { name: 'Origin…' }).click();
-    const form = page.getByRole('dialog', { name: 'Origin of the photo' });
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
+    const form = page.getByRole('dialog', { name: 'Details of the photo' });
     const field = form.getByRole('combobox', { name: 'Origin' });
     await field.fill('kuv');
     await shot(page, 'origin-form');
@@ -321,7 +321,7 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await thumbs.nth(1).click();
     await list.getByText('1 photo chosen').waitFor();
     await thumbs.nth(0).click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Origin…' }).waitFor();
+    await page.getByRole('menuitem', { name: 'Details…' }).waitFor();
     await page.keyboard.press('Escape');
     await thumbs.nth(1).click();
     await thumbs.nth(1).click({ button: 'right' });
@@ -334,8 +334,8 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
 
     // The other Photo goes back to Äidin albumi from its menu.
     await thumbs.nth(0).click({ button: 'right' });
-    await page.getByRole('menuitem', { name: 'Origin…' }).click();
-    const one = page.getByRole('dialog', { name: 'Origin of the photo' });
+    await page.getByRole('menuitem', { name: 'Details…' }).click();
+    const one = page.getByRole('dialog', { name: 'Details of the photo' });
     await one.getByRole('combobox', { name: 'Origin' }).fill('Äidin albumi');
     await one.getByRole('button', { name: 'Save' }).click();
     await one.waitFor({ state: 'detached' });

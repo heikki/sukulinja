@@ -62,14 +62,14 @@ export type ChangeWhat =
   | { kind: 'relate' | 'unrelate'; photo: string }
   | { kind: 'portrait'; photo: string }
   // The Change names the file. A delete also gives the number of people on the
-  // Photo. 'origin', 'title' and 'description' give the text before and after,
-  // null for none. An add gives the Origin that the add gave the Photo, if any
+  // Photo. 'origin', 'title', 'description', 'date' and 'place' give the text
+  // before and after, null for none. A date has the GEDCOM form. An add gives the Origin that the add gave the Photo, if any
   // (combine.ts).
   | { kind: 'photo'; did: 'add'; photo: string; origin?: string }
   | { kind: 'photo'; did: 'delete'; photo: string; people: number }
   | {
       kind: 'photo';
-      did: 'origin' | 'title' | 'description';
+      did: 'origin' | 'title' | 'description' | 'date' | 'place';
       photo: string;
       was: string | null;
       now: string | null;

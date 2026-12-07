@@ -10,10 +10,10 @@ function dataset() {
   db.run(
     `INSERT INTO persons (id, xref) VALUES (1, '@I1@'), (2, '@I2@'), (3, '@I3@')`
   );
-  db.run(`INSERT INTO media (id, file_path, format) VALUES
-    (10, 'group.jpg', 'image/jpeg'),
-    (11, 'portrait.png', 'image/png'),
-    (12, 'letter.pdf', 'application/pdf')`);
+  db.run(`INSERT INTO media (id, file_path, format, timeline) VALUES
+    (10, 'group.jpg', 'image/jpeg', 1),
+    (11, 'portrait.png', 'image/png', 0),
+    (12, 'letter.pdf', 'application/pdf', 2)`);
   db.run(`INSERT INTO media_links
     (media_id, scope_type, scope_id, sort_order, crop_top, crop_left, crop_width, crop_height)
     VALUES
@@ -26,7 +26,7 @@ function dataset() {
   return db;
 }
 
-test("lists a person's pictures in their order, with everyone in each", () => {
+test("lists a person's pictures in the order of the Timeline, with everyone in each", () => {
   const photos = createPhotos(dataset()).ofPerson(1);
   expect(photos).toEqual([
     {
@@ -35,7 +35,9 @@ test("lists a person's pictures in their order, with everyone in each", () => {
       people: [{ personId: 1, box: null }],
       origin: null,
       title: null,
-      description: null
+      description: null,
+      date: null,
+      place: null
     },
     {
       id: 10,
@@ -52,7 +54,9 @@ test("lists a person's pictures in their order, with everyone in each", () => {
       ],
       origin: null,
       title: null,
-      description: null
+      description: null,
+      date: null,
+      place: null
     }
   ]);
 });
@@ -61,19 +65,19 @@ test('a person with no pictures has no Photos', () => {
   expect(createPhotos(dataset()).ofPerson(3)).toEqual([]);
 });
 
-test('lists every Photo, those with no one first, then as imported', () => {
+test('lists every Photo in the order of the Timeline', () => {
   const db = dataset();
-  db.run(`INSERT INTO media (id, file_path, format) VALUES
-    (13, 'house.jpg', 'image/jpeg'),
-    (14, 'wedding.jpg', 'image/jpeg')`);
+  db.run(`INSERT INTO media (id, file_path, format, timeline) VALUES
+    (13, 'house.jpg', 'image/jpeg', 4),
+    (14, 'wedding.jpg', 'image/jpeg', 3)`);
   db.run(`INSERT INTO media_links (media_id, scope_type, scope_id, sort_order)
     VALUES (14, 'family', 1, 0)`);
   const photos = createPhotos(db).all();
   expect(photos.map((p) => [p.id, p.people.length])).toEqual([
-    [13, 0],
-    [14, 0],
+    [11, 1],
     [10, 2],
-    [11, 1]
+    [14, 0],
+    [13, 0]
   ]);
-  expect(photos[2]).toEqual(createPhotos(db).photo(10)!);
+  expect(photos[1]).toEqual(createPhotos(db).photo(10)!);
 });
