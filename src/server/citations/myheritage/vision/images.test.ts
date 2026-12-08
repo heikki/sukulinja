@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { readPng, writePng } from './crop';
+import { readPng, writePng } from '@/server/common/png';
+
 import { fitted } from './images';
 
 // An invented scan, 4000 × 3000. It is dark, and its top right corner is white.

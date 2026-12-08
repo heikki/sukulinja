@@ -70,6 +70,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   @consume({ context: appState }) private readonly state!: AppState;
 
   private shown: PhotoRow | null = null;
+  // The file that the stage shows: the file of the Photo, or its new version.
+  private shownPath: string | null = null;
   @state() private size: Viewport | null = null;
   @state() private failed = false;
   @state() private hovered: string | null = null;
@@ -121,12 +123,21 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   // each gets a new fit.
   override willUpdate() {
     const { photo } = this;
+    const path = this.newVersion?.path ?? photo?.path ?? null;
     if (photo?.id === this.shown?.id) {
       this.shown = photo;
+      // A new version has another size, so it gets a new fit.
+      if (path !== this.shownPath) {
+        this.shownPath = path;
+        this.size = null;
+        this.failed = false;
+        this.stage.placeView(null);
+      }
       return;
     }
     this.focusing = this.shown === null;
     this.shown = photo;
+    this.shownPath = path;
     this.size = null;
     this.failed = false;
     this.hovered = null;
@@ -177,8 +188,15 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       viewer.pending.get() !== null ||
       viewer.removing.get() !== null ||
       viewer.deleting.get() ||
-      viewer.refused.get() !== null
+      viewer.refused.get() !== null ||
+      viewer.version.get() !== null
     );
+  }
+
+  // The match of a new version that waits for the person (ADR-0048).
+  private get newVersion() {
+    const version = this.state.photoViewer.version.get();
+    return version !== null && 'match' in version ? version.match : null;
   }
 
   // The hover of a Box or a row comes first. Else the Box of the Selected
@@ -240,7 +258,9 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   private boxes(photo: PhotoRow) {
     const viewer = this.state.photoViewer;
     const selected = this.editing ? this.state.selected.id.get() : null;
-    return photoBoxes(photo.people, selected, {
+    // The Boxes of a new version show where the replace puts them.
+    const people = this.newVersion?.people ?? photo.people;
+    return photoBoxes(people, selected, {
       pending: viewer.pending.get()?.personId ?? null,
       removing: viewer.removing.get()
     });
@@ -248,7 +268,10 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
 
   private renderEdit() {
     const viewer = this.state.photoViewer;
-    const bar = viewer.pending.get() !== null || viewer.refused.get() !== null;
+    const bar =
+      viewer.pending.get() !== null ||
+      viewer.refused.get() !== null ||
+      viewer.version.get() !== null;
     return bar ? html`<sl-photo-edit></sl-photo-edit>` : nothing;
   }
 
@@ -263,7 +286,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       html`
         <img
           class=${view === null ? 'hidden' : ''}
-          src=${this.state.api.mediaUrl(photo.path)}
+          src=${this.state.api.mediaUrl(this.newVersion?.path ?? photo.path)}
           alt="Photo"
           draggable="false"
           style=${at}

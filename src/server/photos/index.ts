@@ -15,5 +15,7 @@ export { openTimeline } from './timeline';
 export type { Timeline } from './timeline';
 export { openTitles } from './titles';
 export type { Tags } from './tags';
-export { photoOperations, routeAddPhoto } from './operations';
+export { photoOperations, routeAddPhoto, routeMatchPhoto } from './operations';
+export { openPhotoVersions } from './versions';
+export type { PhotoVersions } from './versions';
 export { FOREVER, removeThumbnail, thumbnail, warmThumbnails } from './thumbs';

@@ -20,7 +20,8 @@ import type { Photos } from './photos';
 import { photoRecords } from './records';
 import { removeThumbnail } from './thumbs';
 
-const PICTURES = new Set([
+// The formats of the files that can be Photos.
+export const PICTURES = new Set([
   'image/jpeg',
   'image/png',
   'image/gif',

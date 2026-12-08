@@ -87,3 +87,15 @@ In Heikki's export, 8 photos with no title have the `_DATE` "29 NOV 2017". It is
 ## Other names from MyHeritage
 
 MyHeritage writes `_MARNM`, `_AKA` and `_FORMERNAME` under `NAME`. Check if the import keeps them, or drops them with no word. From the photo-dates work, 2026-12-07.
+
+## The old files of replaced Photos
+
+A replace keeps the old file in the media folder (ADR-0048). A cancelled comparison also leaves its file there. A clean-up could remove the media files that no Photo uses. From the photo-versions work, 2026-12-08.
+
+## A sync after a replace of a Photo
+
+A sync matches the Photos of two datasets by their files. After a replace in one dataset, the sync from the other dataset sees another Photo. The Photo could remember its old files, so that a sync still finds its twin. From the photo-versions work, 2026-12-08.
+
+## The comparison of a new version in a Worker
+
+The comparison of a new version runs on the thread of the server for about 0.7 s. Other requests wait during that time. A Worker could run it. From the photo-versions work, 2026-12-08.

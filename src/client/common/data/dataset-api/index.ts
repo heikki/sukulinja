@@ -1,12 +1,13 @@
 // Each operation of the dataset (shared/operations) is a method by its name,
 // and it takes the input of the operation. This file also has a few calls that
 // are not operations. They are the addresses of Images and Photos, the add of a
-// Photo, and the new scan of a Volume. `openDatasetApi` calls over HTTP.
+// Photo, the comparison of a new version of a Photo, and the new scan of a
+// Volume. `openDatasetApi` calls over HTTP.
 // `memoryDatasetApi` (memory.ts) answers from values that a test gives.
 
 import { OPERATIONS } from '@/shared/operations';
 import type { Operations } from '@/shared/operations';
-import type { AddedPhoto, Rescan } from '@/shared/types';
+import type { AddedPhoto, PhotoMatch, Rescan } from '@/shared/types';
 
 import { asker, clientOf, settled } from './ask';
 import type { ClientOf, FetchOptions } from './ask';
@@ -42,6 +43,9 @@ interface DatasetFiles {
   // It answers with the Photo, or with the existing Photo of the same file. The
   // app refuses a file that is not a picture.
   addPhoto: (file: File) => Promise<AddedPhoto>;
+  // Stores the file as a new version of the Photo, and compares the two
+  // (ADR-0048). The Photo does not change until replacePhoto.
+  matchPhoto: (photoId: number, file: File) => Promise<PhotoMatch>;
 }
 
 export type DatasetApi = ClientOf<Operations> & DatasetFiles;
@@ -115,6 +119,18 @@ export function openDatasetApi(
         body
       });
       return (await res.json()) as AddedPhoto;
+    },
+
+    async matchPhoto(photoId, file) {
+      const body = new FormData();
+      body.append('photoId', String(photoId));
+      body.append('file', file);
+      const res = await ask(
+        `Comparing ${file.name}`,
+        `${dataset}/api/matchPhoto`,
+        { method: 'POST', body }
+      );
+      return (await res.json()) as PhotoMatch;
     }
   };
 }

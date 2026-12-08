@@ -41,6 +41,7 @@ function labels(
       tag: () => undefined,
       relate: () => undefined,
       details: () => undefined,
+      replace: () => undefined,
       remind: () => undefined
     }
   ).map((i) => i.label);
@@ -52,12 +53,14 @@ test('offers a new Tag on the Photo once it shows, and a Box its own', () => {
     'Tag someone here…',
     'Add related person…',
     'Details…',
+    'Replace with new version…',
     'Add reminder…',
     'Delete photo'
   ]);
   expect(labels(photos, { canTag: false })).toEqual([
     'Add related person…',
     'Details…',
+    'Replace with new version…',
     'Add reminder…',
     'Delete photo'
   ]);
@@ -78,4 +81,36 @@ test('with a Tag pending, only its Box offers to discard it', () => {
   expect(labels(photos, {})).toEqual([]);
   expect(labels(photos, { onBox: 3 })).toEqual([]);
   expect(labels(photos, { onPending: true })).toEqual(['Discard changes']);
+});
+
+test('with a new version waiting, the Photo offers nothing', async () => {
+  const api = memoryDatasetApi(
+    {},
+    {
+      answers: {
+        matchPhoto: async () =>
+          await Promise.resolve({
+            path: 'c.jpg',
+            name: 'c.jpg',
+            fit: { turn: 0, scale: 1, x: 0, y: 0 },
+            match: 'unsure' as const,
+            people: []
+          })
+      }
+    }
+  );
+  const photos = openPhotoViewer(api, openSelected(api), openPhotos(api));
+  photos.open({
+    id: 11,
+    path: 'b.jpg',
+    people: [{ personId: 3, box: BOX }],
+    origin: null,
+    title: null,
+    description: null,
+    date: null,
+    place: null
+  });
+  await photos.replaceWith(new File(['x'], 'c.jpg'));
+  expect(labels(photos, {})).toEqual([]);
+  expect(labels(photos, { onBox: 3 })).toEqual([]);
 });

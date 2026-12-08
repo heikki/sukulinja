@@ -67,6 +67,9 @@ export type ChangeWhat =
   // (combine.ts).
   | { kind: 'photo'; did: 'add'; photo: string; origin?: string }
   | { kind: 'photo'; did: 'delete'; photo: string; people: number }
+  // A new version of the Photo (ADR-0048). `photo` names the new file, and
+  // `was` names the old file.
+  | { kind: 'photo'; did: 'replace'; photo: string; was: string }
   | {
       kind: 'photo';
       did: 'origin' | 'title' | 'description' | 'date' | 'place';

@@ -12,6 +12,7 @@ import type { Photos } from './photos';
 import type { TagRefused, Tags } from './tags';
 import type { MoveRefused, Timeline } from './timeline';
 import type { TitleRefused, Titles } from './titles';
+import type { PhotoVersions } from './versions';
 
 // Gives the answer, or throws a Refusal: 404 for missing data.
 function done<T extends object>(
@@ -28,7 +29,8 @@ export function photoOperations({
   origins,
   titles,
   timeline,
-  photoFiles
+  photoFiles,
+  photoVersions
 }: {
   photos: Photos;
   tags: Tags;
@@ -36,6 +38,7 @@ export function photoOperations({
   titles: Titles;
   timeline: Timeline;
   photoFiles: PhotoFiles;
+  photoVersions: PhotoVersions;
 }): Handlers<typeof PHOTO_OPERATIONS> {
   return {
     photos: () => photos.all(),
@@ -51,6 +54,8 @@ export function photoOperations({
     async deletePhoto({ photoId }) {
       done(await photoFiles.remove(photoId));
     },
+    replacePhoto: async ({ photoId, ...version }) =>
+      done(await photoVersions.replace(photoId, version)),
     tag: ({ photoId, personId, box }) => done(tags.tag(photoId, personId, box)),
     untag: ({ photoId, personId }) => done(tags.untag(photoId, personId)),
     relate: ({ photoId, personId }) => done(tags.relate(photoId, personId)),
@@ -83,4 +88,42 @@ export async function routeAddPhoto(
   return 'refused' in added
     ? new Response(added.refused, { status: added.missing ? 404 : 400 })
     : Response.json(added);
+}
+
+// It stores the new version of the Photo and compares it with the Photo
+// (ADR-0048). The Photo does not change. The result is null for any other
+// path.
+export async function routeMatchPhoto(
+  req: Request,
+  photoVersions: PhotoVersions,
+  rest: string
+) {
+  if (rest !== '/api/matchPhoto') return null;
+  if (req.method !== 'POST') {
+    return new Response('method not allowed', { status: 405 });
+  }
+  const form = await versionForm(req);
+  if (form instanceof Response) return form;
+  const found = await photoVersions.match(
+    form.photoId,
+    form.file.name,
+    new Uint8Array(await form.file.arrayBuffer())
+  );
+  return 'refused' in found
+    ? new Response(found.refused, { status: found.missing ? 404 : 400 })
+    : Response.json(found);
+}
+
+// The Photo and the file of the form, or the response to a wrong form.
+async function versionForm(req: Request) {
+  const form = await req.formData().catch(() => null);
+  const file = form?.get('file');
+  const photoId = Number(form?.get('photoId'));
+  if (!(file instanceof File) || file.name === '') {
+    return new Response('expected a file', { status: 400 });
+  }
+  if (!Number.isInteger(photoId) || photoId <= 0) {
+    return new Response('expected a photoId', { status: 400 });
+  }
+  return { file, photoId };
 }

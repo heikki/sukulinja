@@ -37,6 +37,14 @@ _Avoid_: year (a date can be more or less than a year).
 **Details**:
 The title, the description, the date, the place and the Origin of one Photo. The form _Details…_ changes them all.
 
+**New version**:
+Another file of the same picture, for example a scan with a higher resolution or a retouched copy (ADR-0048). _Replace with new version…_ in the Photo viewer gives the Photo the new file. The Photo keeps its **Details**, links and place on the **Timeline**. The app finds the **Fit** and moves each **Box** with it.
+_Avoid_: update, revision.
+
+**Fit**:
+How the old file of a Photo lies on its **New version**: a quarter turn, a scale and an offset. The score of the fit tells if the app is sure. When it is not sure, the Photo viewer shows the moved Boxes on the new version and asks before the replace.
+_Avoid_: alignment, registration (only as words for the method).
+
 **Timeline**:
 The one order of each Photo of the dataset (ADR-0047). A dated Photo is always at a place that its date allows. A Photo with no date can be at any place. A drag moves a Photo on the Timeline. A new Photo goes last.
 _Avoid_: sort order (a link also has one), chronology.

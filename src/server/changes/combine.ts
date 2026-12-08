@@ -28,6 +28,7 @@ function textAgain(last: ChangeWhat, next: ChangeWhat) {
   if (next.did === 'add' || next.did === 'delete' || next.did === 'origin') {
     return false;
   }
+  if (next.did === 'replace' || last.did === 'replace') return false;
   return last.did === next.did && last.now === next.was;
 }
 

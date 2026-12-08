@@ -1,10 +1,25 @@
 // An add from disk sends a file, not JSON. Thus it has its own route: POST
-// /d/<slug>/api/addPhoto, a form with `file`.
+// /d/<slug>/api/addPhoto, a form with `file`. The comparison of a new version
+// with a Photo also sends a file: POST /d/<slug>/api/matchPhoto, a form with
+// `photoId` and `file`. Its answer is a PhotoMatch (ADR-0048).
 
-import type { Box, PhotoRow } from '@/shared/types';
+import type { Box, PhotoFit, PhotoRow } from '@/shared/types';
 
 import { asksNothing, writes } from './operation';
-import { boxOf, isId, listOf, optionalString } from './read';
+import { boxOf, fieldsOf, isId, isName, listOf, optionalString } from './read';
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function fitOf(value: unknown): PhotoFit | null {
+  const f = fieldsOf(value);
+  if (f === null) return null;
+  const { turn, scale, x, y } = f;
+  if (turn !== 0 && turn !== 1 && turn !== 2 && turn !== 3) return null;
+  if (!isFiniteNumber(scale) || scale <= 0) return null;
+  return isFiniteNumber(x) && isFiniteNumber(y) ? { turn, scale, x, y } : null;
+}
 
 interface InPhoto {
   photoId: number;
@@ -104,6 +119,27 @@ export const PHOTO_OPERATIONS = {
     '{ photoId }',
     ({ photoId }) => (isId(photoId) ? { photoId } : null),
     ['cards', 'person', 'photos', 'reminders']
+  ),
+
+  // Gives the Photo the new version at `path` in the media folder, which the
+  // matchPhoto route stored (ADR-0048). `name` is the name of the file on disk.
+  // The fit moves each Box of the Photo onto the new version. A Box that
+  // falls outside goes, so its person becomes a related person. The old file
+  // stays in the media folder. The answer is the changed Photo.
+  replacePhoto: writes<
+    { photoId: number; path: string; name: string; fit: PhotoFit },
+    PhotoRow
+  >(
+    'Replacing the photo',
+    '{ photoId, path, name, fit: { turn, scale, x, y } }',
+    ({ photoId, path, name, fit }) => {
+      const read = fitOf(fit);
+      if (!isId(photoId) || !isName(path) || !isName(name) || read === null) {
+        return null;
+      }
+      return { photoId, path, name, fit: read };
+    },
+    ['cards', 'person', 'photos']
   ),
 
   // The answer is the changed Photo.

@@ -6,7 +6,12 @@ import type { Selected } from '@/client/common/state/people/selected';
 import type { Readable } from '@/client/common/state/store';
 import { indexAfter } from '@/client/common/ui/step-keys';
 import type { Move } from '@/client/common/ui/step-keys';
-import type { Box, PhotoRow, TypedPhotoDetails } from '@/shared/types';
+import type {
+  Box,
+  PhotoMatch,
+  PhotoRow,
+  TypedPhotoDetails
+} from '@/shared/types';
 
 import { describePhoto } from '.';
 import type { Photos } from '.';
@@ -17,6 +22,14 @@ export interface PendingTag {
   box: Box;
   moving: boolean;
 }
+
+// A new version of the shown Photo (ADR-0048). The app first compares the file
+// with the Photo (`comparing`, the name of the file). A sure match replaces the
+// file at once. Any other match waits for the person to look at the Boxes on
+// the new version. `refused` is the reason for a refused comparison or
+// replace.
+export type NewVersion =
+  { comparing: string } | { match: PhotoMatch } | { refused: string };
 
 // From the panel, the steps go through the Photos of the Selected person. From
 // the Photos view, they go through all Photos.
@@ -35,7 +48,8 @@ export type PhotoMove = Move | 'up' | 'down';
 // or drops it. A removal of a Tag asks first. The portrait choice for a Tag
 // saves immediately. The add and the removal of a related person, with no
 // Box, also save immediately. A delete of the Photo also asks first. Then the viewer
-// shows the next Photo, else the Photo before, else it closes.
+// shows the next Photo, else the Photo before, else it closes. A new version of
+// the Photo asks first only when the app is not sure of its match.
 export interface PhotoViewer {
   opened: Readable<PhotoRow | null>;
   // A new open of the shown Photo only changes the list of the steps. So it
@@ -44,7 +58,7 @@ export interface PhotoViewer {
   among: () => PhotoRow[];
   // Moves one or ten Photos back or forward, or to the first or last Photo. A
   // move of more than one Photo stops at either end. It does nothing while a
-  // Tag is pending or waits for its removal.
+  // Tag is pending or waits for its removal, or a new version waits.
   //
   // 'up' and 'down' move one row of the grid that the steps go through. With
   // no grid on the page, they move one Photo.
@@ -58,6 +72,8 @@ export interface PhotoViewer {
   pending: Readable<PendingTag | null>;
   removing: Readable<number | null>;
   deleting: Readable<boolean>;
+  // A new version that waits stops the Tags, the delete and the writes, until
+  // its Replace or Cancel.
   tagFor: (personId: number, box: Box) => void;
   edit: (personId: number) => void;
   setBox: (box: Box) => void;
@@ -66,8 +82,9 @@ export interface PhotoViewer {
   // pending.
   askDelete: () => void;
   cancel: () => void;
-  // Saves the pending Tag, removes the requested Tag, or deletes the Photo. It
-  // throws ApiError for a refusal.
+  // Saves the pending Tag, removes the requested Tag, deletes the Photo, or
+  // replaces it with its new version. It throws ApiError for a refusal, except
+  // for the replace, which shows its refusal in `version`.
   save: () => Promise<void>;
   choosePortrait: (personId: number) => Promise<void>;
   // Links the person to the shown Photo with no Box, or removes that link
@@ -81,6 +98,12 @@ export interface PhotoViewer {
   // Gives the shown Photo its details (ADR-0045, ADR-0047), and its Origin
   // when that changed. It throws ApiError for a refusal.
   describe: (details: TypedPhotoDetails) => Promise<void>;
+  // The new version of the shown Photo, or null.
+  version: Readable<NewVersion | null>;
+  // Compares the file with the shown Photo, and replaces the file of the
+  // Photo when the match is sure. Else `save` replaces it, after the person
+  // looks. It does nothing while a Tag is pending.
+  replaceWith: (file: File) => Promise<void>;
   // Shows the new state of the shown Photo, when it is one of these, after a
   // change from another place.
   changed: (photos: PhotoRow[]) => void;
@@ -98,6 +121,7 @@ export function openPhotoViewer(
   const deleting = signal(false);
   const from = signal<PhotosFrom>('person');
   const refused = signal<string | null>(null);
+  const version = signal<NewVersion | null>(null);
   const columns: Record<PhotosFrom, number | null> = {
     person: null,
     all: null
@@ -126,6 +150,7 @@ export function openPhotoViewer(
     removing.set(null);
     deleting.set(false);
     refused.set(null);
+    version.set(null);
     opened.set(photo);
   }
 
@@ -144,9 +169,10 @@ export function openPhotoViewer(
   }
 
   // Runs a write on the shown Photo, and shows the new Photo or the refusal.
+  // It does nothing while a new version waits.
   async function write(run: (photoId: number) => Promise<PhotoRow>) {
     const photo = opened.get();
-    if (photo === null) return;
+    if (photo === null || version.get() !== null) return;
     refused.set(null);
     try {
       saved(await run(photo.id));
@@ -154,6 +180,45 @@ export function openPhotoViewer(
       if (!(err instanceof ApiError)) throw err;
       refused.set(err.message);
     }
+  }
+
+  // A refusal shows in the version.
+  async function replace(photoId: number, match: PhotoMatch) {
+    const { path, name, fit } = match;
+    try {
+      saved(await api.replacePhoto({ photoId, path, name, fit }));
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
+      if (opened.get()?.id === photoId) version.set({ refused: err.message });
+    }
+  }
+
+  // The match, or null after a refusal. `asking` is the state of this
+  // comparison. A refusal shows only while that state is still the version.
+  async function matched(
+    photoId: number,
+    file: File,
+    asking: NewVersion
+  ): Promise<PhotoMatch | null> {
+    try {
+      return await api.matchPhoto(photoId, file);
+    } catch (err) {
+      const why = err instanceof ApiError ? err.message : String(err);
+      if (version.get() === asking) version.set({ refused: why });
+      if (!(err instanceof ApiError)) throw err;
+      return null;
+    }
+  }
+
+  // Only the answer to the last comparison counts. A Cancel, another Photo or
+  // another file makes a new version, so an older answer finds another state.
+  async function compare(photoId: number, file: File) {
+    const asking: NewVersion = { comparing: file.name };
+    version.set(asking);
+    const match = await matched(photoId, file, asking);
+    if (match === null || version.get() !== asking) return;
+    if (match.match === 'sure') await replace(photoId, match);
+    else version.set({ match });
   }
 
   async function remove(photo: PhotoRow) {
@@ -177,7 +242,7 @@ export function openPhotoViewer(
     among,
     step(move) {
       if (pending.get() !== null || removing.get() !== null) return;
-      if (deleting.get()) return;
+      if (deleting.get() || version.get() !== null) return;
       const shown = opened.get();
       const list = among();
       const at = list.findIndex((p) => p.id === shown?.id);
@@ -198,6 +263,7 @@ export function openPhotoViewer(
     removing,
     deleting,
     tagFor(personId, box) {
+      if (version.get() !== null) return;
       removing.set(null);
       deleting.set(false);
       refused.set(null);
@@ -207,7 +273,7 @@ export function openPhotoViewer(
       const box = opened
         .get()
         ?.people.find((p) => p.personId === personId)?.box;
-      if (box === undefined || box === null) return;
+      if (box === undefined || box === null || version.get() !== null) return;
       removing.set(null);
       deleting.set(false);
       refused.set(null);
@@ -218,7 +284,7 @@ export function openPhotoViewer(
       if (was !== null) pending.set({ ...was, box });
     },
     untag(personId) {
-      if (tagOf(personId) === undefined) return;
+      if (tagOf(personId) === undefined || version.get() !== null) return;
       pending.set(null);
       deleting.set(false);
       refused.set(null);
@@ -226,6 +292,7 @@ export function openPhotoViewer(
     },
     askDelete() {
       if (opened.get() === null || pending.get() !== null) return;
+      if (version.get() !== null) return;
       removing.set(null);
       refused.set(null);
       deleting.set(true);
@@ -235,13 +302,17 @@ export function openPhotoViewer(
       removing.set(null);
       deleting.set(false);
       refused.set(null);
+      version.set(null);
     },
     async save() {
       const photo = opened.get();
       if (photo === null) return;
       const tag = pending.get();
       const gone = removing.get();
-      if (tag !== null) {
+      const shown = version.get();
+      if (shown !== null && 'match' in shown) {
+        await replace(photo.id, shown.match);
+      } else if (tag !== null) {
         saved(
           await api.tag({
             photoId: photo.id,
@@ -272,6 +343,15 @@ export function openPhotoViewer(
       if (photo === null) return;
       const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
       if (changed !== undefined) saved(changed);
+    },
+    version,
+    async replaceWith(file) {
+      const photo = opened.get();
+      if (photo === null || pending.get() !== null) return;
+      removing.set(null);
+      deleting.set(false);
+      refused.set(null);
+      await compare(photo.id, file);
     },
     async describe(details) {
       const photo = opened.get();

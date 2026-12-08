@@ -37,6 +37,7 @@ import {
   FOREVER,
   photoOperations,
   routeAddPhoto,
+  routeMatchPhoto,
   thumbnail,
   warmThumbnails
 } from './photos';
@@ -86,6 +87,7 @@ function createDatasetHandlers(
   copies: Handlers<typeof DATASET_OPERATIONS>
 ): DatasetHandlers {
   const { reminders, changes, facts, notes, photoFiles, scans } = services;
+  const { photoVersions } = services;
   // The app also applies the Proposals of the assistant through them.
   const own = {
     ...treeOperations(services),
@@ -120,6 +122,7 @@ function createDatasetHandlers(
       }
       return (
         (await routeAddPhoto(req, photoFiles, rest)) ??
+        (await routeMatchPhoto(req, photoVersions, rest)) ??
         (await operations(req, rest))
       );
     }

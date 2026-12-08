@@ -49,3 +49,29 @@ export interface AddedPhoto {
   photo: PhotoRow;
   already: boolean;
 }
+
+// How the old version of a Photo lies on a new version (ADR-0048). The app
+// turns the old version clockwise by `turn` quarters, scales it by `scale`,
+// and moves its top left to (x, y) in pixels of the new version.
+export interface PhotoFit {
+  turn: number;
+  scale: number;
+  x: number;
+  y: number;
+}
+
+// The comparison of a new version with the shown Photo, before the replace.
+// The new file is already in the media folder at `path`. `name` is the name
+// of the file on disk. `people` are the people of the Photo with their Boxes
+// on the new version. A Box that falls outside the new version is null.
+// `match` tells how sure the app is of the fit. With 'sure', the Tags move
+// with no question. With 'unsure', the person must look first. With 'other',
+// the new version seems to be another picture. Then the Boxes only scale
+// with the size.
+export interface PhotoMatch {
+  path: string;
+  name: string;
+  fit: PhotoFit;
+  match: 'sure' | 'unsure' | 'other';
+  people: PhotoPerson[];
+}

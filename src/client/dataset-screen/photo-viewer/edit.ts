@@ -14,10 +14,13 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { actionStyles } from '@/client/common/ui/dialog-styles';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
+import type { PhotoMatch } from '@/shared/types';
 
 // The bar at the foot of the Photo while a Tag is pending: its person, Cancel
 // and Save. The reason for a refused save shows next to it. The reason for a
-// refused portrait choice shows with OK. Pointer and wheel input stays here, so
+// refused portrait choice shows with OK. While the app compares a new version
+// of the Photo, the bar tells so. A match that is not sure shows with Cancel
+// and Replace (ADR-0048). Pointer and wheel input stays here, so
 // a press does not pan.
 @customElement('sl-photo-edit')
 class PhotoEditElement extends SignalWatcher(LitElement) {
@@ -83,7 +86,63 @@ class PhotoEditElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
+  // What the person must know before the replace.
+  private versionNote(match: PhotoMatch) {
+    const boxed = new Set(
+      (this.viewer.opened.get()?.people ?? [])
+        .filter((p) => p.box !== null)
+        .map((p) => p.personId)
+    );
+    const lost = match.people.filter(
+      (p) => p.box === null && boxed.has(p.personId)
+    ).length;
+    const outside =
+      lost === 0
+        ? ''
+        : lost === 1
+          ? ' One tag falls outside it.'
+          : ` ${lost} tags fall outside it.`;
+    return match.match === 'other'
+      ? `The new version seems to be another picture.${outside}`
+      : `Check the boxes on the new version.${outside}`;
+  }
+
+  private renderVersion() {
+    const version = this.viewer.version.get();
+    if (version === null) return null;
+    if ('comparing' in version) {
+      return html`<p>Comparing with ${version.comparing}…</p>
+        <div class="actions">
+          <button
+            @click=${() => {
+              this.cancel();
+            }}
+          >
+            Cancel
+          </button>
+        </div>`;
+    }
+    if ('refused' in version) {
+      return html`<p class="refused">
+          Couldn't replace the photo: ${version.refused}
+        </p>
+        <div class="actions">
+          <button
+            @click=${() => {
+              this.cancel();
+            }}
+          >
+            OK
+          </button>
+        </div>`;
+    }
+    return html`<p>${this.versionNote(version.match)}</p>
+      ${this.renderActions('Replace', 'Replacing…', 'primary')}`;
+  }
+
   override render() {
+    const version = this.renderVersion();
+    if (version !== null) return version;
     const pending = this.viewer.pending.get();
     const refused =
       this.asking.refused === null

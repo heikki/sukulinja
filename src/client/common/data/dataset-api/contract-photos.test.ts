@@ -5,6 +5,8 @@ import { afterEach, beforeEach, expect, test } from 'bun:test';
 
 import { contractDataset } from '@test/contract-dataset';
 
+import { pngOf, scene, shot } from '@/server/photos/testing';
+
 import { ApiError } from '.';
 import type { DatasetApi } from '.';
 import { askedTally } from './contract-coverage';
@@ -104,6 +106,43 @@ test('the title and the description of a Photo set and cleared', async () => {
     { kind: 'photo', did: 'title', was: null, now: title },
     { kind: 'photo', did: 'add', photo: 'Sauna.jpg' }
   ]);
+});
+
+test('a new version of a Photo moves its Tag, and keeps its details', async () => {
+  const world = scene(3);
+  const old = shot(world, { x: 20, y: 20, width: 60, height: 45 }, 4);
+  const now = shot(world, { x: 10, y: 15, width: 80, height: 60 }, 6);
+  function png(g: Parameters<typeof pngOf>[0], name: string) {
+    return new File([pngOf(g)], name, { type: 'image/png' });
+  }
+  const { photo } = await api!.addPhoto(png(old, 'Hääkuva.png'));
+  const box = { left: 100, top: 80, width: 40, height: 40 };
+  await api!.tag({ photoId: photo.id, personId: 2, box });
+  await api!.describePhoto({
+    photoId: photo.id,
+    title: 'Häät',
+    description: null,
+    date: '',
+    place: null
+  });
+  const match = await api!.matchPhoto(photo.id, png(now, 'Häät 600dpi.png'));
+  expect(match.match).toBe('sure');
+  const moved = match.people[0]!.box!;
+  // The old picture starts at (10, 5) units of the new one, and is 1.5 times
+  // larger.
+  expect(Math.abs(moved.left - 210)).toBeLessThan(4);
+  expect(Math.abs(moved.top - 150)).toBeLessThan(4);
+  const row = await api!.replacePhoto({ photoId: photo.id, ...match });
+  expect(row).toMatchObject({ path: match.path, title: 'Häät' });
+  expect(row.people).toEqual(match.people);
+  expect((await api!.changes())[0]!.what).toEqual({
+    kind: 'photo',
+    did: 'replace',
+    photo: 'Häät 600dpi.png',
+    was: 'Hääkuva.png'
+  });
+  const same = api!.matchPhoto(photo.id, png(now, 'Taas.png'));
+  expect(await failure(same)).toBe('This is the same file as the photo');
 });
 
 // This test runs last, after all other tests here.

@@ -67,6 +67,7 @@ type PhotoChange = Extract<ChangeWhat, { kind: 'photo' }>;
 function photoDone(what: PhotoChange) {
   if (what.did === 'add') return 'Added a photo';
   if (what.did === 'delete') return 'Deleted a photo';
+  if (what.did === 'replace') return 'Replaced a photo with a new version';
   return what.now === null
     ? `Removed the ${what.did} of a photo`
     : `Set the ${what.did} of a photo`;
@@ -74,7 +75,8 @@ function photoDone(what: PhotoChange) {
 
 // An Origin, title, date or place change gives the text before and after:
 // "A → B". A description change gives only the new description, because it
-// can be long. An add gives its Origin, if any. These rows open the Photo, so they need no
+// can be long. An add gives its Origin, if any. A new version gives the old and
+// the new file name. These rows open the Photo, so they need no
 // file name. whereLabel adds the file name when the Photo is gone. The Photo
 // of a delete is always gone, so its row names the file.
 function photoDetail(what: PhotoChange) {
@@ -84,6 +86,12 @@ function photoDetail(what: PhotoChange) {
       ? what.photo
       : `${what.photo}, on ${count(what.people, 'person', 'people')}`;
   }
+  if (what.did === 'replace') return `${what.was} → ${what.photo}`;
+  return detailText(what);
+}
+
+// The text before and after of a detail of a Photo.
+function detailText(what: Extract<PhotoChange, { now: string | null }>) {
   if (what.did === 'description') return what.now ?? what.was;
   // A date shows in the form of the app: "ABT 1937" is "n. 1937".
   function shown(text: string | null) {

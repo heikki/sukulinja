@@ -62,6 +62,10 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     sl-photo-details-form {
       pointer-events: auto;
     }
+
+    input[type='file'] {
+      display: none;
+    }
   `;
 
   @consume({ context: appState }) private readonly state!: AppState;
@@ -130,6 +134,12 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         },
         details: () => {
           this.openDetails();
+        },
+        replace: () => {
+          this.popup = null;
+          this.renderRoot
+            .querySelector<HTMLInputElement>('input[type=file]')
+            ?.click();
         },
         remind: () => {
           this.remind();
@@ -256,9 +266,23 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-ask>`;
   }
 
+  // The picker of a new version of the Photo (ADR-0048).
+  private renderPicker() {
+    return html`<input
+      type="file"
+      accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif"
+      @change=${(e: Event) => {
+        const input = e.target as HTMLInputElement;
+        const file = input.files?.[0];
+        input.value = '';
+        if (file !== undefined) void this.viewer.replaceWith(file);
+      }}
+    />`;
+  }
+
   override render() {
     return html`${this.renderBox()} ${this.renderPopup()} ${this.renderAsk()}
-    ${this.renderDetails()}`;
+    ${this.renderDetails()} ${this.renderPicker()}`;
   }
 }
 
