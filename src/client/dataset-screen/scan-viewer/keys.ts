@@ -16,21 +16,31 @@ const SOURCES: Record<string, Step> = {
   ArrowDown: { source: 1 }
 };
 
-// The step of a key press, if any. There is none during the edit of a Box, so a
-// stray key does not ask for its save. There is also none during typing, in the
-// Image number or at another place, or during a choice in a list.
-export function stepOf(e: KeyboardEvent, editing: boolean) {
-  if (editing) return null;
-  const on = e.composedPath()[0];
-  const typing =
+function inPane(on: EventTarget) {
+  return on instanceof HTMLElement && on.localName === 'sl-scan-entry';
+}
+
+function typing(on: EventTarget | undefined) {
+  return (
     on instanceof HTMLInputElement ||
     on instanceof HTMLTextAreaElement ||
     on instanceof HTMLSelectElement ||
-    (on instanceof HTMLElement && on.isContentEditable);
-  if (typing) return null;
+    (on instanceof HTMLElement && on.isContentEditable)
+  );
+}
+
+// The step of a key press, if any. During the edit of a Box, only the steps
+// through the Images remain. A step to another source would ask for the save of
+// the Box. A key in the Entry pane does not step. There is no step during
+// typing, in the Image number or at another place, or during a choice in a
+// list.
+export function stepOf(e: KeyboardEvent, editing: boolean) {
+  const path = e.composedPath();
+  if (editing && path.some(inPane)) return null;
+  if (typing(path[0])) return null;
   const image = moveOf(e);
   if (image !== null) return { image };
-  return SOURCES[e.key] ?? null;
+  return editing ? null : (SOURCES[e.key] ?? null);
 }
 
 // The result is null when the move has no target: at the end in its direction,

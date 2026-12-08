@@ -6,7 +6,11 @@ import { customElement } from 'lit/decorators.js';
 import { buttonStyles } from '@/client/common/components/box-stage/styles';
 import { formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
-import type { AppState, PendingCite } from '@/client/common/state';
+import type {
+  AppState,
+  PendingChange,
+  PendingCite
+} from '@/client/common/state';
 import { parentRows, treeOf } from '@/client/common/state/viewer/entry/people';
 import type { ParentRow } from '@/client/common/state/viewer/entry/people';
 import { boxOn } from '@/client/common/state/viewer/places';
@@ -25,6 +29,7 @@ import type { EntryEvent, EntryRole } from '@/shared/types';
 import './edit';
 import './entry-fields';
 
+import { awayStyles, renderAway } from './away';
 import { scanPaneStyles } from './edit-styles';
 import type { FieldDetail, TickDetail } from './entry-fields';
 
@@ -66,6 +71,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   static override styles = [
     scanPaneStyles,
     buttonStyles,
+    awayStyles,
     css`
       .row.top {
         align-items: start;
@@ -424,13 +430,13 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
   // A reference with its Box already on this Image gets an edit. A Box from
   // Vision Match gets a confirm. An edited Entry with its Box on another Image
   // than its saved Image moves.
-  private heading(kind: 'place' | 'new' | 'edit') {
+  private heading(pending: PendingChange) {
+    const { kind } = pending;
     if (kind === 'new') return 'New entry';
     if (kind === 'edit') return this.moving() ? 'Move entry' : 'Edit entry';
     const link = this.viewer.source.get()?.link;
-    const volume = this.viewer.volume.get();
-    if (link?.precision !== 'entry' || volume === null) return 'Place entry';
-    const on = { volumeId: volume.id, image: this.viewer.image.get() };
+    if (link?.precision !== 'entry') return 'Place entry';
+    const on = { volumeId: pending.volumeId, image: pending.image };
     if (boxOn(link, on) === null) return 'Place entry';
     return link.certainty === 'match' ? 'Confirm match' : 'Edit entry';
   }
@@ -481,9 +487,10 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
     const cite = pending.cite;
     this.shown = cite;
     return html`
-      <h2>${this.heading(pending.kind)}</h2>
+      <h2>${this.heading(pending)}</h2>
       <div class="body">
-        ${this.renderEvent()} ${this.renderPeople()} ${this.renderDifferences()}
+        ${renderAway(this.viewer)} ${this.renderEvent()} ${this.renderPeople()}
+        ${this.renderDifferences()}
         ${
           cite.event === null
             ? this.renderText(cite.text)

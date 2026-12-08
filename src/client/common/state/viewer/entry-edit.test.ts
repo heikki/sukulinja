@@ -358,10 +358,30 @@ test('an Entry moved to another Image takes the page of that Image, over a typed
   expect(viewer.image.get()).toBe(14);
 });
 
+test('an edit goes along to another Image, and the same Box there moves the Entry', async () => {
+  const { viewer, entryId } = await viewing();
+  viewer.change.editEntry();
+  viewer.show(14);
+  await until(() => viewer.image.get() === 14);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject({
+    image: 14,
+    editing: { entryId, image: 12 }
+  });
+  await viewer.change.save();
+  expect(viewer.source.get()?.link).toMatchObject({ image: 14, box: BOX });
+});
+
 test('an Entry moved to an Image with no sure page gets an empty page', async () => {
   const { viewer } = await onOtherImage();
   viewer.change.placeEntry(BOX);
   expect(viewer.change.pending.get()?.cite.fields.page).toBe('');
+  // Back on its saved Image, the Entry gets its saved page again.
+  viewer.show(12);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()?.cite.fields.page).toBe('143');
+  viewer.show(14);
+  viewer.change.placeEntry(BOX);
   // A Box moved on the same Image keeps the typed page.
   viewer.change.form.setField('page', '81');
   viewer.change.setBox({ ...BOX, top: 260 });

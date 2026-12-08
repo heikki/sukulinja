@@ -46,11 +46,9 @@ The server checks the Entry pane before a Place entry, and `editNow` checks agai
 
 The Page field of an Entry should give the page where its Box is. Now the pane fills it from the page numbering of the Image, a typed page wins, and a Box moved to another Image takes the page of that Image or an empty page (2026-12-04). Check that these rules give the right page in real use, also when the numbering is not sure. Heikki, 2026-12-04.
 
-## Change the page during the edit of an Entry
+## A drawn Box moves the pending Box
 
-Let ←/→, Home, End and the Image number show another Image of the same Volume while a Box is pending, with no "discard or keep" question. The Box stays on its Image until Move entry puts it on the new one. Needs a "Box on Image N" note with a way back, Save only on the Image of the Box, and Esc that first goes back to the Box. The arrow keys are blocked during an edit only because each step now asks that question. Weighed with Heikki, 2026-12-04, not decided.
-
-Heikki is not sure that the present way is intuitive (2026-12-05). To move an Entry, a person must first leave the edit, go to the other Image, and only then choose Move entry.
+Since 2026-12-08, the viewer shows other Images of the Volume during an edit, and "Move Box here" in the menu moves the pending Box. The next step: a Box drawn on another Image moves the pending Box there, and the pane says "Moved 33 → 34 · Undo". Build it only if the menu step feels slow in real use. From the TRIZ review, Heikki, 2026-12-08.
 
 ## Remove a person who is linked to a Photo without a Tag
 

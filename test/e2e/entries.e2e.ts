@@ -5,7 +5,8 @@
 //   unticked.
 // - A marriage that names the couple.
 // - A delete.
-// - A move of a saved Entry to the next Image.
+// - A move of a saved Entry to the next Image, from the menu of that Image,
+//   also during an edit.
 
 import { Database } from 'bun:sqlite';
 import { afterAll, test } from 'bun:test';
@@ -72,20 +73,30 @@ test('a baptism is corrected and a marriage made and deleted', async () => {
     if ((await page.locator('li[data-kept]').count()) !== 1) {
       throw new Error('only the Christening is still a kept source');
     }
-    // During the edit, the arrows do not step away from the Image, and do not
-    // ask.
+    // During the edit, ↓ does not step to another source, and does not ask.
     await page.locator('sl-scan-viewer').focus();
-    await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
-    const image = page.getByLabel('Image', { exact: true });
-    if ((await image.inputValue()) !== '1') {
-      throw new Error('an arrow stepped while a box was edited');
-    }
     if (await page.getByText('Discard unsaved changes?').isVisible()) {
       throw new Error('an arrow asked to save the box');
     }
-    // A move away asks first, as other steps do. Keep editing stays.
-    await page.getByRole('button', { name: 'Next image' }).click();
+    // → shows the next Image with no question. The pane names the Image of the
+    // Box. Esc goes back to it, and the edit stays.
+    const image = page.getByLabel('Image', { exact: true });
+    await page.keyboard.press('ArrowRight');
+    const away = page.getByText('Box on Image 1');
+    await away.waitFor();
+    if ((await image.inputValue()) !== '2') {
+      throw new Error('an arrow did not step during the edit');
+    }
+    await shot(page, 'entry-box-away');
+    await page.keyboard.press('Escape');
+    await away.waitFor({ state: 'detached' });
+    if ((await image.inputValue()) !== '1') {
+      throw new Error('Esc did not go back to the box');
+    }
+    await page.getByRole('heading', { name: 'Edit entry' }).waitFor();
+    // A close asks first. Keep editing stays.
+    await page.getByRole('button', { name: 'Close the viewer' }).click();
     const ask = page.getByRole('alertdialog', {
       name: 'Discard unsaved changes?'
     });
@@ -231,10 +242,29 @@ test('a saved entry moves to the next image, and its page follows the image', as
     });
     // The viewer stays on the entry, on its new image.
     await page.locator('[data-own]').waitFor();
-    if (
-      (await page.getByLabel('Image', { exact: true }).inputValue()) !== '2'
-    ) {
+    const image = page.getByLabel('Image', { exact: true });
+    if ((await image.inputValue()) !== '2') {
       throw new Error('the viewer went back to the old image');
+    }
+
+    // During an edit, the next image shows with no question, and its menu
+    // moves the pending box there.
+    await page.locator('[data-own]').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+    await page.getByRole('button', { name: 'Next image' }).click();
+    await page.getByText('Box on Image 2').waitFor();
+    await rightClickLine(page, 3, 2);
+    await shot(page, 'move-box-menu');
+    await page.getByRole('menuitem', { name: /^Move Box here/ }).click();
+    await page.getByRole('heading', { name: 'Move entry' }).waitFor();
+    await page.getByText('Box on Image 2').waitFor({ state: 'detached' });
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('heading', { name: 'Move entry' }).waitFor({
+      state: 'detached'
+    });
+    await page.locator('[data-own]').waitFor();
+    if ((await image.inputValue()) !== '3') {
+      throw new Error('the entry did not move to image 3');
     }
   });
 });

@@ -56,7 +56,7 @@ interface Pending {
   // For a Church-book reference, the entry is placed, and its Conversion makes
   // it an Entry. Its pane gets the start from entry/start.ts. A Citation from
   // the app with no Entry only moves, as `convert` does. With a pending change,
-  // its Box moves here.
+  // its Box moves here, also with no source.
   placeSource: (box: Box) => void;
   // `from` is the old location of its Box, when it was on another Image.
   editEntry: (
@@ -148,6 +148,8 @@ export function pendingChange(deps: PendingDeps): Pending {
   // placed reference. A person did not type either of them.
   let filled = '';
   let started = { page: '', text: '' };
+  // The page of the edited Entry as it was saved.
+  let savedPage = '';
 
   // A `moving` Box keeps its lines during the new request, so they do not go
   // away for a moment at the release.
@@ -156,11 +158,7 @@ export function pendingChange(deps: PendingDeps): Pending {
     if (at === null) return;
     if (kind.kind === 'place' && source.get() === null) return;
     deps.placing();
-    const now = withPage(
-      movedAway(kind, at.image) ? noPage(kind) : kind,
-      box,
-      fresh
-    );
+    const now = withPage(pageOnMove(kind, at.image), box, fresh);
     if (fresh) started = { page: now.cite.fields.page, text: now.cite.text };
     change.set({ ...at, box, ...now });
     if (moving) entry.refresh();
@@ -186,20 +184,17 @@ export function pendingChange(deps: PendingDeps): Pending {
 
   // The Box of an edited Entry that moved to another Image takes the page of
   // that Image, also over a typed page. With no sure page there, the page
-  // becomes empty. The old page is almost surely wrong for the new Image.
-  function noPage(kind: Kind): Kind {
-    const fields = { ...kind.cite.fields, page: '' };
+  // becomes empty. The old page is almost surely wrong for the new Image. Back
+  // on the saved Image, the Entry gets its saved page again. The Volume is
+  // always the same, because the pending change stays in the shown Volume.
+  function pageOnMove(kind: Kind, image: number): Kind {
+    if (kind.kind !== 'edit') return kind;
+    const saved = kind.editing.image;
+    const was = change.get()?.image ?? saved;
+    if (was === undefined || was === image) return kind;
+    const page = image === saved ? savedPage : '';
+    const fields = { ...kind.cite.fields, page };
     return { ...kind, cite: { ...kind.cite, fields } };
-  }
-
-  // True when the Box of an edited Entry goes to another Image than the Image of
-  // the page in the pane. That Image is the Image of the pending Box, else the
-  // saved Image of the Entry. The Volume is the same, because Place entry finds
-  // the Entry in the citations of the shown Volume.
-  function movedAway(kind: Kind, image: number) {
-    if (kind.kind !== 'edit') return false;
-    const was = change.get()?.image ?? kind.editing.image;
-    return was !== undefined && was !== image;
   }
 
   function moveBox(box: Box) {
@@ -353,12 +348,12 @@ export function pendingChange(deps: PendingDeps): Pending {
       place(box, { kind: 'new', cite: startCite(event, people) }, true);
     },
     placeSource(box) {
-      const shown = source.get();
-      if (shown === null) return;
       if (change.get() !== null) {
         moveBox(box);
         return;
       }
+      const shown = source.get();
+      if (shown === null) return;
       const { citation, link } = shown;
       const { entryId } = citation;
       const listed = citations.get();
@@ -370,6 +365,7 @@ export function pendingChange(deps: PendingDeps): Pending {
       if (entryId !== null && rows.length > 0 && link?.precision === 'entry') {
         const from = { image: link.image, box: link.box };
         const editing = entry.editing(entryId, box, rows, from);
+        savedPage = editing.cite.fields.page;
         place(box, { kind: 'edit', ...editing });
       } else if (entryId === null) {
         const at = startAt(box);
@@ -385,6 +381,7 @@ export function pendingChange(deps: PendingDeps): Pending {
     },
     editEntry(entryId, box, rows, from) {
       const editing = entry.editing(entryId, box, rows, from);
+      savedPage = editing.cite.fields.page;
       place(box, { kind: 'edit', ...editing });
     },
     moveBox,

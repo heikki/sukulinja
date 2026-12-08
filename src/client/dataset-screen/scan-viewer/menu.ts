@@ -17,6 +17,8 @@ import type { CitationRow } from '@/shared/types';
 //     as the lists name it. This item does not show when its Box is already on
 //     the Image. For a saved Entry on another Image, the item is Move entry. It
 //     names the Selected person (`who`), the Volume and the page of the Entry.
+//     With a pending Box on another Image, the item is Move Box here, also
+//     with no source.
 //   - With nothing pending, a Box for a new Citation of an entry for a person.
 //   - With nothing pending, a Reminder, after Astia lists the Image.
 //   - A search for all estimates on the Image (ADR-0029), when Vision Match is
@@ -51,14 +53,7 @@ export function linkItems(
   }
   const items: MenuItem[] = [];
   if (where.canBox) {
-    if (viewer.source.get() !== null && viewer.change.boxHere.get() === null) {
-      items.push({
-        label: movesEntry(viewer) ? 'Move entry' : 'Place entry',
-        detail: placedLines(viewer, who),
-        hover: viewer.setPlacing,
-        run: open.placeBox
-      });
-    }
+    items.push(...placeItems(viewer, open.placeBox, who));
     if (viewer.change.pending.get() === null) {
       items.push({ label: 'New entry', run: open.cite });
     }
@@ -69,6 +64,31 @@ export function linkItems(
     ...volumeItems(viewer, open.chooseVolume)
   );
   return items;
+}
+
+function placeItems(
+  viewer: Viewer,
+  placeBox: () => void,
+  who: string | null
+): MenuItem[] {
+  const pending = viewer.change.pending.get() !== null;
+  const placeable = viewer.source.get() !== null || pending;
+  if (!placeable || viewer.change.boxHere.get() !== null) return [];
+  const kind = viewer.change.pending.get()?.kind;
+  const label = pending
+    ? 'Move Box here'
+    : movesEntry(viewer)
+      ? 'Move entry'
+      : 'Place entry';
+  return [
+    {
+      label,
+      // The Box of a new Entry has nothing to do with the source.
+      detail: kind === 'new' ? undefined : placedLines(viewer, who),
+      hover: viewer.setPlacing,
+      run: placeBox
+    }
+  ];
 }
 
 // It does not change the Link of the source.
@@ -164,10 +184,12 @@ function entryName(
   return `${volumeTitle(link.volume)}\u00a0· ${at}`;
 }
 
+// A saved Box has no items while a change is pending on another Image.
 function boxItems(viewer: Viewer, editBox: () => void): MenuItem[] {
   if (viewer.change.boxPending.get()) {
     return [{ label: 'Discard changes', run: viewer.change.cancel }];
   }
+  if (viewer.change.pending.get() !== null) return [];
   switch (viewer.entry.kind.get()) {
     case null:
       return [];

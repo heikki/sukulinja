@@ -22,7 +22,8 @@ import { filmingOf } from './filming';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
 import type { PendingDeps } from './pending-change';
-import { boxOn, clampImage, fileIdOf, imageOf, placedIn } from './places';
+import { clampImage, fileIdOf, imageOf, placedIn } from './places';
+import { shownBoxes } from './shown-boxes';
 import { sourceEditing } from './source-edit';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
@@ -38,9 +39,10 @@ export type LeaveAnswer = 'discard' | 'keep';
 
 // The view of the Scan viewer. It belongs to the Selected person (ADR-0011), so
 // the selection of another person closes it. While a change is pending, every
-// move away from its Image waits for a save or a discard. These moves are an
-// open of another source, a step, a show of another Image or Volume, and a
-// close.
+// move away from its Volume waits for a save or a discard. These moves are an
+// open of another source, a step, a show of another Volume, and a close. A
+// show of another Image in the same Volume does not wait. The pending Box
+// stays on its own Image.
 // The pending change of the Scan viewer and the Entry pane.
 export interface ViewerChange {
   pending: Readable<PendingChange | null>;
@@ -48,6 +50,11 @@ export interface ViewerChange {
   // Link.
   boxHere: Readable<Box | null>;
   boxPending: Readable<boolean>;
+  // It is the Image of the pending Box when another Image shows. Else it is
+  // null.
+  boxAway: Readable<number | null>;
+  // Shows the Image of the pending Box.
+  toBox: () => void;
   setBox: (box: Box) => void;
   // On the own Box of the source, it adjusts the Box as its Entry pane does.
   placeEntry: (box: Box) => void;
@@ -210,28 +217,6 @@ export function openViewer(
   const filming = filmingOf(api, () => volume.get()?.id);
   const { oldFilming } = filming;
   let held: { go: () => void; stay?: () => void } | null = null;
-  const boxHere = computed(() => {
-    const shown = volume.get();
-    if (shown === null) return null;
-    const on = { volumeId: shown.id, image: image.get() };
-    const change = pending.get();
-    if (change !== null) return boxOn(change, on);
-    const link = source.get()?.link;
-    return link?.precision === 'entry' ? boxOn(link, on) : null;
-  });
-  const boxPending = computed(
-    () => boxHere.get() !== null && pending.get() !== null
-  );
-  const away = computed(() => {
-    const link = source.get()?.link ?? null;
-    if (link === null) return false;
-    const at = imageOf(link);
-    return (
-      volume.get()?.id !== link.volumeId || (at !== null && image.get() !== at)
-    );
-  });
-
-  const reveals = revealingOf(source, away);
 
   const volumeReq = new Latest();
   const citationsReq = new Latest();
@@ -258,6 +243,9 @@ export function openViewer(
     pageAt: (box) => pageOfBox(pages.sure.get(), box, imageWidth.get())
   });
   const { change: pending } = changing;
+  const shown = { volume, image, source, pending };
+  const { boxHere, boxPending, boxAway, away } = shownBoxes(shown);
+  const reveals = revealingOf(source, away);
 
   // The Astia data of the Volume: its Images and its archive, in one request.
   // So the viewer names the Volume when it shows it. Until they come, the old
@@ -392,11 +380,17 @@ export function openViewer(
     leave(closeNow);
   }
 
+  // A show does not wait on a pending change. It is always in this Volume. No
+  // show happens while a question about a move away is open.
   function show(n: number) {
+    if (leaving.get()) return;
     if (clampImage(n, count.get()) === image.get()) return;
-    leave(() => {
-      showNow(n);
-    });
+    showNow(n);
+  }
+
+  function toBox() {
+    const at = boxAway.get();
+    if (at !== null) showNow(at);
   }
 
   function changeVolume(choice: VolumeChoice) {
@@ -422,7 +416,10 @@ export function openViewer(
     const box = boxHere.get();
     const entryId = source.get()?.citation.entryId ?? null;
     if (box === null || entryId === null || pending.get() !== null) return;
-    changing.editEntry(entryId, box, cited.people.get());
+    // The saved place goes with the edit. So a later move of the Box to
+    // another Image is a move.
+    const from = { image: image.get(), box };
+    changing.editEntry(entryId, box, cited.people.get(), from);
   }
 
   function discard() {
@@ -612,6 +609,8 @@ export function openViewer(
       pending,
       boxHere,
       boxPending,
+      boxAway,
+      toBox,
       setBox: changing.moveBox,
       placeEntry: changing.placeSource,
       newEntry: changing.newEntry,

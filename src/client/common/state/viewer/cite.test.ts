@@ -160,6 +160,45 @@ test('a pending Citation without text is saved with none, and Cancel leaves noth
   });
 });
 
+test('a pending Box moves to another Image of the Volume, and saves there from a third', async () => {
+  const { viewer } = await viewing();
+  viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });
+  await until(() => viewer.image.get() === 16);
+  viewer.change.newEntry(BOX);
+  viewer.show(17);
+  expect(viewer.change.boxAway.get()).toBe(16);
+  // With no source, the Box moves as it does for a source.
+  viewer.change.placeEntry({ ...BOX, top: 300 });
+  expect(viewer.change.pending.get()).toMatchObject({
+    image: 17,
+    box: { top: 300 }
+  });
+  viewer.show(18);
+  expect(viewer.change.boxAway.get()).toBe(17);
+  await viewer.change.save();
+  expect(await madeNow()).toEqual([
+    { personId: 1, text: null, image: 17, box: { ...BOX, top: 300 } }
+  ]);
+});
+
+test('the pending Box of a source stays on its Image during a show, and moves with a place', async () => {
+  const { viewer } = await viewing();
+  viewer.change.placeEntry(BOX);
+  viewer.show(14);
+  expect(viewer.leaving.get()).toBe(false);
+  expect(viewer.image.get()).toBe(14);
+  expect(viewer.change.pending.get()).toMatchObject({ image: 12 });
+  expect(viewer.change.boxHere.get()).toBeNull();
+  // Back shows the Box on its own Image.
+  viewer.change.toBox();
+  expect(viewer.image.get()).toBe(12);
+  expect(viewer.change.boxHere.get()).toEqual(BOX);
+  viewer.show(14);
+  viewer.change.placeEntry(BOX);
+  expect(viewer.change.pending.get()).toMatchObject({ image: 14 });
+  expect(viewer.change.boxAway.get()).toBeNull();
+});
+
 test('opened on an Image with no source, a new Citation is made and opens', async () => {
   const { viewer } = await viewing();
   viewer.openImage({ volumeId: VOLUME, volume: VOLUME_LABEL, image: 16 });

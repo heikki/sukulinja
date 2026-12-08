@@ -139,11 +139,12 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
   // The keys of the viewer.
   //
   // - Esc goes back one step. From a move away that waits for the pending Box,
-  //   it goes back to the edit. From the edit, it drops the Box, as Cancel
+  //   it goes back to the edit. On another Image than the pending Box, it
+  //   shows the Image of the Box. From the edit, it drops the Box, as Cancel
   //   does. It also drops a waiting Discard. Else it closes the viewer.
   // - A menu or a corner popover over the viewer gets Esc first and stops it.
-  // - The arrows, Home and End step (see keys.ts), except while a Box is
-  //   pending.
+  // - The arrows, Home and End step (see keys.ts). While a Box is pending,
+  //   ↑/↓ do not step to another source.
   // - The viewer marks every key that it handles. Else WKWebView sends it to
   //   macOS, which beeps.
   private editing() {
@@ -157,7 +158,9 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
     if (e.key === 'Escape') {
       e.preventDefault();
       if (this.viewer.leaving.get()) this.viewer.answer('keep');
-      else if (this.editing()) this.viewer.change.cancel();
+      else if (this.viewer.change.boxAway.get() !== null) {
+        this.viewer.change.toBox();
+      } else if (this.editing()) this.viewer.change.cancel();
       else this.viewer.close();
       return;
     }

@@ -392,13 +392,16 @@ test('placing a Box puts the source there, pending, and Cancel goes back to the 
   expect(viewer.change.boxHere.get()).toBe(null);
 });
 
-test('moving off the Image of a pending Box waits on it', async () => {
+test('moving off the Volume of a pending Box waits on it', async () => {
   const { viewer } = await selecting(1);
   viewer.open(S11);
   await settle();
   viewer.change.placeEntry(BOX);
-  viewer.show(19);
+  viewer.changeVolume(CHOICE_202);
   expect(viewer.leaving.get()).toBe(true);
+  expect(viewer.volume.get()?.id).toBe('201');
+  // No Image shows while the question is open.
+  viewer.show(19);
   expect(viewer.image.get()).toBe(18);
   viewer.answer('keep');
   viewer.changeVolume(CHOICE_202);
