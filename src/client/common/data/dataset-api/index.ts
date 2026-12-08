@@ -1,7 +1,7 @@
 // Each operation of the dataset (shared/operations) is a method by its name,
 // and it takes the input of the operation. This file also has a few calls that
-// are not operations. They are the addresses of Images and Photos, the add of a
-// Photo, the comparison of a new version of a Photo, and the new scan of a
+// are not operations. They are the addresses of Images and Photos, the size of
+// a media file, the add of a Photo, the comparison of a new version of a Photo, and the new scan of a
 // Volume. `openDatasetApi` calls over HTTP.
 // `memoryDatasetApi` (memory.ts) answers from values that a test gives.
 
@@ -38,6 +38,8 @@ interface DatasetFiles {
   // The 250px Astia thumbnail of an Image.
   thumbUrl: (volumeId: string, n: number) => string;
   mediaUrl: (storedPath: string) => string;
+  // The size of a media file in bytes, or null when the app does not tell it.
+  mediaBytes: (storedPath: string) => Promise<number | null>;
   // The thumbnail of a Photo, for a tile. It is a few hundred pixels wide.
   photoThumbUrl: (storedPath: string) => string;
   // It answers with the Photo, or with the existing Photo of the same file. The
@@ -107,6 +109,14 @@ export function openDatasetApi(
     thumbUrl: (volumeId, n) => imageAt(volumeId, n, { size: 'thumb' }),
 
     mediaUrl: (storedPath) => `${dataset}/media/${storedPath}`,
+
+    // A HEAD request gives the length of the file, with no content.
+    async mediaBytes(storedPath) {
+      const url = `${dataset}/media/${storedPath}`;
+      const res = await ask('The file size', url, { method: 'HEAD' });
+      const length = Number(res.headers.get('content-length') ?? '');
+      return Number.isInteger(length) && length > 0 ? length : null;
+    },
 
     photoThumbUrl: (storedPath) => `${dataset}/thumbs/${storedPath}`,
 

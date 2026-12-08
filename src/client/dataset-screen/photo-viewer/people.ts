@@ -10,10 +10,10 @@ import {
 import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import type { Point } from '@/client/common/ui/pan-zoom';
+import type { Point, Viewport } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoPerson } from '@/shared/types';
 
-import { captionOrder } from './photo-boxes';
+import { captionOrder, fileSize, pixelSize } from './photo-boxes';
 
 import '@/client/common/components/box-stage/side-pane';
 import '@/client/common/components/context-menu';
@@ -27,9 +27,10 @@ import '@/client/common/components/context-menu';
 // `box-reveal`, so a zoomed view moves to it. The Selected person is marked. A
 // hover on the row of a person with a Box sends their key with `box-hover`. The
 // row of the hovered Box on the Photo (`hovered`) is highlighted. Under the
-// people, the details of the Photo show, if any: its title, its date and place,
-// and its description. Under them, the Origin of the Photo shows, if any. A
-// click on either sends `edit-details`.
+// people, the details of the Photo show: its title, its date and place, and
+// its description, if any. Under them is the size of the picture in pixels and
+// the size of its file. Under the details, the Origin of the Photo shows, if
+// any. A click on either sends `edit-details`.
 @customElement('sl-photo-people')
 class PhotoPeopleElement extends SignalWatcher(LitElement) {
   static override styles = [
@@ -94,6 +95,10 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) photoId: number | null = null;
   @property({ attribute: false }) hovered: string | null = null;
   @property({ attribute: false }) origin: string | null = null;
+  // The size of the shown picture, or null until it loads. `bytes` is the
+  // size of its file, or null until the app tells it.
+  @property({ attribute: false }) size: Viewport | null = null;
+  @property({ attribute: false }) bytes: number | null = null;
   // The date has the form that the app shows.
   @property({ attribute: false }) details: {
     title: string | null;
@@ -183,10 +188,22 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new Event('edit-details'));
   }
 
+  // The size of the picture and of its file, after they come.
+  private sizeLine() {
+    const { size, bytes } = this;
+    const parts = [
+      size === null ? null : pixelSize(size),
+      bytes === null ? null : fileSize(bytes)
+    ].filter((t) => t !== null);
+    return parts.length === 0
+      ? nothing
+      : html`<span class="when">${parts.join(' · ')}</span>`;
+  }
+
+  // The section shows always, so a click can add the first title.
   private renderDetails() {
     const { title, description, date, place } = this.details;
     const when = [date, place].filter((t) => t !== null).join(' · ');
-    if (title === null && description === null && when === '') return nothing;
     return html`<div slot="foot" class="about">
       <h3>Details</h3>
       <button
@@ -199,7 +216,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
           description === null
             ? nothing
             : html`<span class="description">${description}</span>`
-        }
+        }${this.sizeLine()}
       </button>
     </div>`;
   }

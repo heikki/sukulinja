@@ -96,6 +96,11 @@ test('a new scan replaces a Photo and moves its Tag, another picture asks', asyn
     await page.mouse.move(5, 5);
     const before = await boxPart(page);
     await shot(page, 'versions-before');
+    // The Details show the size of the picture and of its file.
+    const details = viewer.getByRole('button', {
+      name: /1000 × 700 px · \d+ kB/
+    });
+    await details.waitFor();
 
     // The new scan replaces it with no question. The Tag stays on his row.
     await replaceWith(page, newScan);
@@ -105,6 +110,9 @@ test('a new scan replaces a Photo and moves its Tag, another picture asks', asyn
     const after = await boxPart(page);
     expect(after.x).toBeCloseTo((before.x * 1000 - 100) / 850, 1);
     expect(after.y).toBeCloseTo((before.y * 700 - 30) / 600, 1);
+    await viewer
+      .getByRole('button', { name: /1360 × 960 px · \d+ kB/ })
+      .waitFor();
     await shot(page, 'versions-replaced');
 
     // Another picture shows with its Boxes, and waits.

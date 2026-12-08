@@ -74,6 +74,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   private shownPath: string | null = null;
   @state() private size: Viewport | null = null;
   @state() private failed = false;
+  // The size of the file that the stage shows, in bytes.
+  @state() private bytes: number | null = null;
   @state() private hovered: string | null = null;
   // The pointer is on the Photo, in the stage.
   @state() private onStage = false;
@@ -129,6 +131,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
       // A new version has another size, so it gets a new fit.
       if (path !== this.shownPath) {
         this.shownPath = path;
+        this.askBytes(path);
         this.size = null;
         this.failed = false;
         this.stage.placeView(null);
@@ -138,10 +141,23 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.focusing = this.shown === null;
     this.shown = photo;
     this.shownPath = path;
+    this.askBytes(path);
     this.size = null;
     this.failed = false;
     this.hovered = null;
     this.stage.placeView(null);
+  }
+
+  // A failure only leaves the size of the file out.
+  private askBytes(path: string | null) {
+    this.bytes = null;
+    if (path === null) return;
+    void this.state.api
+      .mediaBytes(path)
+      .catch(() => null)
+      .then((bytes) => {
+        if (this.shownPath === path) this.bytes = bytes;
+      });
   }
 
   override updated() {
@@ -333,6 +349,8 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
           .photoId=${photo.id}
           .hovered=${this.shownKey}
           .origin=${photo.origin}
+          .size=${this.size}
+          .bytes=${this.bytes}
           .details=${{
             title: photo.title,
             description: photo.description,
