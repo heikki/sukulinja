@@ -13,6 +13,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { isStale } from '@/client/common/state/on';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
+import { linkedParts } from '@/shared/notes';
 import type { Reminder } from '@/shared/types';
 
 import { onLines, renderLines } from './lines';
@@ -20,9 +21,19 @@ import { CHECK_ICON, reminderStyles } from './styles';
 
 import './form';
 
+// A web address in the text is a link. The link opens in the web browser
+// (server/index.ts).
+function renderText(text: string) {
+  return linkedParts(text).map((p) =>
+    p.href === null
+      ? p.text
+      : html`<a href=${p.href} target="_blank" rel="noopener">${p.text}</a>`
+  );
+}
+
 // Its targets, and its text under them, as in the modal. A click on the text
-// opens it in the modal. At the end of the row are Done and Delete. A refused action gives its
-// reason.
+// opens it in the modal, but a click on a link opens the link. At the end of
+// the row are Done and Delete. A refused action gives its reason.
 @customElement('sl-reminder-row')
 class ReminderRowElement extends SignalWatcher(LitElement) {
   static override styles = [focusRingStyles, cornerToolStyles, reminderStyles];
@@ -85,6 +96,33 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
     </div>`;
   }
 
+  private openEditing() {
+    this.asking.forget();
+    this.editing = true;
+  }
+
+  // A button cannot hold a link. So the text is a focusable element, and Enter
+  // or Space opens it in the modal.
+  private renderTextButton() {
+    return html`<div
+      class="text"
+      tabindex="0"
+      title="Edit"
+      @click=${(e: MouseEvent) => {
+        if ((e.target as Element).closest('a') !== null) return;
+        this.openEditing();
+      }}
+      @keydown=${(e: KeyboardEvent) => {
+        if (e.target !== e.currentTarget) return;
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        this.openEditing();
+      }}
+    >
+      <span>${renderText(this.reminder.text)}</span>
+    </div>`;
+  }
+
   override render() {
     const { reminder } = this;
     const lines = renderLines(
@@ -94,17 +132,7 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
     return html`
       <div class="row">
         <div class="body">
-          ${lines}
-          <button
-            class="text"
-            title="Edit"
-            @click=${() => {
-              this.asking.forget();
-              this.editing = true;
-            }}
-          >
-            <span>${reminder.text}</span>
-          </button>
+          ${lines} ${this.renderTextButton()}
           ${
             this.asking.refused === null
               ? nothing

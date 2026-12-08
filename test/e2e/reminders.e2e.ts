@@ -34,7 +34,7 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await shot(page, 'reminders-written');
 
     // A click on the text opens the same modal, with the text in it.
-    await list.getByRole('button', { name: 'Find his baptism' }).click();
+    await list.getByTitle('Edit').getByText('Find his baptism').click();
     const edit = page.getByRole('dialog', { name: 'Change the reminder' });
     await shot(page, 'reminders-edit-modal');
     await edit.getByLabel('Reminder text').fill('Find\nhis\nbirth\nin\nJuva');
@@ -42,16 +42,29 @@ test('a reminder is written, done and deleted; the Changes cleared', async () =>
     await edit.waitFor({ state: 'detached' });
 
     // The field opens with the height of all its lines.
-    await list.getByRole('button', { name: /Find\s+his\s+birth/ }).click();
+    await list
+      .getByTitle('Edit')
+      .getByText(/Find\s+his\s+birth/)
+      .click();
     const editField = edit.getByLabel('Reminder text');
     const fits = await editField.evaluate(
       (el) => el.scrollHeight <= el.clientHeight
     );
     expect(fits).toBe(true);
-    await editField.fill('Find his birth');
+    await editField.fill('Find his birth\nhttps://example.org/juva, page 12');
     await edit.getByRole('button', { name: 'Save', exact: true }).click();
     await edit.waitFor({ state: 'detached' });
     await list.getByText('Find his birth').waitFor();
+
+    // A web address in the text is a link. A click opens a new window, not the
+    // modal.
+    const link = list.getByRole('link', { name: 'https://example.org/juva' });
+    expect(await link.getAttribute('href')).toBe('https://example.org/juva');
+    await shot(page, 'reminders-link');
+    const popup = page.waitForEvent('popup');
+    await link.click();
+    await (await popup).close();
+    expect(await edit.count()).toBe(0);
 
     // After done, it is hidden until All shows it.
     await list.getByRole('button', { name: 'Done', exact: true }).click();

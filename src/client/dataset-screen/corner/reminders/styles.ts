@@ -43,7 +43,7 @@ export const reminderLineStyles = css`
 `;
 
 // The lines and the text under them are on the left. Done and Delete are at the end, at
-// the top. The text is a button without a frame, and its colour changes on
+// the top. The text acts as a button without a frame, and its colour changes on
 // hover.
 const row = css`
   :host {
@@ -70,12 +70,8 @@ const row = css`
     gap: 0.25rem;
   }
 
-  button.text {
-    padding: 0;
-    border: 0;
-    background: none;
+  .text {
     color: var(--fg);
-    font: inherit;
     font-size: 0.9rem;
     text-align: left;
     overflow-wrap: anywhere;
@@ -83,11 +79,15 @@ const row = css`
   }
 
   /* The text keeps its newlines. The span has no space around the text. */
-  button.text span {
+  .text span {
     white-space: pre-line;
   }
 
-  button.text:hover {
+  .text:hover {
+    color: var(--accent);
+  }
+
+  .text a {
     color: var(--accent);
   }
 

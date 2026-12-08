@@ -98,6 +98,12 @@ function linked(part: NotePart): NotePart[] {
   return parts;
 }
 
+// A plain text, with its web addresses as links. The parts keep the newlines
+// of the text.
+export function linkedParts(text: string): NotePart[] {
+  return linked({ text, bold: false, href: null });
+}
+
 // Joins the parts of a line that look the same, and trims the line.
 function tidy(line: NoteLine): NoteLine {
   const parts: NotePart[] = [];

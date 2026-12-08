@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import { noteEditText, noteLines, noteWords } from './notes';
+import { linkedParts, noteEditText, noteLines, noteWords } from './notes';
 
 const CLIPPING =
   '<p><strong>Uutinen Maakansassa 09.10.1913</strong></p>\n' +
@@ -121,4 +121,16 @@ test('a plain note can name a tag, and an unknown character stays as written', (
     { text: 'Use <b> for bold', bold: false, href: null }
   ]);
   expect(noteWords('<p>A &#99999999; B</p>')).toBe('A &#99999999; B');
+});
+
+test('a plain text keeps its newlines, and its web addresses become links', () => {
+  expect(linkedParts('Read\nhttps://example.org/a, then <b>.')).toEqual([
+    { text: 'Read\n', bold: false, href: null },
+    {
+      text: 'https://example.org/a',
+      bold: false,
+      href: 'https://example.org/a'
+    },
+    { text: ', then <b>.', bold: false, href: null }
+  ]);
 });
