@@ -1,6 +1,6 @@
 // The server serves them at POST /api/<name>. They cover the parishes of the
 // install, the church books of a parish and their downloads, Storage, and the
-// key of the assistant. Astia Images and the re-scan of a Volume have their own
+// key of the assistant, and the browser of links. Astia Images and the re-scan of a Volume have their own
 // routes (/astia/volumes/…). The datasets as a whole also have their own routes
 // (/datasets, /import).
 
@@ -9,6 +9,7 @@ import type {
   ChurchBookArchive,
   ChurchBookVolume,
   DownloadStatus,
+  LinkBrowser,
   OffloadFolder,
   StorageStatus
 } from '@/shared/types';
@@ -150,7 +151,17 @@ export const APP_OPERATIONS = {
       return trimmed === '' ? null : { key: trimmed };
     }
   ),
-  removeAssistantKey: asksNothing<AssistantKeyStatus>('Removing the key')
+  removeAssistantKey: asksNothing<AssistantKeyStatus>('Removing the key'),
+
+  // The browser that opens a link to the web. The app reads it at each link.
+  // The operation that sets it also answers with the new value.
+  linkBrowser: asksNothing<LinkBrowser>('the browser of links'),
+  setLinkBrowser: answers<{ browser: LinkBrowser }, LinkBrowser>(
+    'Saving the browser',
+    '{ browser }',
+    ({ browser }) =>
+      browser === 'default' || browser === 'safari' ? { browser } : null
+  )
 };
 
 export type AppOperations = typeof APP_OPERATIONS;

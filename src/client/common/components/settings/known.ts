@@ -2,6 +2,7 @@ import type { AppApi } from '@/client/common/data/dataset-api/app';
 import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
 import type {
   AssistantKeyStatus,
+  LinkBrowser,
   OffloadFolder,
   StorageStatus
 } from '@/shared/types';
@@ -14,6 +15,7 @@ interface Known {
   storage?: StorageStatus;
   folder?: OffloadFolder | null;
   key?: AssistantKeyStatus;
+  browser?: LinkBrowser;
 }
 
 const known = new WeakMap<AppApi, Known>();
@@ -43,6 +45,9 @@ export function preloadSettings(app: AppApi) {
   });
   keep(app.offloadFolder(), (f) => {
     if (k.folder === undefined) k.folder = f;
+  });
+  keep(app.linkBrowser(), (b) => {
+    k.browser ??= b;
   });
   if (assistantOn.get()) {
     keep(app.assistantKey(), (s) => {

@@ -1,5 +1,11 @@
 // The settings of the install, in `settings.local.json` of the data folder: the
-// cap of Storage and the Offload folder.
+// cap of Storage, the Offload folder and the browser of links.
+
+import { join } from 'node:path';
+
+export function settingsFileOf(dataDir: string) {
+  return join(dataDir, 'settings.local.json');
+}
 
 // The result is empty when the file is missing or not readable.
 export async function readSettings(file: string) {

@@ -61,3 +61,9 @@ test('the key is kept and removed, never sent back', async () => {
   });
   expect(await api.removeAssistantKey()).toEqual({ source: null });
 });
+
+test('the default browser opens links until Settings chooses Safari', async () => {
+  expect(await api.linkBrowser()).toBe('default');
+  expect(await api.setLinkBrowser({ browser: 'safari' })).toBe('safari');
+  expect(await api.linkBrowser()).toBe('safari');
+});

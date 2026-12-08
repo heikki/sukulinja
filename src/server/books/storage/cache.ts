@@ -32,11 +32,15 @@ import { basename, dirname, join } from 'node:path';
 import { NoImageError } from '@/server/books/astia/astia';
 import type { Astia, ImageRef, ImageSize } from '@/server/books/astia/astia';
 import { jpegSize } from '@/server/books/astia/jpeg';
+import {
+  readSettings,
+  saveSetting,
+  settingsFileOf
+} from '@/server/common/install-settings';
 import type { StorageStatus, VolumeOnDisk } from '@/shared/types';
 
 import { openCacheRoom } from './cache-room';
 import { openFolder } from './folder';
-import { readSettings, saveSetting } from './install-settings';
 
 const GB = 1024 ** 3;
 // The app offers the caps that fit the disk (`capChoices`).
@@ -230,7 +234,7 @@ export function openCache({
   freeSpace?: () => Promise<number>;
 }) {
   const dir = join(root, '.astia-images');
-  const settingsFile = join(root, 'settings.local.json');
+  const settingsFile = settingsFileOf(root);
   const folder = openFolder(settingsFile);
   const inQueue = openQueue();
   const cacheRoom = openCacheRoom();

@@ -21,9 +21,8 @@ import {
 } from 'node:fs/promises';
 import { isAbsolute, join } from 'node:path';
 
+import { readSettings, saveSetting } from '@/server/common/install-settings';
 import type { OffloadFolder } from '@/shared/types';
-
-import { readSettings, saveSetting } from './install-settings';
 
 const KEY = 'offloadFolder';
 const FACTS = 'facts.json';

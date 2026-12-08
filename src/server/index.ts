@@ -15,6 +15,8 @@ import {
   saveLastView,
   saveWindowFrame
 } from './app/window-state';
+import { settingsFileOf } from './common/install-settings';
+import { linkBrowser, openCommand } from './common/links';
 import { seedDemo } from './datasets/demo';
 import { DatasetRegistry } from './datasets/registry';
 import { createApi, createStaticFetch } from './server';
@@ -184,8 +186,9 @@ win.webview.on('dom-ready', () => {
   focusWebview(win);
 });
 
-// A target=_blank link (a source record or a scan) opens in the default
-// browser, because the webview cannot open its own windows. Electrobun also
+// A target=_blank link (a source record or a scan) opens in the web browser,
+// because the webview cannot open its own windows. Settings chooses the
+// default browser or Safari. Electrobun also
 // sends a ⌘-click on any link here. A ⌘-click on a page of the app stays in the
 // window, so the local server does not open in the browser.
 Electrobun.events.on('new-window-open', (event: unknown) => {
@@ -193,8 +196,17 @@ Electrobun.events.on('new-window-open', (event: unknown) => {
   const url = typeof detail === 'string' ? detail : detail?.url;
   if (url === undefined || !/^https?:/.test(url)) return;
   if (new URL(url).origin === server.url.origin) win.webview.loadURL(url);
-  else Utils.openExternal(url);
+  else void openLink(url);
 });
+
+async function openLink(url: string) {
+  const command = openCommand(
+    url,
+    await linkBrowser(settingsFileOf(registry.root))
+  );
+  if (command === null) Utils.openExternal(url);
+  else Bun.spawn(command);
+}
 
 // The window title names the current dataset, or the app on the chooser. Each
 // move between them loads a full page, so each move comes here.

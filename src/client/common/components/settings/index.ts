@@ -30,7 +30,7 @@ import {
 import { appApi } from '@/client/common/state';
 import { formatBytes } from '@/client/common/ui/bytes';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import type { StorageStatus } from '@/shared/types';
+import type { LinkBrowser, StorageStatus } from '@/shared/types';
 
 import '@/client/common/components/ask';
 import './assistant-choices';
@@ -48,6 +48,11 @@ const APPEARANCES: ReadonlyArray<{ value: Appearance; label: string }> = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' }
+];
+
+const BROWSERS: ReadonlyArray<{ value: LinkBrowser; label: string }> = [
+  { value: 'default', label: 'Default browser' },
+  { value: 'safari', label: 'Safari' }
 ];
 
 const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -75,6 +80,8 @@ const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
 //   `generations-change`. The landing page has no chart, so the row shows the
 //   preferred value. Every pick also becomes the preference for the open of a
 //   dataset.
+// - Open links in chooses the browser of the links to the web. The app keeps
+//   it, and the row asks for it at each open, as Scans on disk does.
 // - Scans on disk belongs to the install, and the app keeps it. The row asks
 //   for it at each open of the popover. Until the answer comes, it shows the
 //   last value (known.ts).
@@ -206,6 +213,8 @@ class SettingsElement extends LitElement {
   @state() private preferred = preferredGenerations();
   // It is null until the app answers, and a string after a failure.
   @state() private storage: StorageStatus | string | null = null;
+  // It is null until the app answers.
+  @state() private browser: LinkBrowser | null = null;
   @state() private confirming: StorageDrop | null = null;
   @state() private dropping = false;
 
@@ -238,6 +247,17 @@ class SettingsElement extends LitElement {
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
       this.storage = err.message;
+    }
+  }
+
+  // A refusal keeps the last value.
+  private async askBrowser(asked: () => Promise<LinkBrowser>) {
+    try {
+      const browser = await asked();
+      this.browser = browser;
+      knownOf(this.app).browser = browser;
+    } catch (err) {
+      if (!(err instanceof ApiError)) throw err;
     }
   }
 
@@ -286,6 +306,8 @@ class SettingsElement extends LitElement {
           if (!this.open) return;
           this.storage ??= knownOf(this.app).storage ?? null;
           void this.askStorage(this.app.storage);
+          this.browser ??= knownOf(this.app).browser ?? null;
+          void this.askBrowser(this.app.linkBrowser);
         }}
       >
         ${GEAR_ICON}
@@ -333,7 +355,7 @@ class SettingsElement extends LitElement {
     return html`
       <div class="popover" role="group" aria-label="Settings">
         ${this.renderDataset()} ${this.renderAppearance()}
-        ${this.renderGenerations()}
+        ${this.renderGenerations()} ${this.renderBrowser()}
         <hr class="rule" />
         ${this.renderStorage()}
         <span class="label top">Offload folder</span>
@@ -362,6 +384,18 @@ class SettingsElement extends LitElement {
           : nothing
       }
       <hr class="rule" />
+    `;
+  }
+
+  private renderBrowser() {
+    if (this.browser === null) return nothing;
+    return html`
+      <span class="label">Open links in</span>
+      ${segmented('Open links in', BROWSERS, this.browser, (browser) => {
+        void this.askBrowser(
+          async () => await this.app.setLinkBrowser({ browser })
+        );
+      })}
     `;
   }
 

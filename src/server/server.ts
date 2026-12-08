@@ -18,6 +18,8 @@ import { systemKeyStore } from './common/claude/key';
 import type { KeyStore } from './common/claude/key';
 import { keyOperations, keyStatus } from './common/claude/key-operations';
 import { isInside } from './common/inside';
+import { settingsFileOf } from './common/install-settings';
+import { linkOperations } from './common/links';
 import { serveOperations } from './common/operations';
 import type { Handler, Handlers } from './common/operations';
 import { bookOperations } from './datasets/book-operations';
@@ -175,7 +177,8 @@ export function createApi(
   const handlersByDb = new WeakMap<Database, DatasetHandlers>();
   const appOperations = serveOperations(APP_OPERATIONS, {
     ...scans.operations,
-    ...keyOperations(keyStore)
+    ...keyOperations(keyStore),
+    ...linkOperations(settingsFileOf(registry.root))
   });
   const routeLifecycle = lifecycleRoutes(registry, {
     exportDir: options.exportDir,

@@ -11,6 +11,7 @@ export type * from './datasets';
 export type * from './entries';
 export type * from './facts';
 export type * from './images';
+export type * from './links';
 export type * from './page-numbering';
 export type * from './photos';
 export type * from './reminders';
