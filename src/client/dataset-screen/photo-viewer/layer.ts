@@ -207,6 +207,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     if (!this.describing || photo === null) return nothing;
     return html`<sl-photo-details-form
       .details=${detailsOf(photo)}
+      .path=${photo.path}
       .places=${this.state.facts.places.get()}
       .origins=${this.state.photos.origins.get()}
       .write=${(details: TypedPhotoDetails) => this.viewer.describe(details)}

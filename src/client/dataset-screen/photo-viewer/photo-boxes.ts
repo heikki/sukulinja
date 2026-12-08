@@ -60,16 +60,3 @@ export function captionOrder(people: PhotoPerson[]) {
   );
   return readingOrder(boxed, (p) => p.box);
 }
-
-// The size of a picture as the person reads it: "1360 × 960 px".
-export function pixelSize({ width, height }: Viewport) {
-  return `${width} × ${height} px`;
-}
-
-// The size of a file as the person reads it: "850 kB" or "2.4 MB".
-export function fileSize(bytes: number) {
-  if (bytes < 1000) return `${bytes} B`;
-  if (bytes < 1_000_000) return `${Math.round(bytes / 1000)} kB`;
-  const mb = bytes / 1_000_000;
-  return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
-}

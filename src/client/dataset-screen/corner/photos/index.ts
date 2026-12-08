@@ -337,6 +337,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     if (photo === null) return nothing;
     return html`<sl-photo-details-form
       .details=${detailsOf(photo)}
+      .path=${photo.path}
       .places=${this.state.facts.places.get()}
       .origins=${this.state.photos.origins.get()}
       .write=${async (details: TypedPhotoDetails) => {

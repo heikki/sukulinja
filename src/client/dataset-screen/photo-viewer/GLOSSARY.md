@@ -35,7 +35,7 @@ When and where the picture was taken (ADR-0047). The date is a GEDCOM date, as o
 _Avoid_: year (a date can be more or less than a year).
 
 **Details**:
-The title, the description, the date, the place and the Origin of one Photo. The form _Details…_ changes them all. The Photo viewer also shows the size of the picture in pixels and the size of its file under **Details**. The form cannot change them.
+The title, the description, the date, the place and the Origin of one Photo. The form _Details…_ changes them all. The form also shows the size of the picture in pixels and the size of its file. It cannot change them.
 
 **New version**:
 Another file of the same picture, for example a scan with a higher resolution or a retouched copy (ADR-0048). _Replace with new version…_ in the Photo viewer gives the Photo the new file. The Photo keeps its **Details**, links and place on the **Timeline**. The app finds the **Fit** and moves each **Box** with it.

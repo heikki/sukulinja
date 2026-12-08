@@ -1,7 +1,10 @@
+import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
+import { appState } from '@/client/common/state';
+import type { AppState } from '@/client/common/state';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
 import { fitHeight } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
@@ -10,6 +13,8 @@ import { formStyles } from '@/client/common/ui/form-styles';
 import { markModal } from '@/client/common/ui/modals';
 import { gedcomDate } from '@/shared/dates';
 import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
+
+import { fileSize, pixelSize } from './sizes';
 
 import '@/client/common/components/line-field';
 
@@ -31,7 +36,9 @@ type Field = keyof TypedPhotoDetails;
 // suggests the `places` of the dataset, and the Origin suggests its `origins`.
 // In the description, Enter adds a line and ⌘Enter saves. An empty field means
 // no value. Save gives the details to `write`. Cancel, Esc and a press on the
-// scrim send `closed`, and so does a done write.
+// scrim send `closed`, and so does a done write. Under the fields, the size of
+// the picture of `path` in pixels and the size of its file show. The person
+// cannot change them.
 @customElement('sl-photo-details-form')
 class PhotoDetailsFormElement extends LitElement {
   static override styles = [
@@ -56,6 +63,10 @@ class PhotoDetailsFormElement extends LitElement {
 
       /* The field grows with its text (fitHeight), up to a third of the
          window. */
+      output {
+        color: var(--muted);
+      }
+
       textarea {
         display: block;
         width: 100%;
@@ -74,6 +85,8 @@ class PhotoDetailsFormElement extends LitElement {
     `
   ];
 
+  @consume({ context: appState }) private readonly state!: AppState;
+
   private readonly asking = new Asking(this);
 
   @property({ attribute: false }) details: TypedPhotoDetails = {
@@ -84,6 +97,8 @@ class PhotoDetailsFormElement extends LitElement {
     origin: null
   };
 
+  // The stored file of the Photo, or null.
+  @property({ attribute: false }) path: string | null = null;
   @property({ attribute: false }) places: readonly string[] = [];
   @property({ attribute: false }) origins: readonly string[] = [];
 
@@ -99,9 +114,29 @@ class PhotoDetailsFormElement extends LitElement {
     origin: ''
   };
 
+  @state() private pixels: { width: number; height: number } | null = null;
+  @state() private bytes: number | null = null;
+
   constructor() {
     super();
     markModal(this);
+  }
+
+  // The picture loads again from the cache of the browser for its size. A
+  // failure only leaves the size out.
+  private measure(path: string) {
+    const { api } = this.state;
+    const img = new Image();
+    img.addEventListener('load', () => {
+      this.pixels = { width: img.naturalWidth, height: img.naturalHeight };
+    });
+    img.src = api.mediaUrl(path);
+    void api
+      .mediaBytes(path)
+      .catch(() => null)
+      .then((bytes) => {
+        this.bytes = bytes;
+      });
   }
 
   override connectedCallback() {
@@ -114,6 +149,19 @@ class PhotoDetailsFormElement extends LitElement {
       place: place ?? '',
       origin: origin ?? ''
     };
+    if (this.path !== null) this.measure(this.path);
+  }
+
+  private renderSize() {
+    const parts = [
+      this.pixels === null ? null : pixelSize(this.pixels),
+      this.bytes === null ? null : fileSize(this.bytes)
+    ].filter((t) => t !== null);
+    if (parts.length === 0) return nothing;
+    return html`<label>
+      <span>Size</span>
+      <output>${parts.join(' · ')}</output>
+    </label>`;
   }
 
   // The dialog opens in a microtask (formDialog). The description has no
@@ -222,6 +270,7 @@ class PhotoDetailsFormElement extends LitElement {
             @input=${this.set('description')}
           ></textarea>
         </label>
+        ${this.renderSize()}
         ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
       `,
       actions: html`
