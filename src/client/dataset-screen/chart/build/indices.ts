@@ -54,3 +54,15 @@ export function isMeaningfulSpouseFam(
     presentChildren(fam, ix).length > 0 || otherSpouseOf(fam, personId) !== null
   );
 }
+
+// The side of the spouse in the Couple of a person: 1 (right) for a husband,
+// -1 (left) for a wife. A person with no meaningful marriage gets the side from
+// their sex. An unknown sex counts as a wife.
+export function spouseSide(personId: number, ix: LayoutIndices): 1 | -1 {
+  const fams = (ix.spouseFamsByPerson.get(personId) ?? []).filter((f) =>
+    isMeaningfulSpouseFam(f, personId, ix)
+  );
+  if (fams.some((f) => f.husband_id === personId)) return 1;
+  if (fams.some((f) => f.wife_id === personId)) return -1;
+  return ix.persons.get(personId)?.sex === 'M' ? 1 : -1;
+}

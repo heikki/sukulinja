@@ -12,7 +12,8 @@ import {
   hasKnownAncestry,
   isMeaningfulSpouseFam,
   isPersonKnown,
-  presentChildren
+  presentChildren,
+  spouseSide
 } from './indices';
 import type { LayoutIndices } from './indices';
 import type { FamilyNode, PersonSlot } from './nodes/family-node';
@@ -35,7 +36,12 @@ export function buildParentRow(
   // Puts the parent Tie and Drop at the centre of the Bar of the Root sibship,
   // not over the column of Root. Root stays at chart 0. The parents, and the
   // ancestor pyramids on them, move to the middle of the row.
-  const sibCenter = rootRow.packed.barMid + rootRow.rootShift;
+  // A Root with no Sibling has the parent Couple directly over its own Couple
+  // (ADR-0049). Every lone child of a line has the same.
+  const sibCenter =
+    rootRow.slots.length === 1
+      ? stackedTieX(parentFam, rootId, ix)
+      : rootRow.packed.barMid + rootRow.rootShift;
   const footprint = computeBloodlineFootprint(
     parentFam,
     rootRow,
@@ -75,6 +81,16 @@ export function buildParentRow(
     loneDropXLocal: sibCenter,
     couplePitch: couplePitch(ix)
   });
+}
+
+// The father stands over a Root that is a husband, and the mother stands over a
+// Root that is a wife. A lone parent stands over Root.
+function stackedTieX(parentFam: FamilyRow, rootId: number, ix: LayoutIndices) {
+  const bothPresent =
+    isPersonKnown(parentFam.husband_id, ix) &&
+    isPersonKnown(parentFam.wife_id, ix);
+  if (!bothPresent) return 0;
+  return (spouseSide(rootId, ix) * couplePitch(ix)) / 2;
 }
 
 // Birth-order packing, with a shift that puts Root at family-local 0.
@@ -185,6 +201,7 @@ function buildAncestorPersonAtParentRow(
           ancestorChartX,
           buildChildhoodKids(personId, gpFam, side, stepFamSpacer, ix),
           ix,
+          side === 'left' ? 1 : -1,
           siblingEmpty
         );
   const stepFams = buildStepFamFan(personId, parentFam.id, footprint, side, ix);

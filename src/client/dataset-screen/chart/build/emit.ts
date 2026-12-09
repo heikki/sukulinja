@@ -214,8 +214,8 @@ export function emitLayout(
     const busY = rowPitch / 2;
     // The Drop is always vertical (see GLOSSARY.md "Bloodline pyramid",
     // ADR-0001). The Bar covers childAnchor.x and all kid Xs. So a one-kid
-    // sibship with the Tie away from the column of the kid (depth ≥ 2) still
-    // connects. A horizontal run goes from the Drop to the Leg of the kid.
+    // sibship with the Tie away from the column of the kid still connects. An
+    // ancestor pyramid and a Stacked line (ADR-0049) give that case. A horizontal run goes from the Drop to the Leg of the kid.
     const anchorX = childAnchor.x;
     const parents = slotKeys([husband, wife], place);
     // A Drop needs a drawn item above it: the parent box at its column, or a

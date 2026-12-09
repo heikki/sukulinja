@@ -8,6 +8,8 @@ The same rule applies at depth 1, also when the **Aunts/Uncles** make the sibshi
 
 _ADR-0005 refines this rule. The size becomes a half slot when the sibling subtree of the Couple is empty. Uneven ancestry has no counterweight to spread against._
 
+_ADR-0049 replaces that half slot. When the sibling subtree is empty, the parent Couple stands directly over the Couple of the child._
+
 ## Considered options
 
 - **Always put the Tie at chart-X = 2 × ancestorChartX** (a fully symmetric pyramid). Rejected: it makes long L-shapes at depth 1 when Aunts/Uncles make the sibship wider.

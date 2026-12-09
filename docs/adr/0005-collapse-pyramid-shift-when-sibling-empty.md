@@ -6,6 +6,8 @@ Decision: when the sibling subtree of a Couple is empty, the shift on that side 
 
 This resolves `.scratch/ancestor-pyramid-sparse-shift`.
 
+_ADR-0049 replaces the half-slot size. When the sibling subtree is empty, the parent Couple now stands directly over the Couple of the child._
+
 ## Considered options
 
 - **Depth for each subtree** (set the shift from the filled depth of this branch, not from the maximum of the chart). Rejected: a deep but uneven line really _is_ that deep. So the depth of the subtree is equal to the global maximum, and the shift is the same. It does not change the reproduced case at all. A prototype gave exactly the same bytes as the current behaviour in the case with an empty maternal side.

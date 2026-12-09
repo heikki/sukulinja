@@ -1,12 +1,11 @@
-import type { FamilyRow } from '@/shared/types';
-
 import { buildAnchoredFamily } from './family';
 import type { SpousePlacement } from './family';
 import {
   couplePitch,
   hasKnownAncestry,
   isMeaningfulSpouseFam,
-  presentChildren
+  presentChildren,
+  spouseSide
 } from './indices';
 import type { LayoutIndices } from './indices';
 import type { FamilyNode } from './nodes/family-node';
@@ -44,7 +43,7 @@ export function buildRootPerson(rootId: number, ix: LayoutIndices): PersonNode {
 function buildSibling(personId: number, ix: LayoutIndices): PersonNode {
   const fams = meaningfulSpouseFams(personId, ix);
   if (fams.length === 0) return new PersonNode(personId, null, [], null);
-  const fanDir = fanDirOfPerson(personId, fams, ix);
+  const fanDir = spouseSide(personId, ix);
   const familyNode = buildAnchoredFamily({
     anchorId: personId,
     fam: fams[0]!,
@@ -66,7 +65,7 @@ function buildOwnedMarriages(
   const fams = meaningfulSpouseFams(personId, ix);
   if (fams.length === 0) return { marriages: [], activeIdx: null };
 
-  const fanDir = fanDirOfPerson(personId, fams, ix);
+  const fanDir = spouseSide(personId, ix);
   const activeIdx = fams.length - 1;
   const marriages: Array<FamilyNode | null> = Array.from(
     { length: fams.length },
@@ -120,16 +119,6 @@ function buildOwnedMarriages(
 function meaningfulSpouseFams(personId: number, ix: LayoutIndices) {
   const fams = ix.spouseFamsByPerson.get(personId) ?? [];
   return fams.filter((f) => isMeaningfulSpouseFam(f, personId, ix));
-}
-
-function fanDirOfPerson(
-  personId: number,
-  fams: readonly FamilyRow[],
-  ix: LayoutIndices
-): 1 | -1 {
-  if (fams.some((f) => f.husband_id === personId)) return 1;
-  if (fams.some((f) => f.wife_id === personId)) return -1;
-  return ix.persons.get(personId)?.sex === 'M' ? 1 : -1;
 }
 
 function primaryPlacement(fanDir: 1 | -1, ix: LayoutIndices): SpousePlacement {

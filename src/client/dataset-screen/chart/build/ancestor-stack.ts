@@ -15,27 +15,29 @@ export function buildAncestorStack(
   kidChartX: number,
   kids: readonly PersonSlot[],
   ix: LayoutIndices,
+  // The side of the spouse of kidId in the Couple that this stack is over: 1
+  // when kidId is the husband there, -1 when kidId is the wife.
+  kidSpouseSide: 1 | -1,
   // True when the spouse of kidId in this couple has no bloodline ancestry.
-  // Then the shift collapses (see ancestorShift). So a lone pyramid does not
-  // move away from the column of Root with nothing on the other side to balance
-  // it.
-  siblingEmpty = false
+  // Then nothing needs the width of a pyramid shift, and the parent Couple
+  // stands over the Couple of kidId (see ancestorShift).
+  siblingEmpty: boolean
 ): FamilyNode | null {
   if (kidDepth >= ix.levels) return null;
   const fam = ix.parentFamByPerson.get(kidId);
   if (fam === undefined) return null;
 
-  const kidSex = ix.persons.get(kidId)?.sex;
   // ancestorLevels keeps the pyramid compact when the ancestry is less deep
   // than the slider. buildChart sets it from the actual depth.
   const effectiveLevels = ix.ancestorLevels ?? ix.levels;
+  const pitch = couplePitch(ix);
   const tieXLocal = ancestorShift(
-    kidSex,
+    kidSpouseSide,
     kidDepth,
     effectiveLevels,
-    siblingEmpty
+    siblingEmpty,
+    pitch
   );
-  const pitch = couplePitch(ix);
   const husbandChartX = kidChartX + tieXLocal - pitch / 2;
   const wifeChartX = kidChartX + tieXLocal + pitch / 2;
 
@@ -49,6 +51,7 @@ export function buildAncestorStack(
     kidDepth + 1,
     husbandChartX,
     ix,
+    1,
     !wifeHasAnc
   );
   const wifeNode = buildAncestorPerson(
@@ -56,6 +59,7 @@ export function buildAncestorStack(
     kidDepth + 1,
     wifeChartX,
     ix,
+    -1,
     !husbandHasAnc
   );
   if (husbandNode === null && wifeNode === null) return null;
@@ -76,7 +80,8 @@ function buildAncestorPerson(
   depth: number,
   chartX: number,
   ix: LayoutIndices,
-  siblingEmpty = false
+  spouseSideHere: 1 | -1,
+  siblingEmpty: boolean
 ): PersonNode | null {
   if (!isPersonKnown(personId, ix)) return null;
   const kid: PersonSlot = { node: null, personId, localX: 0 };
@@ -86,25 +91,30 @@ function buildAncestorPerson(
     chartX,
     [kid],
     ix,
+    spouseSideHere,
     siblingEmpty
   );
   return new PersonNode(personId, childhood, [], null);
 }
 
 // ADR-0001: a signed slot offset. Its magnitude is (2^remainingAbove − 1) / 2.
-// Its sign comes from the sex of the kid: male → left/negative, female →
-// right/positive. That magnitude gives space for a balanced subtree on the
-// opposite side. When the sibling ancestry is empty, there is nothing to
-// balance, and the lone pyramid would hang far from the column of Root. In that
-// case, the offset collapses to the minimum half-slot, back over the bloodline
-// child.
+// Its sign comes from the side of the kid in the Couple over which this stack
+// stands: a husband → left, a wife → right. That magnitude gives space for a balanced subtree on the
+// opposite side.
+//
+// When the sibling ancestry is empty, nothing needs that space. Then the parent
+// Couple stands directly over the Couple of the kid (ADR-0049). The father is
+// over a husband, and the mother is over a wife. So a line of Couples stacks
+// in the width of one Couple.
 function ancestorShift(
-  kidSex: string | null | undefined,
+  kidSpouseSide: 1 | -1,
   kidDepth: number,
   levels: number,
-  siblingEmpty: boolean
+  siblingEmpty: boolean,
+  pitch: number
 ) {
+  if (siblingEmpty) return (kidSpouseSide * pitch) / 2;
   const remainingAbove = Math.max(1, levels - kidDepth);
-  const magnitude = siblingEmpty ? 0.5 : (2 ** remainingAbove - 1) / 2;
-  return kidSex === 'F' ? magnitude : -magnitude;
+  const magnitude = (2 ** remainingAbove - 1) / 2;
+  return -kidSpouseSide * magnitude;
 }
