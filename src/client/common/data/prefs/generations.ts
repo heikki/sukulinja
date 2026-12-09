@@ -5,15 +5,26 @@
 import { dropCookie, keepCookie, readCookie } from './cookie';
 
 const DEFAULT_GENERATIONS = 2;
-export const MAX_GENERATIONS = 5;
+
+// The last choice, "5+", shows every generation. A finite limit still stops a
+// loop in bad data, where a person is their own ancestor.
+export const ALL_GENERATIONS = 99;
+
+export const GENERATION_CHOICES: readonly number[] = [
+  1,
+  2,
+  3,
+  4,
+  ALL_GENERATIONS
+];
 
 const COOKIE = 'sl-generations';
 
 export function preferredGenerations() {
   const n = Number(readCookie(COOKIE));
-  return Number.isInteger(n) && n >= 1 && n <= MAX_GENERATIONS
-    ? n
-    : DEFAULT_GENERATIONS;
+  // An old cookie can hold 5. It now means every generation.
+  if (n === 5) return ALL_GENERATIONS;
+  return GENERATION_CHOICES.includes(n) ? n : DEFAULT_GENERATIONS;
 }
 
 export function setPreferredGenerations(n: number) {

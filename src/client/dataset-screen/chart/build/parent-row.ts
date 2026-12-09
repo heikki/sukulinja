@@ -19,6 +19,7 @@ import {
   spouseSide
 } from './indices';
 import type { LayoutIndices } from './indices';
+import { buildOwnedMarriages } from './marriages';
 import type { FamilyNode, PersonSlot } from './nodes/family-node';
 import type { Extents } from './nodes/layout-node';
 import { PersonNode } from './nodes/person-node';
@@ -266,7 +267,7 @@ function buildChildhoodKids(
   const auntIds = sibIds.filter((sid) => sid !== bloodlineId);
   if (auntIds.length === 0) return [bloodlineSlot];
 
-  const auntNodes = auntIds.map((sid) => new PersonNode(sid, null, [], null));
+  const auntNodes = auntIds.map((sid) => buildAunt(sid, ix));
   const fanLeft = side === 'left';
   // `null` is the bloodline slot. It renders upstream, but the packing still
   // counts its width.
@@ -289,6 +290,14 @@ function buildChildhoodKids(
       localX: packed.positions[i]! + shift + auntShift
     };
   });
+}
+
+// With Cousins on, an Aunt or Uncle shows each marriage and the kids, the
+// cousins of Root, on the Root row. The cousins show with no spouse.
+function buildAunt(personId: number, ix: LayoutIndices) {
+  if (ix.cousins !== true) return new PersonNode(personId, null, [], null);
+  const downward = buildOwnedMarriages(personId, 1, true, ix, true);
+  return new PersonNode(personId, null, downward.marriages, downward.activeIdx);
 }
 
 // ─────────────────────────────────────────────────────────────────────────

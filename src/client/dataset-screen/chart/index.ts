@@ -7,6 +7,7 @@ import { repeat } from 'lit/directives/repeat.js';
 
 import { SLIDE_MS } from '@/client/common/components/side-dock';
 import { reportView } from '@/client/common/data/last-view';
+import { cousinsOn } from '@/client/common/data/prefs/cousins';
 import { preferredGenerations } from '@/client/common/data/prefs/generations';
 import { appState } from '@/client/common/state';
 import type { AppState, ChartView } from '@/client/common/state';
@@ -60,6 +61,9 @@ class ChartElement extends SignalWatcher(LitElement) {
   @state() private menu: CardMenu | null = null;
   // A change of Generations writes the URL after its pin applies.
   private genUrlPending = false;
+  // The Cousins choice of the last build. A change builds the chart again, as
+  // a change of Generations does.
+  private drawnCousins = cousinsOn.get();
   private readonly viewerMemory = new ViewerMemory();
 
   // The render records this. So the viewport port can change chart-local
@@ -295,13 +299,23 @@ class ChartElement extends SignalWatcher(LitElement) {
     this.viewport.showCard([next.pos], cardHalf, 0, SLIDE_MS);
   }
 
+  // True once after a change of Cousins. Then the URL waits for the pin, as
+  // after a change of Generations.
+  private cousinsChanged() {
+    const changed = cousinsOn.get() !== this.drawnCousins;
+    this.drawnCousins = cousinsOn.get();
+    if (changed) this.genUrlPending = true;
+    return changed;
+  }
+
   override willUpdate(changed: PropertyValues) {
     // A change of Generations builds the chart again with different extents.
     // Root would move on the screen, because chart (0,0) maps through
     // extents.min. So this records the current screen pixel of Root, and the
     // pin after the build keeps it in place.
+    const limitChanged = this.cousinsChanged() || changed.has('gen');
     if (
-      changed.has('gen') &&
+      limitChanged &&
       this.viewport.panReady &&
       !this.viewport.hasPendingViewport
     ) {
@@ -321,7 +335,7 @@ class ChartElement extends SignalWatcher(LitElement) {
     const rerooted = root !== this.drawnRoot;
     const firstRoot = rerooted && this.drawnRoot === null;
     this.drawnRoot = root;
-    if (!firstRoot && (rerooted || changed.has('gen'))) {
+    if (!firstRoot && (rerooted || limitChanged)) {
       this.transition.capture(rerooted ? 'root' : 'generation');
     }
   }
@@ -369,7 +383,11 @@ class ChartElement extends SignalWatcher(LitElement) {
   }
 
   private get indices() {
-    return { ...this.state.tree.people.get(), levels: this.gen };
+    return {
+      ...this.state.tree.people.get(),
+      levels: this.gen,
+      cousins: cousinsOn.get()
+    };
   }
 
   private get selectedId() {

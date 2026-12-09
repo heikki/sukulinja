@@ -122,4 +122,25 @@ describe('a line of descent with one shown child in each Couple', () => {
     const ids = new Set(out.boxes.map((b) => b.personId));
     for (const id of [5, 7, 8, 9]) expect(ids.has(id)).toBe(true);
   });
+
+  test('Cousins on shows the marriage and the kids of an Aunt', () => {
+    // 1+2 → 3 (the father of Root 13) and 6 (an Aunt); 6+5 → 7 (a cousin).
+    const fams = [
+      fam(101, 1, 2, [3, 6]),
+      fam(102, 3, 4, [13]),
+      fam(103, 6, 5, [7])
+    ];
+    const off = new Set(
+      buildChart(13, indices(fams), dims)!.boxes.map((b) => b.personId)
+    );
+    expect(off.has(5) || off.has(7)).toBe(false);
+    const on = buildChart(13, { ...indices(fams), cousins: true }, dims)!;
+    const rows = new Map(on.boxes.map((b) => [b.personId, b.pos]));
+    expect(rows.get(7)!.y).toBe(rows.get(13)!.y);
+    expect(rows.get(5)!.y).toBe(rows.get(6)!.y);
+    // The cousin stays on the far side of the Aunt, clear of Root.
+    expect(Math.abs(rows.get(7)!.x - rows.get(13)!.x)).toBeGreaterThan(
+      dims.boxW
+    );
+  });
 });

@@ -18,8 +18,10 @@ import {
   assistantOn,
   setAssistantOn
 } from '@/client/common/data/prefs/assistant-flag';
+import { cousinsOn, setCousinsOn } from '@/client/common/data/prefs/cousins';
 import {
-  MAX_GENERATIONS,
+  ALL_GENERATIONS,
+  GENERATION_CHOICES,
   preferredGenerations,
   setPreferredGenerations
 } from '@/client/common/data/prefs/generations';
@@ -75,11 +77,13 @@ const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
 //   links back to the chooser.
 // - It is not modal, so the chart stays visible and reflows when Generations
 //   changes. A click outside, the gear, or Escape closes it.
-// - Generations is the Generation limit of the chart. Inside a dataset, the
+// - Generations is the Generation limit of the chart. Its last choice, "5+",
+//   shows every generation. Inside a dataset, the
 //   chart owns the value (`generations`) and gets picks through
 //   `generations-change`. The landing page has no chart, so the row shows the
 //   preferred value. Every pick also becomes the preference for the open of a
 //   dataset.
+// - Cousins shows the marriages and the kids of the Aunts/Uncles in the chart.
 // - Open links in chooses the browser of the links to the web. The app keeps
 //   it, and the row asks for it at each open, as Scans on disk does.
 // - Scans on disk belongs to the install, and the app keeps it. The row asks
@@ -355,7 +359,8 @@ class SettingsElement extends LitElement {
     return html`
       <div class="popover" role="group" aria-label="Settings">
         ${this.renderDataset()} ${this.renderAppearance()}
-        ${this.renderGenerations()} ${this.renderBrowser()}
+        ${this.renderGenerations()} ${this.renderCousins()}
+        ${this.renderBrowser()}
         <hr class="rule" />
         ${this.renderStorage()}
         <span class="label top">Offload folder</span>
@@ -479,21 +484,31 @@ class SettingsElement extends LitElement {
     `;
   }
 
+  private renderCousins() {
+    return html`
+      <span class="label">Cousins</span>
+      ${segmented('Cousins', OFF_ON, cousinsOn.get(), (value) => {
+        setCousinsOn(value);
+        this.requestUpdate();
+      })}
+    `;
+  }
+
   private renderGenerations() {
     const current = this.generations ?? this.preferred;
-    const values = Array.from({ length: MAX_GENERATIONS }, (_, i) => i + 1);
     return html`
       <span class="label">Generations</span>
       <div class="segmented">
-        ${values.map(
+        ${GENERATION_CHOICES.map(
           (n) => html`
             <button
               aria-pressed=${n === current}
+              aria-label=${n === ALL_GENERATIONS ? 'All' : String(n)}
               @click=${() => {
                 this.pickGenerations(n);
               }}
             >
-              ${n}
+              ${n === ALL_GENERATIONS ? '5+' : n}
             </button>
           `
         )}

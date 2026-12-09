@@ -11,6 +11,8 @@ export interface LayoutIndices {
   parentFamByPerson: Map<number, FamilyRow>;
   spouseFamsByPerson: Map<number, FamilyRow[]>;
   levels: number;
+  // True when the Aunts/Uncles show their marriages and the cousins of Root.
+  cousins?: boolean;
   // buildChart sets this from Dims: the centre-to-centre distance of the two
   // cards of a Couple, in slot units. It is below 1, because the gap of a
   // Couple is narrower.

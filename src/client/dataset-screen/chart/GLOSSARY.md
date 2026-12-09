@@ -70,7 +70,7 @@ A partner in a **Family**. The chart draws a spouse as part of a **Couple**, joi
 
 - For a Sibling, the chart draws each meaningful marriage and the descendants, down to the **Generation limit**, as for Root.
 - For Root and for Descendants, the chart draws each meaningful marriage.
-- For **Aunts/Uncles**, the chart draws no spouses.
+- For **Aunts/Uncles**, the chart draws no spouses, unless **Cousins** is on.
 
 Many spouses fan out in the order of time. See **Primary spouse**.
 _Avoid_: Partner (this codebase models only marriage).
@@ -78,6 +78,9 @@ _Avoid_: Partner (this codebase models only marriage).
 **Aunt/Uncle**:
 A full **Sibling** of the **Father** or the **Mother** of Root. The chart draws Aunts/Uncles next to the bloodline parent on the **Parent row**, in the sibship of the childhood family of the Father or the Mother. The chart does not draw the siblings of older bloodline ancestors, such as great-aunts and great-uncles.
 _Avoid_: Ancestor (Aunts/Uncles are collateral relatives).
+
+**Cousins**:
+A choice in Settings. When it is on, each **Aunt/Uncle** shows each meaningful marriage and the kids. The kids are the cousins of Root. They stand on the **Root row**, with no spouse and no kids of their own. It is off unless the user turns it on.
 
 **Ancestor**:
 A blood ascendant of Root. Each Ancestor has two bloodline parents above. The chart recurses through them.
@@ -195,7 +198,7 @@ The unit of vertical position: a horizontal row. The Root row is generation 0. T
 The number of generations from the Root row at the current step of the recursion. It is always ≥ 0. The direction (↑ or ↓) is implicit.
 
 **Generation limit**:
-The maximum **Depth** that the chart draws in each direction. Past that limit, the sub-layout becomes one box. The viewer shows the label **Generations**.
+The maximum **Depth** that the chart draws in each direction. Past that limit, the sub-layout becomes one box. The viewer shows the label **Generations**. Its last choice, "5+", shows every generation.
 _Avoid_: Levels.
 
 ## Rendering scope
@@ -207,8 +210,8 @@ _Avoid_: Levels.
 
 The chart does **not** draw these people:
 
-- the children of lateral relatives other than the Siblings of Root (no cousins);
-- the spouses of **Aunts/Uncles**;
+- the children of lateral relatives other than the Siblings of Root, unless **Cousins** is on;
+- the spouses of **Aunts/Uncles**, unless **Cousins** is on;
 - step-spouses or lateral siblings above the Parent row.
 
 In short: the chart draws the bloodline of Root, up and down, the Siblings of Root with their descendants, and one ring of lateral context on the **Parent row**.
