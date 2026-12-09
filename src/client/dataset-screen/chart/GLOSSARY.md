@@ -39,7 +39,7 @@ The arrow keys move the Selected box among the cards on the screen only. ↑ and
 The horizontal row at the **Generation** of Root (Y = 0). It contains these people:
 
 - Root;
-- the full **Siblings** of Root, each with the spouse of the first marriage, if there is one;
+- the full **Siblings** of Root, each with every marriage and the descendants below;
 - the **Spouses** of Root, joined by **Ties**;
 - the sibships of **Half-siblings** next to it.
 
@@ -68,7 +68,7 @@ A person who has exactly one parent in common with **Root**. The chart draws a h
 **Spouse**:
 A partner in a **Family**. The chart draws a spouse as part of a **Couple**, joined by a **Tie**. It draws the spouse of Root, of a bloodline Ancestor, of a bloodline Descendant, or of a full **Sibling** of Root.
 
-- For a Sibling, the chart draws only the spouse of the first meaningful marriage, without children.
+- For a Sibling, the chart draws each meaningful marriage and the descendants, down to the **Generation limit**, as for Root.
 - For Root and for Descendants, the chart draws each meaningful marriage.
 - For **Aunts/Uncles**, the chart draws no spouses.
 
@@ -200,19 +200,18 @@ _Avoid_: Levels.
 
 ## Rendering scope
 
-- **Root row**: Root, the full **Siblings** (each with the spouse of the first marriage, without children), the **Spouses** of Root, and the **Half-siblings** of Root (which hang from the step-family Couples on the Parent row).
+- **Root row**: Root, the full **Siblings** (each with every marriage and the descendants below), the **Spouses** of Root, and the **Half-siblings** of Root (which hang from the step-family Couples on the Parent row).
 - **Parent row**: the Father and the Mother, their non-Primary spouses (each as a **Couple**), and their full siblings (**Aunts/Uncles**).
 - **Ancestor stack**: the bloodline Couple at each depth, without lateral relatives.
 - **Descendant stack**: the bloodline **Descendants** and the spouses of each descendant.
 
 The chart does **not** draw these people:
 
-- the children of lateral relatives (no nieces, nephews or cousins);
+- the children of lateral relatives other than the Siblings of Root (no cousins);
 - the spouses of **Aunts/Uncles**;
-- the second and third marriages of full Siblings;
 - step-spouses or lateral siblings above the Parent row.
 
-In short: the chart draws the bloodline of Root, up and down, with one ring of lateral context on the **Parent row** only.
+In short: the chart draws the bloodline of Root, up and down, the Siblings of Root with their descendants, and one ring of lateral context on the **Parent row**.
 
 ## Transition
 

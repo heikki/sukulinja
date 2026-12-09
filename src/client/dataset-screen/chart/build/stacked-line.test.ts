@@ -111,4 +111,15 @@ describe('a line of descent with one shown child in each Couple', () => {
     const tieX = (xs.get(1)! + xs.get(2)!) / 2;
     expect((xs.get(3)! + xs.get(13)!) / 2).toBe(tieX);
   });
+
+  test('a Sibling of Root shows its descendants', () => {
+    const fams = [
+      fam(101, 1, 2, [3, 6]),
+      fam(102, 6, 5, [7]),
+      fam(103, 7, 8, [9])
+    ];
+    const out = buildChart(3, indices(fams), dims)!;
+    const ids = new Set(out.boxes.map((b) => b.personId));
+    for (const id of [5, 7, 8, 9]) expect(ids.has(id)).toBe(true);
+  });
 });

@@ -39,19 +39,11 @@ export function buildRootPerson(rootId: number, ix: LayoutIndices): PersonNode {
   return root;
 }
 
-// Only the first spouseFam, with no kids, as GLOSSARY.md "Spouse" says.
+// A Sibling of Root shows each marriage and the descendants, down to the
+// Generation limit, as Root does.
 function buildSibling(personId: number, ix: LayoutIndices): PersonNode {
-  const fams = meaningfulSpouseFams(personId, ix);
-  if (fams.length === 0) return new PersonNode(personId, null, [], null);
-  const fanDir = spouseSide(personId, ix);
-  const familyNode = buildAnchoredFamily({
-    anchorId: personId,
-    fam: fams[0]!,
-    kidNodes: [],
-    placement: primaryPlacement(fanDir, ix),
-    ix
-  });
-  return new PersonNode(personId, null, [familyNode], 0);
+  const downward = buildOwnedMarriages(personId, 0, ix.levels >= 1, ix);
+  return new PersonNode(personId, null, downward.marriages, downward.activeIdx);
 }
 
 // The active marriage, the most recent, gets the primary placement. Earlier
