@@ -7,6 +7,7 @@ Decision: the layout measures the **Pyramid shape** of each side and moves the p
 - Each parent Couple first takes its stacked place (ADR-0049). The father stands over a husband, and the mother stands over a wife. A lone parent stands over the person.
 - When both the husband and the wife have ancestors, the Tie between them divides the two sides. The whole pyramid of the husband stays left of the Tie on every row. The whole pyramid of the wife stays right of it.
 - Each side moves outward only as far as its own widest row needs. A side with no ancestors does not divide anything, so a stacked line can reach over it.
+- The two sides can come as near as the two cards of a Couple. A normal gap there would push a lone parent a little off the column of its child, and the line would bend slightly (Heikki, 2026-12-09).
 
 The rule applies to every ancestor Couple at every level, and to the Father and the Mother on the **Parent row**. It replaces the depth-based size of ADR-0001 and the empty-side rule of ADR-0005.
 

@@ -129,9 +129,12 @@ export function ancestorAnchors(
     if (husbandShape !== null && wifeShape !== null) {
       // The husband is at -pitch / 2, and the wife is at +pitch / 2. The
       // pyramid of the husband stays left of the Tie at 0 on every row. The
-      // pyramid of the wife stays right of it.
-      husband = Math.min(husband, pitch / 2 - rightmost(husbandShape));
-      wife = Math.max(wife, -pitch / 2 - leftmost(wifeShape));
+      // pyramid of the wife stays right of it. The two sides can come as near
+      // as the two cards of a Couple. The reach of a shape has a half normal
+      // gap, so `slack` gives back the difference to a half Couple gap.
+      const slack = (1 - pitch) / 2;
+      husband = Math.min(husband, pitch / 2 + slack - rightmost(husbandShape));
+      wife = Math.max(wife, -pitch / 2 - slack - leftmost(wifeShape));
     }
   }
   return { husband, wife };
@@ -219,8 +222,7 @@ function addRows(rows: Reach[], above: Shape, dx: number) {
   });
 }
 
-// The reach of a shape on its widest side. The padding of the boxes keeps two
-// sides that touch one normal gap apart.
+// rightmost and leftmost give the reach of a shape on its widest side.
 function rightmost(shape: Shape) {
   return Math.max(...shape.map((r) => r.right));
 }

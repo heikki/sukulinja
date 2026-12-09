@@ -39,9 +39,9 @@ function boxesOf(ix: LayoutIndices) {
   return buildChart(1, ix, dims)!.boxes;
 }
 
-// closest gives the smallest room between two boxes on one row, less the gap
-// that they need. The two spouses of a Couple need only the Couple gap. Other
-// neighbours need the normal gap. So a value below 0 means a clash.
+// closest gives the smallest room between two boxes on one row, less the
+// Couple gap. Two sides of a family can come as near as the two cards of a
+// Couple. So a value below 0 means a clash.
 function closest(ix: LayoutIndices) {
   const rows = new Map<number, Array<{ id: number; x: number }>>();
   for (const b of boxesOf(ix)) {
@@ -55,9 +55,7 @@ function closest(ix: LayoutIndices) {
     for (let i = 1; i < row.length; i += 1) {
       const a = row[i - 1]!;
       const b = row[i]!;
-      const spouses = a.id % 2 === 0 && b.id === a.id + 1;
-      const gap = spouses ? dims.coupleGap : dims.gapX;
-      min = Math.min(min, b.x - a.x - dims.boxW - gap);
+      min = Math.min(min, b.x - a.x - dims.boxW - dims.coupleGap);
     }
   }
   return min;
@@ -87,6 +85,14 @@ describe('the pyramids of the ancestors', () => {
       }
       expect(closest(pedigree(ids))).toBeGreaterThanOrEqual(-0.01);
     }
+  });
+
+  test('a lone parent stands straight over the wife', () => {
+    // The father 2 has both parents. The mother 3 has only her father 6.
+    const ix = pedigree([1, 2, 3, 4, 5, 6]);
+    const x = new Map(boxesOf(ix).map((b) => [b.personId, b.pos.x]));
+    expect(x.get(6)).toBeCloseTo(x.get(3)!);
+    expect(x.get(5)).toBeCloseTo(x.get(2)!);
   });
 
   test('the two sides of a Couple never mix', () => {
@@ -123,8 +129,9 @@ describe('the pyramids of the ancestors', () => {
     // parents 6 and 7.
     const ix = pedigree([1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 17, 32]);
     const x = new Map(boxesOf(ix).map((b) => [b.personId, b.pos.x]));
-    // The Couple 4 + 5 and the Couple 6 + 7 stand side by side.
-    expect(x.get(6)! - x.get(5)!).toBe(dims.boxW + dims.gapX);
+    // The Couple 4 + 5 and the Couple 6 + 7 stand side by side, with the
+    // same gap as the two cards of a Couple.
+    expect(x.get(6)! - x.get(5)!).toBeCloseTo(dims.boxW + dims.coupleGap);
     // The line over 4 stacks in its column.
     for (const id of [8, 16, 32]) expect(x.get(id)).toBe(x.get(4));
   });
