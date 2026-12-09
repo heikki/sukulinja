@@ -346,6 +346,15 @@ test('Photos get an Origin, and the list shows the Photos of one Origin', async 
     await menu.first().waitFor();
     await shot(page, 'origin-menu');
     expect(await menu.allInnerTexts()).toEqual(['Sedän kuvat', 'Äidin albumi']);
+    // A press in the list closes the menu. The panel stops that press.
+    await list.getByText('2 photos · 2 with no one').click();
+    await menu.first().waitFor({ state: 'detached' });
+    // A second click on the button closes the menu.
+    await shown.getByRole('button', { name: 'Origin ▾' }).click();
+    await menu.first().waitFor();
+    await shown.getByRole('button', { name: 'Origin ▾' }).click();
+    await menu.first().waitFor({ state: 'detached' });
+    await shown.getByRole('button', { name: 'Origin ▾' }).click();
     await menu.filter({ hasText: 'Äidin albumi' }).click();
     await list.getByText('1 photo · 1 with no one').waitFor();
     await shown.getByRole('button', { name: 'Äidin albumi ▾' }).waitFor();

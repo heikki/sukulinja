@@ -87,12 +87,12 @@ class PersonPickElement extends SignalWatcher(LitElement) {
 
   override connectedCallback() {
     super.connectedCallback();
-    window.addEventListener('mousedown', this.onOutside);
+    window.addEventListener('mousedown', this.onOutside, true);
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
-    window.removeEventListener('mousedown', this.onOutside);
+    window.removeEventListener('mousedown', this.onOutside, true);
   }
 
   // The search gets the typing when it opens, after the draw of its input.
@@ -127,10 +127,13 @@ class PersonPickElement extends SignalWatcher(LitElement) {
     this.dispatchEvent(new CustomEvent('pick', { detail: { id } }));
   }
 
-  // A press outside the search closes it, as for a menu. Presses on it stop
-  // there.
-  private readonly onOutside = () => {
-    if (this.searching) this.close();
+  // A press outside the search closes it, as for a menu. The search sees the
+  // press before other elements can stop it. Presses on the search stop there.
+  private readonly onOutside = (e: MouseEvent) => {
+    if (!this.searching) return;
+    const search = this.renderRoot.querySelector('.search');
+    if (search !== null && e.composedPath().includes(search)) return;
+    this.close();
   };
 
   // Esc clears the typed text, as the search does, then closes it. The Esc

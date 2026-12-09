@@ -9,8 +9,10 @@ import '@/client/common/components/context-menu';
 //
 // - `photos`: the menu of a right-click on a thumbnail, for these Photos.
 // - `origins`: the list of the Origins under the Origin button of the filter.
+//   The button is the `opener` of the menu, so its click closes the menu.
 export type PhotosMenu =
-  { photos: number[]; at: Point } | { origins: true; at: Point };
+  | { photos: number[]; at: Point }
+  | { origins: true; at: Point; opener: Element };
 
 // The Photos of a right-click on one Photo. In the Choose mode, a right-click
 // on a chosen Photo is for all the chosen Photos. A right-click on any other
@@ -39,6 +41,7 @@ export function renderPhotosMenu(
     .items=${items}
     .heading=${heading}
     .at=${menu.at}
+    .opener=${'opener' in menu ? menu.opener : null}
     @close=${close}
   ></sl-context-menu>`;
 }

@@ -242,10 +242,12 @@ class PhotosElement extends SignalWatcher(LitElement) {
         title=${typeof of === 'string' ? of : nothing}
         ?disabled=${titles.length === 0}
         @click=${(e: Event) => {
-          this.menu = {
-            origins: true,
-            at: this.under(e.currentTarget as Element)
-          };
+          if (this.menu !== null && 'origins' in this.menu) {
+            this.menu = null;
+            return;
+          }
+          const opener = e.currentTarget as Element;
+          this.menu = { origins: true, at: this.under(opener), opener };
         }}
       >
         ${typeof of === 'string' ? of : 'Origin'} ▾

@@ -26,7 +26,9 @@ export interface MenuItem {
 // - With `alignRight`, `at` is its top-right corner, for a menu that opens from
 //   the right edge of a button.
 // - Presses on it stay on it, so they do not pan the content under it.
-// - A choice, Esc or a press at any other place sends `close`.
+// - A choice, Esc or a press at any other place sends `close`. The menu sees
+//   the press before other elements can stop it. A press on `opener` does not
+//   send `close`, so the click of the opener can close the menu.
 // - ↑/↓ move between the items. A step that needs a confirm asks with sl-ask.
 // - It opens in the top layer, over everything in the window. So a menu in the
 //   dock is not under the Scan or Photo viewer next to it.
@@ -38,20 +40,21 @@ class ContextMenuElement extends LitElement {
   @property({ attribute: false }) heading: string | null = null;
   @property({ attribute: false }) at: Point = { x: 0, y: 0 };
   @property({ attribute: false }) alignRight = false;
+  @property({ attribute: false }) opener: Element | null = null;
 
   override connectedCallback() {
     super.connectedCallback();
     this.setAttribute('role', 'menu');
     keepPointer(this);
     this.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('mousedown', this.onOutside);
+    window.addEventListener('mousedown', this.onOutside, true);
     window.addEventListener('blur', this.close);
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
     for (const item of this.items) item.hover?.(false);
-    window.removeEventListener('mousedown', this.onOutside);
+    window.removeEventListener('mousedown', this.onOutside, true);
     window.removeEventListener('blur', this.close);
   }
 
@@ -87,7 +90,10 @@ class ContextMenuElement extends LitElement {
   };
 
   private readonly onOutside = (e: MouseEvent) => {
-    if (!e.composedPath().includes(this)) this.close();
+    const path = e.composedPath();
+    if (path.includes(this)) return;
+    if (this.opener !== null && path.includes(this.opener)) return;
+    this.close();
   };
 
   // The menu marks every key that it handles. Else the element under the menu

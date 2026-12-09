@@ -4,7 +4,6 @@
 import { html, nothing, svg } from 'lit';
 
 import type { MenuItem } from '@/client/common/components/context-menu';
-import { stop } from '@/client/common/ui/keep-pointer';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { DatasetInfo } from '@/shared/types';
 
@@ -27,6 +26,7 @@ const MENU_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
 export interface RowMenu {
   dataset: DatasetInfo;
   at: Point;
+  opener: Element;
 }
 
 export interface RowMenuActions {
@@ -58,9 +58,8 @@ function menuItems(d: DatasetInfo, on: RowMenuActions): MenuItem[] {
 }
 
 // Opens the menu under the right edge of the button, in the coordinates of
-// `host`. Or it closes the menu of this row. The button stops its press from
-// the open menu. Else the menu would close on the press and open again on the
-// click.
+// `host`. Or it closes the menu of this row. The button is the opener of the
+// menu. Else the menu would close on the press and open again on the click.
 export function menuButton(
   d: DatasetInfo,
   menu: RowMenu | null,
@@ -73,17 +72,18 @@ export function menuButton(
     aria-label=${`More for ${d.displayName}`}
     aria-haspopup="menu"
     aria-expanded=${open ? 'true' : 'false'}
-    @mousedown=${stop}
     @click=${(e: Event) => {
       if (open) {
         set(null);
         return;
       }
-      const button = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const opener = e.currentTarget as HTMLElement;
+      const button = opener.getBoundingClientRect();
       const box = host.getBoundingClientRect();
       set({
         dataset: d,
-        at: { x: button.right - box.left, y: button.bottom - box.top + 4 }
+        at: { x: button.right - box.left, y: button.bottom - box.top + 4 },
+        opener
       });
     }}
   >
@@ -101,6 +101,7 @@ export function renderRowMenu(
     .items=${menuItems(menu.dataset, on)}
     .at=${menu.at}
     .alignRight=${true}
+    .opener=${menu.opener}
     @close=${close}
   ></sl-context-menu>`;
 }

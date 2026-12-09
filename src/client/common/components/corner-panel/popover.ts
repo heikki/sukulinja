@@ -15,7 +15,9 @@ export function closeCornerPopovers() {
   window.dispatchEvent(new CustomEvent(OPENED, { detail: null }));
 }
 
-// Only one is open at a time. A press outside its host or Esc closes it. A
+// Only one is open at a time. A press outside its host or Esc closes it. The
+// popover sees the press before other elements can stop it, as in a corner
+// panel. A
 // press on the host of another corner popover waits for the open of that
 // popover. `escape` can use Esc first for an open item inside it.
 export class CornerPopover implements ReactiveController {
@@ -61,10 +63,10 @@ export class CornerPopover implements ReactiveController {
     if (on === this.listening) return;
     this.listening = on;
     if (on) {
-      document.addEventListener('pointerdown', this.onPointerDown);
+      document.addEventListener('pointerdown', this.onPointerDown, true);
       document.addEventListener('keydown', this.onKeyDown);
     } else {
-      document.removeEventListener('pointerdown', this.onPointerDown);
+      document.removeEventListener('pointerdown', this.onPointerDown, true);
       document.removeEventListener('keydown', this.onKeyDown);
     }
   }
