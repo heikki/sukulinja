@@ -99,12 +99,20 @@ export function entriesShown(frame: Frame | null, loading: Loading) {
   return frame !== null && !frame.provisional && loading === 'shown';
 }
 
-// The usual size of the Box of an entry, in fractions of its Image: the median
-// of the saved Boxes until now.
-const ENTRY_SIZE = { width: 0.29, height: 0.025 };
+// The usual height of the Box of an entry, in fractions of its Image: the
+// median of the saved Boxes until now.
+const ENTRY_HEIGHT = 0.025;
+
+// The usual width of the Box of an entry, in heights of the Box. This width
+// holds a name and a year, not the full line of the book.
+const NAME_AND_YEAR = 8;
 
 // A new entry Box with its centre at `at`, in pixels of the Image of `size`. It
-// has the size of the other entries of the Image, or the usual size of entries.
+// has the size of the other entries of the Image. With no other entries, it
+// has the usual height and the width for a name and a year.
 export function newEntryBox(at: Point, others: Box[], size: Viewport) {
-  return newBox(at, others, size, ENTRY_SIZE);
+  return newBox(at, others, size, {
+    width: (NAME_AND_YEAR * ENTRY_HEIGHT * size.height) / size.width,
+    height: ENTRY_HEIGHT
+  });
 }

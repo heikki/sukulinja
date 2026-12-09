@@ -107,9 +107,9 @@ test('a new Box is centred where asked, as big as the entries around it', () => 
 
 test('a new Box on an Image with no others is the usual size, kept on it', () => {
   expect(newEntryBox({ x: 990, y: -100 }, [], IMAGE)).toEqual({
-    left: 710,
+    left: 900,
     top: 0,
-    width: 290,
+    width: 100,
     height: 13
   });
 });
