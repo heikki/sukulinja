@@ -11,9 +11,6 @@ export interface LayoutIndices {
   parentFamByPerson: Map<number, FamilyRow>;
   spouseFamsByPerson: Map<number, FamilyRow[]>;
   levels: number;
-  // buildChart sets this from the actual ancestor depth. It sets the size of
-  // the pyramid shift, so the shift keeps no space for missing ancestors.
-  ancestorLevels?: number;
   // buildChart sets this from Dims: the centre-to-centre distance of the two
   // cards of a Couple, in slot units. It is below 1, because the gap of a
   // Couple is narrower.

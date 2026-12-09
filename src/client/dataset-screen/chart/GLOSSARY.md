@@ -105,20 +105,21 @@ Each parent **Drop** is fully vertical, never an L-shape. This applies to each s
 
 The parent Couple of Root, above the Root row, is a different case. Its Tie centers on the **Bar** of the sibship of Root. When Root has no Sibling, the parent Couple stacks instead (see **Stacked line**). So the parents, and the pyramids on them, move to the middle of the row. The Drop lands on the middle of the Bar. **Root pinning** still keeps the column of Root at chart X = 0. The parents move relative to Root.
 
-The size of the shift increases with the number of levels above. The shift is a half slot at the top ancestor row. It is 3 × half slot one level lower, and 7 × half slot two levels lower. This is the (2^n − 1) sequence. The shift puts each Couple as near to the chart center as the space between Couples allows. It keeps the great-grandparents of each Couple centered on that Couple. It also gives the upper pyramid sufficient space to keep the columns of gen+1 separate.
-
-That size assumes that the subtree of the sibling of the Couple fans the opposite way as a counterweight. When the bloodline ancestry of one parent is empty, there is no counterweight. Then the parent Couple stands directly over the Couple of the child (see **Stacked line**, ADR-0049). A sibling with a small but not empty ancestry still gets the full shift.
+The **Pyramid shape** sets the size of the shift (ADR-0050). Each parent Couple first takes its stacked place. When both the husband and the wife of a Couple have ancestors, the two sides never mix. The whole pyramid of the husband stays left of their Tie, and the whole pyramid of the wife stays right of it, on every row. Each side moves outward only as far as it needs. This holds for every Couple at every level. So a full pedigree spreads as wide as it needs, and a narrow line on one side stays close to the Tie.
 
 In each Couple, the distance between the spouses is one **Couple pitch**. This includes the parent Couple of Root. The extents of the subtrees grow outward, away from the chart center.
 
 **Stacked line**:
 A line of Couples with one shown child each stacks in the width of one Couple (ADR-0049). The Couple of the child stands directly under the Couple of the parents. A husband stands under his father, and a wife stands under her mother. The **Drop** still starts at the middle of the **Tie**, and the **Bar** bends to the **Leg** of the child. These Couples stack:
 
-- an ancestor Couple when the spouse of its bloodline child has no bloodline ancestry;
+- an ancestor Couple, when its pyramid does not reach into the pyramid on the other side (see **Pyramid shape**);
 - the parent Couple of Root when Root has no **Sibling**;
 - a Couple of Root or of a **Descendant** with one shown child.
 
-A lone parent stands over the child.
+Only a child with a shown spouse stacks. A lone child with no shown spouse stays centred under the Tie. A lone parent stands over the child.
+
+**Pyramid shape**:
+The left and right reach of each row of the pyramid over a person, from the parent Couple up. The reach includes the half-gap padding of the boxes. The layout measures the shapes of the husband and the wife of a Couple. It moves each parent Couple outward until its whole pyramid is on its own side of the Tie (ADR-0050).
 
 **Aunts/Uncles placement**:
 On the **Parent row**, the **Aunts/Uncles** are in the sibship of the childhood family, with their bloodline sibling (the Father or the Mother). The bloodline sibling is at the _inner_ end of the sibship. The Father is in the rightmost slot of his sibship, and the Mother is in the leftmost slot of hers. The Aunts/Uncles fan out in the order of birth. They go past the space for the **Step-fam fan**. So the step-spouses and the **Half-siblings** of Root fit between the bloodline parent and the Aunts/Uncles. The position of the Tie of the grandparent Couple (see **Bloodline pyramid**) does not depend on the width of the sibship. The bar goes to the Aunt or Uncle farthest from the Tie.

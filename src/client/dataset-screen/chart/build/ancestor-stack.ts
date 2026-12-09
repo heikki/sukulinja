@@ -1,10 +1,12 @@
 // The Ancestor stack, of the bloodline only: the recursive pyramid above the
 // Parent row. It returns the parent FamilyNode of `kidId`. The caller gives the
 // kids slot: a single Anchor at depth ≥ 2, or the full Aunts/Uncles sibship at
-// depth 1 from parent-row. The Tie position follows ADR-0001.
+// depth 1 from parent-row. The caller also gives the anchor of the parent
+// Couple. ancestorAnchors finds the anchors from the real shape of each
+// pyramid (ADR-0050).
 
 import { buildCenteredFamily } from './family';
-import { couplePitch, hasKnownAncestry, isPersonKnown } from './indices';
+import { couplePitch, isPersonKnown } from './indices';
 import type { LayoutIndices } from './indices';
 import type { FamilyNode, PersonSlot } from './nodes/family-node';
 import { PersonNode } from './nodes/person-node';
@@ -15,61 +17,44 @@ export function buildAncestorStack(
   kidChartX: number,
   kids: readonly PersonSlot[],
   ix: LayoutIndices,
-  // The side of the spouse of kidId in the Couple that this stack is over: 1
-  // when kidId is the husband there, -1 when kidId is the wife.
-  kidSpouseSide: 1 | -1,
-  // True when the spouse of kidId in this couple has no bloodline ancestry.
-  // Then nothing needs the width of a pyramid shift, and the parent Couple
-  // stands over the Couple of kidId (see ancestorShift).
-  siblingEmpty: boolean
+  // The X of the anchor of the parent Couple, relative to kidId. The anchor is
+  // the middle of the Tie, or the column of a lone parent.
+  anchorXLocal: number
 ): FamilyNode | null {
   if (kidDepth >= ix.levels) return null;
   const fam = ix.parentFamByPerson.get(kidId);
   if (fam === undefined) return null;
+  const husbandId = isPersonKnown(fam.husband_id, ix) ? fam.husband_id : null;
+  const wifeId = isPersonKnown(fam.wife_id, ix) ? fam.wife_id : null;
+  if (husbandId === null && wifeId === null) return null;
 
-  // ancestorLevels keeps the pyramid compact when the ancestry is less deep
-  // than the slider. buildChart sets it from the actual depth.
-  const effectiveLevels = ix.ancestorLevels ?? ix.levels;
   const pitch = couplePitch(ix);
-  const tieXLocal = ancestorShift(
-    kidSpouseSide,
-    kidDepth,
-    effectiveLevels,
-    siblingEmpty,
-    pitch
-  );
-  const husbandChartX = kidChartX + tieXLocal - pitch / 2;
-  const wifeChartX = kidChartX + tieXLocal + pitch / 2;
-
-  // The pyramid of each parent (one level up) collapses when its spouse here
-  // has no ancestry. So each parent gets the empty state of the OTHER parent.
-  const husbandHasAnc = hasKnownAncestry(fam.husband_id, ix);
-  const wifeHasAnc = hasKnownAncestry(fam.wife_id, ix);
-
+  const both = husbandId !== null && wifeId !== null;
+  const half = both ? pitch / 2 : 0;
+  const anchors = ancestorAnchors(husbandId, wifeId, kidDepth + 1, ix);
+  const anchorChartX = kidChartX + anchorXLocal;
   const husbandNode = buildAncestorPerson(
-    fam.husband_id,
+    husbandId,
     kidDepth + 1,
-    husbandChartX,
-    ix,
-    1,
-    !wifeHasAnc
+    anchorChartX - half,
+    anchors.husband,
+    ix
   );
   const wifeNode = buildAncestorPerson(
-    fam.wife_id,
+    wifeId,
     kidDepth + 1,
-    wifeChartX,
-    ix,
-    -1,
-    !husbandHasAnc
+    anchorChartX + half,
+    anchors.wife,
+    ix
   );
-  if (husbandNode === null && wifeNode === null) return null;
 
   return buildCenteredFamily({
     famId: fam.id,
     husband: husbandNode,
     wife: wifeNode,
     kids,
-    tieXLocal,
+    tieXLocal: anchorXLocal,
+    loneDropXLocal: anchorXLocal,
     couplePitch: pitch
   });
 }
@@ -79,11 +64,10 @@ function buildAncestorPerson(
   personId: number | null,
   depth: number,
   chartX: number,
-  ix: LayoutIndices,
-  spouseSideHere: 1 | -1,
-  siblingEmpty: boolean
+  anchorXLocal: number,
+  ix: LayoutIndices
 ): PersonNode | null {
-  if (!isPersonKnown(personId, ix)) return null;
+  if (personId === null) return null;
   const kid: PersonSlot = { node: null, personId, localX: 0 };
   const childhood = buildAncestorStack(
     personId,
@@ -91,30 +75,156 @@ function buildAncestorPerson(
     chartX,
     [kid],
     ix,
-    spouseSideHere,
-    siblingEmpty
+    anchorXLocal
   );
   return new PersonNode(personId, childhood, [], null);
 }
 
-// ADR-0001: a signed slot offset. Its magnitude is (2^remainingAbove − 1) / 2.
-// Its sign comes from the side of the kid in the Couple over which this stack
-// stands: a husband → left, a wife → right. That magnitude gives space for a balanced subtree on the
-// opposite side.
+// ─────────────────────────────────────────────────────────────────────────
+// The shape of a pyramid
+// ─────────────────────────────────────────────────────────────────────────
+
+// A Reach holds the left and right edges of one row, in slot units. The edges
+// include the half-gap padding of the boxes, as the extents of a slot do.
+interface Reach {
+  left: number;
+  right: number;
+}
+
+// A Shape holds the rows of the pyramid over a person, from the parent Couple
+// up. Its X values are relative to the anchor of the parent Couple.
+type Shape = readonly Reach[];
+
+interface Anchors {
+  husband: number;
+  wife: number;
+}
+
+// The build of one chart measures each pyramid one time. The key is the person
+// and the depth, because the Generation limit cuts a deeper copy sooner.
+const shapeCache = new WeakMap<LayoutIndices, Map<string, Shape | null>>();
+
+// ancestorAnchors gives the anchors of the parent Couples of a husband and a
+// wife, each relative to its own person. The husband and the wife stand one
+// Couple pitch apart. A person with no spouse in the Couple stands alone.
 //
-// When the sibling ancestry is empty, nothing needs that space. Then the parent
-// Couple stands directly over the Couple of the kid (ADR-0049). The father is
-// over a husband, and the mother is over a wife. So a line of Couples stacks
-// in the width of one Couple.
-function ancestorShift(
-  kidSpouseSide: 1 | -1,
-  kidDepth: number,
-  levels: number,
-  siblingEmpty: boolean,
-  pitch: number
+// Each parent Couple first takes its stacked place (ADR-0049). The father
+// stands over a husband, and the mother stands over a wife. A lone parent, or
+// a person with no spouse, has the parent Couple centred over them. When both
+// the husband and the wife have a pyramid, the two sides never mix. The Tie
+// between them divides the two sides on every row (ADR-0050).
+export function ancestorAnchors(
+  husbandId: number | null,
+  wifeId: number | null,
+  depth: number,
+  ix: LayoutIndices
+): Anchors {
+  const pitch = couplePitch(ix);
+  const both = husbandId !== null && wifeId !== null;
+  let husband = both ? stackedAnchor(husbandId, depth, 1, ix) : 0;
+  let wife = both ? stackedAnchor(wifeId, depth, -1, ix) : 0;
+  if (both) {
+    const husbandShape = shapeOver(husbandId, depth, ix);
+    const wifeShape = shapeOver(wifeId, depth, ix);
+    if (husbandShape !== null && wifeShape !== null) {
+      // The husband is at -pitch / 2, and the wife is at +pitch / 2. The
+      // pyramid of the husband stays left of the Tie at 0 on every row. The
+      // pyramid of the wife stays right of it.
+      husband = Math.min(husband, pitch / 2 - rightmost(husbandShape));
+      wife = Math.max(wife, -pitch / 2 - leftmost(wifeShape));
+    }
+  }
+  return { husband, wife };
+}
+
+// The side of the person in the Couple below sets the stacked anchor. A lone
+// parent above has its anchor over the person.
+function stackedAnchor(
+  personId: number,
+  depth: number,
+  side: 1 | -1,
+  ix: LayoutIndices
 ) {
-  if (siblingEmpty) return (kidSpouseSide * pitch) / 2;
-  const remainingAbove = Math.max(1, levels - kidDepth);
-  const magnitude = (2 ** remainingAbove - 1) / 2;
-  return -kidSpouseSide * magnitude;
+  if (parentsOf(personId, depth, ix)?.kind !== 'couple') return 0;
+  return (side * couplePitch(ix)) / 2;
+}
+
+// parentsOf gives the known parents of a person whose parent Couple the chart
+// draws at `depth`. It gives null when the chart draws no parent there.
+function parentsOf(personId: number, depth: number, ix: LayoutIndices) {
+  if (depth >= ix.levels) return null;
+  const fam = ix.parentFamByPerson.get(personId);
+  if (fam === undefined) return null;
+  const husbandId = isPersonKnown(fam.husband_id, ix) ? fam.husband_id : null;
+  const wifeId = isPersonKnown(fam.wife_id, ix) ? fam.wife_id : null;
+  if (husbandId === null && wifeId === null) return null;
+  const kind = husbandId !== null && wifeId !== null ? 'couple' : 'lone';
+  return { husbandId, wifeId, kind };
+}
+
+// shapeOver gives the shape of the pyramid over a person at `depth`. It gives
+// null when the person has no parent to draw.
+function shapeOver(
+  personId: number,
+  depth: number,
+  ix: LayoutIndices
+): Shape | null {
+  let cache = shapeCache.get(ix);
+  if (cache === undefined) {
+    cache = new Map();
+    shapeCache.set(ix, cache);
+  }
+  const key = `${personId}@${depth}`;
+  if (cache.has(key)) return cache.get(key)!;
+  const shape = measureShape(personId, depth, ix);
+  cache.set(key, shape);
+  return shape;
+}
+
+function measureShape(
+  personId: number,
+  depth: number,
+  ix: LayoutIndices
+): Shape | null {
+  const parents = parentsOf(personId, depth, ix);
+  if (parents === null) return null;
+  const { husbandId, wifeId } = parents;
+  const half = parents.kind === 'couple' ? couplePitch(ix) / 2 : 0;
+  const anchors = ancestorAnchors(husbandId, wifeId, depth + 1, ix);
+  const rows: Reach[] = [{ left: -half - 0.5, right: half + 0.5 }];
+  if (husbandId !== null) {
+    const above = shapeOver(husbandId, depth + 1, ix);
+    if (above !== null) addRows(rows, above, -half + anchors.husband);
+  }
+  if (wifeId !== null) {
+    const above = shapeOver(wifeId, depth + 1, ix);
+    if (above !== null) addRows(rows, above, half + anchors.wife);
+  }
+  return rows;
+}
+
+// addRows adds the rows of `above`, moved by `dx`, to `rows`. The first row of
+// `above` goes on the second row of `rows`.
+function addRows(rows: Reach[], above: Shape, dx: number) {
+  above.forEach((reach, i) => {
+    const row = rows[i + 1];
+    const moved = { left: reach.left + dx, right: reach.right + dx };
+    rows[i + 1] =
+      row === undefined
+        ? moved
+        : {
+            left: Math.min(row.left, moved.left),
+            right: Math.max(row.right, moved.right)
+          };
+  });
+}
+
+// The reach of a shape on its widest side. The padding of the boxes keeps two
+// sides that touch one normal gap apart.
+function rightmost(shape: Shape) {
+  return Math.max(...shape.map((r) => r.right));
+}
+
+function leftmost(shape: Shape) {
+  return Math.min(...shape.map((r) => r.left));
 }

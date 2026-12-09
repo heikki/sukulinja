@@ -59,13 +59,15 @@ function xsOf(rootId: number, ix: LayoutIndices) {
 }
 
 // 1+2 → 3; 3+4 → 5 (a wife); 6+5 → 7; 7+8 → 9; 9+10 → 11; 11+12 → 13.
+// 13 has the wife 14 and no kids.
 const line = [
   fam(101, 1, 2, [3]),
   fam(102, 3, 4, [5]),
   fam(103, 6, 5, [7]),
   fam(104, 7, 8, [9]),
   fam(105, 9, 10, [11]),
-  fam(106, 11, 12, [13])
+  fam(106, 11, 12, [13]),
+  fam(107, 13, 14, [])
 ];
 
 describe('a line of descent with one shown child in each Couple', () => {
@@ -85,7 +87,15 @@ describe('a line of descent with one shown child in each Couple', () => {
     const husbandX = xs.get(1)!;
     const wifeX = xs.get(2)!;
     for (const id of [3, 6, 7, 9, 11, 13]) expect(xs.get(id)).toBe(husbandX);
-    for (const id of [4, 5, 8, 10, 12]) expect(xs.get(id)).toBe(wifeX);
+    for (const id of [4, 5, 8, 10, 12, 14]) expect(xs.get(id)).toBe(wifeX);
+  });
+
+  test('a lone child with no shown spouse stays under the Tie', () => {
+    const fams = [fam(101, 1, 2, [3]), fam(102, 3, 4, [13])];
+    const down = xsOf(3, indices(fams));
+    expect(down.get(13)).toBe((down.get(3)! + down.get(4)!) / 2);
+    const up = xsOf(13, indices(fams));
+    expect(up.get(13)).toBe((up.get(3)! + up.get(4)!) / 2);
   });
 
   test('a Root with Siblings keeps its parents over the middle of the Bar', () => {

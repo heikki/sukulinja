@@ -136,8 +136,8 @@ export function buildAnchoredFamily(args: AnchoredFamilyArgs) {
   });
 }
 
-// One kid under a Couple stands directly under one parent, not under the Tie
-// (ADR-0049). A husband stands under the father, and a wife stands under the
+// One kid with a shown spouse stands directly under one parent, not under the
+// Tie (ADR-0049). A kid with no shown spouse stays under the Tie. A husband stands under the father, and a wife stands under the
 // mother. So the Couple of the kid is directly under the Couple of the parents.
 // A line of descent then stacks in the width of one Couple. The Drop still
 // starts at the Tie, and the Bar bends to the Leg of the kid.
@@ -148,8 +148,19 @@ function stackedKidX(
 ): number | null {
   if (args.kidNodes.length !== 1) return null;
   if (childAnchor.kind !== 'tie-midpoint') return null;
-  const kidIsHusband = spouseSide(args.kidNodes[0]!.personId, args.ix) === 1;
+  const kid = args.kidNodes[0]!;
+  if (!hasShownSpouse(kid)) return null;
+  const kidIsHusband = spouseSide(kid.personId, args.ix) === 1;
   return kidIsHusband === anchorIsHusband ? 0 : args.placement.xSpouse;
+}
+
+// A person has a shown spouse when one of their marriages draws a box for the
+// spouse. The slot of the person has no PersonNode there, so the spouse slot
+// gives the only one.
+export function hasShownSpouse(person: PersonNode) {
+  return person.marriages.some(
+    (fam) => fam !== null && (fam.husband?.node ?? fam.wife?.node) != null
+  );
 }
 
 // The spouse side. No upstream PersonNode exists. A known spouse becomes a bare

@@ -4,12 +4,15 @@
 
 import type { FamilyRow } from '@/shared/types';
 
-import { buildAncestorStack } from './ancestor-stack';
-import { buildAnchoredFamily, buildCenteredFamily } from './family';
+import { ancestorAnchors, buildAncestorStack } from './ancestor-stack';
+import {
+  buildAnchoredFamily,
+  buildCenteredFamily,
+  hasShownSpouse
+} from './family';
 import type { SpousePlacement } from './family';
 import {
   couplePitch,
-  hasKnownAncestry,
   isMeaningfulSpouseFam,
   isPersonKnown,
   presentChildren,
@@ -40,7 +43,7 @@ export function buildParentRow(
   // (ADR-0049). Every lone child of a line has the same.
   const sibCenter =
     rootRow.slots.length === 1
-      ? stackedTieX(parentFam, rootId, ix)
+      ? stackedTieX(parentFam, rootNode, ix)
       : rootRow.packed.barMid + rootRow.rootShift;
   const footprint = computeBloodlineFootprint(
     parentFam,
@@ -49,27 +52,31 @@ export function buildParentRow(
     ix
   );
 
-  // The ancestor pyramid of each parent collapses toward the centre when the
-  // other parent has no ancestry to balance it. This is the lopsided-ancestry
-  // case (ADR-0001).
-  const fatherHasAnc = hasKnownAncestry(parentFam.husband_id, ix);
-  const motherHasAnc = hasKnownAncestry(parentFam.wife_id, ix);
+  // The anchors of the parent Couples of the Father and the Mother come from
+  // the real shape of each pyramid (ADR-0050).
+  const fatherId = isPersonKnown(parentFam.husband_id, ix)
+    ? parentFam.husband_id
+    : null;
+  const motherId = isPersonKnown(parentFam.wife_id, ix)
+    ? parentFam.wife_id
+    : null;
+  const anchors = ancestorAnchors(fatherId, motherId, 1, ix);
 
   const fatherNode = buildAncestorPersonAtParentRow(
-    parentFam.husband_id,
+    fatherId,
     parentFam,
     footprint,
     'left',
     ix,
-    !motherHasAnc
+    anchors.husband
   );
   const motherNode = buildAncestorPersonAtParentRow(
-    parentFam.wife_id,
+    motherId,
     parentFam,
     footprint,
     'right',
     ix,
-    !fatherHasAnc
+    anchors.wife
   );
 
   return buildCenteredFamily({
@@ -84,13 +91,18 @@ export function buildParentRow(
 }
 
 // The father stands over a Root that is a husband, and the mother stands over a
-// Root that is a wife. A lone parent stands over Root.
-function stackedTieX(parentFam: FamilyRow, rootId: number, ix: LayoutIndices) {
+// Root that is a wife. A Root with no shown spouse stays under the Tie. A lone
+// parent stands over Root.
+function stackedTieX(
+  parentFam: FamilyRow,
+  rootNode: PersonNode,
+  ix: LayoutIndices
+) {
   const bothPresent =
     isPersonKnown(parentFam.husband_id, ix) &&
     isPersonKnown(parentFam.wife_id, ix);
-  if (!bothPresent) return 0;
-  return (spouseSide(rootId, ix) * couplePitch(ix)) / 2;
+  if (!bothPresent || !hasShownSpouse(rootNode)) return 0;
+  return (spouseSide(rootNode.personId, ix) * couplePitch(ix)) / 2;
 }
 
 // Birth-order packing, with a shift that puts Root at family-local 0.
@@ -180,9 +192,9 @@ function buildAncestorPersonAtParentRow(
   footprint: BloodlineFootprint,
   side: 'left' | 'right',
   ix: LayoutIndices,
-  siblingEmpty: boolean
+  anchorXLocal: number
 ): PersonNode | null {
-  if (!isPersonKnown(personId, ix)) return null;
+  if (personId === null) return null;
   const ancestorChartX = footprint.parentChartX(side);
   const stepFamSpacer = computeAuntShift(
     personId,
@@ -201,8 +213,7 @@ function buildAncestorPersonAtParentRow(
           ancestorChartX,
           buildChildhoodKids(personId, gpFam, side, stepFamSpacer, ix),
           ix,
-          side === 'left' ? 1 : -1,
-          siblingEmpty
+          anchorXLocal
         );
   const stepFams = buildStepFamFan(personId, parentFam.id, footprint, side, ix);
   return new PersonNode(
