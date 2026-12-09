@@ -68,7 +68,7 @@ test('a click in People here moves a zoomed view to the entry', async () => {
 
     // In a narrow window, the Box is wider than the stage. A click zooms out
     // until it fits.
-    await page.setViewportSize({ width: 900, height: 800 });
+    await page.setViewportSize({ width: 600, height: 800 });
     await waitOnStage(page, entry, false);
     await shot(page, 'people-here-too-wide');
     await page
