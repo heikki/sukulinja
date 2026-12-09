@@ -51,6 +51,7 @@ export function openServices(
   }
   const photos = createPhotos(db);
   const timeline = openTimeline(db);
+  const titles = openTitles(db, photos, timeline, changed);
   const notes = createNotes(db, changed);
   return {
     changes,
@@ -64,8 +65,8 @@ export function openServices(
     tags: openTags(db, photos, changed),
     origins: openOrigins(db, photos, changed),
     timeline,
-    titles: openTitles(db, photos, timeline, changed),
-    photoFiles: openPhotoFiles(db, mediaDir, photos, changed),
+    titles,
+    photoFiles: openPhotoFiles(db, mediaDir, { photos, titles }, changed),
     photoVersions: openPhotoVersions(db, mediaDir, photos, changed),
     relatives: createRelatives(db, changed),
     persons: createPersons(db, changed),

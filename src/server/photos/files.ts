@@ -3,7 +3,8 @@
 // removes all its links, both Tags and import links (ADR-0021: nothing brings
 // it back). When the Photo was a portrait, the next Photo of that person
 // becomes the portrait. Each action is a Change on nothing that names the Photo
-// by its file name, because the Photo is gone or has no link.
+// by its file name, because the Photo is gone or has no link. A title or a
+// description in the file goes to the new Photo, with a Change for each.
 
 import type { Database } from 'bun:sqlite';
 import { extname } from 'node:path';
@@ -16,9 +17,11 @@ import {
 import { mimeOf } from '@/server/gedcom/media-refs';
 import type { AddedPhoto } from '@/shared/types';
 
+import { embeddedDetails } from './embedded';
 import type { Photos } from './photos';
 import { photoRecords } from './records';
 import { removeThumbnail } from './thumbs';
+import type { Titles } from './titles';
 
 // The formats of the files that can be Photos.
 export const PICTURES = new Set([
@@ -39,7 +42,7 @@ export interface PhotoRefused {
 export function openPhotoFiles(
   db: Database,
   mediaDir: string,
-  photos: Photos,
+  { photos, titles }: { photos: Photos; titles: Titles },
   changed: (change: NewChange) => void
 ) {
   const stored = db.prepare<{ id: number }, [string]>(
@@ -68,13 +71,23 @@ export function openPhotoFiles(
       if (had !== null) {
         return { photo: photos.photo(had.id)!, already: true };
       }
-      const id = db.transaction(() =>
-        records.add({
+      const { title, description } = embeddedDetails(bytes);
+      const id = db.transaction(() => {
+        const added = records.add({
           file_path: path,
           format,
           original_path: encodeURIComponent(name)
-        })
-      )();
+        });
+        if (title !== null || description !== null) {
+          titles.describe(added, {
+            title,
+            description,
+            date: null,
+            place: null
+          });
+        }
+        return added;
+      })();
       return { photo: photos.photo(id)!, already: false };
     },
 

@@ -9,6 +9,8 @@ import { openDb } from '@/server/common/database/db';
 
 import { openPhotoFiles } from './files';
 import { createPhotos } from './photos';
+import { openTimeline } from './timeline';
+import { openTitles } from './titles';
 
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]);
 
@@ -40,9 +42,11 @@ async function dataset() {
   await writeFile(join(mediaDir, 'group.jpg'), 'jpeg');
   const changes: NewChange[] = [];
   const photos = createPhotos(db);
-  const files = openPhotoFiles(db, mediaDir, photos, (c) => {
+  function changed(c: NewChange) {
     changes.push(c);
-  });
+  }
+  const titles = openTitles(db, photos, openTimeline(db), changed);
+  const files = openPhotoFiles(db, mediaDir, { photos, titles }, changed);
   return { db, photos, files, changes };
 }
 
@@ -144,4 +148,35 @@ test("deleting a Photo that isn't there is refused", async () => {
     refused: 'photo not found',
     missing: true
   });
+});
+
+test('gives a new Photo the title and the description in its file', async () => {
+  const { files, changes } = await dataset();
+  const xmp = `<x:xmpmeta><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Häät</rdf:li></rdf:Alt></dc:title><dc:description><rdf:Alt><rdf:li xml:lang="x-default">Kirkon edessä</rdf:li></rdf:Alt></dc:description></x:xmpmeta>`;
+  const bytes = new Uint8Array([...JPEG, ...new TextEncoder().encode(xmp)]);
+  const added = await files.add('haat.jpg', bytes);
+  if ('refused' in added) throw new Error(added.refused);
+  expect(added.photo).toMatchObject({
+    title: 'Häät',
+    description: 'Kirkon edessä'
+  });
+  const on = { photoId: added.photo.id };
+  const photo = 'haat.jpg';
+  expect(changes).toEqual([
+    { on, what: { kind: 'photo', did: 'add', photo } },
+    {
+      on,
+      what: { kind: 'photo', did: 'title', photo, was: null, now: 'Häät' }
+    },
+    {
+      on,
+      what: {
+        kind: 'photo',
+        did: 'description',
+        photo,
+        was: null,
+        now: 'Kirkon edessä'
+      }
+    }
+  ]);
 });
