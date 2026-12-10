@@ -47,8 +47,8 @@ test("a tree grows from its first person's baptism", async () => {
     await boxes.nth(1).waitFor();
     expect(await boxes.count()).toBe(2);
     await page
-      .getByRole('button', { name: /Matti Esimerkki$/ })
-      .first()
+      .locator('sl-side-dock .rail')
+      .filter({ hasText: 'Matti Esimerkki' })
       .click();
     await openSection(page, 'Facts');
     await page.getByText('3.3.1795 · Esimerkkilä 2, Juva').waitFor();

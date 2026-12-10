@@ -26,8 +26,8 @@ test('a fact is added, edited and deleted in Facts', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
     await page
-      .getByRole('button', { name: /Matti Esimerkki$/ })
-      .first()
+      .locator('sl-side-dock .rail')
+      .filter({ hasText: 'Matti Esimerkki' })
       .click();
     await openSection(page, 'Facts');
     const panel = page.locator('sl-person-panel');

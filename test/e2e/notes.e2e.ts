@@ -13,8 +13,8 @@ test('notes of a person and of a Fact are shown, added, edited and deleted', asy
   await withApp(async ({ page }) => {
     await importTree(page, 'notes.ged');
     await page
-      .getByRole('button', { name: /Matti Esimerkki$/ })
-      .first()
+      .locator('sl-side-dock .rail')
+      .filter({ hasText: 'Matti Esimerkki' })
       .click();
     await openSection(page, 'Facts');
     await openSection(page, 'Notes');
