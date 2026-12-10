@@ -34,10 +34,6 @@ A Conversion puts every citation of the record into its Entry, also a citation o
 
 The Page field of an Entry should give the page where its Box is. Now the pane fills it from the page numbering of the Image, a typed page wins, and a Box moved to another Image takes the page of that Image or an empty page (2026-12-04). Check that these rules give the right page in real use, also when the numbering is not sure. Heikki, 2026-12-04.
 
-## A drawn Box moves the pending Box
-
-Since 2026-12-08, the viewer shows other Images of the Volume during an edit, and "Move Box here" in the menu moves the pending Box. The next step: a Box drawn on another Image moves the pending Box there, and the pane says "Moved 33 → 34 · Undo". Build it only if the menu step feels slow in real use. From the TRIZ review, Heikki, 2026-12-08.
-
 ## An Add source link in the Sources list
 
 An "Add source" link in the Sources list of a person. It might open the Volume picker. There the person picks a church book of the parish, browses it, and maybe finds the reference. The idea is rough, and nothing is decided. Do not build it yet. Heikki, 2026-12-05.
