@@ -14,8 +14,8 @@ import { reminderLineStyles } from './styles';
 // The text of a new or a changed Reminder, in a modal over everything. Its
 // targets are in muted `lines` above the field. A Reminder on nothing has no
 // lines. The field starts with `text` and grows with each line. Enter adds a
-// line, and ⌘Enter saves. Save gives the text to `write`. Save, Cancel, Esc
-// and a press on the scrim send `closed`.
+// line, and ⌘Enter saves. Save gives the text to `write`. Save, Cancel and
+// Esc send `closed`.
 @customElement('sl-reminder-form')
 class ReminderFormElement extends LitElement {
   static override styles = [

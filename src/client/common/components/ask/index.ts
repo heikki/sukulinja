@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { dragModal, dragRowStyles } from '@/client/common/ui/drag-modal';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import { markModal } from '@/client/common/ui/modals';
@@ -22,19 +23,21 @@ export interface Ask {
 //
 // - Cancel and the step are side by side. Cancel has the focus, so Enter alone
 //   never does the step.
-// - Without `at`, the ask is in the centre of the window over a scrim. With
-//   `at`, it is at the location of the menu that asked, inside its positioned
-//   element, and nothing is dim.
+// - Without `at`, the ask is in the centre of the window. With `at`, it is at
+//   the location of the menu that asked, inside its positioned element. The
+//   window under it is not dim.
 // - Cancel, Esc or a press outside send `cancel`. That press goes no further.
 //   The step button sends `confirm`.
 // - While `busy` names the current work on the step button, neither button is
 //   available. `refused` gives the reason for the failure of the last step.
 // - ←/→ move between the buttons, and Tab stays on them.
+// - A drag of the title moves the ask (drag-modal.ts).
 @customElement('sl-ask')
 class AskElement extends LitElement {
   static override styles = [
     focusRingStyles,
     dialogStyles,
+    dragRowStyles,
     css`
       /* The location of the menu is relative to its parent element. */
       :host {
@@ -57,21 +60,18 @@ class AskElement extends LitElement {
       }
 
       dialog::backdrop {
-        background: var(--scrim);
+        background: none;
       }
 
       dialog.dialog.placed {
         margin: 0;
       }
 
-      dialog.placed::backdrop {
-        background: none;
-      }
-
-      /* The padding of the card, inside the dialog. So a press on the card
-         is never a press on the backdrop. */
+      /* The padding of the card, inside the dialog, is the same as in a form
+         (form-dialog.ts). A press on the card is never a press on the
+         backdrop. */
       .card {
-        padding: 0.9rem 1rem;
+        padding: 1.1rem 1.25rem;
         outline: none;
       }
 
@@ -220,7 +220,13 @@ class AskElement extends LitElement {
       @close=${this.onClose}
     >
       <div class="card" tabindex="-1">
-        <h2 id="title" class=${text === undefined ? 'alone' : ''}>${title}</h2>
+        <h2
+          id="title"
+          class=${text === undefined ? 'drag-row alone' : 'drag-row'}
+          @pointerdown=${dragModal}
+        >
+          ${title}
+        </h2>
         ${text === undefined ? nothing : html`<p id="text">${text}</p>`}
         ${
           this.refused === null

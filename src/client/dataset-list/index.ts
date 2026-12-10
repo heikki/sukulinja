@@ -5,10 +5,9 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import { openLifecycleApi } from '@/client/common/data/dataset-api/lifecycle';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import { markModal } from '@/client/common/ui/modals';
-import { slugFromFilename, withoutExtension } from '@/shared/slug';
 import type { DatasetInfo } from '@/shared/types';
 
+import './import-dataset';
 import './name-dataset';
 import type { Naming } from './name-dataset';
 import './new-dataset';
@@ -57,18 +56,9 @@ class DatasetListElement extends LitElement {
   @state() private datasetsError: string | null = null;
   @state() private pendingImport: File | null = null;
 
-  constructor() {
-    super();
-    markModal(this, () => this.pendingImport !== null);
-  }
-
   @state() private menu: RowMenu | null = null;
   @state() private exporting: string | null = null;
   @state() private exportNote: ExportNote | null = null;
-  @state() private importNameInput = '';
-  @state() private importing = false;
-  @state() private importStatus: string | null = null;
-  @state() private importError: string | null = null;
   @state() private creating = false;
   @state() private confirming: Confirming | null = null;
   @state() private naming: { naming: Naming; dataset: DatasetInfo } | null =
@@ -101,56 +91,7 @@ class DatasetListElement extends LitElement {
     input.value = '';
     if (file === undefined) return;
     this.pendingImport = file;
-    this.importNameInput = withoutExtension(file.name);
-    this.importStatus = null;
-    this.importError = null;
   };
-
-  private readonly onImportNameInput = (e: Event) => {
-    this.importNameInput = (e.target as HTMLInputElement).value;
-  };
-
-  private readonly onImportKeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Enter') this.confirmImport();
-  };
-
-  private readonly cancelImport = () => {
-    if (this.importing) return;
-    this.pendingImport = null;
-  };
-
-  private readonly confirmImport = () => {
-    const file = this.pendingImport;
-    if (file === null) return;
-    const name = this.importNameInput.trim();
-    // The server keeps it for display and makes the slug from it. A name that
-    // gives an empty slug (for example, only punctuation) stops here.
-    if (name === '' || slugFromFilename(name) === '') return;
-    void this.importFile(file, name);
-  };
-
-  private async importFile(file: File, name: string) {
-    this.importing = true;
-    this.importStatus = 'Uploading…';
-    this.importError = null;
-    try {
-      const info = await this.lifecycle.importFile(
-        { file, name },
-        {
-          progress: (message) => {
-            this.importStatus = message;
-          }
-        }
-      );
-      window.location.assign(`/d/${info.slug}/`);
-    } catch (err) {
-      if (!(err instanceof ApiError)) throw err;
-      this.importError = err.message;
-    } finally {
-      this.importing = false;
-      this.importStatus = null;
-    }
-  }
 
   private readonly exportAs = async (dataset: DatasetInfo) => {
     if (this.exporting !== null) return;
@@ -216,96 +157,19 @@ class DatasetListElement extends LitElement {
     await this.loadDatasets();
   };
 
-  private renderImportDialog() {
-    const file = this.pendingImport;
-    if (file === null) return nothing;
-    const slug = slugFromFilename(this.importNameInput);
-    // Names with the same slug share a folder, and an import only makes a new
-    // dataset (ADR-0021). So the dialog refuses a name that is in use.
-    const taken = this.datasets?.find((d) => d.slug === slug);
-    return html`
-      <div class="overlay" @click=${this.cancelImport}>
-        <div
-          class="dialog import-dialog"
-          role="dialog"
-          aria-labelledby="import-title"
-          @click=${(e: Event) => {
-            e.stopPropagation();
-          }}
-        >
-          <h2 id="import-title">Import ${file.name}</h2>
-          ${this.renderImportForm(taken)}
-          ${
-            this.importing && this.importStatus !== null
-              ? html`<p class="status">${this.importStatus}</p>`
-              : nothing
-          }
-          ${errorNote('Import failed', this.importError)}
-          ${this.renderImportActions(slug === '' || taken !== undefined)}
-        </div>
-      </div>
-    `;
-  }
-
-  private renderImportForm(taken: DatasetInfo | undefined) {
-    return html`
-      <label class="field">
-        Name
-        <input
-          type="text"
-          .value=${this.importNameInput}
-          ?disabled=${this.importing}
-          @input=${this.onImportNameInput}
-          @keydown=${this.onImportKeydown}
-        />
-        ${
-          taken === undefined
-            ? nothing
-            : html`<span class="hint">
-                There's a dataset named
-                <strong>${taken.displayName}</strong> already. Import this under
-                another name.
-              </span>`
-        }
-      </label>
-    `;
-  }
-
-  private renderImportActions(refused: boolean) {
-    return html`
-      <div class="actions">
-        <button @click=${this.cancelImport} ?disabled=${this.importing}>
-          Cancel
-        </button>
-        <button
-          class="primary"
-          @click=${this.confirmImport}
-          ?disabled=${this.importing || refused}
-        >
-          ${this.importing ? 'Importing…' : 'Import'}
-        </button>
-      </div>
-    `;
-  }
-
   private renderImportButton() {
     return html`
       <div class="import-actions">
         <button
           class="import"
-          ?disabled=${this.importing}
           @click=${() => {
             this.creating = true;
           }}
         >
           New dataset…
         </button>
-        <button
-          class="import"
-          ?disabled=${this.importing}
-          @click=${this.onImportFileClick}
-        >
-          ${this.importing ? 'Importing…' : 'Import GEDCOM'}
+        <button class="import" @click=${this.onImportFileClick}>
+          Import GEDCOM
         </button>
       </div>
     `;
@@ -324,7 +188,18 @@ class DatasetListElement extends LitElement {
       ${renderRowMenu(this.menu, this.menuActions, () => {
         this.setMenu(null);
       })}
-      ${this.renderImportDialog()}
+      ${
+        this.pendingImport === null
+          ? nothing
+          : html`<sl-import-dataset
+              .lifecycle=${this.lifecycle}
+              .datasets=${this.datasets ?? []}
+              .file=${this.pendingImport}
+              @closed=${() => {
+                this.pendingImport = null;
+              }}
+            ></sl-import-dataset>`
+      }
       ${
         this.creating
           ? html`<sl-new-dataset

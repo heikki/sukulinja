@@ -46,15 +46,6 @@ export const actionStyles = css`
 
 // A form in a modal uses `dialogStyles` itself.
 const dialog = css`
-  .overlay {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--scrim);
-    z-index: 10;
-  }
   .dialog {
     width: 100%;
     max-width: 22rem;

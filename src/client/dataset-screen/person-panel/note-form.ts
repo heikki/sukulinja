@@ -18,8 +18,8 @@ import type { NoteRow } from '@/shared/types';
 // null, the form adds a note to the person, or to the Fact of `factId`. The
 // form edits a note in HTML as plain text. A save of a changed HTML note keeps
 // its words and web addresses. It does not keep the bold text. The field grows
-// with each line. Enter adds a line, and ⌘Enter saves. Save, Cancel, Esc and a
-// press on the scrim send `closed`.
+// with each line. Enter adds a line, and ⌘Enter saves. Save, Cancel and Esc
+// send `closed`.
 @customElement('sl-note-form')
 class NoteFormElement extends LitElement {
   static override styles = [

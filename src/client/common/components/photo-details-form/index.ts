@@ -35,8 +35,8 @@ type Field = keyof TypedPhotoDetails;
 // and Origin, and its description (ADR-0044, ADR-0045, ADR-0047). The place
 // suggests the `places` of the dataset, and the Origin suggests its `origins`.
 // In the description, Enter adds a line and ⌘Enter saves. An empty field means
-// no value. Save gives the details to `write`. Cancel, Esc and a press on the
-// scrim send `closed`, and so does a done write. Under the fields, the size of
+// no value. Save gives the details to `write`. Cancel and Esc send `closed`,
+// and so does a done write. Under the fields, the size of
 // the picture of `path` in pixels and the size of its file show. The person
 // cannot change them.
 @customElement('sl-photo-details-form')

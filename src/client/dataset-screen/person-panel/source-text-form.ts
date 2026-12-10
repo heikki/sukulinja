@@ -16,8 +16,8 @@ import type { CitationRow } from '@/shared/types';
 // The edit of the text of a source, in a modal over everything. For an Entry,
 // the edit changes the text for all its Citations (ADR-0026). For another
 // Citation, it changes only its own text. The field grows with each line. Enter
-// adds a line, and ⌘Enter saves. Save, Cancel, Esc and a press on the scrim
-// send `closed`.
+// adds a line, and ⌘Enter saves. Save, Cancel and Esc send
+// `closed`.
 @customElement('sl-source-text-form')
 class SourceTextFormElement extends LitElement {
   static override styles = [

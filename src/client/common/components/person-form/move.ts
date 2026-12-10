@@ -21,7 +21,7 @@ import '@/client/common/components/person-search/index';
 // The move of the person out of a family, in a modal with the title `heading`.
 // `moving` gives the family and the relation. The search picks the new parent
 // or spouse, then one of their families or a new family. Move moves them in one
-// step. Cancel, Esc or a press on the scrim send `closed`, as Move does at the
+// step. Cancel or Esc send `closed`, as Move does at the
 // end. Presses on it stay on it, so they do not pan the chart.
 @customElement('sl-move-form')
 class MoveFormElement extends LitElement {

@@ -13,8 +13,8 @@ import '@/client/common/components/line-field';
 // The Origin of one or more Photos, in a modal over everything (ADR-0044). The
 // field starts with `origin` and suggests the Origins of the dataset. An empty
 // field means no Origin. The step button (`step`, Save by default) gives the
-// title to `write`, or null for an empty field. Cancel, Esc and a press on the
-// scrim send `closed`, and so does a done write.
+// title to `write`, or null for an empty field. Cancel and Esc send `closed`,
+// and so does a done write.
 @customElement('sl-origin-form')
 class OriginFormElement extends LitElement {
   static override styles = [

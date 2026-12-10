@@ -16,7 +16,7 @@ import type { DatasetInfo, Sex } from '@/shared/types';
 
 // It asks for the name of the dataset, and the name and sex of its first
 // person. The chart starts from that person. After the save, the app goes to
-// the dataset. Cancel, Esc or a press outside send `closed`. The dialog refuses
+// the dataset. Cancel or Esc send `closed`. The dialog refuses
 // a name of another dataset, as the server does.
 @customElement('sl-new-dataset')
 class NewDatasetElement extends LitElement {

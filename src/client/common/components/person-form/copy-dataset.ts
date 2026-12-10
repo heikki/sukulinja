@@ -13,7 +13,7 @@ import { markModal } from '@/client/common/ui/modals';
 import { nameField } from './fields';
 
 // It asks for the name and tells what goes. After the copy, the app goes to the
-// dataset. Cancel, Esc or a press outside send `closed`.
+// dataset. Cancel or Esc send `closed`.
 @customElement('sl-copy-dataset')
 class CopyDatasetElement extends LitElement {
   static override styles = [

@@ -50,7 +50,7 @@ function fact(tag: string, date: string): NewFact {
 // - People in the tree with a similar name show first. A pick of one links that
 //   person instead.
 // - Add or Enter adds a new person, then sends the placed person with `added`.
-//   Add, Cancel, Esc or a press on the scrim send `closed`.
+//   Add, Cancel or Esc send `closed`.
 // - With `deferred`, it adds nobody. It sends the person to add or link with
 //   `named`, so an Entry can make them (ADR-0033). It asks for no dates, because
 //   the Entry gives them.

@@ -35,7 +35,7 @@ const COPY = {
 
 // It asks for a new name of the dataset, to duplicate or to rename it. A
 // duplicate is a copy of the whole dataset with its UIDs. When the server has
-// saved the change, the dialog sends `done`. Cancel, Esc or a press outside send `closed`. The dialog refuses a
+// saved the change, the dialog sends `done`. Cancel or Esc send `closed`. The dialog refuses a
 // name of another dataset, as the server does.
 @customElement('sl-name-dataset')
 class NameDatasetElement extends LitElement {

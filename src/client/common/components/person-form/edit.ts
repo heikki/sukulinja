@@ -49,8 +49,7 @@ function bare(fact: FactRow) {
 // - A tick without a date adds a DEAT with no date ("DEAT Y"). When the person
 //   has a death, burial or cremation, the tick is on and fixed. Facts removes a
 //   death.
-// - Save or Enter saves. Save, Cancel, Esc or a press on the scrim send
-//   `closed`.
+// - Save or Enter saves. Save, Cancel or Esc send `closed`.
 @customElement('sl-person-edit-form')
 class PersonEditFormElement extends LitElement {
   static override styles = [
