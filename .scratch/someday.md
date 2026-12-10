@@ -34,10 +34,6 @@ Move the list, import, export and confirmed actions of `src/client/dataset-list/
 
 A Conversion puts every citation of the record into its Entry, also a citation of a family. The Entry module now leaves that Citation out of the people of the Entry (2026-12-03). It still has gaps: the Change log writes nothing for it, because a Change is about a person. A replacing Entry removes it. When the last person goes, the Entry stays with only that Citation. Decide if a family's citation belongs in an Entry at all.
 
-## The NDJSON reader drops a last line with no newline
-
-`src/client/common/data/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
-
 ## A change between the Entry pane check and the save
 
 The server checks the Entry pane before a Place entry, and `editNow` checks again. A change from another window between the two can let a Conversion happen before the second check refuses the save. No unchecked data is saved. A real fix needs a lock on the dataset for the whole write. From the Entry review, 2026-12-03.
