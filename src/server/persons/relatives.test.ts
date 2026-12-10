@@ -166,6 +166,45 @@ test('a spouse starts a new family, a woman in the wife’s place', () => {
   expect(childrenOf(2)).toEqual([]);
 });
 
+test('a spouse takes the free place of the chosen family, with its children', () => {
+  // Anna gets a father, and then the father gets a spouse.
+  const father = idOf(add(ANNA, { relation: 'father', sex: 'M' }));
+  expect(families().at(-1)).toEqual({
+    id: 2,
+    husband_id: father,
+    wife_id: null
+  });
+  const mother = idOf(
+    add(father, { relation: 'spouse', sex: 'F', familyId: 2 })
+  );
+  expect(families().at(-1)).toEqual({
+    id: 2,
+    husband_id: father,
+    wife_id: mother
+  });
+  expect(childrenOf(2)).toEqual([ANNA]);
+  expect(add(father, { relation: 'spouse', familyId: 2 })).toEqual({
+    rejected: 'That family has two parents already.'
+  });
+  expect(add(JUHO, { relation: 'spouse', familyId: 1 })).toEqual({
+    rejected: "They aren't a parent in that family."
+  });
+  expect(link(father, 'spouse', LIISA, 2)).toEqual({
+    rejected: 'That family has two parents already.'
+  });
+  db.run('UPDATE families SET wife_id = NULL WHERE id = 2');
+  expect(link(father, 'spouse', ANNA, 2)).toEqual({
+    rejected: 'They are a child there already.'
+  });
+});
+
+test('a linked spouse can take the free place too', () => {
+  db.run('UPDATE families SET wife_id = NULL WHERE id = 1');
+  expect(link(MATTI, 'spouse', ANNA, 1)).toEqual({ id: ANNA });
+  expect(families()).toEqual([{ id: 1, husband_id: MATTI, wife_id: ANNA }]);
+  expect(childrenOf(1)).toEqual([JUHO]);
+});
+
 test('a child goes last into the person’s one family, or a new one', () => {
   const child = idOf(add(LIISA, {}));
   expect(childrenOf(1)).toEqual([JUHO, child]);

@@ -65,6 +65,9 @@ export function createRelatives(
     `SELECT id, husband_id, wife_id FROM families
      WHERE husband_id = ?1 OR wife_id = ?1 ORDER BY id`
   );
+  const childIn = db.prepare<{ person_id: number }, [number, number]>(
+    'SELECT person_id FROM family_children WHERE family_id = ? AND person_id = ?'
+  );
   const familyOf = db.prepare<FamilyRecord, [number]>(
     'SELECT id, husband_id, wife_id FROM families WHERE id = ?'
   );
@@ -107,11 +110,23 @@ export function createRelatives(
   }
 
   // A spouse starts a new family with the person, with a woman in the wife
-  // place.
-  function asSpouse(person: Person): Placed {
-    return person.sex === 'F'
-      ? { husband: 'relative', wife: 'person', children: [] }
-      : { husband: 'person', wife: 'relative', children: [] };
+  // place. Or the spouse takes the free parent place of the chosen family of
+  // the person. Then the children of that family are their children too.
+  function asSpouse(person: Person, familyId: number | null | 'new'): Placed {
+    if (familyId === null || familyId === 'new') {
+      return person.sex === 'F'
+        ? { husband: 'relative', wife: 'person', children: [] }
+        : { husband: 'person', wife: 'relative', children: [] };
+    }
+    const family = spouseFamiliesOf
+      .all(person.id)
+      .find((f) => f.id === familyId);
+    if (family === undefined) {
+      return rejected("They aren't a parent in that family.");
+    }
+    if (family.husband_id === null) return { into: familyId, as: 'husband' };
+    if (family.wife_id === null) return { into: familyId, as: 'wife' };
+    return rejected('That family has two parents already.');
   }
 
   // A sibling goes into the family of the parents of the person, or into a new
@@ -150,7 +165,7 @@ export function createRelatives(
       case 'mother':
         return asParent(person, relative.relation);
       case 'spouse':
-        return asSpouse(person);
+        return asSpouse(person, relative.familyId);
       case 'sibling':
         return asSibling(person);
       case 'child':
@@ -175,6 +190,19 @@ export function createRelatives(
     return familyId;
   }
 
+  // The result is null when the relative can take a parent place in the
+  // family. No parent goes there twice, and no child of the family becomes a
+  // parent in it.
+  function refusedParent(familyId: number, relativeId: number) {
+    const parents = familyOf.get(familyId)!;
+    if (parents.husband_id === relativeId || parents.wife_id === relativeId) {
+      return rejected('They are a parent there already.');
+    }
+    return childIn.get(familyId, relativeId) === null
+      ? null
+      : rejected('They are a child there already.');
+  }
+
   // The result is null when they can. A child or sibling cannot have other
   // parents. No person goes into a place where they already are.
   function refusedLink(
@@ -184,10 +212,8 @@ export function createRelatives(
     p: Plan
   ) {
     if ('into' in p && p.as !== 'child') {
-      const parents = familyOf.get(p.into)!;
-      if (parents.husband_id === relativeId || parents.wife_id === relativeId) {
-        return rejected('They are a parent there already.');
-      }
+      const refused = refusedParent(p.into, relativeId);
+      if (refused !== null) return refused;
     }
     const goesAsChild =
       'into' in p ? p.as === 'child' : p.children.includes('relative');

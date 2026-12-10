@@ -23,7 +23,7 @@ import type {
 
 import { draftStyles, PersonDraft } from './draft';
 import { sexField } from './fields';
-import type { ChildFamily } from './relations';
+import type { FamilyChoice } from './relations';
 
 const ALIKE_MAX = 5;
 
@@ -44,7 +44,9 @@ function fact(tag: string, date: string): NewFact {
 //
 // - It asks for the given names, surname, sex, birth date and death date. A
 //   tick says that the person died at an unknown date. For a child of a person
-//   with many families, it also asks for the family.
+//   with many families, it also asks for the family. For a spouse of a person
+//   who is the only parent of children, it asks if the spouse is their parent
+//   too.
 // - The surname starts as `startSurname`. A change of family gives the surname
 //   of that family, unless the surname has a change by hand.
 // - People in the tree with a similar name show first. A pick of one links that
@@ -103,7 +105,7 @@ class RelativeFormElement extends LitElement {
   @property({ attribute: false }) relation: Relation = 'child';
   @property({ attribute: false }) heading = '';
   @property({ attribute: false }) sex: Sex = 'U';
-  @property({ attribute: false }) families: ChildFamily[] = [];
+  @property({ attribute: false }) families: FamilyChoice[] = [];
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
   // Sends the person to add or link, and adds nobody.
   @property({ attribute: false }) deferred = false;
@@ -112,7 +114,7 @@ class RelativeFormElement extends LitElement {
   @property({ attribute: false }) startSurname = '';
 
   @state() private chosenSex: Sex | null = null;
-  @state() private familyId: number | null = null;
+  @state() private familyId: number | 'new' | null = null;
   // The person and the facts that the form added already. After a refusal of a
   // fact, a second Add adds only the other facts, and no second person.
   private addedId: number | null = null;
@@ -205,7 +207,7 @@ class RelativeFormElement extends LitElement {
 
   // A change of family changes the surname to the surname of the father in that
   // family. A surname with a change by hand stays.
-  private chooseFamily(familyId: number) {
+  private chooseFamily(familyId: number | 'new') {
     const chosen = this.familyId ?? this.families[0]?.familyId;
     const before = this.families.find((f) => f.familyId === chosen);
     const after = this.families.find((f) => f.familyId === familyId);
@@ -217,14 +219,18 @@ class RelativeFormElement extends LitElement {
     this.familyId = familyId;
   }
 
+  // For a child, the family to go into. For a spouse, the children that are
+  // their children too.
   private renderFamily() {
     if (this.families.length === 0) return nothing;
     const chosen = this.familyId ?? this.families[0]!.familyId;
+    const label = this.relation === 'spouse' ? 'Parent of' : 'Family';
     return html`<label>
-      <span>Family</span>
+      <span>${label}</span>
       <select
         @change=${(e: Event) => {
-          this.chooseFamily(Number((e.target as HTMLSelectElement).value));
+          const { value } = e.target as HTMLSelectElement;
+          this.chooseFamily(value === 'new' ? 'new' : Number(value));
         }}
       >
         ${this.families.map(

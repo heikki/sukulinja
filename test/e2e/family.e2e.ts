@@ -79,3 +79,26 @@ test('relatives are added, moved and deleted from their boxes', async () => {
       .waitFor({ state: 'detached' });
   });
 });
+
+test('a spouse of a parent with no partner becomes a parent of the children too', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
+    // The form offers the children of Juho, and the add puts Maria with him.
+    await fromBox(page, 'Juho', 'Add spouse…');
+    await page.getByLabel('Given names').fill('Maria');
+    await page.getByLabel('Surname').fill('Malli');
+    const children = page.getByLabel('Parent of');
+    expect(await children.locator('option:checked').textContent()).toContain(
+      'Matti Esimerkki'
+    );
+    await shot(page, 'spouse-children-form');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await boxOf(page, 'Maria').waitFor();
+    await boxOf(page, 'Matti').click();
+    await openSection(page, 'Family');
+    const family = page.locator('sl-person-panel');
+    await family.getByRole('button', { name: 'Mother Maria Malli' }).waitFor();
+    await shot(page, 'spouse-children-added');
+  });
+});
