@@ -69,7 +69,10 @@ export async function openJuvaVolume(page: Page, volume: string) {
   await page.keyboard.press('Escape');
 }
 
+// The dock can show a moment after the page. So the step waits for its rail
+// first. Else a dock that shows late stays closed.
 export async function openDock(page: Page) {
+  await page.locator('sl-side-dock .rail').waitFor({ state: 'attached' });
   const rail = page.locator('sl-side-dock:not([open]) .rail');
   if ((await rail.count()) > 0) await rail.click();
 }
