@@ -3,8 +3,9 @@
 // So both tell the same Changes for the same difference.
 //
 // A link with a Box is a Tag (ADR-0020). A link without a Box is a related
-// person (ADR-0046). The portrait of a person is their first link, so a Tag
-// that becomes first makes a new portrait.
+// person (ADR-0046). The portrait of a person is their first link. A choice
+// of portrait gives the Tag the place 0, and so does a sync. So a Tag that gets
+// the place 0 makes a new portrait.
 
 import type { Database } from 'bun:sqlite';
 
@@ -29,9 +30,9 @@ export type LinkFields = Record<
 
 type Values = Array<string | number | null>;
 
-// The writes on the links of one person on one Photo.
+// These functions write the links of one person on one Photo.
 export interface LinkWrites {
-  // A new link after the other Photos of the person, in its own OBJE. With
+  // Adds a link after the other Photos of the person, in its own OBJE. With
   // null, the link has no Box.
   add: (box: Box | null) => void;
   setBox: (linkId: number, box: Box) => void;
@@ -40,14 +41,16 @@ export interface LinkWrites {
   toFront: (linkId: number) => void;
   // Removes each link of the person on the Photo.
   unlinkAll: () => void;
-  // A sync gives each field of a link.
+  // A sync gives each field of a link to these three functions.
   link: (fields: LinkFields) => void;
   relink: (linkId: number, fields: LinkFields) => void;
   unlink: (linkId: number) => void;
 }
 
-// What a person is on one Photo. `box` is the Box of their Tag as text, or
-// null with no Tag. `first` tells that their Tag is their portrait.
+// This tells what a person is on one Photo. `box` is the Box of their Tag as
+// text, or null with no Tag. `first` tells that their Tag has the place 0.
+// The place of the link itself decides it, not the other links of the person.
+// A sync writes one Photo at a time, so the other links can still change.
 interface OnPhoto {
   box: string | null;
   related: boolean;
@@ -56,27 +59,38 @@ interface OnPhoto {
 
 type What = NewChange['what'];
 
-// The Change of the person, from what they were on the Photo to what they are
-// now. A person tells one Change at most. A Tag counts before a related link.
-// The Change of a person who has a Tag now.
+// This gives the Change of a person who has a Tag now.
 function tagWhat(was: OnPhoto, now: OnPhoto, photo: string): What | null {
   if (was.box === null) return { kind: 'tag', photo, moved: false };
   if (was.box !== now.box) return { kind: 'tag', photo, moved: true };
   return !was.first && now.first ? { kind: 'portrait', photo } : null;
 }
 
-function whatOf(was: OnPhoto, now: OnPhoto, photo: string): What | null {
-  if (now.box !== null) return tagWhat(was, now, photo);
-  if (was.box !== null) return { kind: 'untag', photo };
-  if (now.related && !was.related) return { kind: 'relate', photo };
-  if (was.related && !now.related) return { kind: 'unrelate', photo };
-  return null;
+// This gives the Changes of the person, from what they were on the Photo to
+// what they are now. A Tag counts before a related link. A removed Tag tells
+// one removal. When the person stays as a new related person, it also tells
+// the relate.
+function whatOf(was: OnPhoto, now: OnPhoto, photo: string): What[] {
+  if (now.box !== null) {
+    const what = tagWhat(was, now, photo);
+    return what === null ? [] : [what];
+  }
+  if (was.box !== null) {
+    const untag: What = { kind: 'untag', photo };
+    return now.related && !was.related
+      ? [untag, { kind: 'relate', photo }]
+      : [untag];
+  }
+  if (now.related && !was.related) return [{ kind: 'relate', photo }];
+  if (was.related && !now.related) return [{ kind: 'unrelate', photo }];
+  return [];
 }
 
 export function photoLinks(db: Database, changed: (c: NewChange) => void) {
   const linksOf = db.prepare<
     {
       id: number;
+      sort_order: number | null;
       crop_top: number | null;
       crop_left: number | null;
       crop_width: number | null;
@@ -84,15 +98,12 @@ export function photoLinks(db: Database, changed: (c: NewChange) => void) {
     },
     [number, number]
   >(
-    `SELECT id, crop_top, crop_left, crop_width, crop_height FROM media_links
+    `SELECT id, sort_order, crop_top, crop_left, crop_width, crop_height
+     FROM media_links
      WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?
      ORDER BY id`
   );
-  const firstOf = db.prepare<{ id: number }, [number]>(
-    `SELECT id FROM media_links WHERE scope_type = 'person' AND scope_id = ?
-     ORDER BY sort_order, id LIMIT 1`
-  );
-  // After the other photos of the person, in its own OBJE.
+  // A new link goes after the other Photos of the person, in its own OBJE.
   const next = db.prepare<{ sort: number; object: number }, [number]>(
     `SELECT COALESCE(MAX(sort_order) + 1, 0) AS sort,
        COALESCE(MAX(object_order) + 1, 0) AS object
@@ -143,7 +154,7 @@ export function photoLinks(db: Database, changed: (c: NewChange) => void) {
     return {
       box,
       related: links.some((l) => l.crop_top === null),
-      first: tag !== undefined && firstOf.get(personId)?.id === tag.id
+      first: tag?.sort_order === 0
     };
   }
 
@@ -194,8 +205,10 @@ export function photoLinks(db: Database, changed: (c: NewChange) => void) {
     ) {
       const was = onPhoto(photo.id, personId);
       write(writes(photo.id, personId));
-      const what = whatOf(was, onPhoto(photo.id, personId), photo.name);
-      if (what !== null) changed({ on: { personId, photoId: photo.id }, what });
+      const now = onPhoto(photo.id, personId);
+      for (const what of whatOf(was, now, photo.name)) {
+        changed({ on: { personId, photoId: photo.id }, what });
+      }
     }
   };
 }

@@ -31,10 +31,11 @@ export interface PendingTag {
 export type NewVersion =
   { comparing: string } | { match: PhotoMatch } | { refused: string };
 
-// A write that saves at once. Its refusal names it.
+// Each of these writes saves at once. A refusal names its write.
 export type PhotoAction = 'portrait' | 'relate' | 'unrelate';
 
-// The one thing that the Photo viewer does now, or null for nothing.
+// The mode tells the one thing that the Photo viewer does now. Null tells that
+// it does nothing.
 //
 // - `tagging`: a Tag waits for its save or discard.
 // - `removing`: the removal of the Tag of this person waits for a confirm.
@@ -162,7 +163,7 @@ export function openPhotoViewer(
     opened.set(photo);
   }
 
-  // The version that waits, or null.
+  // This gives the version that waits, or null.
   function version() {
     const now = mode.get();
     return now?.kind === 'version' ? now.version : null;

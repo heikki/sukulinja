@@ -21,7 +21,8 @@ import { actionStyles } from '@/client/common/ui/dialog-styles';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import type { PhotoMatch } from '@/shared/types';
 
-// The start of the message for a refused write that saves at once.
+// This table gives the start of the message for a refused write that saves at
+// once.
 const FAILED: Record<PhotoAction, string> = {
   portrait: "Couldn't use it as the portrait",
   relate: "Couldn't add the related person",
@@ -30,10 +31,10 @@ const FAILED: Record<PhotoAction, string> = {
 
 // The bar at the foot of the Photo while a Tag is pending: its person, Cancel
 // and Save. The reason for a refused save shows next to it. The reason for a
-// refused portrait choice, add or removal of a related person shows with OK. While the app compares a new version
-// of the Photo, the bar tells so. A match that is not sure shows with Cancel
-// and Replace (ADR-0048). Pointer and wheel input stays here, so
-// a press does not pan.
+// refused portrait choice, add or removal of a related person shows with OK.
+// While the app compares a new version of the Photo, the bar tells so. A match
+// that is not sure shows with Cancel and Replace (ADR-0048). Pointer and wheel
+// input stays here, so a press does not pan.
 @customElement('sl-photo-edit')
 class PhotoEditElement extends SignalWatcher(LitElement) {
   static override styles = [

@@ -151,6 +151,26 @@ describe('the Photos of a sync', () => {
     expect(changes.map((c) => c.what.kind)).toEqual(['untag']);
   });
 
+  test('a Tag here that is only a related person there tells the untag and the relate', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'kuva.jpg', [{ uid: 'A', top: 1 }]);
+    photo('toinen', 'kuva.jpg', [{ uid: 'A' }]);
+    run(['photos']);
+    expect(changes.map((c) => c.what.kind)).toEqual(['untag', 'relate']);
+  });
+
+  test('tells the new portrait when two Photos change places', async () => {
+    await make('tama', BASE);
+    await make('toinen', BASE);
+    photo('tama', 'eka.jpg', [{ uid: 'A', top: 1, order: 1 }]);
+    photo('tama', 'toka.jpg', [{ uid: 'A', top: 1, order: 0 }]);
+    photo('toinen', 'eka.jpg', [{ uid: 'A', top: 1, order: 0 }]);
+    photo('toinen', 'toka.jpg', [{ uid: 'A', top: 1, order: 1 }]);
+    run(['photos']);
+    expect(changes.map((c) => c.what.kind)).toEqual(['portrait']);
+  });
+
   test('a Tag there gives the related person here the Box', async () => {
     await make('tama', BASE);
     await make('toinen', BASE);
