@@ -70,14 +70,10 @@ function renderPortrait(p: PersonRow, photo: string | null) {
     : html`<img class="portrait" src=${photo} alt="" />`;
 }
 
-// Clicks on the name and its form stay here, because a click on the header of
-// the dock collapses the dock.
-function stop(e: Event) {
-  e.stopPropagation();
-}
-
-// A click on the name opens a modal for the name, sex and dates. The modal
-// shows when the details of the person are ready.
+// The whole area of the portrait, the name and the lines is one button. A
+// click on it opens a modal for the name, sex and dates. The modal shows when
+// the details of the person are ready. A button holds only phrasing content,
+// so the lines are spans in a grid and not a list.
 @customElement('sl-person-header')
 class PersonHeaderElement extends SignalWatcher(LitElement) {
   static override styles = personHeaderStyles;
@@ -95,32 +91,32 @@ class PersonHeaderElement extends SignalWatcher(LitElement) {
     const details = this.state.selected.details.get();
     const lines = linesOf(p, details).filter((l) => l !== null);
     return html`
-      ${renderPortrait(p, this.photo)}
-      <div class="who">
-        <button
-          class="name"
-          title="Edit the name and dates"
-          @click=${(e: Event) => {
-            stop(e);
-            this.editing = p.id;
-          }}
-        >
-          ${formatName(p)}
-        </button>
-        <dl>
-          ${lines.map(
-            (l) =>
-              html`<dt>${l.label}</dt>
-                <dd class=${l.unknown === true ? 'unknown' : ''}>${l.text}</dd>`
-          )}
-        </dl>
-      </div>
+      <button
+        class="edit"
+        title="Edit the name and dates"
+        @click=${() => {
+          this.editing = p.id;
+        }}
+      >
+        ${renderPortrait(p, this.photo)}
+        <span class="who">
+          <span class="name">${formatName(p)}</span>
+          <span class="lines">
+            ${lines.map(
+              (l) =>
+                html`<span class="label">${l.label}</span>
+                  <span class="value ${l.unknown === true ? 'unknown' : ''}"
+                    >${l.text}</span
+                  >`
+            )}
+          </span>
+        </span>
+      </button>
       ${
         this.editing === p.id && details?.id === p.id
           ? html`<sl-person-edit-form
               .person=${p}
               .details=${details}
-              @click=${stop}
               @closed=${() => {
                 this.editing = null;
               }}

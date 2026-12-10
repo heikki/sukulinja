@@ -11,6 +11,7 @@ import { sideDockStyles } from './styles';
 export const RAIL_PX = 40;
 const MIN_PX = 260;
 const MAX_PX = 640;
+const DRAG_PX = 3;
 export { SLIDE_MS } from './slide';
 
 export type OpenChangeEvent = CustomEvent<boolean>;
@@ -19,12 +20,13 @@ export type WidthChangeEvent = CustomEvent<number>;
 // A collapsible column at the left edge of the chart.
 //
 // - When open, it shows a header over its scroll content, at `width` with a
-//   resize edge. The header is the `header` slot or the `heading`. A click on
-//   it collapses the dock.
+//   resize edge. The header is the `header` slot or the `heading`. A drag of
+//   the edge sets the width. A click on the edge without a drag collapses the
+//   dock.
 // - When collapsed, it is a narrow rail with the `heading`. A click opens it.
 // - Only these actions open and close it.
-// - The header holds a button, its chevron, for the keyboard. The header is not
-//   a button itself, because each Space in a field in the slot would press it.
+// - The edge is a button, so the keyboard can also collapse the dock. The
+//   header is not a control. The slot can hold its own controls.
 // - The dock animates its own width between the two states, so it is
 //   controlled. It sends `open-change` and `width-change` (at drag release),
 //   and the host sets `open` and `width` back.
@@ -81,10 +83,15 @@ class SideDockElement extends LitElement {
   }
 
   private readonly onResizeStart = (e: PointerEvent) => {
+    if (e.button !== 0) return;
     e.preventDefault();
     const startX = e.clientX;
     const startW = this.width;
     const move = (m: PointerEvent) => {
+      // A small slip of the pointer during a click is not a drag.
+      if (this.dragWidth === null && Math.abs(m.clientX - startX) < DRAG_PX) {
+        return;
+      }
       const w = startW + m.clientX - startX;
       this.dragWidth = Math.min(MAX_PX, Math.max(MIN_PX, w));
     };
@@ -93,7 +100,9 @@ class SideDockElement extends LitElement {
       window.removeEventListener('pointerup', up);
       const w = this.dragWidth;
       this.dragWidth = null;
-      if (w !== null && w !== this.width) {
+      if (w === null) {
+        this.request(false);
+      } else if (w !== this.width) {
         this.dispatchEvent(
           new CustomEvent<number>('width-change', { detail: w })
         );
@@ -107,16 +116,10 @@ class SideDockElement extends LitElement {
     const width = this.dragWidth ?? this.width;
     return html`
       <div class="content" style="width:${width}px" ?inert=${!this.open}>
-        <div
-          class="header"
-          @click=${() => {
-            this.request(false);
-          }}
-        >
+        <div class="header">
           <slot name="header">
             <span class="heading">${this.heading}</span>
           </slot>
-          <button class="chevron" aria-label="Hide the details">‹</button>
         </div>
         <slot></slot>
       </div>
@@ -132,10 +135,17 @@ class SideDockElement extends LitElement {
       </button>
       ${
         this.open
-          ? html`<div
+          ? html`<button
               class="resize ${this.dragWidth === null ? '' : 'active'}"
+              aria-label="Hide the details"
+              title="Drag to resize. Click to hide."
               @pointerdown=${this.onResizeStart}
-            ></div>`
+              @click=${(e: MouseEvent) => {
+                // The pointer clicks come from onResizeStart. Only a key press
+                // has no click count.
+                if (e.detail === 0) this.request(false);
+              }}
+            ></button>`
           : nothing
       }
     `;

@@ -1,6 +1,7 @@
 import { css } from 'lit';
 
 import { silhouetteStyles } from '@/client/common/ui/avatars/silhouette';
+import { focusRingStyles } from '@/client/common/ui/focus-ring';
 
 // The labels are muted, in a separate column.
 export const definitionListStyles = css`
@@ -211,25 +212,50 @@ export const personPanelStyles = css`
 `;
 
 export const personHeaderStyles = [
+  focusRingStyles,
   silhouetteStyles,
   css`
-    /* The height of a name over birth and death lines. So the header has
-       the same height for the living, with their lines in the centre next
-       to the portrait. */
     :host {
       --name-size: 1.15rem;
       --name-leading: 1.3;
       --line-size: 0.8rem;
       --line-leading: 1.4;
       --lines-gap: 0.2rem;
+      --pad-y: 0.85rem;
+      display: flex;
+      min-width: 0;
+    }
+
+    /* The button fills the header of the dock. Its content has the height
+       of a name over birth and death lines. So the header has the same
+       height for the living, with their lines in the centre next to the
+       portrait. */
+    .edit {
+      flex: 1;
+      box-sizing: border-box;
       display: flex;
       align-items: center;
       gap: 0.85rem;
       min-width: 0;
       min-height: calc(
-        var(--name-size) * var(--name-leading) + var(--lines-gap) + 2 *
-          var(--line-size) * var(--line-leading)
+        2 * var(--pad-y) + var(--name-size) * var(--name-leading) +
+          var(--lines-gap) + 2 * var(--line-size) * var(--line-leading)
       );
+      padding: var(--pad-y) 1rem var(--pad-y) 1.1rem;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .edit:hover {
+      background: color-mix(in srgb, var(--accent) 8%, var(--card));
+    }
+
+    .edit:focus-visible {
+      outline-offset: -2px;
     }
 
     .portrait {
@@ -246,24 +272,13 @@ export const personHeaderStyles = [
 
     .name {
       display: block;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: inherit;
-      font: inherit;
       font-size: var(--name-size);
       font-weight: 600;
       line-height: var(--name-leading);
-      text-align: left;
       overflow-wrap: anywhere;
-      cursor: pointer;
     }
 
-    .name:hover {
-      text-decoration: underline;
-    }
-
-    dl {
+    .lines {
       display: grid;
       grid-template-columns: max-content 1fr;
       gap: 0 0.6rem;
@@ -272,16 +287,15 @@ export const personHeaderStyles = [
       line-height: var(--line-leading);
     }
 
-    dt {
+    .label {
       color: var(--muted);
     }
 
-    dd {
-      margin: 0;
+    .value {
       overflow-wrap: anywhere;
     }
 
-    dd.unknown {
+    .value.unknown {
       color: var(--muted);
     }
   `

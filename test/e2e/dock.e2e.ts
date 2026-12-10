@@ -1,4 +1,4 @@
-// Only its own header and rail open and close the details dock. A selection,
+// Only its own edge and rail open and close the details dock. A selection,
 // Space, and a Space typed in its header do not. The dock and its sections keep
 // their open state across a reload.
 
@@ -39,8 +39,21 @@ test('only the dock opens and closes itself', async () => {
       .getByRole('button', { name: 'Facts', expanded: true })
       .waitFor();
 
-    // The button of its header closes it, and it stays closed after a reload.
-    await page.getByRole('button', { name: 'Hide the details' }).click();
+    // A drag of its edge widens it and keeps it open.
+    const edge = page.getByRole('button', { name: 'Hide the details' });
+    const before = await page.locator('sl-side-dock').boundingBox();
+    const grip = await edge.boundingBox();
+    if (before === null || grip === null) throw new Error('no dock');
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(grip.x + 60, grip.y + 100, { steps: 5 });
+    await page.mouse.up();
+    const after = await page.locator('sl-side-dock').boundingBox();
+    expect(after?.width).toBeGreaterThan(before.width + 50);
+    expect(await open.count()).toBe(1);
+
+    // A click on its edge closes it, and it stays closed after a reload.
+    await edge.click();
     await page.locator('sl-side-dock:not([open])').waitFor();
     await page.reload();
     await page.locator('sl-side-dock:not([open])').waitFor();

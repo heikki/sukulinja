@@ -21,20 +21,19 @@ export const sideDockStyles = css`
     flex-direction: column;
   }
 
-  /* The whole header collapses the dock. The chevron marks it as a control. */
+  /* The slot fills the header. The slot sets its own padding, so a control
+     in it can fill the whole area. */
   .header {
     display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.85rem 1rem 0.85rem 1.1rem;
+    align-items: stretch;
     background: var(--card);
     color: var(--fg);
     border-bottom: 1px solid var(--border);
-    cursor: pointer;
   }
 
   .heading {
     flex: 1;
+    padding: 0.85rem 1rem 0.85rem 1.1rem;
     min-width: 0;
     font-size: 1.15rem;
     font-weight: 600;
@@ -86,33 +85,20 @@ export const sideDockStyles = css`
     white-space: nowrap;
   }
 
-  .chevron {
-    flex-shrink: 0;
-    padding: 0;
-    background: none;
-    border: 0;
-    color: var(--muted);
-    font: inherit;
-    font-size: 1rem;
-    line-height: 1.6;
-    cursor: pointer;
-  }
-
-  .header:hover {
-    background: color-mix(in srgb, var(--accent) 8%, var(--card));
-  }
-
-  .header:hover .chevron {
-    color: var(--accent);
-  }
-
   .resize {
     position: absolute;
     top: 0;
     right: 0;
     bottom: 0;
     width: 6px;
+    padding: 0;
+    background: none;
+    border: 0;
     cursor: col-resize;
+  }
+
+  .resize:focus-visible {
+    outline-offset: -2px;
   }
 
   .resize:hover,
