@@ -73,8 +73,9 @@ export interface PersonName {
 // `familyId`. This is one of the families where the person is a spouse, when
 // the person has more than one. Otherwise the value is null. The value 'new'
 // makes a new family with only the person. A spouse takes the free parent place
-// of the family `familyId`, where the person is the only parent. With null or
-// 'new', the spouse starts a new family with the person.
+// of the family `familyId`, where the person is the only parent. With null, the
+// spouse takes the free place of the one family with children where the person
+// is the only parent. Else, or with 'new', the spouse starts a new family.
 export interface NewRelative {
   relation: Relation;
   who: RelativeWho;

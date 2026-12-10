@@ -65,6 +65,10 @@ export function createRelatives(
     `SELECT id, husband_id, wife_id FROM families
      WHERE husband_id = ?1 OR wife_id = ?1 ORDER BY id`
   );
+  // The result is null for a family with no children.
+  const childrenOf = db.prepare<{ person_id: number }, [number]>(
+    'SELECT person_id FROM family_children WHERE family_id = ? LIMIT 1'
+  );
   const childIn = db.prepare<{ person_id: number }, [number, number]>(
     'SELECT person_id FROM family_children WHERE family_id = ? AND person_id = ?'
   );
@@ -109,23 +113,34 @@ export function createRelatives(
     return { into: parents.id, as: slot };
   }
 
-  // A spouse starts a new family with the person, with a woman in the wife
-  // place. Or the spouse takes the free parent place of the chosen family of
-  // the person. Then the children of that family are their children too.
+  // A spouse takes the free parent place of a family with children where the
+  // person is the only parent. So the children are their children too. The
+  // family is the chosen one, or else the one such family. Else, or on request,
+  // the spouse starts a new family with the person, with a woman in the wife
+  // place.
   function asSpouse(person: Person, familyId: number | null | 'new'): Placed {
-    if (familyId === null || familyId === 'new') {
+    const families = spouseFamiliesOf.all(person.id);
+    const open = families.filter(
+      (f) =>
+        (f.husband_id === null || f.wife_id === null) &&
+        childrenOf.get(f.id) !== null
+    );
+    const into =
+      typeof familyId === 'number'
+        ? families.find((f) => f.id === familyId)
+        : familyId === null && open.length === 1
+          ? open[0]
+          : null;
+    if (into === null) {
       return person.sex === 'F'
         ? { husband: 'relative', wife: 'person', children: [] }
         : { husband: 'person', wife: 'relative', children: [] };
     }
-    const family = spouseFamiliesOf
-      .all(person.id)
-      .find((f) => f.id === familyId);
-    if (family === undefined) {
+    if (into === undefined) {
       return rejected("They aren't a parent in that family.");
     }
-    if (family.husband_id === null) return { into: familyId, as: 'husband' };
-    if (family.wife_id === null) return { into: familyId, as: 'wife' };
+    if (into.husband_id === null) return { into: into.id, as: 'husband' };
+    if (into.wife_id === null) return { into: into.id, as: 'wife' };
     return rejected('That family has two parents already.');
   }
 

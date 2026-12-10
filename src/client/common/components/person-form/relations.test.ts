@@ -6,7 +6,6 @@ import {
   addableRelations,
   childFamilies,
   relativeItems,
-  spouseFamilies,
   startingSex,
   startingSurname
 } from './relations';
@@ -134,42 +133,4 @@ test('a new child or sibling starts with the surname of a known father', () => {
   // Only a child or a sibling gets a surname.
   expect(startingSurname(1, 'spouse', ix, FIRST)).toBe('');
   expect(startingSurname(3, 'father', ix, undefined)).toBe('');
-});
-
-test('a spouse is offered the children of a family with one parent', () => {
-  const ix = {
-    ...indices([]),
-    spouseFamsByPerson: new Map([
-      [1, [FIRST, { ...SECOND, child_ids: [3] }]],
-      [2, [FIRST]]
-    ])
-  };
-  expect(spouseFamilies(2, ix)).toEqual([]);
-  expect(spouseFamilies(1, ix)).toEqual([
-    { familyId: 2, surname: '', label: 'Juho Esimerkki' },
-    { familyId: 'new', surname: '', label: 'No one' }
-  ]);
-  // A family with one parent and no children is no choice.
-  expect(spouseFamilies(1, indices([]))).toEqual([]);
-});
-
-test('a long list of children names three of them', () => {
-  const persons = new Map(
-    [...PERSONS, person(4, 'Anna', 'F'), person(5, 'Pekka', 'M')].map((p) => [
-      p.id,
-      p
-    ])
-  );
-  const family = { ...SECOND, child_ids: [3, 2, 1, 4, 5] };
-  const ix = {
-    ...indices([]),
-    persons,
-    spouseFamsByPerson: new Map([[1, [family]]])
-  };
-  expect(spouseFamilies(1, ix)[0]!.label).toBe(
-    'Juho Esimerkki, Liisa Keksitty, Matti Esimerkki and 2 more'
-  );
-  // Children with no known name show as a number.
-  const unknown = { ...ix, persons: new Map() };
-  expect(spouseFamilies(1, unknown)[0]!.label).toBe('5 children');
 });

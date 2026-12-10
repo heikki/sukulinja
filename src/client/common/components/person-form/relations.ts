@@ -18,16 +18,12 @@ export const RELATION_LABELS: Record<Relation, string> = {
   sibling: 'Sibling'
 };
 
-// A family that the form offers for a new child or spouse. The value 'new'
-// gives a new family.
-export interface FamilyChoice {
-  familyId: number | 'new';
+export interface ChildFamily {
+  familyId: number;
   label: string;
   // The surname of the father in the family, for a new child.
   surname: string;
 }
-
-const NAMED_CHILDREN = 3;
 
 // The surname of the father among the parents: the first parent with the sex
 // M. It is empty when no parent is a known man.
@@ -116,7 +112,7 @@ export function startingSex(relation: Relation, personSex: string | null): Sex {
 export function childFamilies(
   personId: number,
   ix: FamilyIndices
-): FamilyChoice[] {
+): ChildFamily[] {
   const families = ix.spouseFamsByPerson.get(personId) ?? [];
   if (families.length < 2) return [];
   return families.map((f) => {
@@ -133,51 +129,6 @@ export function childFamilies(
   });
 }
 
-// The names of the children, as "Juho Esimerkki, Anna Esimerkki and 2 more".
-// Without a known name, it gives the number of children.
-function childNames(childIds: number[], ix: FamilyIndices) {
-  const names = [...new Set(childIds)].flatMap((id) => {
-    const child = ix.persons.get(id);
-    return child === undefined ? [] : [formatName(child)];
-  });
-  const more = names.length - NAMED_CHILDREN;
-  if (names.length === 0) return `${childIds.length} children`;
-  const shown = names.slice(0, NAMED_CHILDREN).join(', ');
-  return more > 0 ? `${shown} and ${more} more` : shown;
-}
-
-// The families where a new spouse can be a parent too: each family with
-// children where the person is the only parent. The last choice is a new family
-// with no children. It is empty when there is no such family.
-export function spouseFamilies(
-  personId: number,
-  ix: FamilyIndices
-): FamilyChoice[] {
-  const open = (ix.spouseFamsByPerson.get(personId) ?? []).filter(
-    (f) =>
-      f.child_ids.length > 0 && (f.husband_id === null || f.wife_id === null)
-  );
-  if (open.length === 0) return [];
-  return [
-    ...open.map((f) => ({
-      familyId: f.id,
-      surname: '',
-      label: childNames(f.child_ids, ix)
-    })),
-    { familyId: 'new' as const, surname: '', label: 'No one' }
-  ];
-}
-
-function familyChoices(
-  personId: number,
-  relation: Relation,
-  ix: FamilyIndices
-) {
-  if (relation === 'child') return childFamilies(personId, ix);
-  if (relation === 'spouse') return spouseFamilies(personId, ix);
-  return [];
-}
-
 export function relativeFormProps(
   personId: number,
   relation: Relation,
@@ -185,6 +136,7 @@ export function relativeFormProps(
 ) {
   const person = ix.persons.get(personId);
   const name = person === undefined ? '' : formatName(person);
+  const families = relation === 'child' ? childFamilies(personId, ix) : [];
   // With many families, the form starts with the first. With one, the server
   // puts the child into that one.
   const family = ix.spouseFamsByPerson.get(personId)?.[0];
@@ -192,6 +144,6 @@ export function relativeFormProps(
     heading: `${RELATION_LABELS[relation]} of ${name}`,
     sex: startingSex(relation, person?.sex ?? null),
     surname: startingSurname(personId, relation, ix, family),
-    families: familyChoices(personId, relation, ix)
+    families
   };
 }

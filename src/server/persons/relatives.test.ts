@@ -57,7 +57,7 @@ interface Adding {
   given: string;
   surname: string;
   sex: Sex;
-  familyId: number | null;
+  familyId: number | null | 'new';
 }
 
 // Puts a new person in place. By default, it is a child named Uusi Esimerkki.
@@ -166,7 +166,7 @@ test('a spouse starts a new family, a woman in the wife’s place', () => {
   expect(childrenOf(2)).toEqual([]);
 });
 
-test('a spouse takes the free place of the chosen family, with its children', () => {
+test('a spouse takes the free place of a family with children and one parent', () => {
   // Anna gets a father, and then the father gets a spouse.
   const father = idOf(add(ANNA, { relation: 'father', sex: 'M' }));
   expect(families().at(-1)).toEqual({
@@ -174,9 +174,7 @@ test('a spouse takes the free place of the chosen family, with its children', ()
     husband_id: father,
     wife_id: null
   });
-  const mother = idOf(
-    add(father, { relation: 'spouse', sex: 'F', familyId: 2 })
-  );
+  const mother = idOf(add(father, { relation: 'spouse', sex: 'F' }));
   expect(families().at(-1)).toEqual({
     id: 2,
     husband_id: father,
@@ -198,9 +196,24 @@ test('a spouse takes the free place of the chosen family, with its children', ()
   });
 });
 
+test('a spouse starts a new family when no one family is clear, or on request', () => {
+  db.run('UPDATE families SET wife_id = NULL WHERE id = 1');
+  idOf(add(MATTI, { relation: 'spouse', sex: 'F', familyId: 'new' }));
+  expect(families().at(-1)).toEqual({ id: 2, husband_id: MATTI, wife_id: 5 });
+  // Two families have children and only Matti as a parent.
+  db.run('UPDATE families SET wife_id = NULL WHERE id = 2');
+  db.run(
+    'INSERT INTO family_children (family_id, person_id, sort_order) VALUES (2, ?, 0)',
+    [ANNA]
+  );
+  idOf(add(MATTI, { relation: 'spouse', sex: 'F' }));
+  expect(families().at(-1)).toMatchObject({ id: 3, husband_id: MATTI });
+  expect(childrenOf(3)).toEqual([]);
+});
+
 test('a linked spouse can take the free place too', () => {
   db.run('UPDATE families SET wife_id = NULL WHERE id = 1');
-  expect(link(MATTI, 'spouse', ANNA, 1)).toEqual({ id: ANNA });
+  expect(link(MATTI, 'spouse', ANNA)).toEqual({ id: ANNA });
   expect(families()).toEqual([{ id: 1, husband_id: MATTI, wife_id: ANNA }]);
   expect(childrenOf(1)).toEqual([JUHO]);
 });

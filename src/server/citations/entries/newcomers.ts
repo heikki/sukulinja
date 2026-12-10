@@ -170,7 +170,9 @@ function placeMarriage(
         fresh === undefined
           ? { personId: other.personId }
           : named(fresh, other.role),
-      familyId: null
+      // A marriage can be a second one. So the spouse does not take a place
+      // in an earlier family of the person.
+      familyId: 'new'
     })
   );
   if (fresh !== undefined) ids.set(fresh.personId, made);

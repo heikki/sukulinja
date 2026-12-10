@@ -23,7 +23,7 @@ _Avoid_: household (the list of the family of a person in the person panel), mar
 A person that the app puts in place as the father, mother, spouse, child or sibling of a person. The card menu and the picker use these words.
 
 - A parent goes into the family where the person is a child.
-- A spouse starts a new family with the person. Or the spouse takes the free parent place in a family where the person is the only parent. Then the children of that family are their children too. The form asks which, and offers that family first.
+- A spouse starts a new family with the person. Or the spouse takes the free parent place in a family where the person is the only parent. Then the children of that family are their children too. The app does this when the person is the only parent of one family with children.
 - A child goes into one of the families of the person.
 - A sibling goes into the family of the parents of the person.
 

@@ -84,17 +84,8 @@ test('a spouse of a parent with no partner becomes a parent of the children too'
   await withApp(async ({ page }) => {
     await newTree(page);
     await addRelative(page, 'Matti', 'Add father…', ['Juho', 'Esimerkki']);
-    // The form offers the children of Juho, and the add puts Maria with him.
-    await fromBox(page, 'Juho', 'Add spouse…');
-    await page.getByLabel('Given names').fill('Maria');
-    await page.getByLabel('Surname').fill('Malli');
-    const children = page.getByLabel('Parent of');
-    expect(await children.locator('option:checked').textContent()).toContain(
-      'Matti Esimerkki'
-    );
-    await shot(page, 'spouse-children-form');
-    await page.getByRole('button', { name: 'Add', exact: true }).click();
-    await boxOf(page, 'Maria').waitFor();
+    // Juho is the only parent of Matti. So Maria goes into his family.
+    await addRelative(page, 'Juho', 'Add spouse…', ['Maria', 'Malli']);
     await boxOf(page, 'Matti').click();
     await openSection(page, 'Family');
     const family = page.locator('sl-person-panel');

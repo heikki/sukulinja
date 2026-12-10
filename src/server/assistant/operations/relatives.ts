@@ -83,7 +83,7 @@ function factSteps(facts: NewFact[]): LaterStep[] {
 export const addRelative = writeOperation<AddRelative>({
   name: 'add_relative',
   description:
-    "Proposes a new person added to the tree as the father, mother, spouse, sibling or child of someone, as the app's form adds one, with their own facts added after (not a marriage's). The someone is a person here (`personId`), or the person an earlier item of this Proposal adds (`personOfItem`, its item number); give one and leave the other null. That item must be applied first. A parent goes into the someone's parents' family, a sibling too, and a spouse starts a new family with them, or takes the free parent place of `familyId` (a family where the someone is the only parent), so its children become the spouse's too. A child goes into the someone's one family, or into `familyId` (a family they're a spouse in, by `person`) when they have several; `familyId` is null otherwise. Facts as add_fact takes them; leave a field empty for none. Use it to bring a few people from another dataset that this tree lacks, after checking they aren't here already; to bring all of another dataset's changes, use sync_from_dataset.",
+    "Proposes a new person added to the tree as the father, mother, spouse, sibling or child of someone, as the app's form adds one, with their own facts added after (not a marriage's). The someone is a person here (`personId`), or the person an earlier item of this Proposal adds (`personOfItem`, its item number); give one and leave the other null. That item must be applied first. A parent goes into the someone's parents' family, a sibling too, and a spouse takes the free parent place of the someone's one family with children where they're the only parent, so its children become the spouse's too; else the spouse starts a new family with them. A child goes into the someone's one family, or into `familyId` (a family they're a spouse in, by `person`) when they have several; `familyId` is null otherwise. Facts as add_fact takes them; leave a field empty for none. Use it to bring a few people from another dataset that this tree lacks, after checking they aren't here already; to bring all of another dataset's changes, use sync_from_dataset.",
   input: {
     type: 'object',
     properties: {
@@ -135,15 +135,10 @@ export const addRelative = writeOperation<AddRelative>({
     const name = nameOf(who);
     const n = facts.length;
     const also = n === 0 ? '' : ` and ${n} ${n === 1 ? 'fact' : 'facts'}`;
-    // A spouse in a family of the person becomes a parent of its children.
-    const parentToo =
-      relation === 'spouse' && familyId !== null
-        ? ', as a parent of their children'
-        : '';
     const asked: Asked = {
       operation: 'addRelative',
       body: { personId, relative: { relation, who, familyId } },
-      label: `Add ${name} as the ${relation} of ${anchor.words}${parentToo}${also}`,
+      label: `Add ${name} as the ${relation} of ${anchor.words}${also}`,
       addsPerson: true,
       then: factSteps(facts)
     };
