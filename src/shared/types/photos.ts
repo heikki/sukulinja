@@ -1,3 +1,5 @@
+import type { PhotoDetails } from '@/shared/photo-details';
+
 import type { Box } from './images';
 
 // A face rectangle in the source photo, in pixels of the original image. The
@@ -17,25 +19,18 @@ export interface PhotoCrop {
 // and `description` are the texts of the Photo itself, or null (ADR-0045).
 // `date` is the date of the Photo in the GEDCOM form, and `place` is its place,
 // or null (ADR-0047).
-export interface PhotoRow {
+export interface PhotoRow extends PhotoDetails {
   id: number;
   path: string;
   people: PhotoPerson[];
   origin: string | null;
-  title: string | null;
-  description: string | null;
-  date: string | null;
-  place: string | null;
 }
 
 // The details of a Photo as the person types them in its form. `date` has the
 // form that the app shows, for example "n. 1937". An empty date means no date.
 // `origin` is the title of the Origin.
-export interface TypedPhotoDetails {
-  title: string | null;
-  description: string | null;
+export interface TypedPhotoDetails extends Omit<PhotoDetails, 'date'> {
   date: string;
-  place: string | null;
   origin: string | null;
 }
 

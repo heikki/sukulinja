@@ -11,6 +11,8 @@ import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import type { Point } from '@/client/common/ui/pan-zoom';
+import { NO_DETAILS } from '@/shared/photo-details';
+import type { PhotoDetails } from '@/shared/photo-details';
 import type { Box, PhotoPerson } from '@/shared/types';
 
 import { captionOrder } from './photo-boxes';
@@ -95,12 +97,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) hovered: string | null = null;
   @property({ attribute: false }) origin: string | null = null;
   // The date has the form that the app shows.
-  @property({ attribute: false }) details: {
-    title: string | null;
-    description: string | null;
-    date: string | null;
-    place: string | null;
-  } = { title: null, description: null, date: null, place: null };
+  @property({ attribute: false }) details: PhotoDetails = NO_DETAILS;
 
   // The menu of a related person, at its place in the positioned parent.
   @state() private menu: { personId: number; at: Point } | null = null;

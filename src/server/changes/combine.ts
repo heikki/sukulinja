@@ -5,6 +5,7 @@
 // changes.ts checks the target. This module checks that their kinds go
 // together.
 
+import { PHOTO_DETAILS } from '@/shared/photo-details';
 import type { ChangeWhat } from '@/shared/types';
 
 // An add of a Photo takes the first Origin of the Photo, so an add with an
@@ -21,9 +22,9 @@ export function addWithOrigin(
   return { ...last, origin: next.now };
 }
 
-// These details of a Photo combine. Another `did` of a Photo, also a new one,
-// stays a separate Change.
-const TEXTS = new Set(['title', 'description', 'date', 'place']);
+// The text details of a Photo combine. Another `did` of a Photo, also a new
+// one, stays a separate Change.
+const TEXTS = new Set<string>(PHOTO_DETAILS);
 
 // The same detail of a Photo changed again, from the value of the last Change.
 // So the edits of a title show as one Change.

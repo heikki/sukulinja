@@ -1,3 +1,5 @@
+import type { PhotoDetail } from '@/shared/photo-details';
+
 import type { EntryEvent } from './entries';
 import type { On } from './reminders';
 import type { Relation } from './tree';
@@ -73,7 +75,7 @@ export type ChangeWhat =
   | { kind: 'photo'; did: 'replace'; photo: string; was: string }
   | {
       kind: 'photo';
-      did: 'origin' | 'title' | 'description' | 'date' | 'place';
+      did: 'origin' | PhotoDetail;
       photo: string;
       was: string | null;
       now: string | null;

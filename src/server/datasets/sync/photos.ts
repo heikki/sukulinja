@@ -31,6 +31,7 @@ import {
   photoRecords
 } from '@/server/photos';
 import type { LinkWrites, PhotoDetails, PhotoRecords } from '@/server/photos';
+import { detailsOf, NO_DETAILS, sameDetails } from '@/shared/photo-details';
 
 import { readPhotos } from './read';
 import type { LinkData, PhotoData } from './read';
@@ -129,18 +130,9 @@ function photoSync(run: Run) {
       report.photos.origins += 1;
     },
     details(photo: PhotoHere, there: PhotoDetails) {
-      const { title, description, date, place } = there;
-      if (
-        photo.title === title &&
-        photo.description === description &&
-        photo.date === date &&
-        photo.place === place
-      ) {
-        return;
-      }
+      if (sameDetails(photo, there)) return;
       // The sync writes the whole Timeline at its end (order).
-      const details = { title, description, date, place };
-      titles.describe(photo.id, details, { keepPlace: true });
+      titles.describe(photo.id, detailsOf(there), { keepPlace: true });
       report.photos.titles += 1;
     },
     // Gives the Photos here the order of the Timeline there. The Photos that
@@ -231,21 +223,12 @@ export function syncPhotos(run: Run, there: PhotoData[]) {
     const had = here.get(p.file_path);
     here.delete(p.file_path);
     if (had !== undefined) {
-      const { id, origin, links, title, description, date, place } = had;
-      return { id, name, origin, links, title, description, date, place };
+      const { id, origin, links } = had;
+      return { id, name, origin, links, ...detailsOf(had) };
     }
     report.photos.added += 1;
     const id = write.records.add(p);
-    return {
-      id,
-      name,
-      origin: null,
-      links: [],
-      title: null,
-      description: null,
-      date: null,
-      place: null
-    };
+    return { id, name, origin: null, links: [], ...NO_DETAILS };
   }
   const order: Array<{ id: number; timeline: number }> = [];
   for (const p of there) {

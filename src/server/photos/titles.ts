@@ -7,6 +7,8 @@ import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
 import { storedDate } from '@/shared/dates';
+import { PHOTO_DETAILS } from '@/shared/photo-details';
+import type { PhotoDetails } from '@/shared/photo-details';
 import type { PhotoRow } from '@/shared/types';
 
 import type { Photos } from './photos';
@@ -24,13 +26,7 @@ interface MediaRow {
   original_path: string | null;
 }
 
-// `date` has the GEDCOM form, for example "ABT 1937".
-export interface PhotoDetails {
-  title: string | null;
-  description: string | null;
-  date: string | null;
-  place: string | null;
-}
+export type { PhotoDetails } from '@/shared/photo-details';
 
 // The details as the person types them. `date` has the form that the app
 // shows, for example "n. 1937" (typedDate).
@@ -72,7 +68,7 @@ export function openTitles(
     db.transaction(() => {
       update.run(title, description, date, place, photoId);
       if (row.date !== date && !keepPlace) timeline.placeByDate(photoId);
-      for (const did of ['title', 'description', 'date', 'place'] as const) {
+      for (const did of PHOTO_DETAILS) {
         if (row[did] === details[did]) continue;
         changed({
           on: { photoId },
