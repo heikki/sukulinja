@@ -144,3 +144,32 @@ export async function addPhotos(page: Page, files: string[], origin = '') {
   await form.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('region', { name: 'Photo viewer' }).waitFor();
 }
+
+// Two pictures for the Photos of a test.
+export const PHOTOS = [
+  resolve(import.meta.dir, 'fixtures/church-book-page.jpg'),
+  resolve(import.meta.dir, '../../resources/icon.iconset/icon_256x256.png')
+];
+
+// A right-click on the shown Photo after its draw, at `x` and `y` as fractions
+// of its size.
+export async function rightClickPhoto(page: Page, x: number, y: number) {
+  const viewer = page.getByRole('region', { name: 'Photo viewer' });
+  const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
+  await photo.waitFor();
+  const at = await photo.boundingBox();
+  if (at === null) throw new Error("the Photo isn't shown");
+  await page.mouse.click(at.x + at.width * x, at.y + at.height * y, {
+    button: 'right'
+  });
+}
+
+// A Tag on the shown Photo for a person from the menu.
+export async function tag(page: Page, x: number, y: number, who: string) {
+  await rightClickPhoto(page, x, y);
+  await page.getByRole('menuitem', { name: 'Tag someone here…' }).click();
+  await page.getByRole('menuitem', { name: who }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText(/^Tagging /).waitFor({ state: 'detached' });
+}
+
