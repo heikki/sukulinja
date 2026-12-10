@@ -64,7 +64,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: >-
           bun test --parallel --timeout 30000
-          $(ls test/e2e/*.e2e.ts | awk 'NR % 3 == ${{ matrix.part }}')
+          $(ls ./test/e2e/*.e2e.ts | awk 'NR % 3 == ${{ matrix.part }}')
 
   # A start by hand also runs everything on macOS, which is the system of the
   # desktop app. A push does not, because GitHub often has no free macOS
