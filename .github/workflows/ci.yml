@@ -11,14 +11,40 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    # A push runs the check on Linux. GitHub often has no free macOS runner, and
-    # then the run stops before its first step. A start by hand also runs the
-    # check on macOS, which is the system of the desktop app.
-    strategy:
-      matrix:
-        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "macos-latest"]') || fromJSON('["ubuntu-latest"]') }}
-    runs-on: ${{ matrix.os }}
+  # The checks of the code run beside the tests, in their own job.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run format:check
+      - run: bun run lint
+      - run: bun run typecheck
+
+  # The container of Playwright has Chromium and its system packages. So the
+  # job does not install them. Its version must be the version of playwright in
+  # package.json.
+  tests:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run e2e
+
+  # A start by hand also runs everything on macOS, which is the system of the
+  # desktop app. A push does not, because GitHub often has no free macOS
+  # runner, and then the run stops before its first step.
+  macos:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -29,5 +55,5 @@ jobs:
       - run: bun run lint
       - run: bun run typecheck
       - run: bun run test
-      - run: bunx playwright install --with-deps chromium
+      - run: bunx playwright install chromium
       - run: bun run e2e
