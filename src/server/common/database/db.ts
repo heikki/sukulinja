@@ -378,12 +378,16 @@ export function openDb(path: string): Database {
     }
     return db;
   }
-  for (const stmt of SCHEMA_SQL.split(';')
-    .map((s) => s.trim())
-    .filter((s) => s !== '')) {
-    db.run(stmt);
-  }
-  db.run(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+  // One transaction writes the whole schema to the disk once. Without it, each
+  // statement waits for its own write, and a new database takes about 50 ms.
+  db.transaction(() => {
+    for (const stmt of SCHEMA_SQL.split(';')
+      .map((s) => s.trim())
+      .filter((s) => s !== '')) {
+      db.run(stmt);
+    }
+    db.run(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+  })();
   return db;
 }
 
