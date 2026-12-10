@@ -70,10 +70,6 @@ The Photos view could show a heading for each decade of the Timeline. A Photo wi
 
 The Photo viewer could show the age of each tagged person, from the date of the Photo and the birth date of the person. An estimated date gives an estimated age. From the photo-dates work, 2026-12-07.
 
-## The MyHeritage date "29 NOV 2017" on photos
-
-In Heikki's export, 8 photos with no title have the `_DATE` "29 NOV 2017". It is likely the date of the upload, not of the picture. The import keeps it now, so these Photos go to the end of the Timeline. An import could drop this date, or a check could list the Photos that have it. From the photo-dates work, 2026-12-07.
-
 ## Other names from MyHeritage
 
 MyHeritage writes `_MARNM`, `_AKA` and `_FORMERNAME` under `NAME`. The import drops them with no word. Under `NAME`, it keeps only `TYPE`, the name pieces, notes and citations. Its "Not stored" log line skips each tag that starts with `_`. Checked in the code, 2026-12-10. Not checked: if Heikki's export has these tags. A way to keep them belongs with "More than one name per person". From the photo-dates work, 2026-12-07.
