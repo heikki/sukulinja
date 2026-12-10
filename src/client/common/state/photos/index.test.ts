@@ -23,13 +23,13 @@ const LONE: PhotoRow = {
 test('asks for every Photo once shown, and again only once asked for', async () => {
   const api = memoryDatasetApi({ photos: { 12: LONE } });
   const photos = openPhotos(api);
-  photos.refresh();
+  void photos.refresh();
   expect(api.calls).toEqual([]);
   photos.load();
   photos.load();
   await Bun.sleep(0);
   expect(photos.all.get()).toEqual([LONE]);
-  photos.refresh();
+  void photos.refresh();
   expect(api.inputsOf('photos')).toHaveLength(2);
 });
 
@@ -132,7 +132,7 @@ test('gives the added pictures one Origin, and the filter shows them', async () 
       photos.shown().map((p) => p.id),
       null
     );
-    photos.refresh();
+    void photos.refresh();
     await photos.loaded();
     for (let turn = 0; turn < 100; turn++) {
       if (photos.origins.get().length === 0) break;

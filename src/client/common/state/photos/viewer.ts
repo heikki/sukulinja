@@ -122,8 +122,9 @@ export interface PhotoViewer {
   // Photo when the match is sure. Else `save` replaces it, after the person
   // looks.
   replaceWith: (file: File) => Promise<void>;
-  // Shows the new state of the shown Photo, when it is one of these, after a
-  // change from another place.
+  // Shows the new state of the shown Photo, when it is one of these. The app
+  // state gives the Photos that it read again after each write (ADR-0042). The
+  // mode stays, so a pending Tag stays pending.
   changed: (photos: PhotoRow[]) => void;
 }
 
@@ -264,7 +265,9 @@ export function openPhotoViewer(
   return {
     opened,
     changed(rows) {
-      for (const p of rows) saved(p);
+      const id = opened.get()?.id;
+      const row = rows.find((p) => p.id === id);
+      if (row !== undefined) opened.set(row);
     },
     open(photo, at = 'person') {
       from.set(at);

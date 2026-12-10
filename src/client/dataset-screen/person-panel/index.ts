@@ -17,7 +17,7 @@ import type {
 } from '@/client/common/state/people/households';
 import { onAvatarReady } from '@/client/common/ui/avatars/cache';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import { gridColumns } from '@/client/common/ui/grid-columns';
+import { GridColumns } from '@/client/common/ui/grid-columns';
 import { TimelineDrag } from '@/client/common/ui/timeline-drag';
 import type { PhotoRow } from '@/shared/types';
 
@@ -91,15 +91,14 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     }
   );
 
-  // A change of the width of the panel can change the number of columns of
-  // the Photos.
-  private readonly resize = new ResizeObserver(() => {
-    this.tellColumns();
+  // The Photo viewer moves one row of the Photos for ↑/↓.
+  // The controller is not read. It works through the host.
+  protected readonly columns = new GridColumns(this, '.photos', (count) => {
+    this.state.photoViewer.setColumns('person', count);
   });
 
   override connectedCallback() {
     super.connectedCallback();
-    this.resize.observe(this);
     this.avatarUnsub = onAvatarReady(() => {
       this.requestUpdate();
     });
@@ -109,14 +108,6 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
     super.disconnectedCallback();
     this.avatarUnsub?.();
     this.avatarUnsub = null;
-    this.resize.disconnect();
-    this.state.photoViewer.setColumns('person', null);
-  }
-
-  // The Photo viewer moves one row of the Photos for ↑/↓.
-  private tellColumns() {
-    const count = gridColumns(this.renderRoot.querySelector('.photos'));
-    this.state.photoViewer.setColumns('person', count);
   }
 
   private sourcesShown() {
@@ -125,7 +116,6 @@ class PersonPanelElement extends SignalWatcher(LitElement) {
 
   // A new person starts at the top.
   override updated() {
-    this.tellColumns();
     const { viewer } = this.state;
     viewer.setSourcesInView(this.sourcesShown());
     const revealing = viewer.revealing.get();

@@ -10,7 +10,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
 import type { PhotoFilter } from '@/client/common/state/photos';
-import { gridColumns } from '@/client/common/ui/grid-columns';
+import { GridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import { TimelineDrag } from '@/client/common/ui/timeline-drag';
 import { gedcomDate } from '@/shared/dates';
@@ -114,15 +114,15 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // scrolls its thumbnail into the view.
   private scrolledTo: number | null = null;
 
-  // A change of the width of the view can change the number of columns.
-  private readonly resize = new ResizeObserver(() => {
-    this.tellColumns();
+  // The Photo viewer moves one row of the grid for ↑/↓.
+  // The controller is not read. It works through the host.
+  protected readonly columns = new GridColumns(this, '.grid', (count) => {
+    this.state.photoViewer.setColumns('all', count);
   });
 
   override connectedCallback() {
     super.connectedCallback();
     this.scrolledTo = null;
-    this.resize.observe(this);
     this.state.photos.load();
     this.addEventListener('keydown', this.onKey);
   }
@@ -147,14 +147,6 @@ class PhotosElement extends SignalWatcher(LitElement) {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.photos.select(false);
-    this.resize.disconnect();
-    this.state.photoViewer.setColumns('all', null);
-  }
-
-  // The Photo viewer moves one row of the grid for ↑/↓.
-  private tellColumns() {
-    const count = gridColumns(this.renderRoot.querySelector('.grid'));
-    this.state.photoViewer.setColumns('all', count);
   }
 
   // The list scrolls the thumbnail of the shown Photo into the view. It does
@@ -162,11 +154,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // first scroll puts the thumbnail at the middle of the list immediately. A
   // later scroll is smooth, and it moves the list only by the smallest
   // distance.
-  //
-  // After each update, the view also tells the Photo viewer the number of
-  // columns in the grid.
   override updated() {
-    this.tellColumns();
     const id = this.state.photoViewer.opened.get()?.id ?? null;
     if (id === null || id === this.scrolledTo) return;
     const thumb = this.renderRoot.querySelector(
@@ -343,8 +331,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .places=${this.state.facts.places.get()}
       .origins=${this.state.photos.origins.get()}
       .write=${async (details: TypedPhotoDetails) => {
-        const row = await this.state.photos.describe(photo.id, details);
-        this.state.photoViewer.changed([row]);
+        await this.state.photos.describe(photo.id, details);
       }}
       @closed=${() => {
         this.describing = null;
@@ -381,8 +368,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .origin=${this.chosenOrigin(naming.photoIds)}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
-        const rows = await photos.setOrigin(naming.photoIds, origin);
-        this.state.photoViewer.changed(rows);
+        await photos.setOrigin(naming.photoIds, origin);
         photos.select(false);
       }}
       @closed=${done}

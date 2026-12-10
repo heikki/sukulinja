@@ -533,3 +533,13 @@ test('while a new version waits, no Tag, delete or other write starts', async ()
   await photos.save();
   expect(api.inputsOf('replacePhoto')).toHaveLength(1);
 });
+
+test('a new state of the shown Photo from another place keeps the mode', async () => {
+  const photos = await opened();
+  photos.open(GROUP);
+  photos.tagFor(2, BOX);
+  const titled = { ...GROUP, title: 'Kesä' };
+  photos.changed([PORTRAIT, titled]);
+  expect(photos.opened.get()).toBe(titled);
+  expect(pendingOf(photos)?.personId).toBe(2);
+});

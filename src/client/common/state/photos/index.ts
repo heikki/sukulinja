@@ -77,7 +77,8 @@ export interface Photos {
   load: () => void;
   // The result is null after a failure.
   loaded: () => Promise<PhotoRow[] | null>;
-  refresh: () => void;
+  // Asks for them again, when they came before or a request runs.
+  refresh: () => Promise<void>;
   // Adds the pictures one after another, and gives the new Photos the Origin
   // of this title, if any. The result is the first new Photo, else the first existing
   // Photo, else null.
@@ -132,8 +133,8 @@ export function openPhotos(api: DatasetApi): Photos {
     if (!Array.isArray(all.get())) all.set('failed');
   }
 
-  function refresh() {
-    if (asked || Array.isArray(all.get())) void load();
+  async function refresh() {
+    if (asked || Array.isArray(all.get())) await load();
   }
 
   // Sends the refusal of the app to `why`. Any other error is a bug.
@@ -185,7 +186,7 @@ export function openPhotos(api: DatasetApi): Photos {
     } finally {
       adding.set(null);
       refused.set(why);
-      refresh();
+      void refresh();
     }
   }
 
@@ -234,7 +235,7 @@ export function openPhotos(api: DatasetApi): Photos {
         [],
         async () => await api.movePhoto({ photoId, before })
       );
-      if (rows === null) refresh();
+      if (rows === null) await refresh();
       else all.set(rows);
     },
     load() {

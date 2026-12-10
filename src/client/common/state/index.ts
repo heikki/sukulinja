@@ -120,10 +120,10 @@ export function openAppState(
   const reminders = openReminders(api);
 
   async function reread(shown: ReadonlySet<Shown>) {
-    if (shown.has('photos')) photos.refresh();
     if (shown.has('reminders')) reminders.reload();
     // Each read ends before the first failure goes on.
     const reads = await Promise.allSettled([
+      shown.has('photos') ? photos.refresh() : null,
       shown.has('tree')
         ? tree.read()
         : shown.has('cards')
@@ -131,10 +131,22 @@ export function openAppState(
           : null,
       shown.has('person') ? selected.refresh() : null
     ]);
+    photoViewer.changed(photosNow(shown));
     for (const read of reads) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the read's own error
       if (read.status === 'rejected') throw read.reason;
     }
+  }
+
+  // The Photos that the reread read: those of the Photos view and those of the
+  // Selected person. Only these are new.
+  function photosNow(shown: ReadonlySet<Shown>) {
+    const all = photos.all.get();
+    const fresh = shown.has('photos') && Array.isArray(all) ? all : [];
+    const ofPerson = shown.has('person')
+      ? (selected.details.get()?.photos ?? [])
+      : [];
+    return [...fresh, ...ofPerson];
   }
 
   return {
