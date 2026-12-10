@@ -35,10 +35,16 @@ let launched: Promise<Browser> | null = null;
 
 // One Chromium for the run, with each app in its own window. With
 // SUKULINJA_E2E_HEADED set, its windows show, with a short pause between steps.
-// So a person can watch a test run.
+// So a person can watch a test run. SUKULINJA_E2E_CHANNEL names an installed
+// browser in place of the Chromium of Playwright. The CI uses the Chrome of its
+// runner, so it does not install Chromium.
 async function sharedBrowser() {
   const headed = process.env.SUKULINJA_E2E_HEADED !== undefined;
-  launched ??= chromium.launch(headed ? { headless: false, slowMo: 200 } : {});
+  const channel = process.env.SUKULINJA_E2E_CHANNEL;
+  launched ??= chromium.launch({
+    ...(headed ? { headless: false, slowMo: 200 } : {}),
+    ...(channel === undefined ? {} : { channel })
+  });
   return await launched;
 }
 
