@@ -22,8 +22,7 @@ import {
   openPhotoVersions,
   openTags,
   openTimeline,
-  openTitles,
-  photoName
+  openTitles
 } from '@/server/photos';
 import { createReminders } from '@/server/reminders/reminders';
 
@@ -31,14 +30,9 @@ import { backUp } from './backup';
 import { createPersonDetails } from './person-details';
 import { readCitations } from './sync/citations';
 import { readNotes } from './sync/notes';
-import { copyPhotoFiles } from './sync/photos';
 import { readPhotos, readTree } from './sync/read';
-import type { PhotoData } from './sync/read';
-import { sync, syncPreview } from './sync/sync';
-import type { SyncChoice, SyncSource } from './sync/sync';
-
-// The other dataset of a sync, with its media folder.
-type SyncFiles = SyncSource & { mediaDir: string };
+import { syncPreview, syncWithFiles } from './sync/sync';
+import type { SyncChoice, SyncFiles, SyncSource } from './sync/sync';
 
 export function openServices(
   db: Database,
@@ -83,29 +77,12 @@ export function openServices(
       photos: readPhotos(db),
       mediaDir
     }),
-    // Makes this dataset the same as another dataset (sync/sync.ts). The run
-    // first makes a backup, and copies the files of the Photos there. A Photo
-    // with no file in either folder does not come.
+    // Makes this dataset the same as another dataset (sync/sync.ts).
     sync: {
       preview: (there: SyncSource, choice: SyncChoice) =>
         syncPreview(db, there, choice),
-      async run(there: SyncFiles, choice: SyncChoice) {
-        backUp(db);
-        let missing: PhotoData[] = [];
-        if (choice.parts.includes('photos')) {
-          missing = await copyPhotoFiles(
-            there.photos,
-            there.mediaDir,
-            mediaDir
-          );
-        }
-        const photos = there.photos.filter((p) => !missing.includes(p));
-        const report = db.transaction(() =>
-          sync(db, { ...there, photos }, choice, changed)
-        )();
-        const lost = missing.map((p) => `${photoName(p)}: no file`);
-        return { ...report, skipped: [...report.skipped, ...lost] };
-      }
+      run: async (there: SyncFiles, choice: SyncChoice) =>
+        await syncWithFiles({ db, mediaDir }, there, choice, changed)
     }
   };
 }

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { SYNC_PARTS } from '@/shared/operations/sync';
 
 import { copyPhotoFiles } from './photos';
-import { syncPreview } from './sync';
+import { syncPreview, syncWithFiles } from './sync';
 import {
   BASE,
   births,
@@ -341,4 +341,29 @@ test('copies only the missing files of the Photos', async () => {
   expect(await Bun.file(join(to, 'uusi.jpg')).text()).toBe('there');
   expect(await Bun.file(join(to, 'yhteinen.jpg')).text()).toBe('here');
   expect(await Bun.file(join(to, 'puuttuu.jpg')).exists()).toBe(false);
+});
+
+test('a sync with files backs up, copies the files, and skips a Photo with no file', async () => {
+  await make('tama', BASE);
+  await make('toinen', BASE);
+  photo('toinen', 'uusi.jpg', [{ uid: 'A', top: 1 }]);
+  photo('toinen', 'puuttuu.jpg', [{ uid: 'A', top: 1 }]);
+  const there = join(rootDir(), 'toinen-media');
+  const here = join(rootDir(), 'tama-media');
+  await Bun.write(join(there, 'uusi.jpg'), 'there');
+  const db = open('tama');
+  const report = await syncWithFiles(
+    { db, mediaDir: here },
+    { ...source(), mediaDir: there },
+    { from: 'Toinen', parts: ['photos'] },
+    () => undefined
+  );
+  expect(report.photos.added).toBe(1);
+  expect(report.skipped).toEqual(['kesa.jpg: no file']);
+  expect(await Bun.file(join(here, 'uusi.jpg')).text()).toBe('there');
+  expect(tagsHere().map((t) => t.path)).toEqual(['uusi.jpg']);
+  const backups = new Bun.Glob('*.sqlite').scanSync(
+    join(dirname(db.filename), 'backups')
+  );
+  expect([...backups]).toHaveLength(1);
 });

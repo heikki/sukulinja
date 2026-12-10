@@ -24,6 +24,8 @@
 import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
+import { backUp } from '@/server/datasets/backup';
+import { photoName } from '@/server/photos';
 import type { SyncPart } from '@/shared/operations/sync';
 import type { SyncReport } from '@/shared/types';
 
@@ -36,7 +38,7 @@ import { leaveOut } from './leave';
 import { matchTwins } from './match';
 import { syncNotes } from './notes';
 import type { NoteData } from './notes';
-import { syncPhotos } from './photos';
+import { copyPhotoFiles, syncPhotos } from './photos';
 import { readTree } from './read';
 import type { FactData, PersonData, PhotoData, TreeData } from './read';
 import {
@@ -222,4 +224,31 @@ export function syncPreview(
     if (!(e instanceof DryRun)) throw e;
   }
   return report!;
+}
+
+// The other dataset of a sync, with its media folder.
+export type SyncFiles = SyncSource & { mediaDir: string };
+
+// Makes the dataset the same as another dataset, with the files of its Photos.
+// It first makes a backup of the database. Then it copies the files of the
+// Photos there that the media folder here lacks. A Photo with no file in
+// either folder does not come, and the report tells it in `skipped`.
+export async function syncWithFiles(
+  here: { db: Database; mediaDir: string },
+  there: SyncFiles,
+  choice: SyncChoice,
+  changed: Changed
+): Promise<SyncReport> {
+  const { db } = here;
+  backUp(db);
+  let missing: PhotoData[] = [];
+  if (choice.parts.includes('photos')) {
+    missing = await copyPhotoFiles(there.photos, there.mediaDir, here.mediaDir);
+  }
+  const photos = there.photos.filter((p) => !missing.includes(p));
+  const report = db.transaction(() =>
+    sync(db, { ...there, photos }, choice, changed)
+  )();
+  const lost = missing.map((p) => `${photoName(p)}: no file`);
+  return { ...report, skipped: [...report.skipped, ...lost] };
 }
