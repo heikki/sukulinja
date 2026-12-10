@@ -331,12 +331,14 @@ test('moving the Box keeps the lines listed while they are asked again', async (
   expect(form.offers.get()).toBe(listed);
 });
 
-// The Entry gets the typed page 143, and the viewer shows Image 14.
+// The Entry gets the typed page 143. Then its edit starts again, and the viewer
+// shows Image 14.
 async function onOtherImage() {
   const at = await viewing();
   at.viewer.change.editEntry();
   at.viewer.change.form.setField('page', '143');
   await at.viewer.change.save();
+  at.viewer.change.editEntry();
   at.viewer.show(14);
   await until(() => at.viewer.image.get() === 14);
   return at;
@@ -345,7 +347,7 @@ async function onOtherImage() {
 test('an Entry moved to another Image takes the page of that Image, over a typed page', async () => {
   const { viewer, entryId } = await onOtherImage();
   await viewer.pages.setHere([80]);
-  viewer.change.placeEntry(BOX);
+  viewer.change.moveHere();
   expect(viewer.change.pending.get()).toMatchObject({
     kind: 'edit',
     image: 14,
@@ -358,12 +360,12 @@ test('an Entry moved to another Image takes the page of that Image, over a typed
   expect(viewer.image.get()).toBe(14);
 });
 
-test('an edit goes along to another Image, and the same Box there moves the Entry', async () => {
+test('an edit goes along to another Image, and Move here moves the Entry there', async () => {
   const { viewer, entryId } = await viewing();
   viewer.change.editEntry();
   viewer.show(14);
   await until(() => viewer.image.get() === 14);
-  viewer.change.placeEntry(BOX);
+  viewer.change.moveHere();
   expect(viewer.change.pending.get()).toMatchObject({
     image: 14,
     editing: { entryId, image: 12 }
@@ -374,14 +376,14 @@ test('an edit goes along to another Image, and the same Box there moves the Entr
 
 test('an Entry moved to an Image with no sure page gets an empty page', async () => {
   const { viewer } = await onOtherImage();
-  viewer.change.placeEntry(BOX);
+  viewer.change.moveHere();
   expect(viewer.change.pending.get()?.cite.fields.page).toBe('');
   // Back on its saved Image, the Entry gets its saved page again.
   viewer.show(12);
-  viewer.change.placeEntry(BOX);
+  viewer.change.moveHere();
   expect(viewer.change.pending.get()?.cite.fields.page).toBe('143');
   viewer.show(14);
-  viewer.change.placeEntry(BOX);
+  viewer.change.moveHere();
   // A Box moved on the same Image keeps the typed page.
   viewer.change.form.setField('page', '81');
   viewer.change.setBox({ ...BOX, top: 260 });

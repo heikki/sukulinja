@@ -21,10 +21,22 @@ export const awayStyles = css`
 `;
 
 // The pending Box stays on its Image while the viewer shows other Images of the
-// Volume. This line names that Image. Back shows it again, as Esc does.
+// Volume. This line names that Image. Go back shows that Image again, as Esc
+// does. Move here moves the Box to the shown Image, at the same place. A
+// read-only Volume gets no Move here.
 export function renderAway(viewer: Viewer) {
   const at = viewer.change.boxAway.get();
   if (at === null) return nothing;
+  const move = viewer.filming.old.get()
+    ? nothing
+    : html`·
+        <button
+          @click=${() => {
+            viewer.change.moveHere();
+          }}
+        >
+          Move here
+        </button>`;
   return html`<p class="away">
     Box on Image ${at} ·
     <button
@@ -32,7 +44,8 @@ export function renderAway(viewer: Viewer) {
         viewer.change.toBox();
       }}
     >
-      Back
+      Go back
     </button>
+    ${move}
   </p>`;
 }

@@ -169,34 +169,21 @@ test('Place entry names whom the record names and its reference, under the label
   });
 });
 
-test('Place entry names one made in the app by its Image', async () => {
-  const viewer = await viewing(citation(1, 1), ON_IMAGE);
-  const where = { onBox: false, canBox: true };
-  expect(linkItems(viewer, where, NONE)[0]?.detail).toEqual([
-    'I Aa:201, Image 18'
-  ]);
-});
-
-test('a saved Entry on another Image is moved, by the Selected person and its page', async () => {
-  const paged = {
-    ...citation(1, 1),
-    fields: { date: null, lifeDate: null, place: null, page: 143 }
-  };
-  const viewer = await viewing(paged);
+test('a saved Entry on another Image gets no item to place or move it', async () => {
+  const viewer = await viewing(citation(1, 1));
   viewer.show(19);
   await Bun.sleep(0);
-  const where = { onBox: false, canBox: true };
-  expect(linkItems(viewer, where, NONE, 'Eva Lisa')[0]).toMatchObject({
-    label: 'Move entry',
-    detail: ['Eva Lisa', 'I Aa:201\u00a0· p.\u00a0143']
-  });
-  // With no page, the Entry gives its Image.
-  const unpaged = await viewing(citation(2, 1));
-  unpaged.show(19);
-  await Bun.sleep(0);
-  expect(linkItems(unpaged, where, NONE, 'Eva Lisa')[0]?.detail).toEqual([
-    'Eva Lisa',
-    'I Aa:201\u00a0· Image 18'
+  expect(labels(viewer, { onBox: false, canBox: true })).toEqual([
+    'New entry',
+    'Add reminder…',
+    'Change Volume…'
+  ]);
+  // During its edit, the menu does not move its Box either.
+  viewer.show(18);
+  viewer.change.editEntry();
+  viewer.show(19);
+  expect(labels(viewer, { onBox: false, canBox: true })).toEqual([
+    'Change Volume…'
   ]);
 });
 

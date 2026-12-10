@@ -52,11 +52,10 @@ export interface PendingDeps {
 interface Pending {
   change: Readable<PendingChange | null>;
   newEntry: (box: Box) => void;
-  // For a source with an Entry, the Entry gets an edit and its Box moves here.
   // For a Church-book reference, the entry is placed, and its Conversion makes
   // it an Entry. Its pane gets the start from entry/start.ts. A Citation from
-  // the app with no Entry only moves, as `convert` does. With a pending change,
-  // its Box moves here, also with no source.
+  // the app with no Entry only moves, as `convert` does. A source with an Entry
+  // does not place, and nothing places during a pending change.
   placeSource: (box: Box) => void;
   // `from` is the old location of its Box, when it was on another Image.
   editEntry: (
@@ -348,36 +347,19 @@ export function pendingChange(deps: PendingDeps): Pending {
       place(box, { kind: 'new', cite: startCite(event, people) }, true);
     },
     placeSource(box) {
-      if (change.get() !== null) {
-        moveBox(box);
-        return;
-      }
       const shown = source.get();
-      if (shown === null) return;
-      const { citation, link } = shown;
-      const { entryId } = citation;
-      const listed = citations.get();
-      const rows = Array.isArray(listed)
-        ? listed.filter(
-            (r) => entryId !== null && r.citation.entryId === entryId
-          )
-        : [];
-      if (entryId !== null && rows.length > 0 && link?.precision === 'entry') {
-        const from = { image: link.image, box: link.box };
-        const editing = entry.editing(entryId, box, rows, from);
-        savedPage = editing.cite.fields.page;
-        place(box, { kind: 'edit', ...editing });
-      } else if (entryId === null) {
-        const at = startAt(box);
-        if (at === null) return;
-        const tree = deps.tree();
-        const start = placeStart(at, citation, selected.id.get(), tree);
-        const named = [...new Set(start.people.map((p) => p.personId))];
-        const { event, people, fields, text } = start;
-        const cite = startCite(event, people, fields, text);
-        const { recordKey } = citation;
-        place(box, { kind: 'place', cite, named, recordKey }, true);
-      }
+      if (change.get() !== null || shown === null) return;
+      const { citation } = shown;
+      if (citation.entryId !== null) return;
+      const at = startAt(box);
+      if (at === null) return;
+      const tree = deps.tree();
+      const start = placeStart(at, citation, selected.id.get(), tree);
+      const named = [...new Set(start.people.map((p) => p.personId))];
+      const { event, people, fields, text } = start;
+      const cite = startCite(event, people, fields, text);
+      const { recordKey } = citation;
+      place(box, { kind: 'place', cite, named, recordKey }, true);
     },
     editEntry(entryId, box, rows, from) {
       const editing = entry.editing(entryId, box, rows, from);

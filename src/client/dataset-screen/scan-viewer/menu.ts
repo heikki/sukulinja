@@ -3,7 +3,6 @@ import { volumeTitle } from '@/client/common/data/link-labels';
 import type { Viewer } from '@/client/common/state';
 import { imageLabel } from '@/client/common/state/on';
 import { referenceName } from '@/shared/books';
-import type { CitationRow } from '@/shared/types';
 
 // The menu items for the Link of the current source.
 //
@@ -13,12 +12,10 @@ import type { CitationRow } from '@/shared/types';
 //   a discard.
 // - At other places, and only over the full Image (`canBox`), the items come in
 //   this order:
-//   - A pending Box that places the Citation of the source here, with its name
-//     as the lists name it. This item does not show when its Box is already on
-//     the Image. For a saved Entry on another Image, the item is Move entry. It
-//     names the Selected person (`who`), the Volume and the page of the Entry.
-//     With a pending Box on another Image, the item is Move Box here, also
-//     with no source.
+//   - With nothing pending, a pending Box that places the Citation of the
+//     source here, with its name as the lists name it. This item does not show
+//     when its Box is already on the Image. It does not show for a saved Entry
+//     either. The Entry pane moves a pending Box to another Image (away.ts).
 //   - With nothing pending, a Box for a new Citation of an entry for a person.
 //   - With nothing pending, a Reminder, after Astia lists the Image.
 //   - A search for all estimates on the Image (ADR-0029), when Vision Match is
@@ -41,8 +38,7 @@ export function linkItems(
     cite: () => void;
     remind: () => void;
     locate?: VisionFind;
-  },
-  who: string | null = null
+  }
 ) {
   const remind: MenuItem[] =
     viewer.change.pending.get() === null && viewer.fileIdHere() !== null
@@ -53,7 +49,7 @@ export function linkItems(
   }
   const items: MenuItem[] = [];
   if (where.canBox) {
-    items.push(...placeItems(viewer, open.placeBox, who));
+    items.push(...placeItems(viewer, open.placeBox));
     if (viewer.change.pending.get() === null) {
       items.push({ label: 'New entry', run: open.cite });
     }
@@ -66,25 +62,16 @@ export function linkItems(
   return items;
 }
 
-function placeItems(
-  viewer: Viewer,
-  placeBox: () => void,
-  who: string | null
-): MenuItem[] {
-  const pending = viewer.change.pending.get() !== null;
-  const placeable = viewer.source.get() !== null || pending;
-  if (!placeable || viewer.change.boxHere.get() !== null) return [];
-  const kind = viewer.change.pending.get()?.kind;
-  const label = pending
-    ? 'Move Box here'
-    : movesEntry(viewer)
-      ? 'Move entry'
-      : 'Place entry';
+function placeItems(viewer: Viewer, placeBox: () => void): MenuItem[] {
+  if (viewer.change.pending.get() !== null) return [];
+  if (viewer.source.get() === null || viewer.change.boxHere.get() !== null) {
+    return [];
+  }
+  if (citesEntry(viewer)) return [];
   return [
     {
-      label,
-      // The Box of a new Entry has nothing to do with the source.
-      detail: kind === 'new' ? undefined : placedLines(viewer, who),
+      label: 'Place entry',
+      detail: placedLines(viewer),
       hover: viewer.setPlacing,
       run: placeBox
     }
@@ -136,27 +123,15 @@ function visionItems(viewer: Viewer, find: VisionFind | undefined): MenuItem[] {
   return items;
 }
 
-// True when the item moves the saved Entry of the source to this Image.
-function movesEntry(viewer: Viewer) {
-  const pending = viewer.change.pending.get();
-  if (pending !== null) return pending.kind === 'edit';
-  const shown = viewer.source.get();
-  if (shown === null || shown.link?.precision !== 'entry') return false;
-  const { entryId } = shown.citation;
-  const rows = viewer.citations.get();
-  return (
-    entryId !== null &&
-    Array.isArray(rows) &&
-    rows.some((r) => r.citation.entryId === entryId)
-  );
+// True when the source cites a saved Entry. Its Entry pane moves it.
+function citesEntry(viewer: Viewer) {
+  return (viewer.source.get()?.citation.entryId ?? null) !== null;
 }
 
-// An unknown part is not included. A record gives its own name. A moved Entry
-// names the Selected person.
-function placedLines(viewer: Viewer, who: string | null) {
-  const record = viewer.source.get()?.citation.record?.name;
-  const named = record ?? (movesEntry(viewer) ? who : null) ?? '';
-  const lines = [named, sourceName(viewer) ?? ''].filter((l) => l !== '');
+// An unknown part is not included. A record gives its own name.
+function placedLines(viewer: Viewer) {
+  const record = viewer.source.get()?.citation.record?.name ?? '';
+  const lines = [record, sourceName(viewer) ?? ''].filter((l) => l !== '');
   return lines.length === 0 ? undefined : lines;
 }
 
@@ -164,24 +139,10 @@ function sourceName(viewer: Viewer) {
   const source = viewer.source.get();
   if (source === null) return null;
   const { citation, link } = source;
-  if (citation.entryId !== null && link?.precision === 'entry') {
-    return entryName(citation, link);
-  }
   const name = referenceName(citation);
   if (name !== null || link === null) return name;
   if (link.precision === 'volume') return volumeTitle(link.volume);
   return imageLabel(link.volume, link.image);
-}
-
-// An Entry gives the page from its Page field, else its Image. The page of its
-// reference can be another page.
-function entryName(
-  citation: CitationRow,
-  link: { volume: string; image: number }
-) {
-  const page = citation.fields?.page ?? null;
-  const at = page === null ? `Image ${link.image}` : `p.\u00a0${page}`;
-  return `${volumeTitle(link.volume)}\u00a0· ${at}`;
 }
 
 // A saved Box has no items while a change is pending on another Image.

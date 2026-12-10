@@ -167,12 +167,11 @@ test('a pending Box moves to another Image of the Volume, and saves there from a
   viewer.change.newEntry(BOX);
   viewer.show(17);
   expect(viewer.change.boxAway.get()).toBe(16);
-  // With no source, the Box moves as it does for a source.
-  viewer.change.placeEntry({ ...BOX, top: 300 });
-  expect(viewer.change.pending.get()).toMatchObject({
-    image: 17,
-    box: { top: 300 }
-  });
+  // With no source, Move here moves the Box as it does for a source. The Box
+  // keeps its place.
+  viewer.change.moveHere();
+  expect(viewer.change.pending.get()).toMatchObject({ image: 17, box: BOX });
+  viewer.change.setBox({ ...BOX, top: 300 });
   viewer.show(18);
   expect(viewer.change.boxAway.get()).toBe(17);
   await viewer.change.save();
@@ -181,7 +180,7 @@ test('a pending Box moves to another Image of the Volume, and saves there from a
   ]);
 });
 
-test('the pending Box of a source stays on its Image during a show, and moves with a place', async () => {
+test('the pending Box of a source stays on its Image during a show, and moves with Move here', async () => {
   const { viewer } = await viewing();
   viewer.change.placeEntry(BOX);
   viewer.show(14);
@@ -194,8 +193,8 @@ test('the pending Box of a source stays on its Image during a show, and moves wi
   expect(viewer.image.get()).toBe(12);
   expect(viewer.change.boxHere.get()).toEqual(BOX);
   viewer.show(14);
-  viewer.change.placeEntry(BOX);
-  expect(viewer.change.pending.get()).toMatchObject({ image: 14 });
+  viewer.change.moveHere();
+  expect(viewer.change.pending.get()).toMatchObject({ image: 14, box: BOX });
   expect(viewer.change.boxAway.get()).toBeNull();
 });
 

@@ -221,23 +221,29 @@ test('a saved entry moves to the next image, and its page follows the image', as
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await page.locator('[data-own]').waitFor();
 
-    // On the next image, the menu moves the entry. It names Matti and the page.
+    // During an edit, the next image shows with no question. The line over
+    // the form moves the box there.
+    await page.locator('[data-own]').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
     await page.getByRole('button', { name: 'Next image' }).click();
+    await page.getByText('Box on Image 1').waitFor();
     await rightClickLine(page, 2, 2);
-    const move = page.getByRole('menuitem', { name: /^Move entry/ });
-    await move.getByText('Matti Esimerkki').waitFor();
-    await move.getByText(/p\.\u00a0143$/).waitFor();
-    await shot(page, 'move-entry-menu');
-    await move.click();
+    if ((await page.getByRole('menuitem', { name: /^Move/ }).count()) > 0) {
+      throw new Error('the menu still moves the box');
+    }
+    await shot(page, 'move-menu');
+    await page.keyboard.press('Escape');
+    await shot(page, 'move-here-line');
+    await page.getByRole('button', { name: 'Move here' }).click();
 
     // The next image has no known page, so the typed page goes.
-    await page.getByRole('heading', { name: 'Move entry' }).waitFor();
+    await page.getByText('Box on Image 1').waitFor({ state: 'detached' });
     if ((await page.getByLabel('Page').inputValue()) !== '') {
       throw new Error('the old page stayed on the moved entry');
     }
     await shot(page, 'move-entry-pane');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await page.getByRole('heading', { name: 'Move entry' }).waitFor({
+    await page.getByRole('heading', { name: 'Edit entry' }).waitFor({
       state: 'detached'
     });
     // The viewer stays on the entry, on its new image.
@@ -247,19 +253,15 @@ test('a saved entry moves to the next image, and its page follows the image', as
       throw new Error('the viewer went back to the old image');
     }
 
-    // During an edit, the next image shows with no question, and its menu
-    // moves the pending box there.
+    // A second move goes the same way.
     await page.locator('[data-own]').click({ button: 'right' });
     await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
     await page.getByRole('button', { name: 'Next image' }).click();
     await page.getByText('Box on Image 2').waitFor();
-    await rightClickLine(page, 3, 2);
-    await shot(page, 'move-box-menu');
-    await page.getByRole('menuitem', { name: /^Move Box here/ }).click();
-    await page.getByRole('heading', { name: 'Move entry' }).waitFor();
+    await page.getByRole('button', { name: 'Move here' }).click();
     await page.getByText('Box on Image 2').waitFor({ state: 'detached' });
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await page.getByRole('heading', { name: 'Move entry' }).waitFor({
+    await page.getByRole('heading', { name: 'Edit entry' }).waitFor({
       state: 'detached'
     });
     await page.locator('[data-own]').waitFor();

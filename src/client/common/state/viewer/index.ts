@@ -55,6 +55,9 @@ export interface ViewerChange {
   boxAway: Readable<number | null>;
   // Shows the Image of the pending Box.
   toBox: () => void;
+  // Moves the pending Box to the shown Image. The Box keeps its place, and the
+  // person then drags it to the right line.
+  moveHere: () => void;
   setBox: (box: Box) => void;
   // On the own Box of the source, it adjusts the Box as its Entry pane does.
   placeEntry: (box: Box) => void;
@@ -393,6 +396,12 @@ export function openViewer(
     if (at !== null) showNow(at);
   }
 
+  function moveHere() {
+    if (oldFilming.get()) return;
+    const box = pending.get()?.box;
+    if (box !== undefined && boxAway.get() !== null) changing.moveBox(box);
+  }
+
   function changeVolume(choice: VolumeChoice) {
     const shown = source.get();
     if (shown === null) {
@@ -611,6 +620,7 @@ export function openViewer(
       boxPending,
       boxAway,
       toBox,
+      moveHere,
       setBox: changing.moveBox,
       placeEntry: changing.placeSource,
       newEntry: changing.newEntry,
