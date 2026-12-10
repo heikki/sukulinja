@@ -77,7 +77,3 @@ A replace keeps the old file in the media folder (ADR-0048). A cancelled compari
 ## A sync after a replace of a Photo
 
 A sync matches the Photos of two datasets by their files. After a replace in one dataset, the sync from the other dataset sees another Photo. The Photo could remember its old files, so that a sync still finds its twin. From the photo-versions work, 2026-12-08.
-
-## The comparison of a new version in a Worker
-
-The comparison of a new version runs on the thread of the server for about 0.7 s. Other requests wait during that time. A Worker could run it. From the photo-versions work, 2026-12-08.
