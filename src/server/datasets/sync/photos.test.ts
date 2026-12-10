@@ -362,6 +362,9 @@ test('a sync with files backs up, copies the files, and skips a Photo with no fi
   expect(report.skipped).toEqual(['kesa.jpg: no file']);
   expect(await Bun.file(join(here, 'uusi.jpg')).text()).toBe('there');
   expect(tagsHere().map((t) => t.path)).toEqual(['uusi.jpg']);
+  expect(q<{ path: string }>('SELECT file_path AS path FROM media')).toEqual([
+    { path: 'uusi.jpg' }
+  ]);
   const backups = new Bun.Glob('*.sqlite').scanSync(
     join(dirname(db.filename), 'backups')
   );

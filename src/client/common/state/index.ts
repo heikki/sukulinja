@@ -119,34 +119,34 @@ export function openAppState(
   const chart = openChart(tree, selected, viewer, photoViewer);
   const reminders = openReminders(api);
 
+  // The value of a read, or null when it failed or did not run.
+  function valueOf<T>(read: PromiseSettledResult<T | null>) {
+    return read.status === 'fulfilled' ? read.value : null;
+  }
+
+  // The whole tree, or only the people of the cards, or nothing.
+  async function readTree(shown: ReadonlySet<Shown>) {
+    if (shown.has('tree')) await tree.read();
+    else if (shown.has('cards')) await tree.readPersons();
+  }
+
   async function reread(shown: ReadonlySet<Shown>) {
     if (shown.has('reminders')) reminders.reload();
     // Each read ends before the first failure goes on.
-    const reads = await Promise.allSettled([
+    const [photoRows, treeRead, person] = await Promise.allSettled([
       shown.has('photos') ? photos.refresh() : null,
-      shown.has('tree')
-        ? tree.read()
-        : shown.has('cards')
-          ? tree.readPersons()
-          : null,
+      readTree(shown),
       shown.has('person') ? selected.refresh() : null
     ]);
-    photoViewer.changed(photosNow(shown));
-    for (const read of reads) {
+    // The Photo viewer gets only the Photos that came now.
+    photoViewer.changed([
+      ...(valueOf(photoRows) ?? []),
+      ...(valueOf(person)?.photos ?? [])
+    ]);
+    for (const read of [photoRows, treeRead, person]) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the read's own error
       if (read.status === 'rejected') throw read.reason;
     }
-  }
-
-  // The Photos that the reread read: those of the Photos view and those of the
-  // Selected person. Only these are new.
-  function photosNow(shown: ReadonlySet<Shown>) {
-    const all = photos.all.get();
-    const fresh = shown.has('photos') && Array.isArray(all) ? all : [];
-    const ofPerson = shown.has('person')
-      ? (selected.details.get()?.photos ?? [])
-      : [];
-    return [...fresh, ...ofPerson];
   }
 
   return {

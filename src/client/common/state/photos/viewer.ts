@@ -124,7 +124,8 @@ export interface PhotoViewer {
   replaceWith: (file: File) => Promise<void>;
   // Shows the new state of the shown Photo, when it is one of these. The app
   // state gives the Photos that it read again after each write (ADR-0042). The
-  // mode stays, so a pending Tag stays pending.
+  // mode stays when only the details or the Origin changed. A change of the
+  // people or of the file ends the mode, because the mode can name them.
   changed: (photos: PhotoRow[]) => void;
 }
 
@@ -265,9 +266,14 @@ export function openPhotoViewer(
   return {
     opened,
     changed(rows) {
-      const id = opened.get()?.id;
-      const row = rows.find((p) => p.id === id);
-      if (row !== undefined) opened.set(row);
+      const was = opened.get();
+      const row = rows.find((p) => p.id === was?.id);
+      if (was === null || row === undefined) return;
+      const same =
+        row.path === was.path &&
+        JSON.stringify(row.people) === JSON.stringify(was.people);
+      if (same) opened.set(row);
+      else show(row);
     },
     open(photo, at = 'person') {
       from.set(at);

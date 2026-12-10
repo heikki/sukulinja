@@ -77,8 +77,9 @@ export interface Photos {
   load: () => void;
   // The result is null after a failure.
   loaded: () => Promise<PhotoRow[] | null>;
-  // Asks for them again, when they came before or a request runs.
-  refresh: () => Promise<void>;
+  // Asks for them again, when they came before or a request runs. The result
+  // is the new Photos, or null when no new Photos came.
+  refresh: () => Promise<PhotoRow[] | null>;
   // Adds the pictures one after another, and gives the new Photos the Origin
   // of this title, if any. The result is the first new Photo, else the first existing
   // Photo, else null.
@@ -98,7 +99,7 @@ export function openPhotos(api: DatasetApi): Photos {
   const refused = signal<string[]>([]);
   const req = new Latest();
   let asked = false;
-  let asking: Promise<void> = Promise.resolve();
+  let asking: Promise<unknown> = Promise.resolve();
 
   // An Origin with no Photos now is gone, so its filter goes too. A Photo that
   // is gone is not chosen.
@@ -118,23 +119,27 @@ export function openPhotos(api: DatasetApi): Photos {
     if (kept.length !== chosen.get().size) chosen.set(new Set(kept));
   }
 
-  async function load() {
+  // The result is the Photos that came, or null when a newer request took
+  // over or the request failed.
+  async function load(): Promise<PhotoRow[] | null> {
     asked = true;
     const got = await req.run(
       async (s) => await Promise.all([api.photos(s), api.origins(s)])
     );
-    if (got === undefined) return;
+    if (got === undefined) return null;
     if (got !== null) {
       came(...got);
-      return;
+      return got[0];
     }
     asked = false;
     // A failed refresh keeps the shown Photos.
     if (!Array.isArray(all.get())) all.set('failed');
+    return null;
   }
 
   async function refresh() {
-    if (asked || Array.isArray(all.get())) await load();
+    if (!asked && !Array.isArray(all.get())) return null;
+    return await load();
   }
 
   // Sends the refusal of the app to `why`. Any other error is a bug.

@@ -48,8 +48,9 @@ export interface Selected {
   retext: (citationId: number, text: string | null) => Promise<void>;
   // It resolves after the Links come.
   relink: () => Promise<void>;
-  // The shown data stays until the new data comes.
-  refresh: () => Promise<void>;
+  // The shown data stays until the new data comes. The result is the new
+  // details, or null when none came.
+  refresh: () => Promise<PersonDetails | null>;
 }
 
 // The grace time. It is long enough for Links that the server resolved before.
@@ -195,7 +196,7 @@ export function openSelected(
 
   async function refresh() {
     const person = id.get();
-    if (person === null) return;
+    if (person === null) return null;
     detailsAbort?.abort();
     const abort = new AbortController();
     detailsAbort = abort;
@@ -205,7 +206,9 @@ export function openSelected(
         if (abort.signal.aborted || err instanceof ApiError) return null;
         throw err;
       });
-    if (arrived !== null) await loadLinks(person, arrived);
+    if (arrived === null) return null;
+    await loadLinks(person, arrived);
+    return arrived;
   }
 
   async function relink() {

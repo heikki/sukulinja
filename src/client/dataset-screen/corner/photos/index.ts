@@ -331,7 +331,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .places=${this.state.facts.places.get()}
       .origins=${this.state.photos.origins.get()}
       .write=${async (details: TypedPhotoDetails) => {
-        await this.state.photos.describe(photo.id, details);
+        const row = await this.state.photos.describe(photo.id, details);
+        this.state.photoViewer.changed([row]);
       }}
       @closed=${() => {
         this.describing = null;
@@ -368,7 +369,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .origin=${this.chosenOrigin(naming.photoIds)}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
-        await photos.setOrigin(naming.photoIds, origin);
+        const rows = await photos.setOrigin(naming.photoIds, origin);
+        this.state.photoViewer.changed(rows);
         photos.select(false);
       }}
       @closed=${done}
