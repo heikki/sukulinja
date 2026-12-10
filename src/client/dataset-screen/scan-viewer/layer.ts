@@ -172,6 +172,7 @@ class ScanLayerElement extends SignalWatcher(LitElement) {
       .heading=${choice.label}
       .at=${at}
       .newOne=${pick.newOne}
+      .relativesOf=${pick.relativesOf}
       .search=${pick.search}
       .choices=${pick.choices}
       .persons=${searchable(this.persons, left)}

@@ -7,6 +7,7 @@
 // - A delete.
 // - A move of a saved Entry to the next Image, from the menu of that Image,
 //   also during an edit.
+// - A household line that names a new father. The pick puts him in the tree.
 
 import { Database } from 'bun:sqlite';
 import { afterAll, test } from 'bun:test';
@@ -268,5 +269,36 @@ test('a saved entry moves to the next image, and its page follows the image', as
     if ((await image.inputValue()) !== '3') {
       throw new Error('the entry did not move to image 3');
     }
+  });
+});
+
+test('a household line names a new father of the Selected person, who goes into the tree', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await boxOf(page, 'Matti').click();
+    await openJuvaVolume(page, 'Pää- ja rippikirjat (1790-1796)');
+    await rightClickLine(page, 1, 2);
+    await page.getByRole('menuitem', { name: 'New entry' }).click();
+
+    // The line is his father's. The pick makes the father, as in Photos.
+    await page
+      .getByRole('button', { name: 'Take Matti Esimerkki out' })
+      .click();
+    await page.getByRole('button', { name: 'Choose…' }).click();
+    await shot(page, 'new-relative-pick');
+    await page.getByRole('menuitem', { name: 'New father…' }).click();
+    await page.getByLabel('Given names').fill('Juho');
+    await page.getByLabel('Surname').fill('Esimerkki');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Take Juho Esimerkki out' })
+      .waitFor();
+    await shot(page, 'new-relative-named');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.locator('sl-scan-people').getByText('Juho Esimerkki').waitFor();
+
+    // The father is in the tree, and the viewer is on the same Image.
+    await page.keyboard.press('Escape');
+    await boxOf(page, 'Juho').waitFor();
   });
 });
