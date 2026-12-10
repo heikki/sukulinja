@@ -26,6 +26,21 @@ export const datasetScreenStyles = css`
     min-height: 0;
   }
 
+  /* The collapsed dock shows the years after the name, with a wide gap. The
+     rail text is vertical, so the gap is on the inline start. */
+  .rail-years {
+    margin-inline-start: 0.75em;
+    font-weight: 400;
+  }
+
+  /* The browser draws the cross upright in vertical text. The rail turns the
+     text around, so the cross is then upside down. It turns with the letters
+     instead. */
+  .rail-years .cross {
+    font-size: 1.15em;
+    text-orientation: sideways;
+  }
+
   .chart-area {
     position: relative;
     flex: 1;

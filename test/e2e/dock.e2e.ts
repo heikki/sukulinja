@@ -5,7 +5,7 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { closeBrowser, withApp } from './app';
-import { boxOf, newTree, openDock } from './steps';
+import { boxOf, importTree, newTree, openDock } from './steps';
 
 afterAll(closeBrowser);
 
@@ -81,5 +81,14 @@ test('the chart is where it was left beside the open dock', async () => {
     await page.locator('sl-side-dock[open]').waitFor();
     await page.waitForTimeout(500);
     expect(await boxOf(page, 'Matti').boundingBox()).toEqual(left);
+  });
+});
+
+test('the closed dock shows the name and the years', async () => {
+  await withApp(async ({ page }) => {
+    await importTree(page, 'myheritage-export.ged');
+    const rail = page.locator('sl-side-dock:not([open]) [slot="rail"]');
+    await rail.waitFor();
+    expect(await rail.innerText()).toBe('Matti Esimerkki 1780');
   });
 });

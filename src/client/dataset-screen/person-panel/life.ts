@@ -1,3 +1,5 @@
+import { html } from 'lit';
+
 import { CROSS } from '@/client/common/data/person-labels';
 import { gedcomDate } from '@/shared/dates';
 import type { PersonRow } from '@/shared/types';
@@ -16,4 +18,13 @@ export function lifeText(p: PersonRow) {
   if (!p.died && died === '') return born;
   if (died !== '') return `${born} – ${died}`.trim();
   return born === '' ? 'Deceased' : `${born} – ${CROSS}`;
+}
+
+// The cross at the end is one size larger. The styles of the parent give the
+// size to the `cross` class.
+export function crossed(life: string) {
+  if (!life.endsWith(CROSS)) return life;
+  return html`${life.slice(0, -CROSS.length)}<span class="cross"
+      >${CROSS}</span
+    >`;
 }

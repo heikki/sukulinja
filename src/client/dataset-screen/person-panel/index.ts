@@ -3,7 +3,7 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
-import { CROSS, formatName } from '@/client/common/data/person-labels';
+import { formatName } from '@/client/common/data/person-labels';
 import {
   sectionsOpened,
   setSectionsOpened
@@ -27,7 +27,7 @@ import './header';
 import './notes';
 import './sources';
 
-import { lifeText } from './life';
+import { crossed, lifeText } from './life';
 import { renderPhotos } from './photos';
 import { personPanelStyles } from './styles';
 
@@ -40,14 +40,6 @@ type Section = keyof typeof opened;
 function setOpened(section: Section, open: boolean) {
   opened[section] = open;
   setSectionsOpened(opened);
-}
-
-// The cross at the end is one size larger.
-function crossed(life: string) {
-  if (!life.endsWith(CROSS)) return life;
-  return html`${life.slice(0, -CROSS.length)}<span class="cross"
-      >${CROSS}</span
-    >`;
 }
 
 // The row of a relative selects them. A double-click builds the chart around

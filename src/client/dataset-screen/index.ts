@@ -10,7 +10,7 @@ import type {
   OpenChangeEvent,
   WidthChangeEvent
 } from '@/client/common/components/side-dock';
-import { formatName } from '@/client/common/data/person-labels';
+import { formatDates, formatName } from '@/client/common/data/person-labels';
 import {
   detailsOpen,
   detailsWidth,
@@ -30,6 +30,7 @@ import './person-panel';
 import './photo-viewer';
 import './scan-viewer';
 
+import { crossed } from './person-panel/life';
 import { datasetScreenStyles } from './styles';
 
 // The screen of an open dataset. The person dock is at the left, and the chart
@@ -101,6 +102,7 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
     const { mediaUrl } = this.state.api;
     const photo =
       selected === undefined ? null : avatarHref(selected, mediaUrl);
+    const years = selected === undefined ? '' : formatDates(selected);
     return html`
       <sl-side-dock
         heading=${selected === undefined ? '' : formatName(selected)}
@@ -116,6 +118,18 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
           setDetailsWidth(e.detail);
         }}
       >
+        ${
+          selected === undefined
+            ? nothing
+            : html`<span slot="rail"
+                >${formatName(selected)}
+                ${
+                  years === ''
+                    ? nothing
+                    : html`<span class="rail-years">${crossed(years)}</span>`
+                }</span
+              >`
+        }
         <sl-person-header
           slot="header"
           .person=${selected ?? null}

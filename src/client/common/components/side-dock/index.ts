@@ -23,7 +23,8 @@ export type WidthChangeEvent = CustomEvent<number>;
 //   resize edge. The header is the `header` slot or the `heading`. A drag of
 //   the edge sets the width. A click on the edge without a drag collapses the
 //   dock.
-// - When collapsed, it is a narrow rail with the `heading`. A click opens it.
+// - When collapsed, it is a narrow rail with the `rail` slot or the
+//   `heading`. A click opens it.
 // - Only these actions open and close it.
 // - The edge is a button, so the keyboard can also collapse the dock. The
 //   header is not a control. The slot can hold its own controls.
@@ -130,8 +131,9 @@ class SideDockElement extends LitElement {
           this.request(true);
         }}
       >
-        <span aria-hidden="true">›</span>
-        <span class="rail-heading">${this.heading}</span>
+        <span class="rail-heading">
+          <slot name="rail">${this.heading}</slot>
+        </span>
       </button>
       ${
         this.open

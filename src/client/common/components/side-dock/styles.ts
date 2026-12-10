@@ -57,7 +57,9 @@ export const sideDockStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.75rem 0;
+    /* The end of the vertical text is level with the top of the title text
+       of a viewer. */
+    padding: 1.375rem 0 0.75rem;
     background: var(--card);
     border: 0;
     color: var(--muted);
