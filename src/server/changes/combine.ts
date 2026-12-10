@@ -21,14 +21,17 @@ export function addWithOrigin(
   return { ...last, origin: next.now };
 }
 
+// These details of a Photo combine. Another `did` of a Photo, also a new one,
+// stays a separate Change.
+const TEXTS = new Set(['title', 'description', 'date', 'place']);
+
 // The same detail of a Photo changed again, from the value of the last Change.
 // So the edits of a title show as one Change.
 function textAgain(last: ChangeWhat, next: ChangeWhat) {
   if (last.kind !== 'photo' || next.kind !== 'photo') return false;
-  if (next.did === 'add' || next.did === 'delete' || next.did === 'origin') {
+  if (!TEXTS.has(next.did) || !('was' in next) || !('now' in last)) {
     return false;
   }
-  if (next.did === 'replace' || last.did === 'replace') return false;
   return last.did === next.did && last.now === next.was;
 }
 

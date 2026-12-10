@@ -140,66 +140,6 @@ function personDetail(what: PersonChange) {
   return what.of === '' ? null : `of ${what.of}`;
 }
 
-export function doneLabel(what: ChangeWhat) {
-  switch (what.kind) {
-    case 'convert':
-      if (what.confirmed) return 'Confirmed the Match';
-      if (what.moved) return 'Moved the entry';
-      if (what.at === 'image') return 'Placed on the Image';
-      return what.at === 'entry' ? 'Placed the entry' : 'Placed in the Volume';
-    case 'discard':
-      return 'Discarded the Box';
-    case 'cite':
-      return 'Cited the entry';
-    case 'uncite':
-      return 'Deleted a Citation';
-    case 'citations':
-      return `Brought the Citations from ${what.from}`;
-    case 'transcribe':
-      return 'Changed what the entry says';
-    case 'move':
-      return 'Moved the entry';
-    case 'role':
-      return 'Changed the Role';
-    case 'event':
-      return 'Changed the kind of entry';
-    case 'retext':
-      return 'Changed what the source says';
-    case 'tag':
-      return what.moved ? 'Moved the Tag in a photo' : 'Tagged in a photo';
-    case 'untag':
-      return 'Deleted the Tag in a photo';
-    case 'relate':
-      return 'Added as related to a photo';
-    case 'unrelate':
-      return 'Removed as related to a photo';
-    case 'portrait':
-      return 'Chose the portrait';
-    case 'photo':
-      return photoDone(what);
-    case 'fact':
-      return factDone(what);
-    case 'note':
-      return noteDone(what);
-    case 'support':
-      return supportDone(what);
-    case 'person':
-      return personDone(what);
-    case 'import':
-      return `Imported ${what.file}`;
-    case 'new-dataset':
-      return what.copied === undefined
-        ? 'Started the dataset'
-        : `Copied ${count(what.copied.people, 'person', 'people')} from ${what.copied.from}`;
-    case 'addresses-to-places':
-      return 'Moved addresses to places';
-    case 'places-tidied':
-      return 'Wrote places one way';
-    case 'switch-filming':
-      return 'Switched to the new filming';
-  }
-}
-
 type CitationsChange = Extract<ChangeWhat, { kind: 'citations' }>;
 
 function citationsDetail(what: CitationsChange) {
@@ -214,64 +154,166 @@ function citationsDetail(what: CitationsChange) {
     .join(', ');
 }
 
-export function detailOf(what: ChangeWhat) {
-  switch (what.kind) {
-    case 'convert': {
-      const parts = [inVolume(what.volume, what.image)];
-      if (what.citations > 1) {
-        parts.push(`in ${count(what.citations, 'Citation', 'Citations')}`);
-      }
-      if (what.pagePin !== null) parts.push(`pinned page ${what.pagePin}`);
-      return parts.join(', ');
-    }
-    case 'discard':
-    case 'cite':
-    case 'move':
-      return imageLabel(what.volume, what.image);
-    case 'role':
-      return roleDetail(what);
-    case 'event':
-      return eventDetail(what);
-    case 'uncite':
-      return what.cited;
-    case 'citations':
-      return citationsDetail(what);
-    case 'transcribe':
-      return what.text === null
-        ? imageLabel(what.volume, what.image)
-        : `${imageLabel(what.volume, what.image)}: ${what.text}`;
-    case 'retext':
-      return [what.cited, what.text].filter((t) => t !== null).join(': ');
-    // The row names the person and opens the Photo. whereLabel adds the file
-    // name when the Photo is gone.
-    case 'tag':
-    case 'untag':
-    case 'relate':
-    case 'unrelate':
-    case 'portrait':
-      return null;
-    case 'photo':
-      return photoDetail(what);
-    case 'fact':
-    case 'note':
-      return factDetail(what);
-    case 'support':
-      return what.fact;
-    case 'person':
-      return personDetail(what);
-    case 'import':
-    case 'new-dataset':
-      return null;
-    case 'addresses-to-places':
-    case 'places-tidied':
-      return count(what.facts, 'Fact', 'Facts');
-    case 'switch-filming': {
-      const images = `${volumeTitle(what.volume)}, ${what.from} → ${what.to} Images`;
-      return what.stale === 0
-        ? images
-        : `${images}, ${count(what.stale, 'pin', 'pins')} left out`;
-    }
+function convertDone(what: Extract<ChangeWhat, { kind: 'convert' }>) {
+  if (what.confirmed) return 'Confirmed the Match';
+  if (what.moved) return 'Moved the entry';
+  if (what.at === 'image') return 'Placed on the Image';
+  return what.at === 'entry' ? 'Placed the entry' : 'Placed in the Volume';
+}
+
+function convertDetail(what: Extract<ChangeWhat, { kind: 'convert' }>) {
+  const parts = [inVolume(what.volume, what.image)];
+  if (what.citations > 1) {
+    parts.push(`in ${count(what.citations, 'Citation', 'Citations')}`);
   }
+  if (what.pagePin !== null) parts.push(`pinned page ${what.pagePin}`);
+  return parts.join(', ');
+}
+
+function newDatasetDone(what: Extract<ChangeWhat, { kind: 'new-dataset' }>) {
+  if (what.copied === undefined) return 'Started the dataset';
+  const { people, from } = what.copied;
+  return `Copied ${count(people, 'person', 'people')} from ${from}`;
+}
+
+function filmingDetail(what: Extract<ChangeWhat, { kind: 'switch-filming' }>) {
+  const images = `${volumeTitle(what.volume)}, ${what.from} → ${what.to} Images`;
+  return what.stale === 0
+    ? images
+    : `${images}, ${count(what.stale, 'pin', 'pins')} left out`;
+}
+
+function onImage(what: { volume: string; image: number }) {
+  return imageLabel(what.volume, what.image);
+}
+
+// The row of a Tag, a related person or a portrait names the person and opens
+// the Photo. whereLabel adds the file name when the Photo is gone.
+function none() {
+  return null;
+}
+
+type Kind = ChangeWhat['kind'];
+
+// Each kind of Change has its topic, the label of what the person did, and a
+// detail. A new kind needs a row here, else the type check fails.
+interface KindRow<K extends Kind> {
+  topic: ChangeTopic;
+  done: (what: Extract<ChangeWhat, { kind: K }>) => string;
+  detail: (what: Extract<ChangeWhat, { kind: K }>) => string | null;
+}
+
+const KINDS: { [K in Kind]: KindRow<K> } = {
+  'convert': { topic: 'sources', done: convertDone, detail: convertDetail },
+  'discard': {
+    topic: 'sources',
+    done: () => 'Discarded the Box',
+    detail: onImage
+  },
+  'cite': { topic: 'sources', done: () => 'Cited the entry', detail: onImage },
+  'uncite': {
+    topic: 'sources',
+    done: () => 'Deleted a Citation',
+    detail: (what) => what.cited
+  },
+  'citations': {
+    topic: 'sources',
+    done: (what) => `Brought the Citations from ${what.from}`,
+    detail: citationsDetail
+  },
+  'transcribe': {
+    topic: 'sources',
+    done: () => 'Changed what the entry says',
+    detail: (what) =>
+      what.text === null ? onImage(what) : `${onImage(what)}: ${what.text}`
+  },
+  'move': { topic: 'sources', done: () => 'Moved the entry', detail: onImage },
+  'role': {
+    topic: 'sources',
+    done: () => 'Changed the Role',
+    detail: roleDetail
+  },
+  'event': {
+    topic: 'sources',
+    done: () => 'Changed the kind of entry',
+    detail: eventDetail
+  },
+  'retext': {
+    topic: 'sources',
+    done: () => 'Changed what the source says',
+    detail: (what) =>
+      [what.cited, what.text].filter((t) => t !== null).join(': ')
+  },
+  'tag': {
+    topic: 'photos',
+    done: (what) =>
+      what.moved ? 'Moved the Tag in a photo' : 'Tagged in a photo',
+    detail: none
+  },
+  'untag': {
+    topic: 'photos',
+    done: () => 'Deleted the Tag in a photo',
+    detail: none
+  },
+  'relate': {
+    topic: 'photos',
+    done: () => 'Added as related to a photo',
+    detail: none
+  },
+  'unrelate': {
+    topic: 'photos',
+    done: () => 'Removed as related to a photo',
+    detail: none
+  },
+  'portrait': {
+    topic: 'photos',
+    done: () => 'Chose the portrait',
+    detail: none
+  },
+  'photo': { topic: 'photos', done: photoDone, detail: photoDetail },
+  'fact': { topic: 'people', done: factDone, detail: factDetail },
+  'note': { topic: 'people', done: noteDone, detail: factDetail },
+  'support': {
+    topic: 'sources',
+    done: supportDone,
+    detail: (what) => what.fact
+  },
+  'person': { topic: 'people', done: personDone, detail: personDetail },
+  'import': {
+    topic: 'dataset',
+    done: (what) => `Imported ${what.file}`,
+    detail: none
+  },
+  'new-dataset': { topic: 'dataset', done: newDatasetDone, detail: none },
+  'addresses-to-places': {
+    topic: 'dataset',
+    done: () => 'Moved addresses to places',
+    detail: (what) => count(what.facts, 'Fact', 'Facts')
+  },
+  'places-tidied': {
+    topic: 'dataset',
+    done: () => 'Wrote places one way',
+    detail: (what) => count(what.facts, 'Fact', 'Facts')
+  },
+  'switch-filming': {
+    topic: 'sources',
+    done: () => 'Switched to the new filming',
+    detail: filmingDetail
+  }
+};
+
+// The row of the kind of the Change. TypeScript cannot tie the kind of `what`
+// to its row, so this function widens the row.
+function rowOf(what: ChangeWhat) {
+  return KINDS[what.kind] as unknown as KindRow<Kind>;
+}
+
+export function doneLabel(what: ChangeWhat) {
+  return rowOf(what).done(what);
+}
+
+export function detailOf(what: ChangeWhat) {
+  return rowOf(what).detail(what);
 }
 
 function plainName(name: string) {
@@ -365,37 +407,7 @@ export function byDay(changes: Change[], now = new Date()) {
 export type ChangeTopic = 'people' | 'sources' | 'photos' | 'dataset';
 
 export function topicOf(what: ChangeWhat): ChangeTopic {
-  switch (what.kind) {
-    case 'person':
-    case 'fact':
-    case 'note':
-      return 'people';
-    case 'convert':
-    case 'discard':
-    case 'cite':
-    case 'uncite':
-    case 'citations':
-    case 'transcribe':
-    case 'move':
-    case 'role':
-    case 'event':
-    case 'retext':
-    case 'support':
-    case 'switch-filming':
-      return 'sources';
-    case 'photo':
-    case 'tag':
-    case 'untag':
-    case 'relate':
-    case 'unrelate':
-    case 'portrait':
-      return 'photos';
-    case 'import':
-    case 'new-dataset':
-    case 'addresses-to-places':
-    case 'places-tidied':
-      return 'dataset';
-  }
+  return rowOf(what).topic;
 }
 
 // Null shows every Change.
