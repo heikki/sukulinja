@@ -104,6 +104,8 @@ function pinch() {
   fire('gestureend', 1.3, 1032);
 }
 
+const real = { performance };
+
 beforeEach(() => {
   listeners = new Map();
   frames = [];
@@ -120,7 +122,7 @@ beforeEach(() => {
 
 afterEach(() => {
   const g = globalThis as Record<string, unknown>;
-  delete g.performance;
+  g.performance = real.performance;
   delete g.requestAnimationFrame;
   delete g.cancelAnimationFrame;
   delete g.ResizeObserver;

@@ -88,9 +88,7 @@ let rafCallbacks: FrameRequestCallback[] = [];
 let rafCancels = 0;
 
 function flushRaf() {
-  const cbs = rafCallbacks;
-  rafCallbacks = [];
-  for (const cb of cbs) cb(mockNow);
+  for (const cb of rafCallbacks.splice(0)) cb(mockNow);
 }
 
 class FakeElement {
@@ -111,6 +109,8 @@ class FakeResizeObserver {
     this.observed = 0;
   }
 }
+
+const real = { performance };
 
 beforeEach(() => {
   mockNow = 1000;
@@ -140,7 +140,7 @@ beforeEach(() => {
 afterEach(() => {
   const g = globalThis as Record<string, unknown>;
   delete g.window;
-  delete g.performance;
+  g.performance = real.performance;
   delete g.requestAnimationFrame;
   delete g.cancelAnimationFrame;
   delete g.Element;
