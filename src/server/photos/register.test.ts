@@ -67,6 +67,25 @@ describe('register', () => {
     expect(found.fit).toEqual({ turn: 0, scale: 1, x: 0, y: 0 });
   });
 
+  test('finds the same frame at a higher resolution', () => {
+    const now = shot(world, { x: 20, y: 20, width: 60, height: 45 }, 9);
+    const found = register(old, sizeOf(old), now, sizeOf(now))!;
+    expect(found.score).toBeGreaterThan(SURE);
+    expect(found.fit.scale).toBeCloseTo(2.25, 2);
+    expect(Math.abs(found.fit.x)).toBeLessThan(2);
+    expect(Math.abs(found.fit.y)).toBeLessThan(2);
+  });
+
+  test('finds a small move in a frame of the same shape', () => {
+    // The new scan has the same shape, but it starts one unit to the right.
+    const now = shot(world, { x: 21, y: 20, width: 60, height: 45 }, 9);
+    const found = register(old, sizeOf(old), now, sizeOf(now))!;
+    expect(found.score).toBeGreaterThan(SURE);
+    expect(found.fit.scale).toBeCloseTo(2.25, 2);
+    expect(Math.abs(found.fit.x + 9)).toBeLessThan(2);
+    expect(Math.abs(found.fit.y)).toBeLessThan(2);
+  });
+
   test('is not sure of another picture', () => {
     const other = shot(scene(99), { x: 0, y: 0, width: 80, height: 60 }, 5);
     const found = register(old, sizeOf(old), other, sizeOf(other));

@@ -40,6 +40,17 @@ const SCALE_STEP = 1.04;
 const MIN_OVERLAP = 0.5;
 // The number of rough results that the search makes more exact.
 const KEPT = 6;
+// The large levels take the most time. From levels with a long side of this
+// many pixels up, the search makes fewer results more exact.
+const LARGE = 128;
+// On a large level, the search keeps this number of the best results. It also
+// keeps each result with a score near the best one.
+const LARGE_KEPT = 2;
+const NEAR_BEST = 0.02;
+// Two files have the same shape when their sides agree to this part.
+const SAME_SHAPE = 0.002;
+// A fit of the same frame skips the rough search from this score up.
+const SAME_FRAME = 0.98;
 
 export function halved(g: Gray): Gray {
   const width = Math.max(1, Math.floor(g.width / 2));
@@ -110,6 +121,43 @@ export function resampled(g: Gray, width: number, height: number): Gray {
   return { width, height, pixels };
 }
 
+// The sums of the pixels and of their squares, in each rectangle from the top
+// left. The tables have one more row and one more column of zeros. Four values
+// give the sum in any rectangle.
+interface Sums {
+  width: number;
+  s: Float64Array;
+  ss: Float64Array;
+}
+
+// The search uses each picture many times. It keeps the sums of each picture.
+// Each search starts with no kept sums, because a caller can change the pixels
+// of a picture between two searches.
+let sumsOfGray = new WeakMap<Gray, Sums>();
+
+function sumsOf(g: Gray): Sums {
+  const kept = sumsOfGray.get(g);
+  if (kept !== undefined) return kept;
+  const width = g.width + 1;
+  const s = new Float64Array(width * (g.height + 1));
+  const ss = new Float64Array(width * (g.height + 1));
+  for (let y = 0; y < g.height; y++) {
+    let row = 0;
+    let rowSquares = 0;
+    for (let x = 0; x < g.width; x++) {
+      const v = g.pixels[y * g.width + x]!;
+      row += v;
+      rowSquares += v * v;
+      const i = (y + 1) * width + x + 1;
+      s[i] = s[i - width]! + row;
+      ss[i] = ss[i - width]! + rowSquares;
+    }
+  }
+  const sums = { width, s, ss };
+  sumsOfGray.set(g, sums);
+  return sums;
+}
+
 // The correlation of `a` on `b`, with the top left of `a` at (dx, dy) on `b`.
 // It is null when the two have too little in common.
 function correlation(a: Gray, b: Gray, dx: number, dy: number) {
@@ -120,22 +168,29 @@ function correlation(a: Gray, b: Gray, dx: number, dy: number) {
   const n = (x1 - x0) * (y1 - y0);
   const smaller = Math.min(a.width * a.height, b.width * b.height);
   if (x1 <= x0 || y1 <= y0 || n < MIN_OVERLAP * smaller) return null;
-  let sa = 0;
-  let sb = 0;
-  let saa = 0;
-  let sbb = 0;
+  const ax0 = x0 - dx;
+  // The corners of the rectangle in the sums of `a` and of `b`, as indexes.
+  const { width: wa, s: ta, ss: tta } = sumsOf(a);
+  const { width: wb, s: tb, ss: ttb } = sumsOf(b);
+  const a00 = (y0 - dy) * wa + ax0;
+  const a01 = a00 + (x1 - x0);
+  const a10 = a00 + (y1 - y0) * wa;
+  const a11 = a10 + (x1 - x0);
+  const b00 = y0 * wb + x0;
+  const b01 = b00 + (x1 - x0);
+  const b10 = b00 + (y1 - y0) * wb;
+  const b11 = b10 + (x1 - x0);
+  const sa = ta[a11]! - ta[a01]! - ta[a10]! + ta[a00]!;
+  const saa = tta[a11]! - tta[a01]! - tta[a10]! + tta[a00]!;
+  const sb = tb[b11]! - tb[b01]! - tb[b10]! + tb[b00]!;
+  const sbb = ttb[b11]! - ttb[b01]! - ttb[b10]! + ttb[b00]!;
+  // Only the sum of the products needs each pixel.
   let sab = 0;
   for (let y = y0; y < y1; y++) {
-    let ai = (y - dy) * a.width + (x0 - dx);
+    let ai = (y - dy) * a.width + ax0;
     let bi = y * b.width + x0;
     for (let x = x0; x < x1; x++) {
-      const va = a.pixels[ai++]!;
-      const vb = b.pixels[bi++]!;
-      sa += va;
-      sb += vb;
-      saa += va * va;
-      sbb += vb * vb;
-      sab += va * vb;
+      sab += a.pixels[ai++]! * b.pixels[bi++]!;
     }
   }
   const cov = sab - (sa * sb) / n;
@@ -178,17 +233,26 @@ interface Level {
   k: number;
 }
 
+// The old picture at each scale that the search tried at one level. A climb
+// tries the same scales again, and a resample takes much time.
+type Placed = Map<number, Gray>;
+
 // Tries the fit with each scale step and each offset of one pixel from its
 // own. The result is the best fit and its score.
 function bestNear(
   { old, level, k }: Level,
   fit: PhotoFit,
-  step: number
+  step: number,
+  done: Placed
 ): Registration | null {
   let best: Registration | null = null;
   for (const factor of [1 - step, 1, 1 + step]) {
     const tried = { ...fit, scale: fit.scale * factor };
-    const a = placed(old, tried, k);
+    let a = done.get(tried.scale);
+    if (a === undefined) {
+      a = placed(old, tried, k);
+      done.set(tried.scale, a);
+    }
     const cx = Math.round(fit.x * k);
     const cy = Math.round(fit.y * k);
     for (let dy = cy - 1; dy <= cy + 1; dy++) {
@@ -213,8 +277,11 @@ function climbed(
   let best: Registration | null = null;
   let fit = from.fit;
   for (const step of steps) {
+    // Each step tries other scales, so the kept pictures of a step are not
+    // used again.
+    const done: Placed = new Map();
     for (let tries = 0; tries < 8; tries++) {
-      const next = bestNear(at, fit, step);
+      const next = bestNear(at, fit, step, done);
       if (next === null) break;
       const same =
         best !== null &&
@@ -263,19 +330,31 @@ function roughly(olds: Gray[][], rough: Gray, k: number, longNew: number) {
       }
     }
   }
-  found.sort((p, q) => q.score - p.score);
-  // Results with almost the same fit are one result.
+  return distinct(found, k, 0.1, 3).slice(0, KEPT);
+}
+
+// The results with the best first. Results with almost the same fit are one
+// result. Two fits are almost the same when their scales differ by less than
+// the part `scaleNear`. Also their offsets must differ by less than `near`
+// pixels of the level. `k` is the size of the level, as a part of the full new
+// version.
+function distinct(
+  found: Registration[],
+  k: number,
+  scaleNear: number,
+  near: number
+) {
+  const sorted = found.toSorted((p, q) => q.score - p.score);
   const kept: Registration[] = [];
-  for (const r of found) {
-    const near = kept.some(
+  for (const r of sorted) {
+    const same = kept.some(
       (s) =>
         s.fit.turn === r.fit.turn &&
-        Math.abs(Math.log(s.fit.scale / r.fit.scale)) < 0.1 &&
-        Math.abs(s.fit.x - r.fit.x) * k < 3 &&
-        Math.abs(s.fit.y - r.fit.y) * k < 3
+        Math.abs(Math.log(s.fit.scale / r.fit.scale)) < scaleNear &&
+        Math.abs(s.fit.x - r.fit.x) * k < near &&
+        Math.abs(s.fit.y - r.fit.y) * k < near
     );
-    if (!near) kept.push(r);
-    if (kept.length === KEPT) break;
+    if (!same) kept.push(r);
   }
   return kept;
 }
@@ -290,6 +369,7 @@ export function register(
   newGray: Gray,
   newSize: { width: number; height: number }
 ): Registration | null {
+  sumsOfGray = new WeakMap();
   const kept = unchanged(oldGray, oldSize, newGray, newSize);
   if (kept !== null) return kept;
   // The scale of the old grey picture from its full file.
@@ -305,14 +385,29 @@ export function register(
   // Until the end, the scale of the fit goes from the pixels of the grey old
   // picture to the full pixels of the new version.
   const longNew = Math.max(newSize.width, newSize.height);
-  let found = roughly(olds, newLevels[roughAt]!, kOf(roughAt), longNew);
+  // The check of the same frame uses the level above the rough one, which shows
+  // more detail.
+  const frameAt = Math.max(0, roughAt - 1);
+  const frame = { level: newLevels[frameAt]!, k: kOf(frameAt) };
+  let found =
+    sameFrame(olds, oldSize, frame, newSize) ??
+    roughly(olds, newLevels[roughAt]!, kOf(roughAt), longNew);
   for (let i = roughAt - 1; i >= 0; i--) {
     const k = kOf(i);
     const fine = 0.02 / 2 ** (roughAt - 1 - i);
     // The last level also tries smaller steps of the scale.
     const steps = i === 0 ? [fine, fine / 2, fine / 4] : [fine];
+    const level = newLevels[i]!;
+    if (Math.max(level.width, level.height) >= LARGE) {
+      // Two climbs can end at the same fit. The search keeps it once.
+      found = distinct(found, k, 0.01, 1.5);
+      const top = found[0]?.score ?? 0;
+      found = found.filter(
+        (r, i) => i < LARGE_KEPT || r.score >= top - NEAR_BEST
+      );
+    }
     found = found.flatMap((r) => {
-      const at = { old: olds[r.fit.turn]!, level: newLevels[i]!, k };
+      const at = { old: olds[r.fit.turn]!, level, k };
       const better = climbed(at, r, steps);
       return better === null ? [] : [better];
     });
@@ -321,6 +416,33 @@ export function register(
   if (best === undefined) return null;
   // The scale goes from the pixels of the grey old picture to full pixels.
   return { ...best, fit: { ...best.fit, scale: best.fit.scale * ko } };
+}
+
+// A new version often shows the same frame at another size. Then the fit
+// covers the whole new version, and the search needs no rough step. The
+// function tries each turn that gives the old file the shape of the new file.
+// The result is the best of these fits. It is null when no fit is sure enough.
+function sameFrame(
+  olds: Gray[][],
+  oldSize: { width: number; height: number },
+  at: { level: Gray; k: number },
+  newSize: { width: number; height: number }
+): Registration[] | null {
+  let best: Registration | null = null;
+  for (const [turn, old] of olds.entries()) {
+    const [w, h] =
+      turn % 2 === 0
+        ? [oldSize.width, oldSize.height]
+        : [oldSize.height, oldSize.width];
+    const shape = w / h / (newSize.width / newSize.height);
+    if (Math.abs(Math.log(shape)) > SAME_SHAPE) continue;
+    const fit = { turn, scale: newSize.width / old[0]!.width, x: 0, y: 0 };
+    const score = correlation(placed(old, fit, at.k), at.level, 0, 0);
+    if (score !== null && (best === null || score > best.score)) {
+      best = { fit, score };
+    }
+  }
+  return best !== null && best.score >= SAME_FRAME ? [best] : null;
 }
 
 // A retouched version often has the same size as the old version. Then the
