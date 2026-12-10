@@ -281,7 +281,9 @@ export const sidePaneStyles = css`
     flex-direction: column;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.625rem 0 0.75rem;
+    /* The end of the vertical text is level with the top of the X of the
+       close button of the viewer. */
+    padding: 1.3125rem 0 0.75rem;
     border: 0;
     border-radius: 0;
     background: var(--card);

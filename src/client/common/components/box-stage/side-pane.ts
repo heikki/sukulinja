@@ -69,7 +69,6 @@ class SidePaneElement extends LitElement {
         <slot name="foot"></slot>
       </div>
       <button class="rail" ?inert=${!collapsed} @click=${this.toggle}>
-        <span aria-hidden="true">‹</span>
         <span class="rail-heading">${this.heading}</span>
       </button>
     `;
