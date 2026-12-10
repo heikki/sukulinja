@@ -10,8 +10,9 @@ on:
 permissions:
   contents: read
 
+# The jobs run at the same time. The e2e tests are in three parts, because
+# they are the slowest step.
 jobs:
-  # The checks of the code run beside the tests, in their own job.
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -19,27 +20,51 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
       - run: bun run typecheck
 
-  # The container of Playwright has Chromium and its system packages. So the
-  # job does not install them. Its version must be the version of playwright in
-  # package.json.
-  tests:
+  unit:
     runs-on: ubuntu-latest
-    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v5
-      # setup-bun needs unzip, and the container has none.
-      - run: apt-get update && apt-get install --yes --no-install-recommends unzip
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
       - run: bun install --frozen-lockfile
       - run: bun run test
-      - run: bun run e2e
+
+  # Each part runs every third e2e file. The tests use the Chrome of the
+  # runner, so the job installs no browser.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [0, 1, 2]
+    env:
+      SUKULINJA_E2E_CHANNEL: chrome
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - run: >-
+          bun test --parallel --timeout 30000
+          $(ls test/e2e/*.e2e.ts | awk 'NR % 3 == ${{ matrix.part }}')
 
   # A start by hand also runs everything on macOS, which is the system of the
   # desktop app. A push does not, because GitHub often has no free macOS
