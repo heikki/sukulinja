@@ -5,7 +5,7 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { closeBrowser, shot, withApp } from './app';
-import { importTree, openSection } from './steps';
+import { importTree, openSection, settled } from './steps';
 
 afterAll(closeBrowser);
 
@@ -33,8 +33,8 @@ test('notes of a person and of a Fact are shown, added, edited and deleted', asy
         name: 'http://hiski.genealogia.fi/hiski/esim?fi+0332+kastetut+1'
       })
       .waitFor();
-    // The fold of Notes slides open in 200 ms.
-    await page.waitForTimeout(300);
+    // The fold of Notes slides open.
+    await settled(page);
     await shot(page, 'notes-shown');
 
     // A new note of the person.

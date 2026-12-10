@@ -2,7 +2,7 @@
 
 import { resolve } from 'node:path';
 
-import type { Page } from 'playwright';
+import type { Locator, Page } from 'playwright';
 
 // A new dataset, "Esimerkin suku", with Matti Esimerkki as its first person.
 // Then the app shows his tree.
@@ -173,3 +173,42 @@ export async function tag(page: Page, x: number, y: number, who: string) {
   await page.getByText(/^Tagging /).waitFor({ state: 'detached' });
 }
 
+// Waits for two frames of the page. Then the app has drawn the result of the
+// last step. A test uses it before it checks that something did not change.
+export async function nextFrames(page: Page) {
+  await page.evaluate(async () => {
+    const { promise, resolve } = Promise.withResolvers<null>();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        resolve(null);
+      });
+    });
+    await promise;
+  });
+}
+
+// Waits for the end of each CSS animation and transition of the page. An
+// animation with no end, such as a spinner, does not stop the wait.
+export async function settled(page: Page) {
+  await page.evaluate(
+    async () =>
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity)
+          .map(async (a) => await a.finished)
+      )
+  );
+}
+
+// Waits until the animations end and the element stays in its place for two
+// frames. The wait stops after about 5 s.
+export async function steady(page: Page, element: Locator, tries = 100) {
+  await settled(page);
+  const before = await element.boundingBox();
+  await nextFrames(page);
+  const after = await element.boundingBox();
+  if (Bun.deepEquals(before, after) && before !== null) return;
+  if (tries === 0) throw new Error('the element does not stay in its place');
+  await steady(page, element, tries - 1);
+}

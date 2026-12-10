@@ -11,6 +11,7 @@ import {
   addPhotos,
   boxOf,
   newTree,
+  nextFrames,
   openList,
   openSection,
   PHOTOS,
@@ -154,7 +155,7 @@ test("a person's Photo clicked again leaves the Photo viewer open, its × closes
     await tile.click();
     await viewer.waitFor();
     await tile.click();
-    await page.waitForTimeout(300);
+    await nextFrames(page);
     expect(await viewer.isVisible()).toBe(true);
     await shot(page, 'photo-viewer-close');
 

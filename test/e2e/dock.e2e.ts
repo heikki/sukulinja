@@ -5,7 +5,7 @@
 import { afterAll, expect, test } from 'bun:test';
 
 import { closeBrowser, withApp } from './app';
-import { boxOf, importTree, newTree, openDock } from './steps';
+import { boxOf, importTree, newTree, openDock, steady } from './steps';
 
 afterAll(closeBrowser);
 
@@ -66,7 +66,7 @@ test('the chart is where it was left beside the open dock', async () => {
     await newTree(page);
     await openDock(page);
     // A drag after the dock slid open, then a wait for the settle.
-    await page.waitForTimeout(500);
+    await steady(page, page.locator('.canvas'));
     const canvas = await page.locator('.canvas').boundingBox();
     if (canvas === null) throw new Error("the chart isn't shown");
     await page.mouse.move(canvas.x + 300, canvas.y + 300);
@@ -74,12 +74,12 @@ test('the chart is where it was left beside the open dock', async () => {
     await page.mouse.move(canvas.x + 400, canvas.y + 350, { steps: 10 });
     await page.mouse.up();
     await page.waitForURL(/pan=/);
-    await page.waitForTimeout(500);
+    await steady(page, boxOf(page, 'Matti'));
     const left = await boxOf(page, 'Matti').boundingBox();
 
     await page.reload();
     await page.locator('sl-side-dock[open]').waitFor();
-    await page.waitForTimeout(500);
+    await steady(page, boxOf(page, 'Matti'));
     expect(await boxOf(page, 'Matti').boundingBox()).toEqual(left);
   });
 });

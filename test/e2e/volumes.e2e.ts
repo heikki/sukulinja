@@ -14,6 +14,7 @@ import { closeBrowser, shot, withApp } from './app';
 import {
   importTree,
   newTree,
+  nextFrames,
   openJuvaVolume,
   openList,
   rightClickLine
@@ -231,7 +232,7 @@ test('a wheel turn on Change volume does not zoom the scan', async () => {
     if (at === null) throw new Error('the picker is not shown');
     await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
     await page.mouse.wheel(0, -1600);
-    await page.waitForTimeout(500);
+    await nextFrames(page);
     await picker.getByRole('button', { name: 'Close' }).click();
 
     expect(await scan.boundingBox()).toEqual(before);

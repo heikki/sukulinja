@@ -18,6 +18,7 @@ import { closeBrowser, shot, withApp } from './app';
 import {
   importTree,
   newTree,
+  nextFrames,
   openJuvaVolume,
   openSection,
   rightClickLine
@@ -74,7 +75,7 @@ test('a source clicked again leaves the Scan viewer open, its × closes it', asy
     const name = await scan.getAttribute('alt');
 
     await title.click();
-    await page.waitForTimeout(300);
+    await nextFrames(page);
     expect(await scan.isVisible()).toBe(true);
     expect(await scan.getAttribute('alt')).toBe(name);
     await shot(page, 'scan-viewer-close');
