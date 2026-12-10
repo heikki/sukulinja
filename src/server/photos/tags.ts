@@ -8,14 +8,16 @@
 // A related person has a link to the Photo with no Box (ADR-0046). For example,
 // the Photo shows their funeral. A new Tag of a related person gives their
 // link the Box. A new or removed related person is a Change on the person.
+// The Photo links module writes the links and tells each Change.
 
 import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
 import type { Box, PhotoRow } from '@/shared/types';
 
+import { photoLinks } from './links';
 import type { Photos } from './photos';
-import { photoName, photoRecords } from './records';
+import { photoName } from './records';
 
 // A failed Tag: 404 for missing data, else 400.
 export interface TagRefused {
@@ -54,52 +56,18 @@ export function openTags(
      WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?
      ORDER BY crop_top IS NULL, id`
   );
-  // After the other photos of the person, in its own OBJE.
-  const next = db.prepare<{ sort: number; object: number }, [number]>(
-    `SELECT COALESCE(MAX(sort_order) + 1, 0) AS sort,
-       COALESCE(MAX(object_order) + 1, 0) AS object
-     FROM media_links WHERE scope_type = 'person' AND scope_id = ?`
-  );
-  const insert = db.prepare<
-    null,
-    [number, number, number, number, number, number, number, number]
-  >(
-    `INSERT INTO media_links (media_id, scope_type, scope_id, object_order,
-       crop_left, crop_top, crop_width, crop_height, sort_order)
-     VALUES (?, 'person', ?, ?, ?, ?, ?, ?, ?)`
-  );
-  const insertPlain = db.prepare<null, [number, number, number, number]>(
-    `INSERT INTO media_links (media_id, scope_type, scope_id, object_order,
-       sort_order)
-     VALUES (?, 'person', ?, ?, ?)`
-  );
-  const move = db.prepare<null, [number, number, number, number, number]>(
-    `UPDATE media_links
-     SET crop_left = ?, crop_top = ?, crop_width = ?, crop_height = ?
-     WHERE id = ?`
-  );
-  const records = photoRecords(db, changed);
-  // The link comes first, and the others keep their order.
-  const toFront = db.prepare<null, [number, number]>(
-    `UPDATE media_links SET sort_order = ranked.n
-     FROM (
-       SELECT id,
-         ROW_NUMBER() OVER (ORDER BY id = ?1 DESC, sort_order, id) - 1 AS n
-       FROM media_links WHERE scope_type = 'person' AND scope_id = ?2
-     ) AS ranked
-     WHERE media_links.id = ranked.id`
-  );
+  const links = photoLinks(db, changed);
 
   function found(
     photoId: number,
     personId: number
-  ): TagRefused | { name: string } {
+  ): TagRefused | { id: number; name: string } {
     const media = photos.photo(photoId) === null ? null : mediaOf.get(photoId);
     if (media === null) return { refused: 'photo not found', missing: true };
     if (personExists.get(personId) === null) {
       return { refused: 'person not found', missing: true };
     }
-    return { name: photoName(media) };
+    return { id: photoId, name: photoName(media) };
   }
 
   return {
@@ -108,18 +76,10 @@ export function openTags(
       if (!isBox(box)) return { refused: 'expected a box', missing: false };
       const at = found(photoId, personId);
       if ('refused' in at) return at;
-      const { left, top, width, height } = box;
-      const had = tagOf.get(photoId, personId);
-      const plain = had ?? linkOf.get(photoId, personId);
-      if (plain === null) {
-        const { sort, object } = next.get(personId)!;
-        insert.run(photoId, personId, object, left, top, width, height, sort);
-      } else {
-        move.run(left, top, width, height, plain.id);
-      }
-      changed({
-        on: { personId, photoId },
-        what: { kind: 'tag', photo: at.name, moved: had !== null }
+      const had = linkOf.get(photoId, personId);
+      links.change(at, personId, (w) => {
+        if (had === null) w.add(box);
+        else w.setBox(had.id, box);
       });
       return photos.photo(photoId)!;
     },
@@ -131,10 +91,8 @@ export function openTags(
       if ('refused' in at) return at;
       const had = tagOf.get(photoId, personId);
       if (had === null) return { refused: 'tag not found', missing: true };
-      records.unlinkPerson(photoId, personId);
-      changed({
-        on: { personId, photoId },
-        what: { kind: 'untag', photo: at.name }
+      links.change(at, personId, (w) => {
+        w.unlinkAll();
       });
       return photos.photo(photoId)!;
     },
@@ -147,11 +105,8 @@ export function openTags(
       if (linkOf.get(photoId, personId) !== null) {
         return { refused: 'already on the photo', missing: false };
       }
-      const { sort, object } = next.get(personId)!;
-      insertPlain.run(photoId, personId, object, sort);
-      changed({
-        on: { personId, photoId },
-        what: { kind: 'relate', photo: at.name }
+      links.change(at, personId, (w) => {
+        w.add(null);
       });
       return photos.photo(photoId)!;
     },
@@ -167,10 +122,8 @@ export function openTags(
       if (linkOf.get(photoId, personId) === null) {
         return { refused: 'link not found', missing: true };
       }
-      records.unlinkPerson(photoId, personId);
-      changed({
-        on: { personId, photoId },
-        what: { kind: 'unrelate', photo: at.name }
+      links.change(at, personId, (w) => {
+        w.unlinkAll();
       });
       return photos.photo(photoId)!;
     },
@@ -180,10 +133,8 @@ export function openTags(
       if ('refused' in at) return at;
       const had = tagOf.get(photoId, personId);
       if (had === null) return { refused: 'tag not found', missing: true };
-      toFront.run(had.id, personId);
-      changed({
-        on: { personId, photoId },
-        what: { kind: 'portrait', photo: at.name }
+      links.change(at, personId, (w) => {
+        w.toFront(had.id);
       });
       return photos.photo(photoId)!;
     }

@@ -146,6 +146,15 @@ test("moves a Tag, the app's or the import's", () => {
   });
 });
 
+test('a Tag of a related person is a new Tag, and a save of the same Box is no Change', () => {
+  const { tags, changes } = dataset();
+  tags.tag(10, 1, BOX);
+  tags.tag(10, 1, BOX);
+  expect(changes.map((c) => c.what)).toEqual([
+    { kind: 'tag', photo: 'Kesä talo.jpg', moved: false }
+  ]);
+});
+
 test("taking back the import's Tag takes them out of the Photo", () => {
   const { tags, photos } = dataset();
   const photo = tags.untag(10, 2);

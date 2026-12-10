@@ -362,10 +362,11 @@ describe('the answers', () => {
     expect(await api.reminders()).toEqual([]);
     expect(await status(api.mediaUrl(added.photo.path))).toBe(404);
     expect(await failure(api.deletePhoto({ photoId }))).toBe('photo not found');
+    // The Tag is already the first link of the person. So the portrait
+    // choice changes nothing, and it tells no Change.
     expect((await api.changes()).map((c) => c.what)).toMatchObject([
       { kind: 'photo', did: 'delete', photo: 'Talo.jpg', people: 0 },
       { kind: 'untag', photo: 'Talo.jpg' },
-      { kind: 'portrait', photo: 'Talo.jpg' },
       { kind: 'tag', photo: 'Talo.jpg', moved: false },
       { kind: 'photo', did: 'add', photo: 'Talo.jpg' }
     ]);

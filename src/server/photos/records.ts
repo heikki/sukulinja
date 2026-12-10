@@ -1,7 +1,6 @@
-// The rows of the Photos and of the links of people on them. The Photo files,
-// the Tags and a sync from another dataset write through these functions. The
-// add and the delete of a Photo write their Change here. The callers write the
-// Change of a link, because only they know what the change means.
+// The rows of the Photos. The Photo files and a sync from another dataset
+// write through these functions. The add and the delete of a Photo write their
+// Change here. The links of people on a Photo are in links.ts.
 
 import type { Database } from 'bun:sqlite';
 
@@ -25,22 +24,6 @@ export function photoName(m: {
     return name;
   }
 }
-
-// The fields of a link of a person on a Photo, other than its Photo and its
-// person.
-export const LINK_FIELDS = [
-  'crop_top',
-  'crop_left',
-  'crop_width',
-  'crop_height',
-  'object_order',
-  'sort_order'
-] as const;
-
-export type LinkFields = Record<
-  (typeof LINK_FIELDS)[number],
-  string | number | null
->;
 
 export interface PhotoMedia {
   file_path: string;
@@ -87,27 +70,6 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
   const originOf = db.prepare<{ source_id: number | null }, [number]>(
     'SELECT source_id FROM media WHERE id = ?'
   );
-  const marks = LINK_FIELDS.map(() => '?').join(', ');
-  const insertLink = db.prepare<null, Values>(
-    `INSERT INTO media_links (media_id, scope_type, scope_id,
-       ${LINK_FIELDS.join(', ')}) VALUES (?, 'person', ?, ${marks})`
-  );
-  const updateLink = db.prepare<null, Values>(
-    `UPDATE media_links SET ${LINK_FIELDS.map((k) => `${k} = ?`).join(', ')}
-     WHERE id = ?`
-  );
-  const personLinks = `SELECT id FROM media_links
-     WHERE media_id = ? AND scope_type = 'person' AND scope_id = ?`;
-  const removePerson = db.prepare<null, [number, number]>(
-    `DELETE FROM media_links WHERE id IN (${personLinks})`
-  );
-  const removeOne = db.prepare<null, [number]>(
-    'DELETE FROM media_links WHERE id = ?'
-  );
-  function values(f: LinkFields) {
-    return LINK_FIELDS.map((k) => f[k]);
-  }
-
   return {
     // The result is the id of the new Photo. It is last on the Timeline.
     add(m: PhotoMedia): number {
@@ -131,19 +93,6 @@ export function photoRecords(db: Database, changed: (c: NewChange) => void) {
         on: null,
         what: { kind: 'photo', did: 'delete', photo: photoName(m), people }
       });
-    },
-    link(photoId: number, personId: number, fields: LinkFields) {
-      insertLink.run(photoId, personId, ...values(fields));
-    },
-    relink(linkId: number, fields: LinkFields) {
-      updateLink.run(...values(fields), linkId);
-    },
-    unlink(linkId: number) {
-      removeOne.run(linkId);
-    },
-    // Removes each link of the person on the Photo.
-    unlinkPerson(photoId: number, personId: number) {
-      removePerson.run(photoId, personId);
     }
   };
 }
