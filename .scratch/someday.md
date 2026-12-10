@@ -28,7 +28,7 @@ An export choice that leaves out people who may be living, or writes them as "Li
 
 ## The state of the dataset chooser in a store
 
-Move the list, import, export and confirmed actions of `client/dataset-list/index.ts` into a store under `client/common/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
+Move the list, import, export and confirmed actions of `src/client/dataset-list/index.ts` into a store under `src/client/common/state`, tested with a fake LifecycleApi. Now the logic is about 80 lines and nothing shares it, so a store adds little. Rename and Duplicate (2026-12-06) have their own dialog in `name-dataset.ts`, so they did not add to it. Do it when the chooser gets more logic, or a bug needs a test without the DOM. From the refactoring review, 2026-12-02.
 
 ## A family's citation in an Entry
 
@@ -36,7 +36,7 @@ A Conversion puts every citation of the record into its Entry, also a citation o
 
 ## The NDJSON reader drops a last line with no newline
 
-`client/common/data/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
+`src/client/common/data/dataset-api/ndjson.ts` gives an event only after its newline. The server always ends each event with one, so nothing is lost today. A stream that stops without a newline loses its last event.
 
 ## A change between the Entry pane check and the save
 
@@ -49,10 +49,6 @@ The Page field of an Entry should give the page where its Box is. Now the pane f
 ## A drawn Box moves the pending Box
 
 Since 2026-12-08, the viewer shows other Images of the Volume during an edit, and "Move Box here" in the menu moves the pending Box. The next step: a Box drawn on another Image moves the pending Box there, and the pane says "Moved 33 → 34 · Undo". Build it only if the menu step feels slow in real use. From the TRIZ review, Heikki, 2026-12-08.
-
-## Remove a person who is linked to a Photo without a Tag
-
-An import can link a person to a Photo with no Box. The Photo viewer lists that person in People here, but offers no way to remove them. Only a Box has a Delete. The workaround is to tag the person, then delete the Tag, because a deleted Tag also removes the link (2026-12-04). A Remove item on the row in People here would do it directly. In ylonen, 7 such links had no Tag (2026-12-04). Heikki, 2026-12-04.
 
 ## An Add source link in the Sources list
 
@@ -80,11 +76,11 @@ In Heikki's export, 8 photos with no title have the `_DATE` "29 NOV 2017". It is
 
 ## Other names from MyHeritage
 
-MyHeritage writes `_MARNM`, `_AKA` and `_FORMERNAME` under `NAME`. Check if the import keeps them, or drops them with no word. From the photo-dates work, 2026-12-07.
+MyHeritage writes `_MARNM`, `_AKA` and `_FORMERNAME` under `NAME`. The import drops them with no word. Under `NAME`, it keeps only `TYPE`, the name pieces, notes and citations. Its "Not stored" log line skips each tag that starts with `_`. Checked in the code, 2026-12-10. Not checked: if Heikki's export has these tags. A way to keep them belongs with "More than one name per person". From the photo-dates work, 2026-12-07.
 
 ## The old files of replaced Photos
 
-A replace keeps the old file in the media folder (ADR-0048). A cancelled comparison also leaves its file there. A clean-up could remove the media files that no Photo uses. From the photo-versions work, 2026-12-08.
+A replace keeps the old file in the media folder (ADR-0048). A cancelled comparison also leaves its file there. A sync also leaves the file of a Photo that it removes, because the backup of a sync holds only the database. A clean-up could remove the media files that no Photo uses. It must not remove a file that a backup still needs. From the photo-versions work, 2026-12-08.
 
 ## A sync after a replace of a Photo
 
