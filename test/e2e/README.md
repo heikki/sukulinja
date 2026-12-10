@@ -19,6 +19,12 @@ SUKULINJA_E2E_HEADED=1 bun test --timeout 60000 ./test/e2e/photos.e2e.ts
 
 `bun run e2e <file>` still runs all tests, because the script already names every test.
 
+CI runs the files in three parts. `timings.json` keeps the time of each file, so the parts take about the same time. After you add or change slow tests, write the times again:
+
+```bash
+bun test --parallel --timeout 30000 --timings=test/e2e/timings.json --update-timings ./test/e2e/*.e2e.ts
+```
+
 Screenshots: `SUKULINJA_E2E_SHOTS=<dir> bun run e2e` saves the screenshots that tests take with `shot(page, name)`. In a cloud session, use a folder under `/mnt/project-files/`, never the repo.
 
 A cloud session has no display. For a headed run there, use `xvfb-run -a bun run e2e:headed`.

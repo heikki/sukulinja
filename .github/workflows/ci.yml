@@ -43,13 +43,14 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
 
-  # Each part runs every third e2e file. The tests use the Chrome of the
-  # runner, so the job installs no browser.
+  # Each part runs a third of the e2e files. timings.json gives the time of
+  # each file, so the parts take about the same time. The tests use the Chrome
+  # of the runner, so the job installs no browser.
   e2e:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        part: [0, 1, 2]
+        part: [1, 2, 3]
     env:
       SUKULINJA_E2E_CHANNEL: chrome
     steps:
@@ -64,7 +65,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: >-
           bun test --parallel --timeout 30000
-          $(ls ./test/e2e/*.e2e.ts | awk 'NR % 3 == ${{ matrix.part }}')
+          --shard=${{ matrix.part }}/3 --timings=test/e2e/timings.json
+          ./test/e2e/*.e2e.ts
 
   # A start by hand also runs everything on macOS, which is the system of the
   # desktop app. A push does not, because GitHub often has no free macOS
