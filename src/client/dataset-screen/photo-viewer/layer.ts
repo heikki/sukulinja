@@ -230,11 +230,16 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     ></sl-context-menu>`;
   }
 
+  private pendingBox() {
+    const mode = this.viewer.mode.get();
+    return mode?.kind === 'tagging' ? mode.tag.box : null;
+  }
+
   private renderBox() {
     const { view, size } = this;
     if (view === null || size === null) return nothing;
     return html`<sl-box-handles
-      .box=${this.viewer.pending.get()?.box ?? null}
+      .box=${this.pendingBox()}
       .view=${view}
       .size=${size}
       @box-set=${(e: CustomEvent<Box>) => {
@@ -245,10 +250,10 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
 
   private renderAsk() {
     const { viewer } = this;
-    const removing = viewer.removing.get();
-    if (removing === null && !viewer.deleting.get()) return nothing;
+    const kind = viewer.mode.get()?.kind;
+    if (kind !== 'removing' && kind !== 'deleting') return nothing;
     const ask: Ask = {
-      title: removing === null ? 'Delete photo?' : 'Delete tag?',
+      title: kind === 'deleting' ? 'Delete photo?' : 'Delete tag?',
       step: 'Delete',
       tone: 'danger'
     };

@@ -8,7 +8,7 @@ import {
   paneRowsStyles
 } from '@/client/common/components/box-stage/styles';
 import { formatDates, formatName } from '@/client/common/data/person-labels';
-import { appState } from '@/client/common/state';
+import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoPerson } from '@/shared/types';
@@ -106,8 +106,8 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
   @state() private menu: { personId: number; at: Point } | null = null;
 
   private openMenu(personId: number, row: HTMLElement, client: Point) {
-    // A pending Tag comes first.
-    if (this.state.photoViewer.pending.get() !== null) return;
+    // A busy viewer finishes its mode first.
+    if (busy(this.state.photoViewer.mode.get())) return;
     const parent = row.offsetParent?.getBoundingClientRect();
     this.menu = {
       personId,
@@ -195,7 +195,9 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
           this.edit();
         }}
       >
-        ${title}${when === '' ? nothing : html`<span class="when">${when}</span>`}${
+        ${title}${
+          when === '' ? nothing : html`<span class="when">${when}</span>`
+        }${
           description === null
             ? nothing
             : html`<span class="description">${description}</span>`

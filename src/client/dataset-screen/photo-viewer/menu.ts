@@ -1,10 +1,12 @@
 import type { MenuItem } from '@/client/common/components/context-menu';
+import { busy } from '@/client/common/state';
 import type { PhotoViewer } from '@/client/common/state';
 
 // The items of a right-click on the Photo.
 //
-// - With a new version that waits (ADR-0048): none. Its bar has its actions.
 // - With a pending Tag, on its Box: only its discard.
+// - With any other busy mode: none. A new version (ADR-0048) has its actions
+//   in its bar. A removal or a delete has its actions in its ask.
 // - With nothing pending, on the Box of a person (`onBox`, their id): the edit
 //   or delete of their Tag, as the Box of a Citation offers. Also the use as
 //   their portrait, unless it is already (`portrait`).
@@ -29,12 +31,13 @@ export function photoItems(
     remind: () => void;
   }
 ): MenuItem[] {
-  if (viewer.version.get() !== null) return [];
-  if (viewer.pending.get() !== null) {
+  const mode = viewer.mode.get();
+  if (mode?.kind === 'tagging') {
     return where.onPending
       ? [{ label: 'Discard changes', run: viewer.cancel }]
       : [];
   }
+  if (busy(mode)) return [];
   const { onBox } = where;
   if (onBox !== null) {
     const portrait: MenuItem[] = where.portrait

@@ -8,6 +8,22 @@ import type { PersonDetails, PhotoMatch, PhotoRow } from '@/shared/types';
 
 import { openPhotos } from '.';
 import { openPhotoViewer } from './viewer';
+import type { PhotoViewer } from './viewer';
+
+function pendingOf(viewer: PhotoViewer) {
+  const mode = viewer.mode.get();
+  return mode?.kind === 'tagging' ? mode.tag : null;
+}
+
+function removingOf(viewer: PhotoViewer) {
+  const mode = viewer.mode.get();
+  return mode?.kind === 'removing' ? mode.personId : null;
+}
+
+function versionOf(viewer: PhotoViewer) {
+  const mode = viewer.mode.get();
+  return mode?.kind === 'version' ? mode.version : null;
+}
 
 const BOX = { left: 1, top: 2, width: 3, height: 4 };
 const PORTRAIT: PhotoRow = {
@@ -105,9 +121,9 @@ test('a new open of the shown Photo changes only the list of the steps', async (
   photos.open(GROUP, 'person');
   expect(photos.among()).toEqual([PORTRAIT, GROUP]);
   expect(photos.opened.get()).toBe(GROUP);
-  expect(photos.pending.get()?.personId).toBe(2);
+  expect(pendingOf(photos)?.personId).toBe(2);
   photos.open(PORTRAIT, 'person');
-  expect(photos.pending.get()).toBeNull();
+  expect(pendingOf(photos)).toBeNull();
 });
 
 test('moves one row of its grid, else one Photo', async () => {
@@ -237,7 +253,7 @@ test('tags someone: the Box pending, then saved, and the Photo as saved', async 
   const { api, photos } = await tagging();
   photos.tagFor(3, BOX);
   photos.setBox(MOVED);
-  expect(photos.pending.get()).toEqual({
+  expect(pendingOf(photos)).toEqual({
     personId: 3,
     box: MOVED,
     moving: false
@@ -248,7 +264,7 @@ test('tags someone: the Box pending, then saved, and the Photo as saved', async 
   expect(api.inputsOf('tag')).toEqual([
     { photoId: 11, personId: 3, box: MOVED }
   ]);
-  expect(photos.pending.get()).toBeNull();
+  expect(pendingOf(photos)).toBeNull();
   expect(photos.opened.get()?.people.at(-1)).toEqual({
     personId: 3,
     box: MOVED
@@ -260,13 +276,13 @@ test("edits someone's Tag, the app's or the import's", async () => {
   photos.tagFor(3, MOVED);
   await photos.save();
   photos.edit(3);
-  expect(photos.pending.get()).toEqual({
+  expect(pendingOf(photos)).toEqual({
     personId: 3,
     box: MOVED,
     moving: true
   });
   photos.edit(2);
-  expect(photos.pending.get()).toEqual({ personId: 2, box: BOX, moving: true });
+  expect(pendingOf(photos)).toEqual({ personId: 2, box: BOX, moving: true });
   photos.setBox(MOVED);
   await photos.save();
   expect(photos.opened.get()?.people[1]).toEqual({
@@ -275,7 +291,7 @@ test("edits someone's Tag, the app's or the import's", async () => {
   });
   photos.edit(2);
   photos.cancel();
-  expect(photos.pending.get()).toBeNull();
+  expect(pendingOf(photos)).toBeNull();
 });
 
 test('takes back a Tag once confirmed', async () => {
@@ -283,12 +299,12 @@ test('takes back a Tag once confirmed', async () => {
   photos.tagFor(3, BOX);
   await photos.save();
   photos.untag(4);
-  expect(photos.removing.get()).toBeNull();
+  expect(removingOf(photos)).toBeNull();
   photos.untag(3);
-  expect(photos.removing.get()).toBe(3);
+  expect(removingOf(photos)).toBe(3);
   await photos.save();
   expect(api.inputsOf('untag')).toEqual([{ photoId: 11, personId: 3 }]);
-  expect(photos.removing.get()).toBeNull();
+  expect(removingOf(photos)).toBeNull();
   expect(photos.opened.get()?.people.map((p) => p.personId)).toEqual([1, 2]);
 });
 
@@ -298,7 +314,7 @@ test("a refused Tag stays pending, with the app's words", async () => {
   photos.tagFor(2, BOX);
   expect(photos.save()).rejects.toThrow('photo not found');
   await Promise.resolve();
-  expect(photos.pending.get()?.personId).toBe(2);
+  expect(pendingOf(photos)?.personId).toBe(2);
 });
 
 test('chooses the Photo as a tagged person’s portrait, and says why not when refused', async () => {
@@ -309,13 +325,17 @@ test('chooses the Photo as a tagged person’s portrait, and says why not when r
   expect(api.inputsOf('choosePortrait')).toEqual([
     { photoId: 11, personId: 2 }
   ]);
-  expect(photos.refused.get()).toBeNull();
+  expect(photos.mode.get()).toBeNull();
 
   photos.open({ ...GROUP, id: 99 });
   await photos.choosePortrait(2);
-  expect(photos.refused.get()).toBe('photo not found');
+  expect(photos.mode.get()).toEqual({
+    kind: 'refused',
+    action: 'portrait',
+    reason: 'photo not found'
+  });
   photos.cancel();
-  expect(photos.refused.get()).toBeNull();
+  expect(photos.mode.get()).toBeNull();
 });
 
 test('adds a related person and removes them, each at once', async () => {
@@ -330,7 +350,35 @@ test('adds a related person and removes them, each at once', async () => {
 
   photos.open({ ...GROUP, id: 99 });
   await photos.relate(5);
-  expect(photos.refused.get()).toBe('photo not found');
+  expect(photos.mode.get()).toEqual({
+    kind: 'refused',
+    action: 'relate',
+    reason: 'photo not found'
+  });
+  await photos.unrelate(5);
+  expect(photos.mode.get()).toEqual({
+    kind: 'refused',
+    action: 'unrelate',
+    reason: 'photo not found'
+  });
+});
+
+test('a refusal lets the next action start, and a busy viewer starts none', async () => {
+  const { photos } = await tagging();
+  photos.open({ ...GROUP, id: 99 });
+  await photos.relate(5);
+  photos.untag(2);
+  expect(removingOf(photos)).toBe(2);
+  photos.tagFor(3, BOX);
+  photos.askDelete();
+  await photos.relate(5);
+  expect(removingOf(photos)).toBe(2);
+  photos.cancel();
+  photos.askDelete();
+  photos.untag(2);
+  photos.step(1);
+  expect(photos.mode.get()).toEqual({ kind: 'deleting' });
+  expect(photos.opened.get()?.id).toBe(99);
 });
 
 async function deleting() {
@@ -348,13 +396,13 @@ test('deletes the Photo once asked, and shows the next one', async () => {
   const { api, photos } = await deleting();
   photos.open(PORTRAIT);
   photos.askDelete();
-  expect(photos.deleting.get()).toBe(true);
+  expect(photos.mode.get()?.kind === 'deleting').toBe(true);
   photos.step(1);
   expect(photos.opened.get()).toBe(PORTRAIT);
   await photos.save();
   expect(api.inputsOf('deletePhoto')).toEqual([{ photoId: 10 }]);
   expect(photos.opened.get()).toBe(GROUP);
-  expect(photos.deleting.get()).toBe(false);
+  expect(photos.mode.get()?.kind === 'deleting').toBe(false);
 });
 
 test('the last Photo deleted shows the one before, the only one closes', async () => {
@@ -378,7 +426,7 @@ test('a deletion asked is dropped by Cancel, and not asked while tagging', async
   expect(api.inputsOf('deletePhoto')).toEqual([]);
   photos.tagFor(2, BOX);
   photos.askDelete();
-  expect(photos.deleting.get()).toBe(false);
+  expect(photos.mode.get()?.kind === 'deleting').toBe(false);
 });
 
 const NEW_FILE = new File(['x'], 'Uusi.png');
@@ -427,17 +475,17 @@ test('a sure new version replaces the Photo at once', async () => {
     { photoId: 11, path: 'new.png', name: 'Uusi.png', fit: FIT }
   ]);
   expect(photos.opened.get()?.path).toBe('new.png');
-  expect(photos.version.get()).toBeNull();
+  expect(versionOf(photos)).toBeNull();
 });
 
 test('a new version that is not sure waits for Replace, and Cancel drops it', async () => {
   const { api, photos } = await versioning('unsure');
   await photos.replaceWith(NEW_FILE);
-  expect(photos.version.get()).toEqual({ match: matchOf('unsure') });
+  expect(versionOf(photos)).toEqual({ match: matchOf('unsure') });
   photos.step(-1);
   expect(photos.opened.get()?.id).toBe(11);
   photos.cancel();
-  expect(photos.version.get()).toBeNull();
+  expect(versionOf(photos)).toBeNull();
   expect(api.inputsOf('replacePhoto')).toEqual([]);
 
   await photos.replaceWith(NEW_FILE);
@@ -453,7 +501,7 @@ test('a refused comparison shows its reason', async () => {
     throw new ApiError('This is the same file as the photo');
   };
   await photos.replaceWith(NEW_FILE);
-  expect(photos.version.get()).toEqual({
+  expect(versionOf(photos)).toEqual({
     refused: 'This is the same file as the photo'
   });
 });
@@ -470,7 +518,7 @@ test('the answer to a cancelled comparison is dropped', async () => {
   held.resolve(matchOf('sure'));
   await first;
   expect(api.inputsOf('replacePhoto')).toEqual([]);
-  expect(photos.version.get()).toEqual({ match: matchOf('unsure') });
+  expect(versionOf(photos)).toEqual({ match: matchOf('unsure') });
 });
 
 test('while a new version waits, no Tag, delete or other write starts', async () => {
@@ -479,8 +527,8 @@ test('while a new version waits, no Tag, delete or other write starts', async ()
   photos.tagFor(1, BOX);
   photos.askDelete();
   await photos.choosePortrait(1);
-  expect(photos.pending.get()).toBeNull();
-  expect(photos.deleting.get()).toBe(false);
+  expect(pendingOf(photos)).toBeNull();
+  expect(photos.mode.get()?.kind === 'deleting').toBe(false);
   expect(api.inputsOf('choosePortrait')).toEqual([]);
   await photos.save();
   expect(api.inputsOf('replacePhoto')).toHaveLength(1);

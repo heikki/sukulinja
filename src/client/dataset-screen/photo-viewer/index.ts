@@ -183,20 +183,15 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   };
 
   private get editing() {
-    const viewer = this.state.photoViewer;
-    return (
-      viewer.pending.get() !== null ||
-      viewer.removing.get() !== null ||
-      viewer.deleting.get() ||
-      viewer.refused.get() !== null ||
-      viewer.version.get() !== null
-    );
+    return this.state.photoViewer.mode.get() !== null;
   }
 
   // The match of a new version that waits for the person (ADR-0048).
   private get newVersion() {
-    const version = this.state.photoViewer.version.get();
-    return version !== null && 'match' in version ? version.match : null;
+    const mode = this.state.photoViewer.mode.get();
+    return mode?.kind === 'version' && 'match' in mode.version
+      ? mode.version.match
+      : null;
   }
 
   // The hover of a Box or a row comes first. Else the Box of the Selected
@@ -256,22 +251,20 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   }
 
   private boxes(photo: PhotoRow) {
-    const viewer = this.state.photoViewer;
+    const mode = this.state.photoViewer.mode.get();
     const selected = this.editing ? this.state.selected.id.get() : null;
     // The Boxes of a new version show where the replace puts them.
     const people = this.newVersion?.people ?? photo.people;
     return photoBoxes(people, selected, {
-      pending: viewer.pending.get()?.personId ?? null,
-      removing: viewer.removing.get()
+      pending: mode?.kind === 'tagging' ? mode.tag.personId : null,
+      removing: mode?.kind === 'removing' ? mode.personId : null
     });
   }
 
   private renderEdit() {
-    const viewer = this.state.photoViewer;
-    const bar =
-      viewer.pending.get() !== null ||
-      viewer.refused.get() !== null ||
-      viewer.version.get() !== null;
+    // A removal and a delete ask in the layer, not in the bar.
+    const kind = this.state.photoViewer.mode.get()?.kind;
+    const bar = kind === 'tagging' || kind === 'refused' || kind === 'version';
     return bar ? html`<sl-photo-edit></sl-photo-edit>` : nothing;
   }
 

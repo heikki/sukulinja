@@ -50,7 +50,15 @@ export { NO_TYPED } from './viewer/entry/lines';
 export type { EntryLine, TypedFields } from './viewer/entry/lines';
 export type { LinkStatus, Source, SourceGroup } from './people/sources';
 export type { Confirming } from './viewer/confirming';
-export type { PendingTag, PhotosFrom, PhotoViewer } from './photos/viewer';
+export { busy } from './photos/viewer';
+export type {
+  NewVersion,
+  PendingTag,
+  PhotoAction,
+  PhotoMode,
+  PhotosFrom,
+  PhotoViewer
+} from './photos/viewer';
 export type { Photos } from './photos';
 export type { PersonEdits } from './chart/person-edits';
 export type { Reminders } from './corner/reminders';
