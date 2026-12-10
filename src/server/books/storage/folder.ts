@@ -27,6 +27,19 @@ import type { OffloadFolder } from '@/shared/types';
 const KEY = 'offloadFolder';
 const FACTS = 'facts.json';
 
+// Makes the folder of the Volume in the Offload folder. It never makes the
+// Offload folder itself. Thus a copy that ends after the drive went away does
+// not make a new folder in place of the drive.
+async function volumeDir(folder: string, volumeId: string) {
+  const dir = join(folder, volumeId);
+  await mkdir(dir).catch((err: unknown) => {
+    if (!(err instanceof Error && 'code' in err && err.code === 'EEXIST')) {
+      throw err;
+    }
+  });
+  return dir;
+}
+
 export class FolderAwayError extends Error {
   override name = 'FolderAwayError';
 }
@@ -89,8 +102,7 @@ export function openFolder(settingsFile: string) {
       const folder = await attached();
       if (folder === undefined) return;
       if (folder === null) throw new FolderAwayError('offload folder away');
-      const dir = join(folder, volumeId);
-      await mkdir(dir, { recursive: true });
+      const dir = await volumeDir(folder, volumeId);
       await Promise.all(
         files.map(async ({ from, fileId }) => {
           // The folder usually has the file already, because the app keeps a
@@ -138,14 +150,14 @@ export function openFolder(settingsFile: string) {
       const size =
         typeof from === 'string' ? (await stat(from)).size : from.byteLength;
       if ((await stat(at).catch(() => null))?.size === size) return;
-      await mkdir(join(folder, volumeId), { recursive: true });
+      await volumeDir(folder, volumeId);
       // The function writes a temporary file and then moves it in. Thus a
       // stopped copy never shows as kept. The temporary file has a unique name,
       // because two copies can run at the same time.
       const part = `${at}.${crypto.randomUUID()}.part`;
       await (typeof from === 'string'
         ? copyFile(from, part)
-        : Bun.write(part, from));
+        : Bun.write(part, from, { createPath: false }));
       await rename(part, at);
     },
 
@@ -182,9 +194,9 @@ export function openFolder(settingsFile: string) {
       const folder = await attached();
       if (folder === undefined || folder === null) return;
       const at = join(folder, volumeId, FACTS);
-      await mkdir(join(folder, volumeId), { recursive: true });
+      await volumeDir(folder, volumeId);
       const part = `${at}.${crypto.randomUUID()}.part`;
-      await Bun.write(part, text);
+      await Bun.write(part, text, { createPath: false });
       await rename(part, at);
     },
 
