@@ -30,10 +30,6 @@ An export choice that leaves out people who may be living, or writes them as "Li
 
 A Conversion puts every citation of the record into its Entry, also a citation of a family. The Entry module now leaves that Citation out of the people of the Entry (2026-12-03). It still has gaps: the Change log writes nothing for it, because a Change is about a person. A replacing Entry removes it. When the last person goes, the Entry stays with only that Citation. Decide if a family's citation belongs in an Entry at all.
 
-## Check the page logic of an Entry
-
-The Page field of an Entry should give the page where its Box is. Now the pane fills it from the page numbering of the Image, a typed page wins, and a Box moved to another Image takes the page of that Image or an empty page (2026-12-04). Check that these rules give the right page in real use, also when the numbering is not sure. Heikki, 2026-12-04.
-
 ## An Add source link in the Sources list
 
 An "Add source" link in the Sources list of a person. It might open the Volume picker. There the person picks a church book of the parish, browses it, and maybe finds the reference. The idea is rough, and nothing is decided. Do not build it yet. Heikki, 2026-12-05.
