@@ -145,6 +145,14 @@ interface EdgeTween {
   written: string;
 }
 
+// True while the line shows the last path that the slide wrote. A newer render
+// can draw the line again during the slide, for example after a delete reads
+// the Tree again. Then the line keeps that render, and the slide stops for it.
+// Else the slide would put back the old path at its end.
+function live(tw: EdgeTween) {
+  return tw.el.getAttribute('d') === tw.written;
+}
+
 function lerp(a: Point, b: Point, t: number) {
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
 }
@@ -191,6 +199,7 @@ function slideEdges(plan: MovePlan, ctx: MoveCtx) {
   let stopped = false;
   function write(t: number) {
     for (const tw of tweens) {
+      if (!live(tw)) continue;
       tw.written = edgePath(
         tw.kind,
         tw.from.map((p, i) => lerp(p, tw.to[i]!, t))
@@ -202,9 +211,7 @@ function slideEdges(plan: MovePlan, ctx: MoveCtx) {
   // replaced it. Lit does that only when the path changed.
   function restore() {
     for (const tw of tweens) {
-      if (tw.el.getAttribute('d') === tw.written) {
-        tw.el.setAttribute('d', tw.final);
-      }
+      if (live(tw)) tw.el.setAttribute('d', tw.final);
     }
   }
   function frame() {

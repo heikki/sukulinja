@@ -3,8 +3,17 @@
 
 import { afterAll, expect, test } from 'bun:test';
 
+import type { Page } from 'playwright';
+
 import { closeBrowser, shot, withApp } from './app';
-import { addRelative, boxOf, fromBox, newTree, openSection } from './steps';
+import {
+  addRelative,
+  boxOf,
+  fromBox,
+  newTree,
+  openSection,
+  settled
+} from './steps';
 
 afterAll(closeBrowser);
 
@@ -91,5 +100,53 @@ test('a spouse of a parent with no partner becomes a parent of the children too'
     const family = page.locator('sl-person-panel');
     await family.getByRole('button', { name: 'Mother Maria Malli' }).waitFor();
     await shot(page, 'spouse-children-added');
+  });
+});
+
+// The paths of the lines of the chart, by their keys.
+async function readLines(page: Page) {
+  return await page
+    .locator('.edges .edge')
+    .evaluateAll((edges) =>
+      edges.map((e) => [e.getAttribute('data-edge-key'), e.getAttribute('d')])
+    );
+}
+
+// The paths of the lines after they stop. A line slides by a script, not by a
+// Web Animation on an element. So settled() does not wait for it. This waits
+// until two reads 250 ms apart give the same paths. The wait stops after 5 s.
+async function stoppedLines(
+  page: Page,
+  last?: Array<Array<string | null>>,
+  tries = 20
+): Promise<Array<Array<string | null>>> {
+  await settled(page);
+  await page.waitForTimeout(250);
+  const now = await readLines(page);
+  if (last !== undefined && Bun.deepEquals(now, last)) return now;
+  if (tries === 0) throw new Error('the lines do not stop');
+  return await stoppedLines(page, now, tries - 1);
+}
+
+test('the lines follow the tree after a delete of Root', async () => {
+  await withApp(async ({ page }) => {
+    await newTree(page);
+    await addRelative(page, 'Matti', 'Add spouse…', ['Liisa', 'Keksitty']);
+    await addRelative(page, 'Matti', 'Add child…', ['Anna', 'Esimerkki']);
+    await addRelative(page, 'Matti', 'Add child…', ['Eila', 'Esimerkki']);
+    await addRelative(page, 'Matti', 'Add child…', ['Toivo', 'Esimerkki']);
+    // The delete of Root makes Matti Root. The chart slides to him. Then the
+    // Tree comes again without Anna, during the slide.
+    await fromBox(page, 'Anna', 'Build tree from here');
+    await page.waitForURL(/#\/person\/3/);
+    await fromBox(page, 'Anna', 'Delete person');
+    await page.getByRole('button', { name: 'Delete', exact: true }).click();
+    await boxOf(page, 'Anna').waitFor({ state: 'detached' });
+    const after = await stoppedLines(page);
+    await shot(page, 'delete-root-lines');
+    // A new load draws the same tree from the start.
+    await page.reload();
+    await boxOf(page, 'Toivo').waitFor();
+    expect(after).toEqual(await stoppedLines(page));
   });
 });
