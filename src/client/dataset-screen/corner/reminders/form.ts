@@ -3,7 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
-import { fitHeight } from '@/client/common/ui/fit-height';
+import { FitTextarea } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
@@ -55,6 +55,7 @@ class ReminderFormElement extends LitElement {
   ];
 
   private readonly asking = new Asking(this);
+  protected readonly fit = new FitTextarea(this);
 
   @property() heading = '';
   @property({ attribute: false }) lines: string[] = [];
@@ -64,19 +65,6 @@ class ReminderFormElement extends LitElement {
   constructor() {
     super();
     markModal(this);
-  }
-
-  // The dialog opens in a microtask (formDialog). The field has no height
-  // before that, so the first fit comes after the open.
-  override firstUpdated() {
-    queueMicrotask(() => {
-      fitHeight(this.renderRoot);
-      this.renderRoot.querySelector('textarea')?.focus();
-    });
-  }
-
-  override updated() {
-    fitHeight(this.renderRoot);
   }
 
   private close() {

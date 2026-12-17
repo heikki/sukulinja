@@ -6,7 +6,7 @@ import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
-import { fitHeight } from '@/client/common/ui/fit-height';
+import { FitTextarea } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
@@ -59,6 +59,7 @@ class NoteFormElement extends LitElement {
   @consume({ context: appState }) private readonly state!: AppState;
 
   private readonly asking = new Asking(this);
+  protected readonly fit = new FitTextarea(this);
 
   @property({ attribute: false }) note: NoteRow | null = null;
   @property({ attribute: false }) factId: number | null = null;
@@ -77,19 +78,6 @@ class NoteFormElement extends LitElement {
     super.connectedCallback();
     this.first = this.note === null ? '' : noteEditText(this.note.text);
     this.text = this.first;
-  }
-
-  // The dialog opens in a microtask (formDialog). The field has no height
-  // before that, so the first fit comes after the open.
-  override firstUpdated() {
-    queueMicrotask(() => {
-      fitHeight(this.renderRoot);
-      this.renderRoot.querySelector('textarea')?.focus();
-    });
-  }
-
-  override updated() {
-    fitHeight(this.renderRoot);
   }
 
   private close() {
