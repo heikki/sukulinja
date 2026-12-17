@@ -137,20 +137,26 @@ export function openSelected(
     await loading;
   }
 
-  async function load(next: number) {
-    id.set(next);
+  // Each read aborts the last. The result is null after an abort or a
+  // refusal. With `report`, the refusal shows as the error.
+  async function readDetails(person: number, report: boolean) {
     detailsAbort?.abort();
-    linksAbort?.abort();
     const abort = new AbortController();
     detailsAbort = abort;
-    const arrived = await api
-      .person({ personId: next }, abort.signal)
-      .catch((err: unknown) => {
-        if (abort.signal.aborted) return null;
-        if (!(err instanceof ApiError)) throw err;
-        error.set(err.message);
-        return null;
-      });
+    try {
+      return await api.person({ personId: person }, abort.signal);
+    } catch (err) {
+      if (abort.signal.aborted) return null;
+      if (!(err instanceof ApiError)) throw err;
+      if (report) error.set(err.message);
+      return null;
+    }
+  }
+
+  async function load(next: number) {
+    id.set(next);
+    linksAbort?.abort();
+    const arrived = await readDetails(next, true);
     if (arrived !== null) await loadLinks(next, arrived);
   }
 
@@ -197,15 +203,7 @@ export function openSelected(
   async function refresh() {
     const person = id.get();
     if (person === null) return null;
-    detailsAbort?.abort();
-    const abort = new AbortController();
-    detailsAbort = abort;
-    const arrived = await api
-      .person({ personId: person }, abort.signal)
-      .catch((err: unknown) => {
-        if (abort.signal.aborted || err instanceof ApiError) return null;
-        throw err;
-      });
+    const arrived = await readDetails(person, false);
     if (arrived === null) return null;
     await loadLinks(person, arrived);
     return arrived;
