@@ -176,55 +176,70 @@ export function importGedcom(
 
   // The records that others point to come first, so a pointer always finds its
   // target. These are people, families, sources, repositories and shared notes.
+  const creators: Partial<
+    Record<string, (root: GedNode & { xref: string }) => void>
+  > = {
+    INDI: createPerson,
+    FAM: createFamily,
+    SOUR: createSource,
+    REPO: createRepository,
+    NOTE: createSharedNote,
+    SNOTE: createSharedNote,
+    SUBM: createSubmitter
+  };
+
   function createRecord(root: GedNode): void {
-    if (!hasXref(root)) return;
-    if (root.tag === 'INDI') {
-      lines.use(root);
-      const change = changeOf(root);
-      const res = sql.insertPerson.run({
-        $xref: root.xref,
-        $uid: uidOf(root),
-        $sex: takeValue(root, 'SEX'),
-        ...change
-      });
-      personXrefs.set(root.xref, Number(res.lastInsertRowid));
-      stats.persons += 1;
-    } else if (root.tag === 'FAM') {
-      lines.use(root);
-      const change = changeOf(root);
-      const res = sql.insertFamily.run({
-        $xref: root.xref,
-        $uid: uidOf(root),
-        ...change
-      });
-      familyXrefs.set(root.xref, Number(res.lastInsertRowid));
-      stats.families += 1;
-    } else if (root.tag === 'SOUR') {
-      createSource(root);
-    } else if (root.tag === 'REPO') {
-      lines.use(root);
-      const change = changeOf(root);
-      const res = sql.insertRepository.run({
-        $xref: root.xref,
-        $name: takeValue(root, 'NAME'),
-        $phone: takeValue(root, 'PHON'),
-        ...change
-      });
-      const repoId = Number(res.lastInsertRowid);
-      repositoryXrefs.set(root.xref, repoId);
-      importAddress(root, 'repository', repoId);
-    } else if (root.tag === 'NOTE' || root.tag === 'SNOTE') {
-      lines.use(root);
-      const change = changeOf(root);
-      const res = sql.insertSharedNote.run({
-        $xref: root.xref,
-        $text: root.value ?? '',
-        ...change
-      });
-      sharedNoteXrefs.set(root.xref, Number(res.lastInsertRowid));
-    } else if (root.tag === 'SUBM') {
-      createSubmitter(root);
-    }
+    if (hasXref(root)) creators[root.tag]?.(root);
+  }
+
+  function createPerson(root: GedNode & { xref: string }) {
+    lines.use(root);
+    const change = changeOf(root);
+    const res = sql.insertPerson.run({
+      $xref: root.xref,
+      $uid: uidOf(root),
+      $sex: takeValue(root, 'SEX'),
+      ...change
+    });
+    personXrefs.set(root.xref, Number(res.lastInsertRowid));
+    stats.persons += 1;
+  }
+
+  function createFamily(root: GedNode & { xref: string }) {
+    lines.use(root);
+    const change = changeOf(root);
+    const res = sql.insertFamily.run({
+      $xref: root.xref,
+      $uid: uidOf(root),
+      ...change
+    });
+    familyXrefs.set(root.xref, Number(res.lastInsertRowid));
+    stats.families += 1;
+  }
+
+  function createRepository(root: GedNode & { xref: string }) {
+    lines.use(root);
+    const change = changeOf(root);
+    const res = sql.insertRepository.run({
+      $xref: root.xref,
+      $name: takeValue(root, 'NAME'),
+      $phone: takeValue(root, 'PHON'),
+      ...change
+    });
+    const repoId = Number(res.lastInsertRowid);
+    repositoryXrefs.set(root.xref, repoId);
+    importAddress(root, 'repository', repoId);
+  }
+
+  function createSharedNote(root: GedNode & { xref: string }) {
+    lines.use(root);
+    const change = changeOf(root);
+    const res = sql.insertSharedNote.run({
+      $xref: root.xref,
+      $text: root.value ?? '',
+      ...change
+    });
+    sharedNoteXrefs.set(root.xref, Number(res.lastInsertRowid));
   }
 
   function createSource(root: GedNode & { xref: string }) {
