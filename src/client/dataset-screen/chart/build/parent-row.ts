@@ -14,7 +14,7 @@ import type { SpousePlacement } from './family';
 import {
   couplePitch,
   isMeaningfulSpouseFam,
-  isPersonKnown,
+  knownParents,
   presentChildren,
   spouseSide
 } from './indices';
@@ -55,12 +55,7 @@ export function buildParentRow(
 
   // The anchors of the parent Couples of the Father and the Mother come from
   // the real shape of each pyramid (ADR-0050).
-  const fatherId = isPersonKnown(parentFam.husband_id, ix)
-    ? parentFam.husband_id
-    : null;
-  const motherId = isPersonKnown(parentFam.wife_id, ix)
-    ? parentFam.wife_id
-    : null;
+  const { husbandId: fatherId, wifeId: motherId } = knownParents(parentFam, ix);
   const anchors = ancestorAnchors(fatherId, motherId, 1, ix);
 
   const fatherNode = buildAncestorPersonAtParentRow(
@@ -99,9 +94,8 @@ function stackedTieX(
   rootNode: PersonNode,
   ix: LayoutIndices
 ) {
-  const bothPresent =
-    isPersonKnown(parentFam.husband_id, ix) &&
-    isPersonKnown(parentFam.wife_id, ix);
+  const { husbandId, wifeId } = knownParents(parentFam, ix);
+  const bothPresent = husbandId !== null && wifeId !== null;
   if (!bothPresent || !hasShownSpouse(rootNode)) return 0;
   return (spouseSide(rootNode.personId, ix) * couplePitch(ix)) / 2;
 }
@@ -161,8 +155,9 @@ function computeBloodlineFootprint(
   sibCenter: number,
   ix: LayoutIndices
 ): BloodlineFootprint {
-  const fatherPresent = isPersonKnown(parentFam.husband_id, ix);
-  const motherPresent = isPersonKnown(parentFam.wife_id, ix);
+  const { husbandId, wifeId } = knownParents(parentFam, ix);
+  const fatherPresent = husbandId !== null;
+  const motherPresent = wifeId !== null;
   // Two parents are one couple-pitch apart, one on each side of the sibship
   // midpoint. A lone parent is on the midpoint.
   const sep = fatherPresent && motherPresent ? couplePitch(ix) : 0;

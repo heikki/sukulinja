@@ -6,7 +6,7 @@
 // pyramid (ADR-0050).
 
 import { buildCenteredFamily } from './family';
-import { couplePitch, isPersonKnown } from './indices';
+import { couplePitch, knownParents } from './indices';
 import type { LayoutIndices } from './indices';
 import type { FamilyNode, PersonSlot } from './nodes/family-node';
 import { PersonNode } from './nodes/person-node';
@@ -21,16 +21,12 @@ export function buildAncestorStack(
   // the middle of the Tie, or the column of a lone parent.
   anchorXLocal: number
 ): FamilyNode | null {
-  if (kidDepth >= ix.levels) return null;
-  const fam = ix.parentFamByPerson.get(kidId);
-  if (fam === undefined) return null;
-  const husbandId = isPersonKnown(fam.husband_id, ix) ? fam.husband_id : null;
-  const wifeId = isPersonKnown(fam.wife_id, ix) ? fam.wife_id : null;
-  if (husbandId === null && wifeId === null) return null;
+  const parents = parentsOf(kidId, kidDepth, ix);
+  if (parents === null) return null;
+  const { famId, husbandId, wifeId } = parents;
 
   const pitch = couplePitch(ix);
-  const both = husbandId !== null && wifeId !== null;
-  const half = both ? pitch / 2 : 0;
+  const half = parents.kind === 'couple' ? pitch / 2 : 0;
   const anchors = ancestorAnchors(husbandId, wifeId, kidDepth + 1, ix);
   const anchorChartX = kidChartX + anchorXLocal;
   const husbandNode = buildAncestorPerson(
@@ -49,7 +45,7 @@ export function buildAncestorStack(
   );
 
   return buildCenteredFamily({
-    famId: fam.id,
+    famId,
     husband: husbandNode,
     wife: wifeNode,
     kids,
@@ -158,11 +154,10 @@ function parentsOf(personId: number, depth: number, ix: LayoutIndices) {
   if (depth >= ix.levels) return null;
   const fam = ix.parentFamByPerson.get(personId);
   if (fam === undefined) return null;
-  const husbandId = isPersonKnown(fam.husband_id, ix) ? fam.husband_id : null;
-  const wifeId = isPersonKnown(fam.wife_id, ix) ? fam.wife_id : null;
+  const { husbandId, wifeId } = knownParents(fam, ix);
   if (husbandId === null && wifeId === null) return null;
   const kind = husbandId !== null && wifeId !== null ? 'couple' : 'lone';
-  return { husbandId, wifeId, kind };
+  return { famId: fam.id, husbandId, wifeId, kind };
 }
 
 // shapeOver gives the shape of the pyramid over a person at `depth`. It gives

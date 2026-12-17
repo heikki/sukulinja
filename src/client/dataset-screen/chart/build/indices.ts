@@ -30,6 +30,14 @@ export function isPersonKnown(
   return personId !== null && ix.persons.has(personId);
 }
 
+// The known husband and wife of a Family. An unknown parent gives null.
+export function knownParents(fam: FamilyRow, ix: LayoutIndices) {
+  return {
+    husbandId: isPersonKnown(fam.husband_id, ix) ? fam.husband_id : null,
+    wifeId: isPersonKnown(fam.wife_id, ix) ? fam.wife_id : null
+  };
+}
+
 export function presentChildren(fam: FamilyRow, ix: LayoutIndices) {
   return fam.child_ids.filter((cid) => ix.persons.has(cid));
 }
