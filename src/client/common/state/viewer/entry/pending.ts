@@ -20,7 +20,7 @@ interface SaveDeps {
   selected: Selected;
   fileOf: (n: number) => string | null;
   reload: (volumeId: string) => Promise<void>;
-  citations: Readable<VolumeCitation[] | null | 'failed'>;
+  rows: Readable<VolumeCitation[]>;
   tree: () => FamilyIndices;
 }
 
@@ -57,7 +57,7 @@ function refuse(cite: PendingCite, needsEvent: boolean) {
 // text and its people. It also saves it.
 export function pendingEntry(
   pending: Signal.State<PendingChange | null>,
-  { api, selected, fileOf, reload, citations, tree }: SaveDeps
+  { api, selected, fileOf, reload, rows, tree }: SaveDeps
 ) {
   const lines = entryLines(api);
 
@@ -233,7 +233,7 @@ export function pendingEntry(
     });
   }
 
-  const form = entryForm(pending, { lines, tree, citations, refresh });
+  const form = entryForm(pending, { lines, tree, rows, refresh });
 
   // When the server refuses because the tree changed after the list of the
   // lines, the state lists them again for the next save (ADR-0037).

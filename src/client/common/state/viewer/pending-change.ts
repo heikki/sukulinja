@@ -39,6 +39,8 @@ export interface PendingDeps {
   fileOf: (n: number) => string | null;
   reload: (volumeId: string) => Promise<void>;
   citations: Readable<VolumeCitation[] | null | 'failed'>;
+  // The citations as a list, empty until they come.
+  rows: Readable<VolumeCitation[]>;
   tree: () => FamilyIndices;
   // The viewer drops other requests for the Image.
   placing: () => void;
@@ -124,23 +126,21 @@ function untold(cite: PendingCite) {
 }
 
 export function pendingChange(deps: PendingDeps): Pending {
-  const { selected, source, placeable, fileOf, reload, citations } = deps;
+  const { selected, source, placeable, fileOf, reload, citations, rows } = deps;
   const change = signal<PendingChange | null>(null);
   const entry = pendingEntry(change, {
     api: deps.api,
     selected,
     fileOf,
     reload,
-    citations,
+    rows,
     tree: deps.tree
   });
 
   function startAt(box: Box): StartAt | null {
     const at = placeable();
     if (at === null) return null;
-    const rows = citations.get();
-    const listed = Array.isArray(rows) ? rows : [];
-    return { volume: at.volume, rows: listed, image: at.image, box };
+    return { volume: at.volume, rows: rows.get(), image: at.image, box };
   }
 
   // The page from the numbering of the Image, and the start page and text of a
@@ -234,9 +234,9 @@ export function pendingChange(deps: PendingDeps): Pending {
     if (source.get() !== shown) return;
     await reload(volumeId);
     if (source.get() !== shown) return;
-    const rows = citations.get();
-    const citation = Array.isArray(rows)
-      ? rows.find((r) => r.citation.id === id)?.citation
+    const got = citations.get();
+    const citation = Array.isArray(got)
+      ? got.find((r) => r.citation.id === id)?.citation
       : shown.citation;
     if (citation === undefined) {
       change.set(null);
@@ -272,10 +272,7 @@ export function pendingChange(deps: PendingDeps): Pending {
   }
 
   function rowOf(citationId: number) {
-    const rows = citations.get();
-    return Array.isArray(rows)
-      ? rows.find((r) => r.citation.id === citationId)
-      : undefined;
+    return rows.get().find((r) => r.citation.id === citationId);
   }
 
   // A confirm is a Conversion at the Box of the Match. It moves its row, and a

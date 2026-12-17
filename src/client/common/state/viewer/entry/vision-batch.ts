@@ -72,7 +72,7 @@ interface Scope {
 interface Shown {
   volume: Readable<{ id: string; label: string } | null>;
   image: Readable<number>;
-  citations: Readable<VolumeCitation[] | null | 'failed'>;
+  rows: Readable<VolumeCitation[]>;
 }
 
 // This object runs Vision Match in the Scan viewer (ADR-0029).
@@ -101,7 +101,7 @@ export interface VisionSearch {
 // of a Volume, so the citations reload. The state keeps the result for its
 // Image or Volume while that shows, until `forget`.
 export function visionBatching(
-  { volume, image, citations }: Shown,
+  { volume, image, rows }: Shown,
   { findAllOnImage, surveyPages, locateVolume, discard }: BatchAsks,
   settled: () => Promise<void>
 ): VisionSearch {
@@ -109,10 +109,7 @@ export function visionBatching(
     const v = volume.get();
     return v === null ? null : { volumeId: v.id, image: image.get() };
   });
-  const estimates = computed(() => {
-    const rows = citations.get();
-    return Array.isArray(rows) ? estimatesOn(rows, image.get()) : [];
-  });
+  const estimates = computed(() => estimatesOn(rows.get(), image.get()));
   const kept = signal<{ at: Scope; status: VisionBatch } | null>(null);
   const status = computed(() => {
     const k = kept.get();
@@ -124,10 +121,7 @@ export function visionBatching(
       ? k.status
       : null;
   });
-  const inVolume = computed(() => {
-    const rows = citations.get();
-    return Array.isArray(rows) ? estimatesByImage(rows) : [];
-  });
+  const inVolume = computed(() => estimatesByImage(rows.get()));
 
   // The refusal of a failed request, in the words of the app. Any other error
   // is a bug. The state throws it again after it releases the batch.
@@ -217,8 +211,7 @@ export function visionBatching(
       refused = refusalOf(err);
     }
     await settled();
-    const rows = citations.get();
-    const tries = triesOf(Array.isArray(rows) ? rows : [], tried);
+    const tries = triesOf(rows.get(), tried);
     kept.set({
       at,
       status: { scope: 'volume', tries, of, refused, took, survey: surveyed }

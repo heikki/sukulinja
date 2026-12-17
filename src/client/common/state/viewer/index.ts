@@ -3,7 +3,6 @@ import { computed, signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Selected } from '@/client/common/state/people/selected';
 import type { Source } from '@/client/common/state/people/sources';
-import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
 import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/shared/types';
 
@@ -16,24 +15,19 @@ import { pageOfBox } from './entry/lines';
 import { NO_PEOPLE } from './entry/people';
 import { visionBatching } from './entry/vision-batch';
 import type { VisionSearch } from './entry/vision-batch';
-import { volumePagesOf } from './entry/volume-pages';
 import type { ShownPages } from './entry/volume-pages';
-import { filmingOf } from './filming';
 import { viewerOnward } from './onward';
 import { pendingChange } from './pending-change';
 import type { PendingDeps } from './pending-change';
-import { clampImage, fileIdOf, imageOf, placedIn } from './places';
+import { clampImage, imageOf, placedIn } from './places';
 import { shownBoxes } from './shown-boxes';
+import { shownVolumeOf } from './shown-volume';
+import type { VolumeShown } from './shown-volume';
 import { sourceEditing } from './source-edit';
 import { linkedBeside, revealingOf, viewerOpening } from './source-open';
 import type { ImageOpen, LinkOpen } from './source-open';
 
 export type { ImageOpen, LinkOpen } from './source-open';
-
-interface VolumeShown {
-  id: string;
-  label: string;
-}
 
 export type LeaveAnswer = 'discard' | 'keep';
 
@@ -202,27 +196,21 @@ export function openViewer(
     const at = opened.get();
     return at !== null && 'citation' in at ? at : null;
   });
-  const volume = signal<VolumeShown | null>(null);
-  const image = signal(1);
-  const count = signal<number | null>(null);
-  let files: string[] = [];
-  const citations = signal<VolumeCitation[] | null | 'failed'>(null);
-  const pages = volumePagesOf(api, { volume, image }, loadCitations);
+  const shownVolume = shownVolumeOf(api, () => {
+    edits.known();
+  });
+  const { volume, image, count, citations, rows, pages, filming } = shownVolume;
   // It separates the two pages of a spread.
   const imageWidth = signal<number | null>(null);
-  const archive = signal<string | null>(null);
   const sourcesInView = signal(false);
   const placing = signal(false);
   const discarding = signal(false);
   const confirmation = confirmingSource(source, confirm);
-  const batch = visionBatching({ volume, image, citations }, api, batchSettled);
+  const batch = visionBatching({ volume, image, rows }, api, batchSettled);
   const leaving = signal(false);
-  const filming = filmingOf(api, () => volume.get()?.id);
   const { oldFilming } = filming;
   let held: { go: () => void; stay?: () => void } | null = null;
 
-  const volumeReq = new Latest();
-  const citationsReq = new Latest();
   const onward = viewerOnward(selected, { openNow, open, close, closeNow });
   const changing = pendingChange({
     api,
@@ -233,9 +221,10 @@ export function openViewer(
       if (shown === null || oldFilming.get()) return null;
       return { volumeId: shown.id, volume: shown.label, image: image.get() };
     },
-    fileOf: (n) => fileIdOf(files[n - 1]),
-    reload: loadCitations,
+    fileOf: shownVolume.fileIdOf,
+    reload: shownVolume.reload,
     citations,
+    rows,
     tree: told.tree ?? (() => NO_PEOPLE),
     placing() {
       discarding.set(false);
@@ -250,36 +239,10 @@ export function openViewer(
   const { boxHere, boxPending, boxAway, away } = shownBoxes(shown);
   const reveals = revealingOf(source, away);
 
-  // The Astia data of the Volume: its Images and its archive, in one request.
-  // So the viewer names the Volume when it shows it. Until they come, the old
-  // archive name stays, so the title does not flicker at each change of Volume.
-  async function loadVolume(volumeId: string) {
-    const shown = await volumeReq.run(
-      async (signal) => await api.volume({ volumeId }, signal)
-    );
-    if (shown === undefined) return;
-    archive.set(shown?.archive ?? null);
-    if (shown === null) return;
-    files = shown.images;
-    count.set(files.length);
-    image.set(clampImage(image.get(), files.length));
-  }
-
-  async function loadCitations(volumeId: string) {
-    const [rows] = await Promise.all([
-      citationsReq.run(
-        async (signal) => await api.volumeCitations({ volumeId }, signal)
-      ),
-      pages.load(volumeId)
-    ]);
-    if (rows !== undefined) citations.set(rows ?? 'failed');
-    edits.known();
-  }
-
   function showNow(n: number) {
     discarding.set(false);
     confirmation.forget();
-    image.set(clampImage(n, count.get()));
+    shownVolume.showImage(n);
   }
 
   // A Volume that already shows stays on its Image, unless `at` gives an Image.
@@ -288,29 +251,8 @@ export function openViewer(
       if (at !== null) showNow(at);
       return;
     }
-    filming.forget();
     discarding.set(false);
-    volume.set({ id, label });
-    image.set(clampImage(at ?? 1, null));
-    count.set(null);
-    files = [];
-    citations.set(null);
-    pages.clear();
-    void loadVolume(id);
-    void loadCitations(id);
-    void filming.ask(id);
-  }
-
-  function showNoVolume() {
-    filming.forget();
-    volumeReq.stop();
-    citationsReq.stop();
-    pages.clear();
-    archive.set(null);
-    volume.set(null);
-    image.set(1);
-    count.set(null);
-    citations.set(null);
+    shownVolume.show(id, label, at);
   }
 
   // The viewer keeps no pending change or request of it.
@@ -329,7 +271,7 @@ export function openViewer(
     opened.set(at);
     reveals.opened(at, reveal);
     const { link } = next;
-    if (link === null) showNoVolume();
+    if (link === null) shownVolume.clear();
     else showVolume(link.volumeId, link.volume, imageOf(link));
   }
 
@@ -346,7 +288,7 @@ export function openViewer(
     held = null;
     leaving.set(false);
     opened.set(null);
-    showNoVolume();
+    shownVolume.clear();
   }
 
   function leave(go: () => void, stay?: () => void) {
@@ -418,7 +360,7 @@ export function openViewer(
     });
   }
 
-  const cited = entryBox(api, selected, source, citations);
+  const cited = entryBox(api, selected, source, rows);
   const edits = sourceEditing({ source, citations, leave, openNow, editEntry });
 
   function editEntry() {
@@ -463,7 +405,7 @@ export function openViewer(
     });
     // The faint Box stays until the citations do not have it. Else the old Box
     // shows again for a moment.
-    await loadCitations(at.id);
+    await shownVolume.reload(at.id);
     if (source.get() !== shown) return;
     discarding.set(false);
     const links = 'links' in resolved ? resolved.links : [];
@@ -504,15 +446,10 @@ export function openViewer(
     return row.personId;
   }
 
-  async function reloadShown() {
-    const shown = volume.get();
-    if (shown !== null) await loadCitations(shown.id);
-  }
-
   async function uncite(citationId: number) {
     await selected.uncite(citationId);
     if (source.get()?.citation.id === citationId) closeNow();
-    else await reloadShown();
+    else await shownVolume.reloadShown();
   }
 
   async function retext(citationId: number, text: string | null) {
@@ -524,7 +461,7 @@ export function openViewer(
     if (shown !== null && now !== undefined) {
       opened.set({ ...shown, citation: now });
     }
-    await reloadShown();
+    await shownVolume.reloadShown();
   }
 
   async function confirm(row: Pick<VolumeCitation, 'citation' | 'link'>) {
@@ -537,11 +474,7 @@ export function openViewer(
   // Matches. The Links of the Selected person also reload, because the batch
   // can move them. The viewer stays on the Image.
   async function batchSettled() {
-    const shown = volume.get();
-    await Promise.all([
-      shown === null ? undefined : loadCitations(shown.id),
-      selected.relink()
-    ]);
+    await Promise.all([shownVolume.reloadShown(), selected.relink()]);
   }
 
   async function imageFailed() {
@@ -559,10 +492,8 @@ export function openViewer(
     const urls = await api.switchFilming(at);
     filming.switched();
     if (volume.get()?.id !== shown.id) return;
-    files = urls;
-    count.set(urls.length);
-    image.set(clampImage(image.get(), urls.length));
-    await Promise.all([loadCitations(shown.id), selected.relink()]);
+    shownVolume.switched(urls);
+    await Promise.all([shownVolume.reload(shown.id), selected.relink()]);
     const current = source.get();
     if (current === null || current !== opened) return;
     const resolved = selected.links.get().get(current.citation.id);
@@ -577,7 +508,7 @@ export function openViewer(
     image,
     count,
     citations,
-    archive,
+    archive: shownVolume.archive,
     away,
     sourcesInView,
     placing,
@@ -587,7 +518,7 @@ export function openViewer(
     setSourcesInView(inView) {
       sourcesInView.set(inView);
     },
-    fileIdHere: () => fileIdOf(files[image.get() - 1]),
+    fileIdHere: shownVolume.fileIdHere,
     open,
     openSource,
     editSource: edits.edit,

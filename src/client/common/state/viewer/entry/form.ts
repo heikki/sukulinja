@@ -166,26 +166,25 @@ function locksOf(change: PendingChange | null): Locks {
 interface FormDeps {
   lines: ReturnType<typeof entryLines>;
   tree: () => FamilyIndices;
-  citations: Readable<VolumeCitation[] | null | 'failed'>;
+  rows: Readable<VolumeCitation[]>;
   // Asks for the lines of the changed Entry.
   refresh: () => void;
 }
 
 export function entryForm(
   pending: Signal.State<PendingChange | null>,
-  { lines, tree, citations, refresh }: FormDeps
+  { lines, tree, rows, refresh }: FormDeps
 ): EntryForm {
   const notNamable = computed(() => {
     const change = pending.get();
     if (change === null) return new Set<number>();
     const { cite } = change;
-    const rows = citations.get();
     const editing = change.kind === 'edit' ? change.editing.entryId : null;
     const roles = eventRoles(cite.event).length;
     const named = cite.people.filter((p) => p.role !== null || roles === 0);
     // The Citations of the placed record join its Entry.
     const joining = change.kind === 'place' ? change.recordKey : null;
-    const listed = Array.isArray(rows) ? rows : [];
+    const listed = rows.get();
     return new Set([
       ...citingHere(listed, change.image, { editing, joining }),
       ...named.map((p) => p.personId)

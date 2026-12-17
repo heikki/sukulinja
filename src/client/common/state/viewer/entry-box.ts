@@ -34,7 +34,7 @@ export function entryBox(
   api: DatasetApi,
   selected: Selected,
   source: Readable<LinkOpen | null>,
-  citations: Readable<VolumeCitation[] | null | 'failed'>
+  rows: Readable<VolumeCitation[]>
 ): EntryBox {
   const kind = computed<SourceBox | null>(() => {
     const shown = source.get();
@@ -48,9 +48,8 @@ export function entryBox(
 
   const people = computed(() => {
     const id = source.get()?.citation.entryId ?? null;
-    const rows = citations.get();
-    if (id === null || !Array.isArray(rows)) return [];
-    return rows.filter((r) => r.citation.entryId === id);
+    if (id === null) return [];
+    return rows.get().filter((r) => r.citation.entryId === id);
   });
 
   async function deleteMade({ id, entryId }: CitationRow) {
