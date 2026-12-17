@@ -37,7 +37,6 @@ test('notes of a person and of a Fact are shown, added, edited and deleted', asy
     await settled(page);
     await shot(page, 'notes-shown');
 
-    // A new note of the person.
     await panel.getByRole('button', { name: 'Add note' }).click();
     await panel
       .getByRole('textbox', { name: 'Note' })
@@ -47,7 +46,6 @@ test('notes of a person and of a Fact are shown, added, edited and deleted', asy
     const added = panel.getByText('Muutti Mikkeliin 1910.');
     await added.waitFor();
 
-    // An edit of the note.
     await added.click({ button: 'right' });
     await panel.getByRole('menuitem', { name: 'Edit note' }).click();
     await panel

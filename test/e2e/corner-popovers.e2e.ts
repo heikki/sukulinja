@@ -27,7 +27,6 @@ test('a press on the other corner button switches popovers at once', async () =>
     await lists.waitFor();
     await settings.waitFor({ state: 'detached' });
 
-    // And back again.
     await page.getByRole('button', { name: 'Settings' }).click();
     await settings.waitFor();
     await lists.waitFor({ state: 'detached' });
