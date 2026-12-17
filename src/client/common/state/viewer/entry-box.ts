@@ -1,9 +1,14 @@
-import { computed } from '@lit-labs/signals';
+import { computed, signal } from '@lit-labs/signals';
 
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Selected } from '@/client/common/state/people/selected';
 import type { Readable } from '@/client/common/state/store';
-import type { CitationRow, VolumeCitation } from '@/shared/types';
+import type { BoxAt } from '@/shared/operations';
+import type {
+  CitationLinks,
+  CitationRow,
+  VolumeCitation
+} from '@/shared/types';
 
 import type { LinkOpen } from './source-open';
 
@@ -25,9 +30,18 @@ export interface EntryBox {
   deletes: Readable<boolean>;
   // It is empty when the source cites no Entry.
   people: Readable<VolumeCitation[]>;
-  // Deletes the Citation from the app with all Citations of its Entry. It
-  // throws ApiError for a refusal.
-  deleteMade: (citation: CitationRow) => Promise<void>;
+  // True while the viewer asks before a removal of the Box.
+  discarding: Readable<boolean>;
+  askDiscard: () => void;
+  forgetDiscard: () => void;
+  // Removes the Box of the Citation on the Image `at`. A Citation from the app
+  // goes with all Citations of its Entry, and the result is 'deleted'. Else
+  // the result is the Links that the Citation has now. It throws ApiError for
+  // a refusal.
+  remove: (
+    citation: CitationRow,
+    at: BoxAt
+  ) => Promise<'deleted' | CitationLinks>;
 }
 
 export function entryBox(
@@ -52,10 +66,26 @@ export function entryBox(
     return rows.get().filter((r) => r.citation.entryId === id);
   });
 
-  async function deleteMade({ id, entryId }: CitationRow) {
+  const discarding = signal(false);
+
+  async function remove({ id, entryId }: CitationRow, at: BoxAt) {
+    if (!deletes.get()) return await selected.discard(id, at);
     if (entryId === null) await selected.uncite(id);
     else await api.deleteEntry({ entryId });
+    return 'deleted' as const;
   }
 
-  return { kind, deletes, people, deleteMade };
+  return {
+    kind,
+    deletes,
+    people,
+    discarding,
+    askDiscard() {
+      discarding.set(true);
+    },
+    forgetDiscard() {
+      discarding.set(false);
+    },
+    remove
+  };
 }

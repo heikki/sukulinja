@@ -204,7 +204,7 @@ export function openViewer(
   const imageWidth = signal<number | null>(null);
   const sourcesInView = signal(false);
   const placing = signal(false);
-  const discarding = signal(false);
+  const cited = entryBox(api, selected, source, rows);
   const confirmation = confirmingSource(source, confirm);
   const batch = visionBatching({ volume, image, rows }, api, batchSettled);
   const leaving = signal(false);
@@ -226,10 +226,7 @@ export function openViewer(
     citations,
     rows,
     tree: told.tree ?? (() => NO_PEOPLE),
-    placing() {
-      discarding.set(false);
-      confirmation.forget();
-    },
+    placing: forgetQuestions,
     openLink: openNow,
     openImage: openImageNow,
     pageAt: (box) => pageOfBox(pages.sure.get(), box, imageWidth.get())
@@ -239,9 +236,15 @@ export function openViewer(
   const { boxHere, boxPending, boxAway, away } = shownBoxes(shown);
   const reveals = revealingOf(source, away);
 
-  function showNow(n: number) {
-    discarding.set(false);
+  // The questions about the own Box of the source: its removal and a refused
+  // confirm.
+  function forgetQuestions() {
+    cited.forgetDiscard();
     confirmation.forget();
+  }
+
+  function showNow(n: number) {
+    forgetQuestions();
     shownVolume.showImage(n);
   }
 
@@ -251,7 +254,7 @@ export function openViewer(
       if (at !== null) showNow(at);
       return;
     }
-    discarding.set(false);
+    cited.forgetDiscard();
     shownVolume.show(id, label, at);
   }
 
@@ -260,8 +263,7 @@ export function openViewer(
     edits.forget();
     onward.moved();
     changing.drop();
-    discarding.set(false);
-    confirmation.forget();
+    forgetQuestions();
   }
 
   function openNow(next: LinkOpen, reveal = true) {
@@ -360,7 +362,6 @@ export function openViewer(
     });
   }
 
-  const cited = entryBox(api, selected, source, rows);
   const edits = sourceEditing({ source, citations, leave, openNow, editEntry });
 
   function editEntry() {
@@ -376,7 +377,7 @@ export function openViewer(
   function discard() {
     if (oldFilming.get()) return;
     confirmation.forget();
-    if (pending.get() === null && boxHere.get() !== null) discarding.set(true);
+    if (pending.get() === null && boxHere.get() !== null) cited.askDiscard();
   }
 
   function cancel() {
@@ -384,8 +385,7 @@ export function openViewer(
       changing.cancel();
       return;
     }
-    discarding.set(false);
-    confirmation.forget();
+    forgetQuestions();
   }
 
   // The citations reload, as after a Conversion, because a removed Record pin
@@ -393,21 +393,20 @@ export function openViewer(
   async function confirmDiscard() {
     const shown = source.get();
     const at = volume.get();
-    if (shown === null || at === null || !discarding.get()) return;
-    if (cited.deletes.get()) {
-      await cited.deleteMade(shown.citation);
-      if (source.get() === shown) closeNow();
-      return;
-    }
-    const resolved = await selected.discard(shown.citation.id, {
+    if (shown === null || at === null || !cited.discarding.get()) return;
+    const resolved = await cited.remove(shown.citation, {
       volumeId: at.id,
       image: image.get()
     });
+    if (resolved === 'deleted') {
+      if (source.get() === shown) closeNow();
+      return;
+    }
     // The faint Box stays until the citations do not have it. Else the old Box
     // shows again for a moment.
     await shownVolume.reload(at.id);
     if (source.get() !== shown) return;
-    discarding.set(false);
+    cited.forgetDiscard();
     const links = 'links' in resolved ? resolved.links : [];
     const link = placedIn(resolved, at.id) ?? links[0];
     if (link !== undefined) opened.set({ citation: shown.citation, link });
@@ -557,7 +556,7 @@ export function openViewer(
       newEntry: changing.newEntry,
       form: changing.form,
       editEntry,
-      discarding,
+      discarding: cited.discarding,
       discard,
       cancel,
       confirmDiscard,
