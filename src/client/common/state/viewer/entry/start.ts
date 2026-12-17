@@ -15,9 +15,10 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { NO_TYPED, recordTyped } from './lines';
+import { NO_TYPED } from './lines';
 import type { TypedFields } from './lines';
 import { placingPeople, startingPeople } from './people';
+import { recordTyped } from './record-typed';
 
 export interface StartAt {
   volume: string;

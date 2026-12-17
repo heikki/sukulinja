@@ -13,7 +13,7 @@ import type {
   VolumeCitation
 } from '@/shared/types';
 
-import { recordTyped } from './lines';
+import { recordTyped } from './record-typed';
 import { newStart, placeStart } from './start';
 
 const BOX = { left: 100, top: 400, width: 500, height: 50 };

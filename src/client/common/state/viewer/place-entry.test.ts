@@ -17,7 +17,7 @@ import { NO_FIELDS } from '@/shared/entries/events';
 import { plainRecord } from '@/shared/record-text';
 import type { InEntry } from '@/shared/types';
 
-import { recordTyped } from './entry/lines';
+import { recordTyped } from './entry/record-typed';
 
 // The Juva baptisms, under an id in the Astia form.
 const VOLUME = '203';

@@ -13,7 +13,8 @@ import type { Box, VolumeCitation } from '@/shared/types';
 
 import { entryForm, isAnew, missingOf } from './form';
 import type { PendingChange, PendingCite } from './form';
-import { datesRefusal, editedTyped, entryLines, fieldsOf } from './lines';
+import { datesRefusal, entryLines, fieldsOf } from './lines';
+import { editedTyped } from './record-typed';
 
 interface SaveDeps {
   api: DatasetApi;

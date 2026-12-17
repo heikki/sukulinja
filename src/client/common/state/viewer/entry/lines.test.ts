@@ -1,13 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import {
-  datesRefusal,
-  editedTyped,
-  fieldsOf,
-  NO_TYPED,
-  pageOfBox,
-  recordTyped
-} from './lines';
+import { datesRefusal, fieldsOf, NO_TYPED, pageOfBox } from './lines';
+import { editedTyped, recordTyped } from './record-typed';
 
 function record(fields: Array<[string, string]>) {
   return {

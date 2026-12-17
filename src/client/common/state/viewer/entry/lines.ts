@@ -7,18 +7,12 @@ import { signal } from '@lit-labs/signals';
 
 import type { DatasetApi, InEntry } from '@/client/common/data/dataset-api';
 import { Latest } from '@/client/common/state/store';
-import {
-  gedcomDate,
-  isoDate,
-  transcribedDate,
-  TYPED_DATE_FORMS,
-  typedDate
-} from '@/shared/dates';
+import { gedcomDate, TYPED_DATE_FORMS, typedDate } from '@/shared/dates';
 import { eventDates, NO_FIELDS } from '@/shared/entries/events';
 import { tickedFirst, tickedLine } from '@/shared/entries/offers';
 import type { Offer, Ticked } from '@/shared/entries/offers';
 import type { EntryLines } from '@/shared/operations';
-import type { Box, EntryEvent, EntryFields, RecordView } from '@/shared/types';
+import type { Box, EntryEvent, EntryFields } from '@/shared/types';
 
 // Dates are in the form of the app ("3.3.1761"), and '' means none.
 export type TypedFields = Record<keyof EntryFields, string>;
@@ -35,7 +29,7 @@ export function lineKey(line: Offer) {
   return `${line.tag} ${line.action}${fact}`;
 }
 
-function typedOf(fields: EntryFields | null): TypedFields {
+export function typedOf(fields: EntryFields | null): TypedFields {
   const { date, lifeDate, place, page } = fields ?? NO_FIELDS;
   return {
     date: date === null ? '' : gedcomDate(date),
@@ -43,87 +37,6 @@ function typedOf(fields: EntryFields | null): TypedFields {
     place: place ?? '',
     page: page === null ? '' : String(page)
   };
-}
-
-const RECORD_DATES: Partial<
-  Record<EntryEvent, Partial<Record<'date' | 'lifeDate', string[]>>>
-> = {
-  CHR: {
-    lifeDate: ['Syntymä', 'Syntymäpäivä', 'Syntymäaika'],
-    date: ['Ristiäiset']
-  },
-  MARR: { date: ['Avioliitto'] },
-  BURI: { lifeDate: ['Kuolema', 'Kuolinpäivä'], date: ['Hautaus'] }
-};
-
-// The home of the people in the record of a household line: its farm, village
-// and parish, then Suomi, as in "Tuorila, Wäisälä, Pieksämäki, Suomi". The
-// Facts of the tree write a place in this form (ADR-0024), so the Fact at that
-// place matches it. A part that the record does not give is left out. Other
-// records name only the parish, which is not a place.
-function recordPlace(event: EntryEvent | null, record: RecordView) {
-  if (event !== 'RESI') return '';
-  function value(label: string) {
-    return record.fields.find((f) => f.label === label)?.value.trim() ?? '';
-  }
-  const parts = [value('Maatila'), value('Kylä'), value('Hallintoalue')];
-  const given = parts.filter((p) => p !== '');
-  return given.length === 0 ? '' : [...given, 'Suomi'].join(', ');
-}
-
-function recordPage(record: RecordView) {
-  const sivu = record.fields.find((f) => f.label === 'Sivu')?.value ?? '';
-  return /^\s*0*(?<n>[1-9]\d{0,5})\s*$/.exec(sivu)?.groups?.n ?? '';
-}
-
-// The dates of an Entry of the Event from a MyHeritage record, in the form of
-// the Entry pane ("3.3.1795"). Also the place of a household line, and the page
-// number of a rippikirja ("Sivu: 12"). A field that the record does not give is
-// left out.
-export function recordTyped(
-  event: EntryEvent | null,
-  record: RecordView | null
-): TypedFields {
-  if (event === null || record === null) return NO_TYPED;
-  const labels = RECORD_DATES[event] ?? {};
-  const typed = {
-    ...NO_TYPED,
-    place: recordPlace(event, record),
-    page: recordPage(record)
-  };
-  for (const { key } of eventDates(event)) {
-    const named = labels[key] ?? [];
-    const value = record.fields.find((f) => named.includes(f.label))?.value;
-    const iso = value === undefined ? null : transcribedDate(value);
-    if (iso !== null) typed[key] = isoDate(iso);
-  }
-  return typed;
-}
-
-// Reads the "Label: value" lines of a Transcription back as its fields. A
-// converted reference writes its record into these lines (ADR-0016).
-function textRecord(text: string): RecordView {
-  const fields = text.split('\n').flatMap((line) => {
-    const at = line.indexOf(': ');
-    if (at <= 0) return [];
-    return [{ label: line.slice(0, at).trim(), value: line.slice(at + 2) }];
-  });
-  return { name: '', fields, household: [] };
-}
-
-// The fields of an Entry for an edit: the saved fields, or the fields of its
-// Transcription when none are saved. So the pane offers the agreeing Facts of
-// the tree as the Facts of the Entry.
-export function editedTyped(
-  event: EntryEvent | null,
-  saved: EntryFields | null,
-  text: string
-): TypedFields {
-  const typed = typedOf(saved);
-  const { page, ...says } = typed;
-  if (Object.values(says).some((v) => v !== '')) return typed;
-  const read = recordTyped(event, textRecord(text));
-  return page === '' ? read : { ...read, page };
 }
 
 function cleaned(text: string) {
