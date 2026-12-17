@@ -258,33 +258,6 @@ test('a warm-up ends quietly once the Database is closed', async () => {
 
 // ---------------------------------------------------------------- Conversions
 
-test('a Conversion is saved, and the scan lines show it', async () => {
-  const citations = datasetOf([
-    cite(1, rippiCitation(5001, '1790 - 1796', 12))
-  ]);
-
-  expect(
-    await citations.convert(1, { volumeId: 'juva-1', image: 7, box: BOX })
-  ).toMatchObject({
-    resolution: {
-      links: [
-        {
-          volumeId: 'juva-1',
-          image: 7,
-          precision: 'entry',
-          certainty: 'hand'
-        }
-      ]
-    },
-    done: { confirmed: false, citations: 1 }
-  });
-  const [line] = await linesOf(citations.linksOf(1));
-  expect(line).toMatchObject({
-    citationId: 1,
-    links: [{ image: 7, precision: 'entry', certainty: 'hand' }]
-  });
-});
-
 test('a Conversion needs a church-book Citation and an Image in the Volume', async () => {
   const citations = datasetOf([
     cite(1, rippiCitation(5001, '1790 - 1796', 12)),

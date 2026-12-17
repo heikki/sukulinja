@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
-import { AT, contractDataset, VOLUME } from '@test/contract-dataset';
+import { AT, contractDataset, UNCITED, VOLUME } from '@test/contract-dataset';
 
 import { JUVA, VOLUMES } from '@/server/books/testing';
 
@@ -58,6 +58,23 @@ describe('the church books', () => {
     expect(await failure(api.unlistBook({ volumeId: VOLUME }))).toBe(
       'Citations here cite that book, so it stays on the list.'
     );
+  });
+
+  test('a book no source cites is added and taken off, and why not', async () => {
+    expect(
+      await api.listBook({ volumeId: UNCITED, archiveId: JUVA })
+    ).toMatchObject([{ id: VOLUME }, { id: UNCITED, cited: 0, added: true }]);
+    expect(await api.unlistBook({ volumeId: UNCITED })).toMatchObject([
+      { id: VOLUME }
+    ]);
+    expect(await failure(api.unlistBook({ volumeId: UNCITED }))).toBe(
+      "That book wasn't added to the list."
+    );
+    // Antrea is another parish of the install, with no Volumes here.
+    const antrea = '1200716382';
+    expect(
+      await failure(api.listBook({ volumeId: UNCITED, archiveId: antrea }))
+    ).toBe("That Volume isn't in this parish's church books.");
   });
 
   test('the Volumes a reference can be put in, and those a person should be in', async () => {
