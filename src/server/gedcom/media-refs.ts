@@ -12,7 +12,7 @@
 import { extname } from 'node:path';
 
 import { astiaImageOf } from './astia-links';
-import { childValue, findChild, findChildren } from './parser';
+import { childValue, findChild, findChildren, toInt } from './parser';
 import type { GedNode } from './parser';
 
 const POINTER_RE = /^@[^@]+@$/;
@@ -78,12 +78,6 @@ export interface MediaRef {
   order: number;
   // One OBJE can give many FILEs.
   object: number;
-}
-
-function toInt(value: string | undefined) {
-  if (value === undefined) return null;
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
 }
 
 function cropOf(holder: GedNode) {

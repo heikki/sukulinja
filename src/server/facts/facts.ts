@@ -10,6 +10,7 @@ import {
   deletePlaceHeld,
   touchRecord
 } from '@/server/common/database/records';
+import { rejected } from '@/server/common/operations';
 import { BIRTH_TAGS, createChildOrder } from '@/server/persons/child-order';
 import {
   ADDABLE_FACTS,
@@ -35,10 +36,6 @@ interface FactRecord {
 }
 
 type FactAnswer = { id: number } | { rejected: string } | null;
-
-function rejected(words: string) {
-  return { rejected: words };
-}
 
 function wordsOf(f: Said) {
   return factWords(f);

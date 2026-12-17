@@ -10,7 +10,7 @@ import {
 import { bookPageOf, pageOf } from '@/server/gedcom/astia-links';
 import { objectRecords, unlinkedPhotos } from '@/server/gedcom/media-refs';
 import { parseName } from '@/server/gedcom/names';
-import { findChildren } from '@/server/gedcom/parser';
+import { findChildren, toInt } from '@/server/gedcom/parser';
 import type { GedNode } from '@/server/gedcom/parser';
 import {
   FAMILY_FACT_TAGS,
@@ -55,12 +55,6 @@ export interface ImportStats {
 
 function hasXref(root: GedNode): root is GedNode & { xref: string } {
   return root.xref !== undefined && root.xref !== '';
-}
-
-function toInt(value: string | undefined): number | null {
-  if (value === undefined) return null;
-  const n = parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
 }
 
 const POINTER_RE = /^@[^@]+@$/;

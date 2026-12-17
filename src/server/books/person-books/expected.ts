@@ -57,7 +57,8 @@ function placesOf(first: FactRow[], rest: FactRow[] = []) {
   return [...new Set(all)];
 }
 
-function overlaps(a: Years, b: Years) {
+// True when the two spans of years share a year.
+export function overlaps(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 

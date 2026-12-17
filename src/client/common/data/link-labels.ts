@@ -6,6 +6,8 @@ import type {
   Unlinked
 } from '@/shared/types';
 
+import { yearsText } from './volume-labels';
+
 // Only a Link that needs a confirm gets a name, and a plural heading in the
 // Scan viewer. A Link placed by hand is an Entry, the last step, so it has no
 // name.
@@ -80,10 +82,6 @@ const BOOK_NOUN: Record<BookKind, string> = {
   vihityt: 'marriage',
   haudatut: 'burial'
 };
-
-function yearsText({ from, to }: { from: number; to: number }) {
-  return from === to ? `${from}` : `${from}–${to}`;
-}
 
 // It names the parish, Book and years: "Mikkeli has no baptism Volume for
 // 1779." Without them, it is the hint of the reason.

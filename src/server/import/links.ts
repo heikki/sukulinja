@@ -8,7 +8,12 @@ import {
   noFileLinkOf,
   UNCHECKED
 } from '@/server/gedcom/astia-links';
-import { childValue, findChild, findChildren } from '@/server/gedcom/parser';
+import {
+  childValue,
+  findChild,
+  findChildren,
+  toInt
+} from '@/server/gedcom/parser';
 import type { GedNode } from '@/server/gedcom/parser';
 
 import type { LineReader } from './unstored';
@@ -31,11 +36,6 @@ function astiaRecords(roots: GedNode[]) {
 
 function noteOf(wanted: string) {
   return (text: string) => (text === wanted ? text : null);
-}
-
-function toInt(value: string | undefined) {
-  const n = value === undefined ? NaN : parseInt(value, 10);
-  return Number.isFinite(n) ? n : null;
 }
 
 export function annotationReader(roots: GedNode[], lines: LineReader) {

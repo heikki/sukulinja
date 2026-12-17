@@ -8,6 +8,7 @@ import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
 import { touchRecord } from '@/server/common/database/records';
+import { rejected } from '@/server/common/operations';
 import { descendantsOf, membersOf, moveCuts } from '@/shared/tree-cut';
 import type { MoveTarget } from '@/shared/tree-cut';
 import type { FamilyRow } from '@/shared/types';
@@ -18,10 +19,6 @@ import { createRecords } from './records';
 import { createTree } from './tree';
 
 type MoveAnswer = { id: number } | { rejected: string } | null;
-
-function rejected(words: string) {
-  return { rejected: words };
-}
 
 // The free place for a parent: the husband place, else the wife place. The
 // result is null when both are taken.

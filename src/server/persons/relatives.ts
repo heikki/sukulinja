@@ -8,6 +8,7 @@ import type { Database } from 'bun:sqlite';
 
 import type { NewChange } from '@/server/changes/changes';
 import { touchRecord } from '@/server/common/database/records';
+import { rejected } from '@/server/common/operations';
 import type { NewRelative, Relation, RelativeWho } from '@/shared/types';
 
 import { joinAsChild } from './membership';
@@ -38,10 +39,6 @@ type Placed = Plan | { rejected: string };
 interface Person {
   id: number;
   sex: string | null;
-}
-
-function rejected(words: string) {
-  return { rejected: words };
 }
 
 export function createRelatives(

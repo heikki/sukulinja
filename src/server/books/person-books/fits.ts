@@ -5,15 +5,13 @@
 import type { Volume } from '@/server/books/astia/astia';
 import type { ExpectedEntry, SuggestedVolume, Years } from '@/shared/types';
 
+import { overlaps } from './expected';
+
 // First come the archives of the places of its own Facts (`near`), then the
 // other archives of the person.
 export interface WhereToLook {
   near: string[];
   others: string[];
-}
-
-function overlaps(a: Years, b: Years) {
-  return a.from <= b.to && b.from <= a.to;
 }
 
 // When its span has gaps, the function uses its ranges.

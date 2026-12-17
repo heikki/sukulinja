@@ -24,6 +24,11 @@ export function notFound(what: string) {
   return new Refusal(404, `${what} not found`);
 }
 
+// A refusal by the rules of a module, in the words of the app.
+export function rejected(words: string) {
+  return { rejected: words };
+}
+
 // The answer of a module is its value, `{ rejected }` for a refusal by its
 // rules, or null for missing data.
 export function answered<T>(

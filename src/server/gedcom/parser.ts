@@ -112,3 +112,10 @@ export function findChildren(node: GedNode, tag: string): GedNode[] {
 export function childValue(node: GedNode, tag: string): string | null {
   return findChild(node, tag)?.value ?? null;
 }
+
+// The whole number of a GEDCOM value, or null when it has none.
+export function toInt(value: string | undefined) {
+  if (value === undefined) return null;
+  const n = parseInt(value, 10);
+  return Number.isFinite(n) ? n : null;
+}
