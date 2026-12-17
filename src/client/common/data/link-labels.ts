@@ -15,7 +15,6 @@ const CERTAINTY: Record<Certainty, { name: string; heading: string } | null> = {
   estimated: { name: 'Estimate', heading: 'Estimates' }
 };
 
-// The result is null for a Link placed by hand.
 function certaintyName(certainty: Certainty) {
   return CERTAINTY[certainty]?.name ?? null;
 }
@@ -26,7 +25,6 @@ export function certaintyHeading(certainty: Certainty) {
   return CERTAINTY[certainty]?.heading ?? null;
 }
 
-// The result is null for a Link placed by hand.
 export function linkLabel(link: LinkTarget) {
   return certaintyName(link.certainty);
 }

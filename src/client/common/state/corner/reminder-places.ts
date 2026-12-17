@@ -24,7 +24,6 @@ function imageHeader(at: { volume: string; image: number }) {
   return [`${volumeTitle(at.volume)} · Image ${at.image}`];
 }
 
-// The line of a Photo has its title. A Photo with no title is only "Photo".
 export function photoHeader(title: string | null) {
   return title === null ? 'Photo' : `Photo · ${title}`;
 }

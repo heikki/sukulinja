@@ -47,7 +47,6 @@ const ORIGIN: Point = { x: 0, y: 0 };
 // A revealed Box stops this far from the edges of the stage.
 const REVEAL = { marginPx: 24, ms: 250 };
 
-// Within half a pixel and a thousandth of the scale: the same view.
 function sameView(a: Transform, b: Transform) {
   return (
     Math.abs(a.pan.x - b.pan.x) < 0.5 &&
@@ -56,7 +55,6 @@ function sameView(a: Transform, b: Transform) {
   );
 }
 
-// The view at the part `t` of the way from `a` to `b`.
 function between(a: Transform, b: Transform, t: number): Transform {
   return {
     scale: a.scale + (b.scale - a.scale) * t,

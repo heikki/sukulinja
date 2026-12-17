@@ -56,7 +56,6 @@ function idHere(ids: Map<number, number>, id: number | null) {
   return id === null ? null : (ids.get(id) ?? null);
 }
 
-// A list for each key, in order.
 function groupBy<T, K>(items: T[], key: (t: T) => K) {
   const groups = new Map<K, T[]>();
   for (const t of items) {

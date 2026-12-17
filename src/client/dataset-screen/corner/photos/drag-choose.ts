@@ -165,7 +165,6 @@ export class DragChoose implements ReactiveController {
     this.host.requestUpdate();
   };
 
-  // The listeners of the list.
   readonly on = {
     pointerdown: this.down,
     pointermove: this.move,

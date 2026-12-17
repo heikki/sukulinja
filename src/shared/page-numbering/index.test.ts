@@ -72,7 +72,6 @@ test('every page placed is shown where it is placed', () => {
     'rippi',
     pages
   );
-  // Without pins.
   expectShownWherePlaced([], 80, 'rippi', pages.slice(0, 80));
   expectShownWherePlaced([], 80, 'lasten', pages.slice(0, 160));
 });

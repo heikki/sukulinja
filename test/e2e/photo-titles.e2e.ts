@@ -86,7 +86,6 @@ test('a Photo gets a title and a description', async () => {
   });
 });
 
-// Whether the field has the focus.
 async function focused(field: Locator) {
   return await field.evaluate((el) => el.matches(':focus'));
 }

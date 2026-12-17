@@ -110,7 +110,6 @@ export function openDatasetApi(
 
     mediaUrl: (storedPath) => `${dataset}/media/${storedPath}`,
 
-    // A HEAD request gives the length of the file, with no content.
     async mediaBytes(storedPath) {
       const url = `${dataset}/media/${storedPath}`;
       const res = await ask('The file size', url, { method: 'HEAD' });
@@ -120,7 +119,6 @@ export function openDatasetApi(
 
     photoThumbUrl: (storedPath) => `${dataset}/thumbs/${storedPath}`,
 
-    // The file goes as a form, not as the JSON of an operation.
     async addPhoto(file) {
       const body = new FormData();
       body.append('file', file);

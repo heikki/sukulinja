@@ -509,7 +509,6 @@ describe('aborting', () => {
   });
 });
 
-// The operations that other files call on the served dataset.
 const ELSEWHERE = new Set<string>(Object.values(ASKED_ELSEWHERE).flat());
 
 // The server gets at least one call of each operation, here or in one of the

@@ -5,7 +5,6 @@ import { TYPED_DATE_FORMS, typedDate } from '@/shared/dates';
 
 import { deathField, nameField } from './fields';
 
-// The styles of the fields of a PersonDraft.
 export const draftStyles = css`
   .died {
     display: grid;

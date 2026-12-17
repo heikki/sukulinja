@@ -4,7 +4,6 @@
 
 const YEAR_S = 365 * 24 * 60 * 60;
 
-// The value of the cookie `name`, or undefined if there is no such cookie.
 export function readCookie(name: string) {
   const prefix = `${name}=`;
   return document.cookie
@@ -13,22 +12,18 @@ export function readCookie(name: string) {
     ?.slice(prefix.length);
 }
 
-// Keeps `value` in the cookie `name` for a year.
 export function keepCookie(name: string, value: string) {
   document.cookie = `${name}=${value}; path=/; max-age=${YEAR_S}; samesite=lax`;
 }
 
-// Removes the cookie `name`.
 export function dropCookie(name: string) {
   document.cookie = `${name}=; path=/; max-age=0; samesite=lax`;
 }
 
-// True when the cookie `name` holds "on".
 export function cookieOn(name: string) {
   return readCookie(name) === 'on';
 }
 
-// Keeps "on" in the cookie `name`, or removes it.
 export function setCookieOn(name: string, on: boolean) {
   if (on) keepCookie(name, 'on');
   else dropCookie(name);

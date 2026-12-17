@@ -18,7 +18,6 @@ import { fileSize, pixelSize } from './sizes';
 
 import '@/client/common/components/line-field';
 
-// The details of the Photo, for the fields of the form.
 export function detailsOf(photo: PhotoRow): TypedPhotoDetails {
   return {
     title: photo.title,
@@ -97,7 +96,6 @@ class PhotoDetailsFormElement extends LitElement {
     origin: null
   };
 
-  // The stored file of the Photo, or null.
   @property({ attribute: false }) path: string | null = null;
   @property({ attribute: false }) places: readonly string[] = [];
   @property({ attribute: false }) origins: readonly string[] = [];

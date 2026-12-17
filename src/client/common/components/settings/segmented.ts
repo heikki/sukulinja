@@ -52,7 +52,6 @@ interface Choice<T> {
   label: string;
 }
 
-// A pick calls `pick` with the choice.
 export function segmented<T>(
   name: string,
   choices: ReadonlyArray<Choice<T>>,

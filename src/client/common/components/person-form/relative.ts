@@ -105,7 +105,6 @@ class RelativeFormElement extends LitElement {
   @property({ attribute: false }) sex: Sex = 'U';
   @property({ attribute: false }) families: ChildFamily[] = [];
   @property({ attribute: false }) persons = new Map<number, PersonRow>();
-  // Sends the person to add or link, and adds nobody.
   @property({ attribute: false }) deferred = false;
   // True when the form asks for the sex. Else the sex is `sex`.
   @property({ attribute: false }) askSex = true;

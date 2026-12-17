@@ -7,7 +7,6 @@ export function stop(e: Event) {
   e.stopPropagation();
 }
 
-// Stops each event of `types` at `host`.
 export function keepPointer(
   host: HTMLElement,
   types: readonly string[] = POINTER_EVENTS

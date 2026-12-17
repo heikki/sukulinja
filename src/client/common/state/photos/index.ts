@@ -186,7 +186,6 @@ export function openPhotos(api: DatasetApi): Photos {
     try {
       const got = await upload(files, why);
       const named = origin === null ? got : await withOrigin(got, origin, why);
-      // The first new Photo, else the first that the dataset had.
       return named.find((g) => !g.already)?.photo ?? named[0]?.photo ?? null;
     } finally {
       adding.set(null);

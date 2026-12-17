@@ -78,7 +78,6 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
   private picker!: VolumePicker;
   private made = false;
 
-  // The lines change only when new fits come.
   private readonly fitLines = computed(() =>
     fitLines(this.picker.fits.get()?.found ?? [])
   );

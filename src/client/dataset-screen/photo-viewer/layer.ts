@@ -75,7 +75,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
-  // The form of the details is open.
   @state() private describing = false;
   // The confirm of the delete of a Tag or the Photo shows there, as the Scan
   // viewer asks about its Box.

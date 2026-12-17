@@ -46,7 +46,6 @@ export function shot(
   return { width, height, pixels };
 }
 
-// The grey picture as a PNG file.
 export function pngOf(g: Gray) {
   const pixels = new Uint8Array(g.width * g.height);
   for (let i = 0; i < pixels.length; i++) {

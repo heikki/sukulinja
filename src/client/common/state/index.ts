@@ -119,7 +119,6 @@ export function openAppState(
   const chart = openChart(tree, selected, viewer, photoViewer);
   const reminders = openReminders(api);
 
-  // The value of a read, or null when it failed or did not run.
   function valueOf<T>(read: PromiseSettledResult<T | null>) {
     return read.status === 'fulfilled' ? read.value : null;
   }

@@ -16,13 +16,11 @@ function windowBox(): Box {
   };
 }
 
-// The result is null for an element that is fixed in the window.
 export function positionedIn(el: HTMLElement): Element | null {
   if (getComputedStyle(el).position === 'fixed') return null;
   return el.offsetParent;
 }
 
-// For null, it is the window.
 export function boxOf(inside: Element | null): Box {
   return inside?.getBoundingClientRect() ?? windowBox();
 }

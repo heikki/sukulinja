@@ -75,7 +75,6 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   @state() private size: Viewport | null = null;
   @state() private failed = false;
   @state() private hovered: string | null = null;
-  // The pointer is on the Photo, in the stage.
   @state() private onStage = false;
   private focusing = false;
 

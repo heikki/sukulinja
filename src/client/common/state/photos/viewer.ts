@@ -165,7 +165,6 @@ export function openPhotoViewer(
     opened.set(photo);
   }
 
-  // This gives the version that waits, or null.
   function version() {
     const now = mode.get();
     return now?.kind === 'version' ? now.version : null;

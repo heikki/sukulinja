@@ -1,5 +1,3 @@
-// A cookie keeps it (prefs/cookie.ts).
-
 import { keepCookie, readCookie } from '@/client/common/data/prefs/cookie';
 
 export interface PanelSize {

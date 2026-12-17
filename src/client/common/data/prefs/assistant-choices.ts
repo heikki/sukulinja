@@ -32,7 +32,6 @@ function storedStyle() {
 
 export const assistantModel = signal<ClaudeModel>(storedModel(MODEL_COOKIE));
 export const visionModel = signal<ClaudeModel>(storedModel(VISION_COOKIE));
-// Off unless the user turned it on.
 export const includeLiving = signal(readCookie(LIVING_COOKIE) === 'on');
 export const answerStyle = signal<AnswerStyle>(storedStyle());
 

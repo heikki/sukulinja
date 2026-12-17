@@ -139,7 +139,6 @@ interface SourceMenu {
   deleting: boolean;
 }
 
-// True for Shift+F10 and the menu key, which open the menu from the keyboard.
 function isMenuKey(e: KeyboardEvent) {
   return e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey);
 }

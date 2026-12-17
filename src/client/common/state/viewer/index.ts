@@ -37,12 +37,6 @@ interface VolumeShown {
 
 export type LeaveAnswer = 'discard' | 'keep';
 
-// The view of the Scan viewer. It belongs to the Selected person (ADR-0011), so
-// the selection of another person closes it. While a change is pending, every
-// move away from its Volume waits for a save or a discard. These moves are an
-// open of another source, a step, a show of another Volume, and a close. A
-// show of another Image in the same Volume does not wait. The pending Box
-// stays on its own Image.
 // The pending change of the Scan viewer and the Entry pane.
 export interface ViewerChange {
   pending: Readable<PendingChange | null>;
@@ -86,6 +80,12 @@ export interface ViewerChange {
   save: () => Promise<number | null>;
 }
 
+// The view of the Scan viewer. It belongs to the Selected person (ADR-0011), so
+// the selection of another person closes it. While a change is pending, every
+// move away from its Volume waits for a save or a discard. These moves are an
+// open of another source, a step, a show of another Volume, and a close. A
+// show of another Image in the same Volume does not wait. The pending Box
+// stays on its own Image.
 export interface Viewer {
   // It is null while the viewer is closed. Each open makes a new object, also
   // for the shown target.

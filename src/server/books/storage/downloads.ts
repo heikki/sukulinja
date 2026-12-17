@@ -27,7 +27,6 @@ export interface DownloadOptions {
   retries?: number;
 }
 
-// Waits for `ms`, unless `signal` aborts first.
 async function pause(ms: number, signal: AbortSignal) {
   if (signal.aborted) return;
   const waited = Promise.withResolvers<undefined>();
