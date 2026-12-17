@@ -2,43 +2,20 @@ import { astiaRefused } from '@/server/books';
 import type { VolumeFacts } from '@/server/books';
 import { answered, notFound, Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
-import type { BoxAt } from '@/shared/operations';
 import type { CITATION_OPERATIONS } from '@/shared/operations/citations';
-import type {
-  VisionPageTry,
-  VisionSurvey,
-  VolumeLocating
-} from '@/shared/types';
 
 import type { Citations } from './citations';
+import type { Vision } from './vision';
 
-interface Doers {
-  // `volume` is its label.
-  switchFilming: (volumeId: string, volume: string) => Promise<string[]>;
-  findAllOnImage: (
-    citationIds: number[],
-    at: BoxAt,
-    model: string
-  ) => Promise<VisionPageTry | { rejected: string }>;
-  // Surveys the page numbering of the Volume (ADR-0032). With `fresh`, the
-  // survey reads all of it again.
-  surveyPages: (
-    volumeId: string,
-    volume: string,
-    model: string,
-    fresh: boolean
-  ) => Promise<VisionSurvey | { rejected: string }>;
-  // Locates every estimate in the Volume (ADR-0032). When no page of the Volume
-  // is known, the page survey comes first.
-  locateVolume: (
-    volumeId: string,
-    volume: string,
-    model: string
-  ) => AsyncIterable<VolumeLocating>;
+// The services that answer the operations besides the Citations themselves.
+// `switchFilming` takes the label of the Volume as `volume`.
+interface Services {
+  vision: Vision;
   pages: Pick<
     VolumeFacts,
     'pagesOn' | 'numbering' | 'setImagePage' | 'clearPages' | 'mark'
   >;
+  switchFilming: (volumeId: string, volume: string) => Promise<string[]>;
 }
 
 // A refusal to change the page numbers of a Volume answers 409, with its words.
@@ -48,7 +25,7 @@ function refused(result: { rejected: string } | null) {
 
 export function citationOperations(
   citations: Citations,
-  { switchFilming, findAllOnImage, surveyPages, locateVolume, pages }: Doers
+  { vision, pages, switchFilming }: Services
 ): Handlers<typeof CITATION_OPERATIONS> {
   async function volumePagesOf(volumeId: string, volume: string) {
     const [images, numbering] = await Promise.all([
@@ -120,13 +97,19 @@ export function citationOperations(
       answered(citations.support(citationId, factId, on), 'citation or fact'),
 
     findAllOnImage: async ({ citationIds, at, model }) =>
-      answered(await findAllOnImage(citationIds, at, model), 'citation'),
+      answered(
+        await vision.findAllOnImage(citations, { citationIds, at }, model),
+        'citation'
+      ),
 
     surveyPages: async ({ volumeId, volume, model, fresh }) =>
-      answered(await surveyPages(volumeId, volume, model, fresh), 'volume'),
+      answered(
+        await vision.surveyPages(citations, { volumeId, volume, fresh }, model),
+        'volume'
+      ),
 
     locateVolume: ({ volumeId, volume, model }) =>
-      locateVolume(volumeId, volume, model),
+      vision.locateVolume(citations, { volumeId, volume }, model),
 
     volumeChoices: async ({ citationId }) =>
       answered(await citations.volumeChoices(citationId), 'citation'),

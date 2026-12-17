@@ -250,18 +250,9 @@ export function openCitations(root: string, options: Options) {
       }
       return {
         operations: citationOperations(citations, {
-          switchFilming: switchTo,
-          findAllOnImage: async (citationIds, at, model) =>
-            await vision.findAllOnImage(citations, { citationIds, at }, model),
-          surveyPages: async (volumeId, volume, model, fresh) =>
-            await vision.surveyPages(
-              citations,
-              { volumeId, volume, fresh },
-              model
-            ),
-          locateVolume: (volumeId, volume, model) =>
-            vision.locateVolume(citations, { volumeId, volume }, model),
-          pages: facts
+          vision,
+          pages: facts,
+          switchFilming: switchTo
         }),
         bookList,
         // The Volumes view: the Book list, then the lists of the other
