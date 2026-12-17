@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, nothing } from 'lit';
 import type { TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 
@@ -16,19 +16,29 @@ function showModal(el: Element | undefined) {
   });
 }
 
+const SAVE = { label: 'Save', busy: 'Saving…' };
+
 // A drag of the title moves the dialog (drag-modal.ts). Esc sends `close`, as
-// Cancel does. Enter sends `save` from any field, unless `enterSaves` refuses the key. Keys and pointer
-// events on the dialog stay there. A form can be in a viewer, such as the
-// title form of a Photo. Without the stop, the viewer takes the presses and
-// the fields get no focus or caret.
+// Cancel does. Enter sends `save` from any field, unless `enterSaves` refuses
+// the key. Keys and pointer events on the dialog stay there. A form can be in a
+// viewer, such as the title form of a Photo. Without the stop, the viewer takes
+// the presses and the fields get no focus or caret.
+//
+// The dialog shows the refusal of `asking` under the fields. While `asking` is
+// busy, both buttons are off. `step` names the main button, which is "Save" if
+// the form gives no name. When `ready` is false, the main button is off.
 export function formDialog(form: {
   title: string;
   close: () => void;
   save: () => void;
   enterSaves?: (e: KeyboardEvent) => boolean;
+  asking: { busy: boolean; refused: string | null };
+  step?: { label: string; busy: string };
+  ready?: boolean;
   fields: unknown;
-  actions: unknown;
 }): TemplateResult {
+  const { busy, refused } = form.asking;
+  const step = form.step ?? SAVE;
   function keydown(e: KeyboardEvent) {
     e.stopPropagation();
     if (e.key === 'Escape') {
@@ -61,8 +71,29 @@ export function formDialog(form: {
       <h2 id="form-title" class="drag-row" @pointerdown=${dragModal}>
         ${form.title}
       </h2>
-      <div class="form">${form.fields}</div>
-      <div class="actions">${form.actions}</div>
+      <div class="form">
+        ${form.fields}
+        ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
+      </div>
+      <div class="actions">
+        <button
+          ?disabled=${busy}
+          @click=${() => {
+            form.close();
+          }}
+        >
+          Cancel
+        </button>
+        <button
+          class="primary"
+          ?disabled=${busy || form.ready === false}
+          @click=${() => {
+            form.save();
+          }}
+        >
+          ${busy ? step.busy : step.label}
+        </button>
+      </div>
     </div>
   </dialog>`;
 }

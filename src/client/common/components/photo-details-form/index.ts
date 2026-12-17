@@ -236,7 +236,6 @@ class PhotoDetailsFormElement extends LitElement {
   }
 
   override render() {
-    const { busy, refused } = this.asking;
     return formDialog({
       title: 'Details of the photo',
       close: () => {
@@ -247,13 +246,18 @@ class PhotoDetailsFormElement extends LitElement {
       },
       enterSaves: (e) =>
         !(e.target instanceof HTMLTextAreaElement) || e.metaKey || e.ctrlKey,
+      asking: this.asking,
       fields: html`
         ${this.renderInput(
           'title',
           'Title',
           "For example, Grandma's 50th birthday"
         )}
-        ${this.renderInput('date', 'Date', 'e.g. 3.3.1937, n. 1937 or 1935–1940')}
+        ${this.renderInput(
+          'date',
+          'Date',
+          'e.g. 3.3.1937, n. 1937 or 1935–1940'
+        )}
         ${this.renderLines('place', 'Place', 'e.g. Haukivuori', this.places)}
         ${this.renderLines(
           'origin',
@@ -269,26 +273,6 @@ class PhotoDetailsFormElement extends LitElement {
           ></textarea>
         </label>
         ${this.renderSize()}
-        ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
-      `,
-      actions: html`
-        <button
-          ?disabled=${busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${busy}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${busy ? 'Saving…' : 'Save'}
-        </button>
       `
     });
   }

@@ -140,30 +140,14 @@ class ImportDatasetElement extends LitElement {
       save: () => {
         void this.import();
       },
+      asking: { busy: this.importing, refused: null },
+      step: { label: 'Import', busy: 'Importing…' },
+      ready: !this.refused(),
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;
         })}
         ${this.renderNotes()}
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.importing}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.importing || this.refused()}
-          @click=${() => {
-            void this.import();
-          }}
-        >
-          ${this.importing ? 'Importing…' : 'Import'}
-        </button>
       `
     });
   }

@@ -108,6 +108,8 @@ class ReminderFormElement extends LitElement {
         void this.save();
       },
       enterSaves: (e) => e.metaKey || e.ctrlKey,
+      asking: this.asking,
+      ready: this.text.trim() !== '',
       fields: html`
         ${this.renderLines()}
         <textarea
@@ -118,30 +120,6 @@ class ReminderFormElement extends LitElement {
             this.text = (e.target as HTMLTextAreaElement).value;
           }}
         ></textarea>
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy || this.text.trim() === ''}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Saving…' : 'Save'}
-        </button>
       `
     });
   }

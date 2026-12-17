@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
@@ -212,36 +212,13 @@ class PersonEditFormElement extends LitElement {
       save: () => {
         void this.save();
       },
+      asking: this.asking,
       fields: html`
         ${this.draft.renderNames()}
         ${sexField(this.sex, (sex) => {
           this.sex = sex;
         })}
         ${this.draft.renderDates()}
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Saving…' : 'Save'}
-        </button>
       `
     });
   }

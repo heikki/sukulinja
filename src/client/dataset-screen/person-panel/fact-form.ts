@@ -226,27 +226,6 @@ class FactFormElement extends SignalWatcher(LitElement) {
     </label>`;
   }
 
-  private renderButtons() {
-    const { busy } = this.asking;
-    return html`<button
-        ?disabled=${busy}
-        @click=${() => {
-          this.close();
-        }}
-      >
-        Cancel
-      </button>
-      <button
-        class="primary"
-        ?disabled=${busy}
-        @click=${() => {
-          this.save();
-        }}
-      >
-        ${busy ? 'Saving…' : 'Save'}
-      </button>`;
-  }
-
   override render() {
     const tag = this.kind;
     const places = this.state.facts.places.get();
@@ -259,6 +238,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
       save: () => {
         this.save();
       },
+      asking: this.asking,
       fields: html`
         ${this.renderKind()} ${this.renderSpouse()}
         ${
@@ -278,13 +258,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
             ? this.renderLines('address', 'Address', 'e.g. Kauppakatu 1')
             : nothing
         }
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: this.renderButtons()
+      `
     });
   }
 }

@@ -134,6 +134,7 @@ class NoteFormElement extends LitElement {
         void this.save();
       },
       enterSaves: (e) => e.metaKey || e.ctrlKey,
+      asking: this.asking,
       fields: html`
         <textarea
           aria-label="Note"
@@ -143,30 +144,6 @@ class NoteFormElement extends LitElement {
           }}
         ></textarea>
         ${this.remarks()}
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Saving…' : 'Save'}
-        </button>
       `
     });
   }

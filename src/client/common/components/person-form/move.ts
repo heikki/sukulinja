@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
@@ -148,32 +148,11 @@ class MoveFormElement extends LitElement {
             (el) =>
               el instanceof HTMLElement && el.localName === 'sl-person-search'
           ),
+      asking: this.asking,
+      step: { label: 'Move', busy: 'Moving…' },
+      ready: otherId !== null,
       fields: html`
         ${otherId === null ? this.renderSearch() : this.renderPicked(otherId)}
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy || otherId === null}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Moving…' : 'Move'}
-        </button>
       `
     });
   }

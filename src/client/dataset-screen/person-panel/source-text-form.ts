@@ -110,6 +110,7 @@ class SourceTextFormElement extends LitElement {
         void this.save();
       },
       enterSaves: (e) => e.metaKey || e.ctrlKey,
+      asking: this.asking,
       fields: html`
         <textarea
           aria-label="Text"
@@ -118,31 +119,11 @@ class SourceTextFormElement extends LitElement {
             this.text = (e.target as HTMLTextAreaElement).value;
           }}
         ></textarea>
-        ${shared ? html`<p>Everyone in the entry shares this text.</p>` : nothing}
         ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
+          shared
+            ? html`<p>Everyone in the entry shares this text.</p>`
+            : nothing
         }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.asking.busy ? 'Saving…' : 'Save'}
-        </button>
       `
     });
   }

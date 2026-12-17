@@ -1,4 +1,4 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
@@ -71,7 +71,6 @@ class OriginFormElement extends LitElement {
   }
 
   override render() {
-    const { busy, refused } = this.asking;
     return formDialog({
       title: this.heading,
       close: () => {
@@ -80,6 +79,8 @@ class OriginFormElement extends LitElement {
       save: () => {
         void this.save();
       },
+      asking: this.asking,
+      step: { label: this.step, busy: 'Saving…' },
       fields: html`
         <sl-line-field
           label="Origin"
@@ -91,26 +92,6 @@ class OriginFormElement extends LitElement {
           }}
         ></sl-line-field>
         <p class="note">Where the photo came from. Leave it empty for none.</p>
-        ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
-      `,
-      actions: html`
-        <button
-          ?disabled=${busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${busy}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${busy ? 'Saving…' : this.step}
-        </button>
       `
     });
   }

@@ -115,6 +115,8 @@ class NameDatasetElement extends LitElement {
       save: () => {
         void this.save();
       },
+      asking: { busy: this.saving, refused: this.refused },
+      step: { label: copy.step, busy: copy.busy },
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;
@@ -127,30 +129,6 @@ class NameDatasetElement extends LitElement {
               </p>`
             : nothing
         }
-        ${
-          this.refused === null
-            ? nothing
-            : html`<p class="error">${this.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.saving}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.saving}
-          @click=${() => {
-            void this.save();
-          }}
-        >
-          ${this.saving ? copy.busy : copy.step}
-        </button>
       `
     });
   }

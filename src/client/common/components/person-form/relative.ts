@@ -250,14 +250,15 @@ class RelativeFormElement extends LitElement {
           }}
         >
           ${formatName(p)}
-          ${dates === '' ? nothing : html`<span class="muted">(${dates})</span>`}
+          ${
+            dates === '' ? nothing : html`<span class="muted">(${dates})</span>`
+          }
         </button>`;
       })}
     </div>`;
   }
 
   private addLabel(alike: boolean) {
-    if (this.asking.busy) return 'Adding…';
     return alike
       ? `${this.deferred ? 'Name' : 'Add'} as new`
       : this.deferred
@@ -275,6 +276,8 @@ class RelativeFormElement extends LitElement {
       save: () => {
         this.saveNew();
       },
+      asking: this.asking,
+      step: { label: this.addLabel(alike.length > 0), busy: 'Adding…' },
       fields: html`
         ${this.draft.renderNames()} ${this.renderAlike(alike)}
         ${
@@ -286,30 +289,6 @@ class RelativeFormElement extends LitElement {
         }
         ${this.renderFamily()}
         ${this.deferred ? nothing : this.draft.renderDates()}
-        ${
-          this.asking.refused === null
-            ? nothing
-            : html`<p class="error">${this.asking.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.asking.busy}
-          @click=${() => {
-            this.saveNew();
-          }}
-        >
-          ${this.addLabel(alike.length > 0)}
-        </button>
       `
     });
   }

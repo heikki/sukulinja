@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
@@ -61,7 +61,6 @@ class CopyDatasetElement extends LitElement {
 
   override render() {
     const n = this.personIds.length;
-    const { busy, refused } = this.asking;
     return formDialog({
       title: 'New dataset from the chart',
       close: () => {
@@ -70,6 +69,9 @@ class CopyDatasetElement extends LitElement {
       save: () => {
         void this.copy();
       },
+      asking: this.asking,
+      step: { label: 'Copy', busy: 'Copying…' },
+      ready: this.name.trim() !== '',
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;
@@ -79,26 +81,6 @@ class CopyDatasetElement extends LitElement {
           their Facts, sources and photos. Reminders and Changes stay here, and
           this dataset stays as it is.
         </p>
-        ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
-      `,
-      actions: html`
-        <button
-          ?disabled=${busy}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${busy || this.name.trim() === ''}
-          @click=${() => {
-            void this.copy();
-          }}
-        >
-          ${busy ? 'Copying…' : 'Copy'}
-        </button>
       `
     });
   }

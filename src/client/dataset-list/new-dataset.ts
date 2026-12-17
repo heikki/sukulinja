@@ -1,4 +1,4 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import {
@@ -88,6 +88,8 @@ class NewDatasetElement extends LitElement {
       save: () => {
         void this.create();
       },
+      asking: { busy: this.saving, refused: this.refused },
+      step: { label: 'Create', busy: 'Creating…' },
       fields: html`
         ${nameField('Name', 'e.g. Esimerkin suku', this.name, (v) => {
           this.name = v;
@@ -102,30 +104,6 @@ class NewDatasetElement extends LitElement {
         ${sexField(this.sex, (sex) => {
           this.sex = sex;
         })}
-        ${
-          this.refused === null
-            ? nothing
-            : html`<p class="error">${this.refused}</p>`
-        }
-      `,
-      actions: html`
-        <button
-          ?disabled=${this.saving}
-          @click=${() => {
-            this.close();
-          }}
-        >
-          Cancel
-        </button>
-        <button
-          class="primary"
-          ?disabled=${this.saving}
-          @click=${() => {
-            void this.create();
-          }}
-        >
-          ${this.saving ? 'Creating…' : 'Create'}
-        </button>
       `
     });
   }
