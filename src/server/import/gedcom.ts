@@ -296,18 +296,25 @@ export function importGedcom(
     importNotes(root, 'source', sourceId);
   }
 
-  // A written-out note gets its own citations.
-  function importNotes(node: GedNode, owner: NoteOwner, ownerId: number) {
-    let order = 0;
-    const notes = node.children.filter(
-      (c) => c.tag === 'NOTE' || c.tag === 'SNOTE'
-    );
-    for (const note of notes) {
+  // The NOTE and SNOTE lines under a line. `shared` is the id of the shared
+  // note that a line points to, or null for a written-out note. The result
+  // skips a pointer to an unknown shared note.
+  function notesUnder(node: GedNode) {
+    return node.children.flatMap((note) => {
+      if (note.tag !== 'NOTE' && note.tag !== 'SNOTE') return [];
       const shared = isPointer(note.value)
         ? sharedNoteXrefs.get(note.value!)
         : null;
-      if (shared === undefined) continue;
+      if (shared === undefined) return [];
       lines.use(note);
+      return [{ note, shared }];
+    });
+  }
+
+  // A written-out note gets its own citations.
+  function importNotes(node: GedNode, owner: NoteOwner, ownerId: number) {
+    let order = 0;
+    for (const { note, shared } of notesUnder(node)) {
       if (shared === null && isEmptyLine(note)) continue;
       const res = sql.insertNote.run({
         $owner_type: owner,
@@ -326,13 +333,7 @@ export function importGedcom(
   // The text of the notes under a line, one after the other, for a Photo
   // (ADR-0045). A Citation of a note has no place to go.
   function noteTextOf(node: GedNode) {
-    const said = node.children.flatMap((note) => {
-      if (note.tag !== 'NOTE' && note.tag !== 'SNOTE') return [];
-      const shared = isPointer(note.value)
-        ? sharedNoteXrefs.get(note.value!)
-        : null;
-      if (shared === undefined) return [];
-      lines.use(note);
+    const said = notesUnder(node).flatMap(({ note, shared }) => {
       const text =
         shared === null
           ? (note.value ?? '')
