@@ -6,23 +6,13 @@
 
 import type { Database } from 'bun:sqlite';
 
-import type { Box, PhotoPerson, PhotoRow } from '@/shared/types';
+import { cropBox } from '@/server/common/database/crop';
+import type { CropColumns } from '@/server/common/database/crop';
+import type { PhotoPerson, PhotoRow } from '@/shared/types';
 
-interface LinkRow {
+interface LinkRow extends CropColumns {
   media_id: number;
   person_id: number;
-  crop_top: number | null;
-  crop_left: number | null;
-  crop_width: number | null;
-  crop_height: number | null;
-}
-
-function boxOf(r: LinkRow): Box | null {
-  const { crop_top: top, crop_left: left } = r;
-  const { crop_width: width, crop_height: height } = r;
-  return top !== null && left !== null && width !== null && height !== null
-    ? { left, top, width, height }
-    : null;
 }
 
 interface MediaRow {
@@ -48,7 +38,7 @@ const PHOTO = `m.id, m.file_path AS path, ${ORIGIN}, m.title, m.description,
 function peopleOf(links: LinkRow[]): PhotoPerson[] {
   const people = new Map<number, PhotoPerson>();
   for (const link of links) {
-    const box = boxOf(link);
+    const box = cropBox(link);
     const had = people.get(link.person_id);
     if (had === undefined || (had.box === null && box !== null)) {
       people.set(link.person_id, { personId: link.person_id, box });

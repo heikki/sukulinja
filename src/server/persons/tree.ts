@@ -4,6 +4,8 @@
 
 import type { Database } from 'bun:sqlite';
 
+import { cropBox } from '@/server/common/database/crop';
+import type { CropColumns } from '@/server/common/database/crop';
 import type { FamilyRow, PersonRow } from '@/shared/types';
 
 // The year of a written date ("ABT 1757", "12 MAR 1820").
@@ -16,22 +18,10 @@ export function yearOf(date: string | null) {
 type PersonDbRow = Omit<
   PersonRow,
   'birth_year' | 'death_year' | 'died' | 'crop'
-> & {
-  died: number;
-  crop_top: number | null;
-  crop_left: number | null;
-  crop_width: number | null;
-  crop_height: number | null;
-};
-
-// A crop has all four sides or none.
-function cropOf(r: PersonDbRow) {
-  const { crop_top: top, crop_left: left } = r;
-  const { crop_width: width, crop_height: height } = r;
-  return top !== null && left !== null && width !== null && height !== null
-    ? { top, left, width, height }
-    : null;
-}
+> &
+  CropColumns & {
+    died: number;
+  };
 
 export function createTree(db: Database) {
   // The first name of each person, and their portrait, sorted by surname and
@@ -100,7 +90,7 @@ export function createTree(db: Database) {
         death_date: r.death_date,
         died: r.died === 1,
         photo_path: r.photo_path,
-        crop: cropOf(r)
+        crop: cropBox(r)
       }));
     },
 
