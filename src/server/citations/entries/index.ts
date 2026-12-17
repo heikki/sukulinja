@@ -92,18 +92,23 @@ interface Refused {
 
 const NOT_A_PERSON = 'Someone in it is not in the tree.';
 
-interface EntryDeps<R> {
-  made: EntryMaker;
-  images: Images;
+// The reads of the Citations that the Entries need (citation-reads.ts).
+interface EntryReads {
   citableArchives: () => Promise<string[]>;
   inVolume: (volumeId: string) => Promise<VolumeCitation[]>;
   volumeArchive: (volumeId: string) => Promise<string | null>;
   personExists: (personId: number) => boolean;
+  listed: (citationId: number) => Promise<VolumeCitation>;
+}
+
+interface EntryDeps<R> {
+  made: EntryMaker;
+  images: Images;
+  reads: EntryReads;
   support: ReturnType<typeof createSupport>;
   tree: ReturnType<typeof entryTree>;
   newcomers: ReturnType<typeof entryNewcomers>;
   changed: (change: NewChange) => void;
-  listed: (citationId: number) => Promise<VolumeCitation>;
   // The result is the removed Citation, or null when there is none.
   uncite: (citationId: number) => R | null;
 }
@@ -154,15 +159,9 @@ function saved<T>(db: Database, save: () => T): T | Refused {
 }
 
 export function createEntries<R>(db: Database, deps: EntryDeps<R>) {
-  const {
-    made,
-    images,
-    citableArchives,
-    inVolume,
-    volumeArchive,
-    personExists
-  } = deps;
-  const { tree, newcomers, changed, listed, uncite } = deps;
+  const { made, images, tree, newcomers, changed, uncite } = deps;
+  const { citableArchives, inVolume, volumeArchive, personExists, listed } =
+    deps.reads;
   const stored = openEntries(db);
 
   // The reason why an Entry of the Event on the Image cannot name the people

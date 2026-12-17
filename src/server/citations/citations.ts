@@ -9,34 +9,20 @@
 // church book, for example a Citation made in the app. It has no reference to
 // resolve, and its Link is the Conversion stored on it.
 
-import type { Database, SQLQueryBindings } from 'bun:sqlite';
+import type { Database } from 'bun:sqlite';
 
-import { citedArchives, viewerUrl } from '@/server/books';
+import { viewerUrl } from '@/server/books';
 import type { Images } from '@/server/books';
 import type { NewChange } from '@/server/changes/changes';
-import { keyedByStamp } from '@/server/common/by-stamp';
 import { createFacts } from '@/server/facts/facts';
 import { createRelatives } from '@/server/persons/relatives';
 import type { ConversionTarget, EntryPlacing } from '@/shared/operations';
-import type {
-  CitationRow,
-  EntryEvent,
-  VolumeCitation,
-  VolumeContents
-} from '@/shared/types';
+import type { CitationRow, EntryEvent, VolumeContents } from '@/shared/types';
 
-import { annotated, annotationColumnsSql } from './annotations';
 import { openAppCitations } from './app-citations';
+import { openCitationReads } from './citation-reads';
+import type { Cited } from './citation-rows';
 import {
-  churchBooksFirst,
-  citationOf,
-  onePerRecord,
-  storedLink
-} from './citation-rows';
-import type { CitationDbRow, Cited } from './citation-rows';
-import { datasetVersion } from './db-version';
-import {
-  CITATIONS_READ,
   createEntries,
   entryJoinedAt,
   entryNewcomers,
@@ -51,8 +37,6 @@ import type { FactScope } from './support';
 
 export type { EntryAt, EntryEdit, InEntry } from './entries';
 export { describeRef, entryOf } from './cited-text';
-
-type DbRow = Omit<CitationDbRow, 'annotation'>;
 
 // The target of a Conversion, with the label of its Volume and the file of its
 // Image.
@@ -78,58 +62,18 @@ export function createCitations<R extends BookRef>(
   { images, references, changed = () => undefined }: CitationDeps<R>
 ) {
   const made = openAppCitations(db);
-  const toCitation = citationOf(references);
-  const SELECT = `SELECT c.id, c.scope_id AS personId, s.title AS source,
-    c.page, c.text, c.entry_id AS entryId,
-    CASE WHEN c.entry_id IS NULL THEN NULL ELSE c.role END AS entryRole,
-    CASE WHEN c.entry_id IS NULL THEN NULL ELSE c.event END AS entryEvent,
-    e.date AS entryDate, e.life_date AS entryLifeDate,
-    e.place AS entryPlace, e.book_page AS entryBookPage,
-    c.role,
-    (SELECT group_concat(fact_id) FROM fact_citations
-      WHERE citation_id = c.id) AS supports,
-    ${annotationColumnsSql('c')}
-    FROM ${CITATIONS_READ} c LEFT JOIN sources s ON s.id = c.source_id
-    LEFT JOIN entries e ON e.id = c.entry_id`;
-  function query(where: string) {
-    const statement = db.prepare<DbRow, SQLQueryBindings[]>(
-      `${SELECT} ${where}`
-    );
-    return {
-      all: (...params: SQLQueryBindings[]): CitationDbRow[] =>
-        statement.all(...params).map(annotated),
-      get: (...params: SQLQueryBindings[]) => {
-        const row = statement.get(...params);
-        return row === null ? null : annotated(row);
-      }
-    };
-  }
-  const ofPersonQuery = query(
-    `WHERE c.scope_type = 'person' AND c.scope_id = ? ORDER BY c.sort_order`
-  );
-  const byId = query('WHERE c.id = ?');
-  const personCitation = query(`WHERE c.scope_type = 'person' AND c.id = ?`);
-  const everyPerson = query(
-    `WHERE c.scope_type = 'person' ORDER BY c.scope_id, c.sort_order`
-  );
-  const linkedInVolume = query(
-    `WHERE c.scope_type = 'person' AND c.link_volume_id = ? ORDER BY c.id`
-  );
-  const personExists = db.prepare<{ id: number }, [number]>(
-    'SELECT id FROM persons WHERE id = ?'
-  );
+  const reads = openCitationReads(db, { images, references });
+  const {
+    byId,
+    bookOf,
+    churchBookOf,
+    citableArchives,
+    inVolume,
+    ofId,
+    volumeArchive,
+    withArchive
+  } = reads;
   const support = createSupport(db, changed);
-
-  // The Volume of a citation does not change while the module exists.
-  const books = new Map<number, R | null>();
-  function bookOf(row: CitationDbRow) {
-    let book = books.get(row.id);
-    if (book === undefined) {
-      book = references.refOf(row);
-      books.set(row.id, book);
-    }
-    return book;
-  }
 
   // Changes the citations that a Conversion put at the entry into Citations of
   // their Image (ADR-0016). They are then not references. Each cites the source
@@ -140,7 +84,7 @@ export function createCitations<R extends BookRef>(
     const rows = references.converts(book);
     if (rows.length === 0) return new Set<number>();
     const madeHere = await made.convert(rows, volumeArchive, placing);
-    for (const { id } of rows) books.delete(id);
+    reads.forgetBooks(rows.map((r) => r.id));
     return madeHere;
   }
 
@@ -166,7 +110,7 @@ export function createCitations<R extends BookRef>(
     event: EntryEvent
   ): Promise<Joining> {
     const recordKey = references.recordKey(book);
-    const people = everyPerson.all().flatMap((row) => {
+    const people = reads.everyPerson.all().flatMap((row) => {
       const other = row.entryId === null ? bookOf(row) : null;
       return other !== null && references.recordKey(other) === recordKey
         ? [row.personId]
@@ -221,138 +165,6 @@ export function createCitations<R extends BookRef>(
     return placed !== null && 'rejected' in placed ? placed : null;
   }
 
-  function churchBookOf(citationId: number) {
-    const row = byId.get(citationId);
-    return row === null ? null : bookOf(row);
-  }
-
-  function cited(rows: CitationDbRow[]) {
-    return rows.map((row): Cited<R> => {
-      const book = bookOf(row);
-      return { row, book, stored: storedLink(row, book) };
-    });
-  }
-
-  // The Citations of every person. The module reads them again only after the
-  // dataset changes. Callers share them, so no caller can change them.
-  let everyRead: { version: string; rows: Array<Cited<R>> } | null = null;
-  function everyCited() {
-    const version = datasetVersion(db);
-    if (everyRead?.version !== version) {
-      everyRead = { version, rows: cited(everyPerson.all()) };
-    }
-    return everyRead.rows;
-  }
-
-  // The module keeps these for each Volume until a Conversion or a vision save
-  // changes the pins.
-  const kept = keyedByStamp<string, VolumeCitation[] | null>();
-
-  async function resolveVolume(volumeId: string) {
-    const church = onePerRecord(
-      everyCited().filter((c): c is Cited<R> & { book: R } => c.book !== null)
-    );
-    const links = await references.volumeLinks(
-      volumeId,
-      church.map((c) => c.book)
-    );
-    if (links === null) return null;
-    return church.flatMap((c, i): VolumeCitation[] => {
-      const link = links[i];
-      if (link === null || link === undefined) return [];
-      return [{ personId: c.row.personId, citation: toCitation(c), link }];
-    });
-  }
-
-  const {
-    archives,
-    churchBookArchives,
-    citableArchives,
-    volumeArchive,
-    withArchive
-  } = citedArchives(images, everyCited);
-
-  async function storedIn(volumeId: string) {
-    const rows = cited(linkedInVolume.all(volumeId)).flatMap((c) =>
-      c.stored === null ? [] : [{ c, link: c.stored }]
-    );
-    return await Promise.all(
-      rows.map(async ({ c, link }): Promise<VolumeCitation> => ({
-        personId: c.row.personId,
-        citation: toCitation(c),
-        link: await withArchive(link)
-      }))
-    );
-  }
-
-  async function inVolume(volumeId: string) {
-    const rows = await kept.get(
-      volumeId,
-      await references.stamp(),
-      async () => await resolveVolume(volumeId)
-    );
-    // A person can open a Volume from the Church books that no reference
-    // reaches. It has no one in it yet, and that is not an error.
-    const church = rows ?? [];
-    return [...church, ...(await storedIn(volumeId))];
-  }
-
-  // A Split reference counts in each of its candidates. A Citation of an Image
-  // counts in its Volume.
-  async function countAnew(archiveId: string) {
-    const all = everyCited();
-    const church = all.filter(
-      (c): c is Cited<R> & { book: R } => c.book !== null
-    );
-    const linked = await references.archiveLinks(
-      archiveId,
-      church.map((c) => c.book)
-    );
-    const stored = all.flatMap((c) =>
-      c.book === null && c.stored !== null ? [[c.stored.volumeId]] : []
-    );
-    const counts: Record<string, number> = {};
-    for (const volumes of [...linked, ...stored]) {
-      for (const id of new Set(volumes)) counts[id] = (counts[id] ?? 0) + 1;
-    }
-    return counts;
-  }
-
-  // The stamp changes with the dataset or with the resolution of its
-  // references.
-  async function stamp() {
-    return `${datasetVersion(db)}/${await references.stamp()}`;
-  }
-
-  // The module counts again only after the dataset or the resolution of its
-  // references changes.
-  const counted = keyedByStamp<string, Record<string, number>>();
-  async function countInArchive(archiveId: string) {
-    return await counted.get(
-      archiveId,
-      await stamp(),
-      async () => await countAnew(archiveId)
-    );
-  }
-
-  // The result is null when no person has such a Citation.
-  function ofId(citationId: number) {
-    const row = personCitation.get(citationId);
-    if (row === null) return null;
-    const [c] = cited([row]);
-    return { personId: row.personId, citation: toCitation(c!) };
-  }
-
-  async function listed(id: number): Promise<VolumeCitation> {
-    const row = byId.get(id)!;
-    const [c] = cited([row]);
-    return {
-      personId: row.personId,
-      citation: toCitation(c!),
-      link: await withArchive(c!.stored!)
-    };
-  }
-
   function removeCitation(citationId: number) {
     const was = ofId(citationId);
     if (!made.remove(citationId)) return null;
@@ -368,10 +180,7 @@ export function createCitations<R extends BookRef>(
   const entries = createEntries(db, {
     made,
     images,
-    citableArchives,
-    inVolume,
-    volumeArchive,
-    personExists: (id) => personExists.get(id) !== null,
+    reads,
     support,
     tree: entryTree(db, {
       facts: createFacts(db, changed),
@@ -381,16 +190,13 @@ export function createCitations<R extends BookRef>(
     }),
     newcomers: entryNewcomers(db, createRelatives(db, changed)),
     changed,
-    listed,
     uncite: removeCitation
   });
 
   return {
     // Church books come first by year, then the others in the recorded order.
     ofPerson(personId: number) {
-      return cited(ofPersonQuery.all(personId))
-        .sort(churchBooksFirst)
-        .map(toCitation);
+      return reads.ofPerson(personId).map(reads.toCitation);
     },
 
     ofId,
@@ -431,7 +237,7 @@ export function createCitations<R extends BookRef>(
             }));
       }
       const pending = new Map(
-        cited(ofPersonQuery.all(personId)).flatMap((c) => {
+        reads.ofPerson(personId).flatMap((c) => {
           const line = lineOf(c);
           return line === null ? [] : [[c.row.id, line] as const];
         })
@@ -522,25 +328,16 @@ export function createCitations<R extends BookRef>(
       return book === null ? null : await references.volumeChoices(book);
     },
 
-    // The Church-book references that resolve into the Volume, one for each
-    // person and record. Then come the Citations of its Images. A Volume with
-    // no links gives none. The function throws when Astia does not answer.
     inVolume,
-
-    // The function throws when Astia does not answer.
-    countInArchive,
-
-    stamp,
-
-    // The most cited archive is first.
-    churchBookArchives,
-
+    countInArchive: reads.countInArchive,
+    stamp: reads.stamp,
+    churchBookArchives: reads.churchBookArchives,
     volumeArchive,
 
     // Asks Astia in the background for the archives of the references
     // (Images.warmUp).
     async warmUp() {
-      await images.warmUp(await archives().catch(() => []));
+      await images.warmUp(await reads.archives().catch(() => []));
     },
 
     // The function throws when Astia does not answer.
