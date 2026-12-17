@@ -68,6 +68,49 @@ const UNASSOCIATED_PHOTOS_XREF = '@I88888888@';
 // rule no-param-reassign accepts them, and they still change the tree of the
 // caller.
 
+// eachLine calls `visit` for each line under the roots, the roots too.
+function eachLine(roots: GedNode[], visit: (line: GedNode) => void) {
+  for (const line of roots) {
+    visit(line);
+    eachLine(line.children, visit);
+  }
+}
+
+// rewriteValues gives each `tag` line under the roots the value that `rewrite`
+// returns for its old value.
+function rewriteValues(
+  roots: GedNode[],
+  tag: string,
+  rewrite: (value: string) => string
+) {
+  for (const line of roots) {
+    if (line.tag === tag && line.value !== undefined) {
+      line.value = rewrite(line.value);
+    }
+    rewriteValues(line.children, tag, rewrite);
+  }
+}
+
+// dropLines removes each line under the roots that `drop` accepts, with all
+// its children. The result is the count of removed lines.
+function dropLines(roots: GedNode[], drop: (line: GedNode) => boolean) {
+  let dropped = 0;
+  function visit(children: GedNode[]): GedNode[] {
+    const kept: GedNode[] = [];
+    for (const c of children) {
+      if (drop(c)) {
+        dropped += 1;
+        continue;
+      }
+      c.children = visit(c.children);
+      kept.push(c);
+    }
+    return kept;
+  }
+  for (const r of roots) r.children = visit(r.children);
+  return dropped;
+}
+
 // A profile photo does not tell its origin.
 function isCutout(obje: GedNode): boolean {
   return obje.children.some(
@@ -108,39 +151,11 @@ export function unparkUnassociatedPhotos(roots: GedNode[]) {
 }
 
 export function stripCutouts(roots: GedNode[]) {
-  let removed = 0;
-  function visit(children: GedNode[]): GedNode[] {
-    const kept: GedNode[] = [];
-    for (const c of children) {
-      if (c.tag === 'OBJE' && isCutout(c)) {
-        removed += 1;
-        continue;
-      }
-      c.children = visit(c.children);
-      kept.push(c);
-    }
-    return kept;
-  }
-  for (const r of roots) r.children = visit(r.children);
-  return removed;
+  return dropLines(roots, (c) => c.tag === 'OBJE' && isCutout(c));
 }
 
 export function dropTags(roots: GedNode[], dropSet: Set<string>) {
-  let dropped = 0;
-  function visit(children: GedNode[]): GedNode[] {
-    const kept: GedNode[] = [];
-    for (const c of children) {
-      if (dropSet.has(`${c.level}\t${c.tag}`)) {
-        dropped += 1;
-        continue;
-      }
-      c.children = visit(c.children);
-      kept.push(c);
-    }
-    return kept;
-  }
-  for (const r of roots) r.children = visit(r.children);
-  return dropped;
+  return dropLines(roots, (c) => dropSet.has(`${c.level}\t${c.tag}`));
 }
 
 // MyHeritage writes `_DATE` and `_PLACE` in the link to a photo. The import
@@ -222,11 +237,9 @@ function transformObje(obje: GedNode): void {
 }
 
 export function transformObjes(roots: GedNode[]): void {
-  function walk(node: GedNode): void {
-    if (node.tag === 'OBJE') transformObje(node);
-    for (const c of node.children) walk(c);
-  }
-  for (const r of roots) walk(r);
+  eachLine(roots, (line) => {
+    if (line.tag === 'OBJE') transformObje(line);
+  });
 }
 
 // The MyHeritage baptism index gives a number to each entry. Each person in the
@@ -249,32 +262,18 @@ function entryPage(page: string) {
 }
 
 export function plainEntryPages(roots: GedNode[]) {
-  function visit(children: GedNode[]) {
-    for (const c of children) {
-      if (c.tag === 'PAGE' && c.value !== undefined) {
-        c.value = entryPage(c.value);
-      }
-      visit(c.children);
-    }
-  }
-  visit(roots);
+  rewriteValues(roots, 'PAGE', entryPage);
 }
 
 export function collectFileUrls(roots: GedNode[]) {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  function walk(n: GedNode): void {
-    const v = n.value;
-    if (n.tag === 'FILE' && v !== undefined && /^https?:\/\//u.test(v)) {
-      if (!seen.has(v)) {
-        seen.add(v);
-        out.push(v);
-      }
+  const urls = new Set<string>();
+  eachLine(roots, (line) => {
+    const v = line.value;
+    if (line.tag === 'FILE' && v !== undefined && /^https?:\/\//u.test(v)) {
+      urls.add(v);
     }
-    for (const c of n.children) walk(c);
-  }
-  for (const r of roots) walk(r);
-  return out;
+  });
+  return [...urls];
 }
 
 // The converter writes it into its FILE, and the media row keeps it as its
@@ -365,18 +364,9 @@ function rewriteLocalPaths(
   succeeded: Set<string>,
   names: Map<string, string>
 ): void {
-  // Goes through the children as loop variables, not as the recursion
-  // parameter. So the value change does not break no-param-reassign. FILE nodes
-  // are never roots.
-  function visit(children: GedNode[]): void {
-    for (const c of children) {
-      if (c.tag === 'FILE' && c.value !== undefined && succeeded.has(c.value)) {
-        c.value = names.get(c.value)!;
-      }
-      visit(c.children);
-    }
-  }
-  for (const r of roots) visit(r.children);
+  rewriteValues(roots, 'FILE', (url) =>
+    succeeded.has(url) ? names.get(url)! : url
+  );
 }
 
 function noop(): void {
