@@ -42,7 +42,7 @@ class NewDatasetElement extends LitElement {
   }
 
   private close() {
-    if (!this.saving) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   private nameRefused() {

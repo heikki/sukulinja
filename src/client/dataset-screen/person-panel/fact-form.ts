@@ -116,9 +116,8 @@ class FactFormElement extends SignalWatcher(LitElement) {
     return this.fact?.tag ?? this.tag;
   }
 
-  // Not during a save, because a refusal would have no place to show.
   private close() {
-    if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   private async run(save: () => Promise<void>) {

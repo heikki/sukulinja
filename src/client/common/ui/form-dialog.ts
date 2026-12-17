@@ -39,11 +39,16 @@ export function formDialog(form: {
 }): TemplateResult {
   const { busy, refused } = form.asking;
   const step = form.step ?? SAVE;
+  // No close happens during a save, because a refusal would have no place to
+  // show.
+  function close() {
+    if (!busy) form.close();
+  }
   function keydown(e: KeyboardEvent) {
     e.stopPropagation();
     if (e.key === 'Escape') {
       e.preventDefault();
-      form.close();
+      close();
     } else if (
       e.key === 'Enter' &&
       !e.isComposing &&
@@ -60,7 +65,7 @@ export function formDialog(form: {
     @keydown=${keydown}
     @cancel=${(e: Event) => {
       e.preventDefault();
-      form.close();
+      close();
     }}
     @wheel=${stop}
     @dblclick=${stop}
@@ -76,14 +81,7 @@ export function formDialog(form: {
         ${refused === null ? nothing : html`<p class="error">${refused}</p>`}
       </div>
       <div class="actions">
-        <button
-          ?disabled=${busy}
-          @click=${() => {
-            form.close();
-          }}
-        >
-          Cancel
-        </button>
+        <button ?disabled=${busy} @click=${close}>Cancel</button>
         <button
           class="primary"
           ?disabled=${busy || form.ready === false}

@@ -120,9 +120,8 @@ class PersonEditFormElement extends LitElement {
     this.renderRoot.querySelector<HTMLElement>('input')?.focus();
   }
 
-  // Not during a save, because a refusal would have no place to show.
   private close() {
-    if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   private async saveName(personId: number) {

@@ -64,7 +64,7 @@ class NameDatasetElement extends LitElement {
   }
 
   private close() {
-    if (!this.saving) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   // A rename can keep the slug of the dataset itself, for example in a change

@@ -66,7 +66,7 @@ class ImportDatasetElement extends LitElement {
   }
 
   private close() {
-    if (!this.importing) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   // Names with the same slug share a folder, and an import only makes a new

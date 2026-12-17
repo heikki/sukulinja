@@ -45,7 +45,7 @@ class CopyDatasetElement extends LitElement {
   }
 
   private close() {
-    if (!this.asking.busy) this.dispatchEvent(new Event('closed'));
+    this.dispatchEvent(new Event('closed'));
   }
 
   private async copy() {
