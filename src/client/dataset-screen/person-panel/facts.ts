@@ -3,32 +3,21 @@ import { consume } from '@lit/context';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/common/components/ask';
-import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState, Source } from '@/client/common/state';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import type { Point } from '@/client/common/ui/pan-zoom';
 import { factKindLabel } from '@/shared/facts';
 import type { FactRow, Marriage, NoteRow } from '@/shared/types';
 
-import '@/client/common/components/ask';
-import '@/client/common/components/context-menu';
 import './fact-form';
 import './note-form';
 import './notes';
 
 import { personFactsStyles } from './facts-styles';
 import { factLabel, factText, sourcesOf } from './helpers';
+import { isMenuKey, RowMenu } from './row-menu';
 
 type Editing = number | 'new' | null;
-
-// With `deleting`, it asks before the delete.
-interface FactMenu {
-  fact: FactRow;
-  at: Point;
-  deleting: boolean;
-}
 
 // The Facts of the person and of their marriages, from birth to death.
 //
@@ -48,48 +37,19 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  private readonly asking = new Asking(this);
+  private readonly menu = new RowMenu<FactRow>(this);
 
   @property({ attribute: false }) facts: FactRow[] = [];
   @property({ attribute: false }) marriages: Marriage[] = [];
   @property({ attribute: false }) notes: NoteRow[] = [];
 
   @state() private editing: Editing = null;
-  @state() private menu: FactMenu | null = null;
   // The Fact of a new note.
   @state() private noting: FactRow | null = null;
 
   private readonly close = () => {
     this.editing = null;
   };
-
-  private readonly closeMenu = () => {
-    if (this.asking.busy) return;
-    this.asking.forget();
-    this.menu = null;
-  };
-
-  // The menu stays at its open location, so a scroll of the rows under it
-  // closes it. Its question stays.
-  private readonly onScroll = () => {
-    if (this.menu !== null && !this.menu.deleting) this.closeMenu();
-  };
-
-  override connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener('scroll', this.onScroll, true);
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    window.removeEventListener('scroll', this.onScroll, true);
-  }
-
-  private openMenu(fact: FactRow, at: Point) {
-    if (this.asking.busy) return;
-    this.asking.forget();
-    this.menu = { fact, at, deleting: false };
-  }
 
   private sources() {
     return this.state.selected.sources.get().flatMap((g) => g.sources);
@@ -108,13 +68,6 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
     );
   }
 
-  private async deleteFact(fact: FactRow) {
-    const done = await this.asking.run(async () => {
-      await this.state.facts.remove(fact.id);
-    });
-    if (done) this.menu = null;
-  }
-
   private renderForm(fact: FactRow | null) {
     return html`<sl-fact-form
       .fact=${fact}
@@ -128,7 +81,7 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
   // still need a source.
   private renderFact(f: FactRow, sources: Source[]) {
     const supporting = sourcesOf(f, sources);
-    const menued = this.menu?.fact.id === f.id;
+    const menued = this.menu.row?.id === f.id;
     return html`<button
         class="fact ${supporting.length === 0 ? 'unsourced' : ''} ${menued ? 'menued' : ''}"
         @click=${() => {
@@ -136,17 +89,15 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
         }}
         @contextmenu=${(e: MouseEvent) => {
           e.preventDefault();
-          this.openMenu(f, { x: e.clientX, y: e.clientY });
+          this.menu.open(f, { x: e.clientX, y: e.clientY });
         }}
         @keydown=${(e: KeyboardEvent) => {
           // From the keyboard, Shift+F10 or the menu key opens it under the
           // start of the row.
-          if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) {
-            return;
-          }
+          if (!isMenuKey(e)) return;
           e.preventDefault();
           const row = (e.currentTarget as HTMLElement).getBoundingClientRect();
-          this.openMenu(f, { x: row.left + 16, y: row.bottom });
+          this.menu.open(f, { x: row.left + 16, y: row.bottom });
         }}
       >
         <span class="kind">${factLabel(f)}</span>
@@ -175,29 +126,8 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
   }
 
   private renderMenu() {
-    const { menu } = this;
-    if (menu === null) return nothing;
-    const { fact } = menu;
-    if (menu.deleting) {
-      const text = factText(fact);
-      const ask: Ask = {
-        title: `Delete ${factKindLabel(fact.tag).toLowerCase()}?`,
-        ...(text === '' ? {} : { text }),
-        step: 'Delete',
-        tone: 'danger'
-      };
-      return html`<sl-ask
-        .ask=${ask}
-        .busy=${this.asking.busy ? 'Deleting…' : null}
-        .refused=${this.asking.refused}
-        @cancel=${this.closeMenu}
-        @confirm=${() => {
-          void this.deleteFact(fact);
-        }}
-      ></sl-ask>`;
-    }
-    return html`<sl-context-menu
-      .items=${[
+    return this.menu.render({
+      items: (fact) => [
         {
           label: 'Edit',
           run: () => {
@@ -210,22 +140,19 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
             this.noting = fact;
           }
         },
-        {
-          label: 'Delete',
-          run: () => {
-            this.menu = { ...menu, deleting: true };
-          }
-        }
-      ]}
-      .at=${menu.at}
-      @close=${() => {
-        // The menu asks to close before its choice runs. Delete then asks its
-        // question.
-        queueMicrotask(() => {
-          if (this.menu === menu) this.menu = null;
-        });
-      }}
-    ></sl-context-menu>`;
+        { label: 'Delete', run: this.menu.askDelete }
+      ],
+      ask: (fact) => {
+        const text = factText(fact);
+        return {
+          title: `Delete ${factKindLabel(fact.tag).toLowerCase()}?`,
+          ...(text === '' ? {} : { text })
+        };
+      },
+      remove: async (fact) => {
+        await this.state.facts.remove(fact.id);
+      }
+    });
   }
 
   override render() {

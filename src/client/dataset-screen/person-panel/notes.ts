@@ -3,26 +3,16 @@ import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import type { Ask } from '@/client/common/components/ask';
-import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
-import type { Point } from '@/client/common/ui/pan-zoom';
 import { noteLines, noteWords } from '@/shared/notes';
 import type { NotePart } from '@/shared/notes';
 import type { NoteRow } from '@/shared/types';
 
-import '@/client/common/components/ask';
-import '@/client/common/components/context-menu';
 import './note-form';
 
-// With `deleting`, it asks before the delete.
-interface NoteMenu {
-  note: NoteRow;
-  at: Point;
-  deleting: boolean;
-}
+import { isMenuKey, RowMenu } from './row-menu';
 
 // A link opens in the web browser (server/index.ts).
 function renderPart(p: NotePart) {
@@ -141,74 +131,36 @@ class NotesElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  private readonly asking = new Asking(this);
+  private readonly menu = new RowMenu<NoteRow>(this);
 
   @property({ attribute: false }) notes: NoteRow[] = [];
   @property({ type: Boolean }) adding = false;
   @property({ type: Boolean, reflect: true }) compact = false;
 
   @state() private editing: NoteRow | 'new' | null = null;
-  @state() private menu: NoteMenu | null = null;
 
   private readonly close = () => {
     this.editing = null;
   };
 
-  private readonly closeMenu = () => {
-    if (this.asking.busy) return;
-    this.asking.forget();
-    this.menu = null;
-  };
-
-  // The menu stays at its open location, so a scroll of the rows under it
-  // closes it. Its question stays.
-  private readonly onScroll = () => {
-    if (this.menu !== null && !this.menu.deleting) this.closeMenu();
-  };
-
-  override connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener('scroll', this.onScroll, true);
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    window.removeEventListener('scroll', this.onScroll, true);
-  }
-
-  private openMenu(note: NoteRow, at: Point) {
-    if (this.asking.busy) return;
-    this.asking.forget();
-    this.menu = { note, at, deleting: false };
-  }
-
-  private async deleteNote(note: NoteRow) {
-    const done = await this.asking.run(async () => {
-      await this.state.notes.remove(note.id);
-    });
-    if (done) this.menu = null;
-  }
-
   private renderOne(n: NoteRow) {
-    const menued = this.menu?.note.id === n.id;
+    const menued = this.menu.row?.id === n.id;
     return html`<div
       class="note ${menued ? 'menued' : ''}"
       tabindex="0"
       @contextmenu=${(e: MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        this.openMenu(n, { x: e.clientX, y: e.clientY });
+        this.menu.open(n, { x: e.clientX, y: e.clientY });
       }}
       @keydown=${(e: KeyboardEvent) => {
         // From the keyboard, Shift+F10 or the menu key opens it under the
         // start of the note.
-        if (e.key !== 'ContextMenu' && !(e.key === 'F10' && e.shiftKey)) {
-          return;
-        }
+        if (!isMenuKey(e)) return;
         e.preventDefault();
         e.stopPropagation();
         const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-        this.openMenu(n, { x: box.left + 16, y: box.bottom });
+        this.menu.open(n, { x: box.left + 16, y: box.bottom });
       }}
     >
       ${renderNote(n.text)}
@@ -216,50 +168,21 @@ class NotesElement extends SignalWatcher(LitElement) {
   }
 
   private renderMenu() {
-    const { menu } = this;
-    if (menu === null) return nothing;
-    const { note } = menu;
-    if (menu.deleting) {
-      const ask: Ask = {
-        title: 'Delete note?',
-        text: noteWords(note.text),
-        step: 'Delete',
-        tone: 'danger'
-      };
-      return html`<sl-ask
-        .ask=${ask}
-        .busy=${this.asking.busy ? 'Deleting…' : null}
-        .refused=${this.asking.refused}
-        @cancel=${this.closeMenu}
-        @confirm=${() => {
-          void this.deleteNote(note);
-        }}
-      ></sl-ask>`;
-    }
-    return html`<sl-context-menu
-      .items=${[
+    return this.menu.render({
+      items: (note) => [
         {
           label: 'Edit note',
           run: () => {
             this.editing = note;
           }
         },
-        {
-          label: 'Delete note',
-          run: () => {
-            this.menu = { ...menu, deleting: true };
-          }
-        }
-      ]}
-      .at=${menu.at}
-      @close=${() => {
-        // The menu asks to close before its choice runs. Delete then asks its
-        // question.
-        queueMicrotask(() => {
-          if (this.menu === menu) this.menu = null;
-        });
-      }}
-    ></sl-context-menu>`;
+        { label: 'Delete note', run: this.menu.askDelete }
+      ],
+      ask: (note) => ({ title: 'Delete note?', text: noteWords(note.text) }),
+      remove: async (note) => {
+        await this.state.notes.remove(note.id);
+      }
+    });
   }
 
   private renderForm() {

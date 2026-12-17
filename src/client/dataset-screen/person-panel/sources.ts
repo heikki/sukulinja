@@ -4,7 +4,6 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import type { Ask } from '@/client/common/components/ask';
 import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type {
@@ -17,7 +16,6 @@ import type {
 import { editsInViewer } from '@/client/common/state/viewer/source-edit';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formStyles } from '@/client/common/ui/form-styles';
-import type { Point } from '@/client/common/ui/pan-zoom';
 import type {
   ChurchBookArchive,
   CitationRow,
@@ -26,13 +24,12 @@ import type {
 } from '@/shared/types';
 
 import '@/client/common/components/archive-search';
-import '@/client/common/components/ask';
-import '@/client/common/components/context-menu';
 import './fold';
 import './source-text';
 import './source-text-form';
 
 import { findsArchive, headingOf, titleText } from './helpers';
+import { isMenuKey, RowMenu } from './row-menu';
 import { personSourcesStyles } from './sources-styles';
 import { definitionListStyles } from './styles';
 
@@ -132,17 +129,6 @@ function renderBody(c: CitationRow, heading: string, archive: unknown) {
   >`;
 }
 
-// With `deleting`, it asks before the delete.
-interface SourceMenu {
-  source: Source;
-  at: Point;
-  deleting: boolean;
-}
-
-function isMenuKey(e: KeyboardEvent) {
-  return e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey);
-}
-
 // The sources of the Selected person, in their groups. A church-book source
 // opens its scan in the Scan viewer, which marks the shown source. Another
 // source unfolds its record. Record links open outside the app, because the
@@ -171,10 +157,9 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
   @state() private finding: number | null = null;
   private readonly linking = new Asking(this);
 
-  @state() private menu: SourceMenu | null = null;
+  private readonly menu = new RowMenu<Source>(this);
   // The source with its text in an edit.
   @state() private retexting: CitationRow | null = null;
-  private readonly deletion = new Asking(this);
 
   private shownId: number | null = null;
   private lastOpen: { source: LinkOpen | null; personId: number | null } = {
@@ -196,18 +181,8 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     if (id === this.shownId) return;
     this.shownId = id;
     this.unfolded = null;
-    this.closeMenu();
+    this.menu.close();
     this.retexting = null;
-  }
-
-  override connectedCallback() {
-    super.connectedCallback();
-    window.addEventListener('scroll', this.onScroll, true);
-  }
-
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    window.removeEventListener('scroll', this.onScroll, true);
   }
 
   override updated() {
@@ -283,32 +258,6 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     });
   }
 
-  private openMenu(source: Source, at: Point) {
-    if (this.deletion.busy) return;
-    this.deletion.forget();
-    this.menu = { source, at, deleting: false };
-  }
-
-  private readonly closeMenu = () => {
-    if (this.deletion.busy) return;
-    this.deletion.forget();
-    this.menu = null;
-  };
-
-  // The menu stays at its open location, so a scroll of the list under it
-  // closes it. Its question stays.
-  private readonly onScroll = () => {
-    if (this.menu !== null && !this.menu.deleting) this.closeMenu();
-  };
-
-  // Deletes the Citation (ADR-0021). The Scan viewer also gets the delete.
-  private async deleteCitation(c: CitationRow) {
-    const deleted = await this.deletion.run(async () => {
-      await this.state.viewer.uncite(c.id);
-    });
-    if (deleted) this.menu = null;
-  }
-
   // An Entry opens in the Scan viewer. Else its text goes into an edit.
   private edit(source: Source) {
     if (!this.state.viewer.editSource(source)) {
@@ -318,14 +267,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
 
   private menuItems(source: Source) {
     const editable = editsInViewer(source) || source.citation.record === null;
-    const items = [
-      {
-        label: 'Delete',
-        run: () => {
-          if (this.menu !== null) this.menu = { ...this.menu, deleting: true };
-        }
-      }
-    ];
+    const items = [{ label: 'Delete', run: this.menu.askDelete }];
     if (!editable) return items;
     return [
       {
@@ -349,37 +291,15 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
     ></sl-source-text-form>`;
   }
 
+  // A delete of a Citation goes through the Scan viewer (ADR-0021).
   private renderMenu() {
-    const { menu } = this;
-    if (menu === null) return nothing;
-    const { citation } = menu.source;
-    if (menu.deleting) {
-      const ask: Ask = {
-        title: 'Delete citation?',
-        step: 'Delete',
-        tone: 'danger'
-      };
-      return html`<sl-ask
-        .ask=${ask}
-        .busy=${this.deletion.busy ? 'Deleting…' : null}
-        .refused=${this.deletion.refused}
-        @cancel=${this.closeMenu}
-        @confirm=${() => {
-          void this.deleteCitation(citation);
-        }}
-      ></sl-ask>`;
-    }
-    return html`<sl-context-menu
-      .items=${this.menuItems(menu.source)}
-      .at=${menu.at}
-      @close=${() => {
-        // The menu asks to close before its choice runs. Delete then asks its
-        // question.
-        queueMicrotask(() => {
-          if (this.menu === menu) this.menu = null;
-        });
-      }}
-    ></sl-context-menu>`;
+    return this.menu.render({
+      items: (source) => this.menuItems(source),
+      ask: () => ({ title: 'Delete citation?' }),
+      remove: async (source) => {
+        await this.state.viewer.uncite(source.citation.id);
+      }
+    });
   }
 
   // The Astia search for the archive of the parish of the reference, when none
@@ -458,7 +378,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
           elsewhere,
           linked: filed,
           unsupporting: c.supports.length === 0,
-          menued: this.menu?.source.citation.id === c.id
+          menued: this.menu.row?.citation.id === c.id
         })}
         data-citation=${c.id}
         @click=${(e: Event) => {
@@ -467,7 +387,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
         }}
         @contextmenu=${(e: MouseEvent) => {
           e.preventDefault();
-          this.openMenu(source, { x: e.clientX, y: e.clientY });
+          this.menu.open(source, { x: e.clientX, y: e.clientY });
         }}
         @keydown=${(e: KeyboardEvent) => {
           // From the keyboard, the menu opens under the start of the title.
@@ -476,7 +396,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
           const row = e.currentTarget as Element;
           const title = row.querySelector('button.title') ?? row;
           const at = title.getBoundingClientRect();
-          this.openMenu(source, { x: at.left + 16, y: at.bottom });
+          this.menu.open(source, { x: at.left + 16, y: at.bottom });
         }}
       >
         <div class="top">
