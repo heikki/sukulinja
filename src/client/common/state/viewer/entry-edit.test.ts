@@ -436,7 +436,7 @@ test("a date the Entry pane can't read is refused on Save, saying how to write i
   const { viewer } = await viewing();
   viewer.change.editEntry();
   viewer.change.form.setField('lifeDate', 'maaliskuussa');
-  expect(viewer.change.save()).rejects.toThrow(
+  await expect(viewer.change.save()).rejects.toThrow(
     /^Born: write the date as 3\.3\.1761/
   );
 });

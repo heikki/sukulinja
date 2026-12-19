@@ -85,7 +85,7 @@ test("a Volume's page numbers marked as none are locked until the mark is taken 
   });
   expect(await fake.volumePages(at)).toEqual(none);
   const set = { ...at, image: 5, pages: [40] };
-  expect(api!.setImagePage(set)).rejects.toThrow(ApiError);
+  await expect(api!.setImagePage(set)).rejects.toThrow(ApiError);
   expect(await api!.markPages({ ...at, as: null })).toBe('counted');
 });
 

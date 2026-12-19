@@ -286,7 +286,7 @@ describe('create', () => {
     ).toEqual([{ id: personId, sex: 'M', full_text: 'Matti /Esimerkki/' }]);
     const { text } = exportGedcom(db);
     expect(gedcom7Errors(text)).toEqual([]);
-    expect(
+    await expect(
       registry.create({
         slug: 'uusi',
         displayName: 'Uusi',
@@ -324,7 +324,7 @@ describe('duplicate', () => {
     ).toBe('x');
     // The old dataset keeps its name.
     expect(registry.info('suku')?.displayName).toBe('Suku');
-    expect(
+    await expect(
       registry.duplicate('suku', { slug: 'suku', displayName: 'Suku' })
     ).rejects.toThrow(DatasetExists);
     expect((await readdir(root)).sort()).toEqual(['suku', 'suku-copy']);

@@ -258,8 +258,7 @@ test("a refused Tag stays pending, with the app's words", async () => {
   const { photos } = await tagging();
   photos.open({ ...GROUP, id: 99 });
   photos.tagFor(2, BOX);
-  expect(photos.save()).rejects.toThrow('photo not found');
-  await Promise.resolve();
+  await expect(photos.save()).rejects.toThrow('photo not found');
   expect(pendingOf(photos)?.personId).toBe(2);
 });
 
