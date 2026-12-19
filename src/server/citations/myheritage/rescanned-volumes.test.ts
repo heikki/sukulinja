@@ -51,7 +51,6 @@ async function linksOf(c: { page: string; text: string }, astia: MemoryAstia) {
 async function rescanned(astia: MemoryAstia) {
   for (const id of ['juva-1', 'juva-2']) {
     astia.rescan(id, 20);
-    // eslint-disable-next-line no-await-in-loop -- two Volumes
     await astia.refreshImages(id);
   }
 }

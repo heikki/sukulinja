@@ -274,7 +274,6 @@ export async function runTurn(options: {
   let spend = options.spend;
   messages.push(question(view, proposal, options.text));
   for (let step = 0; step < MAX_STEPS; step++) {
-    // eslint-disable-next-line no-await-in-loop -- each request needs the one before it answered
     const answer = await model(
       { model: choice.model, system, tools: TOOLS, messages },
       (text) => {
@@ -301,7 +300,6 @@ export async function runTurn(options: {
       tell({ type: 'done', spend, ended: 'answered' });
       return spend;
     }
-    // eslint-disable-next-line no-await-in-loop -- the tools' answers go back with the next request
     const results = await Promise.all(
       calls.map(async (c) => await answerTool(view, proposal, c, tell))
     );

@@ -107,7 +107,6 @@ export function openImages({
     async warmUp(archiveIds: string[]) {
       try {
         for (const archiveId of archiveIds) {
-          // eslint-disable-next-line no-await-in-loop -- one at a time, behind the app's own
           await Promise.all([
             astia.archiveTitle(archiveId),
             astia.archiveVolumes(archiveId)

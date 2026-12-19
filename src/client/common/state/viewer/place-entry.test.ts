@@ -76,7 +76,6 @@ afterEach(async () => {
 
 async function until(done: () => boolean) {
   for (let i = 0; i < 200 && !done(); i += 1) {
-    // eslint-disable-next-line no-await-in-loop -- until the state settles
     await Bun.sleep(5);
   }
 }

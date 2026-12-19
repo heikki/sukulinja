@@ -15,7 +15,6 @@ export async function archiveAmong(
   let failed: AstiaError | null = null;
   for (const archive of archives) {
     try {
-      // eslint-disable-next-line no-await-in-loop -- stop at the first holding it
       const volumes = await astia.archiveVolumes(archive);
       if (volumes.some((v) => v.id === volumeId)) return archive;
     } catch (err) {

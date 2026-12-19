@@ -51,7 +51,6 @@ test("each reason an entry can't be cited there", async () => {
     [OFFLOADED, { ...AT, image: 9 }, [JUVA]]
   ];
   for (const [rejected, at, archives] of refusals) {
-    // eslint-disable-next-line no-await-in-loop -- one case at a time
     expect(await images().imageToCite(at, archives)).toEqual({ rejected });
   }
 });

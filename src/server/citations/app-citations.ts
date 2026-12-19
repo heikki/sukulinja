@@ -267,7 +267,6 @@ export function openAppCitations(db: Database) {
       for (const { id } of rows) {
         const at = linkedVolume.get(id);
         if (at === null || archives.has(at.volumeId)) continue;
-        // eslint-disable-next-line no-await-in-loop -- one Volume at a time
         archives.set(at.volumeId, (await archiveOf?.(at.volumeId)) ?? null);
       }
       return convertNow(

@@ -89,7 +89,6 @@ test('adds pictures one after another, and lists them again', async () => {
     for (let turn = 0; turn < 100; turn++) {
       const all = photos.all.get();
       if (Array.isArray(all) && all.length === 2) break;
-      // eslint-disable-next-line no-await-in-loop -- a turn at a time
       await Bun.sleep(1);
     }
     expect(photos.all.get()).toHaveLength(2);
@@ -118,7 +117,6 @@ test('gives the added pictures one Origin, and the filter shows them', async () 
     await photos.loaded();
     for (let turn = 0; turn < 100; turn++) {
       if (photos.origins.get().length === 1) break;
-      // eslint-disable-next-line no-await-in-loop -- a turn at a time
       await Bun.sleep(1);
     }
     expect(photos.origins.get()).toEqual(['Sedän kuvat']);
@@ -136,7 +134,6 @@ test('gives the added pictures one Origin, and the filter shows them', async () 
     await photos.loaded();
     for (let turn = 0; turn < 100; turn++) {
       if (photos.origins.get().length === 0) break;
-      // eslint-disable-next-line no-await-in-loop -- a turn at a time
       await Bun.sleep(1);
     }
     expect(photos.filter.get()).toEqual({ all: true });

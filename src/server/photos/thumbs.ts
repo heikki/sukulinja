@@ -99,9 +99,7 @@ export async function removeThumbnail(mediaDir: string, name: string) {
 // disk.
 export async function warmThumbnails(mediaDir: string, names: string[]) {
   for (const name of names) {
-    // eslint-disable-next-line no-await-in-loop -- one at a time, in the background
     if (await Bun.file(join(mediaDir, name)).exists()) {
-      // eslint-disable-next-line no-await-in-loop -- as above
       await thumbnail(mediaDir, name);
     }
   }

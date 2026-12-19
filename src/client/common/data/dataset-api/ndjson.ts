@@ -8,7 +8,6 @@ export async function* readNdjson(body: ReadableStream<Uint8Array>) {
   let done = false;
   try {
     while (!done) {
-      // eslint-disable-next-line no-await-in-loop -- the stream is read sequentially, one chunk at a time
       const chunk = await reader.read();
       done = chunk.done;
       buffer += decoder.decode(chunk.value ?? new Uint8Array(), {

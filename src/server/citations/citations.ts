@@ -243,7 +243,6 @@ export function createCitations<R extends BookRef>(
         })
       );
       while (pending.size > 0) {
-        // eslint-disable-next-line no-await-in-loop -- in the order they resolve
         const line = await Promise.race(pending.values());
         pending.delete(line.citationId);
         yield line;

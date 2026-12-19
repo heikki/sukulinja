@@ -21,7 +21,6 @@ export async function packDataset(db: Database, mediaDir: string) {
   const { text, entries } = exportGedcom(db);
   const media = new Map<string, Uint8Array>();
   for (const [stored, entry] of entries) {
-    // eslint-disable-next-line no-await-in-loop -- read one after another
     media.set(entry, await Bun.file(join(mediaDir, stored)).bytes());
   }
   return packGedzip(text, media);

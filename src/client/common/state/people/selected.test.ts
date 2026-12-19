@@ -94,7 +94,6 @@ function linksAsked(personId: number) {
 
 async function until(ready: () => boolean) {
   for (let turn = 0; turn < 100 && !ready(); turn++) {
-    // eslint-disable-next-line no-await-in-loop -- a turn at a time
     await Promise.resolve();
   }
   expect(ready()).toBe(true);

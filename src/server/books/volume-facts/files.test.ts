@@ -83,7 +83,6 @@ test('a reader never sees half a file', async () => {
   });
   let reads = 0;
   while (state.saving) {
-    // eslint-disable-next-line no-await-in-loop -- reading while it's written
     const text = await Bun.file(localFile())
       .text()
       .catch(() => null);
@@ -91,7 +90,6 @@ test('a reader never sees half a file', async () => {
       expect(() => JSON.parse(text) as unknown).not.toThrow();
       reads += 1;
     }
-    // eslint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(1);
   }
   await saves;

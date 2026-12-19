@@ -148,7 +148,6 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
       const local = await facts.volumeFacts();
       const later: Pins['volumes'] = {};
       for (const id of await folder.volumes()) {
-        // eslint-disable-next-line no-await-in-loop -- one small file at a time
         const archived = parsed(await folder.facts(id)).facts;
         if (archived !== undefined && isLater(archived, local.volumes[id])) {
           later[id] = archived;

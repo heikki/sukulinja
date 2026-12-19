@@ -330,7 +330,6 @@ test('a Split reference is listed in each candidate Volume', async () => {
   const citations = datasetOf([cite(1, rippiCitation(5001, '1790 - 1803', 3))]);
 
   for (const volumeId of ['juva-1', 'juva-2']) {
-    // eslint-disable-next-line no-await-in-loop -- two Volumes
     expect(placesOf(await citations.inVolume(volumeId))).toEqual([
       { personId: 1, image: 3, at: 'estimated image' }
     ]);

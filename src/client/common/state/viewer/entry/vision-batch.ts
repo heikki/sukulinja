@@ -260,7 +260,6 @@ export function visionBatching(
     kept.set(null);
     try {
       for (const { citationId, at } of matches) {
-        // eslint-disable-next-line no-await-in-loop -- one Discard after another
         await discard({ citationId, at });
       }
     } finally {

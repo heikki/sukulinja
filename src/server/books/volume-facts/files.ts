@@ -80,19 +80,15 @@ export async function withLock<T>(
   { waitMs = LOCK_WAIT_MS } = {}
 ) {
   const since = Date.now();
-  // eslint-disable-next-line no-await-in-loop -- waiting on the other save
   while (!(await tryLock(lock))) {
-    // eslint-disable-next-line no-await-in-loop -- as above
     const at = await takenAt(lock);
     if (at !== null && Date.now() - at > LOCK_STALE_MS) {
-      // eslint-disable-next-line no-await-in-loop -- as above
       await rm(lock, { force: true });
       continue;
     }
     if (Date.now() - since >= waitMs) {
       throw new Error(`The pins are locked by another save: ${lock}`);
     }
-    // eslint-disable-next-line no-await-in-loop -- as above
     await Bun.sleep(LOCK_RETRY_MS);
   }
   try {

@@ -60,7 +60,6 @@ function thumb(volumeId: string, image: number) {
 }
 
 async function until(done: () => boolean) {
-  // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
   while (!done()) await Bun.sleep(1);
 }
 

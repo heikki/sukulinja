@@ -104,9 +104,7 @@ async function kept(away: string, volumeId: string, count: number) {
     return all.filter((n) => n.endsWith('.jpg'));
   }
   for (let tries = 0; tries < 500; tries++) {
-    // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
     if ((await names()).length >= count) break;
-    // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
     await Bun.sleep(2);
   }
   return (await names()).toSorted();
@@ -117,10 +115,8 @@ async function kept(away: string, volumeId: string, count: number) {
 async function copiesSettled(away: string, volumeId: string) {
   let quiet = 0;
   while (quiet < 3) {
-    // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
     const names = await readdir(join(away, volumeId)).catch(() => []);
     quiet = names.some((n) => n.endsWith('.part')) ? 0 : quiet + 1;
-    // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
     await Bun.sleep(2);
   }
 }
@@ -360,7 +356,6 @@ test('what the Offload folder has counts as here, and a cut-off copy is made who
   ]);
   for (let tries = 0; tries < 500; tries++) {
     if (Bun.file(join(away, '105', '105-f1.jpg')).size === IMAGE_BYTES) break;
-    // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
     await Bun.sleep(2);
   }
   expect(Bun.file(join(away, '105', '105-f1.jpg')).size).toBe(IMAGE_BYTES);

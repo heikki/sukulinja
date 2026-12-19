@@ -157,7 +157,6 @@ export function openPhotos(api: DatasetApi): Photos {
   async function upload(files: File[], why: string[]) {
     const got: AddedPhoto[] = [];
     for (const [i, file] of files.entries()) {
-      // eslint-disable-next-line no-await-in-loop -- one at a time, to say how far it's got
       const one = await noting(why, async () => await api.addPhoto(file));
       if (one !== null) got.push(one);
       adding.set({ done: i + 1, of: files.length });

@@ -90,7 +90,6 @@ function serveWith(other: MemoryAstia) {
 }
 
 async function until(done: () => Promise<boolean>) {
-  // eslint-disable-next-line no-await-in-loop -- polling, one look at a time
   while (!(await done())) await Bun.sleep(5);
 }
 

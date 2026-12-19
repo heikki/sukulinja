@@ -163,7 +163,6 @@ class RelativeFormElement extends LitElement {
       const relative = { relation: this.relation, who, familyId };
       this.addedId ??= await edits.addRelative(this.personId, relative);
       for (const fact of facts.filter((f) => !this.addedTags.has(f.tag))) {
-        // eslint-disable-next-line no-await-in-loop -- the facts keep their order
         await edits.addFact(this.addedId, fact);
         this.addedTags.add(fact.tag);
       }

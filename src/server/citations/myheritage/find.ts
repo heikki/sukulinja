@@ -49,7 +49,6 @@ export async function findAllOnImage(
   for (const image of around(at.image, images)) {
     if (pending.length === 0) break;
     const on = { volumeId: at.volumeId, image };
-    // eslint-disable-next-line no-await-in-loop -- nearest first, stop when all are found
     const readings = await findEntries(
       on,
       pending.map((a) => a.person)
@@ -57,7 +56,6 @@ export async function findAllOnImage(
     const still: Searched[] = [];
     for (const [i, a] of pending.entries()) {
       const reading = readings[i]!;
-      // eslint-disable-next-line no-await-in-loop -- one save after another
       const done = await saved(scans, on, a, reading);
       if (done === undefined) {
         still.push(a);

@@ -19,7 +19,6 @@ export async function runPool<T>(
       const i = next;
       next += 1;
       try {
-        // eslint-disable-next-line no-await-in-loop -- bounding concurrency to the worker count is the point
         await worker(items[i]!);
       } catch (error) {
         failures.push(error);

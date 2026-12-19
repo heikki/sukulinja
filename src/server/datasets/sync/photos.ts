@@ -49,10 +49,8 @@ export async function copyPhotoFiles(
   const missing: PhotoData[] = [];
   for (const p of photos) {
     const target = join(to, p.file_path);
-    // eslint-disable-next-line no-await-in-loop -- one file at a time keeps the disk calm
     if (await Bun.file(target).exists()) continue;
     const source = join(from, p.file_path);
-    // eslint-disable-next-line no-await-in-loop -- as above
     if (await Bun.file(source).exists()) await copyFile(source, target);
     else missing.push(p);
   }

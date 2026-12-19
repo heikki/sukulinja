@@ -281,7 +281,6 @@ async function inTurns<T>(
   const queue = [...items];
   async function worker() {
     for (let item = queue.shift(); item !== undefined; item = queue.shift()) {
-      // eslint-disable-next-line no-await-in-loop -- this worker's next in turn
       await task(item);
     }
   }
@@ -308,7 +307,6 @@ export async function surveyVolume(
       if (reads >= MAX_SURVEY_READS) return;
       tried.add(at);
       reads += 1;
-      // eslint-disable-next-line no-await-in-loop -- beside it only if unreadable
       const reading: PagesReading = await reader.pageNumbers({
         volumeId,
         image: at
@@ -326,7 +324,6 @@ export async function surveyVolume(
   for (;;) {
     const next = gaps(readings, tried, cited);
     if (next.length === 0 || reads >= MAX_SURVEY_READS) break;
-    // eslint-disable-next-line no-await-in-loop -- each round follows the last's readings
     await inTurns(next, READ_AT_ONCE, readNear);
   }
   const settled =

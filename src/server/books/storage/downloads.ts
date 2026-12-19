@@ -97,7 +97,6 @@ export function openDownloads(
     const fetched = !(await cache.isCached(at));
     for (let attempt = 0; ; attempt += 1) {
       try {
-        // eslint-disable-next-line no-await-in-loop -- one try at a time
         await cache.image(at, 'full', signal);
         return fetched;
       } catch (err) {
@@ -106,7 +105,6 @@ export function openDownloads(
         errorOf(err);
         // One look at the Astia list shows a new scan. A wait does not bring
         // back the old file.
-        // eslint-disable-next-line no-await-in-loop -- once, on no image
         if (err instanceof NoImageError && (await rescanned(at))) {
           throw new Stopped('rescanned');
         }
@@ -114,7 +112,6 @@ export function openDownloads(
           if (!(err instanceof NoImageError)) throw err;
           throw new Stopped('no-image');
         }
-        // eslint-disable-next-line no-await-in-loop -- waiting out Astia
         await pause(retryMs, signal);
       }
     }
@@ -134,14 +131,11 @@ export function openDownloads(
     const images = (await astia.volumeImages(volumeId)).length;
     for (let image = 1; image <= images && !signal.aborted; image += 1) {
       const at = { volumeId, image };
-      // eslint-disable-next-line no-await-in-loop -- one Image at a time
       const full = await fetchFull(at, signal);
       // If the download stopped during the full Image, the thumbnail can also
       // wait.
       if (stopped(signal)) break;
-      // eslint-disable-next-line no-await-in-loop -- its thumbnail beside it
       await fetchThumb(at, signal);
-      // eslint-disable-next-line no-await-in-loop -- paced, only past the cache
       if (full) await pause(gapMs, signal);
     }
   }

@@ -76,7 +76,6 @@ async function runSteps(part: Part, answer: unknown, run: RunOperation) {
       if (input === null) {
         throw new Refusal(400, `The app's ${step.operation} couldn't follow.`);
       }
-      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
       await run(step.operation, input);
     } catch (e) {
       failed.push(refusalWords(e));
@@ -193,7 +192,6 @@ export function openProposal() {
     let person: number | null = null;
     for (const part of p.parts) {
       total += 1 + part.then.length;
-      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
       const tried = await tryPart(part, run);
       if ('refused' in tried) {
         failed.words.push(tried.refused);
@@ -204,7 +202,6 @@ export function openProposal() {
       if (part.addsPerson && typeof tried.answer === 'number') {
         person = tried.answer;
       }
-      // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
       const stepsFailed = await runSteps(part, tried.answer, run);
       failed.words.push(...stepsFailed);
       failed.changes += stepsFailed.length;
@@ -261,7 +258,6 @@ export function openProposal() {
         .map((id) => ({ id, refused: 'Not in the Proposal.' }));
       for (const p of items) {
         if (!wanted.has(p.item.id) || p.done !== null) continue;
-        // eslint-disable-next-line no-await-in-loop -- in order, each on the dataset the one before left
         const { outcome, someWent, person } = await applyItem(p, run);
         if (someWent) p.done = 'applied';
         p.person = person;

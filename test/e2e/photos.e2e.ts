@@ -31,7 +31,6 @@ async function openPhoto(page: Page, label: string, people: string[]) {
     await viewer.getByText('No one is linked to or tagged here.').waitFor();
   }
   for (const name of people) {
-    // eslint-disable-next-line no-await-in-loop -- each in turn
     await viewer.getByRole('button', { name }).waitFor();
   }
 }

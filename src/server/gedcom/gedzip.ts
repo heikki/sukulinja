@@ -63,13 +63,11 @@ export async function unpackGedzip(zip: Uint8Array, dir: string) {
   }
   const text = new TextDecoder().decode(entry(zip, GEDCOM_ENTRY));
   const files = names.filter((n) => isMedia(n) && isSafe(n));
-  /* eslint-disable no-await-in-loop -- one entry inflated at a time */
   for (const name of files) {
     const dest = join(dir, name);
     await mkdir(dirname(dest), { recursive: true });
     await Bun.write(dest, entry(zip, name));
   }
-  /* eslint-enable no-await-in-loop */
   return { text, files };
 }
 

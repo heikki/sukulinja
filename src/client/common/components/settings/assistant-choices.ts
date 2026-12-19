@@ -40,7 +40,6 @@ class AssistantChoicesElement extends SignalWatcher(LitElement) {
     `
   ];
 
-  // eslint-disable-next-line @typescript-eslint/class-methods-use-this -- Lit's render hook
   override render() {
     const model = assistantModel.get();
     return html`

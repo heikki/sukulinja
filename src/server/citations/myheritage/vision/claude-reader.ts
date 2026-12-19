@@ -382,7 +382,6 @@ export function claudeReader(options: ClaudeReaderOptions): ClaudeReader {
   ) {
     const scans = [];
     for (const region of regions) {
-      // eslint-disable-next-line no-await-in-loop -- the Images come one at a time
       scans.push(await image(at, region));
     }
     const scan = scans[0]!;

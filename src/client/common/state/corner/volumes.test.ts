@@ -117,7 +117,6 @@ test('the open tab asks again while a Volume downloads, soon at first, then less
   const seen: number[] = [];
   for (let i = 0; i < 5; i += 1) {
     seen.push(waits[0]!.ms);
-    // eslint-disable-next-line no-await-in-loop -- one wait at a time
     await runWait(waits);
   }
   expect(seen).toEqual([POLL_FIRST_MS, 500, 1000, POLL_MS, POLL_MS]);

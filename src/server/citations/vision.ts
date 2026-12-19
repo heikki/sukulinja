@@ -217,7 +217,6 @@ export function openVision({ readers, image, readings, facts }: Options) {
         yield { searching: { nth: i + 1, images: images.length, estimates } };
         const citationIds = on.rows.map((r) => r.citation.id);
         const at = { volumeId, image: on.image };
-        // eslint-disable-next-line no-await-in-loop -- one Image after another
         const found = await findAllOnImage(
           citations,
           { citationIds, at },

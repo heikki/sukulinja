@@ -337,7 +337,6 @@ async function fetchToFile(
 
 async function downloadDefault(url: string, dest: string): Promise<string> {
   let last = 'fail';
-  /* eslint-disable no-await-in-loop -- retries are inherently sequential; each attempt must finish before the next */
   for (let attempt = 0; attempt <= RETRIES; attempt += 1) {
     // The abort frees the socket when the read honours it. The withTimeout race
     // makes sure that the worker continues in all cases.
@@ -355,7 +354,6 @@ async function downloadDefault(url: string, dest: string): Promise<string> {
       controller.abort();
     }
   }
-  /* eslint-enable no-await-in-loop */
   return last;
 }
 

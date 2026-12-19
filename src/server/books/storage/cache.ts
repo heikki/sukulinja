@@ -583,7 +583,6 @@ export function openCache({
     // and does not ask Astia, so it is quick.
     async archive() {
       for (const { path } of await cachedFiles(dir)) {
-        // eslint-disable-next-line no-await-in-loop -- one file at a time
         await folder
           .keep(basename(dirname(path)), basename(path), path)
           // The function ignores a file that a prune removed in the meantime.
@@ -591,7 +590,6 @@ export function openCache({
           .catch(() => undefined);
       }
       for (const volumeId of await folder.volumes()) {
-        // eslint-disable-next-line no-await-in-loop -- one Volume at a time
         await dropOldFilming(volumeId);
       }
     },

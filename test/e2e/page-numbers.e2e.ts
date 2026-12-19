@@ -147,9 +147,7 @@ function stepper(page: Page) {
     const step = image > at ? 'Next image' : 'Previous image';
     while (at !== image) {
       at += image > at ? 1 : -1;
-      // eslint-disable-next-line no-await-in-loop -- one Image at a time
       await page.getByRole('button', { name: step }).click();
-      // eslint-disable-next-line no-await-in-loop -- as above
       await page.getByRole('img', { name: `Image ${at}` }).waitFor();
     }
   };
