@@ -10,7 +10,7 @@ Electrobun 2.x bundles through Cottontail, not through `Bun.build()`. Cottontail
 
 ## The main process stays Bun
 
-`build.mainProcess` is `'bun'`, not the 2.x default `'cottontail'`. The server process is not portable JavaScript. It serves the client from `Bun.serve`, with the idle timeout at its maximum. So a quiet period in the middle of an import does not drop the progress stream. It also reads datasets through `bun:sqlite`. Electrobun packages its own pinned Bun for this. So the electrobun version sets the runtime, not the `bun` on `PATH`. A move to Cottontail would mean a new check of the server and SQLite APIs against a different runtime. This app would get nothing from it. It can be a separate change if it is ever worth it.
+`build.mainProcess` is `'bun'`, not the 2.x default `'cottontail'`. The server process is not portable JavaScript. It serves the client from `Bun.serve`, with the idle timeout at its maximum. So a quiet period in the middle of an import does not drop the progress stream. It also reads datasets through `bun:sqlite`. Electrobun packages its own pinned Bun for this. So the electrobun version sets the runtime, not the `bun` on `PATH`. electrobun 2.0.8 pins Bun 1.4.4 in `.hutch/devkit/api/shared/bun-version.ts`. A project cannot select a different version, because Electrobun refuses a `build.bunVersion`. So the installed app runs on Bun 1.4.4. `bun run dev`, the tests and CI run on the Bun version that CI pins, and that version can be newer. Look at that file after each electrobun upgrade. A move to Cottontail would mean a new check of the server and SQLite APIs against a different runtime. This app would get nothing from it. It can be a separate change if it is ever worth it.
 
 ## The SDK is no longer in node_modules
 
