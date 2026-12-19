@@ -25,9 +25,9 @@ class DeletePersonElement extends LitElement {
   }
 
   private async confirm(person: PersonRow) {
-    const removed = await this.asking.run(() =>
-      this.state.personEdits.remove(person.id)
-    );
+    const removed = await this.asking.run(async () => {
+      await this.state.personEdits.remove(person.id);
+    });
     if (removed) this.close();
   }
 

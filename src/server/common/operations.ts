@@ -64,7 +64,6 @@ async function bodyOf(req: Request) {
 }
 
 function refused(err: unknown) {
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   if (!(err instanceof Refusal)) throw err;
   return new Response(err.message, { status: err.status });
 }

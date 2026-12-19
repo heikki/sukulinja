@@ -341,7 +341,7 @@ async function resolveLinks(
   const digitized = candidates.filter((v) => v.digitized);
   if (digitized.length === 0) return { unlinked: 'not-digitized' };
   const located = await Promise.all(
-    digitized.map((v) => locate(astia, v, ref, pins))
+    digitized.map(async (v) => await locate(astia, v, ref, pins))
   );
   const withImages = located.filter((l) => l.files.length > 0);
   if (withImages.length === 0) return { unlinked: 'no-images' };

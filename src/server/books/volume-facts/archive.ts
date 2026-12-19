@@ -132,13 +132,13 @@ export function factsArchive(folder: FolderFacts, facts: Facts) {
   // The keeps run one after the other. Thus the copy of an earlier save never
   // writes over the copy of a later save.
   let last: Promise<void> = Promise.resolve();
-  function queued(local: Pins) {
+  async function queued(local: Pins) {
     last = last
       .catch(() => undefined)
       .then(async () => {
         await keep(local);
       });
-    return last;
+    await last;
   }
 
   return {

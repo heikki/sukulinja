@@ -42,7 +42,6 @@ function refused(err: unknown) {
   if (err instanceof OutdatedDatasetError) {
     return new Response(`This dataset was ${err.message}.`, { status: 409 });
   }
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   throw err;
 }
 

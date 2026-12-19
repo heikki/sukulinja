@@ -47,10 +47,16 @@ test('Astia failing is refused, whether the handler throws at once, later, or be
     saved: async () => await Promise.reject(bug)
   });
   const signal = new AbortController().signal;
-  expect(await failure(() => handlers.later({}, signal))).toBe(502);
-  expect(await failure(() => handlers.atOnce({}, signal))).toBe(502);
-  expect(await failure(() => handlers.saved({ n: 1 }, signal))).toBe(bug);
-  expect(await failure(() => handlers.cutOff({ n: 7 }, signal))).toBe(502);
+  expect(await failure(async () => await handlers.later({}, signal))).toBe(502);
+  expect(await failure(async () => await handlers.atOnce({}, signal))).toBe(
+    502
+  );
+  expect(
+    await failure(async () => await handlers.saved({ n: 1 }, signal))
+  ).toBe(bug);
+  expect(
+    await failure(async () => await handlers.cutOff({ n: 7 }, signal))
+  ).toBe(502);
   // After the first line, an Astia failure ends the lines with its own error.
   const lines: number[] = [];
   async function read() {

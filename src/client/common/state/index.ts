@@ -143,7 +143,6 @@ export function openAppState(
       ...(valueOf(person)?.photos ?? [])
     ]);
     for (const read of [photoRows, treeRead, person]) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the read's own error
       if (read.status === 'rejected') throw read.reason;
     }
   }

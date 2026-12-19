@@ -67,26 +67,26 @@ let failures: Array<number | Uint8Array<ArrayBuffer>> = [];
 // The waits of the client. The test keeps them and does not wait.
 let waits: number[] = [];
 
-function wait(ms: number) {
+async function wait(ms: number) {
   waits.push(ms);
-  return Promise.resolve();
+  await Promise.resolve();
 }
 
-function fakeFetch(url: string) {
+async function fakeFetch(url: string) {
   const path = url.replace(/^https:\/\/astia\.narc\.fi\/uusiastia\//, '');
   sent.push(path);
   const status = failures.shift();
   if (status instanceof Uint8Array) {
-    return Promise.resolve(new Response(status));
+    return await Promise.resolve(new Response(status));
   }
   if (status !== undefined) {
-    return Promise.resolve(new Response('', { status }));
+    return await Promise.resolve(new Response('', { status }));
   }
   if (path.startsWith('ws/getFile.php')) {
-    return Promise.resolve(new Response(new Uint8Array([0xff, 0xd8])));
+    return await Promise.resolve(new Response(new Uint8Array([0xff, 0xd8])));
   }
   const answer = answers[path];
-  return Promise.resolve(
+  return await Promise.resolve(
     answer === undefined
       ? new Response('', { status: 404 })
       : Response.json(answer)
@@ -367,7 +367,7 @@ test("doesn't wait out a rate limit on an Image", async () => {
 
 test("a request that can't reach Astia throws an AstiaError", async () => {
   const astia = openAstia(join(dir, 'cache'), {
-    fetch: () => Promise.reject(new TypeError('network down')),
+    fetch: async () => await Promise.reject(new TypeError('network down')),
     sleep: wait
   });
   expect(await failure(astia.archiveVolumes(ARCHIVE))).toBe(

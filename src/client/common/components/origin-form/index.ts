@@ -63,8 +63,8 @@ class OriginFormElement extends LitElement {
 
   private async save() {
     const title = this.origin.trim();
-    const saved = await this.asking.run(() =>
-      this.write(title === '' ? null : title)
+    const saved = await this.asking.run(
+      async () => await this.write(title === '' ? null : title)
     );
     if (saved) this.close();
   }

@@ -43,16 +43,16 @@ const astia: Astia = {
 // Each test opens a new cache on its folder.
 let cache: Cache = openCache({ astia, root: dir });
 
-function open(
+async function open(
   volumeId: string,
   image: number,
   signal = new AbortController().signal
 ) {
-  return cache.image({ volumeId, image }, 'full', signal);
+  return await cache.image({ volumeId, image }, 'full', signal);
 }
 
-function thumb(volumeId: string, image: number) {
-  return cache.image(
+async function thumb(volumeId: string, image: number) {
+  return await cache.image(
     { volumeId, image },
     'thumb',
     new AbortController().signal

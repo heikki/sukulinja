@@ -7,7 +7,7 @@ function fakeLoader() {
   const asked: string[] = [];
   const aborted: string[] = [];
   const settle = new Map<string, () => void>();
-  function loader(url: string, signal: AbortSignal) {
+  async function loader(url: string, signal: AbortSignal) {
     asked.push(url);
     signal.addEventListener('abort', () => {
       aborted.push(url);
@@ -16,7 +16,7 @@ function fakeLoader() {
     settle.set(url, () => {
       done.resolve(undefined);
     });
-    return done.promise;
+    await done.promise;
   }
   async function finish(url: string) {
     settle.get(url)!();

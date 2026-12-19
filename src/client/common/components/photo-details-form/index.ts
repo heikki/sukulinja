@@ -179,14 +179,15 @@ class PhotoDetailsFormElement extends LitElement {
       const text = this.typed[field].trim();
       return text === '' ? null : text;
     };
-    const saved = await this.asking.run(() =>
-      this.write({
-        title: kept('title'),
-        description: kept('description'),
-        date: this.typed.date.trim(),
-        place: kept('place'),
-        origin: kept('origin')
-      })
+    const saved = await this.asking.run(
+      async () =>
+        await this.write({
+          title: kept('title'),
+          description: kept('description'),
+          date: this.typed.date.trim(),
+          place: kept('place'),
+          origin: kept('origin')
+        })
     );
     if (saved) this.close();
   }

@@ -85,7 +85,9 @@ export function openBookList(db: Database, sources: Sources) {
     const added = addedRows.all();
     const ids = new Set(added.map((a) => a.volumeId));
     const archives = await archivesOfList(added);
-    const lists = await Promise.all(archives.map((a) => listIn(a, ids)));
+    const lists = await Promise.all(
+      archives.map(async (a) => await listIn(a, ids))
+    );
     return lists.flat();
   }
 

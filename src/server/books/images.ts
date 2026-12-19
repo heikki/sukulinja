@@ -14,8 +14,8 @@ import { openDatasetArchives } from './dataset-archives';
 // The size of the full-size Image in pixels, or null when it is not known.
 export type ImageSizeOf = (at: ImageRef) => Promise<Viewport | null>;
 
-function unknownSize() {
-  return Promise.resolve(null);
+async function unknownSize() {
+  return await Promise.resolve(null);
 }
 
 // Gives a Box in whole pixels with a width and height above zero. When the size
@@ -43,8 +43,8 @@ export const OFFLOADED =
 // of an offloaded Volume.
 export type ImageKept = (at: ImageRef) => Promise<boolean>;
 
-function everyKept() {
-  return Promise.resolve(true);
+async function everyKept() {
+  return await Promise.resolve(true);
 }
 
 export const OLD_FILMING =

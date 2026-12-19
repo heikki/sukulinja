@@ -341,15 +341,22 @@ export function openPhotoViewer(
     },
     async choosePortrait(personId) {
       if (tagOf(personId) === undefined) return;
-      await write('portrait', (photoId) =>
-        api.choosePortrait({ photoId, personId })
+      await write(
+        'portrait',
+        async (photoId) => await api.choosePortrait({ photoId, personId })
       );
     },
     async relate(personId) {
-      await write('relate', (photoId) => api.relate({ photoId, personId }));
+      await write(
+        'relate',
+        async (photoId) => await api.relate({ photoId, personId })
+      );
     },
     async unrelate(personId) {
-      await write('unrelate', (photoId) => api.unrelate({ photoId, personId }));
+      await write(
+        'unrelate',
+        async (photoId) => await api.unrelate({ photoId, personId })
+      );
     },
     async setOrigin(origin) {
       const photo = opened.get();

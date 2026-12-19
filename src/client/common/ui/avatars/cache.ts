@@ -103,7 +103,7 @@ async function generate(photo: string, crop: PhotoCrop, key: string) {
     const side = Math.min(crop.width, crop.height);
     const sx = crop.left + (crop.width - side) / 2;
     const sy = crop.top + (crop.height - side) / 2;
-    const blob = await fetch(photo).then((r) => r.blob());
+    const blob = await fetch(photo).then(async (r) => await r.blob());
     const bitmap = await createImageBitmap(blob, sx, sy, side, side, {
       resizeWidth: TARGET_PX,
       resizeHeight: TARGET_PX,

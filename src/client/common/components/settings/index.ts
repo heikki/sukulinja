@@ -265,8 +265,8 @@ class SettingsElement extends LitElement {
     }
   }
 
-  private setCap(cap: number) {
-    return this.askStorage(async () => await this.app.setStorageCap({ cap }));
+  private async setCap(cap: number) {
+    await this.askStorage(async () => await this.app.setStorageCap({ cap }));
   }
 
   // A cap that keeps everything on disk saves immediately. A cap that would

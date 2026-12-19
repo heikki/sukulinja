@@ -64,16 +64,16 @@ function opened(root: string) {
 // Each test opens a new Storage on its folder.
 let storage: Storage = opened(dir);
 
-function open(volumeId: string, image: number) {
-  return storage.images.image(
+async function open(volumeId: string, image: number) {
+  return await storage.images.image(
     { volumeId, image },
     'full',
     new AbortController().signal
   );
 }
 
-function thumb(volumeId: string, image: number) {
-  return storage.images.image(
+async function thumb(volumeId: string, image: number) {
+  return await storage.images.image(
     { volumeId, image },
     'thumb',
     new AbortController().signal

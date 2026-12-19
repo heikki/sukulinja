@@ -59,7 +59,6 @@ function folderAway(err: unknown): never {
   if (err instanceof FolderAwayError) {
     throw new Refusal(409, "The offload folder's drive isn't attached.");
   }
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   throw err;
 }
 

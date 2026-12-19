@@ -133,7 +133,8 @@ test('an Image failing asks again when showing the Volume got no answer', async 
   state.chart.select(1);
   await settle();
   const answer = api.volumeRescan;
-  api.volumeRescan = () => Promise.reject(new ApiError('Astia is down'));
+  api.volumeRescan = async () =>
+    await Promise.reject(new ApiError('Astia is down'));
   state.viewer.open({ citation: C1, link: MARKED });
   await settle();
   expect(state.viewer.filming.rescan.get()).toBeNull();

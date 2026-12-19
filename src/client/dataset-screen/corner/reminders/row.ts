@@ -58,7 +58,9 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
       heading="Change the reminder"
       .lines=${onLines(this.state, this.reminder).map((l) => l.text)}
       .text=${text}
-      .write=${(typed: string) => this.reminders.change(id, { text: typed })}
+      .write=${async (typed: string) => {
+        await this.reminders.change(id, { text: typed });
+      }}
       @closed=${() => {
         this.editing = false;
       }}
@@ -75,9 +77,9 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
         'Done',
         CHECK_ICON,
         () => {
-          void this.asking.run(() =>
-            this.reminders.change(id, { done: done === null })
-          );
+          void this.asking.run(async () => {
+            await this.reminders.change(id, { done: done === null });
+          });
         },
         {
           title: done === null ? 'Mark done' : 'Done. Press to open again.',
@@ -89,7 +91,9 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
         'Delete',
         TRASH_ICON,
         () => {
-          void this.asking.run(() => this.reminders.remove(id));
+          void this.asking.run(async () => {
+            await this.reminders.remove(id);
+          });
         },
         { kind: 'remove', disabled: busy }
       )}

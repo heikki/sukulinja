@@ -222,6 +222,9 @@ export function createCitations<R extends BookRef>(
     // reference resolves. Astia is slow, so the first line does not wait for
     // the last.
     async *linksOf(personId: number) {
+      // lineOf gives null at once for a citation with no reference, so the
+      // caller can leave it out before it waits.
+      // eslint-disable-next-line @typescript-eslint/promise-function-async -- null is not a Promise
       function lineOf({ row, book, stored }: Cited<R>) {
         if (stored !== null) {
           return withArchive(stored).then((link) => ({

@@ -209,7 +209,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
       .path=${photo.path}
       .places=${this.state.facts.places.get()}
       .origins=${this.state.photos.origins.get()}
-      .write=${(details: TypedPhotoDetails) => this.viewer.describe(details)}
+      .write=${async (details: TypedPhotoDetails) => {
+        await this.viewer.describe(details);
+      }}
       @closed=${() => {
         this.describing = false;
       }}
@@ -266,7 +268,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         viewer.cancel();
       }}
       @confirm=${() => {
-        void this.asking.run(() => viewer.save());
+        void this.asking.run(async () => {
+          await viewer.save();
+        });
       }}
     ></sl-ask>`;
   }

@@ -169,7 +169,9 @@ export async function buildImport(into: ImportInto, req: ImportRequest) {
     await Promise.all(
       [unpacked, photoStaging]
         .filter((dir) => dir !== null)
-        .map((dir) => rm(dir, { recursive: true, force: true }))
+        .map(async (dir) => {
+          await rm(dir, { recursive: true, force: true });
+        })
     );
   }
 }

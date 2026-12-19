@@ -284,7 +284,6 @@ export function memoryDatasetApi(
       signal?.throwIfAborted();
       return value;
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the abort's own reason
       if (signal?.aborted === true) throw signal.reason;
       throw err;
     }
@@ -298,7 +297,6 @@ export function memoryDatasetApi(
     if (down) throw new ApiError(NOT_RESPONDING);
     const from = give?.(...args) as AsyncIterable<unknown> | undefined;
     for await (const line of from ?? []) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the abort's own reason
       if (signal?.aborted === true) throw signal.reason;
       yield line;
     }
@@ -317,6 +315,8 @@ export function memoryDatasetApi(
       if (typeof name !== 'string' || name === 'then') return undefined;
       if (name in addresses) return addresses[name];
       const give = given[name] ?? reads[name];
+      // A call of lines gives the stream itself, not a Promise of it.
+      // eslint-disable-next-line @typescript-eslint/promise-function-async -- the stream is not a Promise
       return (...args: unknown[]) => {
         const input = args[0] instanceof AbortSignal ? undefined : args[0];
         calls.push({ name, input });

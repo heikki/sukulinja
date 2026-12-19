@@ -252,10 +252,14 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   // list is kept.
   const readLists = new Map<string, ImageLists>();
 
-  function throttled<T>(fn: () => Promise<T>) {
+  async function throttled<T>(fn: () => Promise<T>) {
     const run = gate.then(fn);
-    gate = run.catch(() => undefined).then(() => sleep(REQUEST_GAP_MS));
-    return run;
+    gate = run
+      .catch(() => undefined)
+      .then(async () => {
+        await sleep(REQUEST_GAP_MS);
+      });
+    return await run;
   }
 
   // A request that cannot reach Astia also gives an AstiaError.
@@ -305,7 +309,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   async function cachedFetch(key: string, path: string) {
     const cached = cacheFile(key);
     if (await cached.exists()) return (await cached.json()) as unknown;
-    const bytes = await throttled(() => request(path, CRAWL, 1));
+    const bytes = await throttled(async () => await request(path, CRAWL, 1));
     const body = bytes === null ? '{}' : new TextDecoder().decode(bytes);
     // The function reads the answer before it keeps it, so it never keeps a
     // notice page.
@@ -314,7 +318,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     return json;
   }
 
-  function fetchJson(path: string) {
+  async function fetchJson(path: string) {
     const key = cacheKey(path);
     let hit = inflight.get(key);
     if (hit === undefined) {
@@ -324,15 +328,17 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
       // back.
       hit.catch(() => inflight.delete(key));
     }
-    return hit;
+    return await hit;
   }
 
   // Callers that ask in the meantime share the request.
-  function fetchPast(path: string) {
+  async function fetchPast(path: string) {
     let hit = fetchingPast.get(path);
     if (hit === undefined) {
       hit = (async () => {
-        const bytes = await throttled(() => request(path, VIEWER, 1));
+        const bytes = await throttled(
+          async () => await request(path, VIEWER, 1)
+        );
         if (bytes === null) throw new AstiaError(`no answer ${path}`);
         return new TextDecoder().decode(bytes);
       })();
@@ -343,7 +349,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
           fetchingPast.delete(path);
         });
     }
-    return hit;
+    return await hit;
   }
 
   // When the fetch fails, the cache keeps its old value.
@@ -367,7 +373,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   // The client reads each kept scan one time, until a peek or a refresh changes
   // it.
   const keptRescans = new Map<string, Promise<ImageLists | null>>();
-  function keptRescan(volumeId: string) {
+  async function keptRescan(volumeId: string) {
     let hit = keptRescans.get(volumeId);
     if (hit === undefined) {
       hit = Bun.file(rescanPath(volumeId))
@@ -375,7 +381,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
         .catch(() => null) as Promise<ImageLists | null>;
       keptRescans.set(volumeId, hit);
     }
-    return hit;
+    return await hit;
   }
 
   async function forgetRescan(volumeId: string) {
@@ -414,7 +420,9 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     const series = units.filter(
       (u) => u.level !== 'file' && !SKIP_SERIES.test(u.label)
     );
-    const nested = await Promise.all(series.map((u) => crawlSeries(u.id)));
+    const nested = await Promise.all(
+      series.map(async (u) => await crawlSeries(u.id))
+    );
     return [...volumes, ...nested.flat()];
   }
 
@@ -425,14 +433,14 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   }
 
   return {
-    archiveVolumes(archiveId) {
+    async archiveVolumes(archiveId) {
       let hit = volumesByArchive.get(archiveId);
       if (hit === undefined) {
         hit = crawlArchive(archiveId);
         volumesByArchive.set(archiveId, hit);
         hit.catch(() => volumesByArchive.delete(archiveId));
       }
-      return hit;
+      return await hit;
     },
 
     async volumeImages(volumeId, size = 'full') {

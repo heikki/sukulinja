@@ -95,9 +95,9 @@ export function pacedImages(images: Pick<StorageImages, 'image' | 'isCached'>) {
     return await fitted(path, region);
   }
 
-  return function pacedImage(at: ImageRef, region: Region | null = null) {
+  return async function pacedImage(at: ImageRef, region: Region | null = null) {
     const run = queue.then(async () => await load(at, region));
     queue = run.catch(() => undefined);
-    return run;
+    return await run;
   };
 }

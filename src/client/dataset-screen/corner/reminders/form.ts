@@ -74,7 +74,7 @@ class ReminderFormElement extends LitElement {
   private async save() {
     const { text } = this;
     if (text.trim() === '') return;
-    const saved = await this.asking.run(() => this.write(text));
+    const saved = await this.asking.run(async () => await this.write(text));
     if (saved) this.close();
   }
 

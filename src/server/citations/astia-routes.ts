@@ -29,7 +29,6 @@ interface Shared {
 // A failed request to Astia answers 502, with words that the Scan viewer can
 // show. Any other error is a bug, and the function throws it again.
 function astiaFailed(err: unknown) {
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   if (!(err instanceof AstiaError)) throw err;
   return new Response(ASTIA_FAILED, {
     status: 502

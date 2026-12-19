@@ -88,9 +88,9 @@ class MoveFormElement extends LitElement {
     const chosen = this.choices()[this.choice];
     const { moving } = this;
     if (chosen === undefined || moving === null) return;
-    const moved = await this.asking.run(() =>
-      this.state.personEdits.move(this.personId, moving.from, chosen.to)
-    );
+    const moved = await this.asking.run(async () => {
+      await this.state.personEdits.move(this.personId, moving.from, chosen.to);
+    });
     if (moved) this.close();
   }
 

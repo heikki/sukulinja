@@ -263,7 +263,11 @@ export function openCache({
       dropped.push(f.path);
       total -= f.size;
     }
-    await Promise.all(dropped.map((path) => rm(path, { force: true })));
+    await Promise.all(
+      dropped.map(async (path) => {
+        await rm(path, { force: true });
+      })
+    );
     measured(cap - total);
   }
 
@@ -331,7 +335,13 @@ export function openCache({
     if (size === 'thumb') {
       await download(at.volumeId, fileId, path);
     } else {
-      await inQueue(fileId, () => download(at.volumeId, fileId, path), signal);
+      await inQueue(
+        fileId,
+        async () => {
+          await download(at.volumeId, fileId, path);
+        },
+        signal
+      );
     }
     return path;
   }
@@ -372,7 +382,9 @@ export function openCache({
     const now = new Set(await listed(volumeId));
     const gone = before.filter((id) => !now.has(id));
     await Promise.all(
-      gone.map((id) => rm(pathOf(volumeId, id), { force: true }))
+      gone.map(async (id) => {
+        await rm(pathOf(volumeId, id), { force: true });
+      })
     );
     await folder.drop(
       volumeId,
@@ -620,7 +632,9 @@ export function openCache({
       );
       const volumes = await volumeDirs(dir);
       // A folder that a fetch still writes into stays.
-      await Promise.all(volumes.map((v) => rmdir(v).catch(() => undefined)));
+      await Promise.all(
+        volumes.map(async (v) => await rmdir(v).catch(() => undefined))
+      );
     }
   };
 }

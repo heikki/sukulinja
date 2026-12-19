@@ -131,7 +131,7 @@ class RemindersElement extends SignalWatcher(LitElement) {
     return html`<sl-reminder-form
       heading="Add a reminder"
       .lines=${placeLines(places)}
-      .write=${(text: string) => reminders.remind(text, targetOf(places))}
+      .write=${async (text: string) => await reminders.remind(text, targetOf(places))}
       @closed=${() => {
         reminders.draft(null);
       }}

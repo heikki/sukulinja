@@ -76,9 +76,9 @@ class ScanRescanElement extends SignalWatcher(LitElement) {
   }
 
   private readonly onSwitch = async () => {
-    const switched = await this.asking.run(() =>
-      this.state.viewer.filming.switchToNew()
-    );
+    const switched = await this.asking.run(async () => {
+      await this.state.viewer.filming.switchToNew();
+    });
     if (switched) this.retry?.();
   };
 

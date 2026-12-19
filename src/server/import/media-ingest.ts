@@ -51,7 +51,9 @@ async function existing(sourceDir: string, relpaths: string[]) {
     .flatMap(localPaths)
     .map((path) => resolve(sourceDir, path))
     .filter((abs) => isInside(sourceDir, abs));
-  const found = await Promise.all(inside.map((abs) => Bun.file(abs).exists()));
+  const found = await Promise.all(
+    inside.map(async (abs) => await Bun.file(abs).exists())
+  );
   return inside.find((_, i) => found[i] === true) ?? null;
 }
 

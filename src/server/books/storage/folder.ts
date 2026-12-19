@@ -245,7 +245,6 @@ export function openFolder(settingsFile: string) {
         })
       );
       const failed = copies.find((c) => c.status === 'rejected');
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
       if (failed !== undefined) throw failed.reason;
     }
   };

@@ -90,9 +90,9 @@ export class DatasetRegistry {
     await Promise.all(
       entries
         .filter((e) => e.isDirectory() && e.name.startsWith('.staging-'))
-        .map((e) =>
-          rm(join(this.root, e.name), { recursive: true, force: true })
-        )
+        .map(async (e) => {
+          await rm(join(this.root, e.name), { recursive: true, force: true });
+        })
     );
   }
 

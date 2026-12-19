@@ -356,9 +356,9 @@ class PhotosElement extends SignalWatcher(LitElement) {
         step="Add"
         .origin=${this.filterOrigin()}
         .origins=${photos.origins.get()}
-        .write=${(origin: string | null) => {
+        .write=${async (origin: string | null) => {
           void this.add(naming.files, origin);
-          return Promise.resolve();
+          await Promise.resolve();
         }}
         @closed=${done}
       ></sl-origin-form>`;

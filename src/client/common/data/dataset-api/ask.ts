@@ -41,7 +41,6 @@ export async function settled<T>(
     signal?.throwIfAborted();
     return value;
   } catch (err) {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- the abort's own reason
     if (signal?.aborted === true) throw signal.reason;
     throw err;
   }
@@ -127,7 +126,6 @@ export function clientOf<T extends Table>(
         yield line;
       }
     } catch (err) {
-      // eslint-disable-next-line @typescript-eslint/only-throw-error -- the abort's own reason
       if (signal?.aborted === true) throw signal.reason;
       // A line that is not JSON is a bug. A cut stream is not a bug.
       if (err instanceof SyntaxError) throw err;
@@ -137,6 +135,8 @@ export function clientOf<T extends Table>(
 
   const client: Record<string, unknown> = {};
   for (const [name, op] of Object.entries(table)) {
+    // A call of lines gives the stream itself, not a Promise of it.
+    // eslint-disable-next-line @typescript-eslint/promise-function-async -- the stream is not a Promise
     client[name] = (...args: unknown[]) => {
       const [input, signal] = takesNothing(args) ? [{}, args[0]] : args;
       const at = signal as AbortSignal | undefined;

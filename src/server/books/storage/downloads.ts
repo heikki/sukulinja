@@ -59,7 +59,6 @@ class Stopped extends Error {
 // Astia failure or an Astia answer. Any other error is a bug.
 function errorOf(err: unknown): DownloadError {
   if (err instanceof Stopped) return err.why;
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   if (!(err instanceof AstiaError)) throw err;
   return 'unreachable';
 }
@@ -225,7 +224,9 @@ export function openDownloads(
       return ids.map((id) => stateOf(id)!);
     },
 
-    idle: () => idle.promise
+    idle: async () => {
+      await idle.promise;
+    }
   };
 }
 

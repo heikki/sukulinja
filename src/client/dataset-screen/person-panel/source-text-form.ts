@@ -80,9 +80,9 @@ class SourceTextFormElement extends LitElement {
 
   private async save() {
     const { text } = this;
-    const saved = await this.asking.run(() =>
-      this.state.viewer.retext(this.citation.id, text)
-    );
+    const saved = await this.asking.run(async () => {
+      await this.state.viewer.retext(this.citation.id, text);
+    });
     if (saved) this.close();
   }
 

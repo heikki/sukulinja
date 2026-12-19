@@ -7,7 +7,6 @@ import { ASTIA_FAILED, AstiaError } from './astia';
 // show. Any other error is a bug, and the function throws it again.
 function refusedForAstia(err: unknown): never {
   if (err instanceof AstiaError) throw new Refusal(502, ASTIA_FAILED);
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- the error is thrown on as it was caught
   throw err;
 }
 

@@ -245,11 +245,13 @@ export class TransitionController implements ReactiveController {
     const gen = ++this.moveGen;
     if (this._movingKeys.size === 0) return;
     // Clears the sliders at the end of the move, unless a newer move started.
-    void Promise.allSettled(move.anims.map((a) => a.finished)).then(() => {
-      if (this.moveGen !== gen) return;
-      this._movingKeys = new Set();
-      this.host.requestUpdate();
-    });
+    void Promise.allSettled(move.anims.map(async (a) => await a.finished)).then(
+      () => {
+        if (this.moveGen !== gen) return;
+        this._movingKeys = new Set();
+        this.host.requestUpdate();
+      }
+    );
   }
 
   // Renders the dropped items as Ghosts at their last screen position, and

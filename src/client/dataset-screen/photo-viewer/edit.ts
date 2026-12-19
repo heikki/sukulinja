@@ -69,7 +69,9 @@ class PhotoEditElement extends SignalWatcher(LitElement) {
   }
 
   private async save() {
-    await this.asking.run(() => this.viewer.save());
+    await this.asking.run(async () => {
+      await this.viewer.save();
+    });
   }
 
   private cancel() {

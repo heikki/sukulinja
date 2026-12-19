@@ -17,8 +17,10 @@ let lists: Record<string, string[]> = {};
 function listedAstia(lists: () => Record<string, string[]>): Astia {
   return {
     ...memoryAstia({}),
-    volumeImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? []),
-    cachedImages: (volumeId) => Promise.resolve(lists()[volumeId] ?? null)
+    volumeImages: async (volumeId) =>
+      await Promise.resolve(lists()[volumeId] ?? []),
+    cachedImages: async (volumeId) =>
+      await Promise.resolve(lists()[volumeId] ?? null)
   };
 }
 

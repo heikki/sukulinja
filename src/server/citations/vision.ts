@@ -89,7 +89,6 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionTook) {
 function refusalOf(err: unknown) {
   if (err instanceof Refusal) return err.message;
   if (err instanceof AstiaError) return ASTIA_FAILED;
-  // eslint-disable-next-line @typescript-eslint/only-throw-error -- rethrown as caught
   throw err;
 }
 

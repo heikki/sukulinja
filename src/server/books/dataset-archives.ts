@@ -20,7 +20,7 @@ export function openDatasetArchives(astia: Astia, parishes: Parishes) {
   const holders = new Map<string, Promise<string | null>>();
   let holdersAt = parishes.stamp();
 
-  function holderOf(volumeId: string, among: string[]) {
+  async function holderOf(volumeId: string, among: string[]) {
     if (parishes.stamp() !== holdersAt) {
       holders.clear();
       holdersAt = parishes.stamp();
@@ -31,7 +31,7 @@ export function openDatasetArchives(astia: Astia, parishes: Parishes) {
       holders.set(volumeId, hit);
       hit.catch(() => holders.delete(volumeId));
     }
-    return hit;
+    return await hit;
   }
 
   // The result is null when they hold it, or when no archive is found for it
