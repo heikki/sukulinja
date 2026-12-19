@@ -58,19 +58,11 @@ reportUnusedDisableDirectives = "error"
 ]
 # Named functions are declarations.
 "func-style" = ["error", "declaration"]
-
-[[lint.overrides]]
-files = ["src/**/*.ts"]
-
-[lint.overrides.rules]
+# The project rules say where code goes and how files import each other
+# (test/eslint).
 "sukulinja/client-parts" = "error"
 "sukulinja/client-server-apart" = "error"
 "sukulinja/context-entry-point" = "error"
+"sukulinja/no-parent-import" = "error"
 "sukulinja/relative-import-down" = "error"
 "sukulinja/side-effect-import-order" = "error"
-
-[[lint.overrides]]
-files = ["**/*.js", "**/*.ts"]
-
-[lint.overrides.rules]
-"sukulinja/no-parent-import" = "error"
