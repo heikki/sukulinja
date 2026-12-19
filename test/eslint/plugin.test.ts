@@ -1,34 +1,97 @@
-import { afterAll, describe, expect, it } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
 
-import { RuleTester, type RunTests } from '@typescript-eslint/rule-tester';
-import type { RuleModule } from '@typescript-eslint/utils/ts-eslint';
+import { trusted } from '@/shared/trusted';
 
-import plugin from './plugin.ts';
-import { SRC } from './rules/helpers.ts';
+import plugin from './plugin';
+import { SRC } from './rules/helpers';
 
-RuleTester.afterAll = afterAll;
-RuleTester.describe = describe;
-RuleTester.it = it;
+// The tests give each case to bun lint on stdin. They turn on only the rule
+// under test and read the result as JSON.
 
-const tester = new RuleTester();
+type Fix = { range: [number, number]; text: string };
+type Message = { ruleId: string | null; messageId?: string; fix?: Fix };
+
+type Case = { filename: string; code: string };
+type Wrong<M extends string> = Case & {
+  errors: { messageId: M }[];
+  output: string | null;
+};
 
 // The names of the rules that have tests.
 const tested: string[] = [];
 
+/**
+ * The problems that the rule `name` finds in the case.
+ */
+async function lint(name: string, { filename, code }: Case) {
+  const proc = Bun.spawn(
+    [
+      process.execPath,
+      'lint',
+      '--no-script',
+      '--no-type-aware',
+      '--rule',
+      'sukulinja/*: off',
+      '--rule',
+      `sukulinja/${name}: error`,
+      '--stdin',
+      `--stdin-filename=${filename}`,
+      '--format=json'
+    ],
+    {
+      cwd: join(SRC, '..'),
+      stdin: new Blob([code]),
+      stdout: 'pipe',
+      stderr: 'ignore'
+    }
+  );
+  const out = await new Response(proc.stdout).text();
+  await proc.exited;
+  const [result] = trusted<{ messages: Message[] }[]>(JSON.parse(out));
+  return (result?.messages ?? []).filter(
+    (m) => m.ruleId === `sukulinja/${name}`
+  );
+}
+
+/**
+ * The code after the fixes of `messages`. The fixes do not overlap.
+ */
+function fixed(code: string, messages: Message[]) {
+  const fixes = messages.flatMap((m) => (m.fix === undefined ? [] : [m.fix]));
+  return fixes
+    .toSorted((a, b) => b.range[0] - a.range[0])
+    .reduce(
+      (text, { range: [start, end], text: put }) =>
+        text.slice(0, start) + put + text.slice(end),
+      code
+    );
+}
+
 function run<M extends string>(
   name: string,
-  rule: RuleModule<M>,
-  cases: RunTests<M, []>
+  cases: { valid: Case[]; invalid: Wrong<M>[] }
 ) {
   tested.push(name);
-  tester.run(name, rule, cases);
+  describe(name, () => {
+    it.each(cases.valid)('accepts $code', async (c) => {
+      expect(await lint(name, c)).toEqual([]);
+    });
+    it.each(cases.invalid)('refuses $code', async (c) => {
+      const messages = await lint(name, c);
+      expect(messages.map((m) => m.messageId)).toEqual(
+        c.errors.map((e) => e.messageId)
+      );
+      const output = fixed(c.code, messages);
+      expect(output).toBe(c.output ?? c.code);
+    });
+  });
 }
 
 /**
  * A test case for a file at `path` under src.
  */
-function at(path: string, code: string) {
+function at(path: string, code: string): Case {
   return { filename: join(SRC, path), code };
 }
 
@@ -41,11 +104,11 @@ function wrong<M extends string>(
   code: string,
   messageId: M,
   output?: string
-) {
+): Wrong<M> {
   return { ...at(path, code), errors: [{ messageId }], output: output ?? null };
 }
 
-run('client-parts', plugin.rules['client-parts'], {
+run('client-parts', {
   valid: [
     at('client/index.ts', "import '@/client/dataset-screen/chart';"),
     at('client/dataset-screen/x.ts', "import '@/client/common/ui/bytes';"),
@@ -66,7 +129,7 @@ run('client-parts', plugin.rules['client-parts'], {
   ]
 });
 
-run('relative-import-down', plugin.rules['relative-import-down'], {
+run('relative-import-down', {
   valid: [at('client/dataset-screen/x.ts', "import '@/client/common/ui';")],
   invalid: [
     wrong(
@@ -78,7 +141,7 @@ run('relative-import-down', plugin.rules['relative-import-down'], {
   ]
 });
 
-run('no-parent-import', plugin.rules['no-parent-import'], {
+run('no-parent-import', {
   valid: [at('client/dataset-screen/x.ts', "import './chart';")],
   invalid: [
     wrong(
@@ -97,7 +160,7 @@ run('no-parent-import', plugin.rules['no-parent-import'], {
   ]
 });
 
-run('client-server-apart', plugin.rules['client-server-apart'], {
+run('client-server-apart', {
   valid: [
     at('client/x.ts', "import '@/shared/types/tree';"),
     at('client/x.test.ts', "import '@/server/server';")
@@ -108,7 +171,7 @@ run('client-server-apart', plugin.rules['client-server-apart'], {
   ]
 });
 
-run('context-entry-point', plugin.rules['context-entry-point'], {
+run('context-entry-point', {
   valid: [
     at('server/x.ts', "import '@/server/citations';"),
     at('server/x.test.ts', "import '@/server/citations/testing';"),
@@ -121,7 +184,7 @@ run('context-entry-point', plugin.rules['context-entry-point'], {
   ]
 });
 
-run('side-effect-import-order', plugin.rules['side-effect-import-order'], {
+run('side-effect-import-order', {
   valid: [
     at(
       'client/x.ts',

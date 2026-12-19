@@ -10,7 +10,7 @@ import {
   resolved,
   SRC,
   within
-} from './helpers.ts';
+} from './helpers';
 
 const CONTEXTS = ['server/books', 'server/citations'].map((c) => join(SRC, c));
 const ENTRY_POINTS = new Set(['index.ts', 'testing.ts']);
@@ -29,7 +29,6 @@ export default createRule({
     },
     schema: []
   },
-  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     const contexts = CONTEXTS.filter((c) => !within(from, c));

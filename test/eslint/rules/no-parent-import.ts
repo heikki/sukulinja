@@ -12,7 +12,7 @@ import {
   SRC,
   target,
   within
-} from './helpers.ts';
+} from './helpers';
 
 const TEST = join(dirname(SRC), 'test');
 
@@ -38,7 +38,6 @@ export default createRule({
     },
     schema: []
   },
-  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     return onImports((source, spec) => {

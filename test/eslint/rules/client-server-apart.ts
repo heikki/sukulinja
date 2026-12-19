@@ -11,7 +11,7 @@ import {
   SRC,
   target,
   within
-} from './helpers.ts';
+} from './helpers';
 
 const SERVER = join(SRC, 'server');
 
@@ -38,7 +38,6 @@ export default createRule({
     },
     schema: []
   },
-  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     const other = otherSide(from);

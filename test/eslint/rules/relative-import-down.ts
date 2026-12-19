@@ -11,7 +11,7 @@ import {
   SRC,
   target,
   within
-} from './helpers.ts';
+} from './helpers';
 
 export default createRule({
   name: 'relative-import-down',
@@ -29,7 +29,6 @@ export default createRule({
     },
     schema: []
   },
-  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     if (!within(from, SRC)) return {};

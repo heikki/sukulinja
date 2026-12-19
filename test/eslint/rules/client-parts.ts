@@ -19,7 +19,7 @@ import {
   resolved,
   SRC,
   within
-} from './helpers.ts';
+} from './helpers';
 
 const COMMON = join(CLIENT, 'common');
 
@@ -54,7 +54,6 @@ export default createRule({
     },
     schema: []
   },
-  defaultOptions: [],
   create(context) {
     const from = fileOf(context);
     if (!within(from, CLIENT)) return {};
