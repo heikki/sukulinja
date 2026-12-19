@@ -321,7 +321,6 @@ export function memoryDatasetApi(
       if (name in addresses) return addresses[name];
       const give = given[name] ?? reads[name];
       // A call of lines gives the stream itself, not a Promise of it.
-      // eslint-disable-next-line @typescript-eslint/promise-function-async -- the stream is not a Promise
       return (...args: unknown[]) => {
         const input = args[0] instanceof AbortSignal ? undefined : args[0];
         calls.push({ name, input });

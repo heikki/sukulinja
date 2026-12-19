@@ -10,14 +10,12 @@ export function withoutEnvironmentKeys() {
   beforeEach(() => {
     for (const n of ENVIRONMENT_KEYS) {
       saved.set(n, process.env[n]);
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- an unset variable is what's tested
       delete process.env[n];
     }
   });
   afterEach(() => {
     for (const n of ENVIRONMENT_KEYS) {
       const v = saved.get(n);
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- put back as it was
       if (v === undefined) delete process.env[n];
       else process.env[n] = v;
     }

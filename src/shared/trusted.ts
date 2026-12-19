@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-type-assertion, @typescript-eslint/no-unnecessary-type-parameters -- this file is the one trusted boundary of the app */
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- this file is the one trusted boundary of the app */
 
 // The server and the client write JSON for each other. The app also reads the
 // files that it writes. The types of that JSON are the contract between the

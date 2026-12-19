@@ -136,7 +136,6 @@ export function clientOf<T extends Table>(
   const client: Record<string, unknown> = {};
   for (const [name, op] of Object.entries(table)) {
     // A call of lines gives the stream itself, not a Promise of it.
-    // eslint-disable-next-line @typescript-eslint/promise-function-async -- the stream is not a Promise
     client[name] = (...args: unknown[]) => {
       const [input, signal] = takesNothing(args) ? [{}, args[0]] : args;
       const at = signal instanceof AbortSignal ? signal : undefined;
