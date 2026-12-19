@@ -74,14 +74,3 @@ files = ["**/*.js", "**/*.ts"]
 
 [lint.overrides.rules]
 "sukulinja/no-parent-import" = "error"
-
-# The chart build code breaks some of the rules above, so only the project
-# rules check it.
-[[lint.overrides]]
-files = ["src/**/build/**"]
-
-[lint.overrides.rules]
-"eslint/*" = "off"
-"@typescript-eslint/*" = "off"
-"n/*" = "off"
-"promise/*" = "off"

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
+
 import { dims } from '@/client/dataset-screen/chart/renderer';
 import type { FamilyRow, PersonRow } from '@/shared/types/tree';
 
@@ -28,7 +30,7 @@ const SEX: Record<number, string> = {
 function indices(fams: FamilyRow[], levels = 8): LayoutIndices {
   const persons = new Map<number, PersonRow>();
   for (const [id, sex] of Object.entries(SEX)) {
-    persons.set(Number(id), { id: Number(id), sex } as PersonRow);
+    persons.set(Number(id), fake<PersonRow>({ id: Number(id), sex }));
   }
   const parentFamByPerson = new Map<number, FamilyRow>();
   const spouseFamsByPerson = new Map<number, FamilyRow[]>();

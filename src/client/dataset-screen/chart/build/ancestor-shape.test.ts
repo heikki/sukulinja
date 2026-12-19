@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
+
 import { dims } from '@/client/dataset-screen/chart/renderer';
 import type { FamilyRow, PersonRow } from '@/shared/types/tree';
 
@@ -15,11 +17,14 @@ function pedigree(ids: readonly number[], levels = 5): LayoutIndices {
   const spouseFamsByPerson = new Map<number, FamilyRow[]>();
   for (const id of present) {
     const sex = id === 1 || id % 2 === 0 ? 'M' : 'F';
-    persons.set(id, { id, sex } as PersonRow);
+    persons.set(id, fake<PersonRow>({ id, sex }));
+  }
+  function inSet(id: number) {
+    return present.has(id) ? id : null;
   }
   for (const id of present) {
-    const husband = present.has(2 * id) ? 2 * id : null;
-    const wife = present.has(2 * id + 1) ? 2 * id + 1 : null;
+    const husband = inSet(2 * id);
+    const wife = inSet(2 * id + 1);
     if (husband === null && wife === null) continue;
     const fam = {
       id: 1000 + id,
@@ -105,8 +110,9 @@ describe('the pyramids of the ancestors', () => {
       const x = new Map(
         boxesOf(pedigree(ids)).map((b) => [b.personId, b.pos.x])
       );
-      const above = (n: number): number[] =>
-        x.has(n) ? [n, ...above(2 * n), ...above(2 * n + 1)] : [];
+      function above(n: number): number[] {
+        return x.has(n) ? [n, ...above(2 * n), ...above(2 * n + 1)] : [];
+      }
       for (const n of ids) {
         const father = 2 * n;
         const mother = 2 * n + 1;

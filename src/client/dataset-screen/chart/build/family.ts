@@ -159,7 +159,8 @@ function stackedKidX(
 // gives the only one.
 export function hasShownSpouse(person: PersonNode) {
   return person.marriages.some(
-    (fam) => fam !== null && (fam.husband?.node ?? fam.wife?.node) != null
+    (fam) =>
+      fam !== null && (fam.husband?.node ?? fam.wife?.node ?? null) !== null
   );
 }
 
