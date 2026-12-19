@@ -23,7 +23,6 @@
   },
   "devDependencies": {
     "@domorium/validator": "2.4.0",
-    "@total-typescript/tsconfig": "^1.0.4",
     "@types/bun": "1.5.0",
     "@typescript-eslint/rule-tester": "8.76.0",
     "@typescript-eslint/utils": "8.76.0",
