@@ -1,6 +1,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { fieldsOf } from '@/shared/operations/read';
+
 const STATE_FILE = 'state.json';
 
 interface WindowFrame {
@@ -12,7 +14,7 @@ interface WindowFrame {
 
 function isFrame(value: unknown): value is WindowFrame {
   if (typeof value !== 'object' || value === null) return false;
-  const frame = value as Record<string, unknown>;
+  const frame: Record<string, unknown> = { ...value };
   return ['x', 'y', 'width', 'height'].every((key) =>
     Number.isFinite(frame[key])
   );
@@ -25,9 +27,7 @@ function load(dir: string) {
     const state: unknown = JSON.parse(
       readFileSync(join(dir, STATE_FILE), 'utf-8')
     );
-    return typeof state === 'object' && state !== null
-      ? (state as Record<string, unknown>)
-      : {};
+    return fieldsOf(state) ?? {};
   } catch {
     return {};
   }

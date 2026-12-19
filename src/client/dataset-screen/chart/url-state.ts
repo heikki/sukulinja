@@ -58,7 +58,7 @@ function parsePan(raw: string | null): Point | null {
   if (raw === null) return null;
   const parts = raw.split(',');
   if (parts.length !== 2) return null;
-  const [xs, ys] = parts as [string, string];
+  const [xs = '', ys = ''] = parts;
   if (!INT_RE.test(xs) || !INT_RE.test(ys)) return null;
   return { x: parseInt(xs, 10), y: parseInt(ys, 10) };
 }

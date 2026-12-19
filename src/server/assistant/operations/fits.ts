@@ -1,3 +1,4 @@
+import { fieldsOf } from '@/shared/operations/read';
 // Checks that a tool input fits its JSON schema, for the tools without `strict`
 // (catalogue.ts). The result is the error, or null. It knows only the parts
 // that the operation schemas use: types (one, or a list with null), enums,
@@ -14,7 +15,7 @@ function typeOf(value: unknown) {
 
 function typeFits(type: unknown, value: unknown) {
   const actual = typeOf(value);
-  const types = Array.isArray(type) ? (type as string[]) : [type as string];
+  const types: unknown[] = Array.isArray(type) ? type : [type];
   return types.some(
     (t) => t === actual || (t === 'number' && actual === 'integer')
   );
@@ -31,11 +32,13 @@ export function misfit(
   if (Array.isArray(schema.enum) && !schema.enum.includes(value)) {
     return `${at} should be one of ${schema.enum.join(', ')}`;
   }
-  if (Array.isArray(value) && schema.items !== undefined) {
-    return itemsMisfit(schema.items as Schema, value, at);
+  const items = fieldsOf(schema.items);
+  if (Array.isArray(value) && items !== null) {
+    return itemsMisfit(items, value, at);
   }
-  if (typeOf(value) === 'object' && schema.properties !== undefined) {
-    return objectMisfit(schema, value as Record<string, unknown>, at);
+  const fields = fieldsOf(value);
+  if (fields !== null && schema.properties !== undefined) {
+    return objectMisfit(schema, fields, at);
   }
   return null;
 }
@@ -53,13 +56,18 @@ function objectMisfit(
   value: Record<string, unknown>,
   at: string
 ) {
-  const properties = schema.properties as Record<string, Schema>;
-  for (const key of (schema.required ?? []) as string[]) {
-    if (!(key in value)) return `${at}.${key} is missing`;
+  const properties = fieldsOf(schema.properties) ?? {};
+  const required: unknown[] = Array.isArray(schema.required)
+    ? schema.required
+    : [];
+  for (const key of required) {
+    if (typeof key === 'string' && !(key in value)) {
+      return `${at}.${key} is missing`;
+    }
   }
   for (const [key, field] of Object.entries(value)) {
-    const property = properties[key];
-    if (property === undefined) {
+    const property = fieldsOf(properties[key]);
+    if (property === null) {
       if (schema.additionalProperties === false) {
         return `${at}.${key} isn't asked for`;
       }

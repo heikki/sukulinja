@@ -268,8 +268,8 @@ export function createFacts(
       const read = readFields(f.tag, fields, stored);
       if ('rejected' in read) return read;
       const s = read.ok;
-      const same = (Object.keys(s) as Array<keyof Said>).every(
-        (k) => s[k] === stored[k]
+      const same = Object.entries(s).every(
+        ([k, v]) => v === Reflect.get(stored, k)
       );
       if (same) return { id: factId };
       db.transaction(() => {

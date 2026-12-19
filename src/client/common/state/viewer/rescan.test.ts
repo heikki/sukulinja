@@ -8,6 +8,7 @@ import type {
   MemoryDatasetApi
 } from '@/client/common/data/dataset-api/memory';
 import { openAppState } from '@/client/common/state';
+import { trusted } from '@/shared/trusted';
 import type {
   CitationRow,
   Link,
@@ -106,13 +107,10 @@ async function opened(given = data()) {
 
 // The Volumes of the calls with that name, in order.
 function asked(api: MemoryDatasetApi, name: keyof DatasetApi) {
-  return api
-    .inputsOf(name)
-    .map((input) =>
-      typeof input === 'string'
-        ? input
-        : (input as { volumeId: string }).volumeId
-    );
+  return api.inputsOf(name).map((input) => {
+    if (typeof input === 'string') return input;
+    return trusted<{ volumeId: string }>(input).volumeId;
+  });
 }
 
 test('showing a re-scanned Volume asks about it, once while shown', async () => {

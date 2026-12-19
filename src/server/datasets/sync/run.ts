@@ -7,10 +7,11 @@ import type { NewChange } from '@/server/changes/changes';
 import { createFacts } from '@/server/facts/facts';
 import { createDeletion } from '@/server/persons/delete';
 import { createMove } from '@/server/persons/move';
-import { plainName, SEXES } from '@/server/persons/names';
+import { plainName } from '@/server/persons/names';
 import { createPersons } from '@/server/persons/persons';
 import { createRecords } from '@/server/persons/records';
 import { createUnlink } from '@/server/persons/unlink';
+import { isSex } from '@/shared/sex';
 import type { Sex, SyncReport } from '@/shared/types';
 
 import { factWriter } from './facts';
@@ -24,8 +25,8 @@ export function nameOf(p: Pick<PersonData, 'given' | 'surname'>) {
 
 // The sex from there, or `fallback` when there is no GEDCOM sex there.
 export function sexOf(p: PersonData, fallback: string | null): Sex {
-  if (SEXES.has(p.sex ?? '')) return p.sex as Sex;
-  return SEXES.has(fallback ?? '') ? (fallback as Sex) : 'U';
+  if (isSex(p.sex)) return p.sex;
+  return isSex(fallback) ? fallback : 'U';
 }
 
 export function emptyReport(from: string): SyncReport {
@@ -67,8 +68,9 @@ export function changedAny(r: SyncReport) {
 }
 
 function sumOf<T extends Record<string, number>>(a: T, b: T): T {
-  const sums = Object.entries(a).map(([k, n]) => [k, n + (b[k] ?? 0)]);
-  return Object.fromEntries(sums) as T;
+  const sum = { ...a };
+  for (const [k, n] of Object.entries(a)) Reflect.set(sum, k, n + (b[k] ?? 0));
+  return sum;
 }
 
 // The counts and people of both reports together. `apart` and `skipped` come

@@ -6,6 +6,9 @@ import { importGedcom } from '@/server/import/gedcom';
 
 import { createTree } from './tree';
 
+// A matcher for any number, such as a new id.
+const anyNumber: unknown = expect.any(Number);
+
 const GEDCOM = [
   '0 @I1@ INDI',
   '1 NAME Matti /esimerkki/',
@@ -138,9 +141,9 @@ test('takes a photo with no Box only when no one has a Tag on it', () => {
 test('lists each family with its children in GEDCOM order', () => {
   const t = tree();
   const idOf = new Map(t.persons().map((p) => [p.given, p.id]));
-  expect(t.families()).toEqual([
+  expect(t.families()).toEqual<unknown>([
     {
-      id: expect.any(Number) as number,
+      id: anyNumber,
       husband_id: idOf.get('Matti')!,
       wife_id: idOf.get('Anna')!,
       child_ids: [idOf.get('Juho')!, idOf.get('Liisa')!]

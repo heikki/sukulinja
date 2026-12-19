@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
@@ -87,7 +88,7 @@ class OriginFormElement extends LitElement {
           .value=${this.origin}
           .suggestions=${this.origins}
           @input=${(e: Event) => {
-            this.origin = (e.target as HTMLInputElement).value;
+            this.origin = valueOf(e);
           }}
         ></sl-line-field>
         <p class="note">Where the photo came from. Leave it empty for none.</p>

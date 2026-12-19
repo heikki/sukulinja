@@ -4,6 +4,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { typing } from '@/client/common/ui/typing';
 import type { ChurchBookArchive } from '@/shared/types';
@@ -151,7 +152,7 @@ class ArchiveSearchElement extends LitElement {
   }
 
   private readonly onInput = (e: Event) => {
-    this.typed = (e.target as HTMLInputElement).value;
+    this.typed = valueOf(e);
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       void this.look();

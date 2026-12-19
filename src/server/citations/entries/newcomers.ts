@@ -30,10 +30,15 @@ const PARENTS: Partial<Record<string, Relation>> = {
 };
 
 // The Role of a parent or a spouse gives the sex.
-const ROLE_SEX = { FATH: 'M', MOTH: 'F', HUSB: 'M', WIFE: 'F' } as const;
+const ROLE_SEX = new Map<string | null, Sex>([
+  ['FATH', 'M'],
+  ['MOTH', 'F'],
+  ['HUSB', 'M'],
+  ['WIFE', 'F']
+]);
 
 function named(newcomer: Newcomer, role: string | null) {
-  const sex = ROLE_SEX[role as keyof typeof ROLE_SEX] as Sex | undefined;
+  const sex = ROLE_SEX.get(role);
   return sex === undefined ? newcomer.name : { ...newcomer.name, sex };
 }
 

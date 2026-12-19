@@ -3,19 +3,21 @@
 
 import type Anthropic from '@anthropic-ai/sdk';
 
+import { trusted } from '@/shared/trusted';
+
 import type { Model, ModelAnswer, ModelRequest } from './model';
 
 // The tests read only the counts.
-const USAGE = JSON.parse(
-  '{"input_tokens":1000,"output_tokens":100}'
-) as Anthropic.Beta.BetaUsage;
+const USAGE = trusted<Anthropic.Beta.BetaUsage>(
+  JSON.parse('{"input_tokens":1000,"output_tokens":100}')
+);
 
 export function answer(
   content: unknown[],
   stopReason: ModelAnswer['stopReason']
 ): ModelAnswer {
   return {
-    content: content as Anthropic.Beta.BetaContentBlock[],
+    content: trusted<Anthropic.Beta.BetaContentBlock[]>(content),
     stopReason,
     usage: USAGE,
     model: 'claude-opus-5-5'

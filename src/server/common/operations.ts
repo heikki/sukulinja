@@ -6,6 +6,7 @@
 // its output or throws a Refusal.
 
 import type { AnyOperation, InputOf, OutputOf } from '@/shared/operations';
+import { fieldsOf } from '@/shared/operations/read';
 
 // The status is 400 for a request that the rules refuse, and 404 for missing
 // data. It is 409 for a conflict, 500 for a system failure, and 502 for an
@@ -52,15 +53,30 @@ export type Handler<O> = (input: InputOf<O>, signal: AbortSignal) => Answer<O>;
 
 export type Handlers<Table> = { [K in keyof Table]: Handler<Table[K]> };
 
+// A handler that takes any input. The `read` of the operation checks the input
+// before the call, so the input has the form of the operation.
+type AnyHandler = (input: unknown, signal: AbortSignal) => unknown;
+
+// The handler of the operation with the name. The caller checks that the name
+// is in the handlers.
+export function handlerOf(handlers: object, name: string) {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- see AnyHandler
+  return Reflect.get(handlers, name) as AnyHandler;
+}
+
+function isLines(value: unknown): value is AsyncIterable<unknown> {
+  return (
+    typeof value === 'object' && value !== null && Symbol.asyncIterator in value
+  );
+}
+
 const ROUTE_RE = /^\/api\/(?<name>[A-Za-z]+)$/u;
 
 type Table = Record<string, AnyOperation>;
 
 async function bodyOf(req: Request) {
-  const body = (await req.json().catch(() => null)) as unknown;
-  return typeof body === 'object' && body !== null && !Array.isArray(body)
-    ? (body as Record<string, unknown>)
-    : null;
+  const body: unknown = await req.json().catch(() => null);
+  return fieldsOf(body);
 }
 
 function refused(err: unknown) {
@@ -95,7 +111,9 @@ async function inputOf(op: AnyOperation, req: Request): Promise<unknown> {
 
 async function answerOf(op: AnyOperation, out: unknown) {
   if (op.answer === 'lines') {
-    return linesOf((await out) as AsyncIterable<unknown>);
+    const lines: unknown = await out;
+    if (!isLines(lines)) throw new Error(`${op.expects} gave no lines`);
+    return linesOf(lines);
   }
   const value: unknown = await out;
   return value === undefined
@@ -122,10 +140,7 @@ export function serveOperations<T extends Table>(
     if (input === null) {
       return new Response(`expected ${op.expects}`, { status: 400 });
     }
-    const handler = handlers[name] as (
-      input: unknown,
-      signal: AbortSignal
-    ) => unknown;
+    const handler = handlerOf(handlers, name);
     try {
       return await answerOf(op, handler(input, req.signal));
     } catch (err) {

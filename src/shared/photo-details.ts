@@ -9,15 +9,17 @@ export type PhotoDetail = (typeof PHOTO_DETAILS)[number];
 
 export type PhotoDetails = Record<PhotoDetail, string | null>;
 
-export const NO_DETAILS = Object.fromEntries(
-  PHOTO_DETAILS.map((k) => [k, null])
-) as PhotoDetails;
+export const NO_DETAILS: PhotoDetails = {
+  title: null,
+  description: null,
+  date: null,
+  place: null
+};
 
 // This gives only the details of a row that also has other fields.
 export function detailsOf(row: PhotoDetails): PhotoDetails {
-  return Object.fromEntries(
-    PHOTO_DETAILS.map((k) => [k, row[k]])
-  ) as PhotoDetails;
+  const { title, description, date, place } = row;
+  return { title, description, date, place };
 }
 
 export function sameDetails(a: PhotoDetails, b: PhotoDetails) {

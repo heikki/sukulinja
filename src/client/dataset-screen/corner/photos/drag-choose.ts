@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 import type { Readable } from '@/client/common/state/store';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 
 export interface Rect {
@@ -122,7 +123,7 @@ export class DragChoose implements ReactiveController {
 
   private readonly down = (e: PointerEvent) => {
     this.dragged = false;
-    const grid = e.currentTarget as HTMLElement;
+    const grid = currentTargetOf(e, HTMLElement);
     if (e.button !== 0 || onScrollbar(grid, e)) return;
     this.press = {
       from: pointIn(grid, e),
@@ -137,7 +138,7 @@ export class DragChoose implements ReactiveController {
   private readonly move = (e: PointerEvent) => {
     const { press } = this;
     if (press === null) return;
-    const grid = e.currentTarget as HTMLElement;
+    const grid = currentTargetOf(e, HTMLElement);
     const to = pointIn(grid, e);
     if (!press.moved) {
       if (!isDrag(press.from, to)) return;

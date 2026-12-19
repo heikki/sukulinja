@@ -5,6 +5,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import { appState } from '@/client/common/state';
 import type { AppState, Source } from '@/client/common/state';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { factKindLabel } from '@/shared/facts';
 import type { FactRow, Marriage, NoteRow } from '@/shared/types';
@@ -96,7 +97,7 @@ class PersonFactsElement extends SignalWatcher(LitElement) {
           // start of the row.
           if (!isMenuKey(e)) return;
           e.preventDefault();
-          const row = (e.currentTarget as HTMLElement).getBoundingClientRect();
+          const row = currentTargetOf(e, HTMLElement).getBoundingClientRect();
           this.menu.open(f, { x: row.left + 16, y: row.bottom });
         }}
       >

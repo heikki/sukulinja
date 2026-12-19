@@ -8,6 +8,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import { pageNumbersOn } from '@/client/common/data/prefs/page-numbers-flag';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { targetOf } from '@/client/common/ui/event-target';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 import type { ImagePages } from '@/shared/types';
 
@@ -158,7 +159,7 @@ class ScanPageElement extends SignalWatcher(LitElement) {
       aria-label="Page"
       .value=${pages.join('-')}
       @keydown=${(e: KeyboardEvent) => {
-        const input = e.target as HTMLInputElement;
+        const input = targetOf(e, HTMLInputElement);
         if (e.key === 'Escape') {
           e.stopPropagation();
           this.editing = false;

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { juvaAstia, rippiCitation } from '@/server/books/testing';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { createApi, createStaticFetch } from '@/server/server';
+import { trusted } from '@/shared/trusted';
 
 import type { VisionReaders } from './index';
 
@@ -120,9 +121,9 @@ test('a body of the wrong form is refused with what the operation expects', asyn
     at: { ...at, event: 'CHR', text: 'Rippikirja' },
     people: [{ personId: 2, role: 'CHIL' }]
   });
-  const [first] = (await made.json()) as Array<{
-    citation: { entryId: number };
-  }>;
+  const [first] = trusted<Array<{ citation: { entryId: number } }>>(
+    await made.json()
+  );
   const entryId = first!.citation.entryId;
   const unread = [
     { text: 1 },

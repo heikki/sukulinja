@@ -215,8 +215,13 @@ test('names only the person of a Tag, not the file of the Photo', () => {
   expect(whereLabel(change(tag, { who: 'Maija' }), PERSONS)).toBe(
     'Maija · 500047_4573_G.jpg'
   );
-  const deleted = { kind: 'photo', did: 'delete', photo: 'a.jpg', people: 0 };
-  expect(whereLabel(change(deleted as ChangeWhat), PERSONS)).toBe('a.jpg');
+  const deleted: ChangeWhat = {
+    kind: 'photo',
+    did: 'delete',
+    photo: 'a.jpg',
+    people: 0
+  };
+  expect(whereLabel(change(deleted), PERSONS)).toBe('a.jpg');
 });
 
 test('names the title of a Photo before and after, and its new description', () => {

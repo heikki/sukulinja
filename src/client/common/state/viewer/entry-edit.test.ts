@@ -310,12 +310,11 @@ test('a Citation of the Entry deleted in Sources goes from beside the scan', asy
   const { viewer, entryId } = await viewing();
   const mother = await entryNow(entryId);
   expect(mother.map((r) => r.personId)).toEqual([1, 2]);
-  const rows = viewer.citations.get() as VolumeCitation[];
+  const rows = viewer.citations.get();
+  if (!Array.isArray(rows)) throw new Error('The citations are not there');
   const theirs = rows.find((r) => r.personId === 2)!;
   await viewer.uncite(theirs.citation.id);
-  expect(
-    (viewer.citations.get() as VolumeCitation[]).map((r) => r.personId)
-  ).toEqual([1]);
+  expect(viewer.citations.get()).toMatchObject([{ personId: 1 }]);
   expect(viewer.source.get()).not.toBeNull();
 });
 

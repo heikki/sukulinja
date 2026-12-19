@@ -6,6 +6,8 @@ import Electrobun, {
   Utils
 } from 'electrobun/main';
 
+import { trusted } from '@/shared/trusted';
+
 import { focusWebview } from './app/focus-webview';
 import { DATASET_PATH_RE, lastViewRoute, reopenAt } from './app/last-view';
 import { enterUrl, newWindowKey, windowOnly } from './app/window-only';
@@ -26,9 +28,9 @@ const viewsDir = join(resourcesDir, 'app', 'views', 'app');
 
 let isDev = false;
 try {
-  const versionInfo = (await Bun.file(
-    join(resourcesDir, 'version.json')
-  ).json()) as { channel?: string };
+  const versionInfo = trusted<{ channel?: string }>(
+    await Bun.file(join(resourcesDir, 'version.json')).json()
+  );
   isDev = versionInfo.channel === 'dev';
 } catch {
   // ignore
@@ -156,7 +158,7 @@ interface ElectrobunEvent {
 // Electrobun gives the action in `event.data`, not in the standard CustomEvent
 // `event.detail`.
 ApplicationMenu.on('application-menu-clicked', (event: unknown) => {
-  const action = (event as ElectrobunEvent).data?.action ?? '';
+  const action = trusted<ElectrobunEvent>(event).data?.action ?? '';
   if (action === 'quit') process.exit(0);
 });
 
@@ -192,7 +194,7 @@ win.webview.on('dom-ready', () => {
 // sends a ⌘-click on any link here. A ⌘-click on a page of the app stays in the
 // window, so the local server does not open in the browser.
 Electrobun.events.on('new-window-open', (event: unknown) => {
-  const detail = (event as ElectrobunEvent).data?.detail;
+  const detail = trusted<ElectrobunEvent>(event).data?.detail;
   const url = typeof detail === 'string' ? detail : detail?.url;
   if (url === undefined || !/^https?:/.test(url)) return;
   if (new URL(url).origin === server.url.origin) win.webview.loadURL(url);
@@ -216,7 +218,7 @@ function windowTitle(url: string) {
   return registry.info(slug)?.displayName ?? slug;
 }
 win.webview.on('did-navigate', (event: unknown) => {
-  const url = (event as ElectrobunEvent).data?.detail;
+  const url = trusted<ElectrobunEvent>(event).data?.detail;
   if (typeof url !== 'string') return;
   win.setTitle(windowTitle(url));
 });

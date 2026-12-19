@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
 import type { ReactiveControllerHost } from 'lit';
 
 import { ViewportController } from './controller';
@@ -34,14 +35,14 @@ let frames: FrameRequestCallback[] = [];
 let now = 0;
 let settles = 0;
 
-const canvas = {
+const canvas = fake<HTMLElement>({
   addEventListener: (type: string, fn: (e: Event) => void) => {
     listeners.set(type, fn);
   },
   removeEventListener: () => {
     // no-op
   }
-} as unknown as HTMLElement;
+});
 
 function fire(type: string, scale: number, t: number) {
   now = t;
@@ -52,7 +53,7 @@ function fire(type: string, scale: number, t: number) {
     }
   };
   listeners.get(type)!(
-    Object.assign(e, { clientX: 400, clientY: 300 }) as Event
+    fake<Event>(Object.assign(e, { clientX: 400, clientY: 300 }))
   );
 }
 
@@ -84,7 +85,7 @@ function setup() {
       max: { x: 200, y: 150 }
     }),
     canvasSize: () => ({ width: 800, height: 600 }),
-    canvasRect: () => rect as DOMRect,
+    canvasRect: () => fake<DOMRect>(rect),
     comfort: () => null,
     onSettle: () => {
       settles += 1;
@@ -143,7 +144,7 @@ test('a drag stops the glide without settling it', () => {
   pinch();
   expect(frames).toHaveLength(1);
   const down: Partial<MouseEvent> = { button: 0, clientX: 0, clientY: 0 };
-  controller.onMouseDown(down as MouseEvent);
+  controller.onMouseDown(fake<MouseEvent>(down));
   expect(frames).toHaveLength(0);
   expect(settles).toBe(0);
 });

@@ -7,6 +7,7 @@ import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
@@ -143,7 +144,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
 
   private set(key: keyof FactFields) {
     return (e: Event) => {
-      const { value } = e.target as HTMLInputElement | HTMLTextAreaElement;
+      const value = valueOf(e);
       this.fields = { ...this.fields, [key]: value };
     };
   }
@@ -155,7 +156,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
       <span>Kind</span>
       <select
         @change=${(e: Event) => {
-          this.tag = (e.target as HTMLSelectElement).value;
+          this.tag = valueOf(e);
         }}
       >
         ${kinds.map(
@@ -177,7 +178,7 @@ class FactFormElement extends SignalWatcher(LitElement) {
       <span>Spouse</span>
       <select
         @change=${(e: Event) => {
-          this.familyId = Number((e.target as HTMLSelectElement).value);
+          this.familyId = Number(valueOf(e));
         }}
       >
         ${this.marriages.map(

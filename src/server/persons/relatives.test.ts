@@ -7,6 +7,7 @@ import { openDb } from '@/server/common/database/db';
 import { exportGedcom } from '@/server/export/gedcom';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
+import { trusted } from '@/shared/trusted';
 import type { Relation, Sex } from '@/shared/types';
 
 import { createRelatives } from './relatives';
@@ -271,7 +272,7 @@ test('refuses what it can’t add, writing nothing', () => {
   expect(add(JUHO, { given: 'Mat/ti' })).toEqual({
     rejected: "A name can't have a slash in it."
   });
-  expect(add(JUHO, { sex: 'Q' as 'U' })).toEqual({
+  expect(add(JUHO, { sex: trusted<Sex>('Q') })).toEqual({
     rejected: 'Say their sex.'
   });
   expect(treeSnapshot(db)).toEqual(before);

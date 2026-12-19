@@ -1,5 +1,6 @@
 import { css } from 'lit';
 
+import { currentTargetOf, targetOf } from './event-target';
 import type { Point } from './pan-zoom';
 
 // The space between a moved modal and the edge of the window.
@@ -80,9 +81,9 @@ function watch(dialog: HTMLDialogElement) {
 // Use it as the `pointerdown` listener of the heading row in the dialog.
 export function dragModal(e: PointerEvent) {
   if (e.button !== 0) return;
-  const row = e.currentTarget as HTMLElement;
+  const row = currentTargetOf(e, HTMLElement);
   const dialog = row.closest('dialog');
-  const target = e.target as Element;
+  const target = targetOf(e, Element);
   if (dialog === null || target.closest('button, input, select, a') !== null) {
     return;
   }

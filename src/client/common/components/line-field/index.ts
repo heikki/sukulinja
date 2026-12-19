@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
+import { valueOf } from '@/client/common/ui/event-target';
 import { fitHeight } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 
@@ -106,7 +107,7 @@ class LineFieldElement extends LitElement {
 
   private readonly onInput = (e: Event) => {
     e.stopPropagation();
-    const typed = (e.target as HTMLTextAreaElement).value;
+    const typed = valueOf(e);
     this.suggesting = true;
     this.active = -1;
     this.say(typed.replace(/\s*\n\s*/gu, ' '));

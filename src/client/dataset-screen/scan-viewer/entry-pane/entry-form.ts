@@ -14,6 +14,7 @@ import type {
 import { parentRows, treeOf } from '@/client/common/state/viewer/entry/people';
 import type { ParentRow } from '@/client/common/state/viewer/entry/people';
 import { boxOn } from '@/client/common/state/viewer/places';
+import { valueOf } from '@/client/common/ui/event-target';
 import { fitHeight } from '@/client/common/ui/fit-height';
 import { selectStyles } from '@/client/common/ui/form-styles';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
@@ -280,7 +281,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
       <select
         aria-label="Kind of entry"
         @change=${(e: Event) => {
-          const { value } = e.target as HTMLSelectElement;
+          const value = valueOf(e);
           if (!isEntryEvent(value)) return;
           this.chooseEvent(value);
         }}
@@ -457,9 +458,7 @@ class ScanEntryElement extends SignalWatcher(LitElement) {
         .value=${text}
         placeholder="What the entry says"
         @input=${(e: Event) => {
-          this.viewer.change.form.setText(
-            (e.target as HTMLTextAreaElement).value
-          );
+          this.viewer.change.form.setText(valueOf(e));
         }}
       ></textarea>
     </label>`;

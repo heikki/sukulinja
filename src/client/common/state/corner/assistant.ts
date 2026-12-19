@@ -176,7 +176,7 @@ export function openAssistant(
       if (!stopped && !(err instanceof ApiError)) throw err;
       update((e) => ({
         ...e,
-        failed: stopped ? 'Stopped.' : (err as ApiError).message
+        failed: err instanceof ApiError && !stopped ? err.message : 'Stopped.'
       }));
     } finally {
       busy.set(false);

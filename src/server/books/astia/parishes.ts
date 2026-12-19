@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { mkdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { trusted } from '@/shared/trusted';
+
 interface Parish {
   archiveId: string;
   spellings: string[];
@@ -163,9 +165,9 @@ export function openParishes(folder: string): Parishes {
   function load() {
     try {
       const text = readFileSync(path, 'utf8');
-      return (JSON.parse(text) as { parishes: Parish[] }).parishes;
+      return trusted<{ parishes: Parish[] }>(JSON.parse(text)).parishes;
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+      if (err instanceof Error && 'code' in err && err.code === 'ENOENT') {
         return copyOf(STARTING_PARISHES);
       }
       throw err;

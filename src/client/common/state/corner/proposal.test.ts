@@ -181,8 +181,9 @@ test('an item the app refuses says why, and the rest are applied', async () => {
   await assistant.ask('Lisää ammatti.', { personId: 1, onChart: [] });
   await assistant.apply();
   const [first, second] = assistant.proposal.get();
-  expect((first!.state as { refused: string }).refused).toContain(
-    'Write the date like this'
+  expect(first!.state).toHaveProperty(
+    'refused',
+    expect.stringContaining('Write the date like this')
   );
   expect(second!.state).toBe('applied');
   const facts = (await api!.person({ personId: 1 })).facts.map((f) => [

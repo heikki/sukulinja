@@ -67,7 +67,7 @@ function keyOf(link: LinkData) {
 }
 
 function differs(a: LinkData, b: LinkData, fields: readonly string[]) {
-  return fields.some((k) => a[k as keyof LinkData] !== b[k as keyof LinkData]);
+  return fields.some((k) => Reflect.get(a, k) !== Reflect.get(b, k));
 }
 
 // One link for each key, the first. The other links of a key are extra.

@@ -85,7 +85,7 @@ function linkOf(row: Row): CitationLink | null {
   const link: CitationLink = {
     volumeId,
     volume: text(row.link_volume) ?? volumeId,
-    by: row.link_by as Provenance
+    by: row.link_by === 'vision' ? 'vision' : 'hand'
   };
   const image = int(row.link_image);
   const fileId = text(row.link_file_id);
@@ -111,6 +111,7 @@ function annotationOf(row: Row): Annotation {
 export function annotated<T extends object>(row: T) {
   const rest: Partial<T> = { ...row };
   for (const column of COLUMNS) Reflect.deleteProperty(rest, column);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the loop above deletes the columns
   return { ...(rest as Omit<T, Column>), annotation: annotationOf(row) };
 }
 

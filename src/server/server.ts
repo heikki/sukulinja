@@ -20,8 +20,8 @@ import { keyOperations, keyStatus } from './common/claude/key-operations';
 import { isInside } from './common/inside';
 import { settingsFileOf } from './common/install-settings';
 import { linkOperations } from './common/links';
-import { serveOperations } from './common/operations';
-import type { Handler, Handlers } from './common/operations';
+import { handlerOf, serveOperations } from './common/operations';
+import type { Handlers } from './common/operations';
 import { bookOperations } from './datasets/book-operations';
 import { copyOperations } from './datasets/copy-operations';
 import { lifecycleRoutes } from './datasets/lifecycle-routes';
@@ -103,8 +103,7 @@ function createDatasetHandlers(
   };
   async function run(...[name, input]: Parameters<RunOperation>) {
     if (!Object.hasOwn(own, name)) throw new Error(`no operation ${name}`);
-    const handler = own[name as keyof typeof own] as Handler<unknown>;
-    return await handler(input as never, new AbortController().signal);
+    return await handlerOf(own, name)(input, new AbortController().signal);
   }
   const operations = serveOperations(OPERATIONS, {
     ...own,

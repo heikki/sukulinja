@@ -117,7 +117,7 @@ async function citingNow() {
 async function refused(saving: Promise<unknown>, words: string) {
   const err: unknown = await saving.then(() => null).catch((e: unknown) => e);
   expect(err).toBeInstanceOf(ApiError);
-  expect((err as ApiError).message).toContain(words);
+  expect(err).toHaveProperty('message', expect.stringContaining(words));
 }
 
 const BOTH = [
@@ -342,7 +342,8 @@ test("the pane's form tells its boxes, its unread fields and what it needs", asy
     offer: { tag: 'CHR', action: 'support' },
     ticked: true
   });
-  form.setTick((line as { key: string }).key, false);
+  if (line === undefined || !('key' in line)) throw new Error('No tick');
+  form.setTick(line.key, false);
   expect(form.lines.get()[0]).toMatchObject({ ticked: false });
   form.setField('date', 'sometime');
   form.setField('page', '12a');

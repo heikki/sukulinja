@@ -35,7 +35,7 @@ export function treeSnapshot(db: Database) {
   const index = new Map(tables.map((t) => [t, byId(t)]));
 
   function row(table: string, id: unknown) {
-    return index.get(table)!.get(id as number);
+    return typeof id === 'number' ? index.get(table)!.get(id) : undefined;
   }
 
   // Each kind of owner by its parent, recursively.

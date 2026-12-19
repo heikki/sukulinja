@@ -7,6 +7,7 @@ import { controlStyles } from '@/client/common/components/box-stage/styles';
 import { missingText, unlinkedLabel } from '@/client/common/data/link-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { CitedBook, UnlinkedResolution } from '@/shared/types';
 
@@ -43,7 +44,7 @@ class ScanEmptyElement extends SignalWatcher(LitElement) {
   }
 
   private readonly onChoose = (e: MouseEvent) => {
-    const button = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const button = currentTargetOf(e, HTMLElement).getBoundingClientRect();
     this.choosing = this.at({ x: button.left, y: button.bottom + 4 });
   };
 

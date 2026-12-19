@@ -12,6 +12,7 @@ import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { isStale } from '@/client/common/state/on';
+import { targetOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { linkedParts } from '@/shared/notes';
 import type { Reminder } from '@/shared/types';
@@ -113,7 +114,7 @@ class ReminderRowElement extends SignalWatcher(LitElement) {
       tabindex="0"
       title="Edit"
       @click=${(e: MouseEvent) => {
-        if ((e.target as Element).closest('a') !== null) return;
+        if (targetOf(e, Element).closest('a') !== null) return;
         this.openEditing();
       }}
       @keydown=${(e: KeyboardEvent) => {

@@ -13,6 +13,7 @@ import { archiveAmong } from '@/server/books/astia/archives';
 import { viewerUrl } from '@/server/books/astia/astia';
 import type { Astia } from '@/server/books/astia/astia';
 import type { FolderFacts } from '@/server/books/storage';
+import { trusted } from '@/shared/trusted';
 
 import { isLater, sameFacts } from './stamps';
 import type { Pins } from './types';
@@ -42,8 +43,9 @@ interface Archived {
 function parsed(text: string | null): Archived {
   if (text === null) return { about: {} };
   try {
-    const { archive, astia, images, ...facts } = JSON.parse(text) as Volume &
-      About;
+    const { archive, astia, images, ...facts } = trusted<Volume & About>(
+      JSON.parse(text)
+    );
     return {
       facts,
       about: {

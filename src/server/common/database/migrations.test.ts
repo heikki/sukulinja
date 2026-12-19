@@ -149,7 +149,8 @@ function rowsOf(db: Database, table: string) {
 }
 
 // A row with only the remaining columns.
-function only(row: object, kept: Set<string>) {
+function only(row: unknown, kept: Set<string>) {
+  if (typeof row !== 'object' || row === null) return row;
   return Object.fromEntries(Object.entries(row).filter(([n]) => kept.has(n)));
 }
 
@@ -186,7 +187,7 @@ describe('a database of the oldest schema migrated', () => {
       const now = migrated
         .query(`SELECT ${columns} FROM ${table} ORDER BY rowid`)
         .all();
-      const was = rows.map((row) => only(row as object, kept));
+      const was = rows.map((row) => only(row, kept));
       expect({ table, rows: now }).toEqual({ table, rows: was });
     }
     expect(versionOf(migrated)).toBe(SCHEMA_VERSION);

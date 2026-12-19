@@ -3,6 +3,7 @@ import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import { formatDates, formatName } from '@/client/common/data/person-labels';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { PersonRow } from '@/shared/types';
@@ -145,7 +146,7 @@ class PersonSearchElement extends LitElement {
   }
 
   private readonly onInput = (e: InputEvent) => {
-    this.query = (e.target as HTMLInputElement).value;
+    this.query = valueOf(e);
     this.active = 0;
   };
 

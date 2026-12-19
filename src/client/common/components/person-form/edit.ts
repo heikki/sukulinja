@@ -11,12 +11,11 @@ import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
 import { markModal } from '@/client/common/ui/modals';
 import { gedcomDate } from '@/shared/dates';
+import { isSex } from '@/shared/sex';
 import type { FactRow, PersonDetails, PersonRow, Sex } from '@/shared/types';
 
 import { draftStyles, PersonDraft } from './draft';
 import { sexField } from './fields';
-
-const SEXES = new Set<string>(['M', 'F', 'X', 'U']);
 
 function shown(date: string | null) {
   return date === null ? '' : gedcomDate(date);
@@ -88,7 +87,7 @@ class PersonEditFormElement extends LitElement {
     const p = this.person;
     if (p === null) return;
     this.readFacts();
-    this.sex = p.sex !== null && SEXES.has(p.sex) ? (p.sex as Sex) : 'U';
+    this.sex = isSex(p.sex) ? p.sex : 'U';
     this.saved = {
       ...this.saved,
       given: p.given ?? '',

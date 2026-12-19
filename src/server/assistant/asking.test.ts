@@ -11,6 +11,7 @@ import { openServices } from '@/server/datasets/services';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
 import { OPERATIONS } from '@/shared/operations';
+import { trusted } from '@/shared/trusted';
 import type { AssistantEvent } from '@/shared/types';
 
 import { assistantOperations, NO_KEY } from './asking';
@@ -117,10 +118,9 @@ test('a question reads through the tools and is answered', async () => {
       { type: 'text', text: 'Kuka on Matti?' }
     ]
   });
-  const results = asked[1]!.messages[2]!.content as Array<{
-    type: string;
-    content: string;
-  }>;
+  const results = trusted<Array<{ type: string; content: string }>>(
+    asked[1]!.messages[2]!.content
+  );
   expect(results[0]!.type).toBe('tool_result');
   expect(JSON.parse(results[0]!.content)).toMatchObject({ matched: 1 });
 });
@@ -152,7 +152,7 @@ test('a conversation goes on with what was said before', async () => {
   ]);
   const { ops } = operationsWith(model);
   const first = await ask(ops, { text: 'Hei', personId: null });
-  const id = (first[0] as { id: string }).id;
+  const { id } = trusted<{ id: string }>(first[0]);
   const second = await ask(ops, { conversation: id, text: 'Taas' });
   expect(second[0]).toEqual({ type: 'conversation', id });
   expect(asked[1]!.messages).toHaveLength(3);
@@ -184,10 +184,10 @@ test('forgets a conversation', async () => {
   ]);
   const { ops } = operationsWith(model);
   const first = await ask(ops, { text: 'Hei' });
-  const id = (first[0] as { id: string }).id;
+  const { id } = trusted<{ id: string }>(first[0]);
   await ops.forgetConversation({ id }, new AbortController().signal);
   const again = await ask(ops, { conversation: id, text: 'Uusi' });
-  expect((again[0] as { id: string }).id).not.toBe(id);
+  expect(again[0]).not.toMatchObject({ id });
   expect(asked[1]!.messages).toHaveLength(1);
 });
 
@@ -220,7 +220,9 @@ test('a batch is proposed as one item, those that cannot be left out', async () 
       examples: []
     }
   });
-  const results = asked[1]!.messages[2]!.content as Array<{ content: string }>;
+  const results = trusted<Array<{ content: string }>>(
+    asked[1]!.messages[2]!.content
+  );
   expect(results[0]!.content).toBe(
     'Proposed 1 as item #1. Left out: #2: No such person.'
   );

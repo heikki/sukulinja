@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- a Proxy answers each call by its name, so the types of all the calls meet here */
+
 // Test support: a Dataset API that answers from values that the test gives. So
 // the app state runs without a server. It keeps no copy of the rules of the
 // app. A read answers from the given dataset. Unknown people, Volumes and
@@ -256,11 +258,14 @@ const ADDRESSES: Pick<
   photoThumbUrl: (storedPath) => `memory:media/${storedPath}`
 };
 
+const STREAMED = new Set(
+  Object.entries(OPERATIONS)
+    .filter(([, op]) => op.answer === 'lines')
+    .map(([name]) => name)
+);
+
 function streamed(name: string) {
-  return (
-    name in OPERATIONS &&
-    OPERATIONS[name as keyof typeof OPERATIONS].answer === 'lines'
-  );
+  return STREAMED.has(name);
 }
 
 export function memoryDatasetApi(

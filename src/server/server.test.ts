@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { trusted } from '@/shared/trusted';
 import type { VolumesView } from '@/shared/types';
 
 import { juvaAstia, memoryAstia } from './books/testing';
@@ -113,7 +114,7 @@ describe('Astia Images', () => {
     expect((await res.bytes()).length).toBe(2);
     expect((await get('/astia/volumes/201/images/3')).status).toBe(404);
     const links = await get('/astia/volumes/201/images');
-    expect(((await links.json()) as string[]).length).toBe(2);
+    expect(await links.json()).toHaveLength(2);
   });
 
   test('names the photograph in its ETag, so a re-scanned one is fetched anew once switched to', async () => {
@@ -139,9 +140,9 @@ describe('Astia Images', () => {
     const gone = await get('/astia/volumes/201/images/1');
     expect(gone.status).toBe(410);
     expect(await gone.text()).toBe('Astia no longer has this Image.');
-    const asked = (await (await get('/astia/volumes/201/rescan')).json()) as {
+    const asked = trusted<{
       rescan: { cached: number; images: number } | null;
-    };
+    }>(await (await get('/astia/volumes/201/rescan')).json());
     expect(asked.rescan).toMatchObject({ cached: 2, images: 2 });
     // The Scan viewer of a dataset starts the switch and records it in its
     // Changes.
@@ -153,7 +154,7 @@ describe('Astia Images', () => {
       volumeId: '201',
       volume: 'I Aa:1'
     });
-    expect(((await switched.json()) as string[])[0]).toContain('201-2-f1');
+    expect(trusted<string[]>(await switched.json())[0]).toContain('201-2-f1');
     expect(await (await op('tree', 'changes')).json()).toMatchObject([
       {
         on: null,
@@ -199,13 +200,14 @@ describe('Storage setting', () => {
     const images = join(root, 'data', '.astia-images', '101');
     await mkdir(images, { recursive: true });
     await writeFile(join(images, 'a.jpg'), new Uint8Array(1000));
+    const caps: unknown = expect.arrayContaining([5 * GB]);
     expect(await appOp('storage')).toEqual({
       status: 200,
       body: {
         cap: 5 * GB,
         used: 1000,
         kept: 0,
-        caps: expect.arrayContaining([5 * GB]) as number[]
+        caps
       }
     });
     expect((await appOp('setStorageCap', { cap: 3 * GB })).status).toBe(400);
@@ -269,10 +271,10 @@ describe('Church books', () => {
     ]);
     await until(async () => {
       const { body } = await appOp('downloads');
-      return (body as unknown[]).length === 0;
+      return Array.isArray(body) && body.length === 0;
     });
     const after = await appOp('churchBooks', { archiveId: JUVA_ARCHIVE });
-    expect((after.body as unknown[])[1]).toMatchObject({
+    expect(trusted<unknown[]>(after.body)[1]).toMatchObject({
       onDisk: { images: 3, cached: 3 },
       download: null,
       next: { move: null, trash: 'remove' }
@@ -296,13 +298,15 @@ describe('Church books', () => {
     );
     await staging.commit();
     async function view() {
-      return (await (await op('tree', 'volumesView')).json()) as VolumesView;
+      return trusted<VolumesView>(
+        await (await op('tree', 'volumesView')).json()
+      );
     }
     expect(await view()).toMatchObject({ rows: [], listed: true });
     await appOp('startDownload', { volumeId: '302' });
     await until(async () => {
       const { body } = await appOp('downloads');
-      return (body as unknown[]).length === 0;
+      return Array.isArray(body) && body.length === 0;
     });
     expect((await view()).rows).toMatchObject([
       {
@@ -375,7 +379,7 @@ describe('A dataset replaced while open', () => {
   async function persons() {
     const res = await op('tree', 'persons');
     return res.ok
-      ? ((await res.json()) as Array<{ given: string }>).map((p) => p.given)
+      ? trusted<Array<{ given: string }>>(await res.json()).map((p) => p.given)
       : res.status;
   }
 

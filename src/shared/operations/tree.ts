@@ -13,13 +13,17 @@ import type {
 import { answers, asksNothing, writes } from './operation';
 import { fieldsOf, isId, isIdOrNull, isString } from './read';
 
-const RELATIONS = new Set<string>([
+const RELATIONS = new Set<unknown>([
   'father',
   'mother',
   'spouse',
   'child',
   'sibling'
-]);
+] satisfies Relation[]);
+
+function isRelation(value: unknown): value is Relation {
+  return RELATIONS.has(value);
+}
 
 // The operation refuses a sex that GEDCOM does not have, with a message.
 export function personNameOf(value: unknown): PersonName | null {
@@ -27,6 +31,7 @@ export function personNameOf(value: unknown): PersonName | null {
   if (fields === null) return null;
   const { given, surname, sex } = fields;
   if (!isString(given) || !isString(surname) || !isString(sex)) return null;
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the operation refuses a wrong sex later
   return { given, surname, sex: sex as Sex };
 }
 
@@ -42,10 +47,10 @@ function relativeOf(value: unknown): NewRelative | null {
   const fields = fieldsOf(value);
   if (fields === null) return null;
   const { relation, familyId } = fields;
-  if (!isString(relation) || !RELATIONS.has(relation)) return null;
+  if (!isRelation(relation)) return null;
   const who = whoOf(fields.who);
   if (who === null || !isIdOrNull(familyId)) return null;
-  return { relation: relation as Relation, who, familyId };
+  return { relation, who, familyId };
 }
 
 function moveTargetOf(value: unknown): MoveTarget | null {

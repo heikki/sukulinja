@@ -287,7 +287,7 @@ test("a refused Conversion throws in the server's words", async () => {
     .then(() => null)
     .catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(ApiError);
-  expect((refused as ApiError).message).toBe('citation not found');
+  expect(refused).toHaveProperty('message', 'citation not found');
   expect(selected.links.get().get(11)).toEqual({ links: [ON_18] });
 });
 

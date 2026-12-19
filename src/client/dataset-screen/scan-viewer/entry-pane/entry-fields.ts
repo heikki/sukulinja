@@ -2,6 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 import type { EntryLine, TypedFields } from '@/client/common/state';
+import { checkedOf, valueOf } from '@/client/common/ui/event-target';
 import { eventDates } from '@/shared/entries/events';
 import { offerWords } from '@/shared/entries/offers';
 import type { EntryEvent } from '@/shared/types';
@@ -125,7 +126,7 @@ class EntryFieldsElement extends LitElement {
         placeholder=${PLACEHOLDERS[kind]}
         aria-invalid=${unread ? 'true' : 'false'}
         @input=${(e: Event) => {
-          this.set(key, (e.target as HTMLInputElement).value);
+          this.set(key, valueOf(e));
         }}
       />
     </label>`;
@@ -147,7 +148,7 @@ class EntryFieldsElement extends LitElement {
           @change=${(e: Event) => {
             const detail: TickDetail = {
               key,
-              on: (e.target as HTMLInputElement).checked
+              on: checkedOf(e)
             };
             this.dispatchEvent(
               new CustomEvent('tick', { detail, bubbles: true, composed: true })

@@ -14,6 +14,7 @@ import { fileId, juvaAstia, rippiCitation } from '@/server/books/testing';
 import type { MemoryAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
+import { trusted } from '@/shared/trusted';
 import type {
   CitationLinks,
   EntryEvent,
@@ -392,7 +393,7 @@ test('an Entry is moved in its Volume by editing it, and refuses a Conversion', 
   const { db, citations } = withPeople([
     cite(2, rippiCitation(5001, '1790 - 1796', 12))
   ]);
-  const made = (await citeFor(citations, 1, entry(13))) as VolumeCitation;
+  const made = trusted<VolumeCitation>(await citeFor(citations, 1, entry(13)));
   const entryId = made.citation.entryId!;
   const moved = { left: 50, top: 60, width: 400, height: 40 };
 
@@ -478,7 +479,7 @@ test("with no references, the Volumes cited give the dataset's parishes", async 
   expect(await linesOf(citations.linksOf(1))).toEqual([
     { citationId: 2, links: [{ ...ENTRY_LINK, archive: ARCHIVE }] }
   ]);
-  const made = (await citeFor(citations, 2, entry(14))) as VolumeCitation;
+  const made = trusted<VolumeCitation>(await citeFor(citations, 2, entry(14)));
   expect(made).toMatchObject({
     personId: 2,
     link: { image: 14, archive: ARCHIVE }

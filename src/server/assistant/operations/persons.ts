@@ -139,8 +139,10 @@ export const person = readOperation<{ id: number }>({
     if (view.hidden(id)) return { error: `This is ${LEFT_OUT}.` };
     const details = view.services.personDetails(id);
     if (details === null) return { error: 'No such person.' };
+    const p = view.ref(id);
+    if (typeof p === 'string') return { error: p };
     return {
-      ...(view.ref(id) as object),
+      ...p,
       sex: details.sex,
       facts: details.facts.map((f) => ({
         id: f.id,

@@ -7,6 +7,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import { addSpend } from '@/server/common/claude/client';
 import type { AnswerStyle, ClaudeModel } from '@/shared/assistant-choices';
+import { trusted } from '@/shared/trusted';
 import type { AssistantEvent, Spend } from '@/shared/types';
 
 import type { Model } from './model';
@@ -130,8 +131,8 @@ function propose(
     const wrong = misfit(writeInput(op), call.input);
     if (wrong !== null) return result(call, `Not proposed: ${wrong}.`, true);
   }
-  const { reason = '', ...input } = call.input as { reason?: string };
-  const asked = op.asks(view, input as never);
+  const { reason = '', ...input } = trusted<{ reason?: string }>(call.input);
+  const asked = op.asks(view, input);
   const added = 'rejected' in asked ? asked : proposal.propose(asked, reason);
   if ('rejected' in added) return result(call, added.rejected, true);
   tell({ type: 'proposed', item: added });
@@ -148,17 +149,16 @@ function proposeBatch(
 ) {
   const wrong = misfit(batchSchema(op), call.input);
   if (wrong !== null) return result(call, `Not proposed: ${wrong}.`, true);
-  const { reason, changes } = call.input as {
-    reason: string;
-    changes: unknown[];
-  };
+  const { reason, changes } = trusted<{ reason: string; changes: unknown[] }>(
+    call.input
+  );
   if (changes.length > MAX_BATCH) {
     return result(call, `At most ${MAX_BATCH} changes in one batch.`, true);
   }
   const asks: Asked[] = [];
   const leftOut: string[] = [];
   changes.forEach((input, i) => {
-    const asked = op.asks(view, input as never);
+    const asked = op.asks(view, input);
     if ('rejected' in asked) {
       leftOut.push(`#${i + 1}: ${asked.rejected}`);
     } else {
@@ -183,7 +183,7 @@ function show(
   call: Anthropic.Beta.BetaToolUseBlock,
   tell: (event: AssistantEvent) => void
 ) {
-  const shown = op.shows(view, call.input as never);
+  const shown = op.shows(view, call.input);
   if ('rejected' in shown) return result(call, shown.rejected, true);
   tell({ type: 'shown', ...shown });
   return result(call, `${shown.label}.`);
@@ -194,7 +194,7 @@ function withdraw(
   call: Anthropic.Beta.BetaToolUseBlock,
   tell: (event: AssistantEvent) => void
 ) {
-  const { item } = call.input as { item: number };
+  const { item } = trusted<{ item: number }>(call.input);
   if (!proposal.withdraw(item)) {
     return result(call, `No item #${item} waiting in the Proposal.`, true);
   }
@@ -224,7 +224,7 @@ async function answerTool(
     if (op === null) return result(call, `No tool named ${call.name}.`, true);
     const wrong = op.strict === false ? misfit(op.input, call.input) : null;
     if (wrong !== null) return result(call, `Not run: ${wrong}.`, true);
-    const input = call.input as never;
+    const { input } = call;
     tell({ type: 'reading', label: op.label(view, input) });
     return result(call, JSON.stringify(await op.run(view, input)));
   } catch (e) {

@@ -31,7 +31,7 @@ function cookieName(slug: string | null) {
 
 function isKept(v: unknown): v is ViewerKept {
   if (typeof v !== 'object' || v === null) return false;
-  const k = v as Record<string, unknown>;
+  const k: Record<string, unknown> = { ...v };
   function num(key: string) {
     return typeof k[key] === 'number';
   }

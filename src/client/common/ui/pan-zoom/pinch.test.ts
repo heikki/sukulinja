@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
+
 import { Pinch } from './pinch';
 import type { PinchOptions } from './pinch';
 import type { Point } from './transform';
@@ -37,20 +39,18 @@ function pinch() {
 function gesture(type: string, scale: number, t: number) {
   now = t;
   const e = new Event(type, { cancelable: true });
-  Object.assign(e, { scale, clientX: 10, clientY: 20 });
-  return e;
+  return Object.assign(e, { scale, clientX: 10, clientY: 20 });
 }
 
 // Only the fields that a pinch reads. The tests have no DOM for a real event.
 function wheel(init: Partial<WheelEvent>) {
-  const e: Partial<WheelEvent> = {
+  return fake<WheelEvent>({
     deltaY: 0,
     ctrlKey: false,
     clientX: 10,
     clientY: 20,
     ...init
-  };
-  return e as WheelEvent;
+  });
 }
 
 function zoomed() {

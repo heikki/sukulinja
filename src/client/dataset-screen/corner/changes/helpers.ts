@@ -305,6 +305,7 @@ const KINDS: { [K in Kind]: KindRow<K> } = {
 // The row of the kind of the Change. TypeScript cannot tie the kind of `what`
 // to its row, so this function widens the row.
 function rowOf(what: ChangeWhat) {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- see the comment above
   return KINDS[what.kind] as unknown as KindRow<Kind>;
 }
 

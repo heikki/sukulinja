@@ -4,6 +4,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { ApiError } from '@/client/common/data/dataset-api';
 import { openLifecycleApi } from '@/client/common/data/dataset-api/lifecycle';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { targetOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { DatasetInfo } from '@/shared/types';
 
@@ -86,7 +87,7 @@ class DatasetListElement extends LitElement {
   };
 
   private readonly onFileChange = (e: Event) => {
-    const input = e.target as HTMLInputElement;
+    const input = targetOf(e, HTMLInputElement);
     const file = input.files?.[0];
     input.value = '';
     if (file === undefined) return;

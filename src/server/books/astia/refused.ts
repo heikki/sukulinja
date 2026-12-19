@@ -1,4 +1,4 @@
-import { Refusal } from '@/server/common/operations';
+import { handlerOf, Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
 
 import { ASTIA_FAILED, AstiaError } from './astia';
@@ -40,18 +40,18 @@ async function answerRefused(answer: unknown) {
 // Each handler of the table answers 502 when Astia fails during the answer. A
 // streaming handler answers 502 only before its first line.
 export function astiaRefused<T>(handlers: Handlers<T>): Handlers<T> {
-  const each = handlers as Record<string, (...args: unknown[]) => unknown>;
   const wrapped = Object.fromEntries(
-    Object.entries(each).map(([name, handle]) => [
+    Object.keys(handlers).map((name) => [
       name,
-      async (...args: unknown[]) => {
+      async (input: unknown, signal: AbortSignal) => {
         try {
-          return await answerRefused(handle(...args));
+          return await answerRefused(handlerOf(handlers, name)(input, signal));
         } catch (err) {
           return refusedForAstia(err);
         }
       }
     ])
   );
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the map wraps each handler of the table
   return wrapped as Handlers<T>;
 }

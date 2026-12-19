@@ -82,19 +82,21 @@ async function readUpload(req: Request) {
 // Reads `{ name, given, surname, sex }`, each a string, as a new dataset and
 // its first person. Else the result is the reason in words.
 async function readNew(req: Request) {
-  const body = (await req.json().catch(() => null)) as unknown;
+  const body: unknown = await req.json().catch(() => null);
   if (typeof body !== 'object' || body === null) return 'expected JSON';
-  const { name, given, surname, sex } = body as Record<string, unknown>;
-  const strings = [name, given, surname, sex];
-  if (!strings.every((v) => typeof v === 'string')) {
+  const fields: Record<string, unknown> = { ...body };
+  const { name, given, surname, sex } = fields;
+  if (
+    typeof name !== 'string' ||
+    typeof given !== 'string' ||
+    typeof surname !== 'string' ||
+    typeof sex !== 'string'
+  ) {
     return 'expected { name, given, surname, sex }';
   }
-  const first = {
-    given: given as string,
-    surname: surname as string,
-    sex: sex as Sex
-  };
-  const displayName = (name as string).trim();
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- refusedName refuses a wrong sex
+  const first = { given, surname, sex: sex as Sex };
+  const displayName = name.trim();
   const slug = slugFromFilename(displayName);
   if (slug === '') return 'The name needs a letter or a digit.';
   return refusedName(first)?.rejected ?? { slug, displayName, first };
@@ -103,10 +105,10 @@ async function readNew(req: Request) {
 // Reads `{ name }` as the name of a dataset and its slug. Else the result is
 // the reason in words.
 async function readName(req: Request) {
-  const body = (await req.json().catch(() => null)) as unknown;
+  const body: unknown = await req.json().catch(() => null);
   const name =
-    typeof body === 'object' && body !== null
-      ? (body as Record<string, unknown>).name
+    typeof body === 'object' && body !== null && 'name' in body
+      ? body.name
       : undefined;
   if (typeof name !== 'string') return 'expected { name }';
   const displayName = name.trim();

@@ -5,6 +5,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { Asking } from '@/client/common/data/asking';
 import type { AppApi } from '@/client/common/data/dataset-api/app';
 import { appApi } from '@/client/common/state';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { AssistantKeyStatus } from '@/shared/types';
 
@@ -128,7 +129,7 @@ class AssistantKeyElement extends LitElement {
           autocomplete="off"
           .value=${this.typed}
           @input=${(e: Event) => {
-            this.typed = (e.target as HTMLInputElement).value;
+            this.typed = valueOf(e);
           }}
         />
         <button

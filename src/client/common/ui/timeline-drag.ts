@@ -9,6 +9,8 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 import { canMove } from '@/shared/timeline';
 import type { PhotoRow } from '@/shared/types';
 
+import { currentTargetOf } from './event-target';
+
 interface Target {
   id: number;
   after: boolean;
@@ -78,7 +80,7 @@ export class TimelineDrag implements ReactiveController {
       },
       dragover: (e: DragEvent) => {
         if (this.dragged === null) return;
-        const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const box = currentTargetOf(e, HTMLElement).getBoundingClientRect();
         this.aim(photoId, e.clientX > box.left + box.width / 2);
         const allowed = this.target?.allowed === true;
         if (allowed) e.preventDefault();

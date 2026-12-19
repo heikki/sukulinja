@@ -1,5 +1,7 @@
 import { html } from 'lit';
 
+import { checkedOf, valueOf } from '@/client/common/ui/event-target';
+import { isSex } from '@/shared/sex';
 import type { Sex } from '@/shared/types';
 
 const SEXES: Array<[Sex, string]> = [
@@ -25,7 +27,7 @@ export function nameField(
       placeholder=${hint}
       .value=${value}
       @input=${(e: Event) => {
-        set((e.target as HTMLInputElement).value);
+        set(valueOf(e));
       }}
     />
   </label>`;
@@ -36,7 +38,8 @@ export function sexField(sex: Sex, set: (sex: Sex) => void) {
     <span>Sex</span>
     <select
       @change=${(e: Event) => {
-        set((e.target as HTMLSelectElement).value as Sex);
+        const value = valueOf(e);
+        if (isSex(value)) set(value);
       }}
     >
       ${(sex === 'X' ? [...SEXES, OTHER] : SEXES).map(
@@ -70,7 +73,7 @@ export function deathField(died: {
         .checked=${died.deceased}
         ?disabled=${dated || died.fixed === true}
         @change=${(e: Event) => {
-          died.setDeceased((e.target as HTMLInputElement).checked);
+          died.setDeceased(checkedOf(e));
         }}
       />
       <input
@@ -80,7 +83,7 @@ export function deathField(died: {
         placeholder="date, if known"
         .value=${died.date}
         @input=${(e: Event) => {
-          died.setDate((e.target as HTMLInputElement).value);
+          died.setDate(valueOf(e));
         }}
       />
     </span>

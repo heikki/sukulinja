@@ -422,11 +422,11 @@ describe('the assistant', () => {
     const events = await Array.fromAsync(
       api.ask({ ...asked, ...DEFAULT_CHOICE, style: 'normal' })
     );
-    expect(events[0]!.type).toBe('conversation');
+    const [first] = events;
+    if (first?.type !== 'conversation') throw new Error('No conversation');
     expect(events[1]).toEqual({ type: 'text', text: 'Hei.' });
     expect(events[2]).toMatchObject({ type: 'done', ended: 'answered' });
-    const id = (events[0] as { id: string }).id;
-    await api.forgetConversation({ id });
+    await api.forgetConversation({ id: first.id });
     // The call uses only POST, as every operation does.
     expect(await status(`${ORIGIN}/d/juva/api/forgetConversation`)).toBe(405);
   });

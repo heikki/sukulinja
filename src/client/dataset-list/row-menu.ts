@@ -4,6 +4,7 @@
 import { html, nothing, svg } from 'lit';
 
 import type { MenuItem } from '@/client/common/components/context-menu';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import type { DatasetInfo } from '@/shared/types';
 
@@ -77,7 +78,7 @@ export function menuButton(
         set(null);
         return;
       }
-      const opener = e.currentTarget as HTMLElement;
+      const opener = currentTargetOf(e, HTMLElement);
       const button = opener.getBoundingClientRect();
       const box = host.getBoundingClientRect();
       set({

@@ -7,6 +7,9 @@ import { importGedcom } from '@/server/import/gedcom';
 
 import { createFacts } from './facts';
 
+// A matcher for any number, such as a new id.
+const anyNumber: unknown = expect.any(Number);
+
 // Made-up people: Matti (1) is married to Liisa (2). Juho (3) is not in their
 // family.
 const GEDCOM = [
@@ -49,6 +52,12 @@ beforeEach(() => {
   });
 });
 
+// The id of the added Fact. The test fails when the add refuses.
+function idIn(answer: ReturnType<typeof facts.add>) {
+  if (answer === null || 'rejected' in answer) throw new Error('No Fact');
+  return answer.id;
+}
+
 function factRow(id: number) {
   return db
     .query<Record<string, unknown>, [number]>(
@@ -80,8 +89,8 @@ test('adds a Fact last among the person’s, its date read the Finnish way', () 
     date: '4.3.1820',
     place: ' Haukivuori '
   });
-  expect(added).toEqual({ id: expect.any(Number) as number });
-  const { id } = added as { id: number };
+  expect(added).toEqual<unknown>({ id: anyNumber });
+  const id = idIn(added);
   expect(factRow(id)).toEqual({
     scope_type: 'person',
     scope_id: 1,
@@ -109,19 +118,19 @@ test('adds a Fact last among the person’s, its date read the Finnish way', () 
 });
 
 test('an event that says nothing else is flagged as happened, as GEDCOM 7 has it', () => {
-  const { id } = facts.add(1, { ...BLANK, tag: 'BURI', familyId: null }) as {
-    id: number;
-  };
+  const id = idIn(facts.add(1, { ...BLANK, tag: 'BURI', familyId: null }));
   expect(factRow(id)).toMatchObject({ date_text: null, value: 'Y' });
 });
 
 test('a marriage is added to a family the person is a spouse in', () => {
-  const { id } = facts.add(2, {
-    ...BLANK,
-    tag: 'DIV',
-    familyId: 1,
-    date: '1790'
-  }) as { id: number };
+  const id = idIn(
+    facts.add(2, {
+      ...BLANK,
+      tag: 'DIV',
+      familyId: 1,
+      date: '1790'
+    })
+  );
   expect(factRow(id)).toMatchObject({ scope_type: 'family', scope_id: 1 });
   expect(changeOf('families', 1)).not.toBeNull();
   expect(changes[0]!.on).toEqual({ personId: 2 });
@@ -156,15 +165,17 @@ test('refuses a second birth, christening, death or burial', () => {
   expect(facts.add(1, { ...BLANK, tag: 'BIRT', familyId: null })).toEqual({
     rejected: 'They have a birth already: change that one.'
   });
-  expect(facts.add(1, { ...BLANK, tag: 'DEAT', familyId: null })).toEqual({
-    id: expect.any(Number) as number
+  expect(
+    facts.add(1, { ...BLANK, tag: 'DEAT', familyId: null })
+  ).toEqual<unknown>({
+    id: anyNumber
   });
   expect(facts.add(1, { ...BLANK, tag: 'DEAT', familyId: null })).toEqual({
     rejected: 'They have a death already: change that one.'
   });
   for (const tag of ['CHR', 'BURI']) {
     expect(facts.add(3, { ...BLANK, tag, familyId: null })).toMatchObject({
-      id: expect.any(Number) as number
+      id: anyNumber
     });
     expect(facts.add(3, { ...BLANK, tag, familyId: null })).toHaveProperty(
       'rejected'
@@ -172,8 +183,8 @@ test('refuses a second birth, christening, death or burial', () => {
   }
   // A person can have many Facts of some kinds, so the add makes one more.
   const residence = { ...BLANK, tag: 'RESI', familyId: null, place: 'Juva' };
-  expect(facts.add(1, residence)).toEqual({ id: expect.any(Number) as number });
-  expect(facts.add(1, residence)).toEqual({ id: expect.any(Number) as number });
+  expect(facts.add(1, residence)).toEqual<unknown>({ id: anyNumber });
+  expect(facts.add(1, residence)).toEqual<unknown>({ id: anyNumber });
 });
 
 test('an edit keeps a date typed as the panel shows it, and the rest of the Fact', () => {
@@ -199,14 +210,16 @@ test('an edit keeps a date typed as the panel shows it, and the rest of the Fact
 });
 
 test('edits a residence’s address, and its ADDR with it', () => {
-  const { id } = facts.add(1, {
-    ...BLANK,
-    tag: 'RESI',
-    familyId: null,
-    date: '1990',
-    place: 'Helsinki',
-    address: 'Kauppakatu 1'
-  }) as { id: number };
+  const id = idIn(
+    facts.add(1, {
+      ...BLANK,
+      tag: 'RESI',
+      familyId: null,
+      date: '1990',
+      place: 'Helsinki',
+      address: 'Kauppakatu 1'
+    })
+  );
   function address() {
     return db
       .query<{ address: string | null }, [number]>(

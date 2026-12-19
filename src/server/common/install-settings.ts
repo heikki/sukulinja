@@ -3,6 +3,8 @@
 
 import { join } from 'node:path';
 
+import { trusted } from '@/shared/trusted';
+
 export function settingsFileOf(dataDir: string) {
   return join(dataDir, 'settings.local.json');
 }
@@ -12,7 +14,9 @@ export async function readSettings(file: string) {
   const none: Record<string, unknown> = {};
   const settings = Bun.file(file);
   if (!(await settings.exists())) return none;
-  const read = (await settings.json().catch(() => null)) as typeof none | null;
+  const read = trusted<typeof none | null>(
+    await settings.json().catch(() => null)
+  );
   return read ?? none;
 }
 

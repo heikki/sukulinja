@@ -13,6 +13,7 @@ import {
 } from '@/client/common/data/prefs/assistant-choices';
 import { appState } from '@/client/common/state';
 import type { AppState, Exchange, ProposedItem } from '@/client/common/state';
+import { checkedOf, valueOf } from '@/client/common/ui/event-target';
 import { typing } from '@/client/common/ui/typing';
 
 import {
@@ -305,10 +306,7 @@ class AssistantElement extends SignalWatcher(LitElement) {
           .checked=${p.ticked || p.state === 'applied'}
           ?disabled=${p.state !== 'open' || applying}
           @change=${(e: Event) => {
-            this.state.assistant.tick(
-              p.id,
-              (e.target as HTMLInputElement).checked
-            );
+            this.state.assistant.tick(p.id, checkedOf(e));
           }}
         />
         <span>
@@ -414,7 +412,7 @@ class AssistantElement extends SignalWatcher(LitElement) {
         .value=${this.text}
         @keydown=${this.onKeyDown}
         @input=${(e: Event) => {
-          this.text = (e.target as HTMLTextAreaElement).value;
+          this.text = valueOf(e);
         }}
       ></textarea>
       <div class="actions">

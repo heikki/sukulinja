@@ -15,6 +15,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import { formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import { deleteCuts } from '@/shared/tree-cut';
 import type { FamilyRow, Relation } from '@/shared/types';
@@ -48,7 +49,7 @@ export function cardMenuAt(
   box: { personId: number; pos: Point }
 ) {
   e.preventDefault();
-  const canvas = (e.currentTarget as Element).closest('.canvas');
+  const canvas = currentTargetOf(e, Element).closest('.canvas');
   if (canvas === null) return null;
   const rect = canvas.getBoundingClientRect();
   const at = { x: e.clientX - rect.left, y: e.clientY - rect.top };

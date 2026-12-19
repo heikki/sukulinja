@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
+
 import type {
   CitationRow,
   Link,
@@ -55,7 +57,7 @@ const ROWS = [
 const PERSONS = new Map<number, PersonRow>(
   [1, 2, 3].map((id) => [
     id,
-    { id, given: `Person${id}`, surname: 'Esimerkki' } as unknown as PersonRow
+    fake<PersonRow>({ id, given: `Person${id}`, surname: 'Esimerkki' })
   ])
 );
 

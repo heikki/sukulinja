@@ -72,13 +72,13 @@ export class CornerPopover implements ReactiveController {
   }
 
   private readonly onOpened = (e: Event) => {
-    if ((e as CustomEvent).detail !== this.host) this.set(false);
+    if (!(e instanceof CustomEvent && e.detail === this.host)) this.set(false);
   };
 
   private readonly onPointerDown = (e: PointerEvent) => {
     const path = e.composedPath();
     if (path.includes(this.host)) return;
-    if (path.some((target) => hosts.has(target as HTMLElement))) return;
+    if (path.some((on) => on instanceof HTMLElement && hosts.has(on))) return;
     this.set(false);
   };
 

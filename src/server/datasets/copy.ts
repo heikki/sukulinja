@@ -34,7 +34,11 @@ function idsOf(db: Database, sql: string) {
 // The queries for unused records: shared notes with no note that points to
 // them, sources with no Citation, Entry or Photo, repositories with no source, and
 // media with no link.
-const UNUSED = {
+const HELD = ['shared_notes', 'sources', 'repositories', 'media'] as const;
+
+type Held = (typeof HELD)[number];
+
+const UNUSED: Record<Held, string> = {
   shared_notes: `SELECT id FROM shared_notes WHERE id NOT IN
     (SELECT shared_note_id FROM notes WHERE shared_note_id IS NOT NULL)`,
   sources: `SELECT id FROM sources WHERE
@@ -46,8 +50,6 @@ const UNUSED = {
   media:
     'SELECT id FROM media WHERE id NOT IN (SELECT media_id FROM media_links)'
 };
-
-type Held = keyof typeof UNUSED;
 
 // Deletes the records that only the deleted people held, with the records that
 // those held: the notes of a source, and the Citations of a note or shared
@@ -101,10 +103,7 @@ function prune(db: Database, keep: ReadonlySet<number>) {
     (id) => !keep.has(id)
   );
   const before = new Map(
-    Object.entries(UNUSED).map(([record, sql]) => [
-      record as Held,
-      idsOf(db, sql)
-    ])
+    HELD.map((record) => [record, idsOf(db, UNUSED[record])])
   );
   db.transaction(() => {
     const touched = new Set<number>();

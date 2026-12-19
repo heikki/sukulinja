@@ -121,7 +121,8 @@ export const missingPeople = readOperation<Missing>({
       sameByUid: twins.size,
       leftOutAsMaybeLiving: leftOut,
       people: missing.slice(from, from + PAGE).map((id) => {
-        const p = there.ref(id) as PersonRef;
+        const p = there.ref(id);
+        if (typeof p === 'string') throw new Error('A hidden person is listed');
         const { parents, spouses, children } = relativesOf(there, id, ref);
         return {
           ...p,
@@ -169,9 +170,11 @@ export const otherPerson = readOperation<Other>({
     }
     const details = there.services.personDetails(id);
     if (details === null) return { error: 'No such person there.' };
+    const p = ref(id);
+    if (typeof p === 'string') return { error: p };
     const { parents, spouses, children } = relativesOf(there, id, ref);
     return {
-      ...(ref(id) as object),
+      ...p,
       sex: details.sex,
       facts: details.facts.map((f) => ({
         kind: f.type ?? factKindLabel(f.tag),

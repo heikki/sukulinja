@@ -139,12 +139,13 @@ export function clientOf<T extends Table>(
     // eslint-disable-next-line @typescript-eslint/promise-function-async -- the stream is not a Promise
     client[name] = (...args: unknown[]) => {
       const [input, signal] = takesNothing(args) ? [{}, args[0]] : args;
-      const at = signal as AbortSignal | undefined;
+      const at = signal instanceof AbortSignal ? signal : undefined;
       return op.answer === 'lines'
         ? lines(name, op, input, at)
         : call(name, op, input, at);
     };
   }
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the loop gives a function to each operation of the table
   return client as ClientOf<T>;
 }
 

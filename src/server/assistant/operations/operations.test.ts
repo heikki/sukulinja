@@ -10,6 +10,7 @@ import { openDb } from '@/server/common/database/db';
 import { openServices } from '@/server/datasets/services';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
+import { trusted } from '@/shared/trusted';
 
 import {
   MAX_STRICT,
@@ -81,7 +82,7 @@ async function run(
     2026
   );
   const op = operationNamed(name)!;
-  return await op.run(view, input as never);
+  return await op.run(view, input);
 }
 
 async function read(
@@ -89,7 +90,7 @@ async function read(
   input: unknown,
   onScreen: OnScreen = { personId: null }
 ) {
-  return (await run(name, input, onScreen)) as Record<string, unknown>;
+  return trusted<Record<string, unknown>>(await run(name, input, onScreen));
 }
 
 test('finds people by name, leaving out who may be living', async () => {
@@ -233,7 +234,7 @@ function asks(name: string, input: unknown, onScreen: OnScreen) {
     onScreen,
     2026
   );
-  return writeNamed(name)!.asks(view, input as never);
+  return writeNamed(name)!.asks(view, input);
 }
 
 test('proposes nothing on someone who may be living, unless on screen', () => {
@@ -278,7 +279,7 @@ test('proposes a new dataset of the chart, the living on it included', () => {
 
 test('a fact edited keeps what is left null as it was', async () => {
   const matti = await read('person', { id: 1 });
-  const birth = (matti.facts as Array<{ id: number; tag: string }>).find(
+  const birth = trusted<Array<{ id: number; tag: string }>>(matti.facts).find(
     (f) => f.tag === 'BIRT'
   )!;
   expect(
@@ -320,7 +321,7 @@ function shows(name: string, input: unknown) {
     { personId: null },
     2026
   );
-  return showNamed(name)!.shows(view, input as never);
+  return showNamed(name)!.shows(view, input);
 }
 
 test('selects someone, and opens their source, but no one left out', async () => {
@@ -332,7 +333,7 @@ test('selects someone, and opens their source, but no one left out', async () =>
     rejected: `This is ${LEFT_OUT}.`
   });
   const matti = await read('person', { id: 1 });
-  const [source] = matti.sources as Array<{ id: number }>;
+  const [source] = trusted<Array<{ id: number }>>(matti.sources);
   const opened = shows('open_source', { personId: 1, citationId: source!.id });
   if ('rejected' in opened) throw new Error(opened.rejected);
   expect(opened.on).toMatchObject({ kind: 'citation', citationId: source!.id });
@@ -344,7 +345,7 @@ test('selects someone, and opens their source, but no one left out', async () =>
 
 test('adds a fact with its sources supporting it, once it has an id', async () => {
   const matti = await read('person', { id: 1 });
-  const [source] = matti.sources as Array<{ id: number }>;
+  const [source] = trusted<Array<{ id: number }>>(matti.sources);
   const fact = { tag: 'RESI', familyId: null, value: '', type: '' };
   const said = { date: '1830–1839', place: 'Kylä, Pitäjä, Suomi', address: '' };
   const input = { personId: 1, ...fact, ...said, citationIds: [source!.id] };

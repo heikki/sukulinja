@@ -21,6 +21,7 @@ import {
   startGlide
 } from '@/client/common/ui/pan-zoom';
 import type {
+  GestureEvent,
   GlideHandle,
   Point,
   ScaleBounds,
@@ -358,7 +359,7 @@ export class PictureStage implements ReactiveController {
     this.pinch.onGestureStart(e);
   };
 
-  readonly onGestureChange = (e: Event) => {
+  readonly onGestureChange = (e: GestureEvent) => {
     this.pinch.onGestureChange(e);
   };
 

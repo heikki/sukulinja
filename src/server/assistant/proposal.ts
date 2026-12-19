@@ -8,6 +8,7 @@
 import { Refusal } from '@/server/common/operations';
 import { OPERATIONS } from '@/shared/operations';
 import type { OperationName } from '@/shared/operations';
+import { fieldsOf } from '@/shared/operations/read';
 import type { Applied, ProposalItem } from '@/shared/types';
 
 import type { Asked, LaterStep } from './operations/operation';
@@ -47,13 +48,13 @@ function partOf(asked: Asked): Part | { rejected: string } {
   const onItem = asked.onItem ?? null;
   const body =
     onItem === null ? asked.body : { ...asked.body, personId: onItem };
-  const input: unknown = op.read(body);
+  const input = fieldsOf(op.read(body));
   if (input === null || op.answer !== 'json') {
     return { rejected: `The app's ${asked.operation} expects ${op.expects}.` };
   }
   return {
     operation: asked.operation,
-    input: input as Record<string, unknown>,
+    input,
     then: asked.then ?? [],
     onItem,
     addsPerson: asked.addsPerson === true

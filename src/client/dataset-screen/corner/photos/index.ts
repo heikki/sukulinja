@@ -10,6 +10,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { ALL_PHOTOS } from '@/client/common/state/photos';
 import type { PhotoFilter } from '@/client/common/state/photos';
+import { currentTargetOf, targetOf } from '@/client/common/ui/event-target';
 import { GridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import { TimelineDrag } from '@/client/common/ui/timeline-drag';
@@ -177,7 +178,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
   }
 
   private onPicked(e: Event) {
-    const input = e.target as HTMLInputElement;
+    const input = targetOf(e, HTMLInputElement);
     const files = [...(input.files ?? [])];
     input.value = '';
     if (files.length > 0) this.naming = { files };
@@ -234,7 +235,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
             this.menu = null;
             return;
           }
-          const opener = e.currentTarget as Element;
+          const opener = currentTargetOf(e, Element);
           this.menu = { origins: true, at: this.under(opener), opener };
         }}
       >

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
 import type { ReactiveControllerHost } from 'lit';
 
 import { ViewportController } from './controller';
@@ -35,14 +36,14 @@ const host: ReactiveControllerHost = {
   }
 };
 
-const canvas = {
+const canvas = fake<HTMLElement>({
   addEventListener: () => {
     // no-op
   },
   removeEventListener: () => {
     // no-op
   }
-} as unknown as HTMLElement;
+});
 
 class FakeResizeObserver {
   observed = false;
@@ -93,7 +94,7 @@ function edges(controller: ViewportController) {
 
 function mouse(x: number, t: number) {
   now = t;
-  return { clientX: x, clientY: 0, button: 0 } as unknown as MouseEvent;
+  return fake<MouseEvent>({ clientX: x, clientY: 0, button: 0 });
 }
 
 beforeEach(() => {
@@ -119,7 +120,7 @@ function setup() {
   const measurements: ViewportMeasurements = {
     chartExtents: () => EXTENTS,
     canvasSize: () => ({ width: 800, height: 600 }),
-    canvasRect: () => rect as DOMRect,
+    canvasRect: () => fake<DOMRect>(rect),
     onSettle: () => {
       settles += 1;
     }
@@ -166,14 +167,14 @@ test('let go past the edge at rest, it springs back', () => {
 });
 
 function wheel(x: number, deltaY: number) {
-  return {
+  return fake<WheelEvent>({
     clientX: x,
     clientY: 300,
     deltaY,
     preventDefault: () => {
       // no-op
     }
-  } as unknown as WheelEvent;
+  });
 }
 
 test("a wheel zoom past the canvas's edge goes on, and stays once it stops", () => {

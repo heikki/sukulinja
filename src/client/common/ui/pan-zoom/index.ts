@@ -14,3 +14,4 @@ export type { GlideHandle } from './glide';
 export { Panning } from './panning';
 export type { FlingOptions } from './fling';
 export { Pinch } from './pinch';
+export type { GestureEvent } from './pinch';

@@ -10,6 +10,7 @@ import {
 import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import { NO_DETAILS } from '@/shared/photo-details';
 import type { PhotoDetails } from '@/shared/photo-details';
@@ -152,7 +153,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
           @contextmenu=${(e: MouseEvent) => {
             e.preventDefault();
             if (box !== null) return;
-            const row = e.currentTarget as HTMLElement;
+            const row = currentTargetOf(e, HTMLElement);
             this.openMenu(personId, row, { x: e.clientX, y: e.clientY });
           }}
           @keydown=${(e: KeyboardEvent) => {
@@ -163,7 +164,7 @@ class PhotoPeopleElement extends SignalWatcher(LitElement) {
               return;
             }
             e.preventDefault();
-            const row = e.currentTarget as HTMLElement;
+            const row = currentTargetOf(e, HTMLElement);
             const at = row.getBoundingClientRect();
             this.openMenu(personId, row, { x: at.left + 16, y: at.bottom });
           }}

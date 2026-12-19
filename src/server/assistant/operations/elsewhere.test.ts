@@ -8,12 +8,13 @@ import { openTreeView } from '@/server/assistant/tree-view';
 import { memoryAstia } from '@/server/books/testing';
 import { openCitations } from '@/server/citations';
 import { openDb } from '@/server/common/database/db';
-import type { Handler } from '@/server/common/operations';
+import { handlerOf } from '@/server/common/operations';
 import { openServices } from '@/server/datasets/services';
 import { treeOperations } from '@/server/datasets/tree-operations';
 import { factOperations } from '@/server/facts/operations';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';
+import { trusted } from '@/shared/trusted';
 
 import { operationNamed, writeNamed } from './catalogue';
 
@@ -125,12 +126,12 @@ function idOf(db: Database, given: string) {
 }
 
 async function read(name: string, input: unknown) {
-  const answer = await operationNamed(name)!.run(view(), input as never);
-  return answer as Record<string, unknown>;
+  const answer = await operationNamed(name)!.run(view(), input);
+  return trusted<Record<string, unknown>>(answer);
 }
 
 function labelOf(name: string, input: unknown) {
-  return operationNamed(name)!.label(view(), input as never);
+  return operationNamed(name)!.label(view(), input);
 }
 
 test('lists the other datasets', async () => {
@@ -146,7 +147,7 @@ test('lists who this tree lacks, with their twins here by UID', async () => {
     sameByUid: 2,
     leftOutAsMaybeLiving: 1
   });
-  const people = missing.people as Array<Record<string, unknown>>;
+  const people = trusted<Array<Record<string, unknown>>>(missing.people);
   const antti = people.find((p) => p.name === 'Antti Esimerkki')!;
   expect(antti.children).toMatchObject([
     { name: 'Matti Esimerkki', here: { id: idOf(here, 'Matti') } }
@@ -186,7 +187,7 @@ test('reads a person of the other dataset, without sources', async () => {
 
 // The request of add_relative for the fields.
 function asks(fields: Record<string, unknown>) {
-  return writeNamed('add_relative')!.asks(view(), fields as never);
+  return writeNamed('add_relative')!.asks(view(), fields);
 }
 
 const ANTTI = {
@@ -216,8 +217,7 @@ function runHere() {
     ...factOperations(services.facts)
   };
   return async (name: string, input: unknown) => {
-    const handler = own[name as keyof typeof own] as Handler<unknown>;
-    return await handler(input as never, new AbortController().signal);
+    return await handlerOf(own, name)(input, new AbortController().signal);
   };
 }
 

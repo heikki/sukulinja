@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- the functions at the end give the erased types, see AnyReadOperation */
+
 // One request of the assistant to the dataset, described one time. It has the
 // description and input for Claude, the label for the user, and the action.
 // There are three kinds:
@@ -76,8 +78,11 @@ interface WriteOperation<Input = Record<string, unknown>> {
 }
 
 // The typecheck checks the input type of each operation where it is written.
-export type AnyReadOperation = ReadOperation<never>;
-export type AnyWriteOperation = WriteOperation<never>;
+// An operation in a list takes any input. The API checks the input of Claude
+// against the schema of the tool before the call, or fits.ts checks it. So the
+// input has the type that the operation gives.
+export type AnyReadOperation = ReadOperation<unknown>;
+export type AnyWriteOperation = WriteOperation<unknown>;
 
 export function readOperation<Input>(op: ReadOperation<Input>) {
   return op as unknown as AnyReadOperation;
@@ -101,7 +106,7 @@ interface ShowOperation<Input = Record<string, unknown>> {
   shows: (view: TreeView, input: Input) => Shown | { rejected: string };
 }
 
-export type AnyShowOperation = ShowOperation<never>;
+export type AnyShowOperation = ShowOperation<unknown>;
 
 export function showOperation<Input>(op: ShowOperation<Input>) {
   return op as unknown as AnyShowOperation;

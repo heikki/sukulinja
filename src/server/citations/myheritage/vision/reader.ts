@@ -15,6 +15,7 @@ import type {
   EntryName,
   Household
 } from '@/server/citations/myheritage/record';
+import { trusted } from '@/shared/trusted';
 
 // The location of an entry on an Image, in fractions of its width and height. A
 // reading gives this, whatever the size of the Image that the model read. A
@@ -175,7 +176,7 @@ export function cachedReader(
     const path = join(dir, at.volumeId, `${at.image}-${question}-${hash}.json`);
     const file = Bun.file(path);
     if (!fresh && (await file.exists())) {
-      return ((await file.json()) as { answer: T }).answer;
+      return trusted<{ answer: T }>(await file.json()).answer;
     }
     const answer = await read();
     // The reader writes a temporary file and then moves it in. Thus a stopped

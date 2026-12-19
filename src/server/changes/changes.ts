@@ -7,6 +7,7 @@ import type { Database } from 'bun:sqlite';
 
 import { ON_COLUMNS, openOn } from '@/server/common/on';
 import type { OnRow, OnSources } from '@/server/common/on';
+import { trusted } from '@/shared/trusted';
 import type {
   Change,
   ChangeOn,
@@ -128,7 +129,7 @@ export function openChanges(db: Database, sources: OnSources) {
   // all its Photos first, then gives them the Origin.
   function onlyAddsAfter(id: number) {
     return after.all(id).every((r) => {
-      const what = JSON.parse(r.what) as ChangeWhat;
+      const what = trusted<ChangeWhat>(JSON.parse(r.what));
       return what.kind === 'photo' && what.did === 'add';
     });
   }
@@ -141,7 +142,7 @@ export function openChanges(db: Database, sources: OnSources) {
     const last = newestOnPhoto.get(mediaId);
     if (last === null) return false;
     if (last.via !== viaNow()) return false;
-    const add = addWithOrigin(JSON.parse(last.what) as ChangeWhat, what);
+    const add = addWithOrigin(trusted<ChangeWhat>(JSON.parse(last.what)), what);
     if (add === null || !onlyAddsAfter(last.id)) return false;
     rewriteWhat.run(JSON.stringify(add), last.id);
     return true;
@@ -151,7 +152,7 @@ export function openChanges(db: Database, sources: OnSources) {
     return {
       id: row.id,
       at: row.at,
-      what: JSON.parse(row.what) as ChangeWhat,
+      what: trusted<ChangeWhat>(JSON.parse(row.what)),
       on: await onOf(row),
       who: row.who,
       via: row.via
@@ -181,7 +182,7 @@ export function openChanges(db: Database, sources: OnSources) {
         last !== null &&
         (on !== null || mediaId !== null) &&
         sameOn(last, onValues, mediaId) &&
-        replaces(JSON.parse(last.what) as ChangeWhat, change.what)
+        replaces(trusted<ChangeWhat>(JSON.parse(last.what)), change.what)
       ) {
         rewrite.run(at, JSON.stringify(change.what), who, via, last.id);
         return;

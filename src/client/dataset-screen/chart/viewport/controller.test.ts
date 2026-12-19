@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
 import type { Extents, Point } from '@/client/dataset-screen/chart/build/emit';
@@ -91,10 +92,10 @@ function flushRaf() {
   for (const cb of rafCallbacks.splice(0)) cb(mockNow);
 }
 
-class FakeElement {
-  classList: { contains: (s: string) => boolean };
-  constructor(classes: string[]) {
-    this.classList = { contains: (s) => classes.includes(s) };
+class FakeElement extends EventTarget {
+  classList = { contains: (s: string) => this.classes.includes(s) };
+  constructor(private readonly classes: string[]) {
+    super();
   }
 }
 
@@ -158,33 +159,33 @@ function setup(extents: Extents | null = EXTENTS, size: Size | null = SIZE) {
 }
 
 function mouse(x: number, y: number, button = 0): MouseEvent {
-  return { clientX: x, clientY: y, button } as unknown as MouseEvent;
+  return fake<MouseEvent>({ clientX: x, clientY: y, button });
 }
 
 function wheel(x: number, y: number, deltaY: number): WheelEvent {
-  return {
+  return fake<WheelEvent>({
     clientX: x,
     clientY: y,
     deltaY,
     preventDefault: () => {
       // no-op
     }
-  } as unknown as WheelEvent;
+  });
 }
 
-function dblclickWithPath(path: object[]): MouseEvent {
-  return { composedPath: () => path } as unknown as MouseEvent;
+function dblclickWithPath(path: EventTarget[]): MouseEvent {
+  return fake<MouseEvent>({ composedPath: () => path });
 }
 
 function fakeCanvas(): HTMLElement {
-  return {
+  return fake<HTMLElement>({
     addEventListener: () => {
       // no-op
     },
     removeEventListener: () => {
       // no-op
     }
-  } as unknown as HTMLElement;
+  });
 }
 
 // --- Tests -----------------------------------------------------------------

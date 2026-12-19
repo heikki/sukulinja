@@ -7,6 +7,7 @@
 
 import { OPERATIONS } from '@/shared/operations';
 import type { Operations } from '@/shared/operations';
+import { trusted } from '@/shared/trusted';
 import type { AddedPhoto, PhotoMatch, Rescan } from '@/shared/types';
 
 import { asker, clientOf, settled } from './ask';
@@ -89,7 +90,7 @@ export function openDatasetApi(
       return await settled(signal, async () => {
         const url = `${astia}/${volumeId}/rescan`;
         const res = await ask("the Volume's re-scan", url, { signal });
-        return ((await res.json()) as { rescan: Rescan | null }).rescan;
+        return trusted<{ rescan: Rescan | null }>(await res.json()).rescan;
       });
     },
 
@@ -126,7 +127,7 @@ export function openDatasetApi(
         method: 'POST',
         body
       });
-      return (await res.json()) as AddedPhoto;
+      return trusted<AddedPhoto>(await res.json());
     },
 
     async matchPhoto(photoId, file) {
@@ -138,7 +139,7 @@ export function openDatasetApi(
         `${dataset}/api/matchPhoto`,
         { method: 'POST', body }
       );
-      return (await res.json()) as PhotoMatch;
+      return trusted<PhotoMatch>(await res.json());
     }
   };
 }

@@ -10,6 +10,7 @@ import { assistantOn } from '@/client/common/data/prefs/assistant-flag';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { formatBytes } from '@/client/common/ui/bytes';
+import { valueOf } from '@/client/common/ui/event-target';
 import type { Point } from '@/client/common/ui/pan-zoom';
 import { CLAUDE_MODELS } from '@/shared/assistant-choices';
 import type { VolumesRow } from '@/shared/types';
@@ -370,7 +371,7 @@ class VolumesElement extends SignalWatcher(LitElement) {
           placeholder="Filter by year or name"
           .value=${this.filter}
           @input=${(e: InputEvent) => {
-            this.filter = (e.target as HTMLInputElement).value;
+            this.filter = valueOf(e);
           }}
         />
         <button

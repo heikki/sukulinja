@@ -8,6 +8,7 @@ import { formatDates, formatName } from '@/client/common/data/person-labels';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { valueOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
 import { formStyles } from '@/client/common/ui/form-styles';
@@ -221,7 +222,7 @@ class RelativeFormElement extends LitElement {
       <span>Family</span>
       <select
         @change=${(e: Event) => {
-          this.chooseFamily(Number((e.target as HTMLSelectElement).value));
+          this.chooseFamily(Number(valueOf(e)));
         }}
       >
         ${this.families.map(

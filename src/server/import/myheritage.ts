@@ -199,6 +199,18 @@ function leaf(level: number, tag: string, value: string): GedNode {
   return { level, tag, value, children: [] };
 }
 
+// The four whole numbers of a _POSITION: x1 y1 x2 y2. Else the result is null.
+function cornersOf(value: string | undefined) {
+  const nums = (value ?? '')
+    .split(/\s+/u)
+    .filter((s) => s !== '')
+    .map(Number);
+  if (!nums.every(Number.isInteger)) return null;
+  const [x1, y1, x2, y2, ...more] = nums;
+  if (x1 === undefined || y1 === undefined || more.length > 0) return null;
+  return x2 === undefined || y2 === undefined ? null : { x1, y1, x2, y2 };
+}
+
 function transformObje(obje: GedNode): void {
   const file = findChild(obje, 'FILE');
   if (file === undefined) return;
@@ -216,12 +228,9 @@ function transformObje(obje: GedNode): void {
 
   const position = findChild(obje, '_POSITION');
   if (position === undefined) return;
-  const nums = (position.value ?? '')
-    .split(/\s+/u)
-    .filter((s) => s !== '')
-    .map(Number);
-  if (nums.length !== 4 || !nums.every(Number.isInteger)) return;
-  const [x1, y1, x2, y2] = nums as [number, number, number, number];
+  const corners = cornersOf(position.value);
+  if (corners === null) return;
+  const { x1, y1, x2, y2 } = corners;
   const cl = file.level + 1;
   file.children.push({
     level: cl,

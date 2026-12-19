@@ -5,6 +5,7 @@ import { customElement, property, state } from 'lit/decorators.js';
 
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { currentTargetOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { noteLines, noteWords } from '@/shared/notes';
 import type { NotePart } from '@/shared/notes';
@@ -159,7 +160,7 @@ class NotesElement extends SignalWatcher(LitElement) {
         if (!isMenuKey(e)) return;
         e.preventDefault();
         e.stopPropagation();
-        const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const box = currentTargetOf(e, HTMLElement).getBoundingClientRect();
         this.menu.open(n, { x: box.left + 16, y: box.bottom });
       }}
     >

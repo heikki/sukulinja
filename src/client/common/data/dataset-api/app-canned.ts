@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- a Proxy answers each call by its name, so the types of all the calls meet here */
+
 // An AppApi for tests. Each call answers with the value that the test gave for
 // its name. A call with no value answers undefined. It keeps no rules. It
 // records each call by name and input, so a test can see the calls.

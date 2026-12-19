@@ -19,6 +19,7 @@ import {
   openRouterModel
 } from '@/server/common/claude/client';
 import type { Spend } from '@/server/common/claude/client';
+import { trusted } from '@/shared/trusted';
 
 import type { Region, Scan } from './images';
 import type {
@@ -184,6 +185,37 @@ Give each person's answer under their number. The readable at the top is for the
 }
 
 // `readable` false means unreadable.
+const ENTRY_SCHEMA = {
+  type: 'object',
+  properties: {
+    readable: { type: 'boolean' },
+    found: { type: 'boolean' },
+    confidence: { type: 'number' },
+    born_year: { type: 'integer' },
+    event_date: { type: 'string' },
+    box: {
+      type: 'object',
+      properties: {
+        x: { type: 'integer' },
+        y: { type: 'integer' },
+        width: { type: 'integer' },
+        height: { type: 'integer' }
+      },
+      required: ['x', 'y', 'width', 'height'],
+      additionalProperties: false
+    }
+  },
+  required: [
+    'readable',
+    'found',
+    'confidence',
+    'born_year',
+    'event_date',
+    'box'
+  ],
+  additionalProperties: false
+};
+
 const SCHEMAS: Record<Question, Record<string, unknown>> = {
   pages: {
     type: 'object',
@@ -195,36 +227,7 @@ const SCHEMAS: Record<Question, Record<string, unknown>> = {
     required: ['readable', 'digits', 'number'],
     additionalProperties: false
   },
-  entry: {
-    type: 'object',
-    properties: {
-      readable: { type: 'boolean' },
-      found: { type: 'boolean' },
-      confidence: { type: 'number' },
-      born_year: { type: 'integer' },
-      event_date: { type: 'string' },
-      box: {
-        type: 'object',
-        properties: {
-          x: { type: 'integer' },
-          y: { type: 'integer' },
-          width: { type: 'integer' },
-          height: { type: 'integer' }
-        },
-        required: ['x', 'y', 'width', 'height'],
-        additionalProperties: false
-      }
-    },
-    required: [
-      'readable',
-      'found',
-      'confidence',
-      'born_year',
-      'event_date',
-      'box'
-    ],
-    additionalProperties: false
-  }
+  entry: ENTRY_SCHEMA
 };
 
 const ENTRIES_SCHEMA = {
@@ -237,9 +240,9 @@ const ENTRIES_SCHEMA = {
         type: 'object',
         properties: {
           person: { type: 'integer' },
-          ...(SCHEMAS.entry.properties as Record<string, unknown>)
+          ...ENTRY_SCHEMA.properties
         },
-        required: ['person', ...(SCHEMAS.entry.required as string[])],
+        required: ['person', ...ENTRY_SCHEMA.required],
         additionalProperties: false
       }
     }
@@ -430,23 +433,25 @@ export function claudeReader(options: ClaudeReaderOptions): ClaudeReader {
       const corner = await ask('pages', at, PAGES_PROMPT, {
         regions: [PAGE_CORNER]
       });
-      const read = toPages(corner.json as Parameters<typeof toPages>[0]);
+      const read = toPages(trusted<Parameters<typeof toPages>[0]>(corner.json));
       if (!('unreadable' in read)) return read;
       const top = await ask('pages', at, PAGE_TOP_PROMPT, {
         regions: [PAGE_TOP]
       });
-      return toPages(top.json as Parameters<typeof toPages>[0]);
+      return toPages(trusted<Parameters<typeof toPages>[0]>(top.json));
     },
     findEntry: async (at, person) => {
       const { json, scan } = await ask('entry', at, entryPrompt(person));
-      return json === null ? UNREADABLE : toEntry(json as EntryJson, scan);
+      return json === null
+        ? UNREADABLE
+        : toEntry(trusted<EntryJson>(json), scan);
     },
     findEntries: async (at, people) => {
       const asked = await ask('entry', at, entriesPrompt(people), {
         schema: ENTRIES_SCHEMA
       });
       return toEntries(
-        asked.json as EntriesJson | null,
+        trusted<EntriesJson | null>(asked.json),
         people.length,
         asked.scan
       );

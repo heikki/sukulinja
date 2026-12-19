@@ -1,5 +1,7 @@
 import { expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
+
 import { chartWords, systemFor } from './run';
 import type { TreeView } from './tree-view';
 
@@ -11,11 +13,11 @@ test('tells Claude the living are left out, unless they are included', () => {
 
 // A view of people 1… with `onChart` on the chart. Person 3 may be living.
 function viewOf(onChart: number[]) {
-  return {
+  return fake<TreeView>({
     onScreen: { personId: 1, onChart },
     hidden: (id: number) => id === 3,
     ref: (id: number) => ({ id, name: `P${id}`, born: 1800, died: 1860 })
-  } as unknown as TreeView;
+  });
 }
 
 test("names everyone on the chart, counting who's left out", () => {

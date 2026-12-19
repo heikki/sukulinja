@@ -6,6 +6,8 @@
 
 import { rename, rm, stat, writeFile } from 'node:fs/promises';
 
+import { trusted } from '@/shared/trusted';
+
 import type { Pins } from './types';
 
 const LOCK_RETRY_MS = 10;
@@ -28,7 +30,7 @@ async function writeJson(path: string, value: unknown) {
 
 async function readIfThere<T>(path: string) {
   const file = Bun.file(path);
-  return (await file.exists()) ? ((await file.json()) as T) : null;
+  return (await file.exists()) ? trusted<T>(await file.json()) : null;
 }
 
 // Reads the local pins. There are none when the file does not exist yet.
@@ -67,7 +69,9 @@ async function tryLock(lock: string) {
     );
     return true;
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false;
+    if (err instanceof Error && 'code' in err && err.code === 'EEXIST') {
+      return false;
+    }
     throw err;
   }
 }

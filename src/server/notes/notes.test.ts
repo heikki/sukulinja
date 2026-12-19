@@ -7,6 +7,9 @@ import { importGedcom } from '@/server/import/gedcom';
 
 import { createNotes } from './notes';
 
+// A matcher for any number, such as a new id.
+const anyNumber: unknown = expect.any(Number);
+
 // Made-up people: Matti (1) is married to Liisa (2). Juho (3) is not in their
 // family. Matti and Juho point to the same shared note.
 const GEDCOM = [
@@ -93,8 +96,8 @@ test('the notes of a person come first, then the notes of their Facts', () => {
 
 test('adds a note to the person, and to a Fact of their marriage', () => {
   const marriage = idOf('MARR');
-  expect(notes.add(2, null, '  Liisan oma  ')).toEqual({
-    id: expect.any(Number) as number
+  expect(notes.add(2, null, '  Liisan oma  ')).toEqual<unknown>({
+    id: anyNumber
   });
   notes.add(2, marriage, 'Toinen');
   expect(texts(2)).toEqual(['Liisan oma', 'Wedding at the manor', 'Toinen']);

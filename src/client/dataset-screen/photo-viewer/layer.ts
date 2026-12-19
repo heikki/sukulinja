@@ -14,6 +14,7 @@ import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { photoHeader } from '@/client/common/state/corner/reminder-places';
+import { targetOf } from '@/client/common/ui/event-target';
 import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
 import type { Box, PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
@@ -281,7 +282,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
       type="file"
       accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif"
       @change=${(e: Event) => {
-        const input = e.target as HTMLInputElement;
+        const input = targetOf(e, HTMLInputElement);
         const file = input.files?.[0];
         input.value = '';
         if (file !== undefined) void this.viewer.replaceWith(file);

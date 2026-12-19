@@ -120,8 +120,8 @@ function eventOf(value: unknown): EntryEvent | null | undefined {
 // undefined.
 function pageOf(value: unknown) {
   if (value === undefined || value === null) return null;
-  return Number.isSafeInteger(value) && (value as number) > 0
-    ? (value as number)
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+    ? value
     : undefined;
 }
 
@@ -131,13 +131,14 @@ function entryFieldsOf(value: unknown): EntryFields | null {
   if (value === undefined) return NO_FIELDS;
   const fields = fieldsOf(value);
   if (fields === null) return null;
-  const read = {
-    date: optionalString(fields.date),
-    lifeDate: optionalString(fields.lifeDate),
-    place: optionalString(fields.place),
-    page: pageOf(fields.page)
-  };
-  return Object.values(read).includes(undefined) ? null : (read as EntryFields);
+  const date = optionalString(fields.date);
+  const lifeDate = optionalString(fields.lifeDate);
+  const place = optionalString(fields.place);
+  const page = pageOf(fields.page);
+  if (date === undefined || lifeDate === undefined || place === undefined) {
+    return null;
+  }
+  return page === undefined ? null : { date, lifeDate, place, page };
 }
 
 function tickedOf(value: unknown): Ticked | null {

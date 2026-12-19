@@ -45,7 +45,7 @@ test("a baptism's child's Citation supports their Facts, the parents' none", asy
       { personId: 2, role: 'MOTH' }
     ])
   );
-  const [matti, liisa] = rows.map((r) => r.citation.id) as [number, number];
+  const [matti = 0, liisa = 0] = rows.map((r) => r.citation.id);
   expect(citations.support(matti, 1, true)).toMatchObject({ supports: [1] });
   // Not the Facts of his marriage, and not the own Facts of his mother.
   expect(citations.support(matti, 3, true)).toEqual(refused);
@@ -75,7 +75,7 @@ test("a marriage's Citations support the couple's family's Facts only", async ()
       ]
     )
   );
-  const [matti, liisa] = rows.map((r) => r.citation.id) as [number, number];
+  const [matti = 0, liisa = 0] = rows.map((r) => r.citation.id);
   expect(citations.support(liisa, 3, true)).toMatchObject({ supports: [3] });
   expect(citations.support(matti, 3, true)).toMatchObject({ supports: [3] });
   expect(citations.support(matti, 1, true)).toEqual(refused);
@@ -103,7 +103,7 @@ test('support made before the rule is found, and taken back with a Change', asyn
       { personId: 3, role: 'CHIL' }
     ])
   );
-  const [matti, juho] = rows.map((r) => r.citation.id) as [number, number];
+  const [matti = 0, juho = 0] = rows.map((r) => r.citation.id);
   db.run('INSERT INTO fact_citations (fact_id, citation_id) VALUES (1, ?)', [
     matti
   ]);

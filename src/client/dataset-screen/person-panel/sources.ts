@@ -14,6 +14,7 @@ import type {
   SourceGroup
 } from '@/client/common/state';
 import { editsInViewer } from '@/client/common/state/viewer/source-edit';
+import { currentTargetOf, targetOf } from '@/client/common/ui/event-target';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formStyles } from '@/client/common/ui/form-styles';
 import type {
@@ -382,7 +383,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
         })}
         data-citation=${c.id}
         @click=${(e: Event) => {
-          const on = e.target as Element;
+          const on = targetOf(e, Element);
           if (on.closest('a, .fold, .record') === null) act();
         }}
         @contextmenu=${(e: MouseEvent) => {
@@ -393,7 +394,7 @@ class PersonSourcesElement extends SignalWatcher(LitElement) {
           // From the keyboard, the menu opens under the start of the title.
           if (!isMenuKey(e)) return;
           e.preventDefault();
-          const row = e.currentTarget as Element;
+          const row = currentTargetOf(e, Element);
           const title = row.querySelector('button.title') ?? row;
           const at = title.getBoundingClientRect();
           this.menu.open(source, { x: at.left + 16, y: at.bottom });

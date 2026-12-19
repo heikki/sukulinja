@@ -10,6 +10,7 @@ import type Anthropic from '@anthropic-ai/sdk';
 
 import type { Model } from '@/server/assistant/model';
 import { juvaAstia, rippiCitation, VOLUMES } from '@/server/books/testing';
+import { trusted } from '@/shared/trusted';
 
 import { servedDataset } from './served-dataset';
 
@@ -21,9 +22,9 @@ async function cannedAssistant(
   return await Promise.resolve({
     content: [{ type: 'text', text: 'Hei.', citations: null }],
     stopReason: 'end_turn',
-    usage: JSON.parse(
-      '{"input_tokens":10,"output_tokens":2}'
-    ) as Anthropic.Beta.BetaUsage,
+    usage: trusted<Anthropic.Beta.BetaUsage>(
+      JSON.parse('{"input_tokens":10,"output_tokens":2}')
+    ),
     model: 'claude-opus-5-5'
   });
 }

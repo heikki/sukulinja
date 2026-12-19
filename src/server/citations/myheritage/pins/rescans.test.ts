@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { openStorage, openVolumeFacts } from '@/server/books';
 import { fileId, memoryAstia } from '@/server/books/testing';
 import type { MemoryAstia } from '@/server/books/testing';
+import { trusted } from '@/shared/trusted';
 import type { Rescan, StalePin } from '@/shared/types';
 
 import { routeRescan, switchFilming } from './rescans';
@@ -120,9 +121,9 @@ test('tells of a re-scan, and what switching leaves out, without switching', asy
     new AbortController().signal
   );
   listed.rescan('v1', 8);
-  const { rescan } = (await (await ask('GET', 'v1')).json()) as {
-    rescan: Rescan;
-  };
+  const { rescan } = trusted<{ rescan: Rescan }>(
+    await (await ask('GET', 'v1')).json()
+  );
   // A pin saved without a `by` counts as by hand.
   const byHand: StalePin = {
     kind: 'record',

@@ -12,6 +12,7 @@ import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import type { PhotoMove } from '@/client/common/state/photos/viewer';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
+import { targetOf } from '@/client/common/ui/event-target';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
 import { moveOf } from '@/client/common/ui/step-keys';
 import { gedcomDate } from '@/shared/dates';
@@ -152,7 +153,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   }
 
   private readonly onLoad = (e: Event) => {
-    const img = e.target as HTMLImageElement;
+    const img = targetOf(e, HTMLImageElement);
     this.size = { width: img.naturalWidth, height: img.naturalHeight };
     // The fit comes after the stage has its size.
     void this.updateComplete.then(() => {

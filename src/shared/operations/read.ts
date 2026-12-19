@@ -5,10 +5,12 @@ import type { Box } from '@/shared/types';
 
 export type Fields = Record<string, unknown>;
 
+function isFields(value: unknown): value is Fields {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function fieldsOf(value: unknown): Fields | null {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Fields)
-    : null;
+  return isFields(value) ? value : null;
 }
 
 export function isId(value: unknown): value is number {
@@ -52,5 +54,5 @@ export function boxOf(value: unknown): Box | null {
 export function listOf<T>(value: unknown, read: (v: unknown) => T | null) {
   if (!Array.isArray(value)) return null;
   const items = value.map(read);
-  return items.some((v) => v === null) ? null : (items as T[]);
+  return items.every((v): v is T => v !== null) ? items : null;
 }

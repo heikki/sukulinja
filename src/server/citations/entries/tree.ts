@@ -34,7 +34,8 @@ function ownerOf(
 ): Owner | null {
   const owner = entryOwner({ event, people });
   if (owner === null) return null;
-  const [personId, bride] = owner as [number, number | undefined];
+  const [personId, bride] = owner;
+  if (personId === undefined) return null;
   if (bride === undefined) return { personId, family: false, familyId: null };
   return { personId, family: true, familyId: coupleOf(personId, bride) };
 }

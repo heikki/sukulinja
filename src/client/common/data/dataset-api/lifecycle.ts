@@ -2,6 +2,7 @@
 // import, export, duplicate, rename and delete. This is the twin of the Dataset API for the verbs
 // of the registry. It also has their route strings.
 
+import { trusted } from '@/shared/trusted';
 import type {
   DatasetInfo,
   ExportSaved,
@@ -44,7 +45,7 @@ export function openLifecycleApi({
   async function outcome(body: ReadableStream<Uint8Array>, on: ImportHooks) {
     try {
       for await (const raw of readNdjson(body)) {
-        const event = raw as ImportEvent;
+        const event = trusted<ImportEvent>(raw);
         if (event.type === 'log') on.progress(event.message);
         else if (event.type === 'error') throw new ApiError(event.message);
         else return event.info;
@@ -60,7 +61,7 @@ export function openLifecycleApi({
   return {
     async list() {
       const res = await ask('Datasets', datasets);
-      return (await res.json()) as DatasetInfo[];
+      return trusted<DatasetInfo[]>(await res.json());
     },
 
     async importFile({ file, name }, hooks) {
@@ -81,14 +82,14 @@ export function openLifecycleApi({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(fields)
       });
-      return (await res.json()) as DatasetInfo;
+      return trusted<DatasetInfo>(await res.json());
     },
 
     async exportAs(slug) {
       const res = await ask('Exporting', `${datasets}/${slug}/export`, {
         method: 'POST'
       });
-      return (await res.json()) as ExportSaved;
+      return trusted<ExportSaved>(await res.json());
     },
 
     async duplicate(slug, name) {
@@ -97,7 +98,7 @@ export function openLifecycleApi({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name })
       });
-      return (await res.json()) as DatasetInfo;
+      return trusted<DatasetInfo>(await res.json());
     },
 
     async rename(slug, name) {
@@ -106,7 +107,7 @@ export function openLifecycleApi({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ name })
       });
-      return (await res.json()) as DatasetInfo;
+      return trusted<DatasetInfo>(await res.json());
     },
 
     async remove(slug) {

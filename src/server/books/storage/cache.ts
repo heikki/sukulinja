@@ -37,6 +37,7 @@ import {
   saveSetting,
   settingsFileOf
 } from '@/server/common/install-settings';
+import { trusted } from '@/shared/trusted';
 import type { StorageStatus, VolumeOnDisk } from '@/shared/types';
 
 import { openCacheRoom } from './cache-room';
@@ -298,7 +299,9 @@ export function openCache({
   async function keptOf(volumeId: string) {
     const file = Bun.file(join(dir, volumeId, OFFLOADED));
     if (!(await file.exists())) return null;
-    const read = (await file.json().catch(() => null)) as Partial<Kept> | null;
+    const read = trusted<Partial<Kept> | null>(
+      await file.json().catch(() => null)
+    );
     return {
       images: Array.isArray(read?.images) ? read.images : [],
       files: Array.isArray(read?.files) ? read.files : [],

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { bookKind, decodeEntities, yearRange } from '@/server/common/text';
 import type { BookKind, Years } from '@/server/common/text';
+import { trusted } from '@/shared/trusted';
 
 const ASTIA = 'https://astia.narc.fi/uusiastia';
 const USER_AGENT = 'sukulinja-citation-mapper/0.1';
@@ -378,7 +379,8 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     if (hit === undefined) {
       hit = Bun.file(rescanPath(volumeId))
         .json()
-        .catch(() => null) as Promise<ImageLists | null>;
+        .then((json: unknown) => trusted<ImageLists>(json))
+        .catch(() => null);
       keptRescans.set(volumeId, hit);
     }
     return await hit;
@@ -393,10 +395,12 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   // cached list, so the new scan stays after the run.
   async function peekPast(volumeId: string) {
     const path = imagesPath(volumeId);
-    const json = parseAnswer(await fetchPast(path), path) as ImageLists;
-    const cached = (await cacheFile(cacheKey(path))
-      .json()
-      .catch(() => null)) as ImageLists | null;
+    const json = trusted<ImageLists>(parseAnswer(await fetchPast(path), path));
+    const cached = trusted<ImageLists | null>(
+      await cacheFile(cacheKey(path))
+        .json()
+        .catch(() => null)
+    );
     const now = fileIds(json, 'full');
     if (cached === null || sameIds(fileIds(cached, 'full'), now)) {
       await forgetRescan(volumeId);
@@ -408,10 +412,9 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   }
 
   async function readOne(id: string) {
-    return (await fetchJson(`ws/aineisto/readOne.php?id=${id}`)) as {
-      sisaltyvat?: XmlNode[] | '';
-      titles?: string;
-    };
+    return trusted<{ sisaltyvat?: XmlNode[] | ''; titles?: string }>(
+      await fetchJson(`ws/aineisto/readOne.php?id=${id}`)
+    );
   }
 
   async function crawlSeries(id: string): Promise<Volume[]> {
@@ -444,7 +447,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     },
 
     async volumeImages(volumeId, size = 'full') {
-      const json = (await fetchJson(imagesPath(volumeId))) as ImageLists;
+      const json = trusted<ImageLists>(await fetchJson(imagesPath(volumeId)));
       return fileIds(json, size);
     },
 
@@ -454,7 +457,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
       if (json === undefined) {
         const cached = cacheFile(key);
         if (!(await cached.exists())) return null;
-        json = (await cached.json()) as ImageLists;
+        json = trusted<ImageLists>(await cached.json());
         readLists.set(key, json);
       }
       return fileIds(json, 'full');
@@ -508,11 +511,12 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
       const path = `ws/getArkistoList.php?letter=${encodeURIComponent(letter)}`;
       const listed = await fetchJson(path);
       if (!Array.isArray(listed)) return [];
-      return (listed as Array<{ id?: unknown; nimekkeet?: unknown }>).flatMap(
-        ({ id, nimekkeet }) =>
-          typeof id === 'string' && typeof nimekkeet === 'string'
-            ? [{ id, title: decodeEntities(nimekkeet) }]
-            : []
+      return trusted<Array<{ id?: unknown; nimekkeet?: unknown }>>(
+        listed
+      ).flatMap(({ id, nimekkeet }) =>
+        typeof id === 'string' && typeof nimekkeet === 'string'
+          ? [{ id, title: decodeEntities(nimekkeet) }]
+          : []
       );
     },
 

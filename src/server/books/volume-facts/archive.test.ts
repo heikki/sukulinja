@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
 import type { FolderFacts } from '@/server/books/storage';
+import { trusted } from '@/shared/trusted';
 
 import { factsArchive } from './archive';
 import type { Pins } from './types';
@@ -42,7 +43,7 @@ function stores(
   };
   function inFolder(id: string) {
     const text = files.get(id);
-    return text === undefined ? undefined : (JSON.parse(text) as Volume);
+    return text === undefined ? undefined : trusted<Volume>(JSON.parse(text));
   }
   return { archive: factsArchive(folder, facts), kept, inFolder };
 }

@@ -10,6 +10,7 @@ import {
 } from '@/client/common/components/box-stage/styles';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
+import { targetOf } from '@/client/common/ui/event-target';
 import { keepPointer } from '@/client/common/ui/keep-pointer';
 
 import { imageAfter, stepOf } from './keys';
@@ -130,7 +131,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
         .value=${this.typing ? noChange : live(String(image))}
         @focus=${(e: FocusEvent) => {
           this.typing = true;
-          (e.target as HTMLInputElement).select();
+          targetOf(e, HTMLInputElement).select();
         }}
         @blur=${() => {
           this.typing = false;
@@ -139,7 +140,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
         @mousedown=${(e: MouseEvent) => {
           // A click that gives the focus selects the number for a replacement.
           // Else its press would put the caret down and drop the selection.
-          const input = e.target as HTMLInputElement;
+          const input = targetOf(e, HTMLInputElement);
           if (this.shadowRoot?.activeElement === input) return;
           e.preventDefault();
           input.focus();
@@ -150,7 +151,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
           // there and does not close the viewer. After both, the arrow keys
           // step again. The field marks both as handled. Else WKWebView sends
           // them to macOS, which beeps.
-          const input = e.target as HTMLInputElement;
+          const input = targetOf(e, HTMLInputElement);
           if (e.key === 'Escape') {
             e.stopPropagation();
             input.value = String(this.state.viewer.image.get());
@@ -161,7 +162,7 @@ class ScanNavElement extends SignalWatcher(LitElement) {
           input.blur();
         }}
         @change=${(e: Event) => {
-          const input = e.target as HTMLInputElement;
+          const input = targetOf(e, HTMLInputElement);
           this.ask(Number(input.value));
           input.value = String(this.state.viewer.image.get());
         }}

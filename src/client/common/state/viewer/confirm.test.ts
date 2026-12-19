@@ -150,7 +150,7 @@ test("a refused confirm throws in the server's words", async () => {
     .then(() => null)
     .catch((err: unknown) => err);
   expect(refused).toBeInstanceOf(ApiError);
-  expect((refused as ApiError).message).toBe('citation not found');
+  expect(refused).toHaveProperty('message', 'citation not found');
 });
 
 test("confirmSource confirms the source's Match, saying so while it saves", async () => {

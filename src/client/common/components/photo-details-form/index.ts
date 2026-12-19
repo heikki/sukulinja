@@ -6,6 +6,7 @@ import { Asking } from '@/client/common/data/asking';
 import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { dialogStyles } from '@/client/common/ui/dialog-styles';
+import { valueOf } from '@/client/common/ui/event-target';
 import { FitTextarea } from '@/client/common/ui/fit-height';
 import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import { formDialog, formDialogStyles } from '@/client/common/ui/form-dialog';
@@ -169,7 +170,7 @@ class PhotoDetailsFormElement extends LitElement {
 
   private set(field: Field) {
     return (e: Event) => {
-      const { value } = e.target as HTMLInputElement;
+      const value = valueOf(e);
       this.typed = { ...this.typed, [field]: value };
     };
   }

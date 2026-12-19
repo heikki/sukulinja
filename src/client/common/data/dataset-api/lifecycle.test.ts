@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { juvaAstia } from '@/server/books/testing';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { createApi, createStaticFetch } from '@/server/server';
+import { trusted } from '@/shared/trusted';
 import type { Change } from '@/shared/types';
 
 import { ApiError } from '.';
@@ -120,7 +121,7 @@ async function changesDone(slug: string) {
       body: '{}'
     })
   );
-  const all = (await res.json()) as Change[];
+  const all = trusted<Change[]>(await res.json());
   return all.map((c) => c.what);
 }
 

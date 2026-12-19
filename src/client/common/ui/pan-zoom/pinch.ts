@@ -47,10 +47,19 @@ interface PinchHandlers {
   onEnd?: () => void;
 }
 
-interface GestureEvent extends UIEvent {
+// WebKit sends these events for a pinch on a trackpad.
+export interface GestureEvent extends Event {
   scale: number;
   clientX: number;
   clientY: number;
+}
+
+declare global {
+  interface HTMLElementEventMap {
+    gesturestart: GestureEvent;
+    gesturechange: GestureEvent;
+    gestureend: GestureEvent;
+  }
 }
 
 // A remaining zoom of a ctrl+wheel pinch below this applies immediately.
@@ -85,12 +94,11 @@ export class Pinch {
     this.gestureScale = 1;
   };
 
-  readonly onGestureChange = (e: Event) => {
+  readonly onGestureChange = (e: GestureEvent) => {
     e.preventDefault();
-    const pinch = e as GestureEvent;
-    if (pinch.scale <= 0) return;
-    this.step(Math.log(pinch.scale / this.gestureScale), pinch);
-    this.gestureScale = pinch.scale;
+    if (e.scale <= 0) return;
+    this.step(Math.log(e.scale / this.gestureScale), e);
+    this.gestureScale = e.scale;
   };
 
   readonly onGestureEnd = (e: Event) => {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 
+import { fake } from '@test/fake';
 import type { ReactiveControllerHost } from 'lit';
 
 import { ViewportController } from './controller';
@@ -27,14 +28,14 @@ const host: ReactiveControllerHost = {
   }
 };
 
-const canvas = {
+const canvas = fake<HTMLElement>({
   addEventListener: () => {
     // no-op
   },
   removeEventListener: () => {
     // no-op
   }
-} as unknown as HTMLElement;
+});
 
 // Bun has no DOM. The fake gives the callback of each observer to the test,
 // which calls it.
@@ -59,7 +60,7 @@ afterEach(() => {
 
 function rectAt(left: number) {
   const rect: Partial<DOMRect> = { left };
-  return rect as DOMRect;
+  return fake<DOMRect>(rect);
 }
 
 // The dock next to the canvas takes its width from the left of the canvas. The
