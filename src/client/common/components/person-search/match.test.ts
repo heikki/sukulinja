@@ -35,6 +35,23 @@ test('matches the name holding the query, case aside, up to the most asked', () 
   expect(matchPersons(PERSONS, 'm', 5)).toEqual([]);
 });
 
+test('finds a name by some of its words, in any order', () => {
+  const persons = [
+    person(1, 'Toivo Hermanni', 'Virtanen'),
+    person(2, 'Toivo Armas', 'Manninen'),
+    person(3, 'Armas', 'Manninen')
+  ];
+  function ids(query: string, max = 5) {
+    return matchPersons(persons, query, max).map((p) => p.id);
+  }
+  // Manninen starts with the typed word. Hermanni only holds it.
+  expect(ids('Toivo Mann')).toEqual([2, 1]);
+  expect(ids('Toivo Mann', 1)).toEqual([2]);
+  expect(ids('manninen toivo')).toEqual([2]);
+  expect(ids('toivo  nen')).toEqual([1, 2]);
+  expect(ids('Toivo Malli')).toEqual([]);
+});
+
 test('a name alike starts a word of theirs with each word typed', () => {
   expect(alikePersons(PERSONS, 'Matti', 5).map((p) => p.id)).toEqual([1, 2]);
   expect(alikePersons(PERSONS, 'juho mall', 5).map((p) => p.id)).toEqual([2]);
