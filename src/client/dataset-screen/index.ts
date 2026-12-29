@@ -40,8 +40,8 @@ import { datasetScreenStyles } from './styles';
 // The screen of an open dataset. The person dock is at the left, and the chart
 // fills the rest. A viewer covers the chart while it shows a source, an Image
 // or a Photo. Search, the lists and Settings float in the top-right corner. A
-// drop of pictures anywhere adds them as new Photos. Only the Photo viewer takes
-// a drop on it for the shown Photo.
+// drop of pictures adds them as new Photos. The Photo viewer takes a drop on it
+// for the shown Photo. The open Photos view takes each drop itself.
 @customElement('sl-dataset-screen')
 class DatasetScreenElement extends SignalWatcher(LitElement) {
   static override styles = [pictureDropStyles, datasetScreenStyles];
@@ -55,15 +55,17 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
   @state() private details = detailsOpen();
   @state() private detailsWidth = detailsWidth();
 
-  // A pending change in the Photo viewer refuses the drop, because the first
-  // new Photo opens there.
+  // While the Photos view shows, only the view takes pictures. A pending change
+  // in the Photo viewer refuses the drop, because the first new Photo opens
+  // there.
   private readonly dropped = new PictureDrop(
     this,
     () =>
+      !this.state.photos.viewing.get() &&
       this.state.photos.adding.get() === null &&
       !busy(this.state.photoViewer.mode.get()),
     (files) => {
-      this.state.photos.wait(files);
+      void this.state.photos.wait(files);
     }
   );
 

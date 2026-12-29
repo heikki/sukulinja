@@ -85,6 +85,9 @@ export interface Chart {
   // Opens the Photo in the Photo viewer, after the pending change of the Scan
   // viewer is handled and the Scan viewer is closed.
   openPhoto: (photo: PhotoRow, from?: PhotosFrom) => void;
+  // Opens the Photo from the Photos view, and compares it with the files as a
+  // new version (ADR-0048).
+  replacePhoto: (photo: PhotoRow, files: File[]) => void;
   // Saves the pending change of the Scan viewer. It throws ApiError for a
   // refusal. A new Citation opens there, with its person selected.
   save: () => Promise<void>;
@@ -226,6 +229,13 @@ export function openChart(
       viewer.leave(() => {
         viewer.close();
         photoViewer.open(photo, from);
+      });
+    },
+    replacePhoto(photo, files) {
+      viewer.leave(() => {
+        viewer.close();
+        photoViewer.open(photo, 'all');
+        void photoViewer.replaceWith(files);
       });
     },
     async save() {

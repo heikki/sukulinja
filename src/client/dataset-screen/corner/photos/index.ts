@@ -6,11 +6,9 @@ import { customElement, state } from 'lit/decorators.js';
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
 import { detailsOf } from '@/client/common/components/photo-details-form';
-import { appState } from '@/client/common/state';
+import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
-import { ALL_PHOTOS } from '@/client/common/state/photos';
-import type { PhotoFilter } from '@/client/common/state/photos';
-import { currentTargetOf, targetOf } from '@/client/common/ui/event-target';
+import { targetOf } from '@/client/common/ui/event-target';
 import { GridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import {
@@ -22,7 +20,8 @@ import { gedcomDate } from '@/shared/dates';
 import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 import { DragChoose } from './drag-choose';
-import { chosenLine, originForNew, peopleLine, photosSummary } from './helpers';
+import { noneShown, renderFilter } from './filter';
+import { chosenLine, peopleLine, photosSummary } from './helpers';
 import { menuPhotos, photosHeading, renderPhotosMenu } from './menus';
 import type { PhotosMenu } from './menus';
 import { photosStyles } from './styles';
@@ -52,12 +51,13 @@ export function preloadPhotos({ photos, api }: AppState) {
 // panel, with the same bar and foot as the Volumes and Reminders tabs.
 //
 // - The mode switch of the bar filters the Photos by their Origin (ADR-0044).
-//   It shows all, those with no Origin, or those of one Origin. The Origin
+//   It shows all, those with no person, those with no Origin, or those of one Origin. The Origin
 //   button lists the Origins.
 // - _Add photos…_ picks pictures from disk. A form then asks one Origin for all
 //   of them. It starts with the Origin of the filter, or with the last one. The new Photos have no
 //   link, and the first opens in the Photo viewer for Tags. A drop of pictures
-//   on the view does the same.
+//   on the view does the same. A drop of one picture on a thumbnail replaces
+//   that Photo with a new version (ADR-0048).
 // - A thumbnail shows the number of people on its Photo. A hover on it shows
 //   the title, the date and the place of the Photo (ADR-0045, ADR-0047).
 // - A right-click on a Photo opens its menu. For one Photo, _Details…_ opens
@@ -71,6 +71,16 @@ export function preloadPhotos({ photos, api }: AppState) {
 function photoLabel(title: string | null, people: string | null) {
   return `${title ?? 'Photo'}, ${people ?? 'no one'}`;
 }
+
+// The mark of a Photo in the Choose mode.
+function renderCheck(chosen: boolean) {
+  return html`<span class="check" aria-hidden="true"
+    >${chosen ? '✓' : nothing}</span
+  >`;
+}
+
+// The mark of a thumbnail under a drag that replaces its Photo.
+const REPLACE_MARK = html`<span class="replace">Replace</span>`;
 
 // No handlers of a drag on the Timeline.
 const NO_DRAG = {
@@ -109,10 +119,17 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   private readonly dropped = new PictureDrop(
     this,
-    () => this.state.photos.adding.get() === null,
-    (files) => {
-      this.state.photos.wait(files);
-    }
+    // A new Photo and a new version both show in the Photo viewer. So its
+    // pending change, or an add that runs, refuses the drop.
+    () =>
+      this.state.photos.adding.get() === null &&
+      !busy(this.state.photoViewer.mode.get()),
+    (files, photoId) => {
+      const photo = photoId === null ? undefined : this.photoOf(photoId);
+      if (photo === undefined) void this.state.photos.wait(files);
+      else this.state.chart.replacePhoto(photo, files);
+    },
+    (e) => this.photoUnder(e)
   );
 
   // Each Photo is in the drag order, also the Photos that the filter hides.
@@ -141,6 +158,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     super.connectedCallback();
     this.scrolledTo = null;
     this.state.photos.load();
+    this.state.photos.setViewing(true);
     this.addEventListener('keydown', this.onKey);
   }
 
@@ -165,7 +183,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.photos.select(false);
-    this.state.photos.wait(null);
+    this.state.photos.stopWaiting();
+    this.state.photos.setViewing(false);
   }
 
   // The list scrolls the thumbnail of the shown Photo into the view. It does
@@ -199,12 +218,24 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const input = targetOf(e, HTMLInputElement);
     const files = [...(input.files ?? [])];
     input.value = '';
-    if (files.length > 0) this.state.photos.wait(files);
+    if (files.length > 0) void this.state.photos.wait(files);
   }
 
   private async add(files: File[], origin: string | null) {
     const first = await this.state.photos.add(files, origin);
     if (first !== null) this.state.chart.openPhoto(first, 'all');
+  }
+
+  // The Photo whose thumbnail is under the drag. The Choose mode has none.
+  private photoUnder(e: DragEvent) {
+    if (this.state.photos.selecting.get()) return null;
+    const thumb = e
+      .composedPath()
+      .find(
+        (on): on is HTMLElement =>
+          on instanceof HTMLElement && on.matches('button.photo')
+      );
+    return thumb === undefined ? null : Number(thumb.dataset.id);
   }
 
   // The place of `el` under its bottom-left corner, relative to the view.
@@ -214,59 +245,19 @@ class PhotosElement extends SignalWatcher(LitElement) {
     return { x: at.left - box.left, y: at.bottom - box.top + 4 };
   }
 
-  // All | No origin | the Origin button. The Origin button shows the title of
-  // the Origin of the filter, and opens the list of the Origins.
-  private renderFilter() {
-    const { photos } = this.state;
-    const filter = photos.filter.get();
-    const titles = photos.origins.get();
-    const of = 'origin' in filter ? filter.origin : undefined;
-    function pressed(on: boolean) {
-      return on ? 'true' : 'false';
-    }
-    function pick(to: PhotoFilter) {
-      return () => {
-        photos.setFilter(to);
-      };
-    }
-    return html`<div class="modes" role="group" aria-label="Photos shown">
-      <button
-        aria-pressed=${pressed(of === undefined)}
-        @click=${pick(ALL_PHOTOS)}
-      >
-        All
-      </button>
-      <button
-        aria-pressed=${pressed(of === null)}
-        @click=${pick({ origin: null })}
-      >
-        No origin
-      </button>
-      <button
-        class="origin"
-        aria-pressed=${pressed(typeof of === 'string')}
-        aria-haspopup="menu"
-        title=${typeof of === 'string' ? of : nothing}
-        ?disabled=${titles.length === 0}
-        @click=${(e: Event) => {
-          if (this.menu !== null && 'origins' in this.menu) {
-            this.menu = null;
-            return;
-          }
-          const opener = currentTargetOf(e, Element);
-          this.menu = { origins: true, at: this.under(opener), opener };
-        }}
-      >
-        ${typeof of === 'string' ? of : 'Origin'} ▾
-      </button>
-    </div>`;
-  }
+  // The Origin button opens the list of the Origins, and closes it.
+  private readonly toggleOrigins = (opener: Element) => {
+    this.menu =
+      this.menu !== null && 'origins' in this.menu
+        ? null
+        : { origins: true, at: this.under(opener), opener };
+  };
 
   private renderBar() {
     const { photos } = this.state;
     const adding = photos.adding.get();
     return html`<div class="bar">
-      ${this.renderFilter()}
+      ${renderFilter(photos, this.toggleOrigins)}
       <button
         class="add"
         ?disabled=${adding !== null}
@@ -356,22 +347,23 @@ class PhotosElement extends SignalWatcher(LitElement) {
   // Asks one Origin for all the new pictures.
   private renderWaiting() {
     const { photos } = this.state;
-    const files = photos.waiting.get();
-    if (files === null) return nothing;
+    const waiting = photos.waiting.get();
+    if (waiting === null) return nothing;
+    const { files, origin: first } = waiting;
     const n = files.length;
     return html`<sl-origin-form
       heading=${
         n === 1 ? 'Origin of the new photo' : `Origin of ${n} new photos`
       }
       step="Add"
-      .origin=${originForNew(photos.all.get(), photos.filter.get())}
+      .origin=${first}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
         void this.add(files, origin);
         await Promise.resolve();
       }}
       @closed=${() => {
-        photos.wait(null);
+        photos.stopWaiting();
       }}
     ></sl-origin-form>`;
   }
@@ -495,13 +487,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
           alt=""
           draggable="false"
         />
-        ${
-          choosing
-            ? html`<span class="check" aria-hidden="true"
-                >${chosen ? '✓' : nothing}</span
-              >`
-            : nothing
-        }
+        ${choosing ? renderCheck(chosen) : nothing}
+        ${this.dropped.aimed === p.id ? REPLACE_MARK : nothing}
       </span>
       ${line === null ? nothing : html`<span>${line}</span>`}
     </button>`;
@@ -519,11 +506,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     }
     const rows = photos.shown();
     if (rows.length === 0) {
-      const filter = photos.filter.get();
-      const none = 'origin' in filter && filter.origin === null;
-      return html`<p class="muted">
-        ${none ? 'Every photo has an origin.' : 'No photos have this origin.'}
-      </p>`;
+      return html`<p class="muted">${noneShown(photos.filter.get())}</p>`;
     }
     const shown = this.state.photoViewer.opened.get()?.id ?? null;
     const choosing = photos.selecting.get();

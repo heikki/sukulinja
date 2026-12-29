@@ -23,6 +23,9 @@ const OTHER = resolve(
   '../../resources/icon.iconset/icon_512x512.png'
 );
 
+// Another picture, with another shape than the app icon.
+const WIDE = resolve(import.meta.dir, '../../screenshot.png');
+
 test('dropped pictures become photos, or a new version of the shown one', async () => {
   await withApp(async ({ page }) => {
     await newTree(page);
@@ -46,6 +49,31 @@ test('dropped pictures become photos, or a new version of the shown one', async 
     await viewer.getByText('Photo 1 of 2').waitFor();
     const photo = viewer.locator('img[alt="Photo"]:not(.hidden)');
     await photo.waitFor();
+
+    // While the Photos list is open, the Photo viewer takes no drop.
+    await dragFiles(photo, [OTHER]);
+    await nextFrames(page);
+    expect(await viewer.getByText(/^Comparing with|another/).count()).toBe(0);
+
+    // One picture on a thumbnail replaces that Photo. Here it asks first.
+    const second = list.locator('button.photo').nth(1);
+    await dragFiles(second, [WIDE], { drop: false });
+    await second.getByText('Replace').waitFor();
+    await shot(page, 'drop-thumbnail');
+    await dragFiles(second, [WIDE]);
+    await viewer.getByText('Photo 2 of 2').waitFor();
+    await viewer.getByText(/seems to be another picture/).waitFor();
+    await viewer.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await openList(page, 'Photos');
+    await list.locator('button.photo').first().click();
+    await viewer.getByText('Photo 1 of 2').waitFor();
+    await photo.waitFor();
+
+    // The filter shows the Photos with no people.
+    await list.getByRole('button', { name: 'No people' }).click();
+    await shot(page, 'filter-no-people');
+    expect(await list.locator('button.photo').count()).toBe(2);
+    await list.getByRole('button', { name: 'All', exact: true }).click();
 
     // A press on the viewer closes the lists.
     await viewer.getByText('Photo 1 of 2').click();

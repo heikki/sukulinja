@@ -13,7 +13,7 @@ import type {
   TypedPhotoDetails
 } from '@/shared/types';
 
-import { describePhoto } from '.';
+import { describePhoto, passes } from '.';
 import type { Photos } from '.';
 
 // `moving` is true for an edit of their Tag, not a new Tag.
@@ -143,15 +143,24 @@ export function openPhotoViewer(
     all: null
   };
 
+  // True when the shown Photo had no people at its open.
+  let hadNoPeople = false;
+
   function among() {
     if (from.get() === 'person') return selected.details.get()?.photos ?? [];
+    const all = photos.all.get();
     // A Photo that left the filter, for example by a new Origin, steps
     // through all Photos.
     const shown = photos.shown();
     const id = opened.get()?.id;
     if (shown.some((p) => p.id === id)) return shown;
-    const all = photos.all.get();
-    return Array.isArray(all) ? all : [];
+    if (!Array.isArray(all)) return [];
+    // The first Tag takes the Photo out of the Photos with no people. The next
+    // step still goes to the next Photo with no people.
+    const by = photos.filter.get();
+    return 'noPeople' in by && hadNoPeople
+      ? all.filter((p) => p.id === id || passes(p, by))
+      : all;
   }
 
   // A move of rows as a move of Photos.
@@ -162,6 +171,9 @@ export function openPhotoViewer(
   }
 
   function show(photo: PhotoRow | null) {
+    if (photo !== null && photo.id !== opened.get()?.id) {
+      hadNoPeople = photo.people.length === 0;
+    }
     mode.set(null);
     opened.set(photo);
   }

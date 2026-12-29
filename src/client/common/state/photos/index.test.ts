@@ -50,10 +50,15 @@ test('new pictures wait, and ask for the Photos again after a failed load', asyn
   expect(photos.all.get()).toBe('failed');
   api.photos = answer;
   const files = [picture('a.jpg')];
-  photos.wait(files);
-  expect(photos.waiting.get()).toBe(files);
-  expect(await photos.loaded()).toEqual([LONE]);
-  photos.wait(null);
+  await photos.wait(files);
+  expect(photos.waiting.get()).toEqual({ files, origin: '' });
+  expect(photos.all.get()).toEqual([LONE]);
+  photos.stopWaiting();
+  expect(photos.waiting.get()).toBeNull();
+  // A stop during the load drops the pictures too.
+  const late = photos.wait(files);
+  photos.stopWaiting();
+  await late;
   expect(photos.waiting.get()).toBeNull();
 });
 
@@ -189,4 +194,38 @@ test('one the dataset has already is the one answered', async () => {
     const first = await photos.add([picture('c.jpg')]);
     expect(await photos.add([picture('c.jpg')])).toEqual(first);
   });
+});
+
+test('new Photos start with the Origin of the filter, else the last one', async () => {
+  // The Photos are in the order of the Timeline, not of their add.
+  const photos = openPhotos(
+    memoryDatasetApi({
+      photos: {
+        3: { ...LONE, id: 3, origin: 'Sedän kuvat' },
+        4: { ...LONE, id: 4 },
+        1: { ...LONE, id: 1, origin: 'Albumi' }
+      }
+    })
+  );
+  async function first() {
+    await photos.wait([picture('a.jpg')]);
+    return photos.waiting.get()?.origin;
+  }
+  expect(await first()).toBe('Sedän kuvat');
+  photos.setFilter({ origin: 'Albumi' });
+  expect(await first()).toBe('Albumi');
+  photos.setFilter({ origin: null });
+  expect(await first()).toBe('');
+});
+
+test('the filter for no people shows the Photos with no person', async () => {
+  const person = { personId: 1, box: null };
+  const photos = openPhotos(
+    memoryDatasetApi({
+      photos: { 12: LONE, 13: { ...LONE, id: 13, people: [person] } }
+    })
+  );
+  await photos.loaded();
+  photos.setFilter({ noPeople: true });
+  expect(photos.shown()).toEqual([LONE]);
 });

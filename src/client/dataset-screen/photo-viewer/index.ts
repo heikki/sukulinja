@@ -95,7 +95,10 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
 
   private readonly dropped = new PictureDrop(
     this,
-    () => this.photo !== null && !busy(this.state.photoViewer.mode.get()),
+    () =>
+      this.photo !== null &&
+      !this.state.photos.viewing.get() &&
+      !busy(this.state.photoViewer.mode.get()),
     (files) => {
       this.renderRoot.querySelector('sl-photo-layer')?.closeMenu();
       void this.state.photoViewer.replaceWith(files);

@@ -36,9 +36,12 @@ export function openOrigins(
   const mediaOf = db.prepare<MediaRow, [number]>(
     'SELECT file_path, original_path, source_id FROM media WHERE id = ?'
   );
-  // The oldest source with the title, so the choice stays the same.
+  // An imported title can have spaces at its ends, but a typed title has none.
+  // The source with exactly this title comes first, then the oldest one. So the
+  // choice stays the same.
   const titled = db.prepare<{ id: number }, [string]>(
-    'SELECT id FROM sources WHERE title = ? ORDER BY id LIMIT 1'
+    `SELECT id FROM sources WHERE TRIM(title) = TRIM(?1)
+     ORDER BY title = ?1 DESC, id LIMIT 1`
   );
   const xrefTaken = db.prepare<{ id: number }, [string]>(
     'SELECT id FROM sources WHERE xref = ?'

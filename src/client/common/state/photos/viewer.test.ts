@@ -387,3 +387,22 @@ test('a new state of the shown Photo keeps the mode, unless its people change', 
   expect(photos.opened.get()).toBe(fewer);
   expect(photos.mode.get()).toBeNull();
 });
+
+test('with the filter for no people, a tagged Photo keeps the steps among them', async () => {
+  const [a, b] = [20, 21].map((id) => ({ ...PORTRAIT, id, people: [] }));
+  const api = memoryDatasetApi({ photos: { 10: PORTRAIT, 20: a!, 21: b! } });
+  const all = openPhotos(api);
+  await all.loaded();
+  all.setFilter({ noPeople: true });
+  const viewer = openPhotoViewer(api, openSelected(api), all);
+  viewer.open(a!, 'all');
+  // A tag gives the Photo a person, in the list too.
+  const tagged = { ...a!, people: GROUP.people };
+  api.photos = async () => await Promise.resolve([PORTRAIT, tagged, b!]);
+  await all.refresh();
+  viewer.changed([tagged]);
+  expect(viewer.among().map((p) => p.id)).toEqual([20, 21]);
+  // Another Photo with people steps through all of them.
+  viewer.open(PORTRAIT, 'all');
+  expect(viewer.among().map((p) => p.id)).toEqual([10, 20, 21]);
+});

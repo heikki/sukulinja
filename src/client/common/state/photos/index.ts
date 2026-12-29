@@ -11,11 +11,19 @@ interface Adding {
   of: number;
 }
 
-// The Photos that the Photos view shows: all, those with no Origin, or those
-// with the Origin of this title (ADR-0044).
-export type PhotoFilter = { all: true } | { origin: string | null };
+// The Photos that the Photos view shows: all, those with no person, those with
+// no Origin, or those with the Origin of this title (ADR-0044).
+export type PhotoFilter =
+  { all: true } | { noPeople: true } | { origin: string | null };
 
 export const ALL_PHOTOS: PhotoFilter = { all: true };
+export const NO_PEOPLE: PhotoFilter = { noPeople: true };
+
+// New pictures, and the Origin that their form starts with.
+export interface WaitingPhotos {
+  files: File[];
+  origin: string;
+}
 
 // Saves the details, and then the Origin when it changed. The result is the
 // Photo after both. `saved` gets the Photo after each save. So a refused Origin
@@ -35,7 +43,22 @@ export async function describePhoto(
 }
 
 export function passes(photo: PhotoRow, filter: PhotoFilter) {
+  if ('noPeople' in filter) return photo.people.length === 0;
   return 'all' in filter || photo.origin === filter.origin;
+}
+
+// The Origin that the form of new Photos starts with. It is the Origin of the
+// filter. For another filter, it is the Origin of the newest Photo that has
+// one, because a person often adds the Photos of one album in many parts.
+function originForNew(all: PhotoRow[], filter: PhotoFilter) {
+  if ('origin' in filter) return filter.origin ?? '';
+  const newest = all
+    .filter((p) => p.origin !== null)
+    .reduce<PhotoRow | null>(
+      (a, p) => (a !== null && a.id > p.id ? a : p),
+      null
+    );
+  return newest?.origin ?? '';
 }
 
 // Every Photo of the dataset, as the Photos view lists them. The state asks for
@@ -82,9 +105,15 @@ export interface Photos {
   refresh: () => Promise<PhotoRow[] | null>;
   // The new pictures that wait for the person to give their Origin. The Photos
   // view asks for it, and the corner opens the view.
-  waiting: Readable<File[] | null>;
-  // Null when the person gave the Origin or cancelled.
-  wait: (files: File[] | null) => void;
+  waiting: Readable<WaitingPhotos | null>;
+  // The pictures wait after a load of the Photos ends, so the Origin of the form
+  // does not change while the person types.
+  wait: (files: File[]) => Promise<void>;
+  // The person gave the Origin or cancelled.
+  stopWaiting: () => void;
+  // True while the Photos view shows. Then only the view takes dropped pictures.
+  viewing: Readable<boolean>;
+  setViewing: (on: boolean) => void;
   // Adds the pictures one after another, and gives the new Photos the Origin
   // of this title, if any. The result is the first new Photo, else the first existing
   // Photo, else null.
@@ -102,7 +131,10 @@ export function openPhotos(api: DatasetApi): Photos {
   const chosen = signal<ReadonlySet<number>>(new Set());
   const adding = signal<Adding | null>(null);
   const refused = signal<string[]>([]);
-  const waiting = signal<File[] | null>(null);
+  const waiting = signal<WaitingPhotos | null>(null);
+  const viewing = signal(false);
+  // The number of the last wait. A newer wait or a stop drops an older one.
+  let waits = 0;
   const req = new Latest();
   let asked = false;
   let asking: Promise<unknown> = Promise.resolve();
@@ -145,7 +177,9 @@ export function openPhotos(api: DatasetApi): Photos {
 
   async function refresh() {
     if (!asked && !Array.isArray(all.get())) return null;
-    return await load();
+    const got = load();
+    asking = got;
+    return await got;
   }
 
   // Sends the refusal of the app to `why`. Any other error is a bug.
@@ -258,12 +292,28 @@ export function openPhotos(api: DatasetApi): Photos {
     },
     refresh,
     waiting,
-    wait(files) {
-      waiting.set(files);
-      if (files === null) return;
+    async wait(files) {
+      waits += 1;
+      const mine = waits;
       refused.set([]);
       // After a failed load, the view needs the Photos to show the new ones.
       if (!asked) asking = load();
+      await asking;
+      if (mine !== waits) return;
+      const rows = all.get();
+      const origin = originForNew(
+        Array.isArray(rows) ? rows : [],
+        filter.get()
+      );
+      waiting.set({ files, origin });
+    },
+    stopWaiting() {
+      waits += 1;
+      waiting.set(null);
+    },
+    viewing,
+    setViewing(on) {
+      viewing.set(on);
     },
     add,
     adding,

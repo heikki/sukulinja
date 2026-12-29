@@ -135,3 +135,14 @@ test('a source with the same title as the Origin changes nothing', () => {
   origins.set([10], 'Kirje');
   expect(changes).toEqual([]);
 });
+
+test('a title of an import with spaces at its ends is the same Origin', () => {
+  const { db, origins } = dataset();
+  db.run(`UPDATE sources SET title = 'Kirje ' WHERE id = 1`);
+  origins.set([10], 'Kirje');
+  origins.set([11], 'Kirje ');
+  expect(sourceTitles(db)).toEqual(['Kirje ']);
+  // The exact title comes before an older one with spaces.
+  db.run(`INSERT INTO sources (id, xref, title) VALUES (5, '@S5@', 'Kirje')`);
+  expect(origins.set([12], 'Kirje')).toMatchObject([{ origin: 'Kirje' }]);
+});

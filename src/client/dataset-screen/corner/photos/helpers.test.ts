@@ -1,8 +1,6 @@
 import { expect, test } from 'bun:test';
 
-import type { PhotoRow } from '@/shared/types';
-
-import { chosenLine, originForNew, peopleLine, photosSummary } from './helpers';
+import { chosenLine, peopleLine, photosSummary } from './helpers';
 
 test('says how many people are on a Photo', () => {
   expect(peopleLine(0)).toBeNull();
@@ -21,26 +19,4 @@ test('says how many Photos are chosen', () => {
   expect(chosenLine(0)).toBe('Choose photos');
   expect(chosenLine(1)).toBe('1 photo chosen');
   expect(chosenLine(4)).toBe('4 photos chosen');
-});
-
-test('new Photos start with the Origin of the filter, else the last one', () => {
-  function photo(id: number, origin: string | null): PhotoRow {
-    return {
-      id,
-      path: `${id}.jpg`,
-      people: [],
-      origin,
-      title: null,
-      description: null,
-      date: null,
-      place: null
-    };
-  }
-  // The Photos are in the order of the Timeline, not of their add.
-  const all = [photo(3, 'Sedän kuvat'), photo(4, null), photo(1, 'Albumi')];
-  expect(originForNew(all, { all: true })).toBe('Sedän kuvat');
-  expect(originForNew(all, { origin: 'Albumi' })).toBe('Albumi');
-  expect(originForNew(all, { origin: null })).toBe('');
-  expect(originForNew([photo(1, null)], { all: true })).toBe('');
-  expect(originForNew(null, { all: true })).toBe('');
 });

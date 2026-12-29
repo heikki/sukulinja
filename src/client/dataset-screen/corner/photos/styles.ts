@@ -170,6 +170,20 @@ export const photosStyles = css`
     background: var(--accent);
   }
 
+  /* The thumbnail under a drag of one picture, which a drop replaces. */
+  .replace {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--accent);
+    border-radius: 6px;
+    background: rgb(0 0 0 / 55%);
+    color: white;
+    font-size: 0.8rem;
+  }
+
   .grid.choosing {
     user-select: none;
   }

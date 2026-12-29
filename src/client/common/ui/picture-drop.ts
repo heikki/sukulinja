@@ -40,14 +40,20 @@ function overModal(e: DragEvent) {
 // Gives `take` the files that a person drops on the host, while `ready` tells
 // that the host can take them. The host shows `renderHint` during the drag. A
 // host can be in another host. Then the inner one takes the drag first.
+//
+// `itemOf` finds the item of the host under the drag, for a host that takes one
+// file for an item. `take` gets this item, or null. More than one
+// file is never for an item.
 export class PictureDrop implements ReactiveController {
   private over = false;
+  private item: number | null = null;
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly host: ReactiveControllerHost & HTMLElement,
     private readonly ready: () => boolean,
-    private readonly take: (files: File[]) => void
+    private readonly take: (files: File[], item: number | null) => void,
+    private readonly itemOf: (e: DragEvent) => number | null = () => null
   ) {
     host.addController(this);
   }
@@ -65,10 +71,16 @@ export class PictureDrop implements ReactiveController {
     this.mark(false);
   }
 
-  private mark(over: boolean) {
+  // The item under the drag, or null.
+  get aimed() {
+    return this.item;
+  }
+
+  private mark(over: boolean, item: number | null = null) {
     clearTimeout(this.timer);
-    if (over === this.over) return;
+    if (over === this.over && item === this.item) return;
     this.over = over;
+    this.item = item;
     this.host.requestUpdate();
   }
 
@@ -83,7 +95,16 @@ export class PictureDrop implements ReactiveController {
     return hasFiles(e) && !ownDrag && !overModal(e) && this.ready();
   }
 
+  // During the drag, some browsers do not tell the number of files.
+  private aim(e: DragEvent) {
+    const files = [...(e.dataTransfer?.items ?? [])].filter(
+      (i) => i.kind === 'file'
+    );
+    return files.length > 1 ? null : this.itemOf(e);
+  }
+
   private readonly onDragOver = (e: DragEvent) => {
+    const item = this.aim(e);
     if (!this.takes(e)) {
       this.mark(false);
       return;
@@ -91,7 +112,7 @@ export class PictureDrop implements ReactiveController {
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer !== null) e.dataTransfer.dropEffect = 'copy';
-    this.mark(true);
+    this.mark(true, item);
     this.unmarkAfter(QUIET_MS);
   };
 
@@ -101,17 +122,18 @@ export class PictureDrop implements ReactiveController {
 
   private readonly onDrop = (e: DragEvent) => {
     this.mark(false);
+    const item = this.aim(e);
     if (!this.takes(e)) return;
     e.preventDefault();
     e.stopPropagation();
     const files = filesOf(e);
-    if (files.length > 0) this.take(files);
+    if (files.length > 0) this.take(files, item);
   };
 
-  // The frame over the host, with the text that tells what a drop does. The
-  // styles are pictureDropStyles.
+  // The frame over the host, with the text that tells what a drop does. An item
+  // under the drag shows its own mark. The styles are pictureDropStyles.
   renderHint(text: string) {
-    if (!this.over) return nothing;
+    if (!this.over || this.item !== null) return nothing;
     return html`<div class="drop-hint"><span>${text}</span></div>`;
   }
 }
