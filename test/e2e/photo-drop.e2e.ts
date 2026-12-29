@@ -1,6 +1,6 @@
-// Pictures dragged into the app from the Finder. A drop on the Photos list adds
-// them. A drop on the Photo viewer replaces the shown Photo with a new version.
-// The app refuses a drop at any other place.
+// Pictures dragged into the app from the Finder. A drop on the Photo viewer
+// replaces the shown Photo with a new version. A drop at any other place adds
+// new Photos and opens the Photos list.
 
 import { afterAll, expect, test } from 'bun:test';
 import { resolve } from 'node:path';
@@ -68,13 +68,20 @@ test('dropped pictures become photos, or a new version of the shown one', async 
     await shot(page, 'drop-two');
     await viewer.getByRole('button', { name: 'OK' }).click();
 
-    // The app refuses a drop on the tree, so the browser does not open the
-    // file. The drop adds nothing.
+    // A drop on the tree opens the Photos list and asks for the Origin.
     await page.keyboard.press('Escape');
-    expect(await dragFiles(page.locator('sl-chart'), [OTHER])).toBe(true);
-    await openList(page, 'Photos');
-    await list.locator('button.photo').first().waitFor();
-    expect(await list.locator('button.photo').count()).toBe(2);
+    const tree = page.locator('sl-chart');
+    await dragFiles(tree, [OTHER], { drop: false });
+    await page.getByText('Drop to add photos').waitFor();
+    await shot(page, 'drop-tree');
+    await dragFiles(tree, [OTHER]);
+    const one = page.getByRole('dialog', { name: 'Origin of the new photo' });
+    await one.waitFor();
+    await shot(page, 'drop-tree-origin');
+    await one.getByRole('button', { name: 'Add', exact: true }).click();
+    await viewer.getByText('Photo 3 of 3').waitFor();
+    await list.locator('button.photo').nth(2).waitFor();
+    await shot(page, 'drop-tree-added');
 
     // A drag that starts in the app adds nothing, also when it has a file.
     const thumb = list.locator('button.photo').first();

@@ -20,6 +20,11 @@ export const datasetScreenStyles = css`
     gap: 0.75rem;
   }
 
+  /* The frame of a drop is over the corner too. */
+  .drop-hint {
+    z-index: 6;
+  }
+
   .main {
     flex: 1;
     display: flex;

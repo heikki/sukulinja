@@ -80,6 +80,11 @@ export interface Photos {
   // Asks for them again, when they came before or a request runs. The result
   // is the new Photos, or null when no new Photos came.
   refresh: () => Promise<PhotoRow[] | null>;
+  // The new pictures that wait for the person to give their Origin. The Photos
+  // view asks for it, and the corner opens the view.
+  waiting: Readable<File[] | null>;
+  // Null when the person gave the Origin or cancelled.
+  wait: (files: File[] | null) => void;
   // Adds the pictures one after another, and gives the new Photos the Origin
   // of this title, if any. The result is the first new Photo, else the first existing
   // Photo, else null.
@@ -97,6 +102,7 @@ export function openPhotos(api: DatasetApi): Photos {
   const chosen = signal<ReadonlySet<number>>(new Set());
   const adding = signal<Adding | null>(null);
   const refused = signal<string[]>([]);
+  const waiting = signal<File[] | null>(null);
   const req = new Latest();
   let asked = false;
   let asking: Promise<unknown> = Promise.resolve();
@@ -251,6 +257,14 @@ export function openPhotos(api: DatasetApi): Photos {
       return Array.isArray(rows) ? rows : null;
     },
     refresh,
+    waiting,
+    wait(files) {
+      waiting.set(files);
+      if (files === null) return;
+      refused.set([]);
+      // After a failed load, the view needs the Photos to show the new ones.
+      if (!asked) asking = load();
+    },
     add,
     adding,
     refused,

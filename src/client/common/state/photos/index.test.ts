@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 
 import { servedDataset } from '@test/served-dataset';
 
+import { ApiError } from '@/client/common/data/dataset-api';
 import { memoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import type { MemoryDatasetApi } from '@/client/common/data/dataset-api/memory';
 import { memoryAstia } from '@/server/books/testing';
@@ -38,6 +39,22 @@ test("one that can't be reached says so", async () => {
   photos.load();
   await Bun.sleep(0);
   expect(photos.all.get()).toBe('failed');
+});
+
+test('new pictures wait, and ask for the Photos again after a failed load', async () => {
+  const api = memoryDatasetApi({ photos: { 12: LONE } });
+  const answer = api.photos;
+  api.photos = async () => await Promise.reject(new ApiError('down'));
+  const photos = openPhotos(api);
+  await photos.loaded();
+  expect(photos.all.get()).toBe('failed');
+  api.photos = answer;
+  const files = [picture('a.jpg')];
+  photos.wait(files);
+  expect(photos.waiting.get()).toBe(files);
+  expect(await photos.loaded()).toEqual([LONE]);
+  photos.wait(null);
+  expect(photos.waiting.get()).toBeNull();
 });
 
 function picture(name: string, type = 'image/jpeg') {

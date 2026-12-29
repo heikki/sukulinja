@@ -38,7 +38,8 @@ function overModal(e: DragEvent) {
 }
 
 // Gives `take` the files that a person drops on the host, while `ready` tells
-// that the host can take them. The host shows `renderHint` during the drag.
+// that the host can take them. The host shows `renderHint` during the drag. A
+// host can be in another host. Then the inner one takes the drag first.
 export class PictureDrop implements ReactiveController {
   private over = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -88,6 +89,7 @@ export class PictureDrop implements ReactiveController {
       return;
     }
     e.preventDefault();
+    e.stopPropagation();
     if (e.dataTransfer !== null) e.dataTransfer.dropEffect = 'copy';
     this.mark(true);
     this.unmarkAfter(QUIET_MS);
@@ -101,6 +103,7 @@ export class PictureDrop implements ReactiveController {
     this.mark(false);
     if (!this.takes(e)) return;
     e.preventDefault();
+    e.stopPropagation();
     const files = filesOf(e);
     if (files.length > 0) this.take(files);
   };

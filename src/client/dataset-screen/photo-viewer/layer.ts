@@ -1,6 +1,7 @@
 import { SignalWatcher } from '@lit-labs/signals';
 import { consume } from '@lit/context';
 import { css, html, LitElement, nothing } from 'lit';
+import type { PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 import type { Ask } from '@/client/common/components/ask';
@@ -86,6 +87,13 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     return this.state.photoViewer;
   }
 
+  // The menu and the search of a person are for a place on the shown Photo. So
+  // they close when another Photo or file shows, for example after a drop.
+  override willUpdate(changes: PropertyValues<this>) {
+    const was = changes.get('photo');
+    if (was !== undefined && was?.path !== this.photo?.path) this.popup = null;
+  }
+
   // No menu opens when it has no items.
   openMenu(at: Point, on: { pending: boolean; key: string | null }) {
     const person = on.key === null ? null : Number(on.key);
@@ -103,8 +111,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
-  // Closes the menu or the search of a person. Their place is on the Photo, so
-  // it is wrong after the Photo changes.
+  // Closes the menu or the search of a person.
   closeMenu() {
     this.popup = null;
   }

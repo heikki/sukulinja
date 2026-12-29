@@ -18,9 +18,13 @@ import {
   setDetailsWidth
 } from '@/client/common/data/prefs/dock';
 import { preferredGenerations } from '@/client/common/data/prefs/generations';
-import { appState } from '@/client/common/state';
+import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { avatarHref } from '@/client/common/ui/avatars/cache';
+import {
+  PictureDrop,
+  pictureDropStyles
+} from '@/client/common/ui/picture-drop';
 
 import '@/client/common/components/settings';
 import './chart';
@@ -35,10 +39,12 @@ import { datasetScreenStyles } from './styles';
 
 // The screen of an open dataset. The person dock is at the left, and the chart
 // fills the rest. A viewer covers the chart while it shows a source, an Image
-// or a Photo. Search, the lists and Settings float in the top-right corner.
+// or a Photo. Search, the lists and Settings float in the top-right corner. A
+// drop of pictures anywhere adds them as new Photos. Only the Photo viewer takes
+// a drop on it for the shown Photo.
 @customElement('sl-dataset-screen')
 class DatasetScreenElement extends SignalWatcher(LitElement) {
-  static override styles = datasetScreenStyles;
+  static override styles = [pictureDropStyles, datasetScreenStyles];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
@@ -48,6 +54,18 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
   // Open or closed, as at the last visit. Its header or rail changes it.
   @state() private details = detailsOpen();
   @state() private detailsWidth = detailsWidth();
+
+  // A pending change in the Photo viewer refuses the drop, because the first
+  // new Photo opens there.
+  private readonly dropped = new PictureDrop(
+    this,
+    () =>
+      this.state.photos.adding.get() === null &&
+      !busy(this.state.photoViewer.mode.get()),
+    (files) => {
+      this.state.photos.wait(files);
+    }
+  );
 
   private get persons() {
     return this.state.tree.people.get().persons;
@@ -167,7 +185,7 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
           ${this.renderViewer()}
         </div>
       </div>
-      ${this.renderCorner()}
+      ${this.renderCorner()} ${this.dropped.renderHint('Drop to add photos')}
     `;
   }
 }

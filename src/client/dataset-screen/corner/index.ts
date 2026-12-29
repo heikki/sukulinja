@@ -31,7 +31,8 @@ import './volumes';
 // on. Settings opens its own popover. Only one popover is open at a time.
 //
 // - The popover opens on the last shown tab. A new Reminder draft, as from the
-//   menu of the Scan viewer, opens it on the Reminders.
+//   menu of the Scan viewer, opens it on the Reminders. Pictures that a person
+//   drops on the app open it on the Photos.
 // - Only the list of the open tab draws.
 // - A line of a Reminder goes to its target. A pick of a Change goes to its
 //   location.
@@ -55,6 +56,10 @@ class CornerElement extends SignalWatcher(LitElement) {
   // True when a Reminder draft was open at the last update. So a new draft
   // opens the Reminders.
   private drafted = false;
+
+  // True when new pictures waited for their Origin at the last update. So new
+  // pictures open the Photos.
+  private waited = false;
 
   private readonly corner = new CornerPopover(this);
 
@@ -88,6 +93,12 @@ class CornerElement extends SignalWatcher(LitElement) {
       this.tab = 'reminders';
     }
     this.drafted = drafting;
+    const waiting = this.state.photos.waiting.get() !== null;
+    if (waiting && !this.waited) {
+      this.corner.set(true);
+      this.tab = 'photos';
+    }
+    this.waited = waiting;
     if (this.tab === 'assistant' && !assistantOn.get()) this.tab = 'volumes';
   }
 

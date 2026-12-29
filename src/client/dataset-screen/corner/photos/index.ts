@@ -97,10 +97,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The picked or dropped files that wait for their Origin, or the chosen Photos that
-  // wait for theirs.
-  @state() private naming: { files: File[] } | { photoIds: number[] } | null =
-    null;
+  // The chosen Photos that wait for their Origin.
+  @state() private naming: number[] | null = null;
 
   @state() private menu: PhotosMenu | null = null;
 
@@ -111,13 +109,9 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   private readonly dropped = new PictureDrop(
     this,
-    () => {
-      const { all, adding } = this.state.photos;
-      return all.get() !== 'failed' && adding.get() === null;
-    },
+    () => this.state.photos.adding.get() === null,
     (files) => {
-      this.state.photos.dismiss();
-      this.naming = { files };
+      this.state.photos.wait(files);
     }
   );
 
@@ -157,6 +151,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     if (
       this.menu !== null ||
       this.naming !== null ||
+      this.state.photos.waiting.get() !== null ||
       this.describing !== null
     ) {
       return;
@@ -166,10 +161,11 @@ class PhotosElement extends SignalWatcher(LitElement) {
     this.state.photos.select(false);
   };
 
-  // A move out of the tab ends the Choose mode.
+  // A move out of the tab ends the Choose mode, and drops the waiting pictures.
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.photos.select(false);
+    this.state.photos.wait(null);
   }
 
   // The list scrolls the thumbnail of the shown Photo into the view. It does
@@ -203,7 +199,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const input = targetOf(e, HTMLInputElement);
     const files = [...(input.files ?? [])];
     input.value = '';
-    if (files.length > 0) this.naming = { files };
+    if (files.length > 0) this.state.photos.wait(files);
   }
 
   private async add(files: File[], origin: string | null) {
@@ -363,40 +359,46 @@ class PhotosElement extends SignalWatcher(LitElement) {
     ></sl-photo-details-form>`;
   }
 
-  private renderNaming() {
-    const { naming } = this;
-    if (naming === null) return nothing;
+  // Asks one Origin for all the new pictures.
+  private renderWaiting() {
     const { photos } = this.state;
-    const done = () => {
-      this.naming = null;
-    };
-    if ('files' in naming) {
-      const n = naming.files.length;
-      return html`<sl-origin-form
-        heading=${
-          n === 1 ? 'Origin of the new photo' : `Origin of ${n} new photos`
-        }
-        step="Add"
-        .origin=${this.filterOrigin()}
-        .origins=${photos.origins.get()}
-        .write=${async (origin: string | null) => {
-          void this.add(naming.files, origin);
-          await Promise.resolve();
-        }}
-        @closed=${done}
-      ></sl-origin-form>`;
-    }
-    const n = naming.photoIds.length;
+    const files = photos.waiting.get();
+    if (files === null) return nothing;
+    const n = files.length;
     return html`<sl-origin-form
-      heading=${n === 1 ? 'Origin of the photo' : `Origin of ${n} photos`}
-      .origin=${this.chosenOrigin(naming.photoIds)}
+      heading=${
+        n === 1 ? 'Origin of the new photo' : `Origin of ${n} new photos`
+      }
+      step="Add"
+      .origin=${this.filterOrigin()}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
-        const rows = await photos.setOrigin(naming.photoIds, origin);
+        void this.add(files, origin);
+        await Promise.resolve();
+      }}
+      @closed=${() => {
+        photos.wait(null);
+      }}
+    ></sl-origin-form>`;
+  }
+
+  private renderNaming() {
+    const photoIds = this.naming;
+    if (photoIds === null) return nothing;
+    const { photos } = this.state;
+    const n = photoIds.length;
+    return html`<sl-origin-form
+      heading=${n === 1 ? 'Origin of the photo' : `Origin of ${n} photos`}
+      .origin=${this.chosenOrigin(photoIds)}
+      .origins=${photos.origins.get()}
+      .write=${async (origin: string | null) => {
+        const rows = await photos.setOrigin(photoIds, origin);
         this.state.photoViewer.changed(rows);
         photos.select(false);
       }}
-      @closed=${done}
+      @closed=${() => {
+        this.naming = null;
+      }}
     ></sl-origin-form>`;
   }
 
@@ -440,7 +442,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
             {
               label: 'Origin…',
               run: run(() => {
-                this.naming = { photoIds: ids };
+                this.naming = ids;
               })
             }
           ]
@@ -563,10 +565,13 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   override render() {
     const failed = this.state.photos.all.get() === 'failed';
-    if (failed) return this.renderList();
+    if (failed) {
+      return html`${this.renderList()} ${this.renderFoot()}
+      ${this.renderWaiting()} ${this.dropped.renderHint('Drop to add photos')}`;
+    }
     return html`${this.renderBar()} ${this.renderList()} ${this.renderFoot()}
-    ${this.renderNaming()} ${this.renderDescribing()} ${this.renderMenu()}
-    ${this.dropped.renderHint('Drop to add photos')}`;
+    ${this.renderWaiting()} ${this.renderNaming()} ${this.renderDescribing()}
+    ${this.renderMenu()} ${this.dropped.renderHint('Drop to add photos')}`;
   }
 }
 
