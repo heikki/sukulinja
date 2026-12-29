@@ -103,6 +103,12 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.popup = this.items(popup).length === 0 ? null : popup;
   }
 
+  // Closes the menu or the search of a person. Their place is on the Photo, so
+  // it is wrong after the Photo changes.
+  closeMenu() {
+    this.popup = null;
+  }
+
   // The form suggests the Origins and the places of the dataset.
   openDetails() {
     this.state.photos.load();
@@ -283,9 +289,9 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
       accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif"
       @change=${(e: Event) => {
         const input = targetOf(e, HTMLInputElement);
-        const file = input.files?.[0];
+        const files = [...(input.files ?? [])];
         input.value = '';
-        if (file !== undefined) void this.viewer.replaceWith(file);
+        void this.viewer.replaceWith(files);
       }}
     />`;
   }

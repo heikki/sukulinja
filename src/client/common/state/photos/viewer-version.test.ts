@@ -57,7 +57,7 @@ async function versioning(match: PhotoMatch['match']) {
 
 test('a sure new version replaces the Photo at once', async () => {
   const { api, photos } = await versioning('sure');
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   expect(api.inputsOf('replacePhoto')).toEqual([
     { photoId: 11, path: 'new.png', name: 'Uusi.png', fit: FIT }
   ]);
@@ -67,7 +67,7 @@ test('a sure new version replaces the Photo at once', async () => {
 
 test('a new version that is not sure waits for Replace, and Cancel drops it', async () => {
   const { api, photos } = await versioning('unsure');
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   expect(versionOf(photos)).toEqual({ match: matchOf('unsure') });
   photos.step(-1);
   expect(photos.opened.get()?.id).toBe(11);
@@ -75,7 +75,7 @@ test('a new version that is not sure waits for Replace, and Cancel drops it', as
   expect(versionOf(photos)).toBeNull();
   expect(api.inputsOf('replacePhoto')).toEqual([]);
 
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   await photos.save();
   expect(api.inputsOf('replacePhoto')).toHaveLength(1);
   expect(photos.opened.get()?.path).toBe('new.png');
@@ -87,7 +87,7 @@ test('a refused comparison shows its reason', async () => {
     await Promise.resolve();
     throw new ApiError('This is the same file as the photo');
   };
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   expect(versionOf(photos)).toEqual({
     refused: 'This is the same file as the photo'
   });
@@ -98,19 +98,26 @@ test('the answer to a cancelled comparison is dropped', async () => {
   const held = Promise.withResolvers<PhotoMatch>();
   const fake = api as { matchPhoto: unknown };
   fake.matchPhoto = async () => await held.promise;
-  const first = photos.replaceWith(NEW_FILE);
+  const first = photos.replaceWith([NEW_FILE]);
   photos.cancel();
   fake.matchPhoto = async () => await Promise.resolve(matchOf('unsure'));
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   held.resolve(matchOf('sure'));
   await first;
   expect(api.inputsOf('replacePhoto')).toEqual([]);
   expect(versionOf(photos)).toEqual({ match: matchOf('unsure') });
 });
 
+test('two files at once are refused', async () => {
+  const { api, photos } = await versioning('sure');
+  await photos.replaceWith([NEW_FILE, NEW_FILE]);
+  expect(api.inputsOf('replacePhoto')).toEqual([]);
+  expect(versionOf(photos)).toEqual({ refused: '2 files, but it needs one' });
+});
+
 test('while a new version waits, no Tag, delete or other write starts', async () => {
   const { api, photos } = await versioning('unsure');
-  await photos.replaceWith(NEW_FILE);
+  await photos.replaceWith([NEW_FILE]);
   photos.tagFor(1, BOX);
   photos.askDelete();
   await photos.choosePortrait(1);

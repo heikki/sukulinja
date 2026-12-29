@@ -17,6 +17,7 @@ import { reportView } from './common/data/last-view';
 import { appApi, appState, openAppState } from './common/state';
 import type { AppState } from './common/state';
 import { trackFocusRings } from './common/ui/focus-ring';
+import { watchDrops } from './common/ui/picture-drop';
 import { quietUnhandledKeys } from './common/ui/quiet-keys';
 import { preloadPhotos } from './dataset-screen/corner/photos';
 
@@ -150,6 +151,7 @@ delete (history as Partial<History>).replaceState;
 
 trackFocusRings();
 quietUnhandledKeys();
+watchDrops();
 
 // The app draws its own menus. The WebKit menu is only useful for copy and
 // paste in a text field, so the app keeps it only there. The listener runs in

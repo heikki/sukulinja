@@ -13,6 +13,10 @@ import type { PhotoFilter } from '@/client/common/state/photos';
 import { currentTargetOf, targetOf } from '@/client/common/ui/event-target';
 import { GridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
+import {
+  PictureDrop,
+  pictureDropStyles
+} from '@/client/common/ui/picture-drop';
 import { TimelineDrag } from '@/client/common/ui/timeline-drag';
 import { gedcomDate } from '@/shared/dates';
 import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
@@ -52,7 +56,8 @@ export function preloadPhotos({ photos, api }: AppState) {
 //   button lists the Origins.
 // - _Add photos…_ picks pictures from disk. A form then asks one Origin for all
 //   of them. It starts with the Origin of the filter. The new Photos have no
-//   link, and the first opens in the Photo viewer for Tags.
+//   link, and the first opens in the Photo viewer for Tags. A drop of pictures
+//   on the view does the same.
 // - A thumbnail shows the number of people on its Photo. A hover on it shows
 //   the title, the date and the place of the Photo (ADR-0045, ADR-0047).
 // - A right-click on a Photo opens its menu. For one Photo, _Details…_ opens
@@ -83,11 +88,16 @@ function photoTip({ title, date, place }: PhotoRow) {
 
 @customElement('sl-photos')
 class PhotosElement extends SignalWatcher(LitElement) {
-  static override styles = [cornerListStyles, cornerToolStyles, photosStyles];
+  static override styles = [
+    cornerListStyles,
+    cornerToolStyles,
+    pictureDropStyles,
+    photosStyles
+  ];
 
   @consume({ context: appState }) private readonly state!: AppState;
 
-  // The picked files that wait for their Origin, or the chosen Photos that
+  // The picked or dropped files that wait for their Origin, or the chosen Photos that
   // wait for theirs.
   @state() private naming: { files: File[] } | { photoIds: number[] } | null =
     null;
@@ -98,6 +108,18 @@ class PhotosElement extends SignalWatcher(LitElement) {
   @state() private describing: PhotoRow | null = null;
 
   private readonly drag = new DragChoose(this, () => this.state.photos);
+
+  private readonly dropped = new PictureDrop(
+    this,
+    () => {
+      const { all, adding } = this.state.photos;
+      return all.get() !== 'failed' && adding.get() === null;
+    },
+    (files) => {
+      this.state.photos.dismiss();
+      this.naming = { files };
+    }
+  );
 
   // Each Photo is in the drag order, also the Photos that the filter hides.
   private readonly timeline = new TimelineDrag(
@@ -543,7 +565,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const failed = this.state.photos.all.get() === 'failed';
     if (failed) return this.renderList();
     return html`${this.renderBar()} ${this.renderList()} ${this.renderFoot()}
-    ${this.renderNaming()} ${this.renderDescribing()} ${this.renderMenu()}`;
+    ${this.renderNaming()} ${this.renderDescribing()} ${this.renderMenu()}
+    ${this.dropped.renderHint('Drop to add photos')}`;
   }
 }
 

@@ -1,6 +1,6 @@
 // Steps that more than one e2e test uses, as a person does them.
 
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 import type { Locator, Page } from 'playwright';
 
@@ -143,6 +143,46 @@ export async function addPhotos(page: Page, files: string[], origin = '') {
   await form.getByRole('combobox', { name: 'Origin' }).fill(origin);
   await form.getByRole('button', { name: 'Add', exact: true }).click();
   await page.getByRole('region', { name: 'Photo viewer' }).waitFor();
+}
+
+// Drags the files from outside the app over `target`, and drops them there
+// unless `drop` is false. Playwright has no drag of files, so the events come
+// from the page. The result is true when the app handled the last event. Else
+// the browser would open the file.
+export async function dragFiles(
+  target: Locator,
+  files: string[],
+  { drop = true } = {}
+) {
+  const data = await Promise.all(
+    files.map(async (path) => ({
+      name: basename(path),
+      type: Bun.file(path).type,
+      base64: Buffer.from(await Bun.file(path).bytes()).toString('base64')
+    }))
+  );
+  return await target.evaluate(
+    (el, { sent, last }) => {
+      const dataTransfer = new DataTransfer();
+      for (const { name, type, base64 } of sent) {
+        const bytes = Uint8Array.fromBase64(base64);
+        dataTransfer.items.add(new File([bytes], name, { type }));
+      }
+      let handled = false;
+      for (const kind of last ? ['dragover', 'drop'] : ['dragover']) {
+        handled = !el.dispatchEvent(
+          new DragEvent(kind, {
+            bubbles: true,
+            cancelable: true,
+            composed: true,
+            dataTransfer
+          })
+        );
+      }
+      return handled;
+    },
+    { sent: data, last: drop }
+  );
 }
 
 // Two pictures for the Photos of a test.

@@ -120,8 +120,9 @@ export interface PhotoViewer {
   describe: (details: TypedPhotoDetails) => Promise<void>;
   // Compares the file with the shown Photo, and replaces the file of the
   // Photo when the match is sure. Else `save` replaces it, after the person
-  // looks.
-  replaceWith: (file: File) => Promise<void>;
+  // looks. The files are those that the person picked or dropped. More than one
+  // file is a refusal, because a Photo has one file.
+  replaceWith: (files: File[]) => Promise<void>;
   // Shows the new state of the shown Photo, when it is one of these. The app
   // state gives the Photos that it read again after each write (ADR-0042). The
   // mode stays when only the details or the Origin changed. A change of the
@@ -364,10 +365,12 @@ export function openPhotoViewer(
       const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
       if (changed !== undefined) saved(changed);
     },
-    async replaceWith(file) {
+    async replaceWith(files) {
       const photo = opened.get();
-      if (photo === null || busy(mode.get())) return;
-      await compare(photo.id, file);
+      const [file, ...more] = files;
+      if (photo === null || file === undefined || busy(mode.get())) return;
+      if (more.length === 0) await compare(photo.id, file);
+      else setVersion({ refused: `${files.length} files, but it needs one` });
     },
     async describe(details) {
       const photo = opened.get();

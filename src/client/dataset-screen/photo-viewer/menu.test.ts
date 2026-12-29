@@ -110,7 +110,7 @@ test('with a new version waiting, the Photo offers nothing', async () => {
     date: null,
     place: null
   });
-  await photos.replaceWith(new File(['x'], 'c.jpg'));
+  await photos.replaceWith([new File(['x'], 'c.jpg')]);
   expect(labels(photos, {})).toEqual([]);
   expect(labels(photos, { onBox: 3 })).toEqual([]);
 });

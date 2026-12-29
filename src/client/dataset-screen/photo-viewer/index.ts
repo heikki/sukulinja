@@ -8,12 +8,16 @@ import {
   controlStyles,
   viewerStyles
 } from '@/client/common/components/box-stage/styles';
-import { appState } from '@/client/common/state';
+import { appState, busy } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import type { PhotoMove } from '@/client/common/state/photos/viewer';
 import { ViewerMemory } from '@/client/common/state/viewer-memory';
 import { targetOf } from '@/client/common/ui/event-target';
 import type { Viewport } from '@/client/common/ui/pan-zoom';
+import {
+  PictureDrop,
+  pictureDropStyles
+} from '@/client/common/ui/picture-drop';
 import { moveOf } from '@/client/common/ui/step-keys';
 import { gedcomDate } from '@/shared/dates';
 import type { Box, PhotoRow } from '@/shared/types';
@@ -51,6 +55,7 @@ function typing(e: KeyboardEvent) {
 // - Each Box and row goes to its person.
 // - A right-click adds a Tag there, moves or removes a Tag (ADR-0017), or
 //   deletes the Photo.
+// - A drop of a picture replaces the Photo with it as a new version (ADR-0048).
 // - ←/→ step through the Photos, with Shift for ten at a time. Home/End
 //   (Fn+←/→) go to the first and the last Photo, as in the Scan viewer.
 // - ↑/↓ move one row of the grid of the Photos, in the Photos view or in the
@@ -61,6 +66,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
   static override styles = [
     controlStyles,
     viewerStyles,
+    pictureDropStyles,
     css`
       sl-stage-boxes {
         --box-color: var(--accent);
@@ -86,6 +92,15 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     // A small Photo fills the stage, as a scan does.
     maxFit: Infinity
   });
+
+  private readonly dropped = new PictureDrop(
+    this,
+    () => this.photo !== null && !busy(this.state.photoViewer.mode.get()),
+    (files) => {
+      this.renderRoot.querySelector('sl-photo-layer')?.closeMenu();
+      void this.state.photoViewer.replaceWith(files);
+    }
+  );
 
   // A separate region, with the focus at its open. Its keys work while it is
   // open, with the focus at any place.
@@ -310,6 +325,7 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
           .size=${view === null ? null : this.size}
         ></sl-photo-layer>
         ${this.renderEdit()}
+        ${this.dropped.renderHint('Drop to replace with a new version')}
       `
     );
   }

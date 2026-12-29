@@ -10,6 +10,11 @@ export const photosStyles = css`
     position: relative;
   }
 
+  /* The frame of a drop has space around the content of the view. */
+  .drop-hint {
+    inset: -0.5rem;
+  }
+
   /* A line under the bar, as the line over the foot. */
   .bar {
     margin-bottom: 0;
