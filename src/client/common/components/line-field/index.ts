@@ -88,6 +88,12 @@ class LineFieldElement extends LitElement {
   // The suggestion of the arrows. It is -1 for none, so Enter goes to the form.
   @state() private active = -1;
 
+  // Takes the focus with all the text selected, so typing replaces the text.
+  select() {
+    this.focus();
+    this.renderRoot.querySelector('textarea')?.select();
+  }
+
   private shown() {
     return this.suggesting
       ? suggestionsFor(this.value, this.suggestions, MAX_SUGGESTIONS)

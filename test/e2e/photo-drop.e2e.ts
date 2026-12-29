@@ -40,6 +40,7 @@ test('dropped pictures become photos, or a new version of the shown one', async 
     // The drop asks for the Origin, as Add photos does.
     await dragFiles(empty, PHOTOS);
     const form = page.getByRole('dialog', { name: 'Origin of 2 new photos' });
+    await form.getByRole('combobox', { name: 'Origin' }).fill('Sedän kuvat');
     await form.getByRole('button', { name: 'Add', exact: true }).click();
     const viewer = page.getByRole('region', { name: 'Photo viewer' });
     await viewer.getByText('Photo 1 of 2').waitFor();
@@ -77,7 +78,12 @@ test('dropped pictures become photos, or a new version of the shown one', async 
     await dragFiles(tree, [OTHER]);
     const one = page.getByRole('dialog', { name: 'Origin of the new photo' });
     await one.waitFor();
+    // The field has the last Origin, all selected.
+    const origin = one.getByRole('combobox', { name: 'Origin' });
+    expect(await origin.inputValue()).toBe('Sedän kuvat');
     await shot(page, 'drop-tree-origin');
+    await page.keyboard.type('Albumi');
+    expect(await origin.inputValue()).toBe('Albumi');
     await one.getByRole('button', { name: 'Add', exact: true }).click();
     await viewer.getByText('Photo 3 of 3').waitFor();
     await list.locator('button.photo').nth(2).waitFor();

@@ -22,7 +22,7 @@ import { gedcomDate } from '@/shared/dates';
 import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 import { DragChoose } from './drag-choose';
-import { chosenLine, peopleLine, photosSummary } from './helpers';
+import { chosenLine, originForNew, peopleLine, photosSummary } from './helpers';
 import { menuPhotos, photosHeading, renderPhotosMenu } from './menus';
 import type { PhotosMenu } from './menus';
 import { photosStyles } from './styles';
@@ -55,7 +55,7 @@ export function preloadPhotos({ photos, api }: AppState) {
 //   It shows all, those with no Origin, or those of one Origin. The Origin
 //   button lists the Origins.
 // - _Add photos…_ picks pictures from disk. A form then asks one Origin for all
-//   of them. It starts with the Origin of the filter. The new Photos have no
+//   of them. It starts with the Origin of the filter, or with the last one. The new Photos have no
 //   link, and the first opens in the Photo viewer for Tags. A drop of pictures
 //   on the view does the same.
 // - A thumbnail shows the number of people on its Photo. A hover on it shows
@@ -319,12 +319,6 @@ class PhotosElement extends SignalWatcher(LitElement) {
       </button>`;
   }
 
-  // The Origin of the filter, for new Photos.
-  private filterOrigin() {
-    const filter = this.state.photos.filter.get();
-    return 'origin' in filter ? (filter.origin ?? '') : '';
-  }
-
   // The same Origin of all the chosen Photos, else an empty field.
   private chosenOrigin(photoIds: number[]) {
     const all = this.state.photos.all.get();
@@ -370,7 +364,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
         n === 1 ? 'Origin of the new photo' : `Origin of ${n} new photos`
       }
       step="Add"
-      .origin=${this.filterOrigin()}
+      .origin=${originForNew(photos.all.get(), photos.filter.get())}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
         void this.add(files, origin);

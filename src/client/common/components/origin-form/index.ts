@@ -12,7 +12,7 @@ import { markModal } from '@/client/common/ui/modals';
 import '@/client/common/components/line-field';
 
 // The Origin of one or more Photos, in a modal over everything (ADR-0044). The
-// field starts with `origin` and suggests the Origins of the dataset. An empty
+// field starts with `origin` selected, and suggests the Origins of the dataset. An empty
 // field means no Origin. The step button (`step`, Save by default) gives the
 // title to `write`, or null for an empty field. Cancel and Esc send `closed`,
 // and so does a done write.
@@ -54,7 +54,7 @@ class OriginFormElement extends LitElement {
   // The dialog opens in a microtask (formDialog).
   override firstUpdated() {
     queueMicrotask(() => {
-      this.renderRoot.querySelector<HTMLElement>('sl-line-field')?.focus();
+      this.renderRoot.querySelector('sl-line-field')?.select();
     });
   }
 
