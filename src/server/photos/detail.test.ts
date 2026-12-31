@@ -74,3 +74,12 @@ test('a soft picture with other grain in each scan is not a different one', () =
   }
   expect(compare(scan(11), scan(77)).same).toBe('unknown');
 });
+
+test('a page with a blank middle is not a different picture', () => {
+  const details = scene(3);
+  function page(x: number, y: number) {
+    return x > 9 && x < 91 && y > 9 && y < 91 ? 230 : details(x, y);
+  }
+  const { same } = compare(photo(page), photo(page, { x: 3, width: 94 }));
+  expect(same).toBe('unknown');
+});

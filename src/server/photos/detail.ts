@@ -55,6 +55,18 @@ function shrunk(g: Gray, part: number): Gray {
   );
 }
 
+// How much the brightness changes in an area: the standard deviation.
+function spreadIn(g: Gray, x0: number, y0: number, x1: number, y1: number) {
+  const n = (x1 - x0) * (y1 - y0);
+  const { sum, squares } = sumsIn(g, x0, y0, x1, y1);
+  const mean = sum / n;
+  return { mean, spread: Math.sqrt(Math.max(0, squares / n - mean * mean)) };
+}
+
+function blank(g: Gray) {
+  return spreadIn(g, 0, 0, g.width, g.height).spread < NOISE;
+}
+
 // Only the details of the picture. Each area has about the same contrast, so a
 // faded picture has the same details.
 function detailsOf(g: Gray): Gray {
@@ -65,10 +77,7 @@ function detailsOf(g: Gray): Gray {
     for (let x = 0; x < g.width; x++) {
       const x0 = Math.max(0, x - NEAR);
       const x1 = Math.min(g.width, x + NEAR + 1);
-      const n = (x1 - x0) * (y1 - y0);
-      const { sum, squares } = sumsIn(g, x0, y0, x1, y1);
-      const mean = sum / n;
-      const spread = Math.sqrt(Math.max(0, squares / n - mean * mean));
+      const { mean, spread } = spreadIn(g, x0, y0, x1, y1);
       const i = y * g.width + x;
       pixels[i] = (g.pixels[i]! - mean) / (spread + NOISE);
     }
@@ -114,7 +123,7 @@ function bestNear(a: Gray, b: Gray, x: number, y: number) {
 // Tells if the two pictures show the same thing at the fit. The fit is in the
 // pixels of the full files, as `register` gives it. The answer is "unknown" when
 // the pictures agree but their details do not. A soft picture with much grain
-// has no details that a second scan has too.
+// has no details that a second scan has too. Two blank pages tell nothing.
 export function sameThing(
   old: { gray: Gray; size: Size },
   now: { gray: Gray; size: Size },
@@ -134,5 +143,12 @@ export function sameThing(
   const dy = y - middle.top;
   const details = cropped(detailsOf(b), middle);
   if (bestNear(detailsOf(a), details, dx, dy) >= SAME_DETAIL) return 'yes';
-  return bestNear(a, cropped(b, middle), dx, dy) >= SURE ? 'unknown' : 'no';
+  const inside = cropped(b, middle);
+  const under = cropped(a, {
+    ...middle,
+    left: middle.left - x,
+    top: middle.top - y
+  });
+  if (blank(inside) && blank(under)) return 'unknown';
+  return bestNear(a, inside, dx, dy) >= SURE ? 'unknown' : 'no';
 }
