@@ -56,13 +56,15 @@ export function segmented<T>(
   name: string,
   choices: ReadonlyArray<Choice<T>>,
   current: T,
-  pick: (value: T) => void
+  pick: (value: T) => void,
+  disabled = false
 ) {
   return html`<div class="segmented" role="group" aria-label=${name}>
     ${choices.map(
       ({ value, label }) => html`
         <button
           aria-pressed=${value === current}
+          ?disabled=${disabled}
           @click=${() => {
             pick(value);
           }}

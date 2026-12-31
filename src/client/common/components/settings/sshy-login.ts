@@ -28,6 +28,10 @@ class SshyLoginElement extends LitElement {
       :host {
         display: contents;
       }
+      /* The switch is not a text link. */
+      .segmented button:hover {
+        text-decoration: none;
+      }
       .login {
         display: grid;
         gap: 0.4rem;
@@ -115,16 +119,29 @@ class SshyLoginElement extends LitElement {
     }
     return html`
       <span class="label">SSHY</span>
-      ${segmented('SSHY', OFF_ON, status.on, (on) => {
-        void this.ask(async () => await this.app.turnSshy({ on }));
-      })}
+      ${segmented(
+        'SSHY',
+        OFF_ON,
+        status.on,
+        (on) => {
+          void this.ask(async () => await this.app.turnSshy({ on }));
+        },
+        this.asking.busy
+      )}
       ${
         status.on
           ? html`<span></span>
               <div class="login">${this.renderLogin(status.user)}</div>`
-          : nothing
+          : this.renderRefusedSwitch()
       }
     `;
+  }
+
+  private renderRefusedSwitch() {
+    return this.asking.refused === null
+      ? nothing
+      : html`<span></span>
+          <div class="login">${this.renderError()}</div>`;
   }
 
   private renderLogin(user: string | null) {
