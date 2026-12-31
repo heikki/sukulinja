@@ -56,6 +56,9 @@ const ANSWERS: Readonly<Record<string, unknown>> = {
   }
 };
 
+// The answer of Astia for a Volume that it has not digitized.
+const NO_FILES = 'Virheellinen haku. Ei tiedostoja.';
+
 // The current Astia answers. They are ANSWERS, unless a test scans a Volume
 // again.
 let answers: Record<string, unknown> = {};
@@ -86,6 +89,9 @@ async function fakeFetch(url: string) {
     return await Promise.resolve(new Response(new Uint8Array([0xff, 0xd8])));
   }
   const answer = answers[path];
+  if (answer === NO_FILES) {
+    return await Promise.resolve(new Response(NO_FILES, { status: 500 }));
+  }
   return await Promise.resolve(
     answer === undefined
       ? new Response('', { status: 404 })
@@ -406,4 +412,27 @@ test('a notice page in place of an answer throws an AstiaError, and is not kept'
     '121',
     '124'
   ]);
+});
+
+test('has no Images of a Volume that Astia has not digitized, without a wait', async () => {
+  const path = 'ws/aineisto/digitoidut.php?id=125';
+  answers[path] = NO_FILES;
+  const astia = open();
+  expect(await astia.volumeImages('125')).toEqual([]);
+  expect(await astia.imagesNow('125')).toEqual([]);
+  expect(await astia.peekImages('125')).toEqual([]);
+  expect(sent).toEqual([path, path, path]);
+  expect(waits.filter((ms) => ms > 1000)).toEqual([]);
+  // Astia digitizes it. The next run finds the Images.
+  answers[path] = { isot: [file('125-f1')], pienet: [file('125-t1')] };
+  expect(await open().volumeImages('125')).toEqual(['125-f1']);
+});
+
+test('keeps the Images of a Volume when Astia says that it has none', async () => {
+  await open().volumeImages('121');
+  answers[IMAGES_121] = NO_FILES;
+  const astia = open();
+  expect(await failure(astia.peekImages('121'))).toMatch(/^AstiaError/);
+  expect(await failure(astia.refreshImages('121'))).toMatch(/^AstiaError/);
+  expect(await open().volumeImages('121')).toHaveLength(2);
 });

@@ -163,8 +163,10 @@ export function volumeOf(unit: Unit): Volume {
 
 // ---------------------------------------------------------------- over HTTP
 
+const IMAGE_LIST = 'ws/aineisto/digitoidut.php';
+
 function imagesPath(volumeId: string) {
-  return `ws/aineisto/digitoidut.php?id=${volumeId}`;
+  return `${IMAGE_LIST}?id=${volumeId}`;
 }
 
 interface ImageLists {
@@ -192,6 +194,17 @@ function childValue(node: XmlNode, name: string) {
 
 function isBlank(bytes: Uint8Array) {
   return bytes.every((b) => b === 0x20 || (b >= 0x09 && b <= 0x0d));
+}
+
+// The list of a Volume that Astia has not digitized. Astia answers with a 500
+// and "Virheellinen haku. Ei tiedostoja." in place of an empty list.
+const NO_FILES = '{"isot":[],"pienet":[]}';
+
+async function saysNoFiles(res: Response) {
+  return (
+    res.status === 500 &&
+    (await res.text().catch(() => '')).includes('Ei tiedostoja')
+  );
 }
 
 function hasContent(bytes: Uint8Array) {
@@ -300,6 +313,8 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     usable = hasContent
   ): Promise<Uint8Array | null> {
     const res = await reach(path);
+    if (path.startsWith(IMAGE_LIST) && (await saysNoFiles(res)))
+      return new TextEncoder().encode(NO_FILES);
     const body = res.ok ? await res.bytes() : new Uint8Array();
     const empty = res.ok && !usable(body);
     const wait = retryWait(res, empty, patience, attempt);
@@ -330,7 +345,8 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     // The function reads the answer before it keeps it, so it never keeps a
     // notice page.
     const json = parseAnswer(body, path);
-    await Bun.write(cached, body);
+    // Astia can digitize the Volume later, so the next run asks again.
+    if (body !== NO_FILES) await Bun.write(cached, body);
     return json;
   }
 
@@ -372,6 +388,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   async function refetchJson(path: string) {
     const key = cacheKey(path);
     const body = await fetchPast(path);
+    if (body === NO_FILES) throw new AstiaError(`no files on ${path}`);
     const json = parseAnswer(body, path);
     await Bun.write(cacheFile(key), body);
     readLists.delete(key);
@@ -410,14 +427,20 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
   // cached list, so the new scan stays after the run.
   async function peekPast(volumeId: string) {
     const path = imagesPath(volumeId);
-    const json = trusted<ImageLists>(parseAnswer(await fetchPast(path), path));
+    const body = await fetchPast(path);
+    const json = trusted<ImageLists>(parseAnswer(body, path));
     const cached = trusted<ImageLists | null>(
       await cacheFile(cacheKey(path))
         .json()
         .catch(() => null)
     );
+    // A Volume with Images does not lose them all in a new scan.
+    const before = cached === null ? [] : fileIds(cached, 'full');
+    if (before.length > 0 && body === NO_FILES) {
+      throw new AstiaError(`no files now on ${path}`);
+    }
     const now = fileIds(json, 'full');
-    if (cached === null || sameIds(fileIds(cached, 'full'), now)) {
+    if (cached === null || sameIds(before, now)) {
       await forgetRescan(volumeId);
     } else {
       keptRescans.set(volumeId, Promise.resolve(json));
