@@ -5,13 +5,20 @@
 
 import type { PhotoFit } from '@/shared/types';
 
-import { correlation, halved, resampled, sumsIn, turned } from './register';
+import {
+  correlation,
+  halved,
+  resampled,
+  sumsIn,
+  SURE,
+  turned
+} from './register';
 import type { Gray } from './register';
 
-// Below this score, the details tell that the new version is another picture.
-// With 80 photos and paintings, a different picture gave 0.3 at most. The same
-// picture gave 0.4 or more, also when it was faded, noisy, soft or crooked.
-export const SAME_DETAIL = 0.35;
+// From this score up, the details tell that the pictures are the same. With 80
+// photos and paintings, two different pictures almost always gave less. The
+// same picture gave 0.4 or more, also when it was faded, soft or crooked.
+const SAME_DETAIL = 0.35;
 
 // The check uses a new version with a long side of this many pixels.
 const LONG_SIDE = 128;
@@ -23,6 +30,9 @@ const NEAR = 4;
 const NOISE = 6;
 // The fit can be wrong by this many pixels on the small pictures.
 const SLACK = 2;
+// The check leaves out this part of each side. The white border of a print and
+// the edge of a scan look the same in different pictures.
+const EDGE = 0.15;
 
 interface Size {
   width: number;
@@ -66,23 +76,32 @@ function detailsOf(g: Gray): Gray {
   return { ...g, pixels };
 }
 
-// How well the details of the old picture agree with the new one at the fit,
-// from -1 to 1. The fit is in the pixels of the full files, as `register` gives
-// it.
-export function detailScore(
-  old: { gray: Gray; size: Size },
-  now: { gray: Gray; size: Size },
-  fit: PhotoFit
-) {
-  const { gray } = now;
-  const part = Math.min(1, LONG_SIDE / Math.max(gray.width, gray.height));
-  // The size of the small new picture, as a part of the full file.
-  const k = (part * gray.width) / now.size.width;
-  const oldPart = (fit.scale * k * old.size.width) / old.gray.width;
-  const a = detailsOf(shrunk(turned(old.gray, fit.turn), oldPart));
-  const b = detailsOf(shrunk(gray, part));
-  const x = Math.round(fit.x * k);
-  const y = Math.round(fit.y * k);
+// The middle of the area that the old picture has in common with the new one,
+// with its place on the new one. `a` is the size of the old picture.
+function middleOf(a: Size, b: Gray, x: number, y: number) {
+  const x0 = Math.max(0, x);
+  const y0 = Math.max(0, y);
+  const w = Math.min(b.width, x + a.width) - x0;
+  const h = Math.min(b.height, y + a.height) - y0;
+  const left = Math.round(x0 + w * EDGE);
+  const top = Math.round(y0 + h * EDGE);
+  const width = Math.max(1, Math.round(w * (1 - 2 * EDGE)));
+  const height = Math.max(1, Math.round(h * (1 - 2 * EDGE)));
+  return { left, top, width, height };
+}
+
+function cropped(g: Gray, at: Size & { left: number; top: number }): Gray {
+  const { left, top, width, height } = at;
+  const pixels = new Float32Array(width * height);
+  for (let y = 0; y < height; y++) {
+    const from = (top + y) * g.width + left;
+    pixels.set(g.pixels.subarray(from, from + width), y * width);
+  }
+  return { width, height, pixels };
+}
+
+// The best correlation of the two pictures near (x, y), from -1 to 1.
+function bestNear(a: Gray, b: Gray, x: number, y: number) {
   let best = -1;
   for (let dy = y - SLACK; dy <= y + SLACK; dy++) {
     for (let dx = x - SLACK; dx <= x + SLACK; dx++) {
@@ -90,4 +109,30 @@ export function detailScore(
     }
   }
   return best;
+}
+
+// Tells if the two pictures show the same thing at the fit. The fit is in the
+// pixels of the full files, as `register` gives it. The answer is "unknown" when
+// the pictures agree but their details do not. A soft picture with much grain
+// has no details that a second scan has too.
+export function sameThing(
+  old: { gray: Gray; size: Size },
+  now: { gray: Gray; size: Size },
+  fit: PhotoFit
+): 'yes' | 'no' | 'unknown' {
+  const { gray } = now;
+  const part = Math.min(1, LONG_SIDE / Math.max(gray.width, gray.height));
+  // The size of the small new picture, as a part of the full file.
+  const k = (part * gray.width) / now.size.width;
+  const oldPart = (fit.scale * k * old.size.width) / old.gray.width;
+  const a = shrunk(turned(old.gray, fit.turn), oldPart);
+  const b = shrunk(gray, part);
+  const x = Math.round(fit.x * k);
+  const y = Math.round(fit.y * k);
+  const middle = middleOf(a, b, x, y);
+  const dx = x - middle.left;
+  const dy = y - middle.top;
+  const details = cropped(detailsOf(b), middle);
+  if (bestNear(detailsOf(a), details, dx, dy) >= SAME_DETAIL) return 'yes';
+  return bestNear(a, cropped(b, middle), dx, dy) >= SURE ? 'unknown' : 'no';
 }

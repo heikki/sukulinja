@@ -17,7 +17,7 @@ import { readPng } from '@/server/common/png';
 import { mimeOf } from '@/server/gedcom/media-refs';
 import type { Box, PhotoFit, PhotoMatch, PhotoRow } from '@/shared/types';
 
-import { detailScore, SAME_DETAIL } from './detail';
+import { sameThing } from './detail';
 import { PICTURES } from './files';
 import type { PhotoRefused } from './files';
 import type { Photos } from './photos';
@@ -84,13 +84,12 @@ function compared(
   now: { gray: Gray; size: Size }
 ): Pick<PhotoMatch, 'fit' | 'match'> {
   const found = register(old.gray, old.size, now.gray, now.size);
-  const score = found?.score ?? -1;
-  if (
-    found !== null &&
-    score >= SAME &&
-    detailScore(old, now, found.fit) >= SAME_DETAIL
-  ) {
-    return { fit: found.fit, match: score >= SURE ? 'sure' : 'unsure' };
+  if (found !== null && found.score >= SAME) {
+    const same = sameThing(old, now, found.fit);
+    const sure = same === 'yes' && found.score >= SURE;
+    if (same !== 'no') {
+      return { fit: found.fit, match: sure ? 'sure' : 'unsure' };
+    }
   }
   // Another picture keeps each Box at the same place, as a part of the width.
   const scale = now.size.width / old.size.width;
