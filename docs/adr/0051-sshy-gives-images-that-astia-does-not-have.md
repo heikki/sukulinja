@@ -1,0 +1,27 @@
+# SSHY gives the Images that Astia does not have
+
+Astia lists every Volume of a **Parish**, but it has not digitized all of them. The society SSHY (Suomen Sukuhistoriallinen Yhdistys) photographed many of the same books for its members. A person who is a member could read those books only in a browser, and could not cite them on an Image.
+
+Decision: Astia stays the catalogue, and SSHY gives the Images of a Volume that Astia lists but has not digitized (Heikki, 2026-12-31).
+
+- **The person signs in first.** SSHY is off until the person gives the username and the password of a member in Settings. The app tries them at SSHY, and keeps them in the credential store of the system. It sends them only to the site of SSHY.
+- **The archival code matches the books.** A book at SSHY is the same Volume when its code is the same, in the archive of the same parish. Many books at SSHY can make one Volume. Then their Images follow one another. The Volume keeps its Astia id, so Citations, Page pins and Storage work as before.
+- **One Volume has one source.** The first use of the Volume keeps its books at SSHY in the data folder (`sshy.local.json`). A later change at SSHY or in Astia never moves an Image number.
+- **The app tells when Astia digitizes the Volume.** It asks Astia when the person opens the Volume, and once a week for the others. The Volumes view and the Scan viewer show it. The app does not switch the Images.
+- **The app gets only the Images that a person opens.** SSHY gives its photographs to its members, not to copy as a whole. So there is no download of the Volume, and no Image of a neighbour comes in advance. The app makes the thumbnails from the Images that it has.
+- **Images from SSHY do not go to a model.** Vision Match refuses such a Volume.
+- **A Citation names SSHY.** The viewer, the Sources and the export show SSHY, with the address of the Image there. The export gives the page of the Image, not its JPEG, because only a member can open it.
+
+The index of a book at SSHY tells the page numbers of each Image. The first use of the Volume makes **Page pins** from it.
+
+## Considered options
+
+- **SSHY as a second catalogue**, with Volumes of its own. Rejected: the same book would be two Volumes, and its Citations would not meet when Astia digitizes it.
+- **A switch to the Images of Astia without a question.** Rejected: the two photographed the book separately, so the Image numbers and the Boxes do not match.
+- **A separate folder for the Images of SSHY.** Rejected: the file id tells the source (`sshy-<book>-<image>`), and one folder for each Volume keeps Storage and the **Offload folder** as they are.
+
+## Consequences
+
+- `books/sshy` gives the rest of the app an `Astia` that has these Volumes too. Only the code that shows or writes the site asks which one it is.
+- Without the login, the Images on disk still show, and the Citations stay. A new Image needs the login.
+- A book with no code at SSHY has no match. The person cannot match one by hand yet.

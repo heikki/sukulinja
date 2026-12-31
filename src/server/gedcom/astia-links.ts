@@ -6,9 +6,9 @@
 // file is also a NOTE: a link to only a Volume, or to an Image with an unknown
 // file id.
 
-import { viewerUrl } from '@/server/books';
 import { ASTIA_PUBLISHER } from '@/server/citations';
 import type { Annotation, CitationLink } from '@/server/citations';
+import { fileIdOf, sshyImageOf, viewerUrl } from '@/shared/image-address';
 
 import { line, pointer } from './writer';
 import type { OutLine } from './writer';
@@ -20,7 +20,15 @@ export const UNCHECKED = 'Found by the vision model, not checked by hand';
 const NO_FILE =
   /^Astia Volume (?<volumeId>\S+?)(?:, Image (?<image>\d+))?: (?<volume>.*)$/su;
 
-function astiaFile(volumeId: string, fileId: string) {
+// The file of an Image at SSHY is the page of the Image there, because members
+// only can open it. The fragment names the Volume in Astia, which the page does
+// not tell.
+const SSHY_FILE = /^(?<page>[^#]+)#astia-(?<volumeId>[^#]+)$/u;
+
+function imageFile(volumeId: string, fileId: string) {
+  if (sshyImageOf(fileId) !== null) {
+    return `${viewerUrl(volumeId, fileId)}#astia-${volumeId}`;
+  }
   return `https://astia.narc.fi/uusiastia/ws/getFile.php?fileId=${fileId}&aineistoId=${volumeId}`;
 }
 
@@ -33,13 +41,25 @@ function noFileNote(volumeId: string, volume: string, image: number | null) {
   return `Astia Volume ${volumeId}${at}: ${volume}`;
 }
 
+// The Volume and the file id that the file names, else null.
+function fileNamed(file: string) {
+  const astia = ASTIA_FILE.exec(file)?.groups;
+  if (astia !== undefined) {
+    return { volumeId: astia.volumeId!, fileId: astia.fileId! };
+  }
+  const sshy = SSHY_FILE.exec(file)?.groups;
+  const fileId = sshy === undefined ? null : fileIdOf(sshy.page!);
+  return fileId === null || sshyImageOf(fileId) === null
+    ? null
+    : { volumeId: sshy!.volumeId!, fileId };
+}
+
 export function astiaImageOf(file: string, title: string | null) {
-  const f = ASTIA_FILE.exec(file)?.groups;
+  const f = fileNamed(file);
   const t = title === null ? undefined : IMAGE_TITLE.exec(title)?.groups;
-  if (f === undefined || t === undefined) return null;
+  if (f === null || t === undefined) return null;
   return {
-    volumeId: f.volumeId!,
-    fileId: f.fileId!,
+    ...f,
     volume: t.volume!,
     image: Number(t.image)
   };
@@ -62,6 +82,15 @@ function imageAddress(link: CitationLink | null) {
   return viewerUrl(link.volumeId, link.fileId);
 }
 
+// The site that has the Image of the link, and the number of the Image there:
+// "Kansallisarkisto, Astia, kuva 25" or "SSHY, kuva 24".
+function siteOf(link: CitationLink) {
+  const at = link.fileId === undefined ? null : sshyImageOf(link.fileId);
+  return at === null
+    ? `${ASTIA_PUBLISHER}, kuva ${link.image}`
+    : `SSHY, kuva ${at.image}`;
+}
+
 // The page of a citation as read. When its PAGE is the text from
 // `citationPage`, the page is the address of the Image. Else it is the PAGE as
 // it is.
@@ -74,9 +103,10 @@ export function pageOf(page: string | null, link: CitationLink | null) {
 
 // The PAGE of a citation. A Citation of an Image in the source of its Volume
 // gets the form of a cited book of an archive (ADR-0019): "<archive>, <Volume>,
-// s. <book page>. Kansallisarkisto, Astia, kuva <Image>. <address>". The book
-// page is there when its Entry knows it (ADR-0039). Any other citation gets its
-// page.
+// s. <book page>. Kansallisarkisto, Astia, kuva <Image>. <address>". For an
+// Image at SSHY, it names that site and the number of the Image there
+// (ADR-0051). The book page is there when its Entry knows it (ADR-0039). Any
+// other citation gets its page.
 export function citationPage(
   page: string | null,
   link: CitationLink | null,
@@ -89,18 +119,17 @@ export function citationPage(
     return page;
   }
   const where = bookPage === null ? '' : `, s. ${bookPage}`;
-  return `${source.title}${where}. ${ASTIA_PUBLISHER}, kuva ${link!.image}. ${address}`;
+  return `${source.title}${where}. ${siteOf(link!)}. ${address}`;
 }
 
 // The book page in a PAGE text from `citationPage`, else null.
 export function bookPageOf(page: string | null, link: CitationLink | null) {
   const address = imageAddress(link);
   if (address === null || page?.endsWith(` ${address}`) !== true) return null;
-  const found = /, s\. (?<n>\d+)\. (?<publisher>.+), kuva \d+\. \S+$/u.exec(
-    page
-  );
-  if (found?.groups?.publisher !== ASTIA_PUBLISHER) return null;
-  return Number(found.groups.n);
+  const end = `. ${siteOf(link!)}. ${address}`;
+  if (!page.endsWith(end)) return null;
+  const found = /, s\. (?<n>\d+)$/u.exec(page.slice(0, -end.length));
+  return found === null ? null : Number(found.groups!.n);
 }
 
 // ---------------------------------------------------------------- writing
@@ -133,7 +162,8 @@ export function astiaLinkExport(taken: Set<string>) {
   }
 
   function recordOf(volumeId: string, fileId: string, title: string) {
-    const file = astiaFile(volumeId, fileId);
+    const file = imageFile(volumeId, fileId);
+    const form = sshyImageOf(fileId) === null ? 'image/jpeg' : 'text/html';
     const known = byFile.get(file);
     if (known !== undefined) return known;
     const xref = newXref();
@@ -141,9 +171,7 @@ export function astiaLinkExport(taken: Set<string>) {
     records.push({
       tag: 'OBJE',
       xref,
-      children: [
-        line('FILE', file, [line('FORM', 'image/jpeg'), line('TITL', title)])
-      ]
+      children: [line('FILE', file, [line('FORM', form), line('TITL', title)])]
     });
     return xref;
   }

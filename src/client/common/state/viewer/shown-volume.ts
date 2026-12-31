@@ -3,11 +3,13 @@ import { computed, signal } from '@lit-labs/signals';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
+import { fileIdOf } from '@/shared/image-address';
 import type { VolumeCitation } from '@/shared/types';
 
+import { atSshyOf } from './at-sshy';
 import { volumePagesOf } from './entry/volume-pages';
 import { filmingOf } from './filming';
-import { clampImage, fileIdOf } from './places';
+import { clampImage } from './places';
 
 export interface VolumeShown {
   id: string;
@@ -15,7 +17,8 @@ export interface VolumeShown {
 }
 
 // The Volume that the Scan viewer shows, with all the data that comes with it:
-// its Images, its archive, the citations in it, its pages and its filming. A
+// its Images, its archive, the citations in it, its pages, its filming and its
+// place at SSHY. A
 // show of another Volume or a clear resets all of them together. `loaded` gets
 // a call after each read of the citations.
 export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
@@ -34,8 +37,15 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
   const archive = signal<string | null>(null);
   const pages = volumePagesOf(api, { volume, image }, reload);
   const filming = filmingOf(api, () => volume.get()?.id);
+  const sshy = atSshyOf(api, () => volume.get()?.id);
   const volumeReq = new Latest();
   const citationsReq = new Latest();
+
+  // The result is null for an Image that is not in the list.
+  function fileIdAt(n: number) {
+    const url = files[n - 1];
+    return url === undefined ? null : fileIdOf(url);
+  }
 
   function setFiles(urls: string[]) {
     files = urls;
@@ -52,7 +62,9 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
     );
     if (got === undefined) return;
     archive.set(got?.archive ?? null);
-    if (got !== null) setFiles(got.images);
+    if (got === null) return;
+    setFiles(got.images);
+    if (got.sshy) void sshy.found(volumeId);
   }
 
   async function reload(volumeId: string) {
@@ -69,6 +81,7 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
   // Shows another Volume at Image `at`, or at its first Image.
   function show(id: string, label: string, at: number | null) {
     filming.forget();
+    sshy.forget();
     volume.set({ id, label });
     image.set(clampImage(at ?? 1, null));
     count.set(null);
@@ -82,6 +95,7 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
 
   function clear() {
     filming.forget();
+    sshy.forget();
     volumeReq.stop();
     citationsReq.stop();
     pages.clear();
@@ -95,6 +109,7 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
 
   function showImage(n: number) {
     image.set(clampImage(n, count.get()));
+    sshy.clearProblem();
   }
 
   return {
@@ -106,6 +121,7 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
     archive: archive as Readable<string | null>,
     pages,
     filming,
+    sshy,
     show,
     clear,
     showImage,
@@ -118,8 +134,10 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
     },
     // The Volume has a new filming with these Images.
     switched: setFiles,
-    fileIdOf: (n: number) => fileIdOf(files[n - 1]),
-    fileIdHere: () => fileIdOf(files[image.get() - 1])
+    // The address of the page of the shown Image, or null until it comes.
+    addressHere: () => files[image.get() - 1] ?? null,
+    fileIdAt,
+    fileIdHere: () => fileIdAt(image.get())
   };
 }
 

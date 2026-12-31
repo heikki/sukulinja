@@ -12,6 +12,7 @@
 
 import { AstiaError, NoImageError } from '@/server/books/astia/astia';
 import type { Astia, ImageRef } from '@/server/books/astia/astia';
+import { sshyImageOf } from '@/shared/image-address';
 import type { DownloadError, DownloadStatus } from '@/shared/types';
 
 import type { Cache } from './cache';
@@ -127,7 +128,10 @@ export function openDownloads(
   }
 
   async function download(volumeId: string, signal: AbortSignal) {
-    const images = (await astia.volumeImages(volumeId)).length;
+    const files = await astia.volumeImages(volumeId);
+    // The app gets from SSHY only the Images that a person opens.
+    if (files.some((id) => sshyImageOf(id) !== null)) throw new Stopped('sshy');
+    const images = files.length;
     for (let image = 1; image <= images && !signal.aborted; image += 1) {
       const at = { volumeId, image };
       const full = await fetchFull(at, signal);

@@ -4,7 +4,13 @@ import type { DatasetApi } from '@/client/common/data/dataset-api';
 import type { Selected } from '@/client/common/state/people/selected';
 import type { Source } from '@/client/common/state/people/sources';
 import type { Readable } from '@/client/common/state/store';
-import type { Box, Rescan, VolumeChoice, VolumeCitation } from '@/shared/types';
+import type {
+  AtSshy,
+  Box,
+  Rescan,
+  VolumeChoice,
+  VolumeCitation
+} from '@/shared/types';
 
 import { confirmingSource } from './confirming';
 import type { Confirming } from './confirming';
@@ -162,6 +168,18 @@ export interface Viewer {
   // Discard. `leave` and `answer` above guard a move away from it.
   change: ViewerChange;
   filming: ViewerFilming;
+  sshy: ViewerSshy;
+}
+
+// The shown Volume when its Images come from SSHY.
+interface ViewerSshy {
+  // It is null for a Volume of Astia.
+  at: Readable<AtSshy | null>;
+  // The page of the shown Image at SSHY.
+  address: () => string | null;
+  // The reason why the shown Image did not come, or null.
+  problem: Readable<string | null>;
+  imageFailed: () => Promise<void>;
 }
 
 // This object handles a Re-scan of the shown Volume.
@@ -221,7 +239,7 @@ export function openViewer(
       if (shown === null || oldFilming.get()) return null;
       return { volumeId: shown.id, volume: shown.label, image: image.get() };
     },
-    fileOf: shownVolume.fileIdOf,
+    fileOf: shownVolume.fileIdAt,
     reload: shownVolume.reload,
     citations,
     rows,
@@ -518,6 +536,14 @@ export function openViewer(
       sourcesInView.set(inView);
     },
     fileIdHere: shownVolume.fileIdHere,
+    sshy: {
+      at: shownVolume.sshy.at,
+      address: shownVolume.addressHere,
+      problem: shownVolume.sshy.problem,
+      imageFailed: async () => {
+        await shownVolume.sshy.imageFailed(image.get());
+      }
+    },
     open,
     openSource,
     editSource: edits.edit,

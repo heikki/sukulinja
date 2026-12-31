@@ -125,6 +125,17 @@ export function openVolumeFacts(folder: string, options: Options) {
       await store.markPages(volumeId, as);
     },
 
+    // Saves the page numbers from the index of SSHY as Page pins. `volume` is the
+    // label of the Volume.
+    async saveIndex(
+      volumeId: string,
+      volume: string,
+      readings: Array<{ image: number; pages: number[] }>
+    ) {
+      const filming = await filmingOf(astia, volumeId);
+      await store.saveIndexPages(filming, volume, readings);
+    },
+
     // Reads the page numbers of the Volume with `survey` (ADR-0032). `volume`
     // is the label of the Volume. The survey gets the number of Images. The
     // function saves the readings as Page pins. With `replace`, they replace

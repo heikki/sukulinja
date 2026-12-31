@@ -29,6 +29,7 @@ function volume(
     kind: 'rippi',
     years: { from: 1790, to: 1796 },
     digitized,
+    sshy: null,
     onDisk,
     download:
       download === null

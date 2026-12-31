@@ -9,10 +9,11 @@
 import { mkdir, rename, rm } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
+import { scaledJpeg } from '@/server/common/scaled-jpeg';
+
 // The tiles of the Photos tab and the person panel are about 7rem wide at most.
 // This size covers them at two times the density.
 const SHORT_EDGE = 320;
-const JPEG_QUALITY = 80;
 
 // The content of media and thumbnails gives their names, so they never change.
 export const FOREVER = 'public, max-age=31536000, immutable';
@@ -35,24 +36,8 @@ const unscalable = new Set<string>();
 // example, on a full disk). A later request tries a failed save again.
 type Made = 'made' | 'unscalable' | 'unsaved';
 
-async function scaled(source: string) {
-  try {
-    const { width, height } = await new Bun.Image(source).metadata();
-    const scale = Math.min(1, SHORT_EDGE / Math.min(width, height));
-    return await new Bun.Image(source)
-      .resize(
-        Math.max(1, Math.round(width * scale)),
-        Math.max(1, Math.round(height * scale))
-      )
-      .jpeg({ quality: JPEG_QUALITY })
-      .bytes();
-  } catch {
-    return null;
-  }
-}
-
 async function make(source: string, target: string): Promise<Made> {
-  const bytes = await scaled(source);
+  const bytes = await scaledJpeg(source, SHORT_EDGE);
   if (bytes === null) return 'unscalable';
   // The function writes to a separate file and then moves it, so no one sees a
   // half-made thumbnail.

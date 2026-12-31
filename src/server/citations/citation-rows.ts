@@ -2,7 +2,7 @@
 // reads the row of the database into a CitationRow, and sorts the rows: church
 // books first, by their first year.
 
-import { viewerUrl, volumeYears } from '@/server/books';
+import { addressOf, volumeYears } from '@/server/books';
 import { citationText } from '@/server/common/text';
 import { isEntryEvent } from '@/shared/entries/events';
 import type { CitationRow, EntryFields, Link } from '@/shared/types';
@@ -60,9 +60,9 @@ export function storedLink(
   if (image === undefined || fileId === undefined || box === undefined) {
     return null;
   }
-  const url = viewerUrl(volumeId, fileId);
+  const at = addressOf(volumeId, fileId);
   const certainty = by === 'hand' ? 'hand' : 'match';
-  return { volumeId, volume, url, precision: 'entry', image, box, certainty };
+  return { volumeId, volume, ...at, precision: 'entry', image, box, certainty };
 }
 
 // The Event of its Entry, when the Entry pane offers that Event. Else the

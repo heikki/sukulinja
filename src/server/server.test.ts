@@ -258,6 +258,7 @@ describe('Church books', () => {
         kind: 'rippi',
         years: { from: 1790, to: 1796 },
         digitized: true,
+        sshy: null,
         onDisk: { images: 2, cached: 0, bytes: 0 },
         download: null,
         offloaded: null,

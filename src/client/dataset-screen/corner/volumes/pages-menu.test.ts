@@ -12,6 +12,7 @@ function row(pages: VolumesRow['pages']): VolumesRow {
     kind: null,
     years: null,
     digitized: true,
+    sshy: null,
     onDisk: { images: 4, cached: 0, bytes: 0 },
     download: null,
     archiveId: 'a',

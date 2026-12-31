@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 
 import { serveInBrowser } from './browser';
+import { systemKeyStore } from './common/key-store';
 import { seedDemo } from './datasets/demo';
 import { DatasetRegistry } from './datasets/registry';
 
@@ -12,6 +13,10 @@ const registry = new DatasetRegistry(
 );
 await seedDemo(registry, resolve('resources/demo/bourbon.gdz'));
 void registry.sweepStaging();
-const server = serveInBrowser(registry, { warmUp: true, hmr: true });
+const server = serveInBrowser(registry, {
+  warmUp: true,
+  sshyLogin: systemKeyStore('sshy-login'),
+  hmr: true
+});
 
 console.log(`sukulinja dev → ${server.url.toString()}`);

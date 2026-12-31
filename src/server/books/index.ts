@@ -4,12 +4,11 @@
 
 export { archiveAmong } from './astia/archives';
 export {
-  ASTIA_FAILED,
+  addressOf,
   AstiaError,
   NoImageError,
   openAstia,
   sameIds,
-  viewerUrl,
   viewerUrls,
   volumeYears
 } from './astia/astia';
@@ -27,6 +26,11 @@ export type { ImageKept, ImageSizeOf, Images } from './images';
 export { openPersonBooks } from './person-books';
 export type { PersonLife } from './person-books';
 export { sharedOperations } from './shared-operations';
+export { openImageSources } from './sshy/image-sources';
+export { openLogin } from './sshy/login';
+export { sshyOperations } from './sshy/operations';
+export { openSshy } from './sshy/sshy';
+export type { Sshy } from './sshy/sshy';
 export { OffloadedError, openStorage } from './storage';
 export type { DownloadOptions, StorageImages } from './storage';
 export {

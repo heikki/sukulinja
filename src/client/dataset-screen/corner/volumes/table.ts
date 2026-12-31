@@ -8,6 +8,7 @@ import {
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
 import {
   seriesName,
+  sshyMark,
   volumeCode,
   yearsText
 } from '@/client/common/data/volume-labels';
@@ -60,6 +61,15 @@ function pagesOf(book: VolumesRow) {
   return html`<span title=${title}>${text}</span>`;
 }
 
+function renderSshy(book: VolumesRow) {
+  const mark = sshyMark(book.sshy);
+  return mark === null
+    ? nothing
+    : html`<span class="sshy" title=${mark.title}
+        >SSHY${mark.now === null ? nothing : html`<br />${mark.now}`}</span
+      >`;
+}
+
 function renderBook(table: BookTable, book: VolumesRow) {
   return html`<tr
     class="book ${book.digitized ? '' : 'off'} ${book.id === table.shown ? 'shown' : ''}"
@@ -72,7 +82,7 @@ function renderBook(table: BookTable, book: VolumesRow) {
     }}
   >
     <td class="code" title=${book.label}>${volumeCode(book.label)}</td>
-    <td class="muted">${seriesName(book.kind)}</td>
+    <td class="muted">${seriesName(book.kind)} ${renderSshy(book)}</td>
     <td class="muted">${yearsText(book.years)}</td>
     <td class="num">${citedCell(book, table.everyTree)}</td>
     <td class="num">${pagesOf(book)}</td>
@@ -270,6 +280,17 @@ export const bookTableStyles = [
       max-width: 9rem;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .sshy {
+      display: inline-block;
+      line-height: 1.2;
+      vertical-align: middle;
+      margin-left: 0.25rem;
+      padding: 0 0.3rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.7rem;
     }
 
     td.num,

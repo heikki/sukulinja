@@ -6,7 +6,7 @@
 
 import { resolve } from 'node:path';
 
-import { juvaAstia, VOLUMES } from '@/server/books/testing';
+import { juvaAstia, memorySshy, VOLUMES } from '@/server/books/testing';
 
 const BAPTISMS = '1000003';
 
@@ -15,14 +15,44 @@ const BAPTISMS = '1000003';
 const KEKSITTY = {
   title: 'Keksityn seurakunnan arkisto',
   volumes: [
-    { id: '2000001', label: 'I Aa:1 Rippikirja (1800-1810)', images: 5 }
+    { id: '2000001', label: 'I Aa:1 Rippikirja (1800-1810)', images: 5 },
+    // SSHY has it.
+    {
+      id: '2000002',
+      label: 'I Ab:7 Lastenkirjat (1890-1899)',
+      images: 0,
+      digitized: false
+    }
   ]
 };
 
-export async function fixtureAstia() {
-  const image = await Bun.file(
+async function pageImage() {
+  return await Bun.file(
     resolve(import.meta.dir, 'fixtures/church-book-page.jpg')
   ).bytes();
+}
+
+// The invented parish at SSHY.
+export async function fixtureSshy() {
+  return memorySshy(
+    {
+      Keksitty: [
+        {
+          id: '100',
+          kind: 'lastenkirja',
+          years: { from: 1890, to: 1899 },
+          film: 'MKO35-40',
+          code: 'I Ab:7',
+          pages: Array.from({ length: 6 }, (_, i) => [2 * i + 2, 2 * i + 3])
+        }
+      ]
+    },
+    { image: await pageImage() }
+  );
+}
+
+export async function fixtureAstia() {
+  const image = await pageImage();
   return juvaAstia(
     'Juvan seurakunnan arkisto',
     {

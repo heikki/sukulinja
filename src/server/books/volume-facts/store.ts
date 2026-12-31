@@ -242,6 +242,31 @@ export function openStore(
       });
     },
 
+    // Saves Page pins for the page numbers that the index of SSHY gives for the
+    // Images of the Volume. A hand pin on an Image wins. This is one write.
+    async saveIndexPages(
+      filming: Filming,
+      volume: string,
+      readings: Array<{ image: number; pages: number[] }>
+    ) {
+      await saving((local) => {
+        for (const { image, pages } of readings) {
+          addPagePin(
+            { local, filming },
+            volume,
+            {
+              image,
+              pages,
+              note: 'from the index of SSHY',
+              by: 'sshy',
+              ...fileOf(filming, image)
+            },
+            sameImage
+          );
+        }
+      });
+    },
+
     // Saves Page pins for the page numbers that the vision model read on the
     // Images of the Volume. A hand pin on an Image wins. `replace` first
     // removes all Page pins of the Volume, also the hand pins (Heikki,

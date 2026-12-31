@@ -271,6 +271,16 @@ test('nothing arriving after the host is gone is drawn', async () => {
   expect(arrival.drawnUrl).toBeNull();
 });
 
+test('prefetches after the count comes, when the Image showed first', async () => {
+  arrival.show('v', 3, null);
+  await arrive(full('v', 3));
+  const before = wanted.length;
+  arrival.show('v', 3, 9);
+  expect(wanted.slice(before)).toEqual([[full('v', 4), full('v', 2)]]);
+  arrival.show('v', 3, 9);
+  expect(wanted).toHaveLength(before + 1);
+});
+
 test('prefetches the Image ahead first', () => {
   expect(neighbours(5, 10, 1)).toEqual([6, 4]);
   expect(neighbours(5, 10, -1)).toEqual([4, 6]);

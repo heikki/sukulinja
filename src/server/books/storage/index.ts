@@ -23,9 +23,10 @@ import type {
   VolumeOnDisk
 } from '@/shared/types';
 
-import { imageSize, openCache } from './cache';
+import { openCache } from './cache';
 import { openDownloads } from './downloads';
 import type { DownloadOptions } from './downloads';
+import { imageSize } from './image-size';
 import { stepsOf } from './steps';
 import type { FolderState } from './steps';
 
@@ -90,9 +91,11 @@ export function openStorage({
     return set.attached ? 'attached' : 'away';
   }
 
-  // With `digitized` false, there is nothing to download. Astia gives this
-  // value for a Volume with no scans.
-  async function stored(volumeId: string, digitized = true): Promise<Stored> {
+  // With `downloadable` false, the app does not download the Volume.
+  async function stored(
+    volumeId: string,
+    downloadable = true
+  ): Promise<Stored> {
     const has = {
       onDisk: await cache.onDisk(volumeId),
       download: downloads.of(volumeId),
@@ -100,7 +103,7 @@ export function openStorage({
     };
     return {
       ...has,
-      next: stepsOf({ ...has, digitized }, await folderState())
+      next: stepsOf({ ...has, downloadable }, await folderState())
     };
   }
 

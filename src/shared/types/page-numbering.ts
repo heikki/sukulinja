@@ -1,12 +1,16 @@
 import type { Provenance } from './images';
 
+// The source of a page number: a person or the vision model, as for other pins,
+// or the index of the book at SSHY.
+export type PagesBy = Provenance | 'sshy';
+
 // The page numbers on an Image of a Volume, as the estimates count them from
 // the Page pins (ADR-0032). `by` tells who read them on this Image. It is null
 // when the count comes from the pins around the Image.
 export interface ImagePages {
   image: number;
   pages: number[];
-  by: Provenance | null;
+  by: PagesBy | null;
   // For an Image without a page: the run of Images that are skipped with it,
   // with both ends. The field is set only when the run has more than one Image.
   skipped?: { from: number; to: number };

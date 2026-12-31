@@ -39,20 +39,22 @@ function awayNote(away: Away, retry: (() => void) | null) {
 
 // The note over the stage during the load of the Image, or after a failure. It
 // has a retry, unless `retry` is null, as for a replaced Astia filming. For an
-// Offloaded Volume, it gives the reason (`away`). Over an already shown Image
+// Offloaded Volume, it gives the reason (`away`). `problem` is the reason in the
+// words of the app, if it is known. Over an already shown Image
 // (`over`), the last Image or the thumbnail, it waits a moment before it shows.
 // So a cached Image does not flash it.
 function loadingNote(
   loading: Loading,
   over: boolean,
   retry: (() => void) | null,
-  away: Away | null
+  { away, problem }: { away: Away | null; problem: string | null }
 ) {
   if (loading === 'failed' && away !== null) return awayNote(away, retry);
   if (loading === 'failed') {
     return html`
       <div class="note">
         <span>Image unavailable</span>
+        ${problem === null ? nothing : html`<span class="hint">${problem}</span>`}
         ${retry === null ? nothing : html`<button @click=${retry}>Retry</button>`}
       </div>
     `;
@@ -72,12 +74,10 @@ export function stageNote(
   retry: () => void
 ) {
   const old = viewer.filming.old.get();
-  const loading = loadingNote(
-    shown.loading,
-    shown.over,
-    old ? null : retry,
-    shown.away
-  );
+  const loading = loadingNote(shown.loading, shown.over, old ? null : retry, {
+    away: shown.away,
+    problem: viewer.sshy.problem.get()
+  });
   const vision = html`<sl-scan-vision></sl-scan-vision>`;
   if (viewer.filming.rescan.get() === null) return html`${loading}${vision}`;
   return html`${loading}${rescanNote(retry)}${vision}`;

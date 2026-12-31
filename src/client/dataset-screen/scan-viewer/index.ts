@@ -55,11 +55,16 @@ class ScanViewerElement extends SignalWatcher(LitElement) {
       this.state.api.imageUrl(volumeId, image, retry),
     thumbUrl: (volumeId, image) => this.state.api.thumbUrl(volumeId, image),
     prefetch: new Prefetch(),
+    // The app gets from SSHY only the Images that a person opens. The site is
+    // known when the count is known.
+    mayPrefetch: () =>
+      this.viewer.count.get() !== null && this.viewer.sshy.at.get() === null,
     placeView: (change) => {
       this.stage.placeView(change);
     },
     failed: () => {
       void this.viewer.filming.imageFailed();
+      void this.viewer.sshy.imageFailed();
       void this.askOffloaded();
     }
   });

@@ -200,7 +200,8 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
         images: Array.from({ length: shown.images }, (_, i) =>
           viewerUrl(volumeId, `${volumeId}-f${i + 1}`)
         ),
-        archive: shown.archive ?? null
+        archive: shown.archive ?? null,
+        sshy: false
       });
     },
     volumeRescan: async (volumeId) => {
@@ -209,6 +210,8 @@ function readsOf(data: MemoryDataset): Partial<DatasetApi> {
         rescan === undefined ? null : { cached: images, ...rescan }
       );
     },
+    atSshy: async () => await Promise.resolve(null),
+    imageProblem: async () => await Promise.resolve(null),
     // The new Astia filming replaces the old filming, as a switch does.
     switchFilming: async ({ volumeId }) => {
       const shown = volume(volumeId);

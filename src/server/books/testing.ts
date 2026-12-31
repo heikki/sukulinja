@@ -7,6 +7,8 @@ export type {
   MemoryAstia,
   MemoryVolume
 } from './astia/memory-astia';
+export { memorySshy, SSHY_LOGIN } from './sshy/memory-sshy';
+export type { MemorySshy, MemorySshyBook } from './sshy/memory-sshy';
 export {
   IMAGES,
   JUVA,

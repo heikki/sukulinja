@@ -19,12 +19,6 @@ export function boxOn(
   return here ? (at.box ?? null) : null;
 }
 
-export function fileIdOf(url: string | undefined) {
-  return url === undefined
-    ? null
-    : (/[?&]fileId=(?<id>[^&]+)/.exec(url)?.groups?.id ?? null);
-}
-
 export function placedIn(resolved: LinkResolution, volumeId: string) {
   const links = 'links' in resolved ? resolved.links : [];
   return links.find((l) => l.volumeId === volumeId) ?? null;

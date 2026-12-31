@@ -20,7 +20,7 @@
 // places every record with a number near it on that film. A Record pin puts its
 // record on a known Image. A Reference pin does the same for its reference.
 
-import { filmingOf, leavesOut, splitVolume, viewerUrl } from '@/server/books';
+import { addressOf, filmingOf, leavesOut, splitVolume } from '@/server/books';
 import type {
   Astia,
   PagePin,
@@ -257,7 +257,7 @@ function linkTo(
   return {
     volumeId,
     volume,
-    url: viewerUrl(volumeId, files[image - 1]!),
+    ...addressOf(volumeId, files[image - 1]!),
     ...target
   };
 }

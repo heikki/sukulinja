@@ -192,8 +192,8 @@ export const toolbarStyles = css`
     white-space: nowrap;
   }
 
+  /* The heading gives way first. The slotted parts next to it stay whole. */
   .title {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

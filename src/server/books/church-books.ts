@@ -8,7 +8,10 @@ interface Sources {
   storage: Pick<StorageVolumes, 'of' | 'here'>;
 }
 
-type Described = Pick<Volume, 'id' | 'label' | 'kind' | 'years' | 'digitized'>;
+type Described = Pick<
+  Volume,
+  'id' | 'label' | 'kind' | 'years' | 'digitized' | 'sshy'
+>;
 
 // A Volume with files on this computer, with the id and the title of its
 // archive. These are null when no parish of the install has the Volume.
@@ -16,6 +19,12 @@ export type HereBook = ChurchBookVolume & {
   archiveId: string | null;
   archive: string | null;
 };
+
+// The app downloads whole Volumes only from Astia. From SSHY, it gets only the
+// Images that a person opens.
+function downloads(v: Pick<Volume, 'digitized' | 'sshy'>) {
+  return v.digitized && v.sshy === null;
+}
 
 function bookOf(
   v: Described,
@@ -27,6 +36,7 @@ function bookOf(
     kind: v.kind,
     years: v.years,
     digitized: v.digitized,
+    sshy: v.sshy,
     onDisk,
     download,
     offloaded,
@@ -38,7 +48,7 @@ export async function storedNow(
   sources: Pick<Sources, 'storage'>,
   book: ChurchBookVolume
 ): Promise<ChurchBookVolume> {
-  return bookOf(book, await sources.storage.of(book.id, book.digitized));
+  return bookOf(book, await sources.storage.of(book.id, downloads(book)));
 }
 
 // The Volumes of the parish archive in the Astia order. With `keep`, only the
@@ -52,7 +62,7 @@ export async function parishBooks(
   return await Promise.all(
     volumes
       .filter((v) => keep(v.id))
-      .map(async (v) => bookOf(v, await sources.storage.of(v.id, v.digitized)))
+      .map(async (v) => bookOf(v, await sources.storage.of(v.id, downloads(v))))
   );
 }
 
@@ -65,7 +75,7 @@ export async function installBooks(
 ): Promise<HereBook[]> {
   const { astia, storage } = sources;
   async function installed(v: Described) {
-    return bookOf(v, await storage.of(v.id, v.digitized));
+    return bookOf(v, await storage.of(v.id, downloads(v)));
   }
   const here = new Set(await storage.here());
   const named = await Promise.all(
@@ -96,7 +106,8 @@ export async function installBooks(
         label: id,
         kind: null,
         years: null,
-        digitized: true
+        digitized: true,
+        sshy: null
       })),
       archiveId: null,
       archive: null

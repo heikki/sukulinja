@@ -1,12 +1,12 @@
 import { handlerOf, Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
 
-import { ASTIA_FAILED, AstiaError } from './astia';
+import { AstiaError } from './astia';
 
 // A failed request to Astia answers 502, with words that the Scan viewer can
 // show. Any other error is a bug, and the function throws it again.
 function refusedForAstia(err: unknown): never {
-  if (err instanceof AstiaError) throw new Refusal(502, ASTIA_FAILED);
+  if (err instanceof AstiaError) throw new Refusal(502, err.shown);
   throw err;
 }
 

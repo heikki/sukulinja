@@ -15,12 +15,13 @@ import type { Browser, Page } from 'playwright';
 import type { ModelAnswer } from '@/server/assistant/model';
 import { scripted } from '@/server/assistant/testing';
 import type { DownloadOptions } from '@/server/books';
+import type { MemoryAstia, MemorySshy } from '@/server/books/testing';
 import { serveInBrowser } from '@/server/browser';
 import type { VisionReaders } from '@/server/citations';
-import { memoryKeyStore } from '@/server/common/claude/key';
+import { memoryKeyStore } from '@/server/common/key-store';
 import { DatasetRegistry } from '@/server/datasets/registry';
 
-import { fixtureAstia } from './astia';
+import { fixtureAstia, fixtureSshy } from './astia';
 
 interface App {
   page: Page;
@@ -28,6 +29,8 @@ interface App {
   // both.
   dataDir: string;
   exportDir: string;
+  astia: MemoryAstia;
+  sshy: MemorySshy;
   close: () => Promise<void>;
 }
 
@@ -75,8 +78,11 @@ async function openApp({
   const offloadDir = join(root, 'offload');
   await mkdir(offloadDir);
   const { model } = scripted(assistant ?? []);
+  const astia = await fixtureAstia();
+  const sshy = await fixtureSshy();
   const server = serveInBrowser(new DatasetRegistry(dataDir), {
-    astia: await fixtureAstia(),
+    astia,
+    sshy,
     keyStore: memoryKeyStore(
       assistant === undefined && vision === undefined ? null : 'sk-e2e'
     ),
@@ -108,6 +114,8 @@ async function openApp({
     page,
     dataDir,
     exportDir,
+    astia,
+    sshy,
     async close() {
       await context.close();
       await server.stop(true);

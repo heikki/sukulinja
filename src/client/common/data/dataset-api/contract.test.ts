@@ -398,12 +398,16 @@ describe('the answers', () => {
     const volume = await api.volume({ volumeId: VOLUME });
     expect(volume.images).toHaveLength(IMAGES);
     expect(volume).toHaveProperty('archive');
+    expect(volume.sshy).toBe(false);
+    expect(await api.atSshy({ volumeId: VOLUME })).toBeNull();
     const rows = await api.volumeCitations({ volumeId: VOLUME });
     expect(rows.map((r) => r.personId)).toEqual([1]);
   });
 
   test('the URLs it builds are served', async () => {
     expect(await status(api.imageUrl(VOLUME, 2, 0))).toBe(200);
+    expect(await api.imageProblem(VOLUME, 2)).toBeNull();
+    expect(await api.imageProblem(VOLUME, 999)).toBe('image not found');
     expect(api.imageUrl(VOLUME, 2, 3)).toEndWith('/images/2?retry=3');
     expect(await status(api.imageUrl(VOLUME, 2, 3))).toBe(200);
     expect(await status(api.thumbUrl(VOLUME, 2))).toBe(200);

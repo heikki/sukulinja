@@ -36,6 +36,12 @@ interface DatasetFiles {
   ) => Promise<Rescan | null>;
   // A new `retry` makes a failed load ask again.
   imageUrl: (volumeId: string, n: number, retry: number) => string;
+  // The reason in the words of the app why the Image does not come, or null.
+  imageProblem: (
+    volumeId: string,
+    n: number,
+    signal?: AbortSignal
+  ) => Promise<string | null>;
   // The 250px Astia thumbnail of an Image.
   thumbUrl: (volumeId: string, n: number) => string;
   mediaUrl: (storedPath: string) => string;
@@ -105,6 +111,15 @@ export function openDatasetApi(
 
     imageUrl(volumeId, n, retry) {
       return imageAt(volumeId, n, retry === 0 ? {} : { retry: `${retry}` });
+    },
+
+    async imageProblem(volumeId, n, signal) {
+      return await settled(signal, async () => {
+        const res = await send(
+          new Request(imageAt(volumeId, n, {}), { signal })
+        );
+        return res.ok ? null : await res.text();
+      });
     },
 
     thumbUrl: (volumeId, n) => imageAt(volumeId, n, { size: 'thumb' }),

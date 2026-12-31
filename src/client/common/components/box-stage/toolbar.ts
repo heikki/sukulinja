@@ -10,7 +10,7 @@ class ViewerToolbarElement extends LitElement {
   @property() heading = '';
 
   override render() {
-    return html`<span class="title">${this.heading}</span>`;
+    return html`<span class="title">${this.heading}</span><slot></slot>`;
   }
 }
 

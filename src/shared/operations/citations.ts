@@ -1,6 +1,7 @@
 import { isClaudeModel } from '@/shared/assistant-choices';
 import type { ClaudeModel } from '@/shared/assistant-choices';
 import type {
+  AtSshy,
   Box,
   ChurchBookArchive,
   CitationLinks,
@@ -345,6 +346,14 @@ export const CITATION_OPERATIONS = {
 
   volume: answers<{ volumeId: string }, VolumeContents>(
     'the Volume',
+    '{ volumeId }',
+    ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
+  ),
+
+  // Asks Astia whether it now has Images of a Volume with Images from SSHY. The
+  // answer is null for another Volume.
+  atSshy: answers<{ volumeId: string }, AtSshy | null>(
+    'the source of the Volume',
     '{ volumeId }',
     ({ volumeId }) => (isName(volumeId) ? { volumeId } : null)
   ),

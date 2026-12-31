@@ -1,0 +1,200 @@
+import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { memoryAstia } from '@/server/books/astia/memory-astia';
+import type { MemoryAstia } from '@/server/books/astia/memory-astia';
+import { memoryParishes } from '@/server/books/astia/parishes';
+import { openStorage } from '@/server/books/storage';
+import { memoryKeyStore } from '@/server/common/key-store';
+
+import { openImageSources } from './image-sources';
+import type { NumberedImage } from './image-sources';
+import { openLogin } from './login';
+import { memorySshy, SSHY_LOGIN } from './memory-sshy';
+import type { MemorySshy } from './memory-sshy';
+
+const ARCHIVE = '10';
+const NOW = new AbortController().signal;
+
+let root = '';
+let astia: MemoryAstia;
+let sshy: MemorySshy;
+let login = openLogin(memoryKeyStore());
+let numbered: Record<string, NumberedImage[]> = {};
+
+beforeEach(async () => {
+  root = await mkdtemp(join(tmpdir(), 'image-sources-'));
+  astia = memoryAstia({
+    [ARCHIVE]: {
+      title: 'Keksityn seurakunnan arkisto',
+      volumes: [
+        { id: '1', label: 'I Aa:1 Rippikirjat (1870-1879)', images: 5 },
+        {
+          id: '2',
+          label: 'I C:4 Luettelot (1880-1889)',
+          images: 0,
+          digitized: false
+        },
+        {
+          id: '3',
+          label: 'I C:5 Luettelot (1890-1899)',
+          images: 0,
+          digitized: false
+        }
+      ]
+    }
+  });
+  const years = { from: 1880, to: 1889 };
+  const book = { years, film: 'MKO1', code: 'I C:4' };
+  sshy = memorySshy({
+    Keksitty: [
+      { ...book, id: '100', kind: 'syntyneet', pages: [[], [1, 2]] },
+      { ...book, id: '101', kind: 'vihityt', pages: [[1, 2]] }
+    ]
+  });
+  login = openLogin(memoryKeyStore());
+  await login.set(SSHY_LOGIN);
+  numbered = {};
+});
+
+afterEach(async () => {
+  await rm(root, { recursive: true, force: true });
+});
+
+function open() {
+  return openImageSources({
+    astia,
+    sshy,
+    login,
+    parishes: memoryParishes([{ archiveId: ARCHIVE, spellings: ['Keksitty'] }]),
+    root,
+    numbered: async ({ id }, readings) => {
+      numbered[id] = readings;
+      await Promise.resolve();
+    }
+  });
+}
+
+async function listed(sources = open()) {
+  const volumes = await sources.astia.archiveVolumes(ARCHIVE);
+  return volumes.map(({ id, digitized, sshy: at }) => [id, digitized, at]);
+}
+
+const FILES = ['sshy-100-1', 'sshy-100-2', 'sshy-101-1'];
+
+test('gives a Volume that Astia did not digitize the Images of its books at SSHY', async () => {
+  const sources = open();
+  expect(await listed(sources)).toEqual([
+    ['1', true, null],
+    ['2', true, { astiaHas: false }],
+    ['3', false, null]
+  ]);
+  expect(await sources.astia.cachedImages('2')).toBeNull();
+  expect(await sources.astia.volumeImages('2')).toEqual(FILES);
+  expect(await sources.astia.cachedImages('2')).toEqual(FILES);
+  expect(await sources.astia.peekImages('2')).toEqual(FILES);
+  expect(numbered).toEqual({
+    2: [
+      { image: 2, pages: [1, 2] },
+      { image: 3, pages: [1, 2] }
+    ]
+  });
+  await sources.astia.imageBytes('2', 'sshy-100-2');
+  expect(sshy.asked.at(-1)).toBe('image 100 2');
+  expect(await sources.astia.volumeImages('1')).toHaveLength(5);
+});
+
+test('asks SSHY for nothing without a login', async () => {
+  await login.remove();
+  const sources = open();
+  expect(await listed(sources)).toEqual([
+    ['1', true, null],
+    ['2', false, null],
+    ['3', false, null]
+  ]);
+  expect(await sources.astia.volumeImages('2')).toEqual([]);
+  expect(sshy.asked).toEqual([]);
+});
+
+test('keeps the books of a used Volume after a restart without the login', async () => {
+  await open().astia.volumeImages('2');
+  await login.remove();
+  const asked = sshy.asked.length;
+  const later = open();
+  expect(await later.astia.volumeImages('2')).toEqual(FILES);
+  expect((await listed(later))[1]).toEqual(['2', true, { astiaHas: false }]);
+  expect(sshy.asked).toHaveLength(asked);
+});
+
+test('shows the lists of Astia while SSHY is down', async () => {
+  sshy.down = true;
+  const sources = open();
+  expect((await listed(sources))[1]).toEqual(['2', false, null]);
+  const { length } = sshy.asked;
+  await listed(sources);
+  expect(sshy.asked).toHaveLength(length);
+});
+
+test('uses the Images of Astia when it has digitized the Volume before the first use', async () => {
+  astia.rescan('2', 7);
+  const sources = open();
+  await listed(sources);
+  expect(await sources.astia.volumeImages('2')).toHaveLength(7);
+  expect((await listed(sources))[1]).toEqual(['2', true, null]);
+  expect(await sources.atSshy('2')).toBeNull();
+});
+
+test('tells when Astia digitizes a used Volume, and keeps the Images', async () => {
+  const sources = open();
+  await sources.astia.volumeImages('2');
+  expect(await sources.atSshy('2')).toEqual({ astiaHas: false });
+  astia.rescan('2', 7);
+  expect(await sources.atSshy('2')).toEqual({ astiaHas: true });
+  expect((await listed(sources))[1]).toEqual(['2', true, { astiaHas: true }]);
+  expect(await sources.astia.volumeImages('2')).toEqual(FILES);
+});
+
+test('asks Astia about each used Volume once a week', async () => {
+  await open().astia.volumeImages('2');
+  astia.rescan('2', 7);
+  const file = Bun.file(join(root, 'sshy.local.json'));
+  await open().checkAstia();
+  expect((await listed())[1]).toEqual(['2', true, { astiaHas: false }]);
+  const old = (await file.text()).replace(
+    /"asked": "[^"]+"/u,
+    '"asked": "2026-01-01"'
+  );
+  await Bun.write(file, old);
+  await open().checkAstia();
+  expect((await listed())[1]).toEqual(['2', true, { astiaHas: true }]);
+});
+
+test('Storage makes the thumbnail of an Image that is here, and downloads no Volume', async () => {
+  const image = await Bun.file(
+    'test/e2e/fixtures/church-book-page.jpg'
+  ).bytes();
+  sshy.imageBytes = async () => await Promise.resolve(image);
+  const storage = openStorage({
+    astia: open().astia,
+    root,
+    citedImages: async () => await Promise.resolve([])
+  });
+  const at = { volumeId: '2', image: 2 };
+  expect(await storage.images.image(at, 'thumb', NOW)).toBeNull();
+  expect(await storage.images.image(at, 'full', NOW)).toEndWith(
+    '/2/sshy-100-2.jpg'
+  );
+  const thumb = await storage.images.image(at, 'thumb', NOW);
+  expect(thumb).toEndWith('/2/sshy-100-2-thumb.jpg');
+  const { width, height } = await new Bun.Image(thumb!).metadata();
+  expect(Math.min(width, height)).toBe(250);
+  await storage.volumes.download('2');
+  while (storage.volumes.downloads()[0]?.state !== 'stopped') {
+    await Bun.sleep(1);
+  }
+  expect(storage.volumes.downloads()).toEqual([
+    { volumeId: '2', state: 'stopped', error: 'sshy' }
+  ]);
+});

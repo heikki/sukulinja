@@ -15,6 +15,7 @@ export type DownloadAction = 'start' | 'stop';
 const WHY: Record<DownloadError, string> = {
   'unreachable': "Astia couldn't be reached",
   'no-image': 'Astia gave no image',
+  'sshy': "whole volumes aren't downloaded from SSHY",
   'rescanned': 'Astia has re-scanned it; open it to switch to the new filming'
 };
 

@@ -16,6 +16,7 @@ import { typedPages } from './typed-pages';
 
 const HOW = {
   vision: 'Read on this Image by the vision model',
+  sshy: 'From the index of SSHY',
   hand: 'Set on this Image by hand'
 };
 

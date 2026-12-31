@@ -146,7 +146,8 @@ test("crawls the population register's Volumes, skipping series that can't hold 
       digitized: true,
       kind: 'rippi',
       years: { from: 1790, to: 1796 },
-      parts: [{ from: 1790, to: 1796 }]
+      parts: [{ from: 1790, to: 1796 }],
+      sshy: null
     },
     {
       id: '124',
@@ -158,7 +159,8 @@ test("crawls the population register's Volumes, skipping series that can't hold 
       parts: [
         { from: 1801, to: 1803 },
         { from: 1806, to: 1810 }
-      ]
+      ],
+      sshy: null
     }
   ]);
   expect(sent.toSorted()).toEqual([

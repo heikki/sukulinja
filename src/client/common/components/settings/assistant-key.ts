@@ -1,5 +1,5 @@
 import { consume } from '@lit/context';
-import { css, html, LitElement } from 'lit';
+import { html, LitElement } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 
 import { Asking } from '@/client/common/data/asking';
@@ -10,6 +10,7 @@ import { focusRingStyles } from '@/client/common/ui/focus-ring';
 import type { AssistantKeyStatus } from '@/shared/types';
 
 import { knownOf } from './known';
+import { secretRowStyles } from './secret-row-styles';
 
 // The Assistant row of Settings. It shows if the assistant has an Anthropic API
 // key, a field for a key, and Remove for the kept key. The key goes to the
@@ -18,54 +19,7 @@ import { knownOf } from './known';
 // the last status.
 @customElement('sl-assistant-key')
 class AssistantKeyElement extends LitElement {
-  static override styles = [
-    focusRingStyles,
-    css`
-      :host {
-        display: grid;
-        gap: 0.4rem;
-        font-size: 0.85rem;
-      }
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-      }
-      .muted {
-        color: var(--muted);
-      }
-      .error {
-        color: var(--danger);
-        white-space: normal;
-      }
-      input {
-        flex: 1;
-        min-width: 0;
-        padding: 0.25rem 0.4rem;
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        background: var(--card);
-        color: var(--fg);
-        font: inherit;
-      }
-      button {
-        padding: 0;
-        background: none;
-        color: var(--accent);
-        border: 0;
-        font: inherit;
-        cursor: pointer;
-      }
-      button:hover:not(:disabled) {
-        text-decoration: underline;
-      }
-      button:disabled {
-        color: var(--muted);
-        cursor: default;
-      }
-    `
-  ];
+  static override styles = [focusRingStyles, secretRowStyles];
 
   @consume({ context: appApi }) private readonly app!: AppApi;
 

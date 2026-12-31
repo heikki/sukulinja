@@ -2,8 +2,8 @@
 // writes a Change on each Citation that it changes. The Entry module checks the
 // edit first, and runs the write inside the transaction of the save.
 
-import { viewerUrl } from '@/server/books';
 import type { NewChange } from '@/server/changes/changes';
+import { viewerUrl } from '@/shared/image-address';
 import type { EntryAt } from '@/shared/operations';
 import type { EntryEvent, EntryFields, InEntry } from '@/shared/types';
 

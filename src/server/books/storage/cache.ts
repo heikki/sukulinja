@@ -31,7 +31,7 @@ import { basename, dirname, join } from 'node:path';
 
 import { NoImageError } from '@/server/books/astia/astia';
 import type { Astia, ImageRef, ImageSize } from '@/server/books/astia/astia';
-import { jpegSize } from '@/server/books/astia/jpeg';
+import { sshyThumbOf } from '@/server/books/sshy/image-sources';
 import {
   readSettings,
   saveSetting,
@@ -42,6 +42,7 @@ import type { StorageStatus, VolumeOnDisk } from '@/shared/types';
 
 import { openCacheRoom } from './cache-room';
 import { openFolder } from './folder';
+import { makeThumb } from './own-thumb';
 
 const GB = 1024 ** 3;
 // The app offers the caps that fit the disk (`capChoices`).
@@ -322,6 +323,17 @@ export function openCache({
     return new Set(kept.flat());
   }
 
+  // SSHY has no thumbnails. The cache makes one from the full-size Image, when
+  // that Image is here. Else the result is null, because a thumbnail is not a
+  // reason to fetch the Image.
+  async function madeThumb(volumeId: string, thumb: string, full: string) {
+    const path = pathOf(volumeId, thumb);
+    if (await touch(path)) return path;
+    const away = await folder.find(volumeId, full);
+    const made = await makeThumb(away ?? pathOf(volumeId, full), path);
+    return made ? path : null;
+  }
+
   async function cached(
     at: ImageRef,
     size: ImageSize,
@@ -443,12 +455,15 @@ export function openCache({
   return {
     // The cached file of an Image of a Volume, numbered from 1. The cache
     // fetches it if necessary. The result is null when the Volume has no such
-    // Image. The function throws when Astia fails, or when `signal` aborts
+    // Image, or when the cache cannot make a thumbnail of it. The function throws when Astia fails, or when `signal` aborts
     // first.
     async image(at: ImageRef, size: ImageSize, signal: AbortSignal) {
       const fileId = await fileAt(at, size);
       if (fileId === undefined) return null;
-      return await cached(at, size, fileId, signal);
+      const full = sshyThumbOf(fileId);
+      return full === null
+        ? await cached(at, size, fileId, signal)
+        : await madeThumb(at.volumeId, fileId, full);
     },
 
     refresh,
@@ -643,17 +658,3 @@ export function openCache({
 }
 
 export type Cache = ReturnType<typeof openCache>;
-
-// The size in pixels of the full-size Image, from the header of its JPEG,
-// through the cache. The result is null when the size is not available.
-export async function imageSize(cache: Cache, at: ImageRef) {
-  const path = await cache
-    .image(at, 'full', new AbortController().signal)
-    .catch(() => null);
-  if (path === null) return null;
-  return jpegSize(
-    await Bun.file(path)
-      .slice(0, 1 << 18)
-      .bytes()
-  );
-}

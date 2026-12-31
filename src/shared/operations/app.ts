@@ -11,6 +11,7 @@ import type {
   DownloadStatus,
   LinkBrowser,
   OffloadFolder,
+  SshyLoginStatus,
   StorageStatus
 } from '@/shared/types';
 
@@ -152,6 +153,17 @@ export const APP_OPERATIONS = {
     }
   ),
   removeAssistantKey: asksNothing<AssistantKeyStatus>('Removing the key'),
+
+  // The login of the person at SSHY. The operation that saves it first tries it
+  // at SSHY. The server never sends the password back.
+  sshyLogin: asksNothing<SshyLoginStatus>('the SSHY login'),
+  setSshyLogin: answers<{ user: string; password: string }, SshyLoginStatus>(
+    'Signing in to SSHY',
+    '{ user, password }',
+    ({ user, password }) =>
+      isName(user) && isName(password) ? { user: user.trim(), password } : null
+  ),
+  removeSshyLogin: asksNothing<SshyLoginStatus>('Removing the SSHY login'),
 
   // The browser that opens a link to the web. The app reads it at each link.
   // The operation that sets it also answers with the new value.

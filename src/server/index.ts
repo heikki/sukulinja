@@ -18,6 +18,7 @@ import {
   saveWindowFrame
 } from './app/window-state';
 import { settingsFileOf } from './common/install-settings';
+import { systemKeyStore } from './common/key-store';
 import { linkBrowser, openCommand } from './common/links';
 import { seedDemo } from './datasets/demo';
 import { DatasetRegistry } from './datasets/registry';
@@ -56,7 +57,11 @@ const registry = new DatasetRegistry(dataDir);
 await seedDemo(registry, join(resourcesDir, 'app', 'demo', 'bourbon.gdz'));
 void registry.sweepStaging();
 // Each opened dataset gets the Astia lists before it needs them.
-const api = createApi(registry, { warmUp: true, chooseFolder });
+const api = createApi(registry, {
+  warmUp: true,
+  sshyLogin: systemKeyStore('sshy-login'),
+  chooseFolder
+});
 
 // The macOS folder picker for the offload folder. It gives the chosen folder,
 // or null after a cancel.

@@ -1,6 +1,6 @@
 # Books
 
-The church books that the Citations point into. Astia (the National Archives) holds each book as a **Volume** of scanned **Images**. This context finds the Volumes of a **Parish**, keeps their Images on this computer (**Storage**), and keeps the facts about each Volume (**Volume facts**). The Citations context links its references into these Volumes.
+The church books that the Citations point into. Astia (the National Archives) holds each book as a **Volume** of scanned **Images**. This context finds the Volumes of a **Parish**, keeps their Images on this computer (**Storage**), and keeps the facts about each Volume (**Volume facts**). For a Volume that Astia has not digitized, the Images can come from **SSHY**. The Citations context links its references into these Volumes.
 
 ## Language
 
@@ -10,6 +10,10 @@ The kind of referenced church book, with the years that it covers. The kinds are
 **Volume**:
 One book in Astia, with its Astia id and label (for example, "I Aa:5 Pää- ja rippikirjat (1790-1796)"). A link points into a Volume.
 _Avoid_: film (that is the MyHeritage side), archive (the fonds of the parish that holds the Volumes).
+
+**SSHY**:
+Suomen Sukuhistoriallinen Yhdistys, a society whose member site has photographs of church books. It gives the Images of a Volume that Astia lists but has not digitized (ADR-0051). The person signs in to it in Settings. The app finds the books of the Volume there by the archival code, and many books at SSHY can make one Volume. A Volume has its Images from one source only. When Astia digitizes the Volume later, the app says so, and the Images stay. The app gets only the Images that a person opens, so such a Volume has no download.
+_Avoid_: member site, second archive.
 
 **Part**:
 One of the Volumes of a Book that has many Volumes, usually one for each village (I, II …). The app tells them apart by the villages in their labels or in their pages, or by the range of page numbers in each one.
@@ -61,7 +65,7 @@ The tab of Volumes in the corner panel. It is one table, grouped by archive, wit
 - The view offers the filter only when the two lists are different.
 - Below the table, a summary of what the view shows is next to the fill of Storage against its cap.
 
-Each row shows the series and years of the Volume and the number of Citations of the dataset that link into it. Under _All trees_, the number counts the Citations of all datasets. The row also shows its page numbers and how much of it is downloaded. A right-click on the row opens the menu of its page numbers (see **Pages checked**).
+Each row shows the series and years of the Volume and the number of Citations of the dataset that link into it. Under _All trees_, the number counts the Citations of all datasets. The row also shows its page numbers and how much of it is downloaded. It has the mark SSHY when the Images come from there. A right-click on the row opens the menu of its page numbers (see **Pages checked**).
 
 Each row has the same two buttons.
 
@@ -103,7 +107,7 @@ What the app keeps of a Volume for all datasets. These are its **Page pins**, th
 _Avoid_: pins file, scan facts.
 
 **Page pin**:
-A Page number that is known to be on an Image. The app counts the Images for other pages of the Volume from the nearest Page pins. So one Page pin helps each reference in the Volume. Where a source read a page number incorrectly, the Page pin gives the number as the reference gives it, and notes what is written.
+A Page number that is known to be on an Image. The app counts the Images for other pages of the Volume from the nearest Page pins. So one Page pin helps each reference in the Volume. The index of a book at **SSHY** gives Page pins too. Where a source read a page number incorrectly, the Page pin gives the number as the reference gives it, and notes what is written.
 _Avoid_: anchor.
 
 **Offload folder**:

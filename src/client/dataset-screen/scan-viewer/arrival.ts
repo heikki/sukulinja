@@ -53,6 +53,8 @@ interface ArrivalPorts {
     want: (urls: string[]) => void;
     keep: (urls: string[]) => void;
   };
+  // The default is yes.
+  mayPrefetch?: () => boolean;
   placeView: (change: ViewChange | null) => void;
   // Astia possibly scanned the Volume again.
   failed: () => void;
@@ -123,13 +125,21 @@ export class ImageArrival implements ReactiveController {
     }
     this.volumeId = volumeId;
     this.image = image;
-    this.count = count;
+    this.learnCount(count);
     if (fresh) {
       this.reset();
       this.loadThumb();
     }
     this.load();
     return fresh;
+  }
+
+  // The Image can show before the app knows the count. Then the prefetch waited
+  // for the count.
+  private learnCount(count: number | null) {
+    const news = this.count === null && count !== null;
+    this.count = count;
+    if (news && this.loading === 'shown') this.prefetchNeighbours();
   }
 
   retry() {
@@ -161,7 +171,7 @@ export class ImageArrival implements ReactiveController {
 
   private prefetchNeighbours() {
     const { volumeId } = this;
-    if (volumeId === null) return;
+    if (volumeId === null || this.ports.mayPrefetch?.() === false) return;
     const near = neighbours(this.image, this.count, this.step);
     this.ports.prefetch.want(
       near.map((i) => this.ports.imageUrl(volumeId, i, 0))

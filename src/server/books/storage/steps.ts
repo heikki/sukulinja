@@ -12,9 +12,9 @@ import type {
 export type FolderState = 'none' | 'attached' | 'away';
 
 interface Has {
-  // True when Astia has scans of the Volume. The value is true unless Astia
-  // says otherwise.
-  digitized: boolean;
+  // False when Astia has no scans of the Volume. Its Images can then come from
+  // SSHY, one at a time.
+  downloadable: boolean;
   onDisk: VolumeOnDisk;
   download: DownloadStatus | null;
   offloaded: { images: number; bytes: number } | null;
@@ -28,27 +28,27 @@ function bringingBack(folder: FolderState): StorageSteps['move'] {
   return folder === 'attached' ? 'bringBack' : 'start';
 }
 
-// A download in progress can stop. A Volume with no scans has no step. An
-// Offloaded Volume comes back first. Other Volumes download until they are
-// whole. But when Astia scanned the Volume again, the only next step is a
-// switch to the new filming.
+// A download in progress can stop. An Offloaded Volume comes back first. Other
+// Volumes download until they are whole. But when Astia scanned the Volume
+// again, the only next step is a switch to the new filming.
 function downloadStep(
-  { digitized, onDisk, download, offloaded }: Has,
+  { onDisk, download, offloaded }: Has,
   folder: FolderState
 ): StorageSteps['move'] {
   if (download?.state === 'queued' || download?.state === 'downloading') {
     return 'stop';
   }
-  if (!digitized) return null;
   if (offloaded !== null) return bringingBack(folder);
   if (download?.error === 'rescanned' || isWhole(onDisk)) return null;
   return 'start';
 }
 
-// The `move` step. It is the download step. When there is none, a whole Volume
-// on disk can go into the attached Offload folder. Download, bring back and
-// offload never occur together, so one button holds them.
+// The `move` step. A Volume that the app does not download has none. Else it is
+// the download step. When there is none, a whole Volume on disk can go into the
+// attached Offload folder. Download, bring back and offload never occur
+// together, so one button holds them.
 function moveStep(has: Has, folder: FolderState): StorageSteps['move'] {
+  if (!has.downloadable) return null;
   const download = downloadStep(has, folder);
   if (download !== null) return download;
   const { onDisk, offloaded } = has;

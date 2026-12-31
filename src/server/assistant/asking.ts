@@ -2,8 +2,8 @@
 // through the operations of the app. A conversation can be forgotten.
 
 import { madeVia } from '@/server/changes/via';
-import type { KeyStore } from '@/server/common/claude/key';
 import { keyStatus } from '@/server/common/claude/key-operations';
+import type { KeyStore } from '@/server/common/key-store';
 import { Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
 import type { DatasetServices } from '@/server/datasets/services';

@@ -1,7 +1,7 @@
 // The Offload folder also keeps them beside the Images of the Volume
 // (archive.ts).
 
-import type { Box, PageMark, Provenance } from '@/shared/types';
+import type { Box, PageMark, PagesBy, Provenance } from '@/shared/types';
 
 // A pin on an Image keeps the Astia file id of that Image, which tells its
 // filming. After a new scan, the Image number is another page, and the app
@@ -13,7 +13,7 @@ export interface PagePin {
   // between it and the next such pin (see shared/page-numbering).
   alone?: boolean;
   note?: string;
-  by?: Provenance;
+  by?: PagesBy;
   fileId?: string;
 }
 
@@ -70,5 +70,5 @@ export interface Pins {
 // A pin tells who saved it. A missing `by` means a hand pin. This covers every
 // local file from before the vision model.
 export function isHand(pin: { by?: string }) {
-  return pin.by !== 'vision';
+  return pin.by === undefined || pin.by === 'hand';
 }

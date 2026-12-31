@@ -9,16 +9,16 @@ import type { AssistantDeps } from './assistant/asking';
 import { claude } from './assistant/model';
 import type { RunOperation } from './assistant/proposal';
 import type { OtherDatasets } from './assistant/tree-view';
-import type { Astia, DownloadOptions } from './books';
+import type { Astia, DownloadOptions, Sshy } from './books';
 import type { Changes, NewChange } from './changes/changes';
 import { changeOperations } from './changes/operations';
 import { claudeVision, openCitations } from './citations';
 import type { VisionReaders } from './citations';
-import { systemKeyStore } from './common/claude/key';
-import type { KeyStore } from './common/claude/key';
 import { keyOperations, keyStatus } from './common/claude/key-operations';
 import { isInside } from './common/inside';
 import { settingsFileOf } from './common/install-settings';
+import { systemKeyStore } from './common/key-store';
+import type { KeyStore } from './common/key-store';
 import { linkOperations } from './common/links';
 import { handlerOf, serveOperations } from './common/operations';
 import type { Handlers } from './common/operations';
@@ -132,6 +132,11 @@ export interface ApiOptions {
   // The Astia client. By default, it uses HTTP and keeps answers in the data
   // folder.
   astia?: Astia;
+  // The store of the login at SSHY. Without it, the app forgets the login at the
+  // end of the run.
+  sshyLogin?: KeyStore;
+  // The SSHY client. By default, it uses HTTP.
+  sshy?: Sshy;
   // The folder for exports. By default, it is the Downloads folder of the user.
   exportDir?: string;
   // When true, each opened dataset asks Astia in the background for the data
@@ -157,9 +162,11 @@ export function createApi(
   registry: DatasetRegistry,
   options: ApiOptions = {}
 ): ApiHandlers {
-  const keyStore = options.keyStore ?? systemKeyStore();
+  const keyStore = options.keyStore ?? systemKeyStore('anthropic-api-key');
   const scans = openCitations(registry.root, {
     astia: options.astia,
+    sshyLogin: options.sshyLogin,
+    sshy: options.sshy,
     warmUp: options.warmUp,
     downloads: options.downloads,
     chooseFolder: options.chooseFolder,

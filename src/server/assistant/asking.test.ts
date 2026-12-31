@@ -4,9 +4,9 @@ import { join } from 'node:path';
 
 import { memoryAstia } from '@/server/books/testing';
 import { openCitations } from '@/server/citations';
-import { memoryKeyStore } from '@/server/common/claude/key';
 import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
 import { openDb } from '@/server/common/database/db';
+import { memoryKeyStore } from '@/server/common/key-store';
 import { openServices } from '@/server/datasets/services';
 import { parseGedcom } from '@/server/gedcom/parser';
 import { importGedcom } from '@/server/import/gedcom';

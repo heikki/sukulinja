@@ -20,7 +20,7 @@ export interface MemoryArchive {
 
 export type MemoryAstia = Astia & {
   // The requests, in order: "volumes <archive>", "images <volume>", "peek
-  // <volume>", "refresh <volume>", "title <archive>", "bytes <file>", "list
+  // <volume>", "now <volume>", "refresh <volume>", "title <archive>", "bytes <file>", "list
   // <letter>".
   asked: string[];
   // It now has `images` Images with new file ids, and no Images with the old
@@ -147,6 +147,16 @@ export function memoryAstia(
     async peekImages(volumeId) {
       ask(`peek ${volumeId}`);
       peekedAt.add(volumeId);
+      const { filming, images } = held.get(volumeId) ?? first(volumeId);
+      return await Promise.resolve(
+        Array.from({ length: images }, (_, i) =>
+          fileId(volumeId, i + 1, 'full', filming)
+        )
+      );
+    },
+
+    async imagesNow(volumeId) {
+      ask(`now ${volumeId}`);
       const { filming, images } = held.get(volumeId) ?? first(volumeId);
       return await Promise.resolve(
         Array.from({ length: images }, (_, i) =>

@@ -380,7 +380,8 @@ class VolumePickerElement extends SignalWatcher(LitElement) {
       </span>
       ${
         v.digitized
-          ? html`${this.renderOpen(v.id, v.label)}
+          ? html`${v.sshy === null ? nothing : html`<span class="on">SSHY</span>`}
+            ${this.renderOpen(v.id, v.label)}
             ${this.renderAdd(v.id, archiveId, v.label)}`
           : html`<span class="on">Not digitized</span>`
       }

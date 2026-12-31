@@ -4,6 +4,7 @@ import type {
   AssistantKeyStatus,
   LinkBrowser,
   OffloadFolder,
+  SshyLoginStatus,
   StorageStatus
 } from '@/shared/types';
 
@@ -15,6 +16,7 @@ interface Known {
   storage?: StorageStatus;
   folder?: OffloadFolder | null;
   key?: AssistantKeyStatus;
+  sshy?: SshyLoginStatus;
   browser?: LinkBrowser;
 }
 
@@ -48,6 +50,9 @@ export function preloadSettings(app: AppApi) {
   });
   keep(app.linkBrowser(), (b) => {
     k.browser ??= b;
+  });
+  keep(app.sshyLogin(), (s) => {
+    k.sshy ??= s;
   });
   if (assistantOn.get()) {
     keep(app.assistantKey(), (s) => {

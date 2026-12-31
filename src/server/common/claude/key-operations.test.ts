@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 
-import { memoryKeyStore } from './key';
+import { memoryKeyStore } from '@/server/common/key-store';
+
 import { keyOperations } from './key-operations';
 import { withoutEnvironmentKeys } from './testing';
 

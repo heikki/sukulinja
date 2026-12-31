@@ -2,7 +2,7 @@ import { volumeTitle } from '@/client/common/data/link-labels';
 import type { LinkStatus } from '@/client/common/state';
 import { BOOK_NAMES } from '@/shared/books';
 import { factKindLabel, factShown } from '@/shared/facts';
-import type { CitationRow, FactRow } from '@/shared/types';
+import type { CitationRow, FactRow, Link } from '@/shared/types';
 
 export function factLabel(fact: FactRow) {
   return factKindLabel(fact.tag);
@@ -46,13 +46,19 @@ export function findsArchive(c: CitationRow, status: LinkStatus | null) {
   return status?.unlinked === 'no-archive';
 }
 
+// A Volume with Images from SSHY also names that site.
+function linkTitle({ volume, sshy }: Link) {
+  const title = volumeTitle(volume);
+  return sshy === true ? `${title} · SSHY` : title;
+}
+
 // Under its archive, a Church-book reference uses its linked Volume as its
 // name, as Astia names it without its code: "Pää- ja rippikirjat (1783-1790)".
 // A Citation of an Image does the same, and its text unfolds below. A reference
 // that the books of the archive do not have uses its Book.
 export function titleText(c: CitationRow, status: LinkStatus | null) {
   const link = status?.link ?? null;
-  if (link !== null) return volumeTitle(link.volume);
+  if (link !== null) return linkTitle(link);
   const kind = c.cited?.kind ?? null;
   if ((status?.browse ?? null) === null || kind === null) return headingOf(c);
   return BOOK_NAMES[kind];

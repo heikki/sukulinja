@@ -38,6 +38,7 @@ import '@/client/common/components/ask';
 import './assistant-choices';
 import './assistant-key';
 import './offload-folder';
+import './sshy-login';
 
 import { capDrop, clearDrop } from './helpers';
 import type { StorageDrop } from './helpers';
@@ -86,6 +87,7 @@ const GEAR_ICON = html`<svg viewBox="0 0 16 16" aria-hidden="true">
 // - Cousins shows the marriages and the kids of the Aunts/Uncles in the chart.
 // - Open links in chooses the browser of the links to the web. The app keeps
 //   it, and the row asks for it at each open, as Scans on disk does.
+// - SSHY takes the login of a member, for the church books that only SSHY has.
 // - Scans on disk belongs to the install, and the app keeps it. The row asks
 //   for it at each open of the popover. Until the answer comes, it shows the
 //   last value (known.ts).
@@ -365,6 +367,9 @@ class SettingsElement extends LitElement {
         ${this.renderStorage()}
         <span class="label top">Offload folder</span>
         <sl-offload-folder></sl-offload-folder>
+        <hr class="rule" />
+        <span class="label top">SSHY</span>
+        <sl-sshy-login></sl-sshy-login>
         <hr class="rule" />
         ${this.renderPageNumbers()} ${this.renderAssistant()}
       </div>

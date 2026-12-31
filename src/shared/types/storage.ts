@@ -24,7 +24,9 @@ export interface VolumeOnDisk {
 // the result.
 export type DownloadState = 'queued' | 'downloading' | 'stopped';
 
-export type DownloadError = 'unreachable' | 'no-image' | 'rescanned';
+// 'sshy' is a Volume with Images from SSHY. The app does not download those as a
+// whole.
+export type DownloadError = 'unreachable' | 'no-image' | 'rescanned' | 'sshy';
 
 export interface DownloadStatus {
   volumeId: string;

@@ -10,12 +10,16 @@ import {
   openAstia,
   openBookList,
   openImages,
+  openImageSources,
+  openLogin,
   openParishes,
   openPersonBooks,
+  openSshy,
   openStorage,
   openVolumeFacts,
   parishBooks,
   sharedOperations,
+  sshyOperations,
   storedNow,
   volumesView
 } from '@/server/books';
@@ -25,9 +29,13 @@ import type {
   DownloadOptions,
   ImageRef,
   Parishes,
-  PersonLife
+  PersonLife,
+  Sshy
 } from '@/server/books';
 import type { NewChange } from '@/server/changes/changes';
+import { memoryKeyStore } from '@/server/common/key-store';
+import type { KeyStore } from '@/server/common/key-store';
+import { Refusal } from '@/server/common/operations';
 
 import { routeShared } from './astia-routes';
 import { createCitations } from './citations';
@@ -68,9 +76,16 @@ export { createSupport, dropUnownedSupport, openSupport } from './support';
 export type { FactScope } from './support';
 export { BAPTISM_COLLECTION, collectionOf } from './myheritage';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 interface Options {
   // By default, it uses HTTP and keeps answers in the data folder.
   astia?: Astia;
+  // The store of the login at SSHY. Without it, the app asks SSHY for nothing
+  // until a person gives a login, and forgets the login at the end of the run.
+  sshyLogin?: KeyStore;
+  // By default, it uses HTTP.
+  sshy?: Sshy;
   // By default, these are the parishes of the data folder.
   parishes?: Parishes;
   // The datasets with Conversions that a new scan of a Volume must keep.
@@ -86,8 +101,34 @@ interface Options {
   chooseFolder?: () => Promise<string | null>;
 }
 
+// Asks Astia about the Volumes that use SSHY, now and each day. The sources ask
+// about one Volume once a week.
+function checkDaily(sources: { checkAstia: () => Promise<void> }) {
+  function check() {
+    void sources.checkAstia().catch(() => undefined);
+  }
+  check();
+  setInterval(check, DAY_MS).unref();
+}
+
 export function openCitations(root: string, options: Options) {
-  const astia = options.astia ?? openAstia(join(root, '.astia-cache'));
+  const parishes = options.parishes ?? openParishes(root);
+  const login = openLogin(options.sshyLogin ?? memoryKeyStore());
+  const sshy =
+    options.sshy ??
+    openSshy(join(root, '.sshy-cache'), async () => await login.get());
+  const sources = openImageSources({
+    astia: options.astia ?? openAstia(join(root, '.astia-cache')),
+    sshy,
+    login,
+    parishes,
+    root,
+    numbered: async ({ id, label }, readings) => {
+      await facts.saveIndex(id, label, readings);
+    }
+  });
+  const { astia } = sources;
+  if (options.warmUp === true) checkDaily(sources);
   const storage = openStorage({
     astia,
     root,
@@ -98,7 +139,6 @@ export function openCitations(root: string, options: Options) {
   async function sizeOf(at: ImageRef) {
     return await storage.images.sizeOf(at);
   }
-  const parishes = options.parishes ?? openParishes(root);
   const images = openImages({
     astia,
     parishes,
@@ -115,7 +155,15 @@ export function openCitations(root: string, options: Options) {
   void facts.syncFolder().catch(() => undefined);
   const folder = openScanFolder(facts, { astia, parishes, images });
   // One queue for every search, so the searches do not overload Astia together.
-  const visionImage = pacedImages(storage.images);
+  const paced = pacedImages(storage.images);
+  // SSHY gives its Images to its members only. So the app sends none of them to
+  // a vision model.
+  async function visionImage(...[at, region]: Parameters<typeof paced>) {
+    if (await sources.uses(at.volumeId)) {
+      throw new Refusal(409, "Vision Match doesn't read images from SSHY.");
+    }
+    return await paced(at, region);
+  }
   // The module keeps readings on disk, so it does not ask the same question
   // twice.
   const readings = join(root, '.vision-readings');
@@ -206,15 +254,18 @@ export function openCitations(root: string, options: Options) {
   return {
     // The parishes, the church books, their downloads and Storage. Every
     // dataset shares them.
-    operations: sharedOperations({
-      astia,
-      parishes,
-      storage: storage.volumes,
-      chooseFolder: options.chooseFolder,
-      folderSet: () => {
-        void facts.syncFolder().catch(() => undefined);
-      }
-    }),
+    operations: {
+      ...sharedOperations({
+        astia,
+        parishes,
+        storage: storage.volumes,
+        chooseFolder: options.chooseFolder,
+        folderSet: () => {
+          void facts.syncFolder().catch(() => undefined);
+        }
+      }),
+      ...sshyOperations(login, sshy)
+    },
 
     // The Astia Images and the new scan of a Volume. Every dataset shares them.
     // The result is null for any other path.
@@ -252,7 +303,8 @@ export function openCitations(root: string, options: Options) {
         operations: citationOperations(citations, {
           vision,
           pages: facts,
-          switchFilming: switchTo
+          switchFilming: switchTo,
+          atSshy: sources.atSshy
         }),
         bookList,
         // The Volumes view: the Book list, then the lists of the other

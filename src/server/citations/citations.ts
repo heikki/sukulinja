@@ -11,11 +11,11 @@
 
 import type { Database } from 'bun:sqlite';
 
-import { viewerUrl } from '@/server/books';
 import type { Images } from '@/server/books';
 import type { NewChange } from '@/server/changes/changes';
 import { createFacts } from '@/server/facts/facts';
 import { createRelatives } from '@/server/persons/relatives';
+import { fileIdOf, sshyImageOf, viewerUrl } from '@/shared/image-address';
 import type { ConversionTarget, EntryPlacing } from '@/shared/operations';
 import type { CitationRow, EntryEvent, VolumeContents } from '@/shared/types';
 
@@ -347,7 +347,9 @@ export function createCitations<R extends BookRef>(
         images.urlsOf(volumeId),
         volumeArchive(volumeId)
       ]);
-      return { images: urls, archive };
+      const first = urls[0] === undefined ? null : fileIdOf(urls[0]);
+      const sshy = first !== null && sshyImageOf(first) !== null;
+      return { images: urls, archive, sshy };
     },
 
     // Makes, edits and removes an Entry, and unnames a person in it (ADR-0026).

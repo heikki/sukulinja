@@ -3,6 +3,7 @@ import type { VolumeFacts } from '@/server/books';
 import { answered, notFound, Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
 import type { CITATION_OPERATIONS } from '@/shared/operations/citations';
+import type { AtSshy } from '@/shared/types';
 
 import type { Citations } from './citations';
 import type { Vision } from './vision';
@@ -16,6 +17,7 @@ interface Services {
     'pagesOn' | 'numbering' | 'setImagePage' | 'clearPages' | 'mark'
   >;
   switchFilming: (volumeId: string, volume: string) => Promise<string[]>;
+  atSshy: (volumeId: string) => Promise<AtSshy | null>;
 }
 
 // A refusal to change the page numbers of a Volume answers 409, with its words.
@@ -25,7 +27,7 @@ function refused(result: { rejected: string } | null) {
 
 export function citationOperations(
   citations: Citations,
-  { vision, pages, switchFilming }: Services
+  { vision, pages, switchFilming, atSshy }: Services
 ): Handlers<typeof CITATION_OPERATIONS> {
   async function volumePagesOf(volumeId: string, volume: string) {
     const [images, numbering] = await Promise.all([
@@ -140,6 +142,8 @@ export function citationOperations(
       await citations.countInArchive(archiveId),
 
     volume: async ({ volumeId }) => await citations.contentsOf(volumeId),
+
+    atSshy: async ({ volumeId }) => await atSshy(volumeId),
 
     switchFilming: async ({ volumeId, volume }) =>
       await switchFilming(volumeId, volume)

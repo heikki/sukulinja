@@ -87,6 +87,8 @@ export type Link = {
   // The title in Astia of the archive that holds the Volume: "Pieksämäen
   // seurakunnan arkisto". It is unset when Astia does not give it.
   archive?: string;
+  // Set when the Images of the Volume come from SSHY.
+  sshy?: true;
 } & LinkTarget;
 
 // The union lists only the pairs that occur.
@@ -142,6 +144,8 @@ export type CitationLinks = { citationId: number } & LinkResolution;
 export interface VolumeContents {
   images: string[];
   archive: string | null;
+  // True when the Images come from SSHY.
+  sshy: boolean;
 }
 
 export interface VolumeCitation {

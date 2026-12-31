@@ -4,7 +4,7 @@
 // page of the Volume is known, the survey comes first. Each step gives its
 // cost.
 
-import { ASTIA_FAILED, AstiaError } from '@/server/books';
+import { AstiaError } from '@/server/books';
 import type { ImageRef, VolumeFacts } from '@/server/books';
 import { Refusal } from '@/server/common/operations';
 import { estimatesByImage } from '@/shared/estimates';
@@ -88,7 +88,7 @@ function tookOf({ model, readings, cached, dollars, seconds }: VisionTook) {
 // bug.
 function refusalOf(err: unknown) {
   if (err instanceof Refusal) return err.message;
-  if (err instanceof AstiaError) return ASTIA_FAILED;
+  if (err instanceof AstiaError) return err.shown;
   throw err;
 }
 

@@ -26,6 +26,7 @@ function volume(
     kind: 'rippi',
     years: null,
     digitized: true,
+    sshy: null,
     onDisk,
     download: null,
     offloaded: null,

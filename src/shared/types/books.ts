@@ -78,6 +78,18 @@ export interface ChurchBookArchive {
   title: string;
 }
 
+// The Images of the Volume come from SSHY, because Astia had none when the app
+// first showed them. `astiaHas` is true when Astia now has Images of the Volume
+// too.
+export interface AtSshy {
+  astiaHas: boolean;
+}
+
+// The username of the person at SSHY, or null when the app has no login.
+export interface SshyLoginStatus {
+  user: string | null;
+}
+
 // One row of the `churchBooks` operation: a Volume of the parish, in the Astia
 // order. The row tells what is on disk and gives the download, if there is one.
 export interface ChurchBookVolume {
@@ -86,7 +98,11 @@ export interface ChurchBookVolume {
   // Each is null when the label does not give it.
   kind: BookKind | null;
   years: Years | null;
+  // True when the app can show the Images of the Volume, from Astia or from
+  // SSHY.
   digitized: boolean;
+  // It is null when the Images come from Astia, and when there are none.
+  sshy: AtSshy | null;
   onDisk: VolumeOnDisk;
   download: DownloadStatus | null;
   // The full-size Images and bytes that an Offloaded Volume moved away. An

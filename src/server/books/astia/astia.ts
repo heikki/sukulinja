@@ -4,7 +4,9 @@ import { join } from 'node:path';
 
 import { bookKind, decodeEntities, yearRange } from '@/server/common/text';
 import type { BookKind, Years } from '@/server/common/text';
+import { sshyImageOf, viewerUrl } from '@/shared/image-address';
 import { trusted } from '@/shared/trusted';
+import type { AtSshy } from '@/shared/types';
 
 const ASTIA = 'https://astia.narc.fi/uusiastia';
 const USER_AGENT = 'sukulinja-citation-mapper/0.1';
@@ -44,6 +46,9 @@ export interface Volume extends Unit {
   // A span with gaps lists the ranges.
   years: Years | null;
   parts: Years[];
+  // It is set when the Images of the Volume come from SSHY, because Astia had
+  // none. Then `digitized` is true.
+  sshy: AtSshy | null;
 }
 
 export interface ImageRef {
@@ -67,6 +72,9 @@ export interface Astia {
   // Until then, it keeps a found new scan beside the cache. That scan replaces
   // the Astia list while Astia is not available, for example after a restart.
   peekImages: (volumeId: string) => Promise<string[]>;
+  // The list of Astia at this moment. The function asks each time and keeps
+  // nothing.
+  imagesNow: (volumeId: string) => Promise<string[]>;
   // True when a peek in this run, or a kept new scan, found the list of the
   // Volume without the file, full size or thumbnail. Then the file is gone with
   // a new scan. The function does not ask Astia.
@@ -96,9 +104,9 @@ interface ListedArchive {
 // error is a bug.
 export class AstiaError extends Error {
   override name = 'AstiaError';
+  // The words for the person.
+  readonly shown: string = "Astia couldn't be reached or gave no answer.";
 }
-
-export const ASTIA_FAILED = "Astia couldn't be reached or gave no answer.";
 
 // Astia had no file with the requested id. The cause is a short error that
 // continued after all tries, or an id that a new scan of its Volume removed.
@@ -106,8 +114,10 @@ export class NoImageError extends AstiaError {
   override name = 'NoImageError';
 }
 
-export function viewerUrl(volumeId: string, fileId: string) {
-  return `${ASTIA}/viewer/?fileId=${fileId}&aineistoId=${volumeId}`;
+// The address of an Image in a Link, and the mark of an Image at SSHY.
+export function addressOf(volumeId: string, fileId: string) {
+  const url = viewerUrl(volumeId, fileId);
+  return sshyImageOf(fileId) === null ? { url } : { url, sshy: true as const };
 }
 
 export async function viewerUrls(astia: Astia, volumeId: string) {
@@ -143,7 +153,12 @@ export function volumeYears(label: string) {
 }
 
 export function volumeOf(unit: Unit): Volume {
-  return { ...unit, kind: bookKind(unit.label), ...volumeYears(unit.label) };
+  return {
+    ...unit,
+    kind: bookKind(unit.label),
+    ...volumeYears(unit.label),
+    sshy: null
+  };
 }
 
 // ---------------------------------------------------------------- over HTTP
@@ -478,6 +493,12 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
         if (kept === null) throw err;
         return fileIds(kept, 'full');
       }
+    },
+
+    async imagesNow(volumeId) {
+      const path = imagesPath(volumeId);
+      const body = await fetchPast(path);
+      return fileIds(trusted<ImageLists>(parseAnswer(body, path)), 'full');
     },
 
     async isGone(volumeId, fileId) {

@@ -16,18 +16,18 @@ function steps(
   onDisk: VolumeOnDisk,
   folder: FolderState,
   {
-    digitized = true,
+    downloadable = true,
     download = null,
     offloaded = null
   }: {
-    digitized?: boolean;
+    downloadable?: boolean;
     download?: Partial<DownloadStatus> | null;
     offloaded?: { images: number; bytes: number } | null;
   } = {}
 ) {
   return stepsOf(
     {
-      digitized,
+      downloadable,
       onDisk,
       download:
         download === null
@@ -56,7 +56,7 @@ describe('the download', () => {
   });
 
   test("isn't offered for a Volume with no scans", () => {
-    expect(steps(NONE, 'none', { digitized: false }).move).toBeNull();
+    expect(steps(NONE, 'none', { downloadable: false }).move).toBeNull();
   });
 
   test("isn't offered for a Volume Astia has re-scanned", () => {

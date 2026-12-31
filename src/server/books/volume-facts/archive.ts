@@ -10,9 +10,9 @@
 // module leaves those parts out when it reads a copy back.
 
 import { archiveAmong } from '@/server/books/astia/archives';
-import { viewerUrl } from '@/server/books/astia/astia';
 import type { Astia } from '@/server/books/astia/astia';
 import type { FolderFacts } from '@/server/books/storage';
+import { viewerUrl } from '@/shared/image-address';
 import { trusted } from '@/shared/trusted';
 
 import { isLater, sameFacts } from './stamps';

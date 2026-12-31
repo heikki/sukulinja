@@ -21,6 +21,7 @@ function row(id: string, state: DownloadState | null = null): VolumesRow {
     kind: 'rippi',
     years: { from: 1790, to: 1796 },
     digitized: true,
+    sshy: null,
     onDisk: { images: 20, cached: 0, bytes: 0 },
     download: state === null ? null : { volumeId: id, state, error: null },
     offloaded: null,

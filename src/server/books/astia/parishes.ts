@@ -5,9 +5,9 @@
 // from references. Each spelling links into the archive.
 
 import { readFileSync } from 'node:fs';
-import { mkdir, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { writeJson } from '@/server/common/json-file';
 import { trusted } from '@/shared/trusted';
 
 interface Parish {
@@ -148,15 +148,6 @@ function copyOf(list: readonly Parish[]) {
   }));
 }
 
-// Writes the whole file under another name, then renames it over the file. Thus
-// a reader never sees half of it.
-async function writeJson(folder: string, path: string, value: unknown) {
-  await mkdir(folder, { recursive: true });
-  const part = `${path}.part`;
-  await Bun.write(part, `${JSON.stringify(value, null, 2)}\n`);
-  await rename(part, path);
-}
-
 // The parishes of the data folder: its parishes.json, or the starting parishes
 // until the first change writes the file. The module reads them one time, at
 // the first request. Only the app changes them.
@@ -174,7 +165,7 @@ export function openParishes(folder: string): Parishes {
     }
   }
   return parishesOver(load, async (parishes) => {
-    await writeJson(folder, path, { parishes });
+    await writeJson(path, { parishes });
   });
 }
 

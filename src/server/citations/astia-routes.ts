@@ -6,7 +6,6 @@
 import { basename } from 'node:path';
 
 import {
-  ASTIA_FAILED,
   AstiaError,
   NoImageError,
   OffloadedError,
@@ -30,7 +29,7 @@ interface Shared {
 // show. Any other error is a bug, and the function throws it again.
 function astiaFailed(err: unknown) {
   if (!(err instanceof AstiaError)) throw err;
-  return new Response(ASTIA_FAILED, {
+  return new Response(err.shown, {
     status: 502
   });
 }

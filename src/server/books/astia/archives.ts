@@ -8,7 +8,7 @@ import type { Astia } from './astia';
 // no archive holds the Volume. The function skips an archive that it cannot
 // read. It throws that error only when it finds the Volume nowhere else.
 export async function archiveAmong(
-  astia: Astia,
+  astia: Pick<Astia, 'archiveVolumes'>,
   volumeId: string,
   archives: string[]
 ) {

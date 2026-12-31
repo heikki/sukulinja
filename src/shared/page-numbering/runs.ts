@@ -9,7 +9,7 @@
 // aside, not a new run. An aside is a Conversion of a page that MyHeritage
 // misread. The pin gives the number as cited. An aside places only that page.
 
-import type { Provenance } from '@/shared/types';
+import type { PagesBy } from '@/shared/types';
 
 // The data of a Page pin for the count. `pages` holds one page number for a
 // spread, or two numbers for two pages. An empty `pages` marks an Image without
@@ -19,7 +19,7 @@ import type { Provenance } from '@/shared/types';
 export interface NumberedPin {
   image: number;
   pages: number[];
-  by?: Provenance;
+  by?: PagesBy;
   alone?: boolean;
 }
 

@@ -58,3 +58,12 @@ export function volumeCode(label: string) {
     .trim();
   return rest === '' ? '–' : rest;
 }
+
+// The mark of a Volume with Images from SSHY. It also tells when Astia has
+// digitized the Volume since. The result is null for a Volume of Astia.
+export function sshyMark(at: ChurchBookVolume['sshy']) {
+  if (at === null) return null;
+  return at.astiaHas
+    ? { now: 'now in Astia', title: 'Astia has digitized this volume' }
+    : { now: null, title: 'Its images come from SSHY' };
+}

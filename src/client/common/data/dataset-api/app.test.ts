@@ -7,9 +7,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { JUVA, juvaAstia } from '@/server/books/testing';
-import { memoryKeyStore } from '@/server/common/claude/key';
+import {
+  JUVA,
+  juvaAstia,
+  memorySshy,
+  SSHY_LOGIN
+} from '@/server/books/testing';
 import { withoutEnvironmentKeys } from '@/server/common/claude/testing';
+import { memoryKeyStore } from '@/server/common/key-store';
 import { DatasetRegistry } from '@/server/datasets/registry';
 import { createApi, createStaticFetch } from '@/server/server';
 
@@ -27,6 +32,7 @@ beforeEach(async () => {
   const serve = createStaticFetch({
     api: createApi(new DatasetRegistry(join(root, 'data')), {
       astia: juvaAstia(),
+      sshy: memorySshy({}),
       keyStore: memoryKeyStore()
     }),
     staticRoots: []
@@ -60,6 +66,17 @@ test('the key is kept and removed, never sent back', async () => {
     source: 'saved'
   });
   expect(await api.removeAssistantKey()).toEqual({ source: null });
+});
+
+test('the login at SSHY is tried, kept and removed, never sent back', async () => {
+  expect(await api.sshyLogin()).toEqual({ user: null });
+  const refused = await api
+    .setSshyLogin({ user: 'member', password: 'wrong' })
+    .catch((err: unknown) => (err instanceof ApiError ? err.message : err));
+  expect(refused).toBe("SSHY didn't accept the username and password.");
+  expect(await api.sshyLogin()).toEqual({ user: null });
+  expect(await api.setSshyLogin(SSHY_LOGIN)).toEqual({ user: 'member' });
+  expect(await api.removeSshyLogin()).toEqual({ user: null });
 });
 
 test('the default browser opens links until Settings chooses Safari', async () => {
