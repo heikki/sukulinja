@@ -17,6 +17,7 @@ import { readPng } from '@/server/common/png';
 import { mimeOf } from '@/server/gedcom/media-refs';
 import type { Box, PhotoFit, PhotoMatch, PhotoRow } from '@/shared/types';
 
+import { detailScore, SAME_DETAIL } from './detail';
 import { PICTURES } from './files';
 import type { PhotoRefused } from './files';
 import type { Photos } from './photos';
@@ -76,14 +77,19 @@ function hashOf(path: string) {
   return dot === -1 ? path : path.slice(0, dot);
 }
 
-// The fit of the old picture on the new one, and how sure the app is of it.
+// The fit of the old picture on the new one, and how sure the app is of it. Two
+// different pictures can have a good score, but their details do not agree.
 function compared(
   old: { gray: Gray; size: Size },
   now: { gray: Gray; size: Size }
 ): Pick<PhotoMatch, 'fit' | 'match'> {
   const found = register(old.gray, old.size, now.gray, now.size);
   const score = found?.score ?? -1;
-  if (found !== null && score >= SAME) {
+  if (
+    found !== null &&
+    score >= SAME &&
+    detailScore(old, now, found.fit) >= SAME_DETAIL
+  ) {
     return { fit: found.fit, match: score >= SURE ? 'sure' : 'unsure' };
   }
   // Another picture keeps each Box at the same place, as a part of the width.

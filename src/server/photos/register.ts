@@ -158,9 +158,27 @@ function sumsOf(g: Gray): Sums {
   return sums;
 }
 
+// The sum of the pixels and of their squares, from (x0, y0) up to (x1, y1) and
+// without it.
+export function sumsIn(
+  g: Gray,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number
+) {
+  const { width, s, ss } = sumsOf(g);
+  const top = y0 * width;
+  const end = y1 * width;
+  return {
+    sum: s[end + x1]! - s[top + x1]! - s[end + x0]! + s[top + x0]!,
+    squares: ss[end + x1]! - ss[top + x1]! - ss[end + x0]! + ss[top + x0]!
+  };
+}
+
 // The correlation of `a` on `b`, with the top left of `a` at (dx, dy) on `b`.
 // It is null when the two have too little in common.
-function correlation(a: Gray, b: Gray, dx: number, dy: number) {
+export function correlation(a: Gray, b: Gray, dx: number, dy: number) {
   const x0 = Math.max(0, dx);
   const y0 = Math.max(0, dy);
   const x1 = Math.min(b.width, dx + a.width);
@@ -169,21 +187,8 @@ function correlation(a: Gray, b: Gray, dx: number, dy: number) {
   const smaller = Math.min(a.width * a.height, b.width * b.height);
   if (x1 <= x0 || y1 <= y0 || n < MIN_OVERLAP * smaller) return null;
   const ax0 = x0 - dx;
-  // The corners of the rectangle in the sums of `a` and of `b`, as indexes.
-  const { width: wa, s: ta, ss: tta } = sumsOf(a);
-  const { width: wb, s: tb, ss: ttb } = sumsOf(b);
-  const a00 = (y0 - dy) * wa + ax0;
-  const a01 = a00 + (x1 - x0);
-  const a10 = a00 + (y1 - y0) * wa;
-  const a11 = a10 + (x1 - x0);
-  const b00 = y0 * wb + x0;
-  const b01 = b00 + (x1 - x0);
-  const b10 = b00 + (y1 - y0) * wb;
-  const b11 = b10 + (x1 - x0);
-  const sa = ta[a11]! - ta[a01]! - ta[a10]! + ta[a00]!;
-  const saa = tta[a11]! - tta[a01]! - tta[a10]! + tta[a00]!;
-  const sb = tb[b11]! - tb[b01]! - tb[b10]! + tb[b00]!;
-  const sbb = ttb[b11]! - ttb[b01]! - ttb[b10]! + ttb[b00]!;
+  const { sum: sa, squares: saa } = sumsIn(a, ax0, y0 - dy, x1 - dx, y1 - dy);
+  const { sum: sb, squares: sbb } = sumsIn(b, x0, y0, x1, y1);
   // Only the sum of the products needs each pixel.
   let sab = 0;
   for (let y = y0; y < y1; y++) {
