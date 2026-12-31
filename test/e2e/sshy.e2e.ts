@@ -1,7 +1,8 @@
 // A church book that Astia did not digitize, with its Images from SSHY
 // (ADR-0051).
 //
-// - The person signs in to SSHY in Settings. A wrong password is refused.
+// - The person turns on SSHY in Settings and signs in. The login stays while
+//   SSHY is off. A wrong password is refused.
 // - The Volume picker then opens the Volume. The Scan viewer names SSHY, and
 //   shows the page numbers from its index.
 // - An Entry there is a source that names SSHY.
@@ -31,14 +32,22 @@ test('a book of SSHY is opened, cited and marked', async () => {
   await withApp(async ({ page, astia, sshy }) => {
     await newTree(page);
     await page.getByRole('button', { name: 'Settings' }).click();
+    const sshySwitch = page.getByRole('group', { name: 'SSHY' });
     await shot(page, 'sshy-settings-off');
+    await sshySwitch.getByRole('button', { name: 'On' }).click();
+    await page.getByLabel('SSHY username').waitFor();
+    await shot(page, 'sshy-settings-on');
     await signIn(page, 'wrong');
     await page
       .getByText("SSHY didn't accept the username and password.")
       .waitFor();
     await signIn(page, 'secret');
     await page.getByText('Signed in as member').waitFor();
-    await shot(page, 'sshy-settings-on');
+    await shot(page, 'sshy-settings-signed-in');
+    await sshySwitch.getByRole('button', { name: 'Off' }).click();
+    await page.getByText('Signed in as member').waitFor({ state: 'detached' });
+    await sshySwitch.getByRole('button', { name: 'On' }).click();
+    await page.getByText('Signed in as member').waitFor();
     await page.keyboard.press('Escape');
 
     await openList(page, 'Volumes');

@@ -113,7 +113,7 @@ function checkDaily(sources: { checkAstia: () => Promise<void> }) {
 
 export function openCitations(root: string, options: Options) {
   const parishes = options.parishes ?? openParishes(root);
-  const login = openLogin(options.sshyLogin ?? memoryKeyStore());
+  const login = openLogin(options.sshyLogin ?? memoryKeyStore(), root);
   const sshy =
     options.sshy ??
     openSshy(join(root, '.sshy-cache'), async () => await login.get());

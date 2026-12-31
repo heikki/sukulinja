@@ -69,7 +69,7 @@ test('sends the login of the member, and keeps the lists', async () => {
 test('asks for nothing without a login', async () => {
   login = null;
   expect(await failure(open().parishes())).toMatchObject({
-    shown: "Sign in to SSHY in Settings to see this volume's images."
+    shown: "Turn on SSHY in Settings and sign in to see this volume's images."
   });
   expect(sent).toEqual([]);
 });

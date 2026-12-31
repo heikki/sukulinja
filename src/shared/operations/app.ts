@@ -154,9 +154,15 @@ export const APP_OPERATIONS = {
   ),
   removeAssistantKey: asksNothing<AssistantKeyStatus>('Removing the key'),
 
-  // The login of the person at SSHY. The operation that saves it first tries it
+  // The switch of SSHY, and the login of the person there. The login stays while
+  // the switch is off. The operation that saves the login first tries it
   // at SSHY. The server never sends the password back.
   sshyLogin: asksNothing<SshyLoginStatus>('the SSHY login'),
+  turnSshy: answers<{ on: boolean }, SshyLoginStatus>(
+    'Turning SSHY on or off',
+    '{ on }',
+    ({ on }) => (typeof on === 'boolean' ? { on } : null)
+  ),
   setSshyLogin: answers<{ user: string; password: string }, SshyLoginStatus>(
     'Signing in to SSHY',
     '{ user, password }',

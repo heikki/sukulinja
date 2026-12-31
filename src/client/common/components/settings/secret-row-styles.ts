@@ -21,7 +21,7 @@ export const secretRowStyles = css`
   }
   /* These lines wrap. They do not make the Settings panel wider. */
   .error,
-  .hint {
+  .wraps {
     width: 0;
     min-width: 100%;
     white-space: normal;

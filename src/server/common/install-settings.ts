@@ -1,5 +1,6 @@
 // The settings of the install, in `settings.local.json` of the data folder: the
-// cap of Storage, the Offload folder and the browser of links.
+// cap of Storage, the Offload folder, the browser of links and the switch of
+// SSHY.
 
 import { join } from 'node:path';
 

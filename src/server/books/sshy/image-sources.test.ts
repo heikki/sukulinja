@@ -13,6 +13,7 @@ import { memoryKeyStore } from '@/server/common/key-store';
 import { openImageSources } from './image-sources';
 import type { NumberedImage } from './links';
 import { openLogin } from './login';
+import type { Login } from './login';
 import { memorySshy, SSHY_LOGIN } from './memory-sshy';
 import type { MemorySshy } from './memory-sshy';
 
@@ -22,7 +23,7 @@ const NOW = new AbortController().signal;
 let root = '';
 let astia: MemoryAstia;
 let sshy: MemorySshy;
-let login = openLogin(memoryKeyStore());
+let login: Login;
 let numbered: Record<string, NumberedImage[]> = {};
 let saves = true;
 
@@ -56,7 +57,7 @@ beforeEach(async () => {
       { ...book, id: '101', kind: 'vihityt', pages: [[1, 2]] }
     ]
   });
-  login = openLogin(memoryKeyStore());
+  login = openLogin(memoryKeyStore(), root);
   await login.set(SSHY_LOGIN);
   numbered = {};
   saves = true;
@@ -131,6 +132,15 @@ test('asks SSHY for nothing without a login', async () => {
   ]);
   expect(await sources.astia.volumeImages('2')).toEqual([]);
   expect(sshy.asked).toEqual([]);
+});
+
+test('asks SSHY for nothing while its switch is off', async () => {
+  await login.turn(false);
+  const sources = open();
+  expect((await listed(sources))[1]).toEqual(['2', false, null]);
+  expect(sshy.asked).toEqual([]);
+  await login.turn(true);
+  expect((await listed(sources))[1]).toEqual(['2', true, { astiaHas: false }]);
 });
 
 test('keeps the books of a used Volume after a restart without the login', async () => {

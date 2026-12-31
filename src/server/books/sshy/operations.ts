@@ -1,4 +1,4 @@
-// The login of the person at SSHY, which Settings keeps.
+// The switch of SSHY and the login of the person there, which Settings shows.
 
 import { astiaRefused } from '@/server/books/astia/refused';
 import { Refusal } from '@/server/common/operations';
@@ -10,21 +10,28 @@ import type { Sshy } from './sshy';
 
 type SshyOperations = Pick<
   AppOperations,
-  'sshyLogin' | 'setSshyLogin' | 'removeSshyLogin'
+  'sshyLogin' | 'turnSshy' | 'setSshyLogin' | 'removeSshyLogin'
 >;
 
-// `signedIn` gets a call after each new login.
+// `ready` gets a call when the app can start to use SSHY.
 export function sshyOperations(
   login: Login,
   sshy: Sshy,
-  signedIn: () => void
+  ready: () => void
 ): Handlers<SshyOperations> {
   async function status() {
-    return { user: (await login.get())?.user ?? null };
+    const user = (await login.get())?.user ?? null;
+    return { on: await login.isOn(), user };
   }
 
   return astiaRefused<SshyOperations>({
     sshyLogin: status,
+    async turnSshy({ on }) {
+      await login.turn(on);
+      const now = await status();
+      if (now.user !== null) ready();
+      return now;
+    },
     // The app keeps only a login that SSHY accepts.
     async setSshyLogin(given) {
       if (!(await sshy.accepts(given))) {
@@ -38,7 +45,7 @@ export function sshyOperations(
           "The system's key store couldn't keep the login."
         );
       }
-      signedIn();
+      ready();
       return await status();
     },
     async removeSshyLogin() {

@@ -11,17 +11,28 @@ import type { SshyLoginStatus } from '@/shared/types';
 
 import { knownOf } from './known';
 import { secretRowStyles } from './secret-row-styles';
+import { OFF_ON, rowStyles, segmented } from './segmented';
 
-// The SSHY row of Settings. A member of SSHY signs in here, and then the app
-// can show the church books that only SSHY has. The app tries the login at SSHY
-// before it keeps it. The password goes to the credential store of the system
-// and never shows again.
+// The SSHY rows of Settings: a switch, and the login of a member when it is on.
+// After the sign-in, the app can show the church books that only SSHY has. The
+// app tries the login at SSHY before it keeps it. The password goes to the
+// credential store of the system and never shows again. It stays there while
+// the switch is off. The rows join the Settings grid as its own rows.
 @customElement('sl-sshy-login')
 class SshyLoginElement extends LitElement {
   static override styles = [
     focusRingStyles,
     secretRowStyles,
+    rowStyles,
     css`
+      :host {
+        display: contents;
+      }
+      .login {
+        display: grid;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+      }
       form {
         display: grid;
         gap: 0.4rem;
@@ -95,12 +106,29 @@ class SshyLoginElement extends LitElement {
   }
 
   override render() {
-    if (this.status === null) {
-      return html`<span class="muted"
-        >${this.asking.refused ?? 'Asking the app…'}</span
-      >`;
+    const { status } = this;
+    if (status === null) {
+      return html`<span class="label">SSHY</span
+        ><span class="label"
+          >${this.asking.refused ?? 'Asking the app…'}</span
+        >`;
     }
-    if (this.status.user !== null) return this.renderSignedIn(this.status.user);
+    return html`
+      <span class="label">SSHY</span>
+      ${segmented('SSHY', OFF_ON, status.on, (on) => {
+        void this.ask(async () => await this.app.turnSshy({ on }));
+      })}
+      ${
+        status.on
+          ? html`<span></span>
+              <div class="login">${this.renderLogin(status.user)}</div>`
+          : nothing
+      }
+    `;
+  }
+
+  private renderLogin(user: string | null) {
+    if (user !== null) return this.renderSignedIn(user);
     return html`
       <form @submit=${this.signIn}>
         <input
@@ -128,7 +156,7 @@ class SshyLoginElement extends LitElement {
           </button>
         </div>
       </form>
-      <span class="muted hint"
+      <span class="muted wraps"
         >Shows members' books that Astia hasn't digitized</span
       >
       ${this.renderError()}

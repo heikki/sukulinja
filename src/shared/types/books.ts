@@ -85,8 +85,10 @@ export interface AtSshy {
   astiaHas: boolean;
 }
 
-// The username of the person at SSHY, or null when the app has no login.
+// The switch of SSHY in Settings, and the username of the person there. The
+// username is null when the switch is off, or when the app has no login.
 export interface SshyLoginStatus {
+  on: boolean;
   user: string | null;
 }
 

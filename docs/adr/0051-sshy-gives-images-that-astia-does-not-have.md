@@ -4,7 +4,7 @@ Astia lists every Volume of a **Parish**, but it has not digitized all of them. 
 
 Decision: Astia stays the catalogue, and SSHY gives the Images of a Volume that Astia lists but has not digitized (Heikki, 2026-12-31).
 
-- **The person signs in first.** SSHY is off until the person gives the username and the password of a member in Settings. The app tries them at SSHY, and keeps them in the credential store of the system. It sends them only to the site of SSHY.
+- **The person turns it on first.** SSHY has a switch in Settings, as the Assistant has, and it is off at first. When it is on, the person gives the username and the password of a member. The login stays when the person turns SSHY off, and then the app asks SSHY for nothing. The app tries them at SSHY, and keeps them in the credential store of the system. It sends them only to the site of SSHY.
 - **The archival code matches the books.** A book at SSHY is the same Volume when its code is the same, in the archive of the same parish. Many books at SSHY can make one Volume. Then their Images follow one another. The Volume keeps its Astia id, so Citations, Page pins and Storage work as before.
 - **One Volume has one source.** The first use of the Volume keeps its books at SSHY in the data folder (`sshy.local.json`). A later change at SSHY or in Astia never moves an Image number.
 - **The app tells when Astia digitizes the Volume.** It asks Astia when the person opens the Volume, and once a week for the others. The Volumes view and the Scan viewer show it. The app does not switch the Images.
@@ -23,7 +23,7 @@ The index of a book at SSHY tells the page numbers of each Image. The first use 
 ## Consequences
 
 - `books/sshy` gives the rest of the app an `Astia` that has these Volumes too. Only the code that shows or writes the site asks which one it is.
-- Without the login, the Images on disk still show, and the Citations stay. A new Image needs the login.
+- Without the login, or while SSHY is off, the Images on disk still show, and the Citations stay. A new Image needs the login.
 - A book with no code at SSHY has no match. The person cannot match one by hand yet.
 - A book needs an index at SSHY. The app does not open a Volume when it cannot read the index of one of its books.
 - When SSHY does not answer, the lists of Astia come without it, and the app asks again after a minute.

@@ -68,15 +68,23 @@ test('the key is kept and removed, never sent back', async () => {
   expect(await api.removeAssistantKey()).toEqual({ source: null });
 });
 
-test('the login at SSHY is tried, kept and removed, never sent back', async () => {
-  expect(await api.sshyLogin()).toEqual({ user: null });
+test('the login at SSHY is tried, kept while SSHY is off, and never sent back', async () => {
+  expect(await api.sshyLogin()).toEqual({ on: false, user: null });
   const refused = await api
     .setSshyLogin({ user: 'member', password: 'wrong' })
     .catch((err: unknown) => (err instanceof ApiError ? err.message : err));
   expect(refused).toBe("SSHY didn't accept the username and password.");
-  expect(await api.sshyLogin()).toEqual({ user: null });
-  expect(await api.setSshyLogin(SSHY_LOGIN)).toEqual({ user: 'member' });
-  expect(await api.removeSshyLogin()).toEqual({ user: null });
+  expect(await api.sshyLogin()).toEqual({ on: false, user: null });
+  expect(await api.setSshyLogin(SSHY_LOGIN)).toEqual({
+    on: true,
+    user: 'member'
+  });
+  expect(await api.turnSshy({ on: false })).toEqual({ on: false, user: null });
+  expect(await api.turnSshy({ on: true })).toEqual({
+    on: true,
+    user: 'member'
+  });
+  expect(await api.removeSshyLogin()).toEqual({ on: true, user: null });
 });
 
 test('the default browser opens links until Settings chooses Safari', async () => {
