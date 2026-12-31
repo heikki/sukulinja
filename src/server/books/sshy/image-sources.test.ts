@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { AstiaError } from '@/server/books/astia/astia';
 import { memoryAstia } from '@/server/books/astia/memory-astia';
 import type { MemoryAstia } from '@/server/books/astia/memory-astia';
 import { memoryParishes } from '@/server/books/astia/parishes';
@@ -10,7 +11,7 @@ import { openStorage } from '@/server/books/storage';
 import { memoryKeyStore } from '@/server/common/key-store';
 
 import { openImageSources } from './image-sources';
-import type { NumberedImage } from './image-sources';
+import type { NumberedImage } from './links';
 import { openLogin } from './login';
 import { memorySshy, SSHY_LOGIN } from './memory-sshy';
 import type { MemorySshy } from './memory-sshy';
@@ -23,6 +24,7 @@ let astia: MemoryAstia;
 let sshy: MemorySshy;
 let login = openLogin(memoryKeyStore());
 let numbered: Record<string, NumberedImage[]> = {};
+let saves = true;
 
 beforeEach(async () => {
   root = await mkdtemp(join(tmpdir(), 'image-sources-'));
@@ -57,9 +59,11 @@ beforeEach(async () => {
   login = openLogin(memoryKeyStore());
   await login.set(SSHY_LOGIN);
   numbered = {};
+  saves = true;
 });
 
 afterEach(async () => {
+  setSystemTime();
   await rm(root, { recursive: true, force: true });
 });
 
@@ -71,8 +75,9 @@ function open() {
     parishes: memoryParishes([{ archiveId: ARCHIVE, spellings: ['Keksitty'] }]),
     root,
     numbered: async ({ id }, readings) => {
-      numbered[id] = readings;
       await Promise.resolve();
+      if (!saves) throw new Error('no save');
+      numbered[id] = readings;
     }
   });
 }
@@ -104,6 +109,16 @@ test('gives a Volume that Astia did not digitize the Images of its books at SSHY
   await sources.astia.imageBytes('2', 'sshy-100-2');
   expect(sshy.asked.at(-1)).toBe('image 100 2');
   expect(await sources.astia.volumeImages('1')).toHaveLength(5);
+});
+
+test('sees no new scan while the first use is in progress', async () => {
+  const { astia: both } = open();
+  const [peeked, files] = await Promise.all([
+    both.peekImages('2'),
+    both.volumeImages('2')
+  ]);
+  expect(peeked).toEqual(files);
+  expect(sshy.asked.filter((a) => a === 'index 100')).toHaveLength(1);
 });
 
 test('asks SSHY for nothing without a login', async () => {
@@ -169,6 +184,88 @@ test('asks Astia about each used Volume once a week', async () => {
   await Bun.write(file, old);
   await open().checkAstia();
   expect((await listed())[1]).toEqual(['2', true, { astiaHas: true }]);
+});
+
+test('knows the Images of Astia after a first use that found them there', async () => {
+  const sources = open();
+  await listed(sources);
+  astia.rescan('2', 7);
+  expect(await sources.astia.volumeImages('2')).toHaveLength(7);
+  expect(await sources.astia.cachedImages('2')).toHaveLength(7);
+});
+
+test('asks SSHY again after a new login, not after the same failure', async () => {
+  const sources = open();
+  sshy.down = true;
+  await listed(sources);
+  sshy.down = false;
+  expect((await listed(sources))[1]).toEqual(['2', false, null]);
+  await login.set(SSHY_LOGIN);
+  expect((await listed(sources))[1]).toEqual(['2', true, { astiaHas: false }]);
+});
+
+test('finds the books at SSHY some time after a failure', async () => {
+  const sources = open();
+  sshy.down = true;
+  await listed(sources);
+  sshy.down = false;
+  setSystemTime(Date.now() + 2 * 60 * 1000);
+  expect((await listed(sources))[1]).toEqual(['2', true, { astiaHas: false }]);
+});
+
+test('keeps no source when Astia does not answer at the first use', async () => {
+  const sources = open();
+  await listed(sources);
+  const { imagesNow } = astia;
+  astia.imagesNow = async () => {
+    await Promise.resolve();
+    throw new AstiaError('down');
+  };
+  await expect(sources.astia.volumeImages('2')).rejects.toThrow('down');
+  expect(await sources.uses('2')).toBe(false);
+  astia.imagesNow = imagesNow;
+  expect(await sources.astia.volumeImages('2')).toEqual(FILES);
+});
+
+test('saves the page numbers later when the first save fails', async () => {
+  const sources = open();
+  saves = false;
+  await expect(sources.astia.volumeImages('2')).rejects.toThrow('no save');
+  expect(await sources.astia.volumeImages('2')).toEqual(FILES);
+  saves = true;
+  await sources.atSshy('2');
+  expect(numbered['2']).toHaveLength(2);
+  numbered = {};
+  await sources.atSshy('2');
+  expect(numbered).toEqual({});
+});
+
+test('keeps the mark when the list of Astia has the Volume digitized', async () => {
+  const sources = open();
+  await sources.astia.volumeImages('2');
+  const { archiveVolumes } = astia;
+  astia.archiveVolumes = async (id) =>
+    (await archiveVolumes(id)).map((v) => ({ ...v, digitized: true }));
+  expect((await listed(open()))[1]).toEqual(['2', true, { astiaHas: true }]);
+});
+
+test('two processes keep their Volumes in one file', async () => {
+  sshy = memorySshy({
+    Keksitty: ['I C:4', 'I C:5'].map((code, i) => ({
+      id: String(i),
+      kind: 'syntyneet',
+      years: { from: 1880, to: 1899 },
+      film: 'MKO1',
+      code,
+      pages: [[]]
+    }))
+  });
+  const [app, dev] = [open(), open()];
+  await listed(dev);
+  await app.astia.volumeImages('2');
+  await dev.astia.volumeImages('3');
+  expect(await app.uses('3')).toBe(true);
+  expect(await open().uses('2')).toBe(true);
 });
 
 test('Storage makes the thumbnail of an Image that is here, and downloads no Volume', async () => {

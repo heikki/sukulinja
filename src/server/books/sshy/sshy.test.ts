@@ -112,3 +112,15 @@ test('sends the login to no other site', async () => {
   );
   expect(sent).toHaveLength(1);
 });
+
+test('tells of a connection that stops in the middle of the answer', async () => {
+  answers[`${PAGES}?type=1`] = () =>
+    new Response(
+      new ReadableStream({
+        start(body) {
+          body.error(new Error('reset'));
+        }
+      })
+    );
+  expect(await failure(open().parishes())).toBeInstanceOf(SshyError);
+});

@@ -264,7 +264,9 @@ export function openCitations(root: string, options: Options) {
           void facts.syncFolder().catch(() => undefined);
         }
       }),
-      ...sshyOperations(login, sshy)
+      ...sshyOperations(login, sshy, () => {
+        void sources.warm();
+      })
     },
 
     // The Astia Images and the new scan of a Volume. Every dataset shares them.

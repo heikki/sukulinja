@@ -20,7 +20,13 @@
 // places every record with a number near it on that film. A Record pin puts its
 // record on a known Image. A Reference pin does the same for its reference.
 
-import { addressOf, filmingOf, leavesOut, splitVolume } from '@/server/books';
+import {
+  addressOf,
+  filmingOf,
+  leavesOut,
+  splitVolume,
+  SshyError
+} from '@/server/books';
 import type {
   Astia,
   PagePin,
@@ -324,6 +330,17 @@ async function pinnedLink(astia: Astia, ref: ChurchBookRef, pins: Pins) {
     : await referenceLink(astia, pin, pinned);
 }
 
+// The result is null for a Volume at SSHY when SSHY does not answer. The other
+// Volumes of the reference then still get their Links.
+async function locateIfThere(...at: Parameters<typeof locate>) {
+  try {
+    return await locate(...at);
+  } catch (err) {
+    if (at[1].sshy !== null && err instanceof SshyError) return null;
+    throw err;
+  }
+}
+
 async function resolveLinks(
   astia: Astia,
   ref: ChurchBookRef,
@@ -340,9 +357,11 @@ async function resolveLinks(
   if (candidates.length === 0) return { unlinked: 'no-volume' };
   const digitized = candidates.filter((v) => v.digitized);
   if (digitized.length === 0) return { unlinked: 'not-digitized' };
-  const located = await Promise.all(
-    digitized.map(async (v) => await locate(astia, v, ref, pins))
+  const answered = await Promise.all(
+    digitized.map(async (v) => await locateIfThere(astia, v, ref, pins))
   );
+  const located = answered.filter((l) => l !== null);
+  if (located.length === 0) return { unlinked: 'not-digitized' };
   const withImages = located.filter((l) => l.files.length > 0);
   if (withImages.length === 0) return { unlinked: 'no-images' };
   return { links: pickVolumes(withImages, ref.places, pins).map(toLink) };

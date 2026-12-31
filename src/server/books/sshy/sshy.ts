@@ -94,17 +94,26 @@ export function openSshy(
   const sleep = options.sleep ?? Bun.sleep;
   let gate: Promise<unknown> = Promise.resolve();
   const lists = new Map<string, Promise<unknown>>();
+  // The old lists that the client asked for again in this run.
+  const renewed = new Set<string>();
 
-  async function request(url: string, login: SshyLogin) {
+  // `read` reads the answer. A connection can stop in the middle of it.
+  async function request<T>(
+    url: string,
+    login: SshyLogin,
+    read: (res: Response) => Promise<T>
+  ) {
     try {
-      return await send(url, {
+      const res = await send(url, {
         headers: {
           'User-Agent': USER_AGENT,
           'Authorization': authorization(login)
         },
         signal: AbortSignal.timeout(TIMEOUT_MS)
       });
+      return await read(res);
     } catch (err) {
+      if (err instanceof SshyError) throw err;
       throw new SshyError(`no answer on ${url}`, FAILED, { cause: err });
     }
   }
@@ -112,11 +121,12 @@ export function openSshy(
   async function bytesOf(url: string) {
     const login = await loginNow();
     if (login === null) throw new SshyError('no login', NO_LOGIN);
-    const res = await request(url, login);
-    if (res.status === 401) throw new SshyError('401', BAD_LOGIN);
-    if (res.status === 404) return null;
-    if (!res.ok) throw new SshyError(`${res.status} on ${url}`);
-    return await res.bytes();
+    return await request(url, login, async (res) => {
+      if (res.status === 401) throw new SshyError('401', BAD_LOGIN);
+      if (res.status === 404) return null;
+      if (!res.ok) throw new SshyError(`${res.status} on ${url}`);
+      return await res.bytes();
+    });
   }
 
   async function throttled<T>(fn: () => Promise<T>) {
@@ -149,7 +159,8 @@ export function openSshy(
     return list;
   }
 
-  // An old list is better than no list, so it stays when SSHY does not answer.
+  // An old list is better than a wait. So the client gives it, and gets the new
+  // list for the next time.
   async function listOf<T>(
     name: string,
     url: string,
@@ -161,13 +172,12 @@ export function openSshy(
         .json()
         .catch(() => null)
     );
-    if (kept !== null && Date.now() - kept.at < LIST_AGE_MS) return kept.list;
-    try {
-      return await listNow(file, url, read);
-    } catch (err) {
-      if (kept === null || !(err instanceof SshyError)) throw err;
-      return kept.list;
+    if (kept === null) return await listNow(file, url, read);
+    if (Date.now() - kept.at > LIST_AGE_MS && !renewed.has(name)) {
+      renewed.add(name);
+      void listNow(file, url, read).catch(() => undefined);
     }
+    return kept.list;
   }
 
   // Callers that ask in the meantime share the request.
@@ -212,9 +222,13 @@ export function openSshy(
     },
 
     async accepts(login) {
-      const res = await request(pageOf({ type: '1' }), login);
-      if (res.status === 401) return false;
-      if (!res.ok) throw new SshyError(`${res.status} on the parish list`);
+      const { status, ok } = await request(
+        pageOf({ type: '1' }),
+        login,
+        async (res) => await Promise.resolve(res)
+      );
+      if (status === 401) return false;
+      if (!ok) throw new SshyError(`${status} on the parish list`);
       return true;
     }
   };

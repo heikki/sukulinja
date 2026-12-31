@@ -13,9 +13,11 @@ type SshyOperations = Pick<
   'sshyLogin' | 'setSshyLogin' | 'removeSshyLogin'
 >;
 
+// `signedIn` gets a call after each new login.
 export function sshyOperations(
   login: Login,
-  sshy: Sshy
+  sshy: Sshy,
+  signedIn: () => void
 ): Handlers<SshyOperations> {
   async function status() {
     return { user: (await login.get())?.user ?? null };
@@ -36,6 +38,7 @@ export function sshyOperations(
           "The system's key store couldn't keep the login."
         );
       }
+      signedIn();
       return await status();
     },
     async removeSshyLogin() {

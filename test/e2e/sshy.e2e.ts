@@ -71,10 +71,11 @@ test('a book of SSHY is opened, cited and marked', async () => {
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await openSection(page, 'Sources');
     await page.getByText('Lastenkirjat (1890-1899) · SSHY').first().waitFor();
+    await shot(page, 'sshy-viewer');
     await openList(page, 'Volumes');
     const row = page.locator('sl-volumes').getByRole('row');
     await row.filter({ hasText: 'I Ab:7' }).getByText('SSHY').waitFor();
-    await shot(page, 'sshy-viewer');
+    await shot(page, 'sshy-volumes');
 
     // Astia digitizes it. The next open of the Volume tells it.
     astia.rescan('2000002', 9);

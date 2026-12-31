@@ -7,6 +7,7 @@ describe('the parish of an archive', () => {
   const parishes = [
     'Haukivuori',
     'Joroinen',
+    'Kauhava',
     'Juva - Jockas',
     'Mikkeli - S:t Michel',
     'Mikkelin tuomiokirkkosrk',
@@ -32,9 +33,28 @@ describe('the parish of an archive', () => {
     expect(found('Pieksämäen seurakunnan arkisto')).toBe('Pieksämäki');
   });
 
+  test.each([
+    ['Keksitty', 'Keksityn'],
+    ['Lappi', 'Lapin'],
+    ['Leppävirta', 'Leppävirran'],
+    ['Mikkeli', 'Mikkelin'],
+    ['Kiuruvesi', 'Kiuruveden'],
+    ['Nurmes', 'Nurmeksen'],
+    ['Savitaipale', 'Savitaipaleen'],
+    ['Suonenjoki', 'Suonenjoen'],
+    ['Sääminki', 'Säämingin'],
+    ['Virolahti', 'Virolahden']
+  ])('knows the genitive of %s', (name, genitive) => {
+    const title = `${genitive} seurakunnan arkisto`;
+    expect(parishOf({ title, spellings: [] }, [{ id: '1', name }])?.name).toBe(
+      name
+    );
+  });
+
   test('is not guessed', () => {
     expect(found('Mikkelin maaseurakunnan arkisto')).toBeNull();
     expect(found('Haukiputaan seurakunnan arkisto')).toBeNull();
+    expect(found('Kauhajoen seurakunnan arkisto')).toBeNull();
     expect(found(null)).toBeNull();
   });
 });

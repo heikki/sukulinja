@@ -11,12 +11,15 @@ import type { AtSshy } from '@/shared/types';
 export function atSshyOf(api: DatasetApi, shownId: () => string | undefined) {
   const at = signal<AtSshy | null>(null);
   const problem = signal<string | null>(null);
+  // True when the app told that the Images come from Astia.
+  let fromAstia = false;
   const astiaReq = new Latest();
   const imageReq = new Latest();
 
   function forget() {
     astiaReq.stop();
     imageReq.stop();
+    fromAstia = false;
     at.set(null);
     problem.set(null);
   }
@@ -25,9 +28,11 @@ export function atSshyOf(api: DatasetApi, shownId: () => string | undefined) {
     at: at as Readable<AtSshy | null>,
     problem: problem as Readable<string | null>,
     forget,
-    // The Images of the Volume come from SSHY. The app asks Astia whether it
-    // has digitized the Volume since.
-    async found(volumeId: string) {
+    // The app told whether the Images of the Volume come from SSHY. If they do,
+    // it asks Astia whether it has digitized the Volume since.
+    async known(volumeId: string, sshy: boolean) {
+      fromAstia = !sshy;
+      if (!sshy) return;
       at.set({ astiaHas: false });
       const answer = await astiaReq.run(
         async (signal) => await api.atSshy({ volumeId }, signal)
@@ -39,9 +44,11 @@ export function atSshyOf(api: DatasetApi, shownId: () => string | undefined) {
       imageReq.stop();
       problem.set(null);
     },
+    // The first use of a Volume can fail before the app knows its source. So
+    // the reason is asked for then too.
     async imageFailed(image: number) {
       const volumeId = shownId();
-      if (volumeId === undefined || at.get() === null) return;
+      if (volumeId === undefined || fromAstia) return;
       const why = await imageReq.run(
         async (signal) => await api.imageProblem(volumeId, image, signal)
       );

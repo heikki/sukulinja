@@ -9,42 +9,24 @@
 // of an Image never changes. When Astia digitizes the Volume later, the app
 // tells it, and the Images from SSHY stay.
 
-import { join } from 'node:path';
-
 import { archiveAmong } from '@/server/books/astia/archives';
 import { AstiaError } from '@/server/books/astia/astia';
 import type { Astia, ImageSize, Volume } from '@/server/books/astia/astia';
 import type { Parishes } from '@/server/books/astia/parishes';
 import { keyedByStamp } from '@/server/common/by-stamp';
-import { writeJson } from '@/server/common/json-file';
 import { sshyFileId, sshyImageOf } from '@/shared/image-address';
-import { trusted } from '@/shared/trusted';
 import type { AtSshy } from '@/shared/types';
 
+import { openLinks } from './links';
+import type { NumberedImage, SshyLink } from './links';
 import type { Login } from './login';
 import { booksOfVolume, parishOf } from './matching';
 import type { SshyBook } from './pages';
 import { SshyError } from './sshy';
 import type { Sshy } from './sshy';
 
-const RETRY_MS = 5 * 60 * 1000;
+const RETRY_MS = 60 * 1000;
 const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
-
-// The books at SSHY of one Volume, one after the other. `images` has the Image
-// numbers of each book there.
-interface Kept {
-  label: string;
-  books: Array<{ id: string; images: number[] }>;
-  astiaHas: boolean;
-  // The time when the app last asked Astia for Images of the Volume (ISO).
-  asked: string;
-}
-
-// The number of each Image is its number in the Volume.
-export interface NumberedImage {
-  image: number;
-  pages: number[];
-}
 
 interface Options {
   astia: Astia;
@@ -69,7 +51,7 @@ export function sshyThumbOf(fileId: string) {
   return full === null || sshyImageOf(full) === null ? null : full;
 }
 
-function filesOf({ books }: Kept, size: ImageSize) {
+function filesOf({ books }: SshyLink, size: ImageSize) {
   return books.flatMap(({ id, images }) =>
     images.map((image) => {
       const file = sshyFileId({ book: id, image });
@@ -80,51 +62,56 @@ function filesOf({ books }: Kept, size: ImageSize) {
 
 export function openImageSources(options: Options) {
   const { astia, sshy, login, parishes, root, numbered } = options;
-  const file = join(root, 'sshy.local.json');
-  let kept: Promise<Map<string, Kept>> | null = null;
-  let saving: Promise<void> = Promise.resolve();
+  const links = openLinks(root);
   let changes = 0;
-  // After a failure, the lists come without SSHY until this time. Thus SSHY
-  // never holds up the lists of Astia for long.
-  let downUntil = 0;
+  // After a failure, the app asks SSHY for nothing until `until`, and throws
+  // the same failure. Thus SSHY never holds up Astia for long. A new login ends
+  // it.
+  let down: { until: number; login: number; why: SshyError } | null = null;
+  let asking: Promise<unknown> = Promise.resolve();
   const lists = keyedByStamp<string, Volume[]>();
   // The books at SSHY of each Volume that the lists found there.
   const found = new Map<string, { volume: Volume; books: SshyBook[] }>();
-  const keeping = new Map<string, Promise<Kept | null>>();
+  const keeping = new Map<string, Promise<SshyLink | null>>();
 
-  async function readKept() {
-    const read = trusted<{ volumes?: Record<string, Kept> } | null>(
-      await Bun.file(file)
-        .json()
-        .catch(() => null)
-    );
-    return new Map(Object.entries(read?.volumes ?? {}));
+  function failure() {
+    return down !== null &&
+      Date.now() < down.until &&
+      down.login === login.stamp()
+      ? down.why
+      : null;
   }
 
-  async function keptVolumes() {
-    kept ??= readKept();
-    return await kept;
-  }
-
-  // One write goes after the other.
-  async function keep(volumeId: string, value: Kept) {
-    const volumes = await keptVolumes();
-    volumes.set(volumeId, value);
-    saving = saving
-      .catch(() => undefined)
-      .then(async () => {
-        await writeJson(file, { volumes: Object.fromEntries(volumes) });
-      });
-    await saving;
-  }
-
-  function isDown() {
-    return Date.now() < downUntil;
+  // One question goes after the other. So one failure stops the questions that
+  // wait.
+  async function askSshy<T>(ask: () => Promise<T>) {
+    const run = asking.then(async () => {
+      const why = failure();
+      if (why !== null) throw why;
+      const stamp = login.stamp();
+      try {
+        return await ask();
+      } catch (err) {
+        if (err instanceof SshyError) {
+          down = { until: Date.now() + RETRY_MS, login: stamp, why: err };
+          // The lists that the app made without SSHY are out of date after it.
+          changes += 1;
+        }
+        throw err;
+      }
+    });
+    asking = run.catch(() => undefined);
+    return await run;
   }
 
   // A different value while SSHY is down, so the lists come again after that.
   function refreshed() {
-    return astia.refreshed() + login.stamp() + changes + (isDown() ? 0.5 : 0);
+    return (
+      astia.refreshed() +
+      login.stamp() +
+      changes +
+      (failure() === null ? 0 : 0.5)
+    );
   }
 
   // -------------------------------------------------------------- the lists
@@ -132,18 +119,19 @@ export function openImageSources(options: Options) {
   // The books of the parish of the archive at SSHY. The result is empty when
   // the person gave no login, or when SSHY does not answer.
   async function parishBooksOf(archiveId: string) {
-    if (isDown() || (await login.get()) === null) return [];
+    if (failure() !== null || (await login.get()) === null) return [];
+    const spellings = parishes
+      .all()
+      .flatMap((p) => (p.archiveId === archiveId ? p.spellings : []));
+    const title = await astia.archiveTitle(archiveId);
     try {
-      const spellings = parishes
-        .all()
-        .flatMap((p) => (p.archiveId === archiveId ? p.spellings : []));
-      const title = await astia.archiveTitle(archiveId);
-      const parish = parishOf({ title, spellings }, await sshy.parishes());
-      return parish === null ? [] : await sshy.books(parish.id);
+      return await askSshy(async () => {
+        const parish = parishOf({ title, spellings }, await sshy.parishes());
+        return parish === null ? [] : await sshy.books(parish.id);
+      });
     } catch (err) {
-      if (!(err instanceof SshyError)) throw err;
-      downUntil = Date.now() + RETRY_MS;
-      return [];
+      if (err instanceof SshyError) return [];
+      throw err;
     }
   }
 
@@ -152,19 +140,22 @@ export function openImageSources(options: Options) {
   }
 
   async function listVolumes(archiveId: string) {
-    const volumes = await astia.archiveVolumes(archiveId);
-    if (volumes.every((v) => v.digitized)) return volumes;
-    const [links, books] = await Promise.all([
-      keptVolumes(),
-      parishBooksOf(archiveId)
+    const [volumes, kept] = await Promise.all([
+      astia.archiveVolumes(archiveId),
+      links.all()
     ]);
+    const missing = volumes.some((v) => !v.digitized && !kept.has(v.id));
+    const books = missing ? await parishBooksOf(archiveId) : [];
     return await Promise.all(
       volumes.map(async (volume) => {
-        if (volume.digitized) return volume;
-        const link = links.get(volume.id);
+        const link = kept.get(volume.id);
         if (link !== undefined) {
-          return atSshy(volume, { astiaHas: link.astiaHas });
+          return atSshy(volume, {
+            astiaHas: link.astiaHas || volume.digitized
+          });
         }
+        found.delete(volume.id);
+        if (volume.digitized) return volume;
         // Astia digitized it after the app read the list of the archive.
         const now = await astia.cachedImages(volume.id);
         if (now !== null && now.length > 0) {
@@ -197,53 +188,58 @@ export function openImageSources(options: Options) {
     return found.get(volumeId) ?? null;
   }
 
-  // The Images that Astia has now. A failure of Astia counts as none, because
-  // the app asks again each time that a person opens the Volume.
-  async function astiaImagesNow(volumeId: string) {
-    try {
-      return (await astia.imagesNow(volumeId)).length;
-    } catch (err) {
-      if (err instanceof AstiaError) return 0;
-      throw err;
-    }
+  // The page numbers become Page pins of the Volume. A failure leaves them for
+  // the next time that a person opens the Volume.
+  async function saveNumbers(volumeId: string, link: SshyLink) {
+    if (link.unsaved === undefined) return;
+    await numbered({ id: volumeId, label: link.label }, link.unsaved);
+    await links.save(volumeId, (now) => {
+      const { unsaved: _, ...rest } = now ?? link;
+      return rest;
+    });
   }
 
   // The first use of the Volume. Astia can have Images of it now, and then the
-  // app uses those. Else the app keeps its books at SSHY, and the page numbers
-  // from their indexes.
+  // app uses those. When Astia does not answer, the first use fails, because
+  // the app never changes the source of a Volume later. Else the app keeps its
+  // books at SSHY, and the page numbers from their indexes.
   async function firstUse(volumeId: string) {
     const at = await booksAt(volumeId);
     if (at === null) return null;
-    if ((await astiaImagesNow(volumeId)) > 0) {
+    if ((await astia.imagesNow(volumeId)).length > 0) {
       await astia.refreshImages(volumeId);
+      found.delete(volumeId);
       return null;
     }
-    const indexes = await Promise.all(
-      at.books.map(async ({ id }) => ({ id, index: await sshy.index(id) }))
+    const indexes = await askSshy(
+      async () =>
+        await Promise.all(
+          at.books.map(async ({ id }) => ({ id, index: await sshy.index(id) }))
+        )
     );
-    const { label } = at.volume;
-    const link: Kept = {
-      label,
+    const made: SshyLink = {
+      label: at.volume.label,
       books: indexes.map(({ id, index }) => ({
         id,
         images: index.map((p) => p.image)
       })),
       astiaHas: false,
-      asked: new Date().toISOString()
+      asked: new Date().toISOString(),
+      unsaved: indexes
+        .flatMap(({ index }) => index)
+        .map(({ pages }, i) => ({ image: i + 1, pages }))
+        .filter(({ pages }) => pages.length > 0)
     };
-    await keep(volumeId, link);
-    const readings = indexes
-      .flatMap(({ index }) => index)
-      .map(({ pages }, i) => ({ image: i + 1, pages }))
-      .filter(({ pages }) => pages.length > 0);
-    await numbered({ id: volumeId, label }, readings);
+    // Another process can keep the Volume first.
+    const link = await links.save(volumeId, (now) => now ?? made);
+    await saveNumbers(volumeId, link);
     return link;
   }
 
   // The kept books of a Volume. Callers that ask in the meantime share the
   // first use.
   async function linkOf(volumeId: string) {
-    const link = (await keptVolumes()).get(volumeId);
+    const link = await links.of(volumeId);
     if (link !== undefined) return link;
     let hit = keeping.get(volumeId);
     if (hit === undefined) {
@@ -256,7 +252,7 @@ export function openImageSources(options: Options) {
   }
 
   async function keptFiles(volumeId: string) {
-    const link = (await keptVolumes()).get(volumeId);
+    const link = await links.of(volumeId);
     return link === undefined ? null : filesOf(link, 'full');
   }
 
@@ -266,7 +262,7 @@ export function openImageSources(options: Options) {
     archiveVolumes,
 
     async volumeImages(volumeId, size = 'full') {
-      const link = (await keptVolumes()).get(volumeId);
+      const link = await links.of(volumeId);
       if (link !== undefined) return filesOf(link, size);
       const files = await astia.volumeImages(volumeId, size);
       if (files.length > 0) return files;
@@ -284,8 +280,16 @@ export function openImageSources(options: Options) {
     },
 
     // SSHY does not scan a book again under the same number.
-    peekImages: async (volumeId) =>
-      (await keptFiles(volumeId)) ?? (await astia.peekImages(volumeId)),
+    async peekImages(volumeId) {
+      const files = await keptFiles(volumeId);
+      if (files !== null) return files;
+      const now = await astia.peekImages(volumeId);
+      if (now.length > 0) return now;
+      // The first use can be in progress. Without its result, the Volume seems
+      // to have a new scan with no Images.
+      const link = await linkOf(volumeId);
+      return link === null ? now : filesOf(link, 'full');
+    },
     isGone: async (volumeId, fileId) =>
       (await keptFiles(volumeId)) === null &&
       (await astia.isGone(volumeId, fileId)),
@@ -307,13 +311,14 @@ export function openImageSources(options: Options) {
 
   // -------------------------------------------------- the notice of Astia
 
-  async function askAstia(volumeId: string, link: Kept) {
+  async function askAstia(volumeId: string, link: SshyLink) {
     const astiaHas = (await astia.imagesNow(volumeId)).length > 0;
-    await keep(volumeId, {
-      ...link,
+    const asked = new Date().toISOString();
+    await links.save(volumeId, (now) => ({
+      ...(now ?? link),
       astiaHas,
-      asked: new Date().toISOString()
-    });
+      asked
+    }));
     if (astiaHas !== link.astiaHas) changes += 1;
     return { astiaHas };
   }
@@ -321,15 +326,22 @@ export function openImageSources(options: Options) {
   return {
     astia: both,
 
+    // Reads the lists of every parish, so they are ready when the person needs
+    // them. The first lists from SSHY take a second for each parish.
+    async warm() {
+      await Promise.allSettled(parishes.archives().map(archiveVolumes));
+    },
+
     // True after the first use of a Volume with Images from SSHY.
-    uses: async (volumeId: string) => (await keptVolumes()).has(volumeId),
+    uses: async (volumeId: string) => (await links.of(volumeId)) !== undefined,
 
     // Asks Astia now whether it has Images of a Volume that uses SSHY. When
     // Astia does not answer, the result is the last answer. The result is null
     // for a Volume that does not use SSHY.
     atSshy: async (volumeId: string): Promise<AtSshy | null> => {
-      const link = (await keptVolumes()).get(volumeId);
+      const link = await links.of(volumeId);
       if (link === undefined) return null;
+      await saveNumbers(volumeId, link);
       try {
         return await askAstia(volumeId, link);
       } catch (err) {
@@ -339,16 +351,16 @@ export function openImageSources(options: Options) {
     },
 
     // The same question for each Volume that the app did not ask about for a
-    // week. It stops at the first failure of Astia, and a later check goes on.
+    // week. The next check asks again about a Volume that Astia gave no answer
+    // for.
     async checkAstia() {
-      for (const [volumeId, link] of await keptVolumes()) {
+      for (const [volumeId, link] of await links.all()) {
         const age = Date.now() - Date.parse(link.asked);
         if (link.astiaHas || age < CHECK_MS) continue;
         try {
           await askAstia(volumeId, link);
         } catch (err) {
-          if (err instanceof AstiaError) return;
-          throw err;
+          if (!(err instanceof AstiaError)) throw err;
         }
       }
     }

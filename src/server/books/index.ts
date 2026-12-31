@@ -29,7 +29,7 @@ export { sharedOperations } from './shared-operations';
 export { openImageSources } from './sshy/image-sources';
 export { openLogin } from './sshy/login';
 export { sshyOperations } from './sshy/operations';
-export { openSshy } from './sshy/sshy';
+export { openSshy, SshyError } from './sshy/sshy';
 export type { Sshy } from './sshy/sshy';
 export { OffloadedError, openStorage } from './storage';
 export type { DownloadOptions, StorageImages } from './storage';

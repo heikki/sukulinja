@@ -18,9 +18,8 @@ export interface VolumeShown {
 
 // The Volume that the Scan viewer shows, with all the data that comes with it:
 // its Images, its archive, the citations in it, its pages, its filming and its
-// place at SSHY. A
-// show of another Volume or a clear resets all of them together. `loaded` gets
-// a call after each read of the citations.
+// place at SSHY. A show of another Volume or a clear resets all of them
+// together. `loaded` gets a call after each read of the citations.
 export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
   const volume = signal<VolumeShown | null>(null);
   const image = signal(1);
@@ -64,7 +63,7 @@ export function shownVolumeOf(api: DatasetApi, loaded: () => void) {
     archive.set(got?.archive ?? null);
     if (got === null) return;
     setFiles(got.images);
-    if (got.sshy) void sshy.found(volumeId);
+    void sshy.known(volumeId, got.sshy);
   }
 
   async function reload(volumeId: string) {

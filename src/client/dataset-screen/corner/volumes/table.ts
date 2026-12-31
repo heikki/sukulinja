@@ -65,8 +65,10 @@ function renderSshy(book: VolumesRow) {
   const mark = sshyMark(book.sshy);
   return mark === null
     ? nothing
-    : html`<span class="sshy" title=${mark.title}
-        >SSHY${mark.now === null ? nothing : html`<br />${mark.now}`}</span
+    : html`<span
+        class="sshy ${mark.now === null ? '' : 'long'}"
+        title=${mark.title}
+        >SSHY${mark.now === null ? nothing : html` · ${mark.now}`}</span
       >`;
 }
 
@@ -283,14 +285,15 @@ export const bookTableStyles = [
     }
 
     .sshy {
-      display: inline-block;
-      line-height: 1.2;
-      vertical-align: middle;
       margin-left: 0.25rem;
-      padding: 0 0.3rem;
-      border: 1px solid var(--border);
-      border-radius: 4px;
       font-size: 0.7rem;
+    }
+
+    /* On its own line, so the buttons of the row stay in the panel. */
+    .sshy.long {
+      display: block;
+      margin-left: 0;
+      line-height: 1.2;
     }
 
     td.num,

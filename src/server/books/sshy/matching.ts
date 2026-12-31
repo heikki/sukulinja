@@ -30,23 +30,33 @@ function genitiveOf(title: string) {
   return name === undefined ? null : folded(name);
 }
 
-function sharedStart(a: string, b: string) {
-  let n = 0;
-  while (n < a.length && n < b.length && a[n] === b[n]) n += 1;
-  return n;
-}
+// The consonants before the last vowel of a name, and how they change in the
+// genitive: "Lappi" and "Lapin", "Virolahti" and "Virolahden".
+const GRADES: ReadonlyArray<[RegExp, string]> = [
+  [/(?<=[kpt])[kpt](?=.$)/u, ''],
+  [/(?<=n)t(?=.$)/u, 'n'],
+  [/(?<=l)t(?=.$)/u, 'l'],
+  [/(?<=r)t(?=.$)/u, 'r'],
+  [/(?<=n)k(?=.$)/u, 'g'],
+  [/[st](?=.$)/u, 'd'],
+  [/p(?=.$)/u, 'v'],
+  [/k(?=.$)/u, '']
+];
 
-// The genitive changes only the last letters of a name: "Pieksämäki" and
-// "Pieksämäen", "Joroinen" and "Joroisten".
-const ENDING = 3;
-const MIN_START = 4;
-
-function isGenitiveOf(genitive: string, name: string) {
-  const start = Math.max(MIN_START, name.length - ENDING);
-  return (
-    sharedStart(genitive, name) >= start &&
-    genitive.length <= name.length + ENDING
-  );
+// Every form that the genitive of the name can have. A form that is no real
+// word matches no archive.
+function genitivesOf(name: string) {
+  const stems = [name, ...GRADES.map(([from, to]) => name.replace(from, to))];
+  return [
+    // "Juva" and "Juvan", "Haukivuori" and "Haukivuoren".
+    ...stems.flatMap((stem) => [`${stem}n`, stem.replace(/i$/u, 'en')]),
+    // "Savitaipale" and "Savitaipaleen", "Nurmes" and "Nurmeksen".
+    name.replace(/e$/u, 'een'),
+    name.replace(/s$/u, 'ksen'),
+    // "Joroinen" and "Joroisten".
+    name.replace(/inen$/u, 'isen'),
+    name.replace(/inen$/u, 'isten')
+  ];
 }
 
 // The parish at SSHY with a name that is one of the spellings of the archive.
@@ -65,7 +75,7 @@ export function parishOf(
   if (genitive === null) return null;
   return onlyOne(
     parishes.filter((p) =>
-      namesOf(p).some((name) => isGenitiveOf(genitive, name))
+      namesOf(p).some((name) => genitivesOf(name).includes(genitive))
     )
   );
 }

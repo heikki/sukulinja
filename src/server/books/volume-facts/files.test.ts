@@ -5,9 +5,9 @@ import { join } from 'node:path';
 
 import type { Astia } from '@/server/books/astia/astia';
 import { memoryAstia } from '@/server/books/astia/memory-astia';
+import { withLock } from '@/server/common/file-lock';
 
 import { openVolumeFacts } from '.';
-import { withLock } from './files';
 
 let dir = '';
 let lists: Record<string, string[]> = {};

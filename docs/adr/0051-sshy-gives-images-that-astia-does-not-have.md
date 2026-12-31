@@ -25,3 +25,5 @@ The index of a book at SSHY tells the page numbers of each Image. The first use 
 - `books/sshy` gives the rest of the app an `Astia` that has these Volumes too. Only the code that shows or writes the site asks which one it is.
 - Without the login, the Images on disk still show, and the Citations stay. A new Image needs the login.
 - A book with no code at SSHY has no match. The person cannot match one by hand yet.
+- A book needs an index at SSHY. The app does not open a Volume when it cannot read the index of one of its books.
+- When SSHY does not answer, the lists of Astia come without it, and the app asks again after a minute.
