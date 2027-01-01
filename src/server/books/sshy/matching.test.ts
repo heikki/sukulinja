@@ -72,13 +72,8 @@ describe('the books of a Volume', () => {
     return { id, images: 10, kind, years: { from, to }, film, code };
   }
 
-  // The ids of the matched books, for each label.
-  function matched(
-    labels: string[],
-    books: SshyBook[],
-    digitized: string[] = []
-  ) {
-    const volumes = labels.map((label) =>
+  function volumesOf(labels: string[], digitized: string[] = []) {
+    return labels.map((label) =>
       volumeOf({
         id: label,
         level: 'file',
@@ -86,7 +81,11 @@ describe('the books of a Volume', () => {
         digitized: digitized.includes(label)
       })
     );
-    const matches = matchBooks(volumes, books);
+  }
+
+  // The ids of the matched books, for each label.
+  function matched(labels: string[], books: SshyBook[]) {
+    const { matches } = matchBooks(volumesOf(labels), books);
     return labels.map((id) => (matches.get(id) ?? []).map((b) => b.id));
   }
 
@@ -190,35 +189,36 @@ describe('the books of a Volume', () => {
     expect(found(label, [first, second, gap])).toEqual([]);
   });
 
-  test('are in each part of the same years', () => {
+  test('are in no part of the same years', () => {
     const first = 'I Aa:25 Rippikirjat, I Aho - Niemi (1869-1878)';
     const second = 'I Aa:26 Rippikirjat, II Oja - Salo (1869-1878)';
     const one = book('1', 'rippikirja', [1869, 1878], '');
     const two = book('2', 'rippikirja', [1869, 1878], '', 'MKO2');
-    expect(matched([first, second], [one])).toEqual([['1'], ['1']]);
-    expect(matched([first, second], [one, two])).toEqual([
-      ['1', '2'],
-      ['1', '2']
-    ]);
     const original = book('4', 'rippikirja', [1869, 1878], '', 'AP');
-    expect(matched([first, second], [original, two])).toEqual([
-      ['4', '2'],
-      ['4', '2']
-    ]);
+    function parted(books: SshyBook[]) {
+      return matchBooks(volumesOf([first, second]), books).parted.map(
+        (b) => b.id
+      );
+    }
+    expect(matched([first, second], [one])).toEqual([[], []]);
+    expect(parted([one])).toEqual(['1']);
+    expect(parted([original, two])).toEqual(['4', '2']);
     // The originals are all the parts, so the films are the same books.
-    const originals = [
-      original,
-      book('5', 'rippikirja', [1869, 1878], '', 'AP_II')
-    ];
-    expect(matched([first, second], [...originals, one, two])).toEqual([
-      ['4', '5'],
-      ['4', '5']
-    ]);
+    const other = book('5', 'rippikirja', [1869, 1878], '', 'AP_II');
+    expect(parted([original, other, one, two])).toEqual(['4', '5']);
+    // The book can be the one with two kinds.
+    const both = 'Rippikirja ja lastenkirja (1869-1878)';
+    expect(matchBooks(volumesOf([first, both]), [one])).toEqual({
+      matches: new Map(),
+      parted: []
+    });
     // The code of a book tells its part.
     const coded = book('3', 'rippikirja', [1869, 1878], 'I Aa:25');
     expect(matched([first, second], [coded, two])).toEqual([['3'], ['2']]);
     // The book can be the part that Astia has.
-    expect(matched([first, second], [one], [first])).toEqual([[], []]);
+    expect(
+      matchBooks(volumesOf([first, second], [first]), [one]).parted
+    ).toEqual([]);
   });
 
   test('are not guessed when more than one fits', () => {

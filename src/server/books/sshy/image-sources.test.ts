@@ -400,3 +400,42 @@ describe('a book that Astia does not list', () => {
     expect(volumes.filter((v) => v.id.startsWith('sshy-'))).toHaveLength(1);
   });
 });
+
+test('a book of more than one Volume is a Volume of its own', async () => {
+  const volume = { images: 0, digitized: false };
+  astia = memoryAstia({
+    [ARCHIVE]: {
+      title: 'Keksityn seurakunnan arkisto',
+      volumes: [
+        'I Aa:31 Rippikirjat, I Aho - Niemi',
+        'I Aa:32 Rippikirjat, II Oja - Salo'
+      ].map((label, i) => ({
+        ...volume,
+        id: `${i}`,
+        label: `${label} (1890-1899)`
+      }))
+    }
+  });
+  sshy = memorySshy({
+    Keksitty: [
+      {
+        id: '300',
+        kind: 'rippikirja',
+        years: { from: 1890, to: 1899 },
+        film: 'MKO166-205',
+        code: '',
+        pages: [[1], [2]]
+      }
+    ]
+  });
+  const sources = open();
+  const volumes = await sources.astia.archiveVolumes(ARCHIVE);
+  expect(volumes.map((v) => [v.label, v.digitized])).toEqual([
+    ['I Aa:31 Rippikirjat, I Aho - Niemi (1890-1899)', false],
+    ['I Aa:32 Rippikirjat, II Oja - Salo (1890-1899)', false],
+    ['Rippikirja, MKO166-205 (1890-1899)', true]
+  ]);
+  expect(await sources.astia.volumeImages('sshy-300')).toHaveLength(2);
+  // It stays one Volume after its first use.
+  expect(await open().astia.archiveVolumes(ARCHIVE)).toHaveLength(3);
+});

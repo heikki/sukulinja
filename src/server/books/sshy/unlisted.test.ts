@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { volumeOf } from '@/server/books/astia/astia';
 
 import type { SshyBook } from './pages';
-import { astiaHasCode, unlistedBooks } from './unlisted';
+import { astiaHasBook, unlistedBooks } from './unlisted';
 
 function book(
   kind: string,
@@ -83,12 +83,29 @@ test('the same code for a much older Volume is another book', () => {
     'I Aa:19-II Rippikirja (1911-1920)'
   ]);
   const volume = { id: '1', level: 'file', digitized: true };
-  expect(astiaHasCode([volumeOf({ ...volume, label: old })], found[0]!)).toBe(
+  expect(astiaHasBook([volumeOf({ ...volume, label: old })], found[0]!)).toBe(
     false
   );
   const now = volumeOf({
     ...volume,
     label: 'I Aa:19 Rippikirjat (1911-1920)'
   });
-  expect(astiaHasCode([now], found[0]!)).toBe(true);
+  expect(astiaHasBook([now], found[0]!)).toBe(true);
+});
+
+test('Astia has a book without a code when it has all its parts', () => {
+  const label = 'Rippikirja, MKO166-205 (1890-1899)';
+  function parts(...digitized: boolean[]) {
+    return digitized.map((done, i) =>
+      volumeOf({
+        id: `${i}`,
+        level: 'file',
+        label: `I Aa:${i + 1} Rippikirjat (1890-1899)`,
+        digitized: done
+      })
+    );
+  }
+  expect(astiaHasBook(parts(true, false), label)).toBe(false);
+  expect(astiaHasBook(parts(true, true), label)).toBe(true);
+  expect(astiaHasBook([], label)).toBe(false);
 });

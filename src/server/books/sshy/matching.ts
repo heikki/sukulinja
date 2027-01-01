@@ -142,7 +142,7 @@ function covers(a: Years, b: Years) {
   return a.from <= b.from && b.to <= a.to;
 }
 
-function sameYears(a: Years, b: Years) {
+export function sameYears(a: Years, b: Years) {
   return a.from === b.from && a.to === b.to;
 }
 
@@ -179,7 +179,7 @@ const KINDS: ReadonlyArray<[string, RegExp]> = [
 
 // A Volume can hold more than one kind: "Kuulutettujen ja vihittyjen
 // luettelot".
-export function kindsOf(volume: VolumeToMatch) {
+export function kindsOf(volume: Pick<VolumeToMatch, 'label'>) {
   const label = folded(volume.label);
   return KINDS.flatMap(([kind, words]) => (words.test(label) ? [kind] : []));
 }
@@ -232,24 +232,9 @@ function inARow(books: SshyBook[], years: Years) {
   return follows && row.at(-1)?.years?.to === years.to ? row : [];
 }
 
-// The Volumes that divide the same kind and the same years, such as "I
-// Haapakoski - Niskamäki" and "II Nykälä - Väyrylä". SSHY does not tell the
-// part of a book, so each part gets all the books of these years. The result
-// is empty when Astia has Images of a part, because the books can be that part.
-function booksOfParts(
-  parts: VolumeToMatch[],
-  sameYearsBooks: SshyBook[]
-): SshyBook[] {
-  const sure = parts.every((v) => !v.digitized && kindsOf(v).length === 1);
-  if (!sure) return [];
-  // When there is an original for each part, the films are the same books.
-  const originals = sameYearsBooks.filter(isFromOriginal);
-  return originals.length >= parts.length ? originals : sameYearsBooks;
-}
-
 // Without a code that decides, the kind and the years tell the book. The result
-// is empty when a Volume of other years or another book fits too, or when the
-// Volume holds more than one kind.
+// is empty when another Volume or another book fits too, or when the Volume
+// holds more than one kind.
 function byKindAndYears(
   volume: VolumeToMatch,
   volumes: VolumeToMatch[],
@@ -265,32 +250,75 @@ function byKindAndYears(
   function isOfOther(of: Years) {
     return others.some((v) => v.years !== null && sameYears(v.years, of));
   }
-  const fits = books.filter(
+  if (isOfOther(years)) return [];
+  const within = books.filter(
     (b) =>
       b.kind === kind &&
       b.years !== null &&
       covers(years, b.years) &&
-      canBe(volume, b)
+      canBe(volume, b) &&
+      !isReplaced(b)
   );
-  const parts = others.filter(
-    (v) => v.years !== null && sameYears(v.years, years)
-  );
-  // A film and photographs of an original can be two different parts.
-  if (parts.length > 0) {
-    return booksOfParts(
-      [volume, ...parts],
-      fits.filter((b) => sameYears(b.years!, years))
-    );
-  }
-  const within = fits.filter((b) => !isReplaced(b));
   const same = within.filter((b) => sameYears(b.years!, years));
   if (same.length > 0) return same.length === 1 ? same : [];
   return within.some((b) => isOfOther(b.years!)) ? [] : inARow(within, years);
 }
 
+// Volumes that divide the same kind and the same years, such as "I Haapakoski -
+// Längelmäki" and "II Maavesi - Siikamäki", and the books of these years. SSHY
+// does not tell which parts a book holds.
+interface Parted {
+  parts: VolumeToMatch[];
+  books: SshyBook[];
+}
+
+// The groups of parts among `left`, the Volumes that no code matched. When Astia
+// has Images of a part, the books can be that part, so there is no group.
+function partedBooks(
+  volumes: VolumeToMatch[],
+  left: VolumeToMatch[],
+  books: SshyBook[]
+): Parted[] {
+  const groups = Map.groupBy(left, (v) => {
+    const [kind, ...more] = kindsOf(v);
+    return kind === undefined || more.length > 0 || v.years === null
+      ? null
+      : `${kind} ${v.years.from}-${v.years.to}`;
+  });
+  return [...groups].flatMap(([key, parts]) => {
+    const [first] = parts;
+    if (key === null || first === undefined) return [];
+    const [kind] = kindsOf(first);
+    const same = volumes.filter(
+      (v) =>
+        kindsOf(v).includes(kind!) &&
+        v.years !== null &&
+        sameYears(v.years, first.years!)
+    );
+    // A Volume of two kinds that no code matched can be the book too.
+    const unsure = same.some(
+      (v) => v.digitized || (left.includes(v) && !parts.includes(v))
+    );
+    if (same.length === 1 || unsure) return [];
+    const fits = books.filter(
+      (b) =>
+        b.kind === kind &&
+        b.years !== null &&
+        sameYears(b.years, first.years!) &&
+        parts.some((v) => canBe(v, b))
+    );
+    if (fits.length === 0) return [];
+    // When there is an original for each part, the films are the same books.
+    const originals = fits.filter(isFromOriginal);
+    return [
+      { parts, books: originals.length >= parts.length ? originals : fits }
+    ];
+  });
+}
+
 // The books of the parish that together are each Volume of its archive, by the
-// id of the Volume. The code decides first. A Volume that is not in the result
-// has no sure match.
+// id of the Volume. The code decides first. A Volume that is not in `matches`
+// has no sure match. `parted` has the books that can hold more than one Volume.
 export function matchBooks(volumes: VolumeToMatch[], books: SshyBook[]) {
   const matches = new Map<string, SshyBook[]>();
   for (const volume of volumes) {
@@ -302,7 +330,15 @@ export function matchBooks(volumes: VolumeToMatch[], books: SshyBook[]) {
   function isReplaced(book: SshyBook) {
     return isReplacedFilm(book, books);
   }
-  const guesses = volumes
+  const open = volumes.filter((volume) => !matches.has(volume.id));
+  const parted = partedBooks(volumes, open, left).filter((group) => {
+    const [only, ...more] = group.parts;
+    if (more.length > 0) return true;
+    // The codes gave the other parts.
+    matches.set(only!.id, group.books);
+    return false;
+  });
+  const guesses = open
     .filter((volume) => !matches.has(volume.id))
     .map((volume) => ({
       volume,
@@ -310,13 +346,12 @@ export function matchBooks(volumes: VolumeToMatch[], books: SshyBook[]) {
     }))
     .filter((guess) => guess.found.length > 0);
   for (const guess of guesses) {
-    // Two Volumes of different years that want the same book are not sure.
+    // Two Volumes that want the same book are not sure.
     const shared = guesses.some(
       (other) =>
-        !sameYears(other.volume.years!, guess.volume.years!) &&
-        other.found.some((b) => guess.found.includes(b))
+        other !== guess && other.found.some((b) => guess.found.includes(b))
     );
     if (!shared) matches.set(guess.volume.id, guess.found);
   }
-  return matches;
+  return { matches, parted: parted.flatMap((group) => group.books) };
 }

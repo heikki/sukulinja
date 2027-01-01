@@ -1,7 +1,8 @@
 // The books at SSHY that Astia does not list. Each is a Volume of its own in the
 // archive of the parish. Such a book has an archival code that no Volume of the
 // archive has. A book without a code can be a Volume that Astia lists, so the
-// module leaves it out.
+// module leaves it out. But a book that can hold more than one Volume of Astia
+// is a Volume too, because SSHY does not tell the parts in it.
 
 import { volumeOf } from '@/server/books/astia/astia';
 import type { Volume } from '@/server/books/astia/astia';
@@ -14,7 +15,8 @@ import {
   holdsCode,
   isFromOriginal,
   kindsOf,
-  overlap
+  overlap,
+  sameYears
 } from './matching';
 import type { Code, VolumeToMatch } from './matching';
 import type { SshyBook } from './pages';
@@ -90,6 +92,16 @@ export function sshyVolume(id: string, label: string, astiaHas: boolean) {
   };
 }
 
+// A book that can hold more than one Volume of Astia, as a Volume of its own. It
+// has no code, so its film is in the label: "Rippikirja, MKO166-205
+// (1890-1899)".
+export function wholeBook(book: SshyBook) {
+  const kind = `${book.kind[0]!.toUpperCase()}${book.kind.slice(1)}`;
+  const years = `${book.years!.from}-${book.years!.to}`;
+  const label = `${kind}, ${book.film} (${years})`;
+  return { volume: sshyVolume(sshyVolumeId(book.id), label, false), book };
+}
+
 // The books that Astia does not list, as Volumes. `taken` has the books that
 // are a Volume already.
 export function unlistedBooks(
@@ -118,20 +130,30 @@ function overlaps(a: Years | null, b: Years | null) {
   return a === null || b === null || overlap(a, b);
 }
 
-// True when Astia lists and has digitized a Volume with the code and the years
-// of the label.
-export function astiaHasCode(volumes: Volume[], label: string) {
+// True when Astia has digitized the book of the label. A book without a code
+// holds the Volumes of the same kind and the same years, so Astia must have each
+// of them.
+export function astiaHasBook(volumes: Volume[], label: string) {
   const code = codeOf(label);
-  return (
-    code !== null &&
-    volumes.some((v) => {
+  const years = yearRange(label);
+  if (code !== null) {
+    return volumes.some((v) => {
       const listed = codeOf(v.label);
       return (
         v.digitized &&
         listed !== null &&
         holdsCode(listed, code) &&
-        overlaps(v.years, yearRange(label))
+        overlaps(v.years, years)
       );
-    })
+    });
+  }
+  const kinds = kindsOf({ label });
+  const parts = volumes.filter(
+    (v) =>
+      v.years !== null &&
+      years !== null &&
+      sameYears(v.years, years) &&
+      kindsOf(v).some((kind) => kinds.includes(kind))
   );
+  return parts.length > 0 && parts.every((v) => v.digitized);
 }

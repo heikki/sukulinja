@@ -29,7 +29,7 @@ import { matchBooks, parishOf } from './matching';
 import type { SshyBook } from './pages';
 import { NO_LOGIN, SshyError } from './sshy';
 import type { Sshy } from './sshy';
-import { astiaHasCode, sshyVolume, unlistedBooks } from './unlisted';
+import { astiaHasBook, sshyVolume, unlistedBooks, wholeBook } from './unlisted';
 
 const RETRY_MS = 60 * 1000;
 const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -162,7 +162,7 @@ export function openImageSources(options: Options) {
     }
     return [
       ...used.map(([id, { label, astiaHas }]) =>
-        sshyVolume(id, label, astiaHas || astiaHasCode(volumes, label))
+        sshyVolume(id, label, astiaHas || astiaHasBook(volumes, label))
       ),
       ...others.map(({ volume }) => volume)
     ];
@@ -185,17 +185,19 @@ export function openImageSources(options: Options) {
     const books = await parishBooksOf(archiveId);
     // A book that is a used Volume of its own stays that Volume.
     const used = books.filter((b) => kept.has(sshyVolumeId(b.id)));
-    const matches = matchBooks(
+    const { matches, parted } = matchBooks(
       volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
-      books.filter((b) => !used.includes(b))
+      books
     );
-    const taken = new Set([...used, ...[...matches.values()].flat()]);
-    const own = unlisted(
-      archiveId,
-      volumes,
-      kept,
-      unlistedBooks(volumes, books, taken)
-    );
+    const taken = new Set([
+      ...used,
+      ...parted,
+      ...[...matches.values()].flat()
+    ]);
+    const own = unlisted(archiveId, volumes, kept, [
+      ...unlistedBooks(volumes, books, taken),
+      ...parted.filter((b) => !used.includes(b)).map(wholeBook)
+    ]);
     const listed = volumes.map((volume, i) => {
       const link = kept.get(volume.id);
       if (link !== undefined) {
@@ -206,7 +208,9 @@ export function openImageSources(options: Options) {
       found.delete(volume.id);
       if (atAstia[i]!) return { ...volume, digitized: true };
       const same = matches.get(volume.id);
-      if (same === undefined) return volume;
+      if (same === undefined || same.some((b) => used.includes(b))) {
+        return volume;
+      }
       found.set(volume.id, { volume, books: same, archive: archiveId });
       return atSshy(volume, { astiaHas: false });
     });
@@ -401,7 +405,7 @@ export function openImageSources(options: Options) {
   async function askArchive(archive: string, due: Array<[string, SshyLink]>) {
     const volumes = await astia.archiveVolumesNow(archive);
     for (const [volumeId, link] of due) {
-      await saveAnswer(volumeId, link, astiaHasCode(volumes, link.label));
+      await saveAnswer(volumeId, link, astiaHasBook(volumes, link.label));
     }
   }
 
