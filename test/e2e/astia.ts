@@ -44,6 +44,15 @@ export async function fixtureSshy() {
           film: 'MKO35-40',
           code: 'I Ab:7',
           pages: Array.from({ length: 6 }, (_, i) => [2 * i + 2, 2 * i + 3])
+        },
+        // Astia does not list it.
+        {
+          id: '101',
+          kind: 'rippikirja',
+          years: { from: 1910, to: 1919 },
+          film: 'AP',
+          code: 'I Aa:38',
+          pages: [[1], [2, 3]]
         }
       ]
     },

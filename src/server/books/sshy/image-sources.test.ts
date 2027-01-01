@@ -1,9 +1,16 @@
-import { afterEach, beforeEach, expect, setSystemTime, test } from 'bun:test';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  setSystemTime,
+  test
+} from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { AstiaError } from '@/server/books/astia/astia';
+import { AstiaError, volumeOf } from '@/server/books/astia/astia';
 import { memoryAstia } from '@/server/books/astia/memory-astia';
 import type { MemoryAstia } from '@/server/books/astia/memory-astia';
 import { memoryParishes } from '@/server/books/astia/parishes';
@@ -304,4 +311,77 @@ test('Storage makes the thumbnail of an Image that is here, and downloads no Vol
   expect(storage.volumes.downloads()).toEqual([
     { volumeId: '2', state: 'stopped', error: 'sshy' }
   ]);
+});
+
+describe('a book that Astia does not list', () => {
+  const ID = 'sshy-200';
+
+  beforeEach(() => {
+    sshy = memorySshy({
+      Keksitty: [
+        {
+          id: '200',
+          kind: 'rippikirja',
+          years: { from: 1910, to: 1919 },
+          film: 'AP_I',
+          code: 'I Aa:38',
+          pages: [[1], [2, 3]]
+        }
+      ]
+    });
+  });
+
+  async function own(sources = open()) {
+    const volumes = await sources.astia.archiveVolumes(ARCHIVE);
+    return volumes.find((v) => v.id === ID);
+  }
+
+  test('is a Volume of its own, and asks Astia for nothing', async () => {
+    const sources = open();
+    expect(await own(sources)).toMatchObject({
+      label: 'I Aa:38 Rippikirja (1910-1919)',
+      kind: 'rippi',
+      years: { from: 1910, to: 1919 },
+      digitized: true,
+      sshy: { astiaHas: false }
+    });
+    expect(await sources.astia.cachedImages(ID)).toBeNull();
+    const files = ['sshy-200-1', 'sshy-200-2'];
+    expect(await sources.astia.volumeImages(ID)).toEqual(files);
+    expect(await sources.astia.peekImages(ID)).toEqual(files);
+    expect(await sources.astia.isGone(ID, files[0]!)).toBe(false);
+    await sources.astia.refreshImages(ID);
+    expect(await sources.atSshy(ID)).toEqual({ astiaHas: false });
+    expect(astia.asked.filter((a) => a.includes(ID))).toEqual([]);
+  });
+
+  test('stays in the list after its first use, also without the login', async () => {
+    await open().astia.volumeImages(ID);
+    await login.remove();
+    expect(await own()).toMatchObject({ sshy: { astiaHas: false } });
+    expect(await open().astia.volumeImages(ID)).toHaveLength(2);
+  });
+
+  test('gives the reason when it cannot be opened', async () => {
+    await login.remove();
+    expect(await own()).toBeUndefined();
+    await expect(open().astia.volumeImages(ID)).rejects.toThrow('no login');
+  });
+
+  test('tells when Astia lists and digitizes it', async () => {
+    await open().astia.volumeImages(ID);
+    const { archiveVolumes } = astia;
+    astia.archiveVolumes = async (id) => [
+      ...(await archiveVolumes(id)),
+      volumeOf({
+        id: '4',
+        level: 'file',
+        label: 'I Aa:38 Rippikirjat (1910-1919)',
+        digitized: true
+      })
+    ];
+    const sources = open();
+    expect(await own(sources)).toMatchObject({ sshy: { astiaHas: true } });
+    expect(await sources.atSshy(ID)).toEqual({ astiaHas: true });
+  });
 });

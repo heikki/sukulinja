@@ -86,7 +86,7 @@ export function parishOf(
 const CODE =
   /^(?<part>[IVX]+)? ?(?<letter>[A-Z])\.?(?<small>[a-z]{0,2}) ?: ?(?<number>\d+)(?<suffix>[a-z]?)(?:-(?<last>\d+))?/u;
 
-interface Code {
+export interface Code {
   series: string;
   from: number;
   to: number;
@@ -96,7 +96,7 @@ interface Code {
 
 // The archival code at the start of the text. The result is null when there is
 // none.
-function codeOf(text: string): Code | null {
+export function codeOf(text: string): Code | null {
   const found = CODE.exec(text)?.groups;
   if (found === undefined) return null;
   const from = Number(found.number);
@@ -117,7 +117,7 @@ function sameCode(volume: Code, book: Code) {
   );
 }
 
-function holdsCode(book: Code, volume: Code) {
+export function holdsCode(book: Code, volume: Code) {
   return (
     book.series === volume.series &&
     book.suffix === volume.suffix &&
@@ -134,7 +134,7 @@ function canBe(volume: VolumeToMatch, book: SshyBook) {
   return other !== null && holdsCode(other, code);
 }
 
-function overlap(a: Years, b: Years) {
+export function overlap(a: Years, b: Years) {
   return a.from <= b.to && b.from <= a.to;
 }
 
@@ -150,7 +150,7 @@ function sameYears(a: Years, b: Years) {
 const FROM_ORIGINAL = /^AP(?![A-Za-z])/u;
 
 // SSHY keeps the film of a book also after it photographs the original book.
-function isReplacedFilm(book: SshyBook, among: SshyBook[]) {
+export function isReplacedFilm(book: SshyBook, among: SshyBook[]) {
   return (
     !FROM_ORIGINAL.test(book.film) &&
     among.some(
@@ -177,7 +177,7 @@ const KINDS: ReadonlyArray<[string, RegExp]> = [
 
 // A Volume can hold more than one kind: "Kuulutettujen ja vihittyjen
 // luettelot".
-function kindsOf(volume: VolumeToMatch) {
+export function kindsOf(volume: VolumeToMatch) {
   const label = folded(volume.label);
   return KINDS.flatMap(([kind, words]) => (words.test(label) ? [kind] : []));
 }
@@ -192,7 +192,10 @@ function isOtherMainBook(volume: VolumeToMatch, book: SshyBook) {
   );
 }
 
-type VolumeToMatch = Pick<Volume, 'id' | 'label' | 'years' | 'digitized'>;
+export type VolumeToMatch = Pick<
+  Volume,
+  'id' | 'label' | 'years' | 'digitized'
+>;
 
 // One Volume can be many books at SSHY, for example the baptisms, marriages and
 // burials of one code.

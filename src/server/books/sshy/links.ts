@@ -21,6 +21,9 @@ export interface SshyLink {
   label: string;
   books: Array<{ id: string; images: number[] }>;
   astiaHas: boolean;
+  // The archive of a Volume that Astia does not list. The list of the archive
+  // has the Volume also while SSHY does not answer.
+  archive?: string;
   // The time when the app last asked Astia for Images of the Volume (ISO).
   asked: string;
   // The page numbers from the indexes, until the app saves them as Page pins.

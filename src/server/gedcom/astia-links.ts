@@ -6,7 +6,7 @@
 // file is also a NOTE: a link to only a Volume, or to an Image with an unknown
 // file id.
 
-import { ASTIA_PUBLISHER } from '@/server/citations';
+import { publisherOf } from '@/server/citations';
 import type { Annotation, CitationLink } from '@/server/citations';
 import { fileIdOf, sshyImageOf, viewerUrl } from '@/shared/image-address';
 
@@ -87,7 +87,7 @@ function imageAddress(link: CitationLink | null) {
 function siteOf(link: CitationLink) {
   const at = link.fileId === undefined ? null : sshyImageOf(link.fileId);
   return at === null
-    ? `${ASTIA_PUBLISHER}, kuva ${link.image}`
+    ? `${publisherOf(link.volumeId)}, kuva ${link.image}`
     : `SSHY, kuva ${at.image}`;
 }
 
@@ -115,11 +115,12 @@ export function citationPage(
 ) {
   const address = imageAddress(link);
   if (address === null || page !== address) return page;
-  if (source?.publisher !== ASTIA_PUBLISHER || source.title === null) {
+  if (link === null || source === undefined || source.title === null) {
     return page;
   }
+  if (source.publisher !== publisherOf(link.volumeId)) return page;
   const where = bookPage === null ? '' : `, s. ${bookPage}`;
-  return `${source.title}${where}. ${siteOf(link!)}. ${address}`;
+  return `${source.title}${where}. ${siteOf(link)}. ${address}`;
 }
 
 // The book page in a PAGE text from `citationPage`, else null.

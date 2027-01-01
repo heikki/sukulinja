@@ -7,7 +7,7 @@ import type { Database } from 'bun:sqlite';
 
 import { dropUncitedEntries } from '@/server/common/database/records';
 import { bookEvent } from '@/shared/entries/events';
-import { viewerUrl } from '@/shared/image-address';
+import { sshyBookOf, viewerUrl } from '@/shared/image-address';
 import type { Box, EntryEvent, InEntry } from '@/shared/types';
 
 import { openAnnotations } from './annotations';
@@ -16,8 +16,14 @@ import type { NewEntryAt } from './entries';
 import { openEntries } from './entries/storage';
 import type { Converting } from './references';
 
-// The publisher of every Volume, and the location.
-export const PUBLISHER = 'Kansallisarkisto, Astia';
+// The publisher of every Volume in Astia, and the location.
+const PUBLISHER = 'Kansallisarkisto, Astia';
+const SSHY_PUBLISHER = 'Suomen Sukuhistoriallinen Yhdistys, SSHY';
+
+// The publisher of the source of the Volume.
+export function publisherOf(volumeId: string) {
+  return sshyBookOf(volumeId) === null ? PUBLISHER : SSHY_PUBLISHER;
+}
 
 // The title of the source of a Volume: the title of the archive, then the
 // label, as for a cited book of an archive (ADR-0019). When the archive is not
@@ -196,14 +202,19 @@ export function openAppCitations(db: Database) {
     archive: string | null
   ) {
     const named = archive === null ? null : volumeSourceTitle(volume, archive);
-    return volumeSource.get(baseXref(volumeId), named, PUBLISHER)?.id ?? null;
+    const publisher = publisherOf(volumeId);
+    return volumeSource.get(baseXref(volumeId), named, publisher)?.id ?? null;
   }
 
   function sourceOf(volumeId: string, volume: string, archive: string | null) {
     const known = knownSource(volumeId, volume, archive);
     if (known !== null) return known;
     const title = volumeSourceTitle(volume, archive);
-    const res = insertSource.run(newXref(volumeId), title, PUBLISHER);
+    const res = insertSource.run(
+      newXref(volumeId),
+      title,
+      publisherOf(volumeId)
+    );
     return Number(res.lastInsertRowid);
   }
 

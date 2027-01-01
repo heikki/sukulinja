@@ -17,7 +17,7 @@ import { routeRescan } from './myheritage';
 import type { KeptPins } from './myheritage';
 
 const ASTIA_RE =
-  /^\/astia\/volumes\/(?<volumeId>\d+)\/(?:images(?:\/(?<n>\d+))?|(?<rescan>rescan))$/u;
+  /^\/astia\/volumes\/(?<volumeId>(?:sshy-)?\d+)\/(?:images(?:\/(?<n>\d+))?|(?<rescan>rescan))$/u;
 
 interface Shared {
   astia: Astia;

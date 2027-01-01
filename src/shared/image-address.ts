@@ -29,6 +29,18 @@ export function sshyImageOf(fileId: string) {
   return sshyImage(SSHY_FILE.exec(fileId));
 }
 
+// The id of a Volume that Astia does not list, only SSHY.
+const SSHY_VOLUME = /^sshy-(?<book>\d+)$/u;
+
+export function sshyVolumeId(book: string) {
+  return `sshy-${book}`;
+}
+
+// The book of such a Volume. The result is null for a Volume of Astia.
+export function sshyBookOf(volumeId: string) {
+  return SSHY_VOLUME.exec(volumeId)?.groups?.book ?? null;
+}
+
 export function viewerUrl(volumeId: string, fileId: string) {
   const at = sshyImageOf(fileId);
   return at === null

@@ -50,7 +50,7 @@ export { claudeVision } from './vision';
 export type { SpendingReader, VisionReaders } from './vision';
 export { annotated, openAnnotations } from './annotations';
 export type { Annotation, Annotations, CitationLink } from './annotations';
-export { PUBLISHER as ASTIA_PUBLISHER } from './app-citations';
+export { publisherOf } from './app-citations';
 export {
   CITATIONS_READ,
   gatherEntries,

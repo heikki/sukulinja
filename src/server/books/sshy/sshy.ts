@@ -36,7 +36,7 @@ export interface Sshy {
 }
 
 const FAILED = "SSHY couldn't be reached or gave no answer.";
-const NO_LOGIN =
+export const NO_LOGIN =
   "Turn on SSHY in Settings and sign in to see this volume's images.";
 const BAD_LOGIN =
   "SSHY didn't accept the username and password. Check them in Settings.";

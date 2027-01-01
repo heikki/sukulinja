@@ -2,7 +2,7 @@
 // Volumes. When Astia has no Images of a Volume, the app looks for the same
 // book at SSHY, by its archival code or by its kind and years. The module gives an Astia that has these
 // Volumes too. Thus the rest of the app shows, cites and exports them in the
-// same way.
+// same way. A book at SSHY that Astia does not list is a Volume of its own.
 //
 // A Volume gets its Images from one source only. The first use of a Volume
 // keeps its books at SSHY in the data folder (sshy.local.json), so the number
@@ -14,7 +14,12 @@ import { AstiaError } from '@/server/books/astia/astia';
 import type { Astia, ImageSize, Volume } from '@/server/books/astia/astia';
 import type { Parishes } from '@/server/books/astia/parishes';
 import { keyedByStamp } from '@/server/common/by-stamp';
-import { sshyFileId, sshyImageOf } from '@/shared/image-address';
+import {
+  sshyBookOf,
+  sshyFileId,
+  sshyImageOf,
+  sshyVolumeId
+} from '@/shared/image-address';
 import type { AtSshy } from '@/shared/types';
 
 import { openLinks } from './links';
@@ -22,8 +27,9 @@ import type { NumberedImage, SshyLink } from './links';
 import type { Login } from './login';
 import { matchBooks, parishOf } from './matching';
 import type { SshyBook } from './pages';
-import { SshyError } from './sshy';
+import { NO_LOGIN, SshyError } from './sshy';
 import type { Sshy } from './sshy';
+import { astiaHasCode, sshyVolume, unlistedBooks } from './unlisted';
 
 const RETRY_MS = 60 * 1000;
 const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -71,7 +77,10 @@ export function openImageSources(options: Options) {
   let asking: Promise<unknown> = Promise.resolve();
   const lists = keyedByStamp<string, Volume[]>();
   // The books at SSHY of each Volume that the lists found there.
-  const found = new Map<string, { volume: Volume; books: SshyBook[] }>();
+  const found = new Map<
+    string,
+    { volume: Volume; books: SshyBook[]; archive: string }
+  >();
   const keeping = new Map<string, Promise<SshyLink | null>>();
 
   function failure() {
@@ -139,6 +148,26 @@ export function openImageSources(options: Options) {
     return { ...volume, digitized: true, sshy: sshyHas };
   }
 
+  // The Volumes that Astia does not list: the used ones, then the other books at
+  // SSHY.
+  function unlisted(
+    archive: string,
+    volumes: Volume[],
+    kept: Map<string, SshyLink>,
+    others: ReturnType<typeof unlistedBooks>
+  ) {
+    const used = [...kept].filter(([, link]) => link.archive === archive);
+    for (const { volume, book } of others) {
+      found.set(volume.id, { volume, books: [book], archive });
+    }
+    return [
+      ...used.map(([id, { label, astiaHas }]) =>
+        sshyVolume(id, label, astiaHas || astiaHasCode(volumes, label))
+      ),
+      ...others.map(({ volume }) => volume)
+    ];
+  }
+
   async function listVolumes(archiveId: string) {
     const [volumes, kept] = await Promise.all([
       astia.archiveVolumes(archiveId),
@@ -153,13 +182,22 @@ export function openImageSources(options: Options) {
         return ((await astia.cachedImages(volume.id))?.length ?? 0) > 0;
       })
     );
-    const missing = volumes.some((v) => !v.digitized && !kept.has(v.id));
-    const books = missing ? await parishBooksOf(archiveId) : [];
+    // A book that is a used Volume of its own stays that Volume.
+    const books = (await parishBooksOf(archiveId)).filter(
+      (b) => !kept.has(sshyVolumeId(b.id))
+    );
     const matches = matchBooks(
       volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
       books
     );
-    return volumes.map((volume, i) => {
+    const taken = new Set([...matches.values()].flat());
+    const own = unlisted(
+      archiveId,
+      volumes,
+      kept,
+      unlistedBooks(volumes, books, taken)
+    );
+    const listed = volumes.map((volume, i) => {
       const link = kept.get(volume.id);
       if (link !== undefined) {
         return atSshy(volume, {
@@ -170,9 +208,10 @@ export function openImageSources(options: Options) {
       if (atAstia[i]!) return { ...volume, digitized: true };
       const same = matches.get(volume.id);
       if (same === undefined) return volume;
-      found.set(volume.id, { volume, books: same });
+      found.set(volume.id, { volume, books: same, archive: archiveId });
       return atSshy(volume, { astiaHas: false });
     });
+    return [...listed, ...own];
   }
 
   async function archiveVolumes(archiveId: string) {
@@ -212,7 +251,8 @@ export function openImageSources(options: Options) {
   async function firstUse(volumeId: string) {
     const at = await booksAt(volumeId);
     if (at === null) return null;
-    if ((await astia.imagesNow(volumeId)).length > 0) {
+    const own = sshyBookOf(volumeId) !== null;
+    if (!own && (await astia.imagesNow(volumeId)).length > 0) {
       await astia.refreshImages(volumeId);
       found.delete(volumeId);
       return null;
@@ -230,6 +270,7 @@ export function openImageSources(options: Options) {
         images: index.map((p) => p.image)
       })),
       astiaHas: false,
+      ...(own ? { archive: at.archive } : {}),
       asked: new Date().toISOString(),
       unsaved: indexes
         .flatMap(({ index }) => index)
@@ -262,6 +303,15 @@ export function openImageSources(options: Options) {
     return link === undefined ? null : filesOf(link, 'full');
   }
 
+  // The Images of a Volume that Astia does not list.
+  async function ownImages(volumeId: string, size: ImageSize) {
+    const link = await linkOf(volumeId);
+    if (link !== null) return filesOf(link, size);
+    throw (await login.get()) === null
+      ? new SshyError('no login', NO_LOGIN)
+      : new SshyError(`no book for ${volumeId}`);
+  }
+
   const both: Astia = {
     ...astia,
 
@@ -270,6 +320,7 @@ export function openImageSources(options: Options) {
     async volumeImages(volumeId, size = 'full') {
       const link = await links.of(volumeId);
       if (link !== undefined) return filesOf(link, size);
+      if (sshyBookOf(volumeId) !== null) return await ownImages(volumeId, size);
       const files = await astia.volumeImages(volumeId, size);
       if (files.length > 0) return files;
       const made = await linkOf(volumeId);
@@ -282,13 +333,18 @@ export function openImageSources(options: Options) {
     async cachedImages(volumeId) {
       const files = await keptFiles(volumeId);
       if (files !== null) return files;
-      return found.has(volumeId) ? null : await astia.cachedImages(volumeId);
+      return found.has(volumeId) || sshyBookOf(volumeId) !== null
+        ? null
+        : await astia.cachedImages(volumeId);
     },
 
     // SSHY does not scan a book again under the same number.
     async peekImages(volumeId) {
       const files = await keptFiles(volumeId);
       if (files !== null) return files;
+      if (sshyBookOf(volumeId) !== null) {
+        return await ownImages(volumeId, 'full');
+      }
       const now = await astia.peekImages(volumeId);
       if (now.length > 0) return now;
       // The first use can be in progress. Without its result, the Volume seems
@@ -297,10 +353,14 @@ export function openImageSources(options: Options) {
       return link === null ? now : filesOf(link, 'full');
     },
     isGone: async (volumeId, fileId) =>
+      sshyBookOf(volumeId) === null &&
       (await keptFiles(volumeId)) === null &&
       (await astia.isGone(volumeId, fileId)),
     async refreshImages(volumeId) {
-      if ((await keptFiles(volumeId)) === null) {
+      if (
+        sshyBookOf(volumeId) === null &&
+        (await keptFiles(volumeId)) === null
+      ) {
         await astia.refreshImages(volumeId);
       }
     },
@@ -317,8 +377,16 @@ export function openImageSources(options: Options) {
 
   // -------------------------------------------------- the notice of Astia
 
+  // For a Volume that Astia did not list, its archival code in the list of the
+  // archive tells.
+  async function astiaHasNow(volumeId: string, link: SshyLink) {
+    return link.archive === undefined
+      ? (await astia.imagesNow(volumeId)).length > 0
+      : astiaHasCode(await astia.archiveVolumes(link.archive), link.label);
+  }
+
   async function askAstia(volumeId: string, link: SshyLink) {
-    const astiaHas = (await astia.imagesNow(volumeId)).length > 0;
+    const astiaHas = await astiaHasNow(volumeId, link);
     const asked = new Date().toISOString();
     await links.save(volumeId, (now) => ({
       ...(now ?? link),
