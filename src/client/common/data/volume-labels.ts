@@ -41,8 +41,10 @@ export function bySeries<T extends Pick<ChurchBookVolume, 'kind' | 'years'>>(
 }
 
 // An archival code at the start of an Astia label, in this form or a similar
-// form: "I Aa:10", "I Aa: 10", "IAa:10", "I Aa 10b", "Aa:10".
-const CODE = /^(?:[IVX]+\s*)?[A-Z][a-z]?\s*:?\s*\d+[a-z]?(?![\p{L}\d])/u;
+// form: "I Aa:10", "I Aa: 10", "IAa:10", "I Aa 10b", "Aa:10". A book of SSHY
+// can also have a part: "I Aa:19-II".
+const CODE =
+  /^(?:[IVX]+\s*)?[A-Z][a-z]?\s*:?\s*\d+[a-z]?(?:-[IVX]+(?= )|(?![\p{L}\d]))/u;
 
 // A label without a code becomes shorter. It loses the text that its series and
 // years next to it give. The rest is its villages, or "–".

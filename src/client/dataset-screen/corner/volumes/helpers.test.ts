@@ -145,6 +145,7 @@ test("says a Volume's code, years and disk in a table's cells", () => {
   expect(volumeCode('I Aa:10 Pää- ja rippikirjat (1790-1796)')).toBe('I Aa:10');
   expect(volumeCode('I Aa: 3 Pää- ja rippikirjat (1790-1796)')).toBe('I Aa: 3');
   expect(volumeCode('IAa:12b Pää- ja rippikirjat')).toBe('IAa:12b');
+  expect(volumeCode('I Aa:19-II Rippikirja (1911-1920)')).toBe('I Aa:19-II');
   expect(volumeCode('Ca:4 Syntyneiden ja kastettujen luettelot')).toBe('Ca:4');
   // Without a code, the label keeps the text that the series and years next to
   // it do not give.

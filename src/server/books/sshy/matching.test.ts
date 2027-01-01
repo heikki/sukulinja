@@ -205,6 +205,15 @@ describe('the books of a Volume', () => {
       ['4', '2'],
       ['4', '2']
     ]);
+    // The originals are all the parts, so the films are the same books.
+    const originals = [
+      original,
+      book('5', 'rippikirja', [1869, 1878], '', 'AP_II')
+    ];
+    expect(matched([first, second], [...originals, one, two])).toEqual([
+      ['4', '5'],
+      ['4', '5']
+    ]);
     // The code of a book tells its part.
     const coded = book('3', 'rippikirja', [1869, 1878], 'I Aa:25');
     expect(matched([first, second], [coded, two])).toEqual([['3'], ['2']]);

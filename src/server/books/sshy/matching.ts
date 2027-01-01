@@ -147,15 +147,17 @@ function sameYears(a: Years, b: Years) {
 }
 
 // Photographs of the original book, not of a film: "AP", "AP_I".
-const FROM_ORIGINAL = /^AP(?![A-Za-z])/u;
+export function isFromOriginal(book: SshyBook) {
+  return /^AP(?![A-Za-z])/u.test(book.film);
+}
 
 // SSHY keeps the film of a book also after it photographs the original book.
-export function isReplacedFilm(book: SshyBook, among: SshyBook[]) {
+function isReplacedFilm(book: SshyBook, among: SshyBook[]) {
   return (
-    !FROM_ORIGINAL.test(book.film) &&
+    !isFromOriginal(book) &&
     among.some(
       (other) =>
-        FROM_ORIGINAL.test(other.film) &&
+        isFromOriginal(other) &&
         other.kind === book.kind &&
         other.years !== null &&
         covers(other.years, book.years!)
@@ -239,7 +241,10 @@ function booksOfParts(
   sameYearsBooks: SshyBook[]
 ): SshyBook[] {
   const sure = parts.every((v) => !v.digitized && kindsOf(v).length === 1);
-  return sure ? sameYearsBooks : [];
+  if (!sure) return [];
+  // When there is an original for each part, the films are the same books.
+  const originals = sameYearsBooks.filter(isFromOriginal);
+  return originals.length >= parts.length ? originals : sameYearsBooks;
 }
 
 // Without a code that decides, the kind and the years tell the book. The result

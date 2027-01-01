@@ -5,12 +5,14 @@
 
 import { volumeOf } from '@/server/books/astia/astia';
 import type { Volume } from '@/server/books/astia/astia';
+import { yearRange } from '@/server/common/text';
+import type { Years } from '@/server/common/text';
 import { sshyVolumeId } from '@/shared/image-address';
 
 import {
   codeOf,
   holdsCode,
-  isReplacedFilm,
+  isFromOriginal,
   kindsOf,
   overlap
 } from './matching';
@@ -32,36 +34,49 @@ function oneCodeOf(book: SshyBook) {
   return code !== null && code.from === code.to ? code : null;
 }
 
-// True when SSHY also has photographs of the original of the same book.
-function isReplaced(book: SshyBook, code: Code, among: SshyBook[]) {
-  return isReplacedFilm(
-    book,
-    among.filter((other) => {
-      const its = oneCodeOf(other);
-      return its !== null && holdsCode(its, code);
-    })
+// True when SSHY also has photographs of the original of the same book. The
+// years of the two can differ by one.
+function isReplaced(book: SshyBook, among: SshyBook[]) {
+  return (
+    !isFromOriginal(book) &&
+    among.some(
+      (other) =>
+        isFromOriginal(other) &&
+        other.kind === book.kind &&
+        other.years !== null &&
+        overlap(other.years, book.years!) &&
+        isSame(codeOf(other.code), codeOf(book.code)!)
+    )
   );
 }
 
-// True when the Volume can be the book. A Volume without a code can be it when
-// the kind is the same and the years overlap.
+function isSame(a: Code | null, b: Code) {
+  return a !== null && holdsCode(a, b);
+}
+
+// True when the Volume can be the book. The years overlap, and the code is the
+// same. SSHY has codes that Astia gives to a much older book. A Volume without a
+// code can be it when the kind is the same.
 function canBeBook(volume: VolumeToMatch, book: SshyBook, code: Code) {
+  if (volume.years !== null && !overlap(volume.years, book.years!)) {
+    return false;
+  }
   const listed = codeOf(volume.label);
-  if (listed !== null) return holdsCode(listed, code);
-  return (
-    kindsOf(volume).includes(book.kind) &&
-    (volume.years === null || overlap(volume.years, book.years!))
-  );
+  return listed === null
+    ? kindsOf(volume).includes(book.kind)
+    : holdsCode(listed, code);
 }
 
 // The label has the form of a label in Astia: "I Aa:38 Rippikirja (1910-1919)".
+// SSHY numbers the parts of one code: "I Aa:19-II".
 function labelOf(book: SshyBook, { series, from, suffix }: Code) {
   const [, part, letters] = /^(?<part>[IVX]+)(?<letters>[A-Z][a-z]*)$/u.exec(
     series
   )!;
   const kind = `${book.kind[0]!.toUpperCase()}${book.kind.slice(1)}`;
+  const volume = /-[IVX]+$/u.exec(book.code)?.[0] ?? '';
   const years = `${book.years!.from}-${book.years!.to}`;
-  return `${part!} ${letters!}:${from}${suffix} ${kind} (${years})`;
+  return `${part!} ${letters!}:${from}${suffix}${volume} ${kind} (${years})`;
 }
 
 export function sshyVolume(id: string, label: string, astiaHas: boolean) {
@@ -85,7 +100,7 @@ export function unlistedBooks(
       book.years === null ||
       !SHOWN.includes(book.kind) ||
       taken.has(book) ||
-      isReplaced(book, code, books) ||
+      isReplaced(book, books) ||
       volumes.some((v) => canBeBook(v, book, code))
     ) {
       return [];
@@ -95,14 +110,24 @@ export function unlistedBooks(
   });
 }
 
-// True when Astia lists and has digitized a Volume with the code of the label.
+function overlaps(a: Years | null, b: Years | null) {
+  return a === null || b === null || overlap(a, b);
+}
+
+// True when Astia lists and has digitized a Volume with the code and the years
+// of the label.
 export function astiaHasCode(volumes: Volume[], label: string) {
   const code = codeOf(label);
   return (
     code !== null &&
     volumes.some((v) => {
       const listed = codeOf(v.label);
-      return v.digitized && listed !== null && holdsCode(listed, code);
+      return (
+        v.digitized &&
+        listed !== null &&
+        holdsCode(listed, code) &&
+        overlaps(v.years, yearRange(label))
+      );
     })
   );
 }

@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { volumeOf } from '@/server/books/astia/astia';
 
 import type { SshyBook } from './pages';
-import { unlistedBooks } from './unlisted';
+import { astiaHasCode, unlistedBooks } from './unlisted';
 
 function book(
   kind: string,
@@ -58,4 +58,35 @@ test('a book without one code, and a kind that the app does not show, are left o
       ]
     )
   ).toEqual(['I Eb:4 Vihityt (1910-1919)']);
+});
+
+test('a film of a photographed original is left out, also when its years differ by one', () => {
+  const original = book('rippikirja', [1900, 1909], 'I Aa:30', 'AP_I');
+  const film = book('rippikirja', [1900, 1910], 'I Aa:30', 'MKO374-394');
+  const other = book('rippikirja', [1900, 1910], 'I Aa:31', 'MKO395-409');
+  expect(labels([], [original, film, other])).toEqual([
+    'I Aa:30 Rippikirja (1900-1909)',
+    'I Aa:31 Rippikirja (1900-1910)'
+  ]);
+});
+
+test('the same code for a much older Volume is another book', () => {
+  const parts = ['I Aa:19-I', 'I Aa:19-II'].map((code) =>
+    book('rippikirja', [1911, 1920], code)
+  );
+  const old = 'I Aa:19 Rippikirjat (1843-1851)';
+  const found = ['I Aa:19-I Rippikirja (1911-1920)'];
+  expect(labels([old], parts)).toEqual([
+    ...found,
+    'I Aa:19-II Rippikirja (1911-1920)'
+  ]);
+  const volume = { id: '1', level: 'file', digitized: true };
+  expect(astiaHasCode([volumeOf({ ...volume, label: old })], found[0]!)).toBe(
+    false
+  );
+  const now = volumeOf({
+    ...volume,
+    label: 'I Aa:19 Rippikirjat (1911-1920)'
+  });
+  expect(astiaHasCode([now], found[0]!)).toBe(true);
 });
