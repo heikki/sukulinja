@@ -144,30 +144,35 @@ export function openImageSources(options: Options) {
       astia.archiveVolumes(archiveId),
       links.all()
     ]);
-    const missing = volumes.some((v) => !v.digitized && !kept.has(v.id));
-    const books = missing ? await parishBooksOf(archiveId) : [];
-    const matches = matchBooks(volumes, books);
-    return await Promise.all(
+    // Astia can digitize a Volume after the app read the list of the archive.
+    const atAstia = await Promise.all(
       volumes.map(async (volume) => {
-        const link = kept.get(volume.id);
-        if (link !== undefined) {
-          return atSshy(volume, {
-            astiaHas: link.astiaHas || volume.digitized
-          });
+        if (volume.digitized || kept.get(volume.id)?.astiaHas === true) {
+          return true;
         }
-        found.delete(volume.id);
-        if (volume.digitized) return volume;
-        // Astia digitized it after the app read the list of the archive.
-        const now = await astia.cachedImages(volume.id);
-        if (now !== null && now.length > 0) {
-          return { ...volume, digitized: true };
-        }
-        const same = matches.get(volume.id);
-        if (same === undefined) return volume;
-        found.set(volume.id, { volume, books: same });
-        return atSshy(volume, { astiaHas: false });
+        return ((await astia.cachedImages(volume.id))?.length ?? 0) > 0;
       })
     );
+    const missing = volumes.some((v) => !v.digitized && !kept.has(v.id));
+    const books = missing ? await parishBooksOf(archiveId) : [];
+    const matches = matchBooks(
+      volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
+      books
+    );
+    return volumes.map((volume, i) => {
+      const link = kept.get(volume.id);
+      if (link !== undefined) {
+        return atSshy(volume, {
+          astiaHas: atAstia[i]!
+        });
+      }
+      found.delete(volume.id);
+      if (atAstia[i]!) return { ...volume, digitized: true };
+      const same = matches.get(volume.id);
+      if (same === undefined) return volume;
+      found.set(volume.id, { volume, books: same });
+      return atSshy(volume, { astiaHas: false });
+    });
   }
 
   async function archiveVolumes(archiveId: string) {

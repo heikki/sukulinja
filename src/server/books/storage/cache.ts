@@ -69,7 +69,7 @@ export class OffloadedError extends Error {
 // All callers that wait for the file share it. When no caller waits for a job,
 // the queue drops the job before it starts.
 interface Job {
-  fileId: string;
+  path: string;
   run: () => Promise<void>;
   started: boolean;
   waiters: number;
@@ -94,7 +94,7 @@ function openQueue() {
       .then(job.done.resolve)
       .catch(job.done.reject)
       .finally(() => {
-        jobs.delete(job.fileId);
+        jobs.delete(job.path);
         busy = false;
         pump();
       });
@@ -105,15 +105,15 @@ function openQueue() {
   }
 
   return async function inQueue(
-    fileId: string,
+    path: string,
     run: () => Promise<void>,
     signal: AbortSignal
   ) {
     signal.throwIfAborted();
-    let job = jobs.get(fileId);
+    let job = jobs.get(path);
     if (job === undefined) {
       job = {
-        fileId,
+        path,
         run,
         started: false,
         waiters: 0,
@@ -121,7 +121,7 @@ function openQueue() {
       };
       // All callers can be gone at the time of the failure.
       job.done.promise.catch(() => undefined);
-      jobs.set(fileId, job);
+      jobs.set(path, job);
     } else if (!job.started) {
       unqueue(job);
     }
@@ -133,7 +133,7 @@ function openQueue() {
       mine.waiters -= 1;
       if (mine.waiters === 0 && !mine.started) {
         unqueue(mine);
-        jobs.delete(mine.fileId);
+        jobs.delete(mine.path);
       }
       left.reject(signal.reason);
     }
@@ -350,8 +350,9 @@ export function openCache({
     if (size === 'thumb') {
       await download(at.volumeId, fileId, path);
     } else {
+      // Two Volumes can have the same Image from SSHY, so the path is the key.
       await inQueue(
-        fileId,
+        path,
         async () => {
           await download(at.volumeId, fileId, path);
         },

@@ -200,6 +200,11 @@ describe('the books of a Volume', () => {
       ['1', '2'],
       ['1', '2']
     ]);
+    const original = book('4', 'rippikirja', [1869, 1878], '', 'AP');
+    expect(matched([first, second], [original, two])).toEqual([
+      ['4', '2'],
+      ['4', '2']
+    ]);
     // The code of a book tells its part.
     const coded = book('3', 'rippikirja', [1869, 1878], 'I Aa:25');
     expect(matched([first, second], [coded, two])).toEqual([['3'], ['2']]);

@@ -99,6 +99,20 @@ test("keeps a Volume's Images in its own folder, thumbnails beside", async () =>
   ]);
 });
 
+test('gives two Volumes their own file of the same Image', async () => {
+  const same: Astia = {
+    ...astia,
+    volumeImages: async () => await Promise.resolve(['sshy-1-1'])
+  };
+  cache = openCache({ astia: same, root: dir });
+  const paths = await Promise.all([open('101', 1), open('102', 1)]);
+  const there = await Promise.all(
+    paths.map(async (path) => await Bun.file(path!).exists())
+  );
+  expect(there).toEqual([true, true]);
+  expect(new Set(paths).size).toBe(2);
+});
+
 test('has no Image outside the Volume', async () => {
   expect(await open('102', 0)).toBeNull();
   expect(await open('102', IMAGES + 1)).toBeNull();

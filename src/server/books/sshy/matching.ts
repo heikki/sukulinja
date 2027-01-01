@@ -245,7 +245,8 @@ function booksOfParts(
 function byKindAndYears(
   volume: VolumeToMatch,
   volumes: VolumeToMatch[],
-  books: SshyBook[]
+  books: SshyBook[],
+  isReplaced: (book: SshyBook) => boolean
 ) {
   const { years } = volume;
   const [kind, ...more] = kindsOf(volume);
@@ -256,18 +257,25 @@ function byKindAndYears(
   function isOfOther(of: Years) {
     return others.some((v) => v.years !== null && sameYears(v.years, of));
   }
-  const within = books.filter(
+  const fits = books.filter(
     (b) =>
       b.kind === kind &&
       b.years !== null &&
       covers(years, b.years) &&
       canBe(volume, b)
   );
-  const same = within.filter((b) => sameYears(b.years!, years));
   const parts = others.filter(
     (v) => v.years !== null && sameYears(v.years, years)
   );
-  if (parts.length > 0) return booksOfParts([volume, ...parts], same);
+  // A film and photographs of an original can be two different parts.
+  if (parts.length > 0) {
+    return booksOfParts(
+      [volume, ...parts],
+      fits.filter((b) => sameYears(b.years!, years))
+    );
+  }
+  const within = fits.filter((b) => !isReplaced(b));
+  const same = within.filter((b) => sameYears(b.years!, years));
   if (same.length > 0) return same.length === 1 ? same : [];
   return within.some((b) => isOfOther(b.years!)) ? [] : inARow(within, years);
 }
@@ -282,14 +290,15 @@ export function matchBooks(volumes: VolumeToMatch[], books: SshyBook[]) {
     if (found.length > 0) matches.set(volume.id, found);
   }
   const taken = new Set([...matches.values()].flat());
-  const left = books.filter(
-    (b) => !taken.has(b) && b.years !== null && !isReplacedFilm(b, books)
-  );
+  const left = books.filter((b) => !taken.has(b));
+  function isReplaced(book: SshyBook) {
+    return isReplacedFilm(book, books);
+  }
   const guesses = volumes
     .filter((volume) => !matches.has(volume.id))
     .map((volume) => ({
       volume,
-      found: byKindAndYears(volume, volumes, left)
+      found: byKindAndYears(volume, volumes, left, isReplaced)
     }))
     .filter((guess) => guess.found.length > 0);
   for (const guess of guesses) {
