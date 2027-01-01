@@ -6,6 +6,7 @@ Decision: Astia stays the catalogue, and SSHY gives the Images of a Volume that 
 
 - **The person turns it on first.** SSHY has a switch in Settings, as the Assistant has, and it is off at first. When it is on, the person gives the username and the password of a member. The login stays when the person turns SSHY off, and then the app asks SSHY for nothing. The app tries them at SSHY, and keeps them in the credential store of the system. It sends them only to the site of SSHY.
 - **The archival code matches the books.** A book at SSHY is the same Volume when its code is the same, in the archive of the same parish. Many books have no code. Then a book of the same kind with the same years is the Volume, but only when no other book and no other Volume fits (Heikki, 2027-01-01). Against the codes of 13 parishes, this rule gave no wrong book. Astia can divide the same years into parts by village, and SSHY does not tell the part of a book. Then each part gets all the books of these years, and the person chooses the part that the Citation names. This does not apply when Astia has Images of a part. Many books at SSHY can make one Volume. Then their Images follow one another. The Volume keeps its Astia id, so Citations, Page pins and Storage work as before.
+- **A book that Astia does not list is a Volume of its own** (Heikki, 2027-01-01). The catalogue of an archive in Astia can end in 1909, while SSHY has the later books. Such a Volume has the id `sshy-<book>`, and its source names SSHY as the publisher. Its archival code must be one that no Volume of the archive has. A book without a code can be a Volume of Astia, so the app leaves it out. The link of a used Volume keeps its archive, so the Volume stays in the list while SSHY does not answer. When Astia lists and digitizes a Volume with the same code later, the app tells it, as for the others.
 - **One Volume has one source.** The first use of the Volume keeps its books at SSHY in the data folder (`sshy.local.json`). A later change at SSHY or in Astia never moves an Image number.
 - **The app tells when Astia digitizes the Volume.** It asks Astia when the person opens the Volume, and once a week for the others. The Volumes view and the Scan viewer show it. The app does not switch the Images.
 - **The app gets only the Images that a person opens.** SSHY gives its photographs to its members, not to copy as a whole. So there is no download of the Volume, and no Image of a neighbour comes in advance. The app makes the thumbnails from the Images that it has.
@@ -16,7 +17,7 @@ The index of a book at SSHY tells the page numbers of each Image. The first use 
 
 ## Considered options
 
-- **SSHY as a second catalogue**, with Volumes of its own. Rejected: the same book would be two Volumes, and its Citations would not meet when Astia digitizes it.
+- **SSHY as a second catalogue**, with every book there as a Volume of its own. Rejected: the same book would be two Volumes, and its Citations would not meet when Astia digitizes it.
 - **A switch to the Images of Astia without a question.** Rejected: the two photographed the book separately, so the Image numbers and the Boxes do not match.
 - **A separate folder for the Images of SSHY.** Rejected: the file id tells the source (`sshy-<book>-<image>`), and one folder for each Volume keeps Storage and the **Offload folder** as they are.
 
