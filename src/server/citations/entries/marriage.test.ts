@@ -88,12 +88,40 @@ test("a couple's Marriage is offered, added to their family and supported", asyn
       place: 'Esimerkkilä 2, Juva, Suomi'
     }
   ]);
-  // The Citation of the groom supports it.
-  expect(rows[0]!.citation.supports).toHaveLength(1);
+  // The Citations of the groom and the bride both support it.
+  const [groom, bride] = rows.map((r) => r.citation.supports);
+  expect(groom).toHaveLength(1);
+  expect(bride).toEqual(groom);
   // A second Entry of the marriage finds that it agrees.
   expect(await entries.offers(asked)).toMatchObject([
     { tag: 'MARR', action: 'support' }
   ]);
+});
+
+test('a save with the line ticked adds the support that the bride lacks', async () => {
+  const { db, entries } = entriesDataset(dir);
+  const rows = made(await entries.make(...marriage(couple(1, 2))));
+  const [groom, bride] = rows.map((r) => r.citation);
+  // Earlier, a save gave the support to the groom only.
+  db.run('DELETE FROM fact_citations WHERE citation_id = ?', [bride!.id]);
+  const edited = made(
+    await entries.edit(groom!.entryId!, {
+      ticked: [{ tag: 'MARR', action: 'support' }]
+    })
+  );
+  expect(edited.map((r) => r.citation.supports)).toEqual([
+    groom!.supports,
+    groom!.supports
+  ]);
+});
+
+test('a save with the line unticked stops the support of both', async () => {
+  const { entries } = entriesDataset(dir);
+  const rows = made(await entries.make(...marriage(couple(1, 2))));
+  const edited = made(
+    await entries.edit(rows[0]!.citation.entryId!, { ticked: [] })
+  );
+  expect(edited.map((r) => r.citation.supports)).toEqual([[], []]);
 });
 
 test('two in the tree who are no couple become a family when it is saved', async () => {

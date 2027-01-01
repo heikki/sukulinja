@@ -3,8 +3,10 @@
 // lists them (shared/entries/offers). At the save, it does the ticked lines.
 //
 // The owner is the person or family of the Facts (shared/entries/owner). For a
-// marriage, it is the family of the couple, through the groom. A couple that
-// is not a family yet has no Facts. It becomes a family at the save.
+// marriage, it is the family of the couple. The Citations of the groom and the
+// bride both support its Facts, because the person panel shows the Citations of
+// one person. A couple that is not a family yet has no Facts. It becomes a
+// family at the save.
 
 import type { Database } from 'bun:sqlite';
 
@@ -19,9 +21,10 @@ import type { EntryEvent, EntryFields, InEntry, Years } from '@/shared/types';
 
 // The owner of the Facts of an Entry. This is a person, or the family where the
 // person is a spouse (`familyId`). `familyId` is null for a couple that is not
-// a family yet.
+// a family yet. `citing` gives the people whose Citations support the Facts.
 interface Owner {
   personId: number;
+  citing: number[];
   family: boolean;
   familyId: number | null;
 }
@@ -36,8 +39,9 @@ function ownerOf(
   if (owner === null) return null;
   const [personId, bride] = owner;
   if (personId === undefined) return null;
-  if (bride === undefined) return { personId, family: false, familyId: null };
-  return { personId, family: true, familyId: coupleOf(personId, bride) };
+  const of = { personId, citing: owner };
+  if (bride === undefined) return { ...of, family: false, familyId: null };
+  return { ...of, family: true, familyId: coupleOf(personId, bride) };
 }
 
 interface TreeDeps {
@@ -149,11 +153,12 @@ export function entryTree(
     return null;
   }
 
-  // The Citation `cited` of the owner then supports the Fact that the line
+  // The Citations `cited` of the owner then support the Fact that the line
   // adds, changes or agrees with.
-  function doLine(owner: Owner, cited: number, offer: Offer) {
+  function doLine(owner: Owner, cited: number[], offer: Offer) {
     const factId = factOf(owner, offer);
-    if (factId !== null) support.set(cited, factId, true);
+    if (factId === null) return;
+    for (const id of cited) support.set(id, factId, true);
   }
 
   async function ownersOffers(entry: EntryShape, owner: Owner) {
@@ -202,7 +207,7 @@ export function entryTree(
     ) {
       const owner = ownerOf(saved.event, saved.people, coupleOf);
       if (owner === null) return;
-      const cited = cites.citationOf(owner.personId);
+      const cited = owner.citing.map(cites.citationOf);
       const done = offers.filter((o) => ticked.some((t) => isLine(o, t)));
       for (const offer of done) doLine(owner, cited, offer);
       for (const offer of offers) {

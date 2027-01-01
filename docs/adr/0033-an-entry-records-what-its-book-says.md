@@ -17,6 +17,7 @@ Until now, a tree came from MyHeritage with its Facts, and the app tied its Cita
   - Below its fields, the Entry pane lists what the Entry would do to the tree, each line with its own tick box.
   - _Add fact: Birth 3.3.1761_ shows where there is no Birth. _Source for: Christening 5.3.1761_ shows where a Fact agrees. _Change fact: Birth 1762 → 3.3.1761_ shows where a Fact is different or says less. A line names the Fact with the same function as the Facts list of the person panel, so the two cannot drift apart (Heikki, 2026-12-01).
   - Additions and support start ticked. Changes start unticked.
+  - A ticked line of a marriage makes the Citations of the groom and the bride both support the Fact. The person panel shows only the Citations of its own person (2027-01-01).
   - The app saves the Entry with its dates, whatever is ticked. The Entry does not support a Fact that stays as it was. So the difference shows in the tree-quality check "a source and its Fact agree".
   - The tree never gets two Births side by side.
   - The app calculates the list again each time. So _Edit_ later offers what the person left unticked.
