@@ -7,7 +7,6 @@
 import type { Volume } from '@/server/books/astia/astia';
 import { folded } from '@/server/common/text';
 import type { Years } from '@/server/common/text';
-import type { BookKind } from '@/shared/types';
 
 import type { SshyBook, SshyParish } from './pages';
 
@@ -164,29 +163,36 @@ function isReplacedFilm(book: SshyBook, among: SshyBook[]) {
   );
 }
 
-// The kinds at SSHY that are one kind of Book. Any other kind there, such as a
-// list of all of them, has no match by its kind.
-const KINDS: Readonly<Record<string, BookKind>> = {
-  rippikirja: 'rippi',
-  lastenkirja: 'lasten',
-  syntyneet: 'kastetut',
-  vihityt: 'vihityt',
-  kuulutetut: 'vihityt',
-  kuolleet: 'haudatut'
-};
+// The kinds of books at SSHY that the rules know, and the words of each in the
+// label of a Volume. Any other kind there, such as a list of births and
+// marriages together, has no match by its kind.
+const KINDS: ReadonlyArray<[string, RegExp]> = [
+  ['rippikirja', /rippi/u],
+  ['lastenkirja', /lasten/u],
+  ['syntyneet', /synty|kaste/u],
+  ['vihityt', /vihi/u],
+  ['kuulutetut', /kuulut/u],
+  ['kuolleet', /kuoll|haud/u]
+];
 
-function kindOf(book: SshyBook) {
-  return KINDS[book.kind] ?? null;
+// A Volume can hold more than one kind: "Kuulutettujen ja vihittyjen
+// luettelot".
+function kindsOf(volume: VolumeToMatch) {
+  const label = folded(volume.label);
+  return KINDS.flatMap(([kind, words]) => (words.test(label) ? [kind] : []));
 }
 
 // A rippikirja and a lastenkirja can have the same code at SSHY. They are two
 // Volumes in Astia.
 function isOtherMainBook(volume: VolumeToMatch, book: SshyBook) {
-  const kinds = [volume.kind, kindOf(book)];
-  return kinds.includes('rippi') && kinds.includes('lasten');
+  const main = ['rippikirja', 'lastenkirja'];
+  const kinds = kindsOf(volume).filter((kind) => main.includes(kind));
+  return (
+    kinds.length > 0 && main.includes(book.kind) && !kinds.includes(book.kind)
+  );
 }
 
-type VolumeToMatch = Pick<Volume, 'id' | 'label' | 'kind' | 'years'>;
+type VolumeToMatch = Pick<Volume, 'id' | 'label' | 'years'>;
 
 // One Volume can be many books at SSHY, for example the baptisms, marriages and
 // burials of one code.
@@ -222,22 +228,26 @@ function inARow(books: SshyBook[], years: Years) {
 }
 
 // Without a code that decides, the kind and the years tell the book. The result
-// is empty when another Volume or another book fits too.
+// is empty when another Volume or another book fits too, or when the Volume
+// holds more than one kind.
 function byKindAndYears(
   volume: VolumeToMatch,
   volumes: VolumeToMatch[],
   books: SshyBook[]
 ) {
-  const { kind, years } = volume;
-  if (kind === null || years === null) return [];
-  const others = volumes.filter((v) => v !== volume && v.kind === kind);
+  const { years } = volume;
+  const [kind, ...more] = kindsOf(volume);
+  if (kind === undefined || more.length > 0 || years === null) return [];
+  const others = volumes.filter(
+    (v) => v !== volume && kindsOf(v).includes(kind)
+  );
   function isOfOther(of: Years) {
     return others.some((v) => v.years !== null && sameYears(v.years, of));
   }
   if (isOfOther(years)) return [];
   const within = books.filter(
     (b) =>
-      kindOf(b) === kind &&
+      b.kind === kind &&
       b.years !== null &&
       covers(years, b.years) &&
       canBe(volume, b)
@@ -260,10 +270,18 @@ export function matchBooks(volumes: VolumeToMatch[], books: SshyBook[]) {
   const left = books.filter(
     (b) => !taken.has(b) && b.years !== null && !isReplacedFilm(b, books)
   );
-  for (const volume of volumes) {
-    if (matches.has(volume.id)) continue;
-    const found = byKindAndYears(volume, volumes, left);
-    if (found.length > 0) matches.set(volume.id, found);
+  const guesses = volumes.flatMap((volume) =>
+    matches.has(volume.id)
+      ? []
+      : [{ id: volume.id, found: byKindAndYears(volume, volumes, left) }]
+  );
+  for (const guess of guesses) {
+    // Two Volumes that want the same book are not sure.
+    const shared = guesses.some(
+      (other) =>
+        other !== guess && other.found.some((b) => guess.found.includes(b))
+    );
+    if (guess.found.length > 0 && !shared) matches.set(guess.id, guess.found);
   }
   return matches;
 }

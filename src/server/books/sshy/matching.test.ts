@@ -194,4 +194,25 @@ describe('the books of a Volume', () => {
     const other = book('3', 'rippikirja', [1881, 1890], 'I Aa:9');
     expect(found('I Aa:8 Rippikirjat (1881-1890)', [other])).toEqual([]);
   });
+
+  test('are not guessed for a part of the Volume, or for two Volumes', () => {
+    const years: [number, number] = [1800, 1810];
+    const births = book('1', 'syntyneet', years, '');
+    const banns = book('2', 'kuulutetut', years, '');
+    expect(
+      found('I C:4 Syntyneiden ja kuolleiden luettelot (1800-1810)', [births])
+    ).toEqual([]);
+    expect(found('Vihittyjen luettelot (1800-1810)', [banns])).toEqual([]);
+    expect(found('Kuulutettujen luettelot (1800-1810)', [banns])).toEqual([
+      '2'
+    ]);
+    const row = [
+      book('3', 'rippikirja', [1800, 1809], ''),
+      book('4', 'rippikirja', [1810, 1820], ''),
+      book('5', 'rippikirja', [1821, 1830], '')
+    ];
+    expect(
+      matched(['Rippikirjat (1800-1820)', 'Rippikirjat (1810-1830)'], row)
+    ).toEqual([[], []]);
+  });
 });
