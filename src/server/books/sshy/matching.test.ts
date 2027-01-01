@@ -73,9 +73,18 @@ describe('the books of a Volume', () => {
   }
 
   // The ids of the matched books, for each label.
-  function matched(labels: string[], books: SshyBook[]) {
+  function matched(
+    labels: string[],
+    books: SshyBook[],
+    digitized: string[] = []
+  ) {
     const volumes = labels.map((label) =>
-      volumeOf({ id: label, level: 'file', label, digitized: false })
+      volumeOf({
+        id: label,
+        level: 'file',
+        label,
+        digitized: digitized.includes(label)
+      })
     );
     const matches = matchBooks(volumes, books);
     return labels.map((id) => (matches.get(id) ?? []).map((b) => b.id));
@@ -181,15 +190,28 @@ describe('the books of a Volume', () => {
     expect(found(label, [first, second, gap])).toEqual([]);
   });
 
+  test('are in each part of the same years', () => {
+    const first = 'I Aa:25 Rippikirjat, I Aho - Niemi (1869-1878)';
+    const second = 'I Aa:26 Rippikirjat, II Oja - Salo (1869-1878)';
+    const one = book('1', 'rippikirja', [1869, 1878], '');
+    const two = book('2', 'rippikirja', [1869, 1878], '', 'MKO2');
+    expect(matched([first, second], [one])).toEqual([['1'], ['1']]);
+    expect(matched([first, second], [one, two])).toEqual([
+      ['1', '2'],
+      ['1', '2']
+    ]);
+    // The code of a book tells its part.
+    const coded = book('3', 'rippikirja', [1869, 1878], 'I Aa:25');
+    expect(matched([first, second], [coded, two])).toEqual([['3'], ['2']]);
+    // The book can be the part that Astia has.
+    expect(matched([first, second], [one], [first])).toEqual([[], []]);
+  });
+
   test('are not guessed when more than one fits', () => {
     const one = book('1', 'rippikirja', [1881, 1890], '');
     const two = book('2', 'rippikirja', [1881, 1890], '');
     const label = 'Rippikirjat, I (1881-1890)';
     expect(found(label, [one, two])).toEqual([]);
-    expect(matched([label, 'Rippikirjat, II (1881-1890)'], [one])).toEqual([
-      [],
-      []
-    ]);
     // The code tells that the book is another Volume.
     const other = book('3', 'rippikirja', [1881, 1890], 'I Aa:9');
     expect(found('I Aa:8 Rippikirjat (1881-1890)', [other])).toEqual([]);
