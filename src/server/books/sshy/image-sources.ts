@@ -1,6 +1,6 @@
 // The Images of a Volume, from Astia or from SSHY (ADR-0051). Astia lists the
 // Volumes. When Astia has no Images of a Volume, the app looks for the same
-// book at SSHY, by its archival code. The module gives an Astia that has these
+// book at SSHY, by its archival code or by its kind and years. The module gives an Astia that has these
 // Volumes too. Thus the rest of the app shows, cites and exports them in the
 // same way.
 //
@@ -20,7 +20,7 @@ import type { AtSshy } from '@/shared/types';
 import { openLinks } from './links';
 import type { NumberedImage, SshyLink } from './links';
 import type { Login } from './login';
-import { booksOfVolume, parishOf } from './matching';
+import { matchBooks, parishOf } from './matching';
 import type { SshyBook } from './pages';
 import { SshyError } from './sshy';
 import type { Sshy } from './sshy';
@@ -146,6 +146,7 @@ export function openImageSources(options: Options) {
     ]);
     const missing = volumes.some((v) => !v.digitized && !kept.has(v.id));
     const books = missing ? await parishBooksOf(archiveId) : [];
+    const matches = matchBooks(volumes, books);
     return await Promise.all(
       volumes.map(async (volume) => {
         const link = kept.get(volume.id);
@@ -161,8 +162,8 @@ export function openImageSources(options: Options) {
         if (now !== null && now.length > 0) {
           return { ...volume, digitized: true };
         }
-        const same = booksOfVolume(volume, books);
-        if (same.length === 0) return volume;
+        const same = matches.get(volume.id);
+        if (same === undefined) return volume;
         found.set(volume.id, { volume, books: same });
         return atSshy(volume, { astiaHas: false });
       })

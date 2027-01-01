@@ -12,7 +12,7 @@ One book in Astia, with its Astia id and label (for example, "I Aa:5 Pää- ja r
 _Avoid_: film (that is the MyHeritage side), archive (the fonds of the parish that holds the Volumes).
 
 **SSHY**:
-Suomen Sukuhistoriallinen Yhdistys, a society whose member site has photographs of church books. It gives the Images of a Volume that Astia lists but has not digitized (ADR-0051). The person turns it on in Settings and signs in. The login stays when the person turns it off. The app finds the books of the Volume there by the archival code, and many books at SSHY can make one Volume. A Volume has its Images from one source only. When Astia digitizes the Volume later, the app says so, and the Images stay. The app gets only the Images that a person opens, so such a Volume has no download.
+Suomen Sukuhistoriallinen Yhdistys, a society whose member site has photographs of church books. It gives the Images of a Volume that Astia lists but has not digitized (ADR-0051). The person turns it on in Settings and signs in. The login stays when the person turns it off. The app finds the books of the Volume there by the archival code, or by the kind and the years when a code is missing, and many books at SSHY can make one Volume. A Volume has its Images from one source only. When Astia digitizes the Volume later, the app says so, and the Images stay. The app gets only the Images that a person opens, so such a Volume has no download.
 _Avoid_: member site, second archive.
 
 **Part**:

@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 
-import { booksOfVolume, parishOf } from './matching';
+import { volumeOf } from '@/server/books/astia/astia';
+
+import { matchBooks, parishOf } from './matching';
 import type { SshyBook } from './pages';
 
 describe('the parish of an archive', () => {
@@ -70,11 +72,17 @@ describe('the books of a Volume', () => {
     return { id, images: 10, kind, years: { from, to }, film, code };
   }
 
-  function found(label: string, years: [number, number], books: SshyBook[]) {
-    const [from, to] = years;
-    return booksOfVolume({ label, years: { from, to } }, books).map(
-      (b) => b.id
+  // The ids of the matched books, for each label.
+  function matched(labels: string[], books: SshyBook[]) {
+    const volumes = labels.map((label) =>
+      volumeOf({ id: label, level: 'file', label, digitized: false })
     );
+    const matches = matchBooks(volumes, books);
+    return labels.map((id) => (matches.get(id) ?? []).map((b) => b.id));
+  }
+
+  function found(label: string, books: SshyBook[]) {
+    return matched([label], books)[0];
   }
 
   test('have its archival code and its years', () => {
@@ -86,8 +94,7 @@ describe('the books of a Volume', () => {
       book('5', 'lastenkirja', [1890, 1899], '')
     ];
     const label = 'I Ab:7 Lastenkirjat (1890-1899)';
-    expect(found(label, [1890, 1899], books)).toEqual(['2']);
-    expect(found('Lastenkirjat (1890-1899)', [1890, 1899], books)).toEqual([]);
+    expect(found(label, books)).toEqual(['2']);
   });
 
   test('can be many, in the order of SSHY', () => {
@@ -96,7 +103,7 @@ describe('the books of a Volume', () => {
       book('2', 'syntyneet', [1887, 1890], 'I C:4'),
       book('3', 'vihityt', [1873, 1886], 'I C: 4')
     ];
-    expect(found('I C:4 Luettelot (1873-1890)', [1873, 1890], books)).toEqual([
+    expect(found('I C:4 Luettelot (1873-1890)', books)).toEqual([
       '1',
       '2',
       '3'
@@ -109,8 +116,82 @@ describe('the books of a Volume', () => {
       book('2', 'rippikirja', [1880, 1889], 'I Aa:8', 'AP'),
       book('3', 'rippikirja', [1880, 1899], 'I Aa:8-9')
     ];
+    expect(found('I Aa:8 Rippikirjat (1880-1889)', books)).toEqual(['2']);
+  });
+
+  test('have codes that the sites write in other ways', () => {
+    const books = [
+      book('1', 'lastenkirja', [1890, 1895], 'IA.b:12'),
+      book('2', 'vihityt', [1876, 1890], 'I Eb:6'),
+      book('3', 'vihityt', [1891, 1897], 'I Eb:6'),
+      book('4', 'vihityt', [1722, 1755], 'I Eba:2')
+    ];
     expect(
-      found('I Aa:8 Rippikirjat (1880-1889)', [1880, 1889], books)
-    ).toEqual(['2']);
+      matched(
+        [
+          'I Ab:12 Lastenkirjat (1890-1899)',
+          'Eb:6 Vihittyjen luettelot (1876-1897)',
+          'I Eba:2 Vihittyjen luettelot (1722-1755)'
+        ],
+        books
+      )
+    ).toEqual([['1'], ['2', '3'], ['4']]);
+  });
+
+  test('are not a lastenkirja with the code of a rippikirja', () => {
+    const books = [
+      book('1', 'rippikirja', [1890, 1899], 'I Aa:2'),
+      book('2', 'lastenkirja', [1890, 1899], 'I Aa:2')
+    ];
+    expect(
+      matched(
+        ['I Aa:2 Pää- ja rippikirjat (1890-1899)', 'Lastenkirjat (1890-1899)'],
+        books
+      )
+    ).toEqual([['1'], ['2']]);
+  });
+
+  test('are found by the kind and the years when a code is missing', () => {
+    const books = [
+      book('1', 'syntyneet', [1862, 1879], ''),
+      book('2', 'lastenkirja', [1876, 1880], 'I Ab:8', 'AP'),
+      book('3', 'lastenkirja', [1876, 1880], '', 'MKO2'),
+      book('4', 'syntyneet-vihityt', [1800, 1810], '')
+    ];
+    expect(
+      matched(
+        [
+          'I C:8 Syntyneiden ja kastettujen luettelot (1862-1879)',
+          'Lastenkirjat (1876-1880)',
+          'Syntyneiden ja kastettujen luettelot (1800-1810)'
+        ],
+        books
+      )
+    ).toEqual([['1'], ['2'], []]);
+  });
+
+  test('can follow one another to have the years', () => {
+    const label = 'I C:10 Syntyneiden ja kastettujen luettelot (1890-1905)';
+    const first = book('1', 'syntyneet', [1890, 1900], '');
+    const second = book('2', 'syntyneet', [1901, 1905], '');
+    expect(found(label, [second, first])).toEqual(['1', '2']);
+    expect(found(label, [first])).toEqual([]);
+    const gap = book('3', 'syntyneet', [1903, 1905], '');
+    expect(found(label, [first, gap])).toEqual([]);
+    expect(found(label, [first, second, gap])).toEqual([]);
+  });
+
+  test('are not guessed when more than one fits', () => {
+    const one = book('1', 'rippikirja', [1881, 1890], '');
+    const two = book('2', 'rippikirja', [1881, 1890], '');
+    const label = 'Rippikirjat, I (1881-1890)';
+    expect(found(label, [one, two])).toEqual([]);
+    expect(matched([label, 'Rippikirjat, II (1881-1890)'], [one])).toEqual([
+      [],
+      []
+    ]);
+    // The code tells that the book is another Volume.
+    const other = book('3', 'rippikirja', [1881, 1890], 'I Aa:9');
+    expect(found('I Aa:8 Rippikirjat (1881-1890)', [other])).toEqual([]);
   });
 });
