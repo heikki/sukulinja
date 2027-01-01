@@ -19,7 +19,7 @@ export interface MemoryArchive {
 }
 
 export type MemoryAstia = Astia & {
-  // The requests, in order: "volumes <archive>", "images <volume>", "peek
+  // The requests, in order: "volumes <archive>", "volumes now <archive>", "images <volume>", "peek
   // <volume>", "now <volume>", "refresh <volume>", "title <archive>", "bytes <file>", "list
   // <letter>".
   asked: string[];
@@ -102,6 +102,17 @@ export function memoryAstia(
     return found;
   }
 
+  function volumesOf(archiveId: string) {
+    return archive(archiveId).volumes.map((v) =>
+      volumeOf({
+        id: v.id,
+        level: 'file',
+        label: v.label,
+        digitized: v.digitized ?? true
+      })
+    );
+  }
+
   return {
     asked,
 
@@ -113,16 +124,12 @@ export function memoryAstia(
 
     async archiveVolumes(archiveId) {
       ask(`volumes ${archiveId}`);
-      return await Promise.resolve(
-        archive(archiveId).volumes.map((v) =>
-          volumeOf({
-            id: v.id,
-            level: 'file',
-            label: v.label,
-            digitized: v.digitized ?? true
-          })
-        )
-      );
+      return await Promise.resolve(volumesOf(archiveId));
+    },
+
+    async archiveVolumesNow(archiveId) {
+      ask(`volumes now ${archiveId}`);
+      return await Promise.resolve(volumesOf(archiveId));
     },
 
     async volumeImages(volumeId, size = 'full') {

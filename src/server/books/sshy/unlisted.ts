@@ -32,6 +32,17 @@ function oneCodeOf(book: SshyBook) {
   return code !== null && code.from === code.to ? code : null;
 }
 
+// True when SSHY also has photographs of the original of the same book.
+function isReplaced(book: SshyBook, code: Code, among: SshyBook[]) {
+  return isReplacedFilm(
+    book,
+    among.filter((other) => {
+      const its = oneCodeOf(other);
+      return its !== null && holdsCode(its, code);
+    })
+  );
+}
+
 // True when the Volume can be the book. A Volume without a code can be it when
 // the kind is the same and the years overlap.
 function canBeBook(volume: VolumeToMatch, book: SshyBook, code: Code) {
@@ -61,7 +72,7 @@ export function sshyVolume(id: string, label: string, astiaHas: boolean) {
 }
 
 // The books that Astia does not list, as Volumes. `taken` has the books that
-// are a Volume of Astia.
+// are a Volume already.
 export function unlistedBooks(
   volumes: VolumeToMatch[],
   books: SshyBook[],
@@ -74,7 +85,7 @@ export function unlistedBooks(
       book.years === null ||
       !SHOWN.includes(book.kind) ||
       taken.has(book) ||
-      isReplacedFilm(book, books) ||
+      isReplaced(book, code, books) ||
       volumes.some((v) => canBeBook(v, book, code))
     ) {
       return [];

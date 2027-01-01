@@ -370,18 +370,33 @@ describe('a book that Astia does not list', () => {
 
   test('tells when Astia lists and digitizes it', async () => {
     await open().astia.volumeImages(ID);
-    const { archiveVolumes } = astia;
-    astia.archiveVolumes = async (id) => [
-      ...(await archiveVolumes(id)),
-      volumeOf({
-        id: '4',
-        level: 'file',
-        label: 'I Aa:38 Rippikirjat (1910-1919)',
-        digitized: true
-      })
-    ];
+    // The kept list of the archive is old, so the weekly check asks again.
+    astia.archiveVolumesNow = async () =>
+      await Promise.resolve([
+        volumeOf({
+          id: '4',
+          level: 'file',
+          label: 'I Aa:38 Rippikirjat (1910-1919)',
+          digitized: true
+        })
+      ]);
     const sources = open();
-    expect(await own(sources)).toMatchObject({ sshy: { astiaHas: true } });
+    await sources.checkAstia();
+    expect(await sources.atSshy(ID)).toEqual({ astiaHas: false });
+    setSystemTime(Date.now() + 8 * 24 * 60 * 60 * 1000);
+    await sources.checkAstia();
     expect(await sources.atSshy(ID)).toEqual({ astiaHas: true });
+    expect(await own(sources)).toMatchObject({ sshy: { astiaHas: true } });
+  });
+
+  test('has no second Volume of its film after the first use', async () => {
+    const { books } = sshy;
+    sshy.books = async (parish) => {
+      const all = await books(parish);
+      return [...all, { ...all[0]!, id: '201', film: 'MKO1' }];
+    };
+    await open().astia.volumeImages(ID);
+    const volumes = await open().astia.archiveVolumes(ARCHIVE);
+    expect(volumes.filter((v) => v.id.startsWith('sshy-'))).toHaveLength(1);
   });
 });

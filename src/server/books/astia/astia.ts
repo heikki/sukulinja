@@ -62,6 +62,9 @@ export interface Astia {
   // The Volumes of the population register of the archive (I
   // VÄESTÖREKISTERIARKISTO).
   archiveVolumes: (archiveId: string) => Promise<Volume[]>;
+  // The same Volumes as Astia lists them at this moment. The function asks for
+  // each series of the archive, so it takes many seconds. It keeps nothing.
+  archiveVolumesNow: (archiveId: string) => Promise<Volume[]>;
   // The file ids of the Images of the Volume, in viewer order. They are full
   // size, or the 250px thumbnails that Astia lists beside them.
   volumeImages: (volumeId: string, size?: ImageSize) => Promise<string[]>;
@@ -172,6 +175,12 @@ function imagesPath(volumeId: string) {
 interface ImageLists {
   isot?: XmlNode[];
   pienet?: XmlNode[];
+}
+
+// The answer about an archive, a series or a Volume.
+interface UnitAnswer {
+  sisaltyvat?: XmlNode[] | '';
+  titles?: string;
 }
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -449,28 +458,35 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     return json;
   }
 
-  async function readOne(id: string) {
-    return trusted<{ sisaltyvat?: XmlNode[] | ''; titles?: string }>(
-      await fetchJson(`ws/aineisto/readOne.php?id=${id}`)
-    );
+  function unitPath(id: string) {
+    return `ws/aineisto/readOne.php?id=${id}`;
   }
 
-  async function crawlSeries(id: string): Promise<Volume[]> {
-    const units = unitsOf(await readOne(id));
+  async function readOne(id: string) {
+    return trusted<UnitAnswer>(await fetchJson(unitPath(id)));
+  }
+
+  async function readOneNow(id: string) {
+    const path = unitPath(id);
+    return trusted<UnitAnswer>(parseAnswer(await fetchPast(path), path));
+  }
+
+  async function crawlSeries(id: string, read = readOne): Promise<Volume[]> {
+    const units = unitsOf(await read(id));
     const volumes = units.filter((u) => u.level === 'file').map(volumeOf);
     const series = units.filter(
       (u) => u.level !== 'file' && !SKIP_SERIES.test(u.label)
     );
     const nested = await Promise.all(
-      series.map(async (u) => await crawlSeries(u.id))
+      series.map(async (u) => await crawlSeries(u.id, read))
     );
     return [...volumes, ...nested.flat()];
   }
 
-  async function crawlArchive(archiveId: string) {
-    const units = unitsOf(await readOne(archiveId));
+  async function crawlArchive(archiveId: string, read = readOne) {
+    const units = unitsOf(await read(archiveId));
     const register = units.find((u) => /VÄESTÖREKISTERI/i.test(u.label));
-    return register === undefined ? [] : await crawlSeries(register.id);
+    return register === undefined ? [] : await crawlSeries(register.id, read);
   }
 
   return {
@@ -483,6 +499,9 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
       }
       return await hit;
     },
+
+    archiveVolumesNow: async (archiveId) =>
+      await crawlArchive(archiveId, readOneNow),
 
     async volumeImages(volumeId, size = 'full') {
       const json = trusted<ImageLists>(await fetchJson(imagesPath(volumeId)));

@@ -182,15 +182,14 @@ export function openImageSources(options: Options) {
         return ((await astia.cachedImages(volume.id))?.length ?? 0) > 0;
       })
     );
+    const books = await parishBooksOf(archiveId);
     // A book that is a used Volume of its own stays that Volume.
-    const books = (await parishBooksOf(archiveId)).filter(
-      (b) => !kept.has(sshyVolumeId(b.id))
-    );
+    const used = books.filter((b) => kept.has(sshyVolumeId(b.id)));
     const matches = matchBooks(
       volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
-      books
+      books.filter((b) => !used.includes(b))
     );
-    const taken = new Set([...matches.values()].flat());
+    const taken = new Set([...used, ...[...matches.values()].flat()]);
     const own = unlisted(
       archiveId,
       volumes,
@@ -377,16 +376,11 @@ export function openImageSources(options: Options) {
 
   // -------------------------------------------------- the notice of Astia
 
-  // For a Volume that Astia did not list, its archival code in the list of the
-  // archive tells.
-  async function astiaHasNow(volumeId: string, link: SshyLink) {
-    return link.archive === undefined
-      ? (await astia.imagesNow(volumeId)).length > 0
-      : astiaHasCode(await astia.archiveVolumes(link.archive), link.label);
-  }
-
-  async function askAstia(volumeId: string, link: SshyLink) {
-    const astiaHas = await astiaHasNow(volumeId, link);
+  async function saveAnswer(
+    volumeId: string,
+    link: SshyLink,
+    astiaHas: boolean
+  ) {
     const asked = new Date().toISOString();
     await links.save(volumeId, (now) => ({
       ...(now ?? link),
@@ -395,6 +389,20 @@ export function openImageSources(options: Options) {
     }));
     if (astiaHas !== link.astiaHas) changes += 1;
     return { astiaHas };
+  }
+
+  async function askAstia(volumeId: string, link: SshyLink) {
+    const astiaHas = (await astia.imagesNow(volumeId)).length > 0;
+    return await saveAnswer(volumeId, link, astiaHas);
+  }
+
+  // For a Volume that Astia did not list, its archival code in the list of the
+  // archive tells. One question about the archive answers for all its Volumes.
+  async function askArchive(archive: string, due: Array<[string, SshyLink]>) {
+    const volumes = await astia.archiveVolumesNow(archive);
+    for (const [volumeId, link] of due) {
+      await saveAnswer(volumeId, link, astiaHasCode(volumes, link.label));
+    }
   }
 
   return {
@@ -410,12 +418,14 @@ export function openImageSources(options: Options) {
     uses: async (volumeId: string) => (await links.of(volumeId)) !== undefined,
 
     // Asks Astia now whether it has Images of a Volume that uses SSHY. When
-    // Astia does not answer, the result is the last answer. The result is null
-    // for a Volume that does not use SSHY.
+    // Astia does not answer, the result is the last answer. It is also the last
+    // answer for a Volume that Astia did not list, because that question is
+    // slow. The result is null for a Volume that does not use SSHY.
     atSshy: async (volumeId: string): Promise<AtSshy | null> => {
       const link = await links.of(volumeId);
       if (link === undefined) return null;
       await saveNumbers(volumeId, link);
+      if (link.archive !== undefined) return { astiaHas: link.astiaHas };
       try {
         return await askAstia(volumeId, link);
       } catch (err) {
@@ -428,11 +438,27 @@ export function openImageSources(options: Options) {
     // week. The next check asks again about a Volume that Astia gave no answer
     // for.
     async checkAstia() {
-      for (const [volumeId, link] of await links.all()) {
-        const age = Date.now() - Date.parse(link.asked);
-        if (link.astiaHas || age < CHECK_MS) continue;
+      const due = [...(await links.all())].filter(
+        ([, link]) =>
+          !link.astiaHas && Date.now() - Date.parse(link.asked) >= CHECK_MS
+      );
+      const byArchive = Map.groupBy(due, ([, link]) => link.archive ?? null);
+      const questions = [...byArchive].flatMap(([archive, of]) =>
+        archive === null
+          ? of.map(
+              ([id, link]) =>
+                async () =>
+                  void (await askAstia(id, link))
+            )
+          : [
+              async () => {
+                await askArchive(archive, of);
+              }
+            ]
+      );
+      for (const ask of questions) {
         try {
-          await askAstia(volumeId, link);
+          await ask();
         } catch (err) {
           if (!(err instanceof AstiaError)) throw err;
         }

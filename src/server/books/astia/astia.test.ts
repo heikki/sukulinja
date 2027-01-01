@@ -200,6 +200,14 @@ test('keeps answers in its folder, for the next Astia opened on it', async () =>
   expect(sent).toEqual([]);
 });
 
+test('asks for the Volumes of this moment each time', async () => {
+  const astia = open();
+  const kept = await astia.archiveVolumes(ARCHIVE);
+  sent = [];
+  expect(await astia.archiveVolumesNow(ARCHIVE)).toEqual(kept);
+  expect(sent).toHaveLength(3);
+});
+
 test('Astias on different folders share nothing', async () => {
   await open(join(dir, 'a')).archiveVolumes(ARCHIVE);
   sent = [];
