@@ -124,3 +124,13 @@ test('tells of a connection that stops in the middle of the answer', async () =>
     );
   expect(await failure(open().parishes())).toBeInstanceOf(SshyError);
 });
+
+test('corrects the names in a list that an earlier version kept', async () => {
+  const list = [{ id: '394', name: 'PieksÃ¤mÃ¤ki' }];
+  await Bun.write(
+    join(dir, 'parishes.json'),
+    JSON.stringify({ at: Date.now(), list })
+  );
+  expect(await open().parishes()).toEqual([{ id: '394', name: 'Pieksämäki' }]);
+  expect(sent).toEqual([]);
+});

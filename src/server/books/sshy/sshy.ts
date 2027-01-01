@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { AstiaError, NoImageError } from '@/server/books/astia/astia';
 import { trusted } from '@/shared/trusted';
 
+import { corrected, decoded } from './decode';
 import { booksOf, imageSrcOf, indexOf, parishesOf } from './pages';
 import type { SshyBook, SshyPage, SshyParish } from './pages';
 
@@ -60,15 +61,6 @@ interface SshyOptions {
 
 function authorization({ user, password }: SshyLogin) {
   return `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
-}
-
-// The site has pages in UTF-8 and older pages in windows-1252.
-function decoded(bytes: Uint8Array) {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder('windows-1252').decode(bytes);
-  }
 }
 
 function pageOf(query: Record<string, string>) {
@@ -160,6 +152,17 @@ export function openSshy(
     return list;
   }
 
+  // An earlier version of the app kept lists with wrong characters in the
+  // names. The function corrects them.
+  async function keptList<T>(file: string) {
+    try {
+      const text = corrected(await Bun.file(file).text());
+      return trusted<{ at: number; list: T[] }>(JSON.parse(text));
+    } catch {
+      return null;
+    }
+  }
+
   // An old list is better than a wait. So the client gives it, and gets the new
   // list for the next time.
   async function listOf<T>(
@@ -168,11 +171,7 @@ export function openSshy(
     read: (page: string) => T[]
   ) {
     const file = join(cacheDir, `${name}.json`);
-    const kept = trusted<{ at: number; list: T[] } | null>(
-      await Bun.file(file)
-        .json()
-        .catch(() => null)
-    );
+    const kept = await keptList<T>(file);
     if (kept === null) return await listNow(file, url, read);
     if (Date.now() - kept.at > LIST_AGE_MS && !renewed.has(name)) {
       renewed.add(name);
