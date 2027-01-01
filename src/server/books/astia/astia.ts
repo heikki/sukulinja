@@ -346,11 +346,16 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
     return Bun.file(join(cacheDir, `${key}.json`));
   }
 
+  // An answer that stays empty means "nothing here".
+  async function crawled(path: string) {
+    const bytes = await throttled(async () => await request(path, CRAWL, 1));
+    return bytes === null ? '{}' : new TextDecoder().decode(bytes);
+  }
+
   async function cachedFetch(key: string, path: string) {
     const cached = cacheFile(key);
     if (await cached.exists()) return (await cached.json()) as unknown;
-    const bytes = await throttled(async () => await request(path, CRAWL, 1));
-    const body = bytes === null ? '{}' : new TextDecoder().decode(bytes);
+    const body = await crawled(path);
     // The function reads the answer before it keeps it, so it never keeps a
     // notice page.
     const json = parseAnswer(body, path);
@@ -468,7 +473,7 @@ export function openAstia(cacheDir: string, options: AstiaOptions = {}): Astia {
 
   async function readOneNow(id: string) {
     const path = unitPath(id);
-    return trusted<UnitAnswer>(parseAnswer(await fetchPast(path), path));
+    return trusted<UnitAnswer>(parseAnswer(await crawled(path), path));
   }
 
   async function crawlSeries(id: string, read = readOne): Promise<Volume[]> {

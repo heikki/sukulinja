@@ -74,6 +74,8 @@ test('the same code for a much older Volume is another book', () => {
   const parts = ['I Aa:19-I', 'I Aa:19-II'].map((code) =>
     book('rippikirja', [1911, 1920], code)
   );
+  // The film of another part is another book.
+  parts[1]!.film = 'MKO1';
   const old = 'I Aa:19 Rippikirjat (1843-1851)';
   const found = ['I Aa:19-I Rippikirja (1911-1920)'];
   expect(labels([old], parts)).toEqual([

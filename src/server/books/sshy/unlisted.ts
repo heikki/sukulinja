@@ -45,9 +45,15 @@ function isReplaced(book: SshyBook, among: SshyBook[]) {
         other.kind === book.kind &&
         other.years !== null &&
         overlap(other.years, book.years!) &&
-        isSame(codeOf(other.code), codeOf(book.code)!)
+        isSame(codeOf(other.code), codeOf(book.code)!) &&
+        partOf(other) === partOf(book)
     )
   );
+}
+
+// SSHY numbers the parts of one code: "-II" in "I Aa:19-II".
+function partOf(book: SshyBook) {
+  return /-[IVX]+$/u.exec(book.code)?.[0] ?? '';
 }
 
 function isSame(a: Code | null, b: Code) {
@@ -68,15 +74,13 @@ function canBeBook(volume: VolumeToMatch, book: SshyBook, code: Code) {
 }
 
 // The label has the form of a label in Astia: "I Aa:38 Rippikirja (1910-1919)".
-// SSHY numbers the parts of one code: "I Aa:19-II".
 function labelOf(book: SshyBook, { series, from, suffix }: Code) {
   const [, part, letters] = /^(?<part>[IVX]+)(?<letters>[A-Z][a-z]*)$/u.exec(
     series
   )!;
   const kind = `${book.kind[0]!.toUpperCase()}${book.kind.slice(1)}`;
-  const volume = /-[IVX]+$/u.exec(book.code)?.[0] ?? '';
   const years = `${book.years!.from}-${book.years!.to}`;
-  return `${part!} ${letters!}:${from}${suffix}${volume} ${kind} (${years})`;
+  return `${part!} ${letters!}:${from}${suffix}${partOf(book)} ${kind} (${years})`;
 }
 
 export function sshyVolume(id: string, label: string, astiaHas: boolean) {
