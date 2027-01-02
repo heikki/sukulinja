@@ -46,9 +46,30 @@ export function openLinks(root: string) {
     return await kept.get(await fileStamp(path), read);
   }
 
+  async function write(volumes: Map<string, SshyLink>) {
+    await writeJson(path, { volumes: Object.fromEntries(volumes) });
+    kept.forget();
+  }
+
   return {
     all,
     of: async (volumeId: string) => (await all()).get(volumeId),
+    // Keeps the first link of a Volume, and gives the kept one. The result is
+    // null when another Volume has one of the books.
+    async add(volumeId: string, link: SshyLink) {
+      return await withLock(lock, async () => {
+        const volumes = await read();
+        const had = volumes.get(volumeId);
+        if (had !== undefined) return had;
+        const ids = new Set(link.books.map((b) => b.id));
+        const taken = [...volumes.values()].some((other) =>
+          other.books.some((b) => ids.has(b.id))
+        );
+        if (taken) return null;
+        await write(volumes.set(volumeId, link));
+        return link;
+      });
+    },
     // `change` gets the kept link, or undefined, and gives the new one.
     async save(
       volumeId: string,
@@ -58,8 +79,7 @@ export function openLinks(root: string) {
         const volumes = await read();
         const link = change(volumes.get(volumeId));
         volumes.set(volumeId, link);
-        await writeJson(path, { volumes: Object.fromEntries(volumes) });
-        kept.forget();
+        await write(volumes);
         return link;
       });
     }

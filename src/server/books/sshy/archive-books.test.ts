@@ -4,7 +4,7 @@ import { volumeOf } from '@/server/books/astia/astia';
 import type { Volume } from '@/server/books/astia/astia';
 
 import { astiaHasBook, listArchive } from './archive-books';
-import type { ListedVolume } from './archive-books';
+import type { ArchiveVolume } from './archive-books';
 import type { SshyLink } from './links';
 import type { SshyBook } from './pages';
 
@@ -50,7 +50,7 @@ function listed(
   });
 }
 
-function idsOf(of: ListedVolume | undefined) {
+function idsOf(of: ArchiveVolume | undefined) {
   return (of?.books ?? []).map((b) => b.id);
 }
 
@@ -339,7 +339,7 @@ describe('a used book', () => {
   const second = 'I Aa:32 Rippikirjat, II Oja - Salo (1890-1899)';
   const whole = book('300', 'rippikirja', [1890, 1899], '');
 
-  function ids(list: ListedVolume[]) {
+  function ids(list: ArchiveVolume[]) {
     return list.map((l) => [l.volume.id, l.volume.digitized, idsOf(l)]);
   }
 

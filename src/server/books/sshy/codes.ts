@@ -28,12 +28,12 @@ export function codeOf(text: string): Code | null {
   };
 }
 
-// True when the code of the Volume is in the range of the code of the book.
-export function holdsCode(book: Code, volume: Code) {
+// True when the codes of `range` include each code of `code`.
+export function holdsCode(range: Code, code: Code) {
   return (
-    book.series === volume.series &&
-    book.suffix === volume.suffix &&
-    book.from <= volume.from &&
-    volume.to <= book.to
+    range.series === code.series &&
+    range.suffix === code.suffix &&
+    range.from <= code.from &&
+    code.to <= range.to
   );
 }

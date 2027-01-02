@@ -1,8 +1,8 @@
-// Tells what each book at SSHY is in the archive of its parish. A book can be a
-// Volume that Astia lists, alone or with other books. It can be a Volume of its
-// own, or the app leaves it out. A book is in one Volume only. After the first
-// use of that Volume, the book stays there, also when the rules find another
-// place for it later.
+// This module tells what each book at SSHY is in the archive of its parish. A
+// book can be a Volume that Astia lists, alone or with other books. It can be a
+// Volume of its own, or the app leaves it out. After the first use of a Volume,
+// its books stay in that Volume only. The rules can find another place for a
+// book later, but the book does not move.
 //
 // The code decides first. Without a code, the kind and the years of the book
 // tell the Volume. When the module is not sure, it finds nothing.
@@ -339,11 +339,14 @@ function labelOf(book: SshyBook, { series, from, suffix }: Code) {
   return `${part!} ${letters!}:${from}${suffix}${partOf(book)} ${kindName(book)} (${yearsText(book)})`;
 }
 
-function ownVolume(id: string, label: string, astiaHas: boolean): Volume {
-  return {
-    ...volumeOf({ id, level: 'file', label, digitized: true }),
-    sshy: { astiaHas }
-  };
+// The Volume with Images from SSHY.
+function fromSshy(volume: Volume, astiaHas: boolean): Volume {
+  return { ...volume, digitized: true, sshy: { astiaHas } };
+}
+
+function ownVolume(id: string, label: string, astiaHas: boolean) {
+  const volume = volumeOf({ id, level: 'file', label, digitized: true });
+  return fromSshy(volume, astiaHas);
 }
 
 // A book that can hold more than one Volume has no code, so its film is in the
@@ -370,7 +373,7 @@ function unlistedLabel(book: SshyBook, volumes: Volume[], books: SshyBook[]) {
 
 // `books` has the books at SSHY that the first use of the Volume keeps. It is
 // empty for a used Volume, and for a Volume with no Images from SSHY.
-export interface ListedVolume {
+export interface ArchiveVolume {
   volume: Volume;
   books: SshyBook[];
 }
@@ -385,25 +388,23 @@ interface Archive {
   kept: ReadonlyMap<string, SshyLink>;
 }
 
-// Every Volume of the archive: those that Astia lists, then the used Volumes of
-// their own, then the other books that are Volumes of their own.
+// Gives every Volume of the archive. The Volumes that Astia lists come first.
+// Then come the used Volumes of their own, and then the other books.
 export function listArchive({
   id: archive,
   volumes,
   books,
   kept
-}: Archive): ListedVolume[] {
+}: Archive): ArchiveVolume[] {
   const { matches, parted } = matchBooks(volumes, books);
   const used = new Set(
     [...kept.values()].flatMap((link) => link.books.map((b) => b.id))
   );
   const matched = new Set([...matches.values()].flat());
 
-  function listed(volume: Volume): ListedVolume {
-    const link = kept.get(volume.id);
-    if (link !== undefined) {
-      const sshy = { astiaHas: volume.digitized };
-      return { volume: { ...volume, digitized: true, sshy }, books: [] };
+  function listed(volume: Volume): ArchiveVolume {
+    if (kept.has(volume.id)) {
+      return { volume: fromSshy(volume, volume.digitized), books: [] };
     }
     const same = matches.get(volume.id) ?? [];
     // Without one of its books, the Volume would miss Images.
@@ -414,8 +415,12 @@ export function listArchive({
     ) {
       return { volume, books: [] };
     }
-    const sshy = { astiaHas: false };
-    return { volume: { ...volume, digitized: true, sshy }, books: same };
+    return { volume: fromSshy(volume, false), books: same };
+  }
+
+  function own(book: SshyBook, label: string): ArchiveVolume {
+    const volume = ownVolume(sshyVolumeId(book.id), label, false);
+    return { volume, books: [book] };
   }
 
   const usedOwn = [...kept]
@@ -424,16 +429,16 @@ export function listArchive({
       volume: ownVolume(id, label, astiaHas || astiaHasBook(volumes, label)),
       books: []
     }));
-  const own = books.flatMap((book) => {
-    if (used.has(book.id) || matched.has(book)) return [];
-    const label = parted.includes(book)
-      ? wholeLabel(book)
-      : unlistedLabel(book, volumes, books);
-    if (label === null) return [];
-    const volume = ownVolume(sshyVolumeId(book.id), label, false);
-    return [{ volume, books: [book] }];
+  const free = books.filter((b) => !used.has(b.id) && !matched.has(b));
+  const unlisted = free.flatMap((book) => {
+    if (parted.includes(book)) return [];
+    const label = unlistedLabel(book, volumes, books);
+    return label === null ? [] : [own(book, label)];
   });
-  return [...volumes.map(listed), ...usedOwn, ...own];
+  const whole = free
+    .filter((book) => parted.includes(book))
+    .map((book) => own(book, wholeLabel(book)));
+  return [...volumes.map(listed), ...usedOwn, ...unlisted, ...whole];
 }
 
 // True when Astia has digitized the book of the label. A book without a code

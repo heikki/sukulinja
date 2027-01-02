@@ -1,6 +1,6 @@
-// Finds the parish of an archive in the list of parishes at SSHY, by its
-// spellings or by the title of the archive. When the module is not sure, it
-// finds nothing.
+// This module finds the parish of an archive in the list of parishes at SSHY. The
+// spellings of the archive tell the parish first, and then its title. When the
+// module is not sure, it finds nothing.
 
 import { folded } from '@/server/common/text';
 

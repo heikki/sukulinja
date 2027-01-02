@@ -43,6 +43,8 @@ interface Options {
   ) => Promise<void>;
 }
 
+const IN_USE = 'Another volume already has these images from SSHY.';
+
 const THUMB = '-thumb';
 
 // The full-size file of a thumbnail id. The result is null for a file id of
@@ -233,8 +235,12 @@ export function openImageSources(options: Options) {
         .map(({ pages }, i) => ({ image: i + 1, pages }))
         .filter(({ pages }) => pages.length > 0)
     };
-    // Another process can keep the Volume first.
-    const link = await links.save(volumeId, (now) => now ?? made);
+    // Another process can keep the Volume first. Another Volume can also have a
+    // book, when the list came before its first use.
+    const link = await links.add(volumeId, made);
+    // The lists from before the first use are out of date.
+    changes += 1;
+    if (link === null) throw new SshyError('book in use', IN_USE);
     await saveNumbers(volumeId, link);
     return link;
   }
@@ -263,9 +269,8 @@ export function openImageSources(options: Options) {
   async function ownImages(volumeId: string, size: ImageSize) {
     const link = await linkOf(volumeId);
     if (link !== null) return filesOf(link, size);
-    throw (await login.get()) === null
-      ? new SshyError('no login', NO_LOGIN)
-      : new SshyError(`no book for ${volumeId}`);
+    if ((await login.get()) === null) throw new SshyError('no login', NO_LOGIN);
+    throw failure() ?? new SshyError(`no book for ${volumeId}`);
   }
 
   const both: Astia = {
