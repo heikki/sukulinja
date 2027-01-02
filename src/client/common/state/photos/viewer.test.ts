@@ -407,6 +407,93 @@ test('with the filter for no people, a tagged Photo keeps the steps among them',
   expect(viewer.among().map((p) => p.id)).toEqual([10, 20, 21]);
 });
 
+// Opens the Photo `b` of three Photos of person 1, from the panel.
+async function inMiddle() {
+  const [a, b, c] = [20, 21, 22].map((id) => ({ ...PORTRAIT, id }));
+  const api = memoryDatasetApi({
+    details: { 1: person(1, [a!, b!, c!]) },
+    photos: { 20: a!, 21: b!, 22: c! }
+  });
+  const selected = openSelected(api, { grace: 0 });
+  await selected.select(1);
+  const viewer = openPhotoViewer(api, selected, openPhotos(api));
+  viewer.open(b!);
+  // The Selected person is no longer on the Photo.
+  const left = { ...b!, people: [] };
+  api.person = async () => await Promise.resolve(person(1, [a!, c!]));
+  await selected.refresh();
+  viewer.changed([left]);
+  return { api, viewer };
+}
+
+test('a Photo that the Selected person leaves keeps its place in the steps', async () => {
+  const { viewer } = await inMiddle();
+  expect(viewer.among().map((p) => p.id)).toEqual([20, 21, 22]);
+  viewer.step(1);
+  expect(viewer.opened.get()?.id).toBe(22);
+  viewer.step(-1);
+  expect(viewer.opened.get()?.id).toBe(20);
+});
+
+test('a delete of a Photo that the Selected person left shows the next one', async () => {
+  const { viewer } = await inMiddle();
+  viewer.askDelete();
+  await viewer.save();
+  expect(viewer.opened.get()?.id).toBe(22);
+});
+
+// Opens the second of three Photos of the Origin A, and gives it the Origin B.
+async function newOrigin() {
+  const [a, b, c] = [20, 21, 22].map((id) => ({
+    ...PORTRAIT,
+    id,
+    origin: 'A'
+  }));
+  const moved = { ...b!, origin: 'B' };
+  const api = memoryDatasetApi({
+    photos: { 10: PORTRAIT, 20: a!, 21: b!, 22: c! }
+  });
+  api.origins = async () => await Promise.resolve(['A', 'B']);
+  const all = openPhotos(api);
+  await all.loaded();
+  all.setFilter({ origin: 'A' });
+  const viewer = openPhotoViewer(api, openSelected(api), all);
+  viewer.open(b!, 'all');
+  async function come(rows: PhotoRow[]) {
+    api.photos = async () => await Promise.resolve(rows);
+    await all.refresh();
+    viewer.changed(rows);
+  }
+  await come([PORTRAIT, a!, moved, c!]);
+  function ids() {
+    return viewer.among().map((p) => p.id);
+  }
+  return { a: a!, moved, c: c!, all, viewer, come, ids };
+}
+
+test('a Photo that gets a new Origin keeps the steps in the old Origin', async () => {
+  const { all, viewer, ids, moved } = await newOrigin();
+  expect(ids()).toEqual([20, 21, 22]);
+  all.setFilter({ origin: 'A' });
+  expect(ids()).toEqual([20, 21, 22]);
+  // The filter does not list the Photo at a new open.
+  viewer.close();
+  viewer.open(moved, 'all');
+  expect(ids()).toEqual([10, 20, 21, 22]);
+});
+
+test('another filter that does not list the Photo steps through all Photos', async () => {
+  const { all, ids } = await newOrigin();
+  all.setFilter({ noPeople: true });
+  expect(ids()).toEqual([10, 20, 21, 22]);
+});
+
+test('a Photo that left the filter follows the Timeline', async () => {
+  const { a, moved, c, come, ids } = await newOrigin();
+  await come([PORTRAIT, moved, c, a]);
+  expect(ids()).toEqual([21, 22, 20]);
+});
+
 test('the form of the details stays open when an earlier write ends', async () => {
   const answer = Promise.withResolvers<PhotoRow>();
   const api = memoryDatasetApi({ photos: { 11: GROUP } });

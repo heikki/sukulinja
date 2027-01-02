@@ -31,7 +31,7 @@ export async function describePhoto(
   return changed ?? row;
 }
 
-export function passes(photo: PhotoRow, filter: PhotoFilter) {
+function passes(photo: PhotoRow, filter: PhotoFilter) {
   if ('noPeople' in filter) return photo.people.length === 0;
   return 'all' in filter || photo.origin === filter.origin;
 }

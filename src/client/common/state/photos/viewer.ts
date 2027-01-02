@@ -13,7 +13,7 @@ import type {
   TypedPhotoDetails
 } from '@/shared/types';
 
-import { describePhoto, passes } from '.';
+import { describePhoto } from '.';
 import type { Photos } from '.';
 
 // `moving` is true for an edit of their Tag, not a new Tag.
@@ -61,6 +61,13 @@ export function busy(mode: PhotoMode | null) {
 // the Photos view, they go through all Photos.
 export type PhotosFrom = 'person' | 'all';
 
+// A list of Photos for the steps. `source` names the filter or the person that
+// gives the list.
+interface StepList {
+  source: string;
+  photos: PhotoRow[];
+}
+
 // A move of a Photo viewer step. 'up' and 'down' move one row of the grid of
 // the Photos, in the Photos view or in the person panel.
 export type PhotoMove = Move | 'up' | 'down';
@@ -81,6 +88,8 @@ export interface PhotoViewer {
   // A new open of the shown Photo only changes the list of the steps. So it
   // keeps a pending Tag.
   open: (photo: PhotoRow, from?: PhotosFrom) => void;
+  // The Photos that the steps go through. The shown Photo stays among them after
+  // a write takes it out of their list.
   among: () => PhotoRow[];
   // Moves one or ten Photos back or forward, or to the first or last Photo. A
   // move of more than one Photo stops at either end. It does nothing while the
@@ -145,28 +154,58 @@ export function openPhotoViewer(
     all: null
   };
 
-  // True when the shown Photo had no people at its open.
-  let hadNoPeople = false;
+  // The last list of the steps that had the shown Photo.
+  let last: StepList | null = null;
 
   // The refusal of a write that ended while the form of the details was open. It
   // shows after the form closes.
   let heldRefusal: PhotoMode | null = null;
 
-  function among() {
-    if (from.get() === 'person') return selected.details.get()?.photos ?? [];
+  // The list that the steps go through now, or null before the details come.
+  function current(): StepList | null {
+    if (from.get() === 'all') {
+      const source = JSON.stringify(photos.filter.get());
+      return { source, photos: photos.shown() };
+    }
+    const details = selected.details.get();
+    return details === null
+      ? null
+      : { source: `person ${details.id}`, photos: details.photos };
+  }
+
+  // The list with the shown Photo put back at its position. The Photos view has
+  // the order of all Photos. In the person panel, the Photo comes after the
+  // nearest Photo that was before it.
+  function putBack(shown: PhotoRow, was: PhotoRow[], now: PhotoRow[]) {
     const all = photos.all.get();
-    // A Photo that left the filter, for example by a new Origin, steps
-    // through all Photos.
-    const shown = photos.shown();
-    const id = opened.get()?.id;
-    if (shown.some((p) => p.id === id)) return shown;
-    if (!Array.isArray(all)) return [];
-    // The first Tag takes the Photo out of the Photos with no people. The next
-    // step still goes to the next Photo with no people.
-    const by = photos.filter.get();
-    return 'noPeople' in by && hadNoPeople
-      ? all.filter((p) => p.id === id || passes(p, by))
-      : all;
+    if (from.get() === 'all' && Array.isArray(all)) {
+      const ids = new Set([shown.id, ...now.map((p) => p.id)]);
+      return all.filter((p) => ids.has(p.id));
+    }
+    const ids = now.map((p) => p.id);
+    const at = was.findIndex((p) => p.id === shown.id);
+    const before = was.slice(0, at).findLast((p) => ids.includes(p.id));
+    const to = before === undefined ? 0 : ids.indexOf(before.id) + 1;
+    return now.toSpliced(to, 0, shown);
+  }
+
+  // Each call remembers the list while it has the shown Photo. A write can take
+  // the Photo out of the list. For example, a first Tag takes it out of the
+  // Photos with no people. Then the Photo stays at its position until the next
+  // step. A Photo that the filter never listed steps through all Photos.
+  function among() {
+    const shown = opened.get();
+    const now = current();
+    if (shown === null || now === null) return [];
+    if (now.photos.some((p) => p.id === shown.id)) {
+      last = now;
+      return now.photos;
+    }
+    if (last?.source === now.source) {
+      return putBack(shown, last.photos, now.photos);
+    }
+    const all = photos.all.get();
+    return from.get() === 'all' && Array.isArray(all) ? all : now.photos;
   }
 
   // A move of rows as a move of Photos.
@@ -177,9 +216,7 @@ export function openPhotoViewer(
   }
 
   function show(photo: PhotoRow | null) {
-    if (photo !== null && photo.id !== opened.get()?.id) {
-      hadNoPeople = photo.people.length === 0;
-    }
+    if (photo?.id !== opened.get()?.id) last = null;
     heldRefusal = null;
     mode.set(null);
     opened.set(photo);
@@ -311,6 +348,8 @@ export function openPhotoViewer(
       from.set(at);
       if (opened.get()?.id === photo.id) opened.set(photo);
       else show(photo);
+      // This call remembers the list.
+      among();
     },
     among,
     step(move) {
@@ -320,7 +359,9 @@ export function openPhotoViewer(
       const at = list.findIndex((p) => p.id === shown?.id);
       if (at === -1) return;
       const to = indexAfter(numbered(move), at, list.length);
-      if (to !== null) show(list[to]!);
+      if (to === null) return;
+      show(list[to]!);
+      among();
     },
     setColumns(grid, count) {
       columns[grid] = count;

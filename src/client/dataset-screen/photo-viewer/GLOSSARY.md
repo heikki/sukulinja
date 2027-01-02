@@ -57,7 +57,7 @@ The place where the person looks at a Photo.
 - It shows the Boxes of the people over the Photo, and lists those people next to it. The **related people** follow under their own heading. Each item in the list opens its person.
 - A right-click tags a person, adds a **related person**, edits a Box, deletes a Tag or uses it as the **Portrait** of the person. A right-click can also change the **Details** of the Photo, or delete the Photo with all its links and its file.
 - It shows the **Details** of the Photo under the people.
-- ←/→ go through the Photos that it opened among.
+- ←/→ go through the Photos that it opened among. A change, such as a removed Tag or a new Origin, can take the Photo out of them. Then the Photo stays at its position until the next step.
 
 It belongs to the Selected person, as the Scan viewer does. Only one of the two viewers is open at a time.
 _Avoid_: Photoweaver (only as the nickname that Heikki uses).
