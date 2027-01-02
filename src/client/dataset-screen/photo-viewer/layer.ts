@@ -39,9 +39,8 @@ interface Popup {
 
 // The Tag layer over the Photo.
 //
-// - It has the menu of a right-click (`openMenu`), the form of the title and
-//   description of the Photo (`openTitle`), and the form of its Origin
-//   (`openOrigin`).
+// - It has the menu of a right-click (`openMenu`), and the form of the details
+//   of the Photo.
 // - It has the possible people for a new Tag or a new related person: the
 //   family of the Selected person, or a person from a search. A related person
 //   cannot be someone who is already on the Photo.
@@ -77,7 +76,6 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   @property({ attribute: false }) size: Viewport | null = null;
 
   @state() private popup: Popup | null = null;
-  @state() private describing = false;
   // The confirm of the delete of a Tag or the Photo shows there, as the Scan
   // viewer asks about its Box.
   private menuAt: Point | null = null;
@@ -121,7 +119,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
     this.state.photos.load();
     this.state.facts.loadPlaces();
     this.popup = null;
-    this.describing = true;
+    this.viewer.askDetails();
   }
 
   private isPortrait(personId: number) {
@@ -217,7 +215,8 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
 
   private renderDetails() {
     const { photo } = this;
-    if (!this.describing || photo === null) return nothing;
+    const kind = this.viewer.mode.get()?.kind;
+    if (kind !== 'describing' || photo === null) return nothing;
     return html`<sl-photo-details-form
       .details=${detailsOf(photo)}
       .path=${photo.path}
@@ -227,7 +226,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
         await this.viewer.describe(details);
       }}
       @closed=${() => {
-        this.describing = false;
+        this.viewer.cancel();
       }}
     ></sl-photo-details-form>`;
   }

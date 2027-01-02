@@ -40,12 +40,14 @@ export type PhotoAction = 'portrait' | 'relate' | 'unrelate';
 // - `tagging`: a Tag waits for its save or discard.
 // - `removing`: the removal of the Tag of this person waits for a confirm.
 // - `deleting`: the delete of the Photo waits for a confirm.
+// - `describing`: the form with the details of the Photo is open.
 // - `version`: a new version of the Photo waits (ADR-0048).
 // - `refused`: the app refused a write that saves at once.
 export type PhotoMode =
   | { kind: 'tagging'; tag: PendingTag }
   | { kind: 'removing'; personId: number }
   | { kind: 'deleting' }
+  | { kind: 'describing' }
   | { kind: 'version'; version: NewVersion }
   | { kind: 'refused'; action: PhotoAction; reason: string };
 
@@ -101,6 +103,8 @@ export interface PhotoViewer {
   setBox: (box: Box) => void;
   untag: (personId: number) => void;
   askDelete: () => void;
+  // Opens the form with the details of the Photo.
+  askDetails: () => void;
   cancel: () => void;
   // Saves the pending Tag, removes the requested Tag, deletes the Photo, or
   // replaces it with its new version. It throws ApiError for a refusal, except
@@ -112,11 +116,9 @@ export interface PhotoViewer {
   // (ADR-0046).
   relate: (personId: number) => Promise<void>;
   unrelate: (personId: number) => Promise<void>;
-  // Gives the shown Photo the Origin of this title, or none for null
-  // (ADR-0044). It throws ApiError for a refusal.
-  setOrigin: (origin: string | null) => Promise<void>;
   // Gives the shown Photo its details (ADR-0045, ADR-0047), and its Origin
-  // when that changed. It throws ApiError for a refusal.
+  // when that changed. It throws ApiError for a refusal. The form stays open
+  // until `cancel`, so it can show the refusal.
   describe: (details: TypedPhotoDetails) => Promise<void>;
   // Compares the file with the shown Photo, and replaces the file of the
   // Photo when the match is sure. Else `save` replaces it, after the person
@@ -146,6 +148,10 @@ export function openPhotoViewer(
   // True when the shown Photo had no people at its open.
   let hadNoPeople = false;
 
+  // The refusal of a write that ended while the form of the details was open. It
+  // shows after the form closes.
+  let heldRefusal: PhotoMode | null = null;
+
   function among() {
     if (from.get() === 'person') return selected.details.get()?.photos ?? [];
     const all = photos.all.get();
@@ -174,8 +180,16 @@ export function openPhotoViewer(
     if (photo !== null && photo.id !== opened.get()?.id) {
       hadNoPeople = photo.people.length === 0;
     }
+    heldRefusal = null;
     mode.set(null);
     opened.set(photo);
+  }
+
+  // Shows the new state of the shown Photo. The form of the details stays open,
+  // because it names no people.
+  function renew(photo: PhotoRow) {
+    if (mode.get()?.kind === 'describing') opened.set(photo);
+    else show(photo);
   }
 
   function version() {
@@ -206,7 +220,7 @@ export function openPhotoViewer(
   }
 
   function saved(photo: PhotoRow) {
-    if (opened.get()?.id === photo.id) show(photo);
+    if (opened.get()?.id === photo.id) renew(photo);
   }
 
   // Runs a write on the shown Photo, and shows the new Photo or the refusal.
@@ -222,9 +236,15 @@ export function openPhotoViewer(
       saved(await run(photo.id));
     } catch (err) {
       if (!(err instanceof ApiError)) throw err;
-      if (opened.get()?.id === photo.id && mode.get() === null) {
-        mode.set({ kind: 'refused', action, reason: err.message });
-      }
+      if (opened.get()?.id !== photo.id) return;
+      const refusal: PhotoMode = {
+        kind: 'refused',
+        action,
+        reason: err.message
+      };
+      const now = mode.get();
+      if (now === null) mode.set(refusal);
+      else if (now.kind === 'describing') heldRefusal = refusal;
     }
   }
 
@@ -285,7 +305,7 @@ export function openPhotoViewer(
         row.path === was.path &&
         JSON.stringify(row.people) === JSON.stringify(was.people);
       if (same) opened.set(row);
-      else show(row);
+      else renew(row);
     },
     open(photo, at = 'person') {
       from.set(at);
@@ -334,8 +354,13 @@ export function openPhotoViewer(
       if (opened.get() === null || busy(mode.get())) return;
       mode.set({ kind: 'deleting' });
     },
+    askDetails() {
+      if (opened.get() === null || busy(mode.get())) return;
+      mode.set({ kind: 'describing' });
+    },
     cancel() {
-      mode.set(null);
+      mode.set(heldRefusal);
+      heldRefusal = null;
     },
     async save() {
       const photo = opened.get();
@@ -370,12 +395,6 @@ export function openPhotoViewer(
         'unrelate',
         async (photoId) => await api.unrelate({ photoId, personId })
       );
-    },
-    async setOrigin(origin) {
-      const photo = opened.get();
-      if (photo === null) return;
-      const [changed] = await api.setOrigin({ photoIds: [photo.id], origin });
-      if (changed !== undefined) saved(changed);
     },
     async replaceWith(files) {
       const photo = opened.get();

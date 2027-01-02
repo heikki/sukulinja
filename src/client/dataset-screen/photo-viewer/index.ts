@@ -200,8 +200,10 @@ class PhotoViewerElement extends SignalWatcher(LitElement) {
     this.state.photoViewer.step(move);
   };
 
+  // The form of the details is a modal, so the Photo behind it stays as it was.
   private get editing() {
-    return this.state.photoViewer.mode.get() !== null;
+    const mode = this.state.photoViewer.mode.get();
+    return mode !== null && mode.kind !== 'describing';
   }
 
   // The match of a new version that waits for the person (ADR-0048).

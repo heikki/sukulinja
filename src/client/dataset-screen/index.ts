@@ -18,7 +18,7 @@ import {
   setDetailsWidth
 } from '@/client/common/data/prefs/dock';
 import { preferredGenerations } from '@/client/common/data/prefs/generations';
-import { appState, busy } from '@/client/common/state';
+import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { avatarHref } from '@/client/common/ui/avatars/cache';
 import {
@@ -55,17 +55,12 @@ class DatasetScreenElement extends SignalWatcher(LitElement) {
   @state() private details = detailsOpen();
   @state() private detailsWidth = detailsWidth();
 
-  // While the Photos view shows, only the view takes pictures. A pending change
-  // in the Photo viewer refuses the drop, because the first new Photo opens
-  // there.
+  // While the Photos view shows, only the view takes pictures.
   private readonly dropped = new PictureDrop(
     this,
-    () =>
-      !this.state.photos.viewing.get() &&
-      this.state.photos.adding.get() === null &&
-      !busy(this.state.photoViewer.mode.get()),
+    () => !this.state.photos.viewing.get() && this.state.newPhotos.canTake(),
     (files) => {
-      void this.state.photos.wait(files);
+      void this.state.newPhotos.wait(files);
     }
   );
 

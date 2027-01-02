@@ -32,6 +32,8 @@ import { openTree } from './people/tree';
 import type { Tree } from './people/tree';
 import { openPhotos } from './photos';
 import type { Photos } from './photos';
+import { openNewPhotos } from './photos/new-photos';
+import type { NewPhotos } from './photos/new-photos';
 import { openPhotoViewer } from './photos/viewer';
 import type { PhotoViewer } from './photos/viewer';
 import { rereading } from './refresh';
@@ -60,6 +62,7 @@ export type {
   PhotoViewer
 } from './photos/viewer';
 export type { Photos } from './photos';
+export type { NewPhotos } from './photos/new-photos';
 export type { PersonEdits } from './chart/person-edits';
 export type { Reminders } from './corner/reminders';
 export type { ImageOpen, LeaveAnswer, LinkOpen, Viewer } from './viewer';
@@ -81,6 +84,7 @@ export interface AppState {
   // Only one viewer is open at a time.
   photoViewer: PhotoViewer;
   photos: Photos;
+  newPhotos: NewPhotos;
   volumes: Volumes;
   // A selection moves `selected`, then the viewer.
   chart: Chart;
@@ -117,6 +121,14 @@ export function openAppState(
     tree: () => tree.people.get()
   });
   const chart = openChart(tree, selected, viewer, photoViewer);
+  const newPhotos = openNewPhotos(api, {
+    photos,
+    photoViewer,
+    scanPending: () => viewer.change.pending.get() !== null,
+    show: (photo) => {
+      chart.openPhoto(photo, 'all');
+    }
+  });
   const reminders = openReminders(api);
 
   function valueOf<T>(read: PromiseSettledResult<T | null>) {
@@ -155,6 +167,7 @@ export function openAppState(
     viewer,
     photoViewer,
     photos,
+    newPhotos,
     volumes: openVolumes({ api, app, pages: pageWork(api, viewer) }),
     chart,
     reminders,

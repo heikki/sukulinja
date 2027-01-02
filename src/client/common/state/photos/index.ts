@@ -4,12 +4,7 @@ import { ApiError } from '@/client/common/data/dataset-api';
 import type { DatasetApi } from '@/client/common/data/dataset-api';
 import { Latest } from '@/client/common/state/store';
 import type { Readable } from '@/client/common/state/store';
-import type { AddedPhoto, PhotoRow, TypedPhotoDetails } from '@/shared/types';
-
-interface Adding {
-  done: number;
-  of: number;
-}
+import type { PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 // The Photos that the Photos view shows: all, those with no person, those with
 // no Origin, or those with the Origin of this title (ADR-0044).
@@ -18,12 +13,6 @@ export type PhotoFilter =
 
 export const ALL_PHOTOS: PhotoFilter = { all: true };
 export const NO_PEOPLE: PhotoFilter = { noPeople: true };
-
-// New pictures, and the Origin that their form starts with.
-export interface WaitingPhotos {
-  files: File[];
-  origin: string;
-}
 
 // Saves the details, and then the Origin when it changed. The result is the
 // Photo after both. `saved` gets the Photo after each save. So a refused Origin
@@ -45,20 +34,6 @@ export async function describePhoto(
 export function passes(photo: PhotoRow, filter: PhotoFilter) {
   if ('noPeople' in filter) return photo.people.length === 0;
   return 'all' in filter || photo.origin === filter.origin;
-}
-
-// The Origin that the form of new Photos starts with. It is the Origin of the
-// filter. For another filter, it is the Origin of the newest Photo that has
-// one, because a person often adds the Photos of one album in many parts.
-function originForNew(all: PhotoRow[], filter: PhotoFilter) {
-  if ('origin' in filter) return filter.origin ?? '';
-  const newest = all
-    .filter((p) => p.origin !== null)
-    .reduce<PhotoRow | null>(
-      (a, p) => (a !== null && a.id > p.id ? a : p),
-      null
-    );
-  return newest?.origin ?? '';
 }
 
 // Every Photo of the dataset, as the Photos view lists them. The state asks for
@@ -103,24 +78,9 @@ export interface Photos {
   // Asks for them again, when they came before or a request runs. The result
   // is the new Photos, or null when no new Photos came.
   refresh: () => Promise<PhotoRow[] | null>;
-  // The new pictures that wait for the person to give their Origin. The Photos
-  // view asks for it, and the corner opens the view.
-  waiting: Readable<WaitingPhotos | null>;
-  // The pictures wait after a load of the Photos ends, so the Origin of the form
-  // does not change while the person types.
-  wait: (files: File[]) => Promise<void>;
-  // The person gave the Origin or cancelled.
-  stopWaiting: () => void;
   // True while the Photos view shows. Then only the view takes dropped pictures.
   viewing: Readable<boolean>;
   setViewing: (on: boolean) => void;
-  // Adds the pictures one after another, and gives the new Photos the Origin
-  // of this title, if any. The result is the first new Photo, else the first existing
-  // Photo, else null.
-  add: (files: File[], origin?: string | null) => Promise<PhotoRow | null>;
-  adding: Readable<Adding | null>;
-  refused: Readable<string[]>;
-  dismiss: () => void;
 }
 
 export function openPhotos(api: DatasetApi): Photos {
@@ -129,12 +89,7 @@ export function openPhotos(api: DatasetApi): Photos {
   const filter = signal<PhotoFilter>(ALL_PHOTOS);
   const selecting = signal(false);
   const chosen = signal<ReadonlySet<number>>(new Set());
-  const adding = signal<Adding | null>(null);
-  const refused = signal<string[]>([]);
-  const waiting = signal<WaitingPhotos | null>(null);
   const viewing = signal(false);
-  // The number of the last wait. A newer wait or a stop drops an older one.
-  let waits = 0;
   const req = new Latest();
   let asked = false;
   let asking: Promise<unknown> = Promise.resolve();
@@ -182,57 +137,6 @@ export function openPhotos(api: DatasetApi): Photos {
     return await got;
   }
 
-  // Sends the refusal of the app to `why`. Any other error is a bug.
-  async function noting<T>(why: string[], ask: () => Promise<T>) {
-    try {
-      return await ask();
-    } catch (err) {
-      if (!(err instanceof ApiError)) throw err;
-      why.push(err.message);
-      return null;
-    }
-  }
-
-  // Adds the files one at a time, to say how far it has got.
-  async function upload(files: File[], why: string[]) {
-    const got: AddedPhoto[] = [];
-    for (const [i, file] of files.entries()) {
-      const one = await noting(why, async () => await api.addPhoto(file));
-      if (one !== null) got.push(one);
-      adding.set({ done: i + 1, of: files.length });
-    }
-    return got;
-  }
-
-  // The new Photos get the Origin. A Photo that the dataset had keeps its own
-  // Origin. After a refusal, they stay as they were.
-  async function withOrigin(got: AddedPhoto[], origin: string, why: string[]) {
-    const photoIds = got.filter((g) => !g.already).map((g) => g.photo.id);
-    if (photoIds.length === 0) return got;
-    const set = await noting(
-      why,
-      async () => await api.setOrigin({ photoIds, origin })
-    );
-    const byId = new Map((set ?? []).map((p) => [p.id, p]));
-    return got.map((g) => ({ ...g, photo: byId.get(g.photo.id) ?? g.photo }));
-  }
-
-  async function add(files: File[], origin: string | null = null) {
-    if (files.length === 0 || adding.get() !== null) return null;
-    const why: string[] = [];
-    refused.set([]);
-    adding.set({ done: 0, of: files.length });
-    try {
-      const got = await upload(files, why);
-      const named = origin === null ? got : await withOrigin(got, origin, why);
-      return named.find((g) => !g.already)?.photo ?? named[0]?.photo ?? null;
-    } finally {
-      adding.set(null);
-      refused.set(why);
-      void refresh();
-    }
-  }
-
   function shown() {
     const rows = all.get();
     if (!Array.isArray(rows)) return [];
@@ -274,12 +178,12 @@ export function openPhotos(api: DatasetApi): Photos {
       return await describePhoto(api, photoId, details);
     },
     async move(photoId, before) {
-      const rows = await noting(
-        [],
-        async () => await api.movePhoto({ photoId, before })
-      );
-      if (rows === null) await refresh();
-      else all.set(rows);
+      try {
+        all.set(await api.movePhoto({ photoId, before }));
+      } catch (err) {
+        if (!(err instanceof ApiError)) throw err;
+        await refresh();
+      }
     },
     load() {
       if (!asked) asking = load();
@@ -291,35 +195,9 @@ export function openPhotos(api: DatasetApi): Photos {
       return Array.isArray(rows) ? rows : null;
     },
     refresh,
-    waiting,
-    async wait(files) {
-      waits += 1;
-      const mine = waits;
-      refused.set([]);
-      // After a failed load, the view needs the Photos to show the new ones.
-      if (!asked) asking = load();
-      await asking;
-      if (mine !== waits) return;
-      const rows = all.get();
-      const origin = originForNew(
-        Array.isArray(rows) ? rows : [],
-        filter.get()
-      );
-      waiting.set({ files, origin });
-    },
-    stopWaiting() {
-      waits += 1;
-      waiting.set(null);
-    },
     viewing,
     setViewing(on) {
       viewing.set(on);
-    },
-    add,
-    adding,
-    refused,
-    dismiss() {
-      refused.set([]);
     }
   };
 }

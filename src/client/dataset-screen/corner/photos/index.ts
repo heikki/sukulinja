@@ -6,7 +6,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { cornerListStyles } from '@/client/common/components/corner-panel/list-styles';
 import { cornerToolStyles } from '@/client/common/components/corner-panel/tools';
 import { detailsOf } from '@/client/common/components/photo-details-form';
-import { appState, busy } from '@/client/common/state';
+import { appState } from '@/client/common/state';
 import type { AppState } from '@/client/common/state';
 import { targetOf } from '@/client/common/ui/event-target';
 import { GridColumns } from '@/client/common/ui/grid-columns';
@@ -119,14 +119,12 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   private readonly dropped = new PictureDrop(
     this,
-    // A new Photo and a new version both show in the Photo viewer. So its
-    // pending change, or an add that runs, refuses the drop.
-    () =>
-      this.state.photos.adding.get() === null &&
-      !busy(this.state.photoViewer.mode.get()),
+    // A picture on a thumbnail becomes a new version. It shows in the Photo
+    // viewer too, so the same question is right for it.
+    () => this.state.newPhotos.canTake(),
     (files, photoId) => {
       const photo = photoId === null ? undefined : this.photoOf(photoId);
-      if (photo === undefined) void this.state.photos.wait(files);
+      if (photo === undefined) void this.state.newPhotos.wait(files);
       else this.state.chart.replacePhoto(photo, files);
     },
     (e) => this.photoUnder(e)
@@ -169,7 +167,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     if (
       this.menu !== null ||
       this.naming !== null ||
-      this.state.photos.waiting.get() !== null ||
+      this.state.newPhotos.waiting.get() !== null ||
       this.describing !== null
     ) {
       return;
@@ -183,7 +181,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
   override disconnectedCallback() {
     super.disconnectedCallback();
     this.state.photos.select(false);
-    this.state.photos.stopWaiting();
+    this.state.newPhotos.stopWaiting();
     this.state.photos.setViewing(false);
   }
 
@@ -218,12 +216,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const input = targetOf(e, HTMLInputElement);
     const files = [...(input.files ?? [])];
     input.value = '';
-    if (files.length > 0) void this.state.photos.wait(files);
-  }
-
-  private async add(files: File[], origin: string | null) {
-    const first = await this.state.photos.add(files, origin);
-    if (first !== null) this.state.chart.openPhoto(first, 'all');
+    if (files.length > 0) void this.state.newPhotos.wait(files);
   }
 
   // The Photo whose thumbnail is under the drag. The Choose mode has none.
@@ -254,15 +247,17 @@ class PhotosElement extends SignalWatcher(LitElement) {
   };
 
   private renderBar() {
-    const { photos } = this.state;
-    const adding = photos.adding.get();
+    const { photos, newPhotos } = this.state;
+    const adding = newPhotos.adding.get();
+    const blocked = adding === null && !newPhotos.canTake();
     return html`<div class="bar">
       ${renderFilter(photos, this.toggleOrigins)}
       <button
         class="add"
-        ?disabled=${adding !== null}
+        ?disabled=${!newPhotos.canTake()}
+        title=${blocked ? 'First save or cancel the change in the photo viewer' : nothing}
         @click=${() => {
-          photos.dismiss();
+          newPhotos.dismiss();
           this.pick();
         }}
       >
@@ -346,8 +341,8 @@ class PhotosElement extends SignalWatcher(LitElement) {
 
   // Asks one Origin for all the new pictures.
   private renderWaiting() {
-    const { photos } = this.state;
-    const waiting = photos.waiting.get();
+    const { photos, newPhotos } = this.state;
+    const waiting = newPhotos.waiting.get();
     if (waiting === null) return nothing;
     const { files, origin: first } = waiting;
     const n = files.length;
@@ -359,11 +354,11 @@ class PhotosElement extends SignalWatcher(LitElement) {
       .origin=${first}
       .origins=${photos.origins.get()}
       .write=${async (origin: string | null) => {
-        void this.add(files, origin);
+        void newPhotos.add(origin);
         await Promise.resolve();
       }}
       @closed=${() => {
-        photos.stopWaiting();
+        newPhotos.stopWaiting();
       }}
     ></sl-origin-form>`;
   }
@@ -531,7 +526,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
     const { photos } = this.state;
     const rows = photos.shown();
     return html`
-      ${photos.refused.get().map((why) => html`<p class="refused">${why}</p>`)}
+      ${this.state.newPhotos.refused.get().map((why) => html`<p class="refused">${why}</p>`)}
       ${
         rows.length === 0 && !photos.selecting.get()
           ? nothing

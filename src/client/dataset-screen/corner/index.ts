@@ -93,7 +93,7 @@ class CornerElement extends SignalWatcher(LitElement) {
       this.tab = 'reminders';
     }
     this.drafted = drafting;
-    const waiting = this.state.photos.waiting.get() !== null;
+    const waiting = this.state.newPhotos.waiting.get() !== null;
     if (waiting && !this.waited) {
       this.corner.set(true);
       this.tab = 'photos';

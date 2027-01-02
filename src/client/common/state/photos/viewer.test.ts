@@ -406,3 +406,38 @@ test('with the filter for no people, a tagged Photo keeps the steps among them',
   viewer.open(PORTRAIT, 'all');
   expect(viewer.among().map((p) => p.id)).toEqual([10, 20, 21]);
 });
+
+test('the form of the details stays open when an earlier write ends', async () => {
+  const answer = Promise.withResolvers<PhotoRow>();
+  const api = memoryDatasetApi({ photos: { 11: GROUP } });
+  api.relate = async () => await answer.promise;
+  const selected = openSelected(api, { grace: 0 });
+  const photos = openPhotoViewer(api, selected, openPhotos(api));
+  photos.open(GROUP, 'all');
+  const first = photos.relate(3);
+  photos.askDetails();
+  const related = [...GROUP.people, { personId: 3, box: null }];
+  answer.resolve({ ...GROUP, people: related });
+  await first;
+  expect(photos.mode.get()).toEqual({ kind: 'describing' });
+  expect(photos.opened.get()?.people).toHaveLength(3);
+  // The reread after the write gives the Photo again.
+  photos.changed([GROUP]);
+  expect(photos.mode.get()).toEqual({ kind: 'describing' });
+  photos.cancel();
+  expect(photos.mode.get()).toBeNull();
+
+  // A refusal waits until the form closes.
+  api.relate = async () => {
+    await Bun.sleep(0);
+    throw new ApiError('No.');
+  };
+  const second = photos.relate(3);
+  photos.askDetails();
+  await second;
+  expect(photos.mode.get()).toEqual({ kind: 'describing' });
+  photos.cancel();
+  expect(photos.mode.get()).toMatchObject({ kind: 'refused', reason: 'No.' });
+  photos.cancel();
+  expect(photos.mode.get()).toBeNull();
+});
