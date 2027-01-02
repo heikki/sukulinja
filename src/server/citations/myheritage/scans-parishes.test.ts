@@ -6,8 +6,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { memoryParishes } from '@/server/books';
-import { JUVA, juvaAstia, rippiCitation } from '@/server/books/testing';
+import {
+  JUVA,
+  juvaAstia,
+  memoryParishes,
+  rippiCitation
+} from '@/server/books/testing';
 
 import { churchBookRefOf } from './record';
 import { citing, scansOf } from './test-pins';

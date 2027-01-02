@@ -3,8 +3,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { memoryParishes, openImages } from '@/server/books';
-import { juvaAstia, rippiCitation } from '@/server/books/testing';
+import {
+  juvaAstia,
+  memoryParishes,
+  openImages,
+  rippiCitation
+} from '@/server/books/testing';
 import type { NewChange } from '@/server/changes/changes';
 import { openDb } from '@/server/common/database/db';
 

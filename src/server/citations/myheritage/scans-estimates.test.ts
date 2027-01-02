@@ -6,9 +6,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { openVolumeFacts } from '@/server/books';
 import type { VolumeFacts } from '@/server/books';
-import { juvaAstia, rippiCitation, VOLUMES } from '@/server/books/testing';
+import {
+  juvaAstia,
+  openVolumeFacts,
+  rippiCitation,
+  VOLUMES
+} from '@/server/books/testing';
 
 import { openRecordLinks } from './pins/record-links';
 import { churchBookRefOf, recordKey } from './record';

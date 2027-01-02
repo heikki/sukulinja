@@ -8,10 +8,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { memoryParishes, OFFLOADED, openImages } from '@/server/books';
-import type { ImageKept } from '@/server/books';
-import { fileId, juvaAstia, rippiCitation } from '@/server/books/testing';
-import type { MemoryAstia } from '@/server/books/testing';
+import { OFFLOADED } from '@/server/books';
+import {
+  fileId,
+  juvaAstia,
+  memoryParishes,
+  openImages,
+  rippiCitation
+} from '@/server/books/testing';
+import type { ImageKept, MemoryAstia } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import { NO_FIELDS } from '@/shared/entries/events';
 import { trusted } from '@/shared/trusted';
@@ -50,9 +55,7 @@ function cite(personId: number, c: { page: string | null; text: string }) {
 }
 
 async function linesOf(lines: AsyncIterable<CitationLinks>) {
-  const out: CitationLinks[] = [];
-  for await (const line of lines) out.push(line);
-  return out;
+  return await Array.fromAsync(lines);
 }
 
 const BOX = { left: 100, top: 200, width: 500, height: 50 };

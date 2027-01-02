@@ -1,8 +1,15 @@
 import { join } from 'node:path';
 
-import type { Astia, ImageSizeOf, Parishes, Pins } from '@/server/books';
-import { memoryParishes, openImages, openVolumeFacts } from '@/server/books';
-import { JUVA, memoryAstia, VOLUMES } from '@/server/books/testing';
+import type { Astia, Parishes, Pins } from '@/server/books';
+import {
+  JUVA,
+  memoryAstia,
+  memoryParishes,
+  openImages,
+  openVolumeFacts,
+  VOLUMES
+} from '@/server/books/testing';
+import type { ImageSizeOf } from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import type { Box } from '@/shared/types';
 

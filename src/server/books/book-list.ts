@@ -14,14 +14,8 @@ import type {
   ListedBook
 } from '@/shared/types';
 
-interface Sources {
-  // The Volumes of the parish archive in the Astia order, with the part of each
-  // on disk. With `keep`, only the Volumes that `keep` accepts.
-  books: (
-    archiveId: string,
-    keep?: (volumeId: string) => boolean
-  ) => Promise<ChurchBookVolume[]>;
-  titleOf: (archiveId: string) => Promise<string | null>;
+// What the Citations of the dataset tell of the Volumes that they link into.
+export interface CitedVolumes {
   // The most cited archive is first.
   archives: () => Promise<ChurchBookArchive[]>;
   // A Volume with no Citations is not in the result.
@@ -29,6 +23,16 @@ interface Sources {
   // The stamp changes with the dataset or with the resolution of its
   // references.
   stamp: () => Promise<string>;
+}
+
+interface Sources extends CitedVolumes {
+  // The Volumes of the parish archive in the Astia order, with the part of each
+  // on disk. With `keep`, only the Volumes that `keep` accepts.
+  books: (
+    archiveId: string,
+    keep?: (volumeId: string) => boolean
+  ) => Promise<ChurchBookVolume[]>;
+  titleOf: (archiveId: string) => Promise<string | null>;
   storedNow: (volume: ChurchBookVolume) => Promise<ChurchBookVolume>;
 }
 

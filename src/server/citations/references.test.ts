@@ -6,8 +6,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { memoryParishes, openImages } from '@/server/books';
-import { fileId, juvaAstia } from '@/server/books/testing';
+import {
+  fileId,
+  juvaAstia,
+  memoryParishes,
+  openImages
+} from '@/server/books/testing';
 import { openDb } from '@/server/common/database/db';
 import type { CitationLinks, Link } from '@/shared/types';
 
