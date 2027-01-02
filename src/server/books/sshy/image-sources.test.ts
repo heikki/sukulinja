@@ -439,3 +439,34 @@ test('a book of more than one Volume is a Volume of its own', async () => {
   // It stays one Volume after its first use.
   expect(await open().astia.archiveVolumes(ARCHIVE)).toHaveLength(3);
 });
+
+test('a used book stays in its Volume when Astia lists another part', async () => {
+  function list(...labels: string[]) {
+    astia = memoryAstia({
+      [ARCHIVE]: {
+        title: 'Keksityn seurakunnan arkisto',
+        volumes: labels.map((label, i) => ({
+          id: `${i}`,
+          label,
+          images: 0,
+          digitized: false
+        }))
+      }
+    });
+  }
+  const first = 'I Aa:31 Rippikirjat, I Aho - Niemi (1880-1889)';
+  const book = { film: 'MKO1', code: '', pages: [[1], [2]] };
+  const years = { from: 1880, to: 1889 };
+  sshy = memorySshy({
+    Keksitty: [{ ...book, years, id: '300', kind: 'rippikirja' }]
+  });
+  list(first);
+  const files = ['sshy-300-1', 'sshy-300-2'];
+  expect(await open().astia.volumeImages('0')).toEqual(files);
+  list(first, 'I Aa:32 Rippikirjat, II Oja - Salo (1880-1889)');
+  expect(await listed()).toEqual([
+    ['0', true, { astiaHas: false }],
+    ['1', false, null]
+  ]);
+  expect(await open().astia.volumeImages('0')).toEqual(files);
+});

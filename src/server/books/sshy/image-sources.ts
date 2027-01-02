@@ -14,22 +14,17 @@ import { AstiaError } from '@/server/books/astia/astia';
 import type { Astia, ImageSize, Volume } from '@/server/books/astia/astia';
 import type { Parishes } from '@/server/books/astia/parishes';
 import { keyedByStamp } from '@/server/common/by-stamp';
-import {
-  sshyBookOf,
-  sshyFileId,
-  sshyImageOf,
-  sshyVolumeId
-} from '@/shared/image-address';
+import { sshyBookOf, sshyFileId, sshyImageOf } from '@/shared/image-address';
 import type { AtSshy } from '@/shared/types';
 
+import { astiaHasBook, listArchive } from './archive-books';
 import { openLinks } from './links';
 import type { NumberedImage, SshyLink } from './links';
 import type { Login } from './login';
-import { matchBooks, parishOf } from './matching';
 import type { SshyBook } from './pages';
+import { parishOf } from './parish';
 import { NO_LOGIN, SshyError } from './sshy';
 import type { Sshy } from './sshy';
-import { astiaHasBook, sshyVolume, unlistedBooks, wholeBook } from './unlisted';
 
 const RETRY_MS = 60 * 1000;
 const CHECK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -144,30 +139,6 @@ export function openImageSources(options: Options) {
     }
   }
 
-  function atSshy(volume: Volume, sshyHas: AtSshy): Volume {
-    return { ...volume, digitized: true, sshy: sshyHas };
-  }
-
-  // The Volumes that Astia does not list: the used ones, then the other books at
-  // SSHY.
-  function unlisted(
-    archive: string,
-    volumes: Volume[],
-    kept: Map<string, SshyLink>,
-    others: ReturnType<typeof unlistedBooks>
-  ) {
-    const used = [...kept].filter(([, link]) => link.archive === archive);
-    for (const { volume, book } of others) {
-      found.set(volume.id, { volume, books: [book], archive });
-    }
-    return [
-      ...used.map(([id, { label, astiaHas }]) =>
-        sshyVolume(id, label, astiaHas || astiaHasBook(volumes, label))
-      ),
-      ...others.map(({ volume }) => volume)
-    ];
-  }
-
   async function listVolumes(archiveId: string) {
     const [volumes, kept] = await Promise.all([
       astia.archiveVolumes(archiveId),
@@ -182,39 +153,21 @@ export function openImageSources(options: Options) {
         return ((await astia.cachedImages(volume.id))?.length ?? 0) > 0;
       })
     );
-    const books = await parishBooksOf(archiveId);
-    // A book that is a used Volume of its own stays that Volume.
-    const used = books.filter((b) => kept.has(sshyVolumeId(b.id)));
-    const { matches, parted } = matchBooks(
-      volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
-      books
-    );
-    const taken = new Set([
-      ...used,
-      ...parted,
-      ...[...matches.values()].flat()
-    ]);
-    const own = unlisted(archiveId, volumes, kept, [
-      ...unlistedBooks(volumes, books, taken),
-      ...parted.filter((b) => !used.includes(b)).map(wholeBook)
-    ]);
-    const listed = volumes.map((volume, i) => {
-      const link = kept.get(volume.id);
-      if (link !== undefined) {
-        return atSshy(volume, {
-          astiaHas: atAstia[i]!
-        });
-      }
-      found.delete(volume.id);
-      if (atAstia[i]!) return { ...volume, digitized: true };
-      const same = matches.get(volume.id);
-      if (same === undefined || same.some((b) => used.includes(b))) {
-        return volume;
-      }
-      found.set(volume.id, { volume, books: same, archive: archiveId });
-      return atSshy(volume, { astiaHas: false });
+    const list = listArchive({
+      id: archiveId,
+      volumes: volumes.map((v, i) => ({ ...v, digitized: atAstia[i]! })),
+      books: await parishBooksOf(archiveId),
+      kept
     });
-    return [...listed, ...own];
+    for (const [id, { archive }] of found) {
+      if (archive === archiveId) found.delete(id);
+    }
+    for (const { volume, books } of list) {
+      if (books.length > 0) {
+        found.set(volume.id, { volume, books, archive: archiveId });
+      }
+    }
+    return list.map(({ volume }) => volume);
   }
 
   async function archiveVolumes(archiveId: string) {
