@@ -237,7 +237,7 @@ test('keeps the pictures of an OBJE record nothing points at, with no link', () 
     db.query('SELECT file_path, format FROM media ORDER BY id').all()
   ).toEqual([
     { file_path: 'family.jpg', format: 'image/jpeg' },
-    { file_path: 'scan.png', format: null }
+    { file_path: 'scan.png', format: 'image/png' }
   ]);
   expect(db.query('SELECT COUNT(*) AS n FROM media_links').get()).toEqual({
     n: 0
@@ -249,6 +249,36 @@ test('keeps the pictures of an OBJE record nothing points at, with no link', () 
     { path: 'OBJE', count: 2 },
     { path: 'OBJE.FILE', count: 1 },
     { path: 'SOUR.OBJE', count: 1 }
+  ]);
+});
+
+test('the extension gives the format when the FORM does not tell it', () => {
+  const { db } = importText([
+    '0 @I1@ INDI',
+    '1 OBJE',
+    '2 FILE a.jpg',
+    '1 OBJE',
+    '2 FILE b.JPEG',
+    '3 FORM application/octet-stream',
+    '1 OBJE',
+    '2 FILE c.png',
+    '3 FORM photo',
+    '1 OBJE',
+    '2 FILE d.jpg',
+    '3 FORM PNG',
+    '1 OBJE',
+    '2 FILE e.wav',
+    '3 FORM wav',
+    '0 TRLR'
+  ]);
+  expect(
+    db.query('SELECT file_path, format FROM media ORDER BY id').all()
+  ).toEqual([
+    { file_path: 'a.jpg', format: 'image/jpeg' },
+    { file_path: 'b.JPEG', format: 'image/jpeg' },
+    { file_path: 'c.png', format: 'image/png' },
+    { file_path: 'd.jpg', format: 'image/png' },
+    { file_path: 'e.wav', format: 'wav' }
   ]);
 });
 

@@ -12,6 +12,7 @@ import { targetOf } from '@/client/common/ui/event-target';
 import { GridColumns } from '@/client/common/ui/grid-columns';
 import { reducedMotion } from '@/client/common/ui/pan-zoom';
 import {
+  ACCEPT_PICTURES,
   PictureDrop,
   pictureDropStyles
 } from '@/client/common/ui/picture-drop';
@@ -270,7 +271,7 @@ class PhotosElement extends SignalWatcher(LitElement) {
       <input
         type="file"
         multiple
-        accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif"
+        accept=${ACCEPT_PICTURES}
         @change=${(e: Event) => {
           this.onPicked(e);
         }}

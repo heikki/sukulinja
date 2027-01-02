@@ -92,6 +92,47 @@ test('the same file added again is the Photo the dataset has', async () => {
   expect(changes).toHaveLength(1);
 });
 
+test('a file with another extension is the same Photo', async () => {
+  const { files, photos } = await dataset();
+  const first = await files.add('a.jpg', JPEG);
+  const again = await files.add('a.JPEG', JPEG);
+  const before = await readdir(mediaDir);
+  const other = await files.add('a.png', JPEG);
+  if ('refused' in first) throw new Error(first.refused);
+  expect(again).toEqual({ photo: first.photo, already: true });
+  expect(other).toEqual(again);
+  expect(await readdir(mediaDir)).toEqual(before);
+  expect(photos.all()).toHaveLength(3);
+});
+
+test('the same file added again brings back a lost file', async () => {
+  const { files } = await dataset();
+  const first = await files.add('a.jpg', JPEG);
+  if ('refused' in first) throw new Error(first.refused);
+  await rm(join(mediaDir, first.photo.path));
+  await files.add('a.jpeg', JPEG);
+  expect(await readdir(mediaDir)).toContain(first.photo.path);
+});
+
+test('two adds of the same file at the same time make one Photo', async () => {
+  const { files, photos } = await dataset();
+  await Promise.all([files.add('a.jpg', JPEG), files.add('b.jpeg', JPEG)]);
+  expect(photos.all()).toHaveLength(3);
+});
+
+test('refuses a file that the dataset has as another kind of media', async () => {
+  const { db, files } = await dataset();
+  const first = await files.add('a.jpg', JPEG);
+  if ('refused' in first) throw new Error(first.refused);
+  db.run("UPDATE media SET format = 'application/pdf' WHERE id = ?", [
+    first.photo.id
+  ]);
+  expect(await files.add('a.jpg', JPEG)).toEqual({
+    refused: 'The dataset has a.jpg, but not as a photo',
+    missing: false
+  });
+});
+
 test("refuses what isn't a picture", async () => {
   const { files, photos } = await dataset();
   expect(await files.add('kirje.pdf', JPEG)).toEqual({

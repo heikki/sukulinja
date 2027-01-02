@@ -146,7 +146,9 @@ test('refuses a replace with a file outside the media folder', async () => {
 
 test('refuses the same picture with another extension', async () => {
   const { versions } = await dataset();
+  const before = await readdir(mediaDir);
   const same = await versions.match(10, 'x.jpeg', pngOf(OLD));
+  expect(await readdir(mediaDir)).toEqual(before);
   expect(same).toMatchObject({ refused: 'This is the same file as the photo' });
 });
 

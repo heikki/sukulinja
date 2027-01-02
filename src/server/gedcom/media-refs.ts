@@ -11,6 +11,8 @@
 
 import { extname } from 'node:path';
 
+import { PICTURE_TYPES } from '@/shared/picture-types';
+
 import { astiaImageOf } from './astia-links';
 import { childValue, findChild, findChildren, toInt } from './parser';
 import type { GedNode } from './parser';
@@ -20,16 +22,10 @@ const POINTER_RE = /^@[^@]+@$/;
 // The FORM of a FILE as GEDCOM 7 writes it: a MIME type. GEDCOM 5.5.1 gives the
 // file extension.
 const FORM_MIME: Record<string, string> = {
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png',
-  gif: 'image/gif',
+  ...PICTURE_TYPES,
   tif: 'image/tiff',
   tiff: 'image/tiff',
   bmp: 'image/bmp',
-  webp: 'image/webp',
-  heic: 'image/heic',
-  heif: 'image/heif',
   pdf: 'application/pdf',
   mp4: 'video/mp4',
   mov: 'video/quicktime'
@@ -38,6 +34,22 @@ const FORM_MIME: Record<string, string> = {
 export function mimeOf(form: string | null) {
   if (form === null) return null;
   return FORM_MIME[form.toLowerCase()] ?? form;
+}
+
+export function formatOfPath(path: string) {
+  return FORM_MIME[extname(path).slice(1).toLowerCase()] ?? null;
+}
+
+// This FORM tells nothing of the format of a FILE. Our export writes it for an
+// unknown format.
+export const UNKNOWN_FORM = 'application/octet-stream';
+
+// The format of a FILE from its FORM. The extension of the file tells it when
+// the FORM is missing, is no MIME type, or tells nothing.
+function formatOfFile(file: GedNode) {
+  const mime = mimeOf(childValue(file, 'FORM'));
+  const tells = mime?.includes('/') === true && mime !== UNKNOWN_FORM;
+  return tells ? mime : (formatOfPath(file.value ?? '') ?? mime);
 }
 
 export type ObjectRecords = Map<string, GedNode>;
@@ -114,7 +126,7 @@ export function mediaRefsOf(holder: GedNode, records: ObjectRecords) {
       if (path === undefined || path === '') continue;
       refs.push({
         path,
-        format: mimeOf(childValue(file, 'FORM')),
+        format: formatOfFile(file),
         // MyHeritage puts the CROP of a face under the FILE. GEDCOM 7 puts it
         // on the link.
         crop: cropOf(findChild(file, 'CROP') === undefined ? link : file),
@@ -146,11 +158,6 @@ export interface UnlinkedPhoto {
   files: Array<{ file: GedNode; path: string; format: string | null }>;
 }
 
-function isPicture(path: string, format: string | null) {
-  const mime = format ?? mimeOf(extname(path).slice(1));
-  return mime?.startsWith('image/') === true;
-}
-
 // A record with no pictures is not a Photo. A record that a source record
 // points to has a link, although not to a person.
 export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
@@ -170,8 +177,8 @@ export function unlinkedPhotos(roots: GedNode[]): UnlinkedPhoto[] {
       record,
       files: findChildren(record, 'FILE').flatMap((file) => {
         const path = file.value ?? '';
-        const format = mimeOf(childValue(file, 'FORM'));
-        return path !== '' && isPicture(path, format)
+        const format = formatOfFile(file);
+        return path !== '' && format?.startsWith('image/') === true
           ? [{ file, path, format }]
           : [];
       })

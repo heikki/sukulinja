@@ -6,9 +6,10 @@ import { Refusal } from '@/server/common/operations';
 import type { Handlers } from '@/server/common/operations';
 import type { PHOTO_OPERATIONS } from '@/shared/operations/photos';
 
-import type { PhotoFiles, PhotoRefused } from './files';
+import type { PhotoFiles } from './files';
 import type { OriginRefused, Origins } from './origins';
 import type { Photos } from './photos';
+import type { PhotoRefused } from './picture-files';
 import type { TagRefused, Tags } from './tags';
 import type { MoveRefused, Timeline } from './timeline';
 import type { TitleRefused, Titles } from './titles';

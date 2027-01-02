@@ -6,27 +6,27 @@
 // stays in the media folder.
 
 import type { Database } from 'bun:sqlite';
-import { extname, join } from 'node:path';
+import { join } from 'node:path';
 
 import type { NewChange } from '@/server/changes/changes';
-import {
-  removeMediaFile,
-  storeMediaFile
-} from '@/server/common/database/media-files';
+import { cropBox } from '@/server/common/database/crop';
+import type { CropColumns } from '@/server/common/database/crop';
+import { removeMediaFile } from '@/server/common/database/media-files';
 import { readPng } from '@/server/common/png';
-import { mimeOf } from '@/server/gedcom/media-refs';
-import type { Box, PhotoFit, PhotoMatch, PhotoRow } from '@/shared/types';
+import type { PhotoFit, PhotoMatch, PhotoRow } from '@/shared/types';
 
 import { sameThing } from './detail';
-import { PICTURES } from './files';
-import type { PhotoRefused } from './files';
 import type { Photos } from './photos';
+import { openPictureFiles } from './picture-files';
+import type { PhotoRefused } from './picture-files';
 import { photoName } from './records';
 import { fitBox, register, SAME, SURE } from './register';
 import type { Gray } from './register';
 
 // The comparison uses pictures with a long side of this many pixels at most.
 const COMPARED = 512;
+
+const NO_PHOTO: PhotoRefused = { refused: 'photo not found', missing: true };
 
 interface Size {
   width: number;
@@ -71,12 +71,6 @@ async function grayOf(
   }
 }
 
-// The name of a media file with no extension: the hash of its content.
-function hashOf(path: string) {
-  const dot = path.lastIndexOf('.');
-  return dot === -1 ? path : path.slice(0, dot);
-}
-
 // The fit of the old picture on the new one, and how sure the app is of it. Two
 // different pictures can have a good score, but their details do not agree.
 function compared(
@@ -105,23 +99,6 @@ async function bothGray(mediaDir: string, oldPath: string, newPath: string) {
   return old === null || now === null ? null : { old, now };
 }
 
-interface CropRow {
-  id: number;
-  crop_top: number;
-  crop_left: number;
-  crop_width: number;
-  crop_height: number;
-}
-
-function boxOf(r: CropRow): Box {
-  return {
-    left: r.crop_left,
-    top: r.crop_top,
-    width: r.crop_width,
-    height: r.crop_height
-  };
-}
-
 export function openPhotoVersions(
   db: Database,
   mediaDir: string,
@@ -132,14 +109,10 @@ export function openPhotoVersions(
     { file_path: string; original_path: string | null },
     [number]
   >('SELECT file_path, original_path FROM media WHERE id = ?');
-  // A file with the same content has the same hash in its name, with any
-  // extension.
-  const sameContent = db.prepare<{ id: number }, [string]>(
-    "SELECT id FROM media WHERE file_path LIKE ? || '.%'"
-  );
+  const pictures = openPictureFiles(db, mediaDir);
   // The links of the Photo with a whole Box, of any kind: person, family,
   // Fact or Citation.
-  const boxedLinks = db.prepare<CropRow, [number]>(
+  const boxedLinks = db.prepare<CropColumns & { id: number }, [number]>(
     `SELECT id, crop_top, crop_left, crop_width, crop_height FROM media_links
      WHERE media_id = ? AND crop_top IS NOT NULL AND crop_left IS NOT NULL
        AND crop_width IS NOT NULL AND crop_height IS NOT NULL`
@@ -160,7 +133,7 @@ export function openPhotoVersions(
   // version goes.
   function moveBoxes(photoId: number, fit: PhotoFit, from: Size, to: Size) {
     for (const link of boxedLinks.all(photoId)) {
-      const moved = fitBox(boxOf(link), fit, from, to);
+      const moved = fitBox(cropBox(link)!, fit, from, to);
       setCrop.run(
         moved?.top ?? null,
         moved?.left ?? null,
@@ -171,22 +144,15 @@ export function openPhotoVersions(
     }
   }
 
-  // The checks of both steps. The result is the stored file of the Photo, or
-  // the refusal.
-  function check(photoId: number, path: string) {
-    const media = mediaOf.get(photoId);
-    if (media === null) return { refused: 'photo not found', missing: true };
-    const hash = hashOf(path);
-    if (hashOf(media.file_path) === hash) {
-      return { refused: 'This is the same file as the photo', missing: false };
-    }
-    if (sameContent.get(hash) !== null) {
-      return {
-        refused: 'The dataset already has this picture as another photo',
-        missing: false
-      };
-    }
-    return media;
+  // Refuses a file whose content the dataset has.
+  function alreadyHere(had: number, photoId: number): PhotoRefused {
+    return {
+      refused:
+        had === photoId
+          ? 'This is the same file as the photo'
+          : 'The dataset already has this picture as another photo',
+      missing: false
+    };
   }
 
   return {
@@ -197,16 +163,13 @@ export function openPhotoVersions(
       name: string,
       bytes: Uint8Array
     ): Promise<PhotoMatch | PhotoRefused> {
-      const ext = extname(name).toLowerCase();
-      const format = mimeOf(ext.slice(1));
-      if (format === null || !PICTURES.has(format)) {
-        return { refused: `${name} isn't a picture`, missing: false };
-      }
       const photo = photos.photo(photoId);
-      if (photo === null) return { refused: 'photo not found', missing: true };
-      const path = await storeMediaFile(bytes, ext, mediaDir);
-      const media = check(photoId, path);
-      if ('refused' in media) return media;
+      const media = mediaOf.get(photoId);
+      if (photo === null || media === null) return NO_PHOTO;
+      const file = await pictures.take(name, bytes);
+      if ('refused' in file) return file;
+      if ('mediaId' in file) return alreadyHere(file.mediaId, photoId);
+      const { path } = file;
       const both = await bothGray(mediaDir, media.file_path, path);
       if (both === null) {
         // No Photo uses the new file, so it goes.
@@ -227,23 +190,17 @@ export function openPhotoVersions(
       photoId: number,
       { path, name, fit }: { path: string; name: string; fit: PhotoFit }
     ): Promise<PhotoRow | PhotoRefused> {
-      // The file is a picture in the media folder, never a path to another
-      // place.
-      const format = mimeOf(extname(path).slice(1));
-      if (path.includes('/') || path.includes('\\') || path.startsWith('.')) {
-        return { refused: 'file not found', missing: true };
-      }
-      if (format === null || !PICTURES.has(format)) {
-        return { refused: `${name} isn't a picture`, missing: false };
-      }
-      const media = check(photoId, path);
-      if ('refused' in media) return media;
+      const file = pictures.stored(path, name);
+      if ('refused' in file) return file;
+      const media = mediaOf.get(photoId);
+      if (media === null) return NO_PHOTO;
+      if ('mediaId' in file) return alreadyHere(file.mediaId, photoId);
       const both = await bothGray(mediaDir, media.file_path, path);
       if (both === null) return { refused: 'file not found', missing: true };
       const original = encodeURIComponent(name);
       db.transaction(() => {
         moveBoxes(photoId, fit, both.old.size, both.now.size);
-        setFile.run(path, format, original, photoId);
+        setFile.run(path, file.format, original, photoId);
         changed({
           on: { photoId },
           what: {

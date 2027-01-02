@@ -7,37 +7,18 @@
 // description in the file goes to the new Photo, with a Change for each.
 
 import type { Database } from 'bun:sqlite';
-import { extname } from 'node:path';
 
 import type { NewChange } from '@/server/changes/changes';
-import {
-  removeMediaFile,
-  storeMediaFile
-} from '@/server/common/database/media-files';
-import { mimeOf } from '@/server/gedcom/media-refs';
+import { removeMediaFile } from '@/server/common/database/media-files';
 import type { AddedPhoto } from '@/shared/types';
 
 import { embeddedDetails } from './embedded';
 import type { Photos } from './photos';
+import { openPictureFiles } from './picture-files';
+import type { PhotoRefused } from './picture-files';
 import { photoRecords } from './records';
 import { removeThumbnail } from './thumbs';
 import type { Titles } from './titles';
-
-// The formats of the files that can be Photos.
-export const PICTURES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/gif',
-  'image/webp',
-  'image/heic',
-  'image/heif'
-]);
-
-// A failed add or delete: 404 for missing data, else 400.
-export interface PhotoRefused {
-  refused: string;
-  missing: boolean;
-}
 
 export function openPhotoFiles(
   db: Database,
@@ -45,14 +26,12 @@ export function openPhotoFiles(
   { photos, titles }: { photos: Photos; titles: Titles },
   changed: (change: NewChange) => void
 ) {
-  const stored = db.prepare<{ id: number }, [string]>(
-    'SELECT id FROM media WHERE file_path = ?'
-  );
   const mediaOf = db.prepare<
     { file_path: string; original_path: string | null },
     [number]
   >('SELECT file_path, original_path FROM media WHERE id = ?');
   const records = photoRecords(db, changed);
+  const pictures = openPictureFiles(db, mediaDir);
 
   return {
     // `name` is its file name. When the dataset has the same file, the function
@@ -61,21 +40,26 @@ export function openPhotoFiles(
       name: string,
       bytes: Uint8Array
     ): Promise<AddedPhoto | PhotoRefused> {
-      const ext = extname(name).toLowerCase();
-      const format = mimeOf(ext.slice(1));
-      if (format === null || !PICTURES.has(format)) {
-        return { refused: `${name} isn't a picture`, missing: false };
-      }
-      const path = await storeMediaFile(bytes, ext, mediaDir);
-      const had = stored.get(path);
-      if (had !== null) {
-        return { photo: photos.photo(had.id)!, already: true };
+      const taken = await pictures.take(name, bytes);
+      // Another add can store the same file during the wait. So the second check
+      // and the new row have no wait between them.
+      const file = 'path' in taken ? pictures.stored(taken.path, name) : taken;
+      if ('refused' in file) return file;
+      if ('mediaId' in file) {
+        const photo = photos.photo(file.mediaId);
+        // The FORM of a GEDCOM can give another format for a picture.
+        return photo === null
+          ? {
+              refused: `The dataset has ${name}, but not as a photo`,
+              missing: false
+            }
+          : { photo, already: true };
       }
       const { title, description } = embeddedDetails(bytes);
       const id = db.transaction(() => {
         const added = records.add({
-          file_path: path,
-          format,
+          file_path: file.path,
+          format: file.format,
           original_path: encodeURIComponent(name)
         });
         if (title !== null || description !== null) {

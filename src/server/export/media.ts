@@ -16,9 +16,7 @@
 // The GEDZIP keeps each file under its import path, when that path is safe. So
 // the names stay readable.
 
-import { extname } from 'node:path';
-
-import { mimeOf } from '@/server/gedcom/media-refs';
+import { formatOfPath, UNKNOWN_FORM } from '@/server/gedcom/media-refs';
 import { line, optional, pointer } from '@/server/gedcom/writer';
 import type { OutLine } from '@/server/gedcom/writer';
 
@@ -80,11 +78,7 @@ function cropOf(rows: MediaLinkRow[]) {
 }
 
 function formOf(row: MediaRow) {
-  return (
-    row.format ??
-    mimeOf(extname(row.file_path).slice(1)) ??
-    'application/octet-stream'
-  );
+  return row.format ?? formatOfPath(row.file_path) ?? UNKNOWN_FORM;
 }
 
 // The tags that the export adds to an OBJE record, and their URIs for the

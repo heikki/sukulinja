@@ -76,6 +76,20 @@ describe('ingest', () => {
     expect(await readdir(targetDir)).toEqual([a!]);
   });
 
+  test('identical bytes as .jpg and .JPEG produce one file', async () => {
+    await Bun.write(join(sourceDir, 'x.jpg'), 'SAME');
+    await Bun.write(join(sourceDir, 'y.JPEG'), 'SAME');
+
+    const result = await ingest({
+      roots: [indi(objeWithFile('x.jpg'), objeWithFile('y.JPEG'))],
+      sourceDir,
+      targetDir
+    });
+
+    expect(result.resolved.get('y.JPEG')).toBe(result.resolved.get('x.jpg'));
+    expect(await readdir(targetDir)).toHaveLength(1);
+  });
+
   test('missing source is skipped with reason: missing', async () => {
     const result = await ingest({
       roots: [indi(objeWithFile('nope.jpg'))],

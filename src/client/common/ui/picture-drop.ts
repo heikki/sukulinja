@@ -6,6 +6,8 @@
 import { css, html, nothing } from 'lit';
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
+import { PICTURE_TYPES } from '@/shared/picture-types';
+
 // The browser repeats dragover while the drag is over the element. The mark
 // goes when the repeats stop. No event tells of a promise that failed.
 const QUIET_MS = 1000;
@@ -186,3 +188,9 @@ export function watchDrops() {
   window.addEventListener('dragover', refuse);
   window.addEventListener('drop', refuse);
 }
+
+// A file picker for Photos takes this `accept`.
+export const ACCEPT_PICTURES = [
+  ...new Set(Object.values(PICTURE_TYPES)),
+  ...Object.keys(PICTURE_TYPES).map((ext) => `.${ext}`)
+].join(',');

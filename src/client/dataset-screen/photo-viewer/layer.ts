@@ -17,6 +17,7 @@ import type { AppState } from '@/client/common/state';
 import { photoHeader } from '@/client/common/state/corner/reminder-places';
 import { targetOf } from '@/client/common/ui/event-target';
 import type { Point, Transform, Viewport } from '@/client/common/ui/pan-zoom';
+import { ACCEPT_PICTURES } from '@/client/common/ui/picture-drop';
 import type { Box, PhotoRow, TypedPhotoDetails } from '@/shared/types';
 
 import { photoItems } from './menu';
@@ -292,7 +293,7 @@ class PhotoLayerElement extends SignalWatcher(LitElement) {
   private renderPicker() {
     return html`<input
       type="file"
-      accept="image/jpeg,image/png,image/gif,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.gif,.webp,.heic,.heif"
+      accept=${ACCEPT_PICTURES}
       @change=${(e: Event) => {
         const input = targetOf(e, HTMLInputElement);
         const files = [...(input.files ?? [])];
